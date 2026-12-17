@@ -17,9 +17,14 @@ async function load(env: Record<string, string>) {
 }
 
 describe('commerce provider', () => {
-  it('exposes the content provider and no checkout by default', async () => {
+  it('exposes the content provider with WhatsApp checkout by default', async () => {
     const m = await load({});
     expect(m.providerName).toBe('content');
+    expect(m.checkoutProvider).toBe('whatsapp');
+  });
+
+  it('with checkout none, sends the cart nowhere', async () => {
+    const m = await load({ CHECKOUT_PROVIDER: 'none' });
     expect(m.checkoutProvider).toBe('none');
     expect(await m.commerce.checkoutUrl([])).toBe('/connect-a-backend');
   });
