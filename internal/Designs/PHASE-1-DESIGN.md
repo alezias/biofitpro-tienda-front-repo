@@ -10,10 +10,10 @@ Written 2026-12-16 by the Architect. It sets the contracts that let tasks run in
 |---|---|---|---|
 | G1 | The catalog schema lacks the design's fields (brand, size, servings, benefits, includes, isCombo, promo, featured), plus `freeShipping` (5 products carry the "Envío gratis" badge) and the kind of variant (flavor or other). | `src/lib/commerce/schema.ts`, `types.ts` | 1.1a |
 | G2 | `sku.json` has prefix `NJX`; the catalog uses `BFP`. The import fails the SKU check until it changes. | `src/data/settings/sku.json` | 1.2a |
-| G3 | The layout's client script imports `whatsapp.json` and `cart.json` directly: the real number would ship in the JS bundle. | `src/layouts/Layout.astro` lines ~305-315 | modules in 1.3a, which leaves `phone` empty; the `data-*` switch and the real number together in 1.5b (D3, D4) |
+| G3 | The layout's client script imports `whatsapp.json` and `cart.json` directly, against the `data-*` convention. | `src/layouts/Layout.astro` lines ~305-315 | modules in 1.3a; the `data-*` switch in 1.5b (D4) |
 | G4 | `Layout.astro` is 670 lines: header, footer, two drawers, a modal and all client scripts. Every page task would touch it. | `src/layouts/Layout.astro` | 1.5a (split), 1.5b (removals, settings) |
 | G5 | `src/lib/pages/schema.ts` is one 345-line file with every page's schema. Parallel page tasks would conflict. | `src/lib/pages/schema.ts` | 1.6a (one module per page) |
-| G6 | Demo pages and copy to remove: account, favorites, privacy, terms, faq, search, theme toggle, thanks modal, `favorites.ts`. | `src/pages`, `src/data/components`, `src/lib/favorites.ts` | 1.5b (shell parts, `favorites.ts`), 1.6a (pages) |
+| G6 | Demo pages and copy to remove: account, favorites, privacy, terms, faq, search, thanks modal, `favorites.ts`. The theme toggle stays (D12). | `src/pages`, `src/data/components`, `src/lib/favorites.ts` | 1.5b (shell parts, `favorites.ts`), 1.6a (pages) |
 | G7 | No site settings module and no schema for settings JSON. | new `src/lib/settings/` | 1.3a |
 | G8 | Cart storage key is `njx-store-cart`; `astro.config.mjs` `site` points at the template's domain. | `src/lib/cart.ts`, `astro.config.mjs` | 1.5b, 3.1a |
 | G9 | Footer "Ayuda" links in the design (Preguntas frecuentes, Medios de pago, Envíos) have no page. | design | anchors on Inicio's FAQ: `/#preguntas` (1.5a) |
@@ -65,11 +65,10 @@ The brief section 5 mapping holds. Additions and precise rules:
 
 ### 2.3 Settings (`src/data/settings/store.json`, `src/lib/settings/`) — task 1.3a
 
-`store.json` (D5), validated by a Zod schema in `src/lib/settings/schema.ts`; `src/lib/settings/index.ts` exports `settings` (typed, parsed once) and `whatsappForBrowser()` (see 2.4).
+`store.json` (D5), validated by a Zod schema in `src/lib/settings/schema.ts`; `src/lib/settings/index.ts` exports `settings` (typed, parsed once), `whatsapp` (the parsed `whatsapp.json`) and `whatsappForBrowser()` (see 2.4).
 
 ```jsonc
 {
-  "phoneDisplay": "0963744467",          // shown on pages; never a link outside production (D3)
   "city": "Quito, Ecuador",
   "address": "Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina",
   "hours": "Lunes a viernes, 9:00 a 17:00",
@@ -83,11 +82,11 @@ The brief section 5 mapping holds. Additions and precise rules:
 }
 ```
 
-`whatsapp.json` (Spanish values; keys unchanged plus three):
+`whatsapp.json` (Spanish values; keys unchanged plus four). It gets a Zod schema in `src/lib/settings/schema.ts` too (D11):
 
 | Key | Value |
 |---|---|
-| `phone` | `+593 96 374 4467` (real; only here). 1.3a leaves it `""`; 1.5b sets it in the commit that removes the script's JSON imports, so no dev cart ever links to it. |
+| `phone` | `593986424406`: the test number, the only number in the repo (D11). Digits only, 8 to 15, country code first. Spanish label "Número de WhatsApp (solo dígitos, con código de país)". The page text ("0986424406") is formatted from it by `formatPhoneDisplay`. |
 | `header` | `¡Hola BioFitPro! Quiero hacer este pedido:` |
 | `lineTemplate` | `• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}` |
 | `lineTemplateNoVariant` | `• {qty} × {title} — SKU {sku} — {lineTotal}` |
@@ -99,29 +98,23 @@ The brief section 5 mapping holds. Additions and precise rules:
 | `footer` | `¡Gracias!` |
 | `missingPhoneMessage` | Spanish |
 
-### 2.4 WhatsApp modules — tasks 1.3a (modules), 1.5b (layout wiring), 2.5a (cart UI)
+### 2.4 WhatsApp modules — tasks 1.3a (modules), 1.5b (layout wiring), 2.5a (cart UI) (D11)
 
 ```text
-src/lib/checkout/whatsapp-number.ts   resolveWhatsappNumber(realPhone, env) -> digits
-   TEST_WHATSAPP_NUMBER = '593986424406'
-   env = { isDev, nodeEnv, publicEnv }: production only when publicEnv === 'production'
-         and not isDev and nodeEnv !== 'test'. Pure: takes env as an argument; a tiny
-         wrapper in src/lib/settings reads import.meta.env / process.env.
 src/lib/checkout/shipping.ts          shippingStatus(subtotal, threshold)
    -> { free: boolean, remaining: number, progress: 0..1 }
 src/lib/checkout/whatsapp.ts          (existing, extended)
    whatsappOrderMessage(lines, settings, shipping?)  adds the shipping line before the total
-   whatsappTextUrl(phone, text)                      generic wa.me builder (contact, offers, combos)
+   whatsappTextUrl(phone, text)                      the one wa.me builder: every link uses it
+   formatPhoneDisplay(phone)                         '593986424406' -> '0986424406' (Ecuador:
+                                                     593 + 9 digits -> 0 + 9 digits; else +digits)
    whatsappCheckoutUrl(lines, settings, shipping?)   unchanged signature + optional shipping
-src/lib/settings/index.ts             whatsappForBrowser(): WhatsAppSettings with phone already
-                                      resolved; the layout writes it as JSON into
+src/lib/settings/index.ts             whatsappForBrowser(): the parsed WhatsAppSettings the cart
+                                      script needs; the layout writes it as JSON into
                                       <body data-whatsapp='…'>; scripts parse it (D4).
-src/lib/checkout/whatsapp-guard.test.ts  scans src/, scripts/, test/ for 593963744467 and
-                                      0963744467; allow-list: src/data/settings/*.json and
-                                      this file. Also fails on "Mönverd" anywhere in src/.
 ```
 
-`commerce/index.ts` `checkoutUrl` uses `whatsappForBrowser()` instead of importing the JSON. Displayed phone text: plain text, no link, outside production; in production `tel:` and `wa.me` links are fine.
+`commerce/index.ts` `checkoutUrl` uses the parsed settings from `src/lib/settings` instead of importing the JSON. Displayed phone text may be a `tel:` or `wa.me` link anywhere (D11). The "Mönverd" check lives in 1.2a (a scan of `src/`).
 
 Message tests (2.5a): 1 line, 30 lines, accents and `&`, `#`, `+`, emoji in titles, no-variant lines, URL length (warn, do not fail, above ~2,000 characters: WhatsApp accepts long links, but log the length in a test name so we see it), the free and pending shipping notes at exactly $30.
 
@@ -156,10 +149,11 @@ src/components/
                     CategoryChip, QuantityStepper
   ProductCard.astro (rework: photo or jar placeholder, badges, brand, title, meta, price, add)
   site/             AnnouncementBar, Header, NavDrawer, Footer, CartDrawer, WhatsAppLink
-                    (always a wa.me link built from the resolved number, so it is the test
-                    number outside production: D3)
+                    (a wa.me link from whatsappTextUrl and the settings number: D11),
+                    ThemeToggle (subtle icon, in Header and NavDrawer: D12)
   home/ shop/ product/ contact/ about/   section components of each page (page tasks)
-src/lib/ui/         browser scripts as testable modules: drawer.ts (open/close, focus trap,
+src/lib/ui/         browser scripts as testable modules: theme.ts (read, apply, save the theme;
+                    the no-flash inline script stays tiny and mirrors it), drawer.ts (open/close, focus trap,
                     Esc), cart-view.ts (render lines from cart state into the drawer),
                     reveal.ts (motion, wave 3)
 ```
@@ -173,10 +167,10 @@ Each `.astro` script stays a thin call into `src/lib/ui/*` so logic is unit-test
 | `package.json`, lockfile, `astro.config.mjs`, `tooling/**`, workflows | 1.0a, 3.1a only | serialize |
 | `src/lib/commerce/schema.ts`, `types.ts`, `content.ts`, `shopify.ts` | 1.1a | later tasks read only |
 | `src/content/products|categories/**`, `src/assets/products/**`, `sku.json`, import script | 1.2a | |
-| `src/lib/settings/**`, `src/lib/checkout/**`, `src/data/settings/*.json`, `commerce/index.ts` | 1.3a; 1.5b sets `whatsapp.json` `phone`; 2.5a extends checkout | |
+| `src/lib/settings/**`, `src/lib/checkout/**`, `src/data/settings/*.json`, `commerce/index.ts` | 1.3a; 2.5a extends checkout | |
 | `src/styles/global.css`, `public/fonts/**`, `src/components/ui/**`, `icons/**` | 1.4a; 3.2a adds motion | |
 | `src/components/ProductCard.astro`, its meta-text helper and test | 1.4b | after 1.1a and 1.4a |
-| `src/layouts/Layout.astro`, `src/components/site/**`, `src/data/components/**`, `src/lib/ui/drawer.ts` | 1.5a (split; cart drawer moved unchanged), then 1.5b (settings `data-*`, removals, link test); 2.5a owns `CartDrawer.astro` + `cart-view.ts` | serial |
+| `src/layouts/Layout.astro`, `src/components/site/**`, `src/data/components/**`, `src/lib/ui/drawer.ts` | 1.5a (split; cart drawer moved unchanged), then 1.5b (settings `data-*`, removals, theme toggle kept and restyled, link test); 2.5a owns `CartDrawer.astro` + `cart-view.ts` | serial |
 | `src/lib/cart.ts` | 1.5b (storage key `biofitpro-cart`) | |
 | `src/lib/pages/schema.ts`, `shared.ts`, `index.ts`, `src/lib/routes.ts`, `src/pages/**` moves and removals | 1.6a | no dependency; the `dist/` link check is 1.5b's |
 | `src/lib/pages/schemas/home.ts`, `src/content/pages/home.yaml`, home section of `docs/content-model.md` | 2.8a | 2.1a, 2.2a, 2.9a read only |
