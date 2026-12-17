@@ -65,7 +65,7 @@ goals:
       text: "Proteínas, mass gainers y creatina para construir músculo y recuperarte mejor."
       image:
         src: "../../assets/site/goal-ganar-masa.jpg"
-        alt: "Proteína whey, BCAA y mass gainer"
+        alt: "Hombre levantando mancuernas sobre el pecho en un banco de gimnasio"
       link:
         label: "Ver proteínas"
         href: "/tienda/proteinas/"
@@ -74,7 +74,7 @@ goals:
       text: "Creatina y suplementos para entrenar más fuerte y mantener el ritmo del día."
       image:
         src: "../../assets/site/goal-energia.jpg"
-        alt: "Creatina monohidratada en polvo"
+        alt: "Mujer corriendo por un sendero de montaña con luz de sol"
       link:
         label: "Ver creatinas"
         href: "/tienda/creatinas/"
@@ -83,7 +83,7 @@ goals:
       text: "Colágeno, omega y vitaminas para sentirte bien por dentro y verte bien por fuera."
       image:
         src: "../../assets/site/goal-bienestar.jpg"
-        alt: "Omega 3 en cápsulas"
+        alt: "Mujer sonriendo en una cocina luminosa, con frutas y un vaso de agua"
       link:
         label: "Ver bienestar"
         href: "/tienda/"
@@ -116,7 +116,7 @@ offers:
   fieldLabel: "Tu WhatsApp"
   placeholder: "09XXXXXXXX"
   buttonLabel: "Quiero recibir ofertas"
-  helper: "Puedes dejar de recibir mensajes cuando quieras."
+  helper: "Escribe el número con código de país (593 en Ecuador). Puedes dejar de recibir mensajes cuando quieras."
   invalidMessage: "Escribe un número de WhatsApp válido, con 8 a 15 dígitos."
 social:
   eyebrow: "Redes"
