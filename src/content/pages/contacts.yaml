@@ -17,7 +17,7 @@ cards:
     label: "Dirección"
   hours:
     label: "Horario"
-    helper: "Pedidos por WhatsApp todos los días"
+    helper: "Escríbenos y te respondemos"
   tiktok:
     label: "TikTok"
     helper: "Novedades y combos"

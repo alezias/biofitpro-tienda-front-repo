@@ -4,6 +4,7 @@
  * when all are filled, opens WhatsApp with the typed text (src/lib/contact/form.ts). The store number
  * and the message template reach the script as data attributes; the error texts are in the page copy.
  */
+import { whatsappPhone } from '../../lib/checkout/whatsapp';
 import type { Page } from '../../lib/pages';
 import { whatsapp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
@@ -14,6 +15,8 @@ interface Props {
 }
 
 const { copy } = Astro.props;
+// Without digits the store cannot be reached, so the submit button stays disabled.
+const hasPhone = whatsappPhone(whatsapp.phone) !== '';
 ---
 
 <script>
@@ -26,34 +29,42 @@ const { copy } = Astro.props;
     return form?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`) ?? null;
   }
 
-  if (form) {
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const settings = {
-      phone: form.dataset.phone ?? '',
-      contactTemplate: form.dataset.contactTemplate ?? '',
-    };
-    const result = contactRequest(
-      {
-        name: fieldOf('name')?.value ?? '',
-        phone: fieldOf('phone')?.value ?? '',
-        message: fieldOf('message')?.value ?? '',
-      },
-      settings,
-    );
-    const missing: ContactField[] = result.ok ? [] : result.missing;
-    for (const name of FIELDS) {
-      const invalid = missing.includes(name);
-      const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
-      if (error) error.hidden = !invalid;
-      fieldOf(name)?.setAttribute('aria-invalid', String(invalid));
-    }
-    if (result.ok) {
-      window.open(result.url, '_blank', 'noopener');
-    } else {
-      fieldOf(result.missing[0])?.focus();
-    }
-  });
+  // Without a store number the button is disabled, and no submit listener is attached.
+  if (form && form.dataset.phone) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const settings = {
+        phone: form.dataset.phone ?? '',
+        contactTemplate: form.dataset.contactTemplate ?? '',
+      };
+      const result = contactRequest(
+        {
+          name: fieldOf('name')?.value ?? '',
+          phone: fieldOf('phone')?.value ?? '',
+          message: fieldOf('message')?.value ?? '',
+        },
+        settings,
+      );
+      const missing: ContactField[] = result.ok ? [] : result.missing;
+      for (const name of FIELDS) {
+        const invalid = missing.includes(name);
+        const field = fieldOf(name);
+        const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+        if (error) error.hidden = !invalid;
+        field?.setAttribute('aria-invalid', String(invalid));
+        if (invalid && error) {
+          field?.setAttribute('aria-describedby', error.id);
+        } else {
+          field?.removeAttribute('aria-describedby');
+        }
+      }
+      if (result.ok) {
+        window.open(result.url, '_blank', 'noopener');
+      } else {
+        const [first] = result.missing;
+        if (first) fieldOf(first)?.focus();
+      }
+    });
   }
 </script>
 
@@ -78,7 +89,7 @@ const { copy } = Astro.props;
           autocomplete="name"
           required
         />
-        <p data-error-for="name" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
+        <p id="contact-name-error" data-error-for="name" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
           {copy.errors.name}
         </p>
       </div>
@@ -92,7 +103,7 @@ const { copy } = Astro.props;
           autocomplete="tel"
           required
         />
-        <p data-error-for="phone" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
+        <p id="contact-phone-error" data-error-for="phone" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
           {copy.errors.phone}
         </p>
       </div>
@@ -106,12 +117,12 @@ const { copy } = Astro.props;
         placeholder={copy.messagePlaceholder}
         required
       />
-      <p data-error-for="message" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
+      <p id="contact-message-error" data-error-for="message" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
         {copy.errors.message}
       </p>
     </div>
     <div class="flex flex-col gap-3">
-      <Button type="submit" variant="whatsapp" size="lg" block icon="whatsapp">{copy.submitLabel}</Button>
+      <Button type="submit" variant="whatsapp" size="lg" block icon="whatsapp" disabled={!hasPhone}>{copy.submitLabel}</Button>
       <p class="text-[13px] leading-5 text-ink-muted">{copy.note}</p>
     </div>
   </form>

@@ -22,10 +22,20 @@ interface ContactCard {
   href?: string;
   external?: true;
   highlight?: true;
+  disabled?: boolean;
 }
 
 const { copy } = Astro.props;
 const phone = whatsapp.phone;
+const hasPhone = whatsappPhone(phone) !== '';
+
+const phoneCard: ContactCard = {
+  icon: 'phone',
+  label: copy.phone.label,
+  value: formatPhoneDisplay(phone),
+  helper: copy.phone.helper,
+  href: `tel:+${whatsappPhone(phone)}`,
+};
 
 const cards: ContactCard[] = [
   {
@@ -33,17 +43,13 @@ const cards: ContactCard[] = [
     label: copy.whatsapp.label,
     value: formatPhoneDisplay(phone),
     helper: copy.whatsapp.helper,
-    href: whatsappTextUrl(phone, copy.whatsapp.prefill),
+    // Without digits the card has no link, so it reads as unavailable.
+    href: hasPhone ? whatsappTextUrl(phone, copy.whatsapp.prefill) : undefined,
     external: true,
     highlight: true,
+    disabled: !hasPhone,
   },
-  {
-    icon: 'phone',
-    label: copy.phone.label,
-    value: formatPhoneDisplay(phone),
-    helper: copy.phone.helper,
-    href: `tel:+${whatsappPhone(phone)}`,
-  },
+  ...(hasPhone ? [phoneCard] : []),
   {
     icon: 'map-pin',
     label: copy.address.label,
@@ -85,6 +91,7 @@ const cards: ContactCard[] = [
           class:list={[
             'flex flex-col rounded-card p-5',
             card.highlight ? 'bg-whatsapp' : 'border border-line bg-surface-raised',
+            card.disabled ? 'opacity-[.45]' : '',
           ]}
         >
           <span

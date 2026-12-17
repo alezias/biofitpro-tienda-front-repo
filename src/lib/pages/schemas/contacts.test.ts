@@ -15,7 +15,7 @@ const makeContacts = () => ({
     },
     phone: { label: 'Teléfono', helper: 'Llamadas y mensajes' },
     address: { label: 'Dirección' },
-    hours: { label: 'Horario', helper: 'Pedidos todos los días' },
+    hours: { label: 'Horario', helper: 'Escríbenos y te respondemos' },
     tiktok: { label: 'TikTok', helper: 'Novedades y combos' },
     instagram: { label: 'Instagram', helper: 'Fotos y promociones' },
   },
