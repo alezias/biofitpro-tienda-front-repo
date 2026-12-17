@@ -72,7 +72,7 @@ The brief section 5 mapping holds. Additions and precise rules:
   "phoneDisplay": "0963744467",          // shown on pages; never a link outside production (D3)
   "city": "Quito, Ecuador",
   "address": "Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina",
-  "hours": "9:00 a 17:00",
+  "hours": "Lunes a viernes, 9:00 a 17:00",
   "tiktok":    { "handle": "@biofitpro.ec", "url": "https://www.tiktok.com/@biofitpro.ec" },
   "instagram": { "handle": "@biofitproec", "url": "https://www.instagram.com/biofitproec/" },
   "linktree": "https://linktr.ee/biofitproec",

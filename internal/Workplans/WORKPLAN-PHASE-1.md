@@ -37,14 +37,14 @@ The rules of `internal/README.md` section 2 apply. Phase rules:
 | D2 | Catalog fields are optional additions (incl. `freeShipping`, `variantKind`) | proposed | 1.1a |
 | D3 | Two WhatsApp numbers via `resolveWhatsappNumber()` | decided (brief) | 1.3a |
 | D4 | Settings reach the browser only as `data-*` | proposed | 1.3a, 1.5a |
-| D5 | `store.json`; WhatsApp number only in `whatsapp.json` | proposed (deviates from brief) | 1.3a |
-| D6 | CMS-edited images in page copy, not settings | proposed (deviates from brief) | 2.1a, 2.2a |
+| D5 | `store.json`; WhatsApp number only in `whatsapp.json` | decided (user, 2026-12-16; deviates from brief) | 1.3a |
+| D6 | CMS-edited images in page copy, not settings | decided (user, 2026-12-16; deviates from brief) | 2.1a, 2.2a |
 | D7 | Spanish routes via `src/lib/routes.ts` | proposed | 1.5a, 1.6a |
 | D8 | Static listing pages, chips are links, client sort and load-more | proposed | 2.3a |
 | D9 | Light theme only | proposed | 1.4a |
 | D10 | User's answers to the brief's open items | decided (user) | 2.1a, 2.2a, 2.7a |
 
-The user approves D2 and D4 to D9 with this plan; D5 and D6 change the brief and need an explicit yes.
+The user approves D2, D4 and D7 to D9 with this plan. D5 and D6 were approved on 2026-12-16.
 
 ## 4. Waves
 
@@ -177,7 +177,7 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 
 #### 3.1a SEO — after wave 2 · `[shared]` `[build]` · M
 
-- **Do:** `site` in `astro.config.mjs` from env `SITE_URL` (fallback the Pages URL); `@astrojs/sitemap` (new dependency: Lead's call, `--own-install`) or a hand-written `sitemap.xml.ts` endpoint (preferred if under an hour: no dependency); `public/robots.txt`; per-page title and description from page copy; Open Graph tags and a default OG image; product JSON-LD (name, brand, sku, offers with USD price and `InStock`/`OutOfStock` from variants).
+- **Do:** `site` in `astro.config.mjs` from env `SITE_URL` (placeholder fallback `https://biofitpro-store.pages.dev` until the user sets the subdomain on Dec 17); `@astrojs/sitemap` (new dependency: Lead's call, `--own-install`) or a hand-written `sitemap.xml.ts` endpoint (preferred if under an hour: no dependency); `public/robots.txt`; per-page title and description from page copy; Open Graph tags and a default OG image; product JSON-LD (name, brand, sku, offers with USD price and `InStock`/`OutOfStock` from variants).
 - **Done when:** a test of the JSON-LD builder; the sitemap lists every route; Rich Results test of one product page noted.
 
 #### 3.2a Motion — after wave 2 · S (droppable)
