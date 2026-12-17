@@ -1,65 +1,122 @@
 template: "home"
 meta: {}
+heroVariant: "lifestyle"
 hero:
-  title: "Good gear for long builds."
-  text: "Heavyweight tees, walnut desk goods and coffee roasted the week it ships. Small-batch things for the hours nobody sees."
-  ctaPrimary:
-    label: "Shop apparel"
-    href: "/tienda/apparel/"
-  ctaSecondary:
-    label: "Fresh coffee"
-    href: "/tienda/coffee/"
-  note: "Ships worldwide from one small warehouse. 30-day returns, no forms."
-  image:
-    src: "../../assets/pages/hero.jpg"
-    alt: "Walnut desk setup with laptop and coffee"
-themeBar:
-  text: "This store is a free Astro theme."
-  cta:
-    label: "Get it on GitHub"
-    href: "https://github.com"
-  cta2:
-    label: "All themes & Pro"
-    href: "https://example.com"
-collections:
-  title: "Shop by collection"
-products:
-  title: "Everything we make"
-  countLabel: "products"
-values:
-  - title: "Made to be used up"
-    text: "220 gsm cotton, solid walnut, merino felt. Materials that wear in, not out."
-  - title: "Roasted this week"
-    text: "Coffee leaves the roaster on Monday and your doorstep by Friday. Date on every bag."
-  - title: "Returns without forms"
-    text: "30 days, reply to your order email, done. If it's not right, it goes back."
-quote:
-  text: "“The hoodie survived two winters and a hundred deploys. The coffee is the reason the deploys shipped.”"
-  author: "Jamie R., customer since 2024"
-colophon:
-  eyebrow: "njx-store · free ecommerce theme for Astro"
-  title: "This whole store is a theme. Take it."
-  text: "Everything you just clicked — cart, search, favorites, dark mode, checkout — is njx-store Lite, a static storefront you can fork today. Point one env var at your Shopify store and these same pages rebuild from your real catalog, hosted checkout included."
-  ctaPrimary:
-    label: "Get the theme on GitHub"
-    href: "https://github.com"
-  ctaSecondary:
-    label: "How it works"
-    href: "/nosotros/#theme"
-  ctaThemes:
-    label: "All themes & Pro"
-    href: "https://example.com"
-  stack:
-    - strong: "Astro 5 + Tailwind v4"
-      text: "— 18 static pages, zero client framework"
-    - strong: "Node.js build"
-      text: "— data layer runs at build time, ships pure HTML"
-    - strong: "Shopify Storefront API"
-      text: "— live products, cart and hosted checkout"
-    - strong: "Cloudflare Pages"
-      text: "— deploys in seconds on the free tier"
-  env:
-    prefix: "COMMERCE_PROVIDER="
-    value: "shopify"
-    copyValue: "COMMERCE_PROVIDER=shopify"
-    copiedLabel: "Copied ✓"
+  eyebrow: "Nutrición deportiva y bienestar"
+  headline: "Tu mejor versión empieza *por dentro*"
+  lead: "Proteínas, creatinas, vitaminas y más, de marcas que confían los que entrenan. Elige, pide por WhatsApp y recíbelo en casa."
+  primaryButton:
+    label: "Ver productos"
+    href: "/tienda/"
+  whatsappButtonLabel: "Pedir por WhatsApp"
+  chips:
+    - "Envío gratis desde $30"
+    - "Marcas reconocidas"
+categories:
+  eyebrow: "Categorías"
+  title: "Encuentra lo que *buscas*"
+  link:
+    label: "Ver toda la tienda"
+    href: "/tienda/"
+  handles:
+    - "proteinas"
+    - "creatinas"
+    - "perdida-de-peso"
+    - "volumen-y-curvas"
+    - "suplementos-y-vitaminas"
+    - "cuidado-femenino"
+    - "potencia-masculina"
+    - "vitaminas-para-ninos"
+featured:
+  eyebrow: "Destacados"
+  title: "Lo más pedido de la *semana*"
+  link:
+    label: "Ver todos"
+    href: "/tienda/"
+howToOrder:
+  eyebrow: "Cómo pedir"
+  title: "Hecho para que *pedir* sea fácil"
+  steps:
+    - number: "01"
+      title: "Elige tus productos"
+      text: "Explora la tienda y agrega al carrito lo que necesitas."
+    - number: "02"
+      title: "Envía tu pedido"
+      text: "Con un toque se abre WhatsApp con tu pedido listo. Te confirmamos en minutos."
+    - number: "03"
+      title: "Paga y recibe"
+      text: "Efectivo, transferencia o tarjeta (6% adicional con tarjeta o PayPal)."
+    - number: "04"
+      title: "Entrega rápida"
+      text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde $30."
+  button:
+    label: "Empezar mi pedido"
+    href: "/tienda/"
+goals:
+  eyebrow: "Tu objetivo"
+  title: "Elige tu *meta*, nosotros el resto"
+  lead: "Ganar masa, energía y rendimiento, bienestar y piel: tres rutas con productos que funcionan juntos."
+  items:
+    - number: "01"
+      title: "Ganar masa"
+      text: "Proteínas, mass gainers y creatina para construir músculo y recuperarte mejor."
+      link:
+        label: "Ver proteínas"
+        href: "/tienda/proteinas/"
+    - number: "02"
+      title: "Energía y rendimiento"
+      text: "Creatina y suplementos para entrenar más fuerte y mantener el ritmo del día."
+      link:
+        label: "Ver creatinas"
+        href: "/tienda/creatinas/"
+    - number: "03"
+      title: "Bienestar y piel"
+      text: "Colágeno, omega y vitaminas para sentirte bien por dentro y verte bien por fuera."
+      link:
+        label: "Ver bienestar"
+        href: "/tienda/"
+combos:
+  eyebrow: "Combos"
+  title: "Arma tu *combo*"
+  lead: "Combina productos que se potencian entre sí y paga menos que comprándolos por separado."
+  link:
+    label: "Ver todos los combos"
+    href: "/tienda/combos/"
+  buttonLabel: "Pedir combo"
+faq:
+  eyebrow: "Preguntas frecuentes"
+  title: "Lo que más nos *preguntan*"
+  lead: "Pagos, entregas y envío gratis. ¿Otra duda? Escríbenos por WhatsApp."
+  askLabel: "Preguntar por WhatsApp"
+  items:
+    - question: "¿Qué medios de pago reciben?"
+      answer: "Efectivo, transferencias y tarjeta de crédito o PayPal (6% adicional)."
+    - question: "¿Cuánto demora el envío?"
+      answer: "En Quito se entrega el mismo día que realizas el pedido. En provincia, de 24 a 48 horas desde que te llega la guía de Servientrega."
+    - question: "¿Cuál es el valor del envío?"
+      answer: "Varía según la zona y te lo confirmamos al hacer tu pedido. Si tu compra es desde $30, el envío es gratis."
+offers:
+  eyebrow: "Ofertas por WhatsApp"
+  title: "Entérate primero de promos y *combos*"
+  lead: "Déjanos tu número y te escribimos cuando haya ofertas. Sin spam."
+  fieldLabel: "Tu WhatsApp"
+  placeholder: "09XXXXXXXX"
+  buttonLabel: "Quiero recibir ofertas"
+  helper: "Puedes dejar de recibir mensajes cuando quieras."
+social:
+  eyebrow: "Redes"
+  title: "Síguenos en *redes*"
+  lead: "Novedades, combos y consejos en Instagram y TikTok."
+  instagram:
+    followLabel: "Seguir"
+    profileLabel: "Ver perfil en Instagram"
+    posts:
+      - href: "https://www.instagram.com/biofitproec/"
+      - href: "https://www.instagram.com/biofitproec/"
+      - href: "https://www.instagram.com/biofitproec/"
+      - href: "https://www.instagram.com/biofitproec/"
+      - href: "https://www.instagram.com/biofitproec/"
+      - href: "https://www.instagram.com/biofitproec/"
+  tiktok:
+    followLabel: "Seguir"
+    fallbackLabel: "Ver perfil en TikTok"

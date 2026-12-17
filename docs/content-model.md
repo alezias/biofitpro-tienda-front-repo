@@ -146,43 +146,92 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 
 ### `home.yaml` (`template: "home"`)
 
+The nine sections of the home page, in page order: the banner, then the sections that follow it.
+Each section heading has `eyebrow`, `title` and, where the design has one, `lead` and `link`.
+Words between `*asterisks*` in a heading or the banner headline are emphasized.
+
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
+| `heroVariant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo) or producto (packshots and a product card). | Variante de portada |
 | `hero` | group | Top banner of the home page. | Portada |
-| `hero.title` | text | Main heading. | Título |
-| `hero.text` | text | Paragraph under the heading. | Texto |
-| `hero.ctaPrimary` | link | Main button. | Botón principal |
-| `hero.ctaSecondary` | link | Second button. | Botón secundario |
-| `hero.note` | text | Small print under the buttons. | Nota |
-| `hero.image` | image | Large picture beside the heading. | Imagen |
-| `themeBar` | group | Strip under the banner. | Franja |
-| `themeBar.text` | text | Text of the strip. | Texto |
-| `themeBar.cta` | link | First link. | Enlace 1 |
-| `themeBar.cta2` | link | Second link. | Enlace 2 |
-| `collections.title` | text | Heading of the categories section. | Título de categorías |
-| `products.title` | text | Heading of the products section. | Título de productos |
-| `products.countLabel` | text | Text after the number of products, e.g. "productos". | Texto del contador |
-| `values` | list of group | Short blocks on what the store stands for. | Valores |
-| `values[].title` | text | Heading. | Título |
-| `values[].text` | text | Paragraph. | Texto |
-| `quote.text` | text | The quote. | Cita |
-| `quote.author` | text | Who said it. | Autor |
-| `colophon` | group | Closing section of the home page. | Cierre |
-| `colophon.eyebrow` | text | Small line above the heading. | Antetítulo |
-| `colophon.title` | text | Heading. | Título |
-| `colophon.text` | text | Paragraph. | Texto |
-| `colophon.ctaPrimary` | link | Main button. | Botón principal |
-| `colophon.ctaSecondary` | link | Second button. | Botón secundario |
-| `colophon.ctaThemes` | link | Third link. | Enlace adicional |
-| `colophon.stack` | list of group | List of highlighted items. | Lista destacada |
-| `colophon.stack[].strong` | text | Highlighted word. | Palabra destacada |
-| `colophon.stack[].text` | text | Text after it. | Texto |
-| `colophon.env` | group | Copyable line. | Línea copiable |
-| `colophon.env.prefix` | text | Text before the value. | Prefijo |
-| `colophon.env.value` | text | Value shown. | Valor mostrado |
-| `colophon.env.copyValue` | text | Value the copy button copies. | Valor copiado |
-| `colophon.env.copiedLabel` | text | Shown after copying, e.g. "¡Copiado!". | Texto al copiar |
+| `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
+| `hero.headline` | text | Main heading. Words between *asterisks* are emphasized. | Título |
+| `hero.lead` | text | Paragraph under the headline. | Texto |
+| `hero.primaryButton` | link | Main button. | Botón principal |
+| `hero.whatsappButtonLabel` | text | Text of the button that opens WhatsApp. The number comes from the settings. | Botón de WhatsApp |
+| `hero.chips` | list of text (2) | Two small badges, e.g. the free-shipping note. | Etiquetas |
+| `hero.featuredProduct` | text (optional) | Handle of the product whose card sits on the picture (its file name in `src/content/products/`). | Producto de la tarjeta |
+| `hero.image` | group (optional) | Large picture beside the headline (lifestyle variant). | Imagen de portada |
+| `hero.image.src` | image | An image file under `src/assets/`. | Imagen |
+| `hero.image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
+| `categories` | group | Category tiles. | Categorías |
+| `categories.eyebrow` | text | Small line above the title. | Antetítulo |
+| `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `categories.link` | link | Link beside the title. | Enlace de la sección |
+| `categories.handles` | list of text (8) | Handle of one category tile: its file name in `src/content/categories/`. The eight tiles, in order. | Categorías mostradas |
+| `featured` | group | Featured products: the products flagged as featured in the catalog. | Destacados |
+| `featured.eyebrow` | text | Small line above the title. | Antetítulo |
+| `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `featured.link` | link | Link beside the title. | Enlace de la sección |
+| `howToOrder` | group | How to order, in four steps. | Cómo pedir |
+| `howToOrder.eyebrow` | text | Small line above the title. | Antetítulo |
+| `howToOrder.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `howToOrder.steps` | list of group (4) | The four steps, in order. | Pasos |
+| `howToOrder.steps[].number` | text | Number on the step, e.g. `01`. | Número |
+| `howToOrder.steps[].title` | text | Heading of the step. | Título del paso |
+| `howToOrder.steps[].text` | text | Paragraph of the step. | Texto del paso |
+| `howToOrder.button` | link | Button that starts an order; it goes to the shop. | Botón de inicio de pedido |
+| `goals` | group | Goals: three routes to choose from. | Tu objetivo |
+| `goals.eyebrow` | text | Small line above the title. | Antetítulo |
+| `goals.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `goals.lead` | text | Paragraph under the title. | Texto |
+| `goals.items` | list of group (3) | The three goal cards, in order. | Objetivos |
+| `goals.items[].number` | text | Number on the card, e.g. `01`. | Número |
+| `goals.items[].title` | text | Heading of the goal. | Título del objetivo |
+| `goals.items[].text` | text | Paragraph of the goal. | Texto del objetivo |
+| `goals.items[].image` | group (optional) | Picture of the goal. | Imagen del objetivo |
+| `goals.items[].image.src` | image | An image file under `src/assets/`. | Imagen |
+| `goals.items[].image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
+| `goals.items[].link` | link | Link to a category or to the shop. | Enlace del objetivo |
+| `combos` | group | Combos: the products flagged as combos. | Combos |
+| `combos.eyebrow` | text | Small line above the title. | Antetítulo |
+| `combos.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `combos.lead` | text | Paragraph under the title. | Texto |
+| `combos.link` | link | Link beside the title, to all the combos. | Enlace de la sección |
+| `combos.buttonLabel` | text | Button of each combo card; it opens WhatsApp with an order for that combo. | Botón de pedido |
+| `faq` | group | Frequently asked questions. | Preguntas frecuentes |
+| `faq.eyebrow` | text | Small line above the title. | Antetítulo |
+| `faq.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `faq.lead` | text | Paragraph under the title. | Texto |
+| `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
+| `faq.items` | list of group (3) | The three questions shown, in order. The first one is open. | Preguntas |
+| `faq.items[].question` | text | Question. | Pregunta |
+| `faq.items[].answer` | text | Answer. | Respuesta |
+| `offers` | group | Offers by WhatsApp: a phone number field and a button. | Ofertas por WhatsApp |
+| `offers.eyebrow` | text | Small line above the title. | Antetítulo |
+| `offers.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `offers.lead` | text | Paragraph under the title. | Texto |
+| `offers.fieldLabel` | text | Label of the phone number field. | Etiqueta del campo |
+| `offers.placeholder` | text | Example text inside the phone number field. | Ejemplo en el campo |
+| `offers.buttonLabel` | text | Button under the field. | Texto del botón |
+| `offers.helper` | text | Small note under the button. | Nota |
+| `social` | group | Social networks: Instagram and TikTok. | Redes |
+| `social.eyebrow` | text | Small line above the title. | Antetítulo |
+| `social.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `social.lead` | text | Paragraph under the title. | Texto |
+| `social.instagram` | group | Instagram card. | Instagram |
+| `social.instagram.followLabel` | text | Text of the follow button. | Botón seguir |
+| `social.instagram.profileLabel` | text | Text of the button that opens the profile. | Botón del perfil |
+| `social.instagram.posts` | list of group (6) | The six latest posts, in order. | Publicaciones |
+| `social.instagram.posts[].image` | group (optional) | Picture of the post. | Imagen de la publicación |
+| `social.instagram.posts[].image.src` | image | An image file under `src/assets/`. | Imagen |
+| `social.instagram.posts[].image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
+| `social.instagram.posts[].href` | text | Link to the post. The profile link until the post links are known. | Enlace de la publicación |
+| `social.instagram.posts[].video` | yes/no (default no) | Whether the post is a video; it gets a play mark. | Es video |
+| `social.tiktok` | group | TikTok card. | TikTok |
+| `social.tiktok.followLabel` | text | Text of the follow button. | Botón seguir |
+| `social.tiktok.fallbackLabel` | text | Link to the TikTok profile, shown when the embed is blocked. | Enlace de respaldo |
 
 ### `collection.yaml` (`template: "collection"`) (every category page)
 

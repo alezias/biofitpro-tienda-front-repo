@@ -1,75 +1,204 @@
-/** The `home` page (Inicio): src/content/pages/home.yaml. */
+/**
+ * Copy of the home page (src/content/pages/home.yaml): the nine sections of the page.
+ * The `pages` union in ../schema.ts adds the `template` field.
+ *
+ * Headings take words between *asterisks* to mark them for emphasis.
+ * Each field's .describe() text is its explanation in docs/content-model.md (the master glossary).
+ */
 import { z } from 'astro/zod';
-import {
-  type ImageFactory,
-  link,
-  meta,
-  picture,
-  text,
-  textBlock,
-} from '../shared';
+import { type ImageFactory, link, meta, picture, text } from '../shared';
 
-export const homeSchema = (image: ImageFactory) =>
-  z.object({
-    meta,
-    hero: z
-      .object({
-        title: text('Main heading of the home page.'),
-        text: text('Paragraph under the heading.'),
-        ctaPrimary: link.describe('Main button.'),
-        ctaSecondary: link.describe('Second button.'),
-        note: text('Small print under the buttons.'),
-        image: picture(image).describe('Large picture beside the heading.'),
-      })
-      .describe('Top banner of the home page.'),
-    themeBar: z
-      .object({
-        text: text('Text of the strip.'),
-        cta: link.describe('First link.'),
-        cta2: link.describe('Second link.'),
-      })
-      .describe('Strip under the banner.'),
-    collections: z
-      .object({ title: text('Heading of the categories section.') })
-      .describe('Categories section.'),
-    products: z
-      .object({
-        title: text('Heading of the products section.'),
-        countLabel: text('Text after the number of products, e.g. "products".'),
-      })
-      .describe('Products section.'),
-    values: z
-      .array(textBlock)
-      .describe(
-        'Short blocks on what the store stands for (heading + paragraph each).',
+const heading = z
+  .object({
+    eyebrow: text('Small line above the title.'),
+    title: text('Heading. Words between *asterisks* are emphasized.'),
+  })
+  .describe('Heading of a section.');
+
+export function homeSchema(image: ImageFactory) {
+  const photo = picture(image);
+
+  const hero = z
+    .object({
+      eyebrow: text('Small line above the headline.'),
+      headline: text('Main heading. Words between *asterisks* are emphasized.'),
+      lead: text('Paragraph under the headline.'),
+      primaryButton: link.describe('Main button.'),
+      whatsappButtonLabel: text(
+        'Text of the button that opens WhatsApp. The number comes from the settings.',
       ),
-    quote: z
-      .object({ text: text('The quote.'), author: text('Who said it.') })
-      .describe('A quote between sections.'),
-    colophon: z
-      .object({
-        eyebrow: text('Small line above the heading.'),
-        title: text('Heading.'),
-        text: text('Paragraph.'),
-        ctaPrimary: link.describe('Main button.'),
-        ctaSecondary: link.describe('Second button.'),
-        ctaThemes: link.describe('Third link.'),
-        stack: z
-          .array(
-            z.object({
-              strong: text('Highlighted word.'),
-              text: text('Text after it.'),
-            }),
-          )
-          .describe('List of highlighted items.'),
-        env: z
-          .object({
-            prefix: text('Text before the copyable value.'),
-            value: text('Value shown.'),
-            copyValue: text('Value copied by the copy button.'),
-            copiedLabel: text('Shown after copying, e.g. "Copied".'),
-          })
-          .describe('Copyable line.'),
-      })
-      .describe('Closing section of the home page.'),
-  });
+      chips: z
+        .array(text('One small badge under the buttons.'))
+        .length(2)
+        .describe('Two small badges, e.g. the free-shipping note.'),
+      featuredProduct: text(
+        'Handle of the product whose card sits on the picture (its file name in src/content/products/).',
+      ).optional(),
+      image: photo
+        .describe('Large picture beside the headline (lifestyle variant).')
+        .optional(),
+    })
+    .describe('Top banner of the home page.');
+
+  const categories = heading
+    .extend({
+      link: link.describe('Link beside the title.'),
+      handles: z
+        .array(
+          text(
+            'Handle of one category tile: its file name in src/content/categories/.',
+          ),
+        )
+        .length(8)
+        .describe('The eight category tiles, in order.'),
+    })
+    .describe('Category tiles.');
+
+  const featured = heading
+    .extend({
+      link: link.describe('Link beside the title.'),
+    })
+    .describe(
+      'Featured products: the products flagged as featured in the catalog.',
+    );
+
+  const howToOrder = heading
+    .extend({
+      steps: z
+        .array(
+          z
+            .object({
+              number: text('Number on the step, e.g. "01".'),
+              title: text('Heading of the step.'),
+              text: text('Paragraph of the step.'),
+            })
+            .describe('One step.'),
+        )
+        .length(4)
+        .describe('The four steps, in order.'),
+      button: link.describe(
+        'Button that starts an order; it goes to the shop.',
+      ),
+    })
+    .describe('How to order, in four steps.');
+
+  const goals = heading
+    .extend({
+      lead: text('Paragraph under the title.'),
+      items: z
+        .array(
+          z
+            .object({
+              number: text('Number on the card, e.g. "01".'),
+              title: text('Heading of the goal.'),
+              text: text('Paragraph of the goal.'),
+              image: photo.describe('Picture of the goal.').optional(),
+              link: link.describe('Link to a category or to the shop.'),
+            })
+            .describe('One goal card.'),
+        )
+        .length(3)
+        .describe('The three goal cards, in order.'),
+    })
+    .describe('Goals: three routes to choose from.');
+
+  const combos = heading
+    .extend({
+      lead: text('Paragraph under the title.'),
+      link: link.describe('Link beside the title, to all the combos.'),
+      buttonLabel: text(
+        'Button of each combo card; it opens WhatsApp with an order for that combo.',
+      ),
+    })
+    .describe('Combos: the products flagged as combos.');
+
+  const faq = heading
+    .extend({
+      lead: text('Paragraph under the title.'),
+      askLabel: text('Button under the questions; it opens WhatsApp.'),
+      items: z
+        .array(
+          z
+            .object({
+              question: text('Question.'),
+              answer: text('Answer.'),
+            })
+            .describe('One question and its answer.'),
+        )
+        .length(3)
+        .describe(
+          'The three questions shown, in order. The first one is open.',
+        ),
+    })
+    .describe('Frequently asked questions.');
+
+  const offers = heading
+    .extend({
+      lead: text('Paragraph under the title.'),
+      fieldLabel: text('Label of the phone number field.'),
+      placeholder: text('Example text inside the phone number field.'),
+      buttonLabel: text('Button under the field.'),
+      helper: text('Small note under the button.'),
+    })
+    .describe('Offers by WhatsApp: a phone number field and a button.');
+
+  const social = heading
+    .extend({
+      lead: text('Paragraph under the title.'),
+      instagram: z
+        .object({
+          followLabel: text('Text of the follow button.'),
+          profileLabel: text('Text of the button that opens the profile.'),
+          posts: z
+            .array(
+              z
+                .object({
+                  image: photo.describe('Picture of the post.').optional(),
+                  href: text(
+                    'Link to the post. The profile link until the post links are known.',
+                  ),
+                  video: z
+                    .boolean()
+                    .default(false)
+                    .describe(
+                      'Whether the post is a video; it gets a play mark.',
+                    ),
+                })
+                .describe('One post tile.'),
+            )
+            .length(6)
+            .describe('The six latest posts, in order.'),
+        })
+        .describe('Instagram card.'),
+      tiktok: z
+        .object({
+          followLabel: text('Text of the follow button.'),
+          fallbackLabel: text(
+            'Link to the TikTok profile, shown when the embed is blocked.',
+          ),
+        })
+        .describe('TikTok card.'),
+    })
+    .describe('Social networks: Instagram and TikTok.');
+
+  return z
+    .object({
+      meta,
+      heroVariant: z
+        .enum(['lifestyle', 'producto'])
+        .default('lifestyle')
+        .describe(
+          'Hero variant: lifestyle (full-width photo) or producto (packshots and a product card).',
+        ),
+      hero,
+      categories,
+      featured,
+      howToOrder,
+      goals,
+      combos,
+      faq,
+      offers,
+      social,
+    })
+    .describe('Copy of the home page.');
+}
