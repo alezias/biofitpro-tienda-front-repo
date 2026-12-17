@@ -77,6 +77,35 @@ describe('toProduct', () => {
     expect(p.images[0]?.src).toBe('/s.webp');
   });
 
+  it('keeps the build-time image of a local file as the source, and not a path without build data', () => {
+    const meta = {
+      src: '/_astro/whey.webp',
+      width: 800,
+      height: 800,
+      format: 'webp',
+    };
+    const local = toProduct(
+      productEntry('whey', { images: [{ src: meta, alt: 'whey' }] }),
+    );
+    const remote = toProduct(
+      productEntry('x', {
+        images: [{ src: 'https://cdn.example/x.webp', alt: 'x' }],
+      }),
+    );
+    const bare = toProduct(
+      productEntry('y', {
+        images: [{ src: { src: '/_astro/y.webp' }, alt: 'y' }],
+      }),
+    );
+    expect(local.images).toEqual([
+      { src: '/_astro/whey.webp', alt: 'whey', source: meta },
+    ]);
+    expect(remote.images).toEqual([
+      { src: 'https://cdn.example/x.webp', alt: 'x' },
+    ]);
+    expect(bare.images).toEqual([{ src: '/_astro/y.webp', alt: 'y' }]);
+  });
+
   it('derives plain text from the Markdown body', () => {
     const p = toProduct(
       productEntry(

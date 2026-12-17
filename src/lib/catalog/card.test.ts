@@ -1,0 +1,200 @@
+import { describe, expect, it } from 'vitest';
+import type { Product, ProductVariant } from '../commerce';
+import { cardBadges, cardMeta, priceIsFrom, usd } from './card';
+
+const money = (amount: number) => ({ amount, currency: 'USD' });
+
+function variant(
+  n: number,
+  over: Partial<ProductVariant> = {},
+): ProductVariant {
+  return {
+    id: `v${n}`,
+    sku: `BFP-TST-${n}`,
+    title: `Variante ${n}`,
+    price: money(15),
+    available: true,
+    ...over,
+  };
+}
+
+function makeProduct(over: Partial<Product> = {}): Product {
+  return {
+    id: 'p',
+    handle: 'p',
+    title: 'Producto',
+    sku: 'BFP-TST-000',
+    description: '',
+    images: [],
+    price: money(15),
+    variants: [variant(1)],
+    tags: [],
+    collectionHandles: [],
+    ...over,
+  };
+}
+
+describe('usd', () => {
+  it.each([
+    [15, '$15.00'],
+    [12.5, '$12.50'],
+    [0, '$0.00'],
+  ])('formats %d as %s', (amount, text) => {
+    expect(usd(amount)).toBe(text);
+  });
+});
+
+describe('priceIsFrom', () => {
+  it('is false when every variant costs the product price', () => {
+    const p = makeProduct({ variants: [variant(1), variant(2)] });
+    expect(priceIsFrom(p)).toBe(false);
+  });
+
+  it('is true when one variant costs more than the lowest price', () => {
+    const p = makeProduct({
+      variants: [variant(1), variant(2, { price: money(18) })],
+    });
+    expect(priceIsFrom(p)).toBe(true);
+  });
+});
+
+describe('cardMeta', () => {
+  it('shows the size alone when the product has no choices', () => {
+    expect(cardMeta(makeProduct({ size: '120 cápsulas' }))).toBe(
+      '120 cápsulas',
+    );
+  });
+
+  it('shows the size, then the flavor count in plural', () => {
+    const p = makeProduct({
+      size: '4 lb',
+      variantKind: 'flavor',
+      variants: [variant(1), variant(2)],
+    });
+    expect(cardMeta(p)).toBe('4 lb · 2 sabores');
+  });
+
+  it('uses the singular for one flavor', () => {
+    const p = makeProduct({ size: '300 g', variantKind: 'flavor' });
+    expect(cardMeta(p)).toBe('300 g · 1 sabor');
+  });
+
+  it('shows the option count for an option product', () => {
+    const p = makeProduct({
+      size: '900 g',
+      variantKind: 'option',
+      variants: [variant(1), variant(2), variant(3), variant(4)],
+    });
+    expect(cardMeta(p)).toBe('900 g · 4 opciones');
+  });
+
+  it('uses the singular for one option', () => {
+    const p = makeProduct({ variantKind: 'option' });
+    expect(cardMeta(p)).toBe('1 opción');
+  });
+
+  it('shows only the count when the size is missing', () => {
+    const p = makeProduct({
+      variantKind: 'flavor',
+      variants: [variant(1), variant(2), variant(3)],
+    });
+    expect(cardMeta(p)).toBe('3 sabores');
+  });
+
+  it('shows no count for a product with variants but no variant kind', () => {
+    const p = makeProduct({ size: '1 lb', variants: [variant(1), variant(2)] });
+    expect(cardMeta(p)).toBe('1 lb');
+  });
+
+  it('shows no count for a choice kind when the product has no variants', () => {
+    const p = makeProduct({
+      size: '1 lb',
+      variantKind: 'option',
+      variants: [],
+    });
+    expect(cardMeta(p)).toBe('1 lb');
+  });
+
+  it('returns an empty line when there is nothing to show', () => {
+    expect(cardMeta(makeProduct())).toBe('');
+  });
+
+  it('counts the contents of a combo in plural and in singular', () => {
+    const three = makeProduct({
+      isCombo: true,
+      includes: ['A', 'B', 'C'],
+    });
+    const one = makeProduct({ isCombo: true, includes: ['A'] });
+    expect(cardMeta(three)).toBe('3 productos');
+    expect(cardMeta(one)).toBe('1 producto');
+  });
+
+  it('puts the size before the contents of a combo', () => {
+    const p = makeProduct({
+      size: '2 kg',
+      isCombo: true,
+      includes: ['A', 'B'],
+    });
+    expect(cardMeta(p)).toBe('2 kg · 2 productos');
+  });
+
+  it('shows nothing for a combo with no contents, and ignores its choice kind', () => {
+    const empty = makeProduct({ isCombo: true, includes: [] });
+    const withKind = makeProduct({
+      isCombo: true,
+      includes: [],
+      variantKind: 'flavor',
+      variants: [variant(1), variant(2)],
+    });
+    expect(cardMeta(empty)).toBe('');
+    expect(cardMeta(withKind)).toBe('');
+  });
+});
+
+describe('cardBadges', () => {
+  it('shows no badge for a plain available product', () => {
+    expect(cardBadges(makeProduct())).toEqual([]);
+  });
+
+  it('shows the combo badge for a combo', () => {
+    expect(cardBadges(makeProduct({ isCombo: true }))).toEqual(['combo']);
+  });
+
+  it('shows the offer badge for a promo or for a compare-at price', () => {
+    expect(cardBadges(makeProduct({ promo: '3 x $50.00' }))).toEqual([
+      'oferta',
+    ]);
+    expect(cardBadges(makeProduct({ compareAtPrice: money(20) }))).toEqual([
+      'oferta',
+    ]);
+  });
+
+  it('shows the free shipping badge only when the flag is set', () => {
+    expect(cardBadges(makeProduct({ freeShipping: true }))).toEqual(['envio']);
+    expect(cardBadges(makeProduct({ freeShipping: false }))).toEqual([]);
+  });
+
+  it('shows sold out when no variant is available, and not when one is', () => {
+    const soldOut = makeProduct({
+      variants: [
+        variant(1, { available: false }),
+        variant(2, { available: false }),
+      ],
+    });
+    const partly = makeProduct({
+      variants: [variant(1, { available: false }), variant(2)],
+    });
+    expect(cardBadges(soldOut)).toEqual(['agotado']);
+    expect(cardBadges(partly)).toEqual([]);
+  });
+
+  it('stacks the badges in the order combo, offer, free shipping, sold out', () => {
+    const p = makeProduct({
+      isCombo: true,
+      promo: '2 x $20.00',
+      freeShipping: true,
+      variants: [variant(1, { available: false })],
+    });
+    expect(cardBadges(p)).toEqual(['combo', 'oferta', 'envio', 'agotado']);
+  });
+});

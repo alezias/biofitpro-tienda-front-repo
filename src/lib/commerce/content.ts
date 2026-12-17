@@ -4,16 +4,33 @@
  * Markdown/YAML files, or the Shopify loader at build time), pages get the same
  * provider-agnostic `Product` / `Collection` shapes.
  */
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+
+import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
 import type { Collection, Product, ProductImage } from './types';
 
 type ProductEntry = CollectionEntry<'products'>;
 type CategoryEntry = CollectionEntry<'categories'>;
 type ImageData = ProductEntry['data']['images'][number];
 
+/** True when a local image carries Astro's build data, not just its path. The schema types it loosely. */
+function isBuildImage(src: { src: string }): src is ImageMetadata {
+  return (
+    'width' in src &&
+    typeof src.width === 'number' &&
+    'height' in src &&
+    typeof src.height === 'number' &&
+    'format' in src &&
+    typeof src.format === 'string'
+  );
+}
+
 function imageOf(image: ImageData): ProductImage {
-  const src = typeof image.src === 'string' ? image.src : image.src.src;
-  return { src, alt: image.alt };
+  if (typeof image.src === 'string') return { src: image.src, alt: image.alt };
+  if (isBuildImage(image.src)) {
+    return { src: image.src.src, alt: image.alt, source: image.src };
+  }
+  return { src: image.src.src, alt: image.alt };
 }
 
 /** Markdown → plain text, good enough for meta descriptions and the search index. */

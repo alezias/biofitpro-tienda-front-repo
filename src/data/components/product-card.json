@@ -1,6 +1,4 @@
 {
-  "saleBadge": "Sale",
-  "addToCart": "Add to cart",
-  "ariaFav": "Add {title} to favorites",
-  "ariaAdd": "Add {title} to cart"
+  "ariaAdd": "Agregar {title} al carrito",
+  "ariaSoldOut": "{title}: agotado"
 }

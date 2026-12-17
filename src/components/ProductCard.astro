@@ -1,15 +1,28 @@
 ---
+/**
+ * The product card of Inicio, Tienda and Producto: a photo on a plinth (or a drawn jar when the
+ * product has no photo), badges, brand, title, meta line, price and the add button. The text and
+ * the badge rules are in src/lib/catalog/card.ts.
+ */
+import { Image } from 'astro:assets';
 import type { Product } from '../lib/commerce';
 import { PRODUCT_CARD as T } from '../constants/components';
 import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
+import { cardBadges, cardMeta, priceIsFrom, usd } from '../lib/catalog/card';
+import Badge from './ui/Badge.astro';
+import Price from './ui/Price.astro';
+import Icon from './icons/Icon.astro';
 
 interface Props {
   product: Product;
 }
+
 const { product } = Astro.props;
 const img = product.images[0];
-const onSale = !!product.compareAtPrice;
+const badges = cardBadges(product);
+const soldOut = badges.includes('agotado');
+const meta = cardMeta(product);
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
 
 const cartLine = JSON.stringify({
@@ -17,57 +30,74 @@ const cartLine = JSON.stringify({
   sku: firstAvailable?.sku ?? product.sku,
   productHandle: product.handle,
   title: product.title,
-  variantTitle: firstAvailable?.title ?? 'Default',
-  image: img,
+  variantTitle: firstAvailable?.title ?? 'Única',
+  image: img && { src: img.src, alt: img.alt },
   price: product.price,
   quantity: 1,
 });
+
+// The photo sits at 78% of the plinth, centered, so the square keeps its size whatever the image.
+const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 group-hover:scale-[1.04]';
 ---
 
-<a href={routes.product(product.handle)} class="group block rounded-lg transition hover:bg-tile/60">
-  <div class="relative overflow-hidden rounded-lg bg-tile">
-    <div class="aspect-square">
-      {img && (
-        <img
-          src={img.src}
+<article class="group relative rounded-card bg-surface-raised p-2 shadow-card has-[a:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
+  <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
+    <span aria-hidden="true" class="absolute bottom-[8%] left-1/2 h-[6%] w-[56%] -translate-x-1/2 rounded-[50%] bg-plinth-deep opacity-70"></span>
+    {
+      img?.source ? (
+        <Image
+          src={img.source}
           alt={img.alt}
-          class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+          widths={[320, 480, 640]}
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
           loading="lazy"
+          class={PHOTO}
         />
-      )}
+      ) : img ? (
+        <img src={img.src} alt={img.alt} loading="lazy" decoding="async" class={PHOTO} />
+      ) : (
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 100 120" class="absolute left-1/2 top-1/2 h-[78%] w-[62%] -translate-x-1/2 -translate-y-1/2 text-sage">
+          <rect x="34" y="6" width="32" height="14" rx="3" fill="currentColor" />
+          <rect x="24" y="18" width="52" height="96" rx="12" fill="currentColor" />
+          <rect x="32" y="46" width="36" height="46" rx="6" class="fill-surface-raised" />
+          <path d="M50 84c-11 0-16-8-15-16 9 0 15 6 15 16Zm0 0c11 0 16-8 15-16-9 0-15 6-15 16Z" class="fill-primary" />
+        </svg>
+      )
+    }
+    {
+      badges.length > 0 && (
+        <div class="pointer-events-none absolute left-2.5 top-2.5 z-[1] flex flex-col items-start gap-1.5">
+          {badges.map((kind) => (
+            <Badge kind={kind} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <div class="px-2 pb-1 pt-3">
+    {
+      product.brand && (
+        <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
+      )
+    }
+    <h3 class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
+      <a href={routes.product(product.handle)} class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{product.title}</a>
+    </h3>
+    {meta && <p class="mt-1 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
+    {product.promo && <Price value={product.promo} promo class="mt-3" />}
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <Price value={usd(product.price.amount)} from={priceIsFrom(product)} />
+      <button
+        type="button"
+        data-cart-line={cartLine}
+        data-quick-add
+        disabled={soldOut}
+        aria-label={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
+        class="relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-on-primary motion-safe:transition hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted"
+      >
+        <Icon name="plus" size={20} strokeWidth={2} />
+      </button>
     </div>
-    {onSale && (
-      <span class="absolute left-3 top-3 rounded-md bg-ink px-2.5 py-1 text-[12px] font-semibold text-paper">
-        {T.saleBadge}
-      </span>
-    )}
-    <button
-      type="button"
-      data-fav-toggle={product.handle}
-      onclick="event.preventDefault()"
-      class="absolute right-3 top-3 rounded-md bg-paper/85 p-2 text-ink shadow-sm backdrop-blur transition hover:text-pine"
-      aria-label={fill(T.ariaFav, { title: product.title })}
-    >
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 20.5c-5.5-3.6-8.5-6.9-8.5-10.4A4.6 4.6 0 0 1 8.1 5.4c1.6 0 3 .8 3.9 2.1a4.7 4.7 0 0 1 3.9-2.1 4.6 4.6 0 0 1 4.6 4.7c0 3.5-3 6.8-8.5 10.4z" />
-      </svg>
-    </button>
-    <button
-      type="button"
-      data-cart-line={cartLine}
-      data-quick-add
-      onclick="event.preventDefault()"
-      class="absolute inset-x-3 bottom-3 translate-y-2 rounded-md bg-paper/90 py-2.5 text-[14px] font-semibold text-ink opacity-0 shadow-sm backdrop-blur transition duration-200 hover:bg-pine hover:text-white focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
-      aria-label={fill(T.ariaAdd, { title: product.title })}
-    >
-      {T.addToCart}
-    </button>
   </div>
-  <div class="flex flex-col items-center justify-center gap-2 px-4 py-3">
-    <h3 class="truncate text-[15px] font-medium group-hover:underline group-hover:underline-offset-4">{product.title}</h3>
-    <p class="text-[18px] text-muted">
-      {onSale && <s class="mr-1.5 text-[13px]">${product.compareAtPrice!.amount}</s>}
-      <span class:list={[onSale && 'font-semibold text-pine']}>${product.price.amount}</span>
-    </p>
-  </div>
-</a>
+</article>

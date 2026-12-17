@@ -3,6 +3,7 @@
  * Every source (local content files, Shopify, Medusa…) maps its API into these shapes,
  * so pages and components never import provider-specific code.
  */
+import type { ImageMetadata } from 'astro';
 import type { IconName } from './icons';
 
 export interface Money {
@@ -13,6 +14,8 @@ export interface Money {
 export interface ProductImage {
   src: string;
   alt: string;
+  /** The build-time image of a local file, so `<Image>` can optimize it. Unset for remote URLs. */
+  source?: ImageMetadata;
 }
 
 export interface ProductVariant {
