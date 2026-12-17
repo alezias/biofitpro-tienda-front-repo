@@ -1,40 +1,33 @@
 template: "about"
 meta:
-  title: "About — njX Shop"
-  description: "Who makes njX Shop: three people, one warehouse, goods for the hours nobody sees."
-hero:
-  title: "Built for the hours nobody sees."
+  title: "Nosotros | BioFitPro"
+  description: "Nutrición deportiva y suplementos para entrenar y cuidar tu bienestar en Ecuador."
+story:
+  eyebrow: "Nosotros"
+  headline: "Nutrición deportiva y *bienestar*"
   paragraphs:
-    - "njX Shop started as a side table of leftover conference tees and one bag of over-roasted beans. It grew into a small catalog of things we actually use every day: clothes that survive the wash, wood that outlives the laptop on top of it, coffee that ships the week it's roasted."
-    - "We're three people and one warehouse. No growth team, no seasonal drops — a product joins the catalog when we've used it for a month and still like it."
-  image:
-    src: "../../assets/pages/hero.jpg"
-    alt: "The desk where njX Shop gets planned"
-numbers:
-  - num: "2019"
-    label: "first tee printed"
-  - num: "14k"
-    label: "orders shipped"
-  - num: "3"
-    label: "people in the team"
-  - num: "1"
-    label: "small warehouse"
-themeBlock:
-  eyebrow: "The honest part"
-  title: "This store is a demo. The theme is real."
-  textHtml: "The tees, the warehouse, Jamie and their hundred deploys — all invented to show <strong class=\"font-semibold text-ink\">njx-store</strong>, a free ecommerce theme for Astro, working at full speed. This is the Lite version: fork it, swap the catalog, and you have a storefront of your own. An extended Pro version with more sections and pages is on the way."
-  cta:
-    label: "Get it on GitHub"
-    href: "https://github.com"
-  howTitle: "How the integration works"
-  howItemsHtml:
-    - "<strong class=\"font-medium text-ink\">Astro 5 renders everything statically.</strong> A Node.js build fetches the catalog once and ships pure HTML — no client framework, fast by default."
-    - "<strong class=\"font-medium text-ink\">Two data providers, one switch.</strong> <code class=\"rounded bg-tile px-1.5 py-0.5 font-mono text-[13px]\">COMMERCE_PROVIDER=content</code> builds from Markdown/YAML files in the repo (editable in a git-based CMS); <code class=\"rounded bg-tile px-1.5 py-0.5 font-mono text-[13px]\">shopify</code> pulls real products over the Shopify Storefront API (GraphQL)."
-    - "<strong class=\"font-medium text-ink\">Checkout stays on Shopify.</strong> The cart lives in localStorage; at checkout the theme creates a Shopify cart and hands off to their hosted, PCI-compliant checkout."
-    - "<strong class=\"font-medium text-ink\">Hosted on Cloudflare Pages.</strong> Static output deploys in seconds and runs comfortably on the free tier."
-cta:
-  title: "Want to say hi?"
-  text: "We answer every email ourselves — usually within a day."
-  button:
-    label: "Contact us"
-    href: "/contacto/"
+    - "BioFitPro EC acerca la nutrición deportiva y los suplementos a quienes entrenan y cuidan su bienestar en Ecuador."
+    - "Reunimos proteínas, creatinas, vitaminas y más, de distintas marcas. Eliges, nos escribes por WhatsApp y coordinamos tu pedido."
+  buttons:
+    - label: "Ver productos"
+      href: "/tienda/"
+    - label: "Escríbenos"
+      href: "/contacto/"
+  # The photo is not ready yet. To show it, add `image:` with `src` (a file under src/assets/) and `alt`.
+valuesEyebrow: "Lo que nos importa"
+valuesTitle: "Nuestros *valores*"
+values:
+  - icon: "shield"
+    title: "Variedad de marcas"
+    text: "Elegimos productos de marcas conocidas."
+  - icon: "heart"
+    title: "Atención por WhatsApp"
+    text: "Te ayudamos a elegir el producto que buscas."
+  - icon: "truck"
+    title: "Entrega"
+    text: "Coordinamos la entrega de tu pedido después de confirmarlo."
+  - icon: "leaf"
+    title: "Bienestar"
+    text: "Productos para entrenar y cuidar tu bienestar."
+brandsEyebrow: "Marcas"
+brandsTitle: "Marcas que *encontrarás* en la tienda"

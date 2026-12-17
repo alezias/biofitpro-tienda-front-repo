@@ -24,10 +24,17 @@ describe('commerce provider', () => {
     expect(await m.commerce.checkoutUrl([])).toBe('/connect-a-backend');
   });
 
-  it('whatsapp checkout fails clearly while no phone is set', async () => {
+  it('whatsapp checkout opens a chat with the store number', async () => {
     const m = await load({ CHECKOUT_PROVIDER: 'whatsapp' });
-    await expect(m.commerce.checkoutUrl([])).rejects.toThrow(
-      /WhatsApp|phone|number/i,
+    const url = await m.commerce.checkoutUrl([]);
+    expect(url.split('?text=')[0]).toBe('https://wa.me/593986424406');
+    expect(decodeURIComponent(url.split('?text=')[1] as string)).toBe(
+      [
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
+        '',
+        'Total: $0.00',
+        '¡Gracias!',
+      ].join('\n'),
     );
   });
 

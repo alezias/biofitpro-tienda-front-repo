@@ -1,4 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -13,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   applyCatalog,
+  assertCleanWorkingTree,
   type CatalogProduct,
   catalogSchema,
   FEATURED_TITLES,
@@ -334,6 +337,51 @@ describe('mapProduct', () => {
 
     expect(errorMessage(run)).toBe(
       'omega-3: variant SKU BFP-SUP-002-CHO is not under BFP-SUP-001',
+    );
+  });
+
+  it.each([
+    'BFP-SUP-001',
+    'BFP-SUP-001-cho',
+    'BFP-SUP-001-CHOCO',
+    'BFP-SUP-001-C1',
+    'BFP-SUP-01-CHO',
+    ' BFP-SUP-001-CHO',
+  ])(
+    'refuses the variant SKU "%s", which is not of the form in sku-scheme.md',
+    (sku) => {
+      const run = () =>
+        mapProduct(
+          makeProduct({
+            flavors: ['Chocolate'],
+            variantSkus: [{ type: 'flavor', name: 'Chocolate', sku }],
+          }),
+          { order: 1, featured: false },
+        );
+
+      expect(errorMessage(run)).toBe(
+        `omega-3: variant SKU ${JSON.stringify(sku)} is not of the form BFP-XXX-000-CODE, see sku-scheme.md`,
+      );
+    },
+  );
+
+  it('refuses a variant SKU that is not a string, including an array that would read as one', () => {
+    const runWith = (sku: unknown) => () =>
+      mapProduct(
+        makeProduct({
+          flavors: ['Chocolate'],
+          variantSkus: [
+            { type: 'flavor', name: 'Chocolate', sku: sku as string },
+          ],
+        }),
+        { order: 1, featured: false },
+      );
+
+    expect(errorMessage(runWith(42))).toBe(
+      'omega-3: variant SKU 42 is not of the form BFP-XXX-000-CODE, see sku-scheme.md',
+    );
+    expect(errorMessage(runWith(['BFP-SUP-001-CHO']))).toBe(
+      'omega-3: variant SKU ["BFP-SUP-001-CHO"] is not of the form BFP-XXX-000-CODE, see sku-scheme.md',
     );
   });
 
@@ -809,7 +857,7 @@ describe('applyCatalog', () => {
     const first = applyCatalog(root, oneProductPlan(), photos);
     const second = applyCatalog(root, oneProductPlan(), photos);
 
-    expect(first).toEqual({ written: 3, copied: 1, removed: 4 });
+    expect(first).toEqual({ written: 3, copied: 1, removed: 2 });
     expect(second).toEqual({ written: 0, copied: 0, removed: 0 });
     expect(
       readFileSync(path.join(root, 'src/assets/products/omega-3.webp'), 'utf8'),
@@ -820,6 +868,39 @@ describe('applyCatalog', () => {
     expect(
       readFileSync(path.join(root, 'src/data/settings/sku.json'), 'utf8'),
     ).toBe('{"prefix":"BFP"}\n');
+  });
+
+  it('removes only .md, .yaml and .webp files from the managed folders', () => {
+    const root = tempDir();
+    const photos = tempDir();
+    writeFile(photos, 'omega-3.webp', 'photo omega');
+    const removed = [
+      'src/content/products/demo.md',
+      'src/content/categories/demo.yaml',
+      'src/assets/products/demo.webp',
+    ];
+    const kept = [
+      'src/content/products/demo.txt',
+      'src/content/products/demo.md.bak',
+      'src/content/products/.md',
+      'src/content/categories/demo.yml',
+      'src/content/categories/demo.json',
+      'src/assets/products/demo.jpg',
+      'src/assets/products/demo.webp.tmp',
+      'src/assets/products/nested/demo.webp',
+      'src/content/pages/about.md',
+    ];
+    for (const file of [...removed, ...kept]) writeFile(root, file, 'demo\n');
+
+    const result = applyCatalog(root, oneProductPlan(), photos);
+
+    expect(result.removed).toBe(removed.length);
+    expect(removed.filter((file) => existsSync(path.join(root, file)))).toEqual(
+      [],
+    );
+    expect(kept.filter((file) => !existsSync(path.join(root, file)))).toEqual(
+      [],
+    );
   });
 
   it('stops before writing anything when a photo is missing', () => {
@@ -844,11 +925,52 @@ describe('applyCatalog', () => {
   });
 });
 
+describe('assertCleanWorkingTree', () => {
+  function gitRepo(): string {
+    const dir = tempDir();
+    execFileSync('git', ['init', '-q'], { cwd: dir, stdio: 'ignore' });
+    return dir;
+  }
+
+  it('passes in a git repository with no changes', () => {
+    expect(() => assertCleanWorkingTree(gitRepo())).not.toThrow();
+  });
+
+  it('refuses when a file is changed or untracked', () => {
+    const repo = gitRepo();
+    writeFile(repo, 'src/content/products/omega-3.md', 'demo\n');
+
+    expect(errorMessage(() => assertCleanWorkingTree(repo))).toBe(
+      'The git working tree has changes: commit or stash them first, or pass --force',
+    );
+  });
+
+  it('refuses a folder that git cannot read', () => {
+    const dir = tempDir();
+
+    expect(errorMessage(() => assertCleanWorkingTree(dir))).toBe(
+      `Cannot read the git status of ${dir}: run the import inside the repository, or pass --force`,
+    );
+  });
+});
+
 describe('parseArgs', () => {
   it('reads the photos folder from --photos, and the catalog from the repo by default', () => {
     expect(parseArgs(['--photos', 'fotos'], {}, repoRoot)).toEqual({
       catalogPath: path.join(repoRoot, 'docs/handoff/catalog/products.json'),
       photosDir: path.resolve('fotos'),
+      force: false,
+    });
+  });
+
+  it('reads --force in any place among the other flags', () => {
+    expect(
+      parseArgs(['--photos', 'fotos', '--force'], {}, repoRoot).force,
+    ).toBe(true);
+    expect(parseArgs(['--force', '--photos', 'fotos'], {}, repoRoot)).toEqual({
+      catalogPath: path.join(repoRoot, 'docs/handoff/catalog/products.json'),
+      photosDir: path.resolve('fotos'),
+      force: true,
     });
   });
 

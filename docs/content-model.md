@@ -264,23 +264,20 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `hero.title` | text | Main heading. | Título |
-| `hero.paragraphs` | list of text | Paragraphs under the heading. | Párrafos |
-| `hero.image` | image | Picture beside the text. | Imagen |
-| `numbers` | list of group | Key figures. | Cifras |
-| `numbers[].num` | text | The figure, e.g. "12k". | Cifra |
-| `numbers[].label` | text | What it counts. | Descripción |
-| `themeBlock` | group | Highlighted block. | Bloque destacado |
-| `themeBlock.eyebrow` | text | Small line above the heading. | Antetítulo |
-| `themeBlock.title` | text | Heading. | Título |
-| `themeBlock.textHtml` | text | Paragraph; may contain HTML links. | Texto (HTML) |
-| `themeBlock.cta` | link | Button. | Botón |
-| `themeBlock.howTitle` | text | Heading of the list. | Título de la lista |
-| `themeBlock.howItemsHtml` | list of text | List items; may contain HTML. | Puntos de la lista (HTML) |
-| `cta` | group | Closing call to action. | Llamado final |
-| `cta.title` | text | Heading. | Título |
-| `cta.text` | text | Paragraph. | Texto |
-| `cta.button` | link | Button. | Botón |
+| `story` | group | Top of the page: the story of the shop. | Historia |
+| `story.eyebrow` | text | Small line above the heading. | Antetítulo |
+| `story.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
+| `story.paragraphs` | list of text (2) | The two paragraphs under the heading. | Párrafos (2) |
+| `story.buttons` | list of link (2) | The two buttons: the first is the main one. | Botones (2) |
+| `story.image` | image | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
+| `valuesEyebrow` | text | Small line above the values heading. | Antetítulo de valores |
+| `valuesTitle` | text | Heading of the values. A phrase in single asterisks is shown in the accent color. | Título de valores |
+| `values` | list of group (4) | The four values, one card each. | Valores (4) |
+| `values[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Icono |
+| `values[].title` | text | Name of the value. | Nombre |
+| `values[].text` | text | One or two sentences about the value. | Texto |
+| `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |
+| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. | Título de marcas |
 
 ### `contacts.yaml` (`template: "contacts"`)
 
@@ -322,17 +319,38 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 JSON files in `src/data/settings/`, read by code (not shown as page text). In the CMS they are the
 documents `data:src/data/settings/<file>`. All keys are required.
 
+### `store.json`: the store's data
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `city` | text | City line of the footer and the contact block. | Ciudad |
+| `address` | text | Street address. | Dirección |
+| `hours` | text | Opening hours line. | Horario |
+| `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
+| `tiktok.url` | text | TikTok profile link. | Enlace de TikTok |
+| `instagram.handle` | text | Instagram handle, as shown. | Usuario de Instagram |
+| `instagram.url` | text | Instagram profile link. | Enlace de Instagram |
+| `linktree` | text | Link page URL. | Enlace de Linktree |
+| `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The cart and the WhatsApp message use it. | Envío gratis desde |
+| `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
+| `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
+| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe. | Enlace del mapa |
+
 ### `whatsapp.json`: WhatsApp checkout (`CHECKOUT_PROVIDER=whatsapp`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `phone` | text | The store's WhatsApp number, international format (`+593 99 123 4567`). Only digits are used. Empty: checkout shows `missingPhoneMessage`. | Número de WhatsApp |
+| `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
 | `header` | text | First line of the order message. | Saludo |
 | `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
+| `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
+| `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
+| `contactTemplate` | text | Message from the contact form. Placeholders: `{name}` `{phone}` `{message}`. | Mensaje de contacto |
+| `offersTemplate` | text | Message to receive offers. Placeholder: `{phone}`. | Mensaje de ofertas |
 | `footer` | text | Last line; may be empty. | Despedida |
-| `missingPhoneMessage` | text | Shown in the cart while `phone` is empty. | Aviso sin número |
+| `missingPhoneMessage` | text | Shown in place of the checkout link when no number is set. The schema requires `phone`, so this is a last guard. | Aviso sin número |
 
 ### `sku.json`: SKU format
 

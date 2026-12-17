@@ -5,24 +5,9 @@
  * settings stay CMS-editable content (src/data/settings/whatsapp.json).
  */
 import type { CartLine, Money } from '../commerce/types';
+import type { WhatsAppSettings } from '../settings/schema';
 import { fill } from '../text';
-
-export interface WhatsAppSettings {
-  /** The store's number in international format; anything but digits is ignored ("+1 555-010-0000" works). */
-  phone: string;
-  /** First line of the message. */
-  header: string;
-  /** One line per cart item. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}. */
-  lineTemplate: string;
-  /** Used instead of lineTemplate when the item has no real variant (a single "Default" variant). */
-  lineTemplateNoVariant: string;
-  /** Placeholder: {total}. */
-  totalTemplate: string;
-  /** Last line of the message; may be empty. */
-  footer: string;
-  /** Shown in the cart when `phone` is empty. */
-  missingPhoneMessage: string;
-}
+import { shippingStatus } from './shipping';
 
 /** Variant titles that mean "no variant": Shopify's and the template's single-variant names. */
 const NO_VARIANT = new Set(['', 'default', 'default title']);
@@ -43,9 +28,27 @@ export function whatsappPhone(phone: string): string {
   return phone.replace(/\D/g, '');
 }
 
+/** The number as the site shows it: Ecuador's 593 + 9 digits as 0 + 9 digits, any other number with a plus sign. */
+export function formatPhoneDisplay(phone: string): string {
+  const digits = whatsappPhone(phone);
+  if (!digits) return '';
+  const ecuador = /^593(\d{9})$/.exec(digits);
+  return ecuador ? `0${ecuador[1]}` : `+${digits}`;
+}
+
+/** The one wa.me builder: every WhatsApp link on the site goes through here. */
+export function whatsappTextUrl(phone: string, text: string): string {
+  return `https://wa.me/${whatsappPhone(phone)}?text=${encodeURIComponent(text)}`;
+}
+
+/**
+ * `shipping` adds the free-shipping line before the total: the free note with the threshold when the
+ * subtotal reaches it, the pending note below it. Without `shipping` the message has no shipping line.
+ */
 export function whatsappOrderMessage(
   lines: CartLine[],
   settings: WhatsAppSettings,
+  shipping?: { threshold: number },
 ): string {
   const currency = lines[0]?.price.currency ?? 'USD';
   const money = (m: Money | number) =>
@@ -71,11 +74,21 @@ export function whatsappOrderMessage(
     );
   });
   const total = lines.reduce((sum, l) => sum + l.price.amount * l.quantity, 0);
+  const shippingLines = shipping
+    ? [
+        shippingStatus(total, shipping.threshold).free
+          ? fill(settings.shippingFreeNote, {
+              threshold: money(shipping.threshold),
+            })
+          : settings.shippingPendingNote,
+      ]
+    : [];
   return [
     settings.header,
     '',
     ...items,
     '',
+    ...shippingLines,
     fill(settings.totalTemplate, { total: money(total) }),
     settings.footer,
   ]
@@ -91,8 +104,12 @@ export function whatsappOrderMessage(
 export function whatsappCheckoutUrl(
   lines: CartLine[],
   settings: WhatsAppSettings,
+  shipping?: { threshold: number },
 ): string {
-  const phone = whatsappPhone(settings.phone);
-  if (!phone) throw new Error(settings.missingPhoneMessage);
-  return `https://wa.me/${phone}?text=${encodeURIComponent(whatsappOrderMessage(lines, settings))}`;
+  if (!whatsappPhone(settings.phone))
+    throw new Error(settings.missingPhoneMessage);
+  return whatsappTextUrl(
+    settings.phone,
+    whatsappOrderMessage(lines, settings, shipping),
+  );
 }

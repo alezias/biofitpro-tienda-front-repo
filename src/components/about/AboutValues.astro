@@ -1,0 +1,30 @@
+---
+import Icon from '../icons/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import type { Page } from '../../lib/pages';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  values: Page<'about'>['values'];
+}
+
+const { eyebrow, title, values } = Astro.props;
+---
+
+<section class="mx-auto max-w-6xl px-5 pt-14 sm:pt-20">
+  <SectionHeading eyebrow={eyebrow} title={title} />
+  <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      values.map((value) => (
+        <li class="rounded-card border border-line bg-surface-raised p-6">
+          <span class="flex size-11 items-center justify-center rounded-md bg-primary-soft text-primary">
+            <Icon name={value.icon} size={22} />
+          </span>
+          <h3 class="mt-5 text-[17px] font-bold text-ink">{value.title}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed text-ink-muted">{value.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

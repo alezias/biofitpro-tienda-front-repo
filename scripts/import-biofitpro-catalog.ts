@@ -5,12 +5,14 @@
  *   src/content/categories/<handle>.yaml  one file per category
  *   src/assets/products/<handle>.webp     the photos, copied from the photos folder (outside the repo)
  *
- * Files in those three folders that the import did not write (the template's demo content) are removed.
- * A second run writes the same files, so it changes nothing.
+ * Files with the extension .md, .yaml or .webp in those three folders that the import did not write (the template's
+ * demo content) are removed. Other files stay. A second run writes the same files, so it changes nothing.
+ * The import refuses to run when the git working tree has changes, unless --force is passed.
  *
- * Usage: npm run import:catalog -- --photos <folder with <handle>.webp files> [--catalog <products.json>]
+ * Usage: npm run import:catalog -- --photos <folder with <handle>.webp files> [--catalog <products.json>] [--force]
  *        The photos folder can also come from the BIOFITPRO_PHOTOS environment variable.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,6 +25,12 @@ const MANAGED_DIRS = [
   'src/content/categories',
   'src/assets/products',
 ] as const;
+// The only kinds of file the import removes from the managed folders.
+const REMOVABLE_EXTENSIONS: ReadonlySet<string> = new Set([
+  '.md',
+  '.yaml',
+  '.webp',
+]);
 
 // The catalog's shape, checked when it is read. The types below are inferred from it.
 const productSchema = z.object({
@@ -130,6 +138,8 @@ export const FEATURED_TITLES: readonly string[] = [
 
 const SKU = /^BFP-([A-Z0-9]{2,5})-(\d{3})$/;
 const SAFE_HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// A variant SKU is its product SKU and a 2 to 4 letter code, as docs/handoff/catalog/sku-scheme.md gives it.
+const VARIANT_SKU = /^BFP-[A-Z0-9]{2,5}-\d{3}-[A-Z]{2,4}$/;
 
 type Scalar = string | number | boolean;
 interface YamlMap {
@@ -207,6 +217,8 @@ export interface ApplyResult {
 export interface ImportPaths {
   catalogPath: string;
   photosDir: string;
+  /** True when `--force` lets the import run on a git working tree with changes. */
+  force: boolean;
 }
 
 /** The catalog text as the site shows it: Unicode NFC, and the brand without the umlaut (the site never uses it). */
@@ -239,6 +251,10 @@ function variantOf(p: CatalogProduct, name: string): VariantData {
   const entry = p.variantSkus.find((v) => v.name === name);
   if (!entry)
     throw new Error(`${p.handle}: no SKU for "${name}" in variantSkus`);
+  if (typeof entry.sku !== 'string' || !VARIANT_SKU.test(entry.sku))
+    throw new Error(
+      `${p.handle}: variant SKU ${JSON.stringify(entry.sku)} is not of the form BFP-XXX-000-CODE, see sku-scheme.md`,
+    );
   if (!entry.sku.startsWith(`${p.sku}-`))
     throw new Error(
       `${p.handle}: variant SKU ${entry.sku} is not under ${p.sku}`,
@@ -515,7 +531,12 @@ export function applyCatalog(
     const full = path.join(root, dir);
     if (!fs.existsSync(full)) continue;
     for (const entry of fs.readdirSync(full, { withFileTypes: true })) {
-      if (!entry.isFile() || planned.has(`${dir}/${entry.name}`)) continue;
+      if (
+        !entry.isFile() ||
+        planned.has(`${dir}/${entry.name}`) ||
+        !REMOVABLE_EXTENSIONS.has(path.extname(entry.name))
+      )
+        continue;
       fs.rmSync(path.join(full, entry.name));
       removed++;
     }
@@ -524,15 +545,43 @@ export function applyCatalog(
   return { written, copied, removed };
 }
 
-/** The command-line flags and the environment: `--photos <dir>` (or BIOFITPRO_PHOTOS), optional `--catalog <file>`. */
+/**
+ * Refuses to run when the git working tree at `cwd` has changes (modified, staged or untracked files), so that the
+ * import can be reviewed and reverted with git. A folder that git cannot read is refused too.
+ */
+export function assertCleanWorkingTree(cwd: string): void {
+  let status: string;
+  try {
+    status = execFileSync('git', ['status', '--porcelain'], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    throw new Error(
+      `Cannot read the git status of ${cwd}: run the import inside the repository, or pass --force`,
+    );
+  }
+  if (status !== '')
+    throw new Error(
+      'The git working tree has changes: commit or stash them first, or pass --force',
+    );
+}
+
+/** The command-line flags and the environment: `--photos <dir>` (or BIOFITPRO_PHOTOS), optional `--catalog <file>` and `--force`. */
 export function parseArgs(
   argv: readonly string[],
   env: Readonly<Record<string, string | undefined>>,
   repoRoot: string,
 ): ImportPaths {
   const flags = new Map<string, string>();
-  for (let i = 0; i < argv.length; i += 2) {
+  let force = false;
+  for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
+    if (flag === '--force') {
+      force = true;
+      continue;
+    }
     const value = argv[i + 1];
     if (
       flag === undefined ||
@@ -541,6 +590,7 @@ export function parseArgs(
     )
       throw new Error(`Unknown or incomplete argument "${flag ?? ''}"`);
     flags.set(flag, value);
+    i++;
   }
   const photos = flags.get('--photos') ?? env.BIOFITPRO_PHOTOS;
   if (!photos)
@@ -553,15 +603,17 @@ export function parseArgs(
       flags.get('--catalog') ?? DEFAULT_CATALOG,
     ),
     photosDir: path.resolve(photos),
+    force,
   };
 }
 
 function main(): void {
-  const { catalogPath, photosDir } = parseArgs(
+  const { catalogPath, photosDir, force } = parseArgs(
     process.argv.slice(2),
     process.env,
     root,
   );
+  if (!force) assertCleanWorkingTree(root);
   const catalog = catalogSchema.parse(
     JSON.parse(fs.readFileSync(catalogPath, 'utf8')),
   );
