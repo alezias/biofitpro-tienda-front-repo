@@ -6,7 +6,7 @@
 import { z } from 'astro/zod';
 
 /** An image field: the image's path (or Astro's image metadata) in the site, a string in tests. */
-export type ImageField = z.ZodType<{ src: string } | string>;
+type ImageField = z.ZodType<{ src: string } | string>;
 
 /** Builds an image field. The site passes Astro's `image()`, which turns a file under src/assets/ into metadata. */
 export type ImageFactory = () => ImageField;
