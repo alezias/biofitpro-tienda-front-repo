@@ -138,6 +138,47 @@ Target fields per page follow `page-spec.md`. Points the page-spec leaves open:
 
 Pure, browser-safe: `sortProducts(items, 'popular'|'price-asc'|'price-desc')` (popular = `order`, then title; stable), `visibleCount(page, perPage=12, total)`. The page renders every card with `data-order`, `data-price`; the script reorders DOM nodes and toggles `hidden`. URL keeps `?orden=` so a shared link keeps the sort.
 
+### 2.8 Settings collection (`src/content/settings/`, `src/lib/settings/`) — task 4.1a (D14)
+
+Replaces where 2.3 put the files; the fields and values of 2.3 stay.
+
+```text
+src/content.config.ts      settings: glob('*.{yaml,yml}', base './src/content/settings'),
+                           schema settingsSchema = z.discriminatedUnion('kind', [...])
+src/content/settings/      store.yaml  whatsapp.yaml  site.yaml  announcement.yaml  header.yaml
+                           footer.yaml  nav-drawer.yaml  cart.yaml  product-card.yaml
+                           (each: kind: <file name>, then today's JSON fields)
+src/lib/settings/schema.ts one branch per kind (store and whatsapp exist; the shell branches are
+                           new, every field with .describe())
+src/lib/settings/index.ts  getSettings<K>(kind: K): Promise<Settings<K>>   getEntry per call, no cache
+                           getStore(), getWhatsApp()                       shorthands
+                           whatsappForBrowser(whatsapp, store)             pure, for data-whatsapp
+src/lib/site/links.ts      navLinks(header), footerHelpLinks(footer)       pure, replace src/constants
+src/data/settings/sku.json unchanged (build-time; CMS buildTimeFields)
+```
+
+A missing or wrongly kinded file fails the build with the file name (as `getPage` does). Client scripts keep reading `data-*` (D4); the layout fills them from the readers.
+
+### 2.9 Inicio sections (`src/lib/pages/schemas/home.ts`, `src/components/sections/`) — task 4.2a (D15)
+
+```yaml
+template: home
+meta: { title: …, description: … }
+sections:
+  - type: hero
+    variant: lifestyle          # or producto (2.9a)
+    eyebrow: …                  # today's hero fields
+  - type: categories
+    anchor: categorias          # optional; faq uses preguntas (routes.faq())
+    hidden: false               # default false
+    …
+```
+
+- Branches: `hero`, `categories`, `featured`, `howToOrder`, `goals`, `combos`, `faq`, `offers`, `social`, each with today's fields plus `hidden` and `anchor`. Field ranges per D16 come in 4.3a.
+- `src/lib/pages/sections.ts`: `sectionData(section, catalog)` returns what a section needs from the catalog (tiles, featured, combos, hero product); pure and tested.
+- `src/components/sections/SectionList.astro`: `{ hero: Hero, categories: CategoryTiles, … }` typed as `Record<Section['type'], Component>`, so a branch without a component fails `astro check`. It skips `hidden` sections and puts `anchor` as the section's `id`.
+- `src/pages/index.astro`: Layout + `<SectionList sections={home.sections} />`.
+
 ## 3. Component map — tasks 1.4a, 1.4b (card), 1.5a, 1.5b, then pages
 
 ```text

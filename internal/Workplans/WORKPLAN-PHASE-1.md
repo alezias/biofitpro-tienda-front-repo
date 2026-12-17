@@ -6,6 +6,8 @@ Written 2026-12-16 by the Architect. It turns `internal/Designs/PHASE-1-DESIGN.m
 
 **User decisions (2026-12-17):** one WhatsApp number in the repo, the test number (D11 replaces D3; 1.3a shrinks, 1.5b and 3.5a lose their real-number steps); dark mode as a demo (D12 replaces D9; 1.5b keeps the theme toggle); D2, D4 (as a convention), D5, D7, D8 decided; new merge policy (section 2).
 
+**Course correction (user, 2026-12-17 evening; D13 to D16).** This is a demo whose content will change. Priorities, in order: (1) structure: efficient, modular, extensible, easy to connect to AnangkeCMS or another commerce backend, reusable for another project; (2) look and behavior: it shows what the site can do, with design values that may change; (3) content: believable, not exact. The Architect reviewed the work so far against them and AnangkeCMS (`C:\Users\aleja\DesignWork\CMSProject\AnangkeCMS`). Nothing merged is redone; wave 4 (section 5) amends it and runs before the rest of wave 2. Rules in section 2 change: review severity, "reads as the design", swappable content, CMS-ready reads. Rewritten: 1.0a, 1.7a (split), 2.4a, 2.5a, 2.9a, 3.2a (no longer droppable), 3.3a, 3.4a, 3.6a.
+
 ## 1. Goal and done-when
 
 Deliver the brief: a deployable, CMS-editable store with 108 products, 6 pages and the cart matching the design, and a working WhatsApp order. Live Dec 18, hard limit Dec 23.
@@ -14,7 +16,8 @@ Done when the brief's section 11 holds:
 
 - [ ] `npm run check` green, CI green, `npm run build` works.
 - [ ] 108 products, 13 categories; SKU check passes; every product page renders; images optimized.
-- [ ] All 6 pages and the cart match the PNG exports at 390 and 1440 (side-by-side review).
+- [ ] All 6 pages and the cart read as the design at 390 and 1440, light and dark (D13: layout, hierarchy, tokens and behavior; not pixel values).
+- [ ] Every text, number and image a visitor sees comes from a content or settings file; every one of them shows in the CMS live preview when edited (D14, 4.4a).
 - [ ] A multi-item cart opens WhatsApp with the right lines, shipping note and total (the test number, the only one in the repo: D11).
 - [ ] No header or footer link leads to a missing page; disclaimer present; account, privacy, terms, favorites gone.
 - [ ] "Monverd" everywhere; no "Mönverd" in `src/`.
@@ -26,15 +29,20 @@ Done when the brief's section 11 holds:
 
 The rules of `internal/README.md` section 2 apply. Phase rules:
 
+- **Priorities (D13).** Structure first, then look and behavior, then content. When time or effort must be cut, cut content precision first.
+- **Review severity (D13).** A Required finding is about structure, correctness, accessibility, security, performance or a hard rule (one number, no health or legal claims, Spanish, no hand-built `wa.me` link). Content precision is Optional at most: copy wording, alt-text wording, catalog values, exact spacing, sizes or colors against the PNG. A content question never blocks a merge; it goes to the content list of section 6c for the user.
+- **Swappable content (D14, D16).** Every visible or accessible string, number and image comes from a content or settings file, never from a literal in a component, page or script (aria labels included). A business value (shipping threshold, card surcharge, hours, number) lives once, in settings; copy names it with a placeholder (`{threshold}`, `{surcharge}`). Schemas give lists a range (`.min().max()`), not an exact count, and components lay out any count in the range.
+- **CMS-ready reads (D14).** Content and settings are read during render through `getEntry`/`getCollection` or the `src/lib/settings` functions, never parsed or derived once at module load (the CMS preview overlays drafts per request; a value computed at import never sees them). Client scripts get values through `data-*` (D4). No Tailwind class is built from a content string: a content field picks from an enum that code maps to classes (as `accent` does). Every schema field has a `.describe()`.
+- **Sections (D15).** A page that is a stack of sections (Inicio now; others when they grow) takes them from a `sections` list in its YAML, rendered by a registry. A new section is a schema branch plus a component, with no change to the page file.
 - **One number (D11).** The only WhatsApp number in the repo is the test number `593986424406`, in `whatsapp.json` `phone`. Every `wa.me` link goes through `whatsappTextUrl(phone, text)`; fixtures use the same number. The Reviewer checks that no other number and no hand-built `wa.me` link appears.
 - **Merge policy (user, 2026-12-17).** The Lead merges a PR after the Reviewer clears it and the required checks are green. The user merges 1.3a, 1.5a, 1.5b and every PR that touches the cart or the checkout (`src/lib/cart.ts`, `src/lib/checkout/**`, `CartDrawer.astro`, `cart-view.ts`; 2.5a at least).
 - **Dark mode (D12).** Each UI task checks its work in dark too: readable (AA contrast) and consistent, not pixel-matched. One dark screenshot per page is enough.
 - **Every new `.ts` under `src/` gets a `*.test.ts` next to it** (coverage floors, no exclusions without the user). Logic goes in `.ts` modules; `.astro` files stay thin.
 - **One page per task** in wave 2; a page task touches only the files section 4.2 gives it.
-- **Visual check.** Each UI task ends with screenshots at 390 and 1440 of what it built, next to the matching PNG in `docs/handoff/export/png/`, attached to the PR (the Lead takes them with the preview tools if the builder cannot).
-- **Copy.** All visible text in Spanish, from `page-spec.md` and the HTML exports; never invented claims (brief section 3).
+- **Visual check.** Each UI task ends with screenshots at 390 and 1440 (and one in dark) of what it built, attached to the PR (the Lead takes them with the preview tools if the builder cannot). The bar is "reads as the design" (D13): same layout, hierarchy, components, tokens and behavior as the PNG in `docs/handoff/export/png/`. Pixel differences are not findings.
+- **Copy.** All visible text in Spanish, from `page-spec.md` and the HTML exports; never invented claims (brief section 3). Copy that is plausible but not exact is fine (D13).
 - Tags: `[build]` runs `astro build` or e2e (one at a time when memory is tight), `[user]` needs Alejandro, `[shared]` touches a serialized file.
-- **Drop order if late (brief):** motion polish (3.2a), Nosotros polish (2.7a beyond structure), TikTok embed (part of 2.2a), the `producto` hero variant (2.9a). Never drop: catalog, WhatsApp order, Spanish copy, SKUs.
+- **Drop order if late (D13, replaces the brief's):** content polish (the section 6c list), pixel review against the PNGs, Nosotros polish (2.7a beyond structure), TikTok embed (part of 2.2a). Never drop: wave 4, catalog, WhatsApp order, Spanish copy, SKUs, dark mode, motion (3.2a), the `producto` hero variant (2.9a: it shows a CMS-switchable design).
 
 ## 3. Decisions
 
@@ -51,8 +59,12 @@ The rules of `internal/README.md` section 2 apply. Phase rules:
 | D10 | User's answers to the brief's open items | decided (user) | 2.1a, 2.2a, 2.7a |
 | D11 | One WhatsApp number in the repo: the test number, in `whatsapp.json` `phone` | decided (user, 2026-12-17) | 1.3a |
 | D12 | Dark mode as a demo: light default, `localStorage`, no flash, subtle toggle | decided (user, 2026-12-17) | 1.4a, 1.5a, 1.5b |
+| D13 | Priorities: structure, then look and behavior, then content; review severity follows | decided (user, 2026-12-17) | all |
+| D14 | Settings and shell copy become a `settings` content collection, read per render | proposed (Architect, under D13) | 4.1a |
+| D15 | Inicio is a list of sections in its YAML, rendered by a registry | proposed (Architect, under D13) | 4.2a, 2.9a |
+| D16 | One source per business value; list counts are ranges | proposed (Architect, under D13) | 4.3a |
 
-All decisions are settled: D5 and D6 on 2026-12-16, the rest on 2026-12-17.
+D5 and D6 were settled on 2026-12-16, the rest on 2026-12-17. D14 to D16 apply the user's priorities (D13); the user may overrule them before wave 4 starts.
 
 ## 4. Waves
 
@@ -63,26 +75,25 @@ All decisions are settled: D5 and D6 on 2026-12-16, the rest on 2026-12-17.
 | 1 Data and shell (brief stage 1, Dec 17) | 1.0a, 1.1a, 1.2a, 1.3a, 1.4a, 1.4b, 1.5a, 1.5b, 1.6a | Real catalog, settings, number rule, tokens and components, split layout, page skeleton on Spanish routes | All merged; site builds with 108 products in the new shell |
 | 2 Pages (brief stage 2, Dec 17 evening to Dec 18) | 2.1a, 2.2a, 2.3a, 2.4a, 2.5a, 2.6a, 2.7a, 2.8a, 2.9a | The 6 pages and the cart per design | All merged; order flow works end to end |
 | 3 Polish and ship (brief stage 3, Dec 18) | 3.1a, 3.2a, 3.3a, 3.4a, 3.5a, 3.6a | SEO, motion, QA, CMS, deploy, README | Done-when list of section 1 holds |
+| 4 Course correction (D13, runs now, before the rest of wave 2) | 4.1a, 4.2a, 4.3a, 4.4a, 4.5a | CMS-ready reads, sectioned Inicio, swappable values, an early CMS run, a rebrand guide | All merged; the 4.4a findings are tasks or closed |
 
-Order and parallel lanes (at most 3 builders at once):
+Wave 1 is merged; 1.5b (#25) and 2.2a (#26) merge as they are (no rework: wave 4 builds on them). Order from here (at most 3 builders at once):
 
 ```text
-now:     1.1a   1.3a   1.4a   1.6a   (+ 1.0a, Foundation; not together with 1.2a: package.json)
-then:    1.2a  after 1.1a
-         1.4b  after 1.1a, 1.4a
-         1.5a  after 1.3a, 1.4a, 1.6a
-         1.5b  after 1.5a
-wave 2:  2.5a  after 1.5b                 (CartDrawer + cart-view)
-         2.8a  after 1.6a                 (home schema + YAML only)
-         2.1a  after 2.8a, 1.2a, 1.4b
-         2.3a  after 1.6a, 1.2a, 1.4b
-         2.4a  after 1.6a, 1.2a, 1.4b (and 2.3a for the shared script helpers, if any)
-         2.6a, 2.7a  after 1.6a, 1.2a    (no card needed)
-         2.2a  after 2.1a · 2.9a (producto hero, droppable) after 2.1a
-wave 3   3.1a [shared] · 3.2a · 3.3a (QA, after all of wave 2) · 3.4a [user] · 3.5a [user] · 3.6a
+now:     4.4a  CMS smoke run [user: writes in the AnangkeCMS checkout]   (no site files; parallel)
+         4.5a  rebrand guide + token guard                               (docs + one test; parallel)
+         user merges #25 (1.5b) and decides #26 (2.2a)
+then:    4.1a  after #25            settings collection, per-render reads [shared] (user merges: cart copy)
+         4.2a  after #26, 4.1a, and 4.4a's answer on nested unions       sectioned Inicio
+         2.4a  after 4.1a           Producto
+         2.5a  after 4.1a           cart drawer (user merges)
+         1.0a  after 4.1a           layer rules (settings rule changes)
+         4.3a  after 4.2a           single-source values, ranges, literal strings, 1.7a's structural items
+         2.9a  after 4.2a           producto hero as a hero variant
+wave 3   3.1a [shared] · 3.2a · 3.3a (after waves 2 and 4) · 3.4a [user] · 3.5a [user] · 3.6a
 ```
 
-Page tasks do not need 1.5a/1.5b: they render inside the Layout on `main` and pass props. At most 3 builders at once; that cap binds more than the dependencies.
+Page tasks do not need the shell tasks: they render inside the Layout on `main` and pass props. At most 3 builders at once; that cap binds more than the dependencies. The Dec 18 live date likely moves by a day; the hard limit (Dec 23) holds.
 
 ### 4.2 Shared files (serialize these)
 
@@ -93,6 +104,8 @@ Page tasks do not need 1.5a/1.5b: they render inside the Layout on `main` and pa
 - `src/styles/global.css`: 1.4a, then 3.2a.
 - `docs/content-model.md`: each schema task edits its own section; rebase on `main` before pushing.
 - `src/lib/checkout/whatsapp.ts`: 1.3a, then 2.5a.
+- `src/lib/settings/**`, `src/content/settings/**`, `src/content.config.ts`, every component that reads settings or shell copy: 4.1a alone; later tasks only call its functions.
+- `src/lib/pages/schemas/home.ts`, `home.yaml`, `src/pages/index.astro`, `src/components/sections/**`: 4.2a, then 4.3a, then 2.9a.
 
 ### 4.3 Source paths for briefs (absolute; outside the repo, read-only)
 
@@ -111,7 +124,10 @@ Complexity hint for the Lead's model choice: S (low), M (standard), L (high; Son
 
 ### Wave 1: data and shell
 
-#### 1.0a Layer rules in dependency-cruiser — after none · `[shared]` · S · Foundation
+#### 1.0a Layer rules in dependency-cruiser — after 4.1a (was: none) · `[shared]` · S · Foundation
+
+Changed 2026-12-17 (D14): after 4.1a, `settings-access` covers only `src/data/settings/sku.json` (allowed importers: `src/content.config.ts`, `src/lib/commerce/**`, `scripts/**`); the rest of the settings are the `settings` collection, reached through `src/lib/settings`. Layer and browser-safe rules matter more now (D13 point 1): keep them `error`, not `warn`, unless `main` fails them.
+
 
 - **Why:** SYSTEM-DESIGN section 6; Foundation's stage 2 left this open.
 - **Do:** add the rules of section 6 points 1 to 3 to `tooling/dependency-cruiser/dependency-cruiser.cjs`: `lib-not-to-ui` (lib → components/layouts/pages), `browser-safe` (the listed browser modules → `astro:*`, `src/data`, `src/lib/settings`, server-only commerce files), `settings-access` (only the allowed importers of `src/data/settings`). Inline `<script>` blocks in `.astro` files are outside depcruise's reach (D4 is checked in review there). If a rule fails on `main`, add it as `warn` and name the task that fixes it.
@@ -165,6 +181,40 @@ Complexity hint for the Lead's model choice: S (low), M (standard), L (high; Son
 - **Do:** add `src/lib/routes.ts` (2.6, with test). Split `src/lib/pages/schema.ts` into `shared.ts` + `schemas/<page>.ts` (with tests); remove the `account`, `favorites`, `privacy`, `terms`, `faq` pages, YAML and schemas; move routes to `tienda/index.astro`, `tienda/[categoria].astro` (all categories + `combos`), `producto/[handle].astro`, `nosotros.astro`, `contacto.astro`, keeping today's content. Update `docs/content-model.md` (remove the deleted pages).
 - **Done when:** `npm run build` lists exactly the routes of 2.6 plus 404. (The link check over `dist/` is 1.5b's.)
 
+### Wave 4: course correction (D13; runs now)
+
+Why this wave: the code is well layered (commerce provider seam, Zod schemas, routes module, tokens, `data-*` for scripts), but four things limit reuse and the CMS. (1) Settings are parsed once at module load (`src/lib/settings/index.ts`), and `src/constants/components.ts` derives nav labels at load: AnangkeCMS overlays drafts per request through a proxy on each read, so edits to settings and shell copy never show in its live preview, and the editor gets no schema for `data:` JSON files (no labels, no validation; it guesses the form from the value). (2) Inicio's nine sections are fixed in `index.astro`: they cannot be reordered, hidden or reused from content. (3) Business values are repeated as literals in copy (`$30`, `6%` in `home.yaml`), and lists have exact counts (`.length(2|3|4|6|8)` in `home.ts`, `about.ts`), so content cannot grow or shrink. (4) Some strings are literals in components (`QuantityStepper` aria labels; English template labels on the product page). Contracts: PHASE-1-DESIGN 2.8 and 2.9.
+
+#### 4.4a CMS smoke run — after none · `[user]` · M · Lead or a builder
+
+- **Why:** D13 point 1; find what the CMS cannot handle while it is cheap to change. The CMS should accommodate the site, so CMS-side gaps go to the CMS backlog; only site-side oddities become site tasks.
+- **Do:** with the user's OK (it writes in the AnangkeCMS checkout; commit nothing there unless the user says), follow AnangkeCMS `docs/own-site.md`: `npm ci`, `npm run site:deps -- <site repo>`, a preview config `preview-render-server/sites/biofitpro.config.ts` (`body: { products: 'shown', pages: 'hidden', categories: 'hidden' }`, `buildTimeFields: { 'data:src/data/settings/sku.json': ['*'] }`), a `cms.config.ts` whose `remote` is a local bare clone of this repo (as `cms.njx-store.config.ts` does; never the GitHub remote, so nothing is published), `npm run doctor`, `npm start`. Answer in the Result: does the build pass; do `products`, `categories`, `pages` list with their forms; does an edit of a product price, a page heading and a settings value (`whatsapp.json` header) show in the live preview; is an array of a discriminated union inside a branch of the `pages` union supported (needed by 4.2a; try it on a scratch branch of the bare clone if needed); which pages need `reload` (scripts that build DOM: listing sort, variant chips).
+- **Done when:** the Result answers each question; each site-side problem is a task in this plan; each CMS-side gap is a line for the user.
+
+#### 4.1a Settings and shell copy as a content collection — after #25 (1.5b) · `[shared]` · M/L · user merges
+
+- **Why:** D14; PHASE-1-DESIGN 2.8. Gives the CMS a schema-driven form (labels, validation before save) and a live preview for settings and shell copy.
+- **Do:** a `settings` collection (glob over `src/content/settings/*.yaml`, schema a discriminated union on `kind`), one file per today's JSON: `store`, `whatsapp`, `site`, `announcement`, `header`, `footer`, `nav-drawer`, `cart`, `product-card` (values unchanged; `thanks-modal` and `search` are gone after 1.5b). `src/lib/settings/index.ts` exports async readers (`getSettings(kind)` typed per kind, plus `getStore()`, `getWhatsApp()`); `whatsappForBrowser()` takes the values it needs. Replace `src/constants/components.ts` with pure helpers (`navLinks(header)`, `footerHelpLinks(footer)`) in `src/lib/site/links.ts` with tests; components call the readers in their frontmatter, and `commerce/index.ts` `checkoutUrl` reads the WhatsApp settings when called, not at import. Remove `src/data/components/` and the two settings JSON files; `sku.json` stays in `src/data/settings/` (build-time: `content.config.ts` and `sku:next` read it). Update `docs/content-model.md` (settings section), `docs/decisions.md` (D14), SYSTEM-DESIGN section 4 if wording drifted.
+- **Done when:** a test per schema branch (the D11 `phone` cases move with it); a test over `src/` that fails if a module imports a settings or shell-copy file directly (only the collection reaches them); `npm run build` gives the same HTML for two sample pages as before (diff noted in the Result); the cart order still opens `wa.me/593986424406` with the right message.
+
+#### 4.2a Inicio as a list of sections — after #26 (2.2a), 4.1a, and 4.4a's answer on nested unions · M/L
+
+- **Why:** D15; PHASE-1-DESIGN 2.9. The client (or the next project) reorders, hides or adds sections from content.
+- **Do:** `home.ts` becomes `meta` + `sections: z.array(z.discriminatedUnion('type', [...]))` with the nine branches of today (`hero` with `variant: 'lifestyle' | 'producto'`, `categories`, `featured`, `howToOrder`, `goals`, `combos`, `faq`, `offers`, `social`); each branch has `hidden` (default `false`) and an optional `anchor` (`faq` uses `preguntas`). `src/components/sections/SectionList.astro` maps `type` to today's components in `src/components/home/` (moved or kept; one map, typed so a missing branch fails `astro check`). The data each section needs from the catalog comes from one tested function in `src/lib/pages/sections.ts`. `index.astro` becomes Layout + `SectionList`. Migrate `home.yaml` without changing copy. If 4.4a says the CMS cannot edit a union array inside a union branch, fall back to a fixed object per section with `hidden` and `order` fields, and say so in the Result.
+- **Done when:** tests: schema (each branch, unknown type refused, `hidden` honored), `sections.ts`; a test that the real `home.yaml` parses and has a section with anchor `preguntas` (the footer links to it); Inicio renders as before (screenshots at 390 and 1440); moving a section in the YAML moves it on the page (noted in the Result).
+
+#### 4.3a Single-source values, ranges, no literal strings — after 4.2a · M
+
+- **Why:** D16; swappable-content rule (section 2).
+- **Do:** (1) copy names business values with placeholders filled from settings: `{threshold}`, `{surcharge}` in `home.yaml` and anywhere else (one `fillStore(text, store)` helper in `src/lib/text.ts` or `src/lib/settings`); (2) replace every `.length(n)` on content lists with a range the layout can take (chips 1–3, category tiles 4–12, steps 3–5, goals 1–4, combos 1–6, FAQ 1–12, Instagram tiles 3–9, about buttons 1–2, values 2–6; adjust if a layout cannot), and make each component lay out any count in range; (3) move every literal visible or aria string in components and scripts into content (`QuantityStepper`, and any left after 2.4a/2.5a); (4) 1.7a's structural items: blank list items in `toProduct`, the combos handle collision in `tienda/[categoria].astro`, a product with no category (breadcrumb), the `/about` example in `shared.ts`, a build check that category and product handles named in page copy exist.
+- **Done when:** tests for the fill helper and the new ranges (lowest and highest count parse; one beyond fails); a test over the real page YAML that fails on a literal `$<threshold>` or `<surcharge>%`; screenshots of Inicio with the smallest and largest counts of two lists (noted, not attached for every list).
+
+#### 4.5a Rebrand guide and token guard — after none · S
+
+- **Why:** D13 points 1 and 2: the site's look must be swappable for another client.
+- **Do:** `docs/theming.md`: where each design value lives (the theme tokens in `src/styles/global.css` from `biofitpro-theme.css`, fonts, logo, category accents and their enum, dark tokens), and the steps to rebrand. A test that scans `src/components`, `src/layouts`, `src/pages` and fails on a color literal (`#rgb`, `#rrggbb`, `rgb(`, `hsl(`, arbitrary `[#…]` classes) outside the theme file.
+- **Done when:** the test passes on `main` (or names the files to fix, fixed in the same PR if small); the guide's steps were tried once by changing one token and seeing it across pages (noted in the Result).
+
 ### Wave 2: pages
 
 Each page task: its schema module, YAML (Spanish copy from the HTML export), page file, section components under `src/components/<page>/`, its section of `docs/content-model.md`, screenshots at 390 and 1440.
@@ -175,10 +225,10 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 - **Do:** `src/lib/pages/schemas/home.ts` and `src/content/pages/home.yaml` with all 9 sections' fields per PHASE-1-DESIGN 2.5 and Spanish copy from `inicio-desktop.html`; the `home` section of `docs/content-model.md`.
 - **Done when:** schema test; `npm run build` passes.
 
-#### 2.9a Inicio hero variant `producto` — after 2.1a · S/M (droppable)
+#### 2.9a Inicio hero variant `producto` — after 4.2a (was: 2.1a) · S/M (no longer droppable: D13 point 2)
 
-- **Do:** the `producto` hero (packshots + featured product card), selected by `heroVariant`.
-- **Done when:** screenshots match `inicio-desktop.png` and `inicio-mobile.png` hero.
+- **Do:** the `producto` hero (packshots + featured product card), selected by the hero section's `variant` (4.2a). Both variants share the hero's copy fields; a variant adds only what it needs.
+- **Done when:** switching `variant` in `home.yaml` switches the hero; screenshots read as `inicio-desktop.png` and `inicio-mobile.png` hero.
 
 #### 2.1a Inicio, part 1: hero, categories, destacados, cómo pedir — after 2.8a, 1.2a, 1.4b · M
 
@@ -198,16 +248,16 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 - **Do:** `collection` schema; `src/lib/catalog/listing.ts` (2.7, with tests); breadcrumb, category header with free-shipping badge, chips as links (Todos, Combos, 13 categories; active chip shows count; horizontal scroll on mobile), sort select (`?orden=`), grid 4/2 columns, 12 visible then "Cargar más". Title "Tienda" on `/tienda/`.
 - **Done when:** sort and load-more tested in `listing.ts` and a happy-dom test of the script module; with JS off every product is visible (cards past 12 are hidden by a class the script adds, never in the HTML); screenshots match `tienda-*.png`.
 
-#### 2.4a Producto — after 1.6a, 1.2a, 1.4b · M
+#### 2.4a Producto — after 4.1a (was: 1.6a, 1.2a, 1.4b) · M
 
-- **Why:** page-spec section 3.
-- **Do:** `product` schema; gallery (main image capped per 2.2, badge), info (brand, title, price + promo pill, size · servings, variant chips with the `variantKind` legend, combos show `includes` instead, benefits list, quantity stepper, "Agregar al carrito", "Pedir por WhatsApp" with product, variant, qty), assurance row, related (4, same category, excluding itself), Markdown description. Product JSON-LD is 3.1a's.
-- **Done when:** a happy-dom test of the variant/quantity script (chip switch updates SKU and price; WhatsApp link updates); screenshots match `producto-*.png`; a flavor product, an option product and a combo render correctly.
+- **Why:** page-spec section 3; D13, D14.
+- **Do:** `product` schema; the page file stays thin: `producto/[handle].astro` reads the product at render time by handle (keep that: the CMS preview needs it) and composes section components in `src/components/product/` (gallery, info, assurance, related, description). Gallery (main image capped per 2.2, badge), info (brand, title, price + promo pill, size · servings, variant chips with the `variantKind` legend, combos show `includes` instead, benefits list, quantity stepper, "Agregar al carrito", "Pedir por WhatsApp" with product, variant, qty), assurance row (a list in the YAML, range 0–4), related (count from the YAML, same category, excluding itself), Markdown description. Variant and quantity logic in `src/lib/catalog/variant.ts` and a `src/lib/ui/` module; the cart line and the WhatsApp text come from the same function. Every label, legend and aria text from the `product` page copy (no literal strings; the template's English labels go). Settings through the 4.1a readers. Product JSON-LD is 3.1a's.
+- **Done when:** a happy-dom test of the variant/quantity script (chip switch updates SKU and price; WhatsApp link updates); a flavor product, an option product and a combo render correctly; screenshots read as `producto-*.png`.
 
-#### 2.5a Cart drawer and order message — after 1.5b · M
+#### 2.5a Cart drawer and order message — after 4.1a (was: 1.5b) · M · user merges
 
-- **Why:** page-spec section 4; brief section 7.
-- **Do:** `CartDrawer.astro` and `src/lib/ui/cart-view.ts` per design: 480 px right drawer, bottom sheet on mobile, free-shipping bar (`shipping.ts`), lines with thumbnail, variant text, stepper, line total, subtotal, shipping ("Gratis" or "Se confirma por WhatsApp"), total, "Enviar pedido por WhatsApp", "Seguir comprando", payment note (6 % card/PayPal). Message tests of PHASE-1-DESIGN 2.4. Cart badge pop on add.
+- **Why:** page-spec section 4; brief section 7; D14.
+- **Do:** keep the cart provider-neutral: the drawer renders cart state and calls the checkout adapter (`commerce.checkoutUrl` today, the WhatsApp adapter), so a Shopify or payment checkout later replaces the adapter, not the drawer. All drawer copy from the `cart` settings document (4.1a) through `data-*`. `CartDrawer.astro` and `src/lib/ui/cart-view.ts` per design: 480 px right drawer, bottom sheet on mobile, free-shipping bar (`shipping.ts`), lines with thumbnail, variant text, stepper, line total, subtotal, shipping ("Gratis" or "Se confirma por WhatsApp"), total, "Enviar pedido por WhatsApp", "Seguir comprando", payment note (6 % card/PayPal). Message tests of PHASE-1-DESIGN 2.4. Cart badge pop on add.
 - **Done when:** message tests pass; a happy-dom test of `cart-view.ts` (add, change qty, remove, threshold crossing); manual: a 3-item cart opens `wa.me/593986424406` with the right message; screenshots match `carrito-*.png`.
 
 #### 2.6a Contacto — after 1.6a, 1.2a · S
@@ -229,20 +279,20 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 - **Do:** `site` in `astro.config.mjs` from env `SITE_URL` (placeholder fallback `https://biofitpro-store.pages.dev` until the user sets the subdomain on Dec 17); `@astrojs/sitemap` (new dependency: Lead's call, `--own-install`) or a hand-written `sitemap.xml.ts` endpoint (preferred if under an hour: no dependency); `public/robots.txt`; per-page title and description from page copy; Open Graph tags and a default OG image; product JSON-LD (name, brand, sku, offers with USD price and `InStock`/`OutOfStock` from variants).
 - **Done when:** a test of the JSON-LD builder; the sitemap lists every route; Rich Results test of one product page noted.
 
-#### 3.2a Motion — after wave 2 · S (droppable)
+#### 3.2a Motion — after wave 2 · S (no longer droppable: D13 point 2)
 
 - **Do:** the page-spec motion list in CSS (`global.css`) plus `src/lib/ui/reveal.ts` (IntersectionObserver, once); everything off under `prefers-reduced-motion`.
 - **Done when:** reduced-motion check noted; no CLS added (Lighthouse).
 
 #### 3.3a QA pass — after wave 2 · Lead + Reviewer (not coding)
 
-- **Do:** side-by-side review of every page and the cart at 390 and 1440 against the PNGs; Lighthouse mobile on Inicio and Producto (≥ 85, CLS < 0.05); keyboard and focus pass; a dark-mode pass of every page (readable, consistent); link check of `dist/`; a full order on the test number. Each finding becomes a task `3.<n>a` in this plan.
-- **Done when:** the findings list is closed or moved to SYSTEM-DESIGN backlog with the user's OK.
+- **Do (D13 order):** (1) structure: the CMS run of 4.4a again on the finished site (every page, setting and section editable with live preview), layer rules green, no literal strings or color literals; (2) behavior: Lighthouse mobile on Inicio and Producto (≥ 85, CLS < 0.05), keyboard and focus pass, dark-mode pass of every page, motion with and without reduced motion, link check of `dist/`, a full order on the test number; (3) look: every page and the cart at 390 and 1440 reads as the PNGs (layout, hierarchy, components; not pixels). Structure and behavior findings become tasks `3.<n>a`; look findings become tasks only when a section reads wrong; content findings go to the section 6c list.
+- **Done when:** the task findings are closed or moved to SYSTEM-DESIGN backlog with the user's OK; the 6c list is handed to the user.
 
 #### 3.4a CMS hookup — after wave 2 · `[user]` · M
 
-- **Do:** brief section 9. The CMS-side files (`preview-render-server/sites/biofitpro.config.ts`, `cms.config.ts`) live in the AnangkeCMS repo: ask Alejandro before writing there. `uiHints` from `docs/content-model.md`. Check list of the brief.
-- **Done when:** one edit (a price and a benefit) previewed and published as one commit.
+- **Do:** brief section 9, starting from 4.4a's configs and findings. The CMS-side files (`preview-render-server/sites/biofitpro.config.ts`, `cms.config.ts`) live in the AnangkeCMS repo: ask Alejandro before writing or committing there. `uiHints` with the Spanish labels of `docs/content-model.md` (including the `settings` collection and each `sections` branch), `body` and `buildTimeFields` from 4.4a, `reload` for pages whose scripts build DOM. Check list of the brief.
+- **Done when:** one edit each of a price, a benefit, a setting and a section's order previewed, then published as one commit on the real repo.
 
 #### 3.5a Deploy — after 3.1a · `[user]`
 
@@ -251,7 +301,7 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 
 #### 3.6a README — after wave 2 · S
 
-- **Do:** brief section 11 last item: run, env vars, content layout, how to change the WhatsApp number (CMS, `phone`), SKU rules (`sku:next`), adding a product, re-running the import, running the CMS.
+- **Do:** brief section 11 last item: run, env vars, content layout, how to change the WhatsApp number (CMS, `phone`), SKU rules (`sku:next`), adding a product, running the CMS. Plus (D13): how to add a section type (4.2a), how to rebrand (link `docs/theming.md`), how to switch the commerce or checkout provider, and that the catalog import is a one-time seed: after the CMS owns the content, re-running it overwrites CMS edits.
 
 ## 6. Watch list
 
@@ -280,6 +330,19 @@ Recorded by the Lead on 2026-12-17, after the merges. All CI checks (fast gates,
 | 1.5a Shell components | #23 | `70d7b6a` | Done (user merge). Open: moved to 1.5b: greeting text on shell buttons, prefix nav highlight, `role="dialog"`. |
 
 In progress at this entry: 1.5b, 2.3a, 2.2a. Not started: 2.4a, 2.5a, 2.9a, 1.0a, 1.7a, wave 3.
+
+## 6c. Content list for the user (D13)
+
+Content questions do not block merges and are not builder tasks. The Lead adds each one here and hands the list to the user at 3.3a; the user answers them or swaps the content later in the CMS.
+
+| Item | Source | Note |
+| --- | --- | --- |
+| "Pfizer" among the Nosotros brand chips | 2.7a | keep or hide |
+| "Contenido neto" label; brand spelling tie-break | 1.7a | 1.7a's structural items moved to 4.3a; these stay here |
+| The AI-generated hero photo | 2.1a | replace before a commercial launch |
+| The second phone number visible in `insta-1`, `insta-5`, `insta-6` | 2.2a | user decision pending; an image, not a link: the order flow never dials it |
+| Old example numbers in `docs/handoff/page-spec.md`, `docs/template-README.md` | handoff | docs only |
+| Offers form placeholder `09XXXXXXXX` beside the country-code hint | 2.2a | wording |
 
 ## 7. Close checklist
 
