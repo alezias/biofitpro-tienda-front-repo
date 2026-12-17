@@ -1,0 +1,16 @@
+kind: "header"
+nav:
+  home: "Inicio"
+  shop: "Tienda"
+  combos: "Combos"
+  about: "Nosotros"
+  contact: "Contacto"
+whatsappLabel: "WhatsApp"
+aria:
+  logo: "BioFitPro, ir al inicio"
+  nav: "Principal"
+  cart: "Abrir carrito"
+  menu: "Abrir menú"
+theme:
+  toLight: "Activar modo claro"
+  toDark: "Activar modo oscuro"

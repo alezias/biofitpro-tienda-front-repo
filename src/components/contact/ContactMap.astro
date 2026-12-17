@@ -4,7 +4,7 @@
  * sits behind the frame, so the card is not empty while the map loads or when it is blocked.
  */
 import type { Page } from '../../lib/pages';
-import { settings } from '../../lib/settings';
+import { getStore } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { copy } = Astro.props;
+const store = await getStore();
 ---
 
 <div class="relative h-[280px] w-full overflow-hidden rounded-card border border-line bg-surface-sage">
@@ -23,7 +24,7 @@ const { copy } = Astro.props;
   </div>
   <iframe
     class="absolute inset-0 h-full w-full border-0"
-    src={settings.mapEmbedUrl}
+    src={store.mapEmbedUrl}
     title={copy.title}
     loading="lazy"
     referrerpolicy="strict-origin-when-cross-origin"

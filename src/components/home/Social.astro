@@ -7,7 +7,7 @@
 import { Image } from 'astro:assets';
 import { buildImage } from '../../lib/home/catalog';
 import type { Page } from '../../lib/pages';
-import { settings } from '../../lib/settings';
+import { getStore } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
@@ -17,8 +17,9 @@ interface Props {
 }
 
 const { copy } = Astro.props;
+const store = await getStore();
 // TikTok's embed takes the handle without its @.
-const tiktokId = settings.tiktok.handle.replace(/^@/, '');
+const tiktokId = store.tiktok.handle.replace(/^@/, '');
 ---
 
 <section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
@@ -32,10 +33,10 @@ const tiktokId = settings.tiktok.handle.replace(/^@/, '');
           </span>
           <div class="min-w-0">
             <p class="text-[16px] font-bold leading-5 text-ink">Instagram</p>
-            <p class="truncate text-[13px] leading-5 text-ink-muted">{settings.instagram.handle}</p>
+            <p class="truncate text-[13px] leading-5 text-ink-muted">{store.instagram.handle}</p>
           </div>
         </div>
-        <Button variant="secondary" size="sm" href={settings.instagram.url}>
+        <Button variant="secondary" size="sm" href={store.instagram.url}>
           {copy.instagram.followLabel}
         </Button>
       </header>
@@ -46,7 +47,7 @@ const tiktokId = settings.tiktok.handle.replace(/^@/, '');
             return (
               <li>
                 <a
-                  href={settings.instagram.url}
+                  href={store.instagram.url}
                   class="group relative block aspect-square overflow-hidden rounded-card bg-plinth focus-visible:outline-none focus-visible:shadow-focus"
                 >
                   {photo && post.image && (
@@ -75,7 +76,7 @@ const tiktokId = settings.tiktok.handle.replace(/^@/, '');
           })
         }
       </ul>
-      <Button variant="secondary" block href={settings.instagram.url}>{copy.instagram.profileLabel}</Button>
+      <Button variant="secondary" block href={store.instagram.url}>{copy.instagram.profileLabel}</Button>
     </article>
 
     <article class="flex flex-col gap-5 rounded-card bg-surface-raised p-5 shadow-card md:p-6">
@@ -86,27 +87,27 @@ const tiktokId = settings.tiktok.handle.replace(/^@/, '');
           </span>
           <div class="min-w-0">
             <p class="text-[16px] font-bold leading-5 text-ink">TikTok</p>
-            <p class="truncate text-[13px] leading-5 text-ink-muted">{settings.tiktok.handle}</p>
+            <p class="truncate text-[13px] leading-5 text-ink-muted">{store.tiktok.handle}</p>
           </div>
         </div>
-        <Button variant="primary" size="sm" href={settings.tiktok.url}>{copy.tiktok.followLabel}</Button>
+        <Button variant="primary" size="sm" href={store.tiktok.url}>{copy.tiktok.followLabel}</Button>
       </header>
       <div data-tiktok-card class="min-h-[200px]">
         <blockquote
           class="tiktok-embed"
-          cite={settings.tiktok.url}
+          cite={store.tiktok.url}
           data-unique-id={tiktokId}
           data-embed-type="creator"
           style="max-width: 780px; min-width: 288px;"
         >
           <section>
-            <a target="_blank" rel="noopener" href={`${settings.tiktok.url}?refer=creator_embed`}>
-              {settings.tiktok.handle}
+            <a target="_blank" rel="noopener" href={`${store.tiktok.url}?refer=creator_embed`}>
+              {store.tiktok.handle}
             </a>
           </section>
         </blockquote>
       </div>
-      <Button variant="secondary" block href={settings.tiktok.url}>{copy.tiktok.fallbackLabel}</Button>
+      <Button variant="secondary" block href={store.tiktok.url}>{copy.tiktok.fallbackLabel}</Button>
     </article>
   </div>
 </section>

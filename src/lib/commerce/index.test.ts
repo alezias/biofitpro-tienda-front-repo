@@ -1,12 +1,37 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('astro:content', () => ({ getCollection: vi.fn(), getEntry: vi.fn() }));
+const getEntry = vi.fn();
+vi.mock('astro:content', () => ({ getCollection: vi.fn(), getEntry }));
 const shopifyCheckoutUrl = vi.fn(async () => 'https://shopify/pay');
 vi.mock('./shopify', () => ({ shopifyCheckoutUrl }));
+
+/** The WhatsApp settings file, as the collection returns it. */
+const whatsappEntry = () => ({
+  data: {
+    kind: 'whatsapp',
+    phone: '593986424406',
+    header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+    greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
+    lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
+    lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
+    totalTemplate: 'Total: {total}',
+    shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
+    shippingPendingNote: 'Envío: se confirma por WhatsApp',
+    contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
+    offersTemplate:
+      '¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}',
+    footer: '¡Gracias!',
+    missingPhoneMessage:
+      'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',
+  },
+});
+
+beforeEach(() => getEntry.mockResolvedValue(whatsappEntry()));
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetModules();
+  getEntry.mockReset();
 });
 
 async function load(env: Record<string, string>) {
@@ -41,6 +66,13 @@ describe('commerce provider', () => {
         '¡Gracias!',
       ].join('\n'),
     );
+  });
+
+  it('reads the WhatsApp settings when the link is made, not at import', async () => {
+    const m = await load({ CHECKOUT_PROVIDER: 'whatsapp' });
+    expect(getEntry).not.toHaveBeenCalled();
+    await m.commerce.checkoutUrl([]);
+    expect(getEntry).toHaveBeenCalledWith('settings', 'whatsapp');
   });
 
   it('shopify checkout goes to Shopify', async () => {

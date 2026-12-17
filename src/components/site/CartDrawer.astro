@@ -6,7 +6,10 @@
  */
 import { Image } from 'astro:assets';
 import logo from '../../assets/site/logo.png';
-import { CART, SITE } from '../../constants/components';
+import { getSettings } from '../../lib/settings';
+
+const cart = await getSettings('cart');
+const site = await getSettings('site');
 ---
 
 <!-- ── Cart drawer ── -->
@@ -16,29 +19,29 @@ import { CART, SITE } from '../../constants/components';
   role="dialog"
   aria-modal="true"
   class="fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-2xl"
-  aria-label={CART.ariaDrawer}
+  aria-label={cart.ariaDrawer}
 >
   <div class="flex items-center justify-between border-b border-line px-6 py-5">
-    <h2 class="flex items-center gap-2 font-display text-xl font-bold"><Image src={logo} alt="" width={68} height={52} class="h-7 w-auto [.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-0.5" />{SITE.name}</h2>
+    <h2 class="flex items-center gap-2 font-display text-xl font-bold"><Image src={logo} alt="" width={68} height={52} class="h-7 w-auto [.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-0.5" />{site.name}</h2>
     <div class="flex items-center gap-1">
-      <button id="cart-clear" class="hidden rounded-md px-2.5 py-2 text-[13px] text-muted hover:text-ink" aria-label={CART.ariaClear}>
-        {CART.clearLabel}
+      <button id="cart-clear" class="hidden rounded-md px-2.5 py-2 text-[13px] text-muted hover:text-ink" aria-label={cart.ariaClear}>
+        {cart.clearLabel}
       </button>
-      <button id="cart-close" class="rounded-md p-2 text-muted hover:text-ink" aria-label={CART.ariaClose}>✕</button>
+      <button id="cart-close" class="rounded-md p-2 text-muted hover:text-ink" aria-label={cart.ariaClose}>✕</button>
     </div>
   </div>
   <div id="cart-lines" class="flex-1 overflow-y-auto px-6 py-4"></div>
   <div class="border-t border-line px-6 py-5">
     <div class="flex items-center justify-between text-[15px]">
-      <span class="text-muted">{CART.subtotalLabel}</span>
+      <span class="text-muted">{cart.subtotalLabel}</span>
       <span id="cart-subtotal" class="font-semibold">$0</span>
     </div>
-    <p class="mt-1 text-[13px] text-muted">{CART.shippingNote}</p>
+    <p class="mt-1 text-[13px] text-muted">{cart.shippingNote}</p>
     <button
       id="cart-checkout"
       class="mt-4 w-full rounded-md bg-pine py-3.5 text-[15px] font-semibold text-white hover:bg-pine-deep disabled:cursor-not-allowed disabled:opacity-50"
     >
-      {CART.checkoutLabel}
+      {cart.checkoutLabel}
     </button>
     <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-muted"></p>
   </div>

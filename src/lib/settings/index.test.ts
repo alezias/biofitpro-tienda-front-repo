@@ -1,35 +1,119 @@
-import { describe, expect, it } from 'vitest';
-import storeJson from '../../data/settings/store.json';
-import whatsappJson from '../../data/settings/whatsapp.json';
-import { settings, whatsapp, whatsappForBrowser } from './index';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Settings } from './schema';
 
-describe('parsed settings', () => {
-  it('keep every key of store.json', () => {
-    expect(settings).toEqual(storeJson);
+const getEntry = vi.fn();
+vi.mock('astro:content', () => ({ getEntry }));
+
+const { getSettings, getStore, getWhatsApp, valuesOf, whatsappForBrowser } =
+  await import('./index');
+
+beforeEach(() => getEntry.mockReset());
+
+const makeWhatsApp = (): Settings<'whatsapp'> => ({
+  kind: 'whatsapp',
+  phone: '593986424406',
+  header: 'Hola:',
+  greetingTemplate: 'Hola, quiero un pedido.',
+  lineTemplate: '• {qty} × {title}',
+  lineTemplateNoVariant: '• {qty} × {title}',
+  totalTemplate: 'Total: {total}',
+  shippingFreeNote: 'Envío: gratis',
+  shippingPendingNote: 'Envío: pendiente',
+  contactTemplate: 'Soy {name}. {message}',
+  offersTemplate: 'Ofertas: {phone}',
+  footer: '¡Gracias!',
+  missingPhoneMessage: 'Sin número.',
+});
+
+const makeStore = (): Settings<'store'> => ({
+  kind: 'store',
+  city: 'Quito, Ecuador',
+  address: 'Dirección',
+  hours: 'Lunes a viernes',
+  tiktok: { handle: '@x', url: 'https://www.tiktok.com/@x' },
+  instagram: { handle: '@y', url: 'https://www.instagram.com/y/' },
+  linktree: 'https://linktr.ee/z',
+  freeShippingThreshold: 30,
+  cardSurchargePct: 6,
+  healthDisclaimer: 'Aviso.',
+  mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1',
+});
+
+const makeSite = (): Settings<'site'> => ({
+  kind: 'site',
+  name: 'BioFitPro',
+  defaultTitle: 'BioFitPro EC',
+  defaultDescription: 'Tienda en línea.',
+});
+
+describe('getSettings', () => {
+  it('returns the data of the file of that group', async () => {
+    getEntry.mockResolvedValue({ data: makeSite() });
+    expect(await getSettings('site')).toEqual(makeSite());
+    expect(getEntry).toHaveBeenCalledWith('settings', 'site');
   });
 
-  it('keep every key of whatsapp.json, with the test number', () => {
-    expect(whatsapp).toEqual(whatsappJson);
-    expect(whatsapp.phone).toBe('593986424406');
+  it('names the missing file', async () => {
+    getEntry.mockResolvedValue(undefined);
+    await expect(getSettings('site')).rejects.toThrow(
+      'Missing settings: src/content/settings/site.yaml',
+    );
+  });
+
+  it('rejects a file whose kind is another group', async () => {
+    getEntry.mockResolvedValue({ data: { ...makeSite(), kind: 'cart' } });
+    await expect(getSettings('site')).rejects.toThrow(
+      'src/content/settings/site.yaml has kind "cart"; it must be "site".',
+    );
+  });
+});
+
+describe('the shorthands', () => {
+  it('read the store and the WhatsApp files', async () => {
+    getEntry.mockResolvedValueOnce({ data: makeStore() });
+    getEntry.mockResolvedValueOnce({ data: makeWhatsApp() });
+    expect(await getStore()).toEqual(makeStore());
+    expect(await getWhatsApp()).toEqual(makeWhatsApp());
+    expect(getEntry.mock.calls).toEqual([
+      ['settings', 'store'],
+      ['settings', 'whatsapp'],
+    ]);
+  });
+});
+
+describe('valuesOf', () => {
+  it('drops the kind and keeps the other keys in their order', () => {
+    expect(valuesOf(makeSite())).toEqual({
+      name: 'BioFitPro',
+      defaultTitle: 'BioFitPro EC',
+      defaultDescription: 'Tienda en línea.',
+    });
+    expect(Object.keys(valuesOf(makeSite()))).toEqual([
+      'name',
+      'defaultTitle',
+      'defaultDescription',
+    ]);
   });
 });
 
 describe('whatsappForBrowser', () => {
-  it('returns the WhatsApp settings and the free shipping threshold', () => {
-    expect(whatsappForBrowser()).toEqual({
-      ...whatsappJson,
+  it('returns the WhatsApp values and the free shipping threshold, without the kind', () => {
+    const { kind: _kind, ...values } = makeWhatsApp();
+    expect(whatsappForBrowser(makeWhatsApp(), makeStore())).toEqual({
+      ...values,
       freeShippingThreshold: 30,
     });
   });
 
   it('returns a new object, so an edit does not reach the parsed settings', () => {
-    const copy = whatsappForBrowser();
+    const whatsapp = makeWhatsApp();
+    const copy = whatsappForBrowser(whatsapp, makeStore());
     copy.header = 'edited';
-    expect(whatsapp.header).toBe(whatsappJson.header);
+    expect(whatsapp.header).toBe('Hola:');
   });
 
   it('survives a JSON round trip, as the data attribute needs', () => {
-    const browser = whatsappForBrowser();
+    const browser = whatsappForBrowser(makeWhatsApp(), makeStore());
     expect(JSON.parse(JSON.stringify(browser))).toEqual(browser);
   });
 });
