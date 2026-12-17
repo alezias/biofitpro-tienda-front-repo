@@ -7,5 +7,5 @@ ctaPrimary:
   label: "Back to the store"
   href: "/"
 ctaSecondary:
-  label: "Get coffee instead"
-  href: "/tienda/coffee/"
+  label: "Ver la tienda"
+  href: "/tienda/"

@@ -31,8 +31,8 @@ export type CheckoutProviderName = 'shopify' | 'whatsapp' | 'none';
  * CHECKOUT_PROVIDER picks how the cart is turned into an order:
  *   shopify   Shopify's hosted checkout (needs COMMERCE_PROVIDER=shopify: cart lines hold Shopify variant ids)
  *   whatsapp  a wa.me link with the order prefilled (src/data/settings/whatsapp.json)
- *   none      no checkout: the cart shows the "connect a backend" modal
- * Unset: shopify with the Shopify catalog, none otherwise.
+ *   none      no checkout: the cart says that checkout is not available
+ * Unset: shopify with the Shopify catalog, whatsapp otherwise (this store orders by WhatsApp).
  */
 export function checkoutProviderName(): CheckoutProviderName {
   const raw =
@@ -51,7 +51,7 @@ export function checkoutProviderName(): CheckoutProviderName {
     throw new Error(
       `Unknown CHECKOUT_PROVIDER "${raw}": use shopify, whatsapp or none.`,
     );
-  return commerce === 'shopify' ? 'shopify' : 'none';
+  return commerce === 'shopify' ? 'shopify' : 'whatsapp';
 }
 
 export function shopifyEnv(): {

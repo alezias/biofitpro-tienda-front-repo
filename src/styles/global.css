@@ -169,43 +169,6 @@
   filter: brightness(0.92);
 }
 
-/* Logo swap: dark mark on light theme, light mark on dark theme */
-.logo-on-dark {
-  display: none;
-}
-.dark .logo-on-dark {
-  display: block;
-}
-.dark .logo-on-dark,
-.logo-on-light {
-  filter: none;
-}
-.dark .logo-on-light {
-  display: none;
-}
-
-/* Built with: colored stack logos; in dark mode invert only Astro's dark mark —
-   the other logos stay readable on a dark background as-is */
-.tech-row img {
-  transition: opacity 0.15s ease;
-  opacity: 0.9;
-}
-.tech-row img:hover {
-  opacity: 1;
-}
-.dark .tech-row img[alt="Astro"],
-.dark .tech-row img[alt="Cloudflare"],
-.dark .tech-row img[alt="Node.js"] {
-  /* dark marks → light; hue-rotate restores the brand colors' native hue */
-  filter: invert(1) hue-rotate(180deg);
-}
-
-/* Active favorite heart */
-[data-fav-toggle].is-fav svg {
-  fill: var(--color-pine);
-  stroke: var(--color-pine);
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -221,30 +184,26 @@ input[type="radio"] {
   cursor: pointer;
 }
 
-/* Cart & nav drawers open state */
+/* Cart drawer open state. The nav drawer is styled with utilities in NavDrawer.astro. */
 body.cart-open,
 body.nav-open {
   overflow: hidden;
 }
-#cart-backdrop,
-#nav-backdrop {
+#cart-backdrop {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
 }
-#cart-drawer,
-#nav-drawer {
+#cart-drawer {
   /* +1.5rem — the card sits at right-4, so it must slide fully off-screen */
   transform: translateX(calc(100% + 1.5rem));
   transition: transform 0.3s cubic-bezier(0.3, 0, 0.2, 1);
 }
-body.cart-open #cart-backdrop,
-body.nav-open #nav-backdrop {
+body.cart-open #cart-backdrop {
   opacity: 1;
   pointer-events: auto;
 }
-body.cart-open #cart-drawer,
-body.nav-open #nav-drawer {
+body.cart-open #cart-drawer {
   transform: translateX(0);
 }
 
@@ -258,9 +217,7 @@ body.nav-open #nav-drawer {
   *::before,
   *::after,
   #cart-backdrop,
-  #nav-backdrop,
-  #cart-drawer,
-  #nav-drawer {
+  #cart-drawer {
     transition-duration: 0.01ms;
     animation-duration: 0.01ms;
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fill, parseEmphasis } from './text';
+import { escapeHtml, fill, parseEmphasis } from './text';
 
 describe('fill', () => {
   it('replaces each {name} placeholder with its value', () => {
@@ -69,5 +69,37 @@ describe('parseEmphasis', () => {
     expect(parseEmphasis('<em>hola</em>')).toEqual([
       { text: '<em>hola</em>', emphasis: false },
     ]);
+  });
+});
+
+describe('escapeHtml', () => {
+  it.each([
+    ['&', '&amp;'],
+    ['<', '&lt;'],
+    ['>', '&gt;'],
+    ['"', '&quot;'],
+    ["'", '&#39;'],
+  ])('escapes %j', (ch, escaped) => {
+    expect(escapeHtml(ch)).toBe(escaped);
+  });
+
+  it('leaves text without those characters unchanged', () => {
+    expect(escapeHtml('Café 4 lb · Ñandú ✓')).toBe('Café 4 lb · Ñandú ✓');
+  });
+
+  it('escapes a value that would close the attribute or open a tag', () => {
+    expect(escapeHtml('"><img src=x onerror=alert(1)>')).toBe(
+      '&quot;&gt;&lt;img src=x onerror=alert(1)&gt;',
+    );
+  });
+
+  it('escapes each ampersand once, so an entity is not read twice', () => {
+    expect(escapeHtml('&amp;')).toBe('&amp;amp;');
+  });
+
+  it('keeps prototype names as plain text', () => {
+    expect(escapeHtml('__proto__ constructor toString')).toBe(
+      '__proto__ constructor toString',
+    );
   });
 });

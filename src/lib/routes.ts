@@ -28,3 +28,31 @@ export const routes = {
   /** The questions section on the home page. */
   faq: () => '/#preguntas',
 };
+
+/** Addresses below a nav link's own address that the link also covers: a product page is part of the shop. */
+const SECTION_PREFIXES = new Map<string, readonly string[]>([
+  [routes.shop(), ['/producto/']],
+]);
+
+/**
+ * The nav link that the page at `path` is under, among the link addresses `hrefs`. A link covers its
+ * own address, the pages below it and its section. With two matches the longer address wins, so the
+ * combos page is under Combos, not Tienda. Undefined when no link covers the page.
+ */
+export function currentNavHref(
+  path: string,
+  hrefs: readonly string[],
+): string | undefined {
+  let current: string | undefined;
+  for (const href of hrefs) {
+    const prefixes = [href, ...(SECTION_PREFIXES.get(href) ?? [])];
+    const covers = prefixes.some(
+      (prefix) =>
+        path === prefix || (prefix !== '/' && path.startsWith(prefix)),
+    );
+    if (covers && (current === undefined || href.length > current.length)) {
+      current = href;
+    }
+  }
+  return current;
+}

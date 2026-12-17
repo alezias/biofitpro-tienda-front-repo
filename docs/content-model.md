@@ -347,7 +347,7 @@ documents `data:src/data/settings/<file>`. All keys are required.
 | `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
 | `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe. | Enlace del mapa |
 
-### `whatsapp.json`: WhatsApp checkout (`CHECKOUT_PROVIDER=whatsapp`)
+### `whatsapp.json`: WhatsApp checkout (the default; `CHECKOUT_PROVIDER=whatsapp`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |

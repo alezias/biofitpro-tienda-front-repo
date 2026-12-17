@@ -15,7 +15,7 @@ import Button from '../ui/Button.astro';
 const categories = (await commerce.listCollections()).filter(
   (c) => c.handle !== 'frontpage',
 );
-const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.header);
+const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
 const legal = fill(FOOTER.legalLine, { year: String(new Date().getFullYear()) });
 ---
 

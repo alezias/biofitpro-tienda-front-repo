@@ -45,4 +45,11 @@ describe('cart', () => {
     clearCart();
     expect(cartCount()).toBe(0);
   });
+
+  it('keeps the lines in localStorage under the biofitpro-cart key', () => {
+    addLine(line('a', 10));
+    expect(
+      JSON.parse(localStorage.getItem('biofitpro-cart') ?? 'null'),
+    ).toEqual([line('a', 10)]);
+  });
 });

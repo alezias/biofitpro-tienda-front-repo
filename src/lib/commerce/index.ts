@@ -29,7 +29,7 @@ export const commerce: CommerceProvider = {
     if (checkoutProvider === 'shopify') return shopifyCheckoutUrl(lines);
     if (checkoutProvider === 'whatsapp')
       return whatsappCheckoutUrl(lines, whatsapp);
-    // No checkout configured: the cart UI explains how to connect one.
+    // Checkout none: the cart shows that checkout is not available.
     return '/connect-a-backend';
   },
 };

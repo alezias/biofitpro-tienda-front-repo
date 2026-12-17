@@ -37,3 +37,19 @@ export function parseEmphasis(source: string): TextPart[] {
   });
   return parts;
 }
+
+const HTML_ESCAPES = new Map([
+  ['&', '&amp;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+  ['"', '&quot;'],
+  ["'", '&#39;'],
+]);
+
+/**
+ * Escapes text for an HTML attribute value or element text. Client scripts build markup from values
+ * that can come from localStorage, so every such value goes through this first.
+ */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (ch) => HTML_ESCAPES.get(ch) ?? ch);
+}

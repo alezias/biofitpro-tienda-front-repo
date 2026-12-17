@@ -4,13 +4,12 @@
  * script calls it with settings that the layout renders into a data attribute, so the
  * settings stay CMS-editable content (src/data/settings/whatsapp.json).
  */
+
+import { isDefaultVariant } from '../catalog/variant';
 import type { CartLine, Money } from '../commerce/types';
 import type { WhatsAppSettings } from '../settings/schema';
 import { fill } from '../text';
 import { shippingStatus } from './shipping';
-
-/** Variant titles that mean "no variant": Shopify's and the template's single-variant names. */
-const NO_VARIANT = new Set(['', 'default', 'default title']);
 
 export function formatMoney(amount: number, currency: string): string {
   try {
@@ -56,7 +55,7 @@ export function whatsappOrderMessage(
       ? formatMoney(m, currency)
       : formatMoney(m.amount, m.currency);
   const items = lines.map((l) => {
-    const noVariant = NO_VARIANT.has(l.variantTitle.trim().toLowerCase());
+    const noVariant = isDefaultVariant(l.variantTitle);
     return fill(
       noVariant ? settings.lineTemplateNoVariant : settings.lineTemplate,
       {

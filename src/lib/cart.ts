@@ -5,7 +5,7 @@
 import { persistentAtom } from '@nanostores/persistent';
 import type { CartLine } from './commerce/types';
 
-export const cartLines = persistentAtom<CartLine[]>('njx-store-cart', [], {
+export const cartLines = persistentAtom<CartLine[]>('biofitpro-cart', [], {
   encode: JSON.stringify,
   decode: JSON.parse,
 });

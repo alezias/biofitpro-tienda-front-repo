@@ -48,10 +48,15 @@ describe('checkoutProviderName', () => {
     expect(() => checkoutProviderName()).toThrow(/Unknown CHECKOUT_PROVIDER/);
   });
 
-  it('when unset: shopify with the Shopify catalog, none otherwise', () => {
+  it('when unset: shopify with the Shopify catalog, whatsapp otherwise', () => {
     env({ COMMERCE_PROVIDER: 'shopify' });
     expect(checkoutProviderName()).toBe('shopify');
     env({});
+    expect(checkoutProviderName()).toBe('whatsapp');
+  });
+
+  it('keeps none selectable with the content catalog', () => {
+    env({ COMMERCE_PROVIDER: 'content', CHECKOUT_PROVIDER: 'none' });
     expect(checkoutProviderName()).toBe('none');
   });
 });
