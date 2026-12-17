@@ -1,7 +1,8 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
+import { ICON_PATHS } from '../../../components/icons/icon-paths';
 import { undescribedFields } from '../shared';
-import { aboutSchema } from './about';
+import { aboutSchema, VALUE_ICONS } from './about';
 
 const image = () => z.string();
 const link = { label: 'Contacto', href: '/contacto/' };
@@ -17,7 +18,7 @@ const makeAbout = () => ({
   },
   valuesEyebrow: 'Lo que nos importa',
   valuesTitle: 'Nuestros valores',
-  values: ['shield', 'heart', 'truck', 'leaf'].map((icon) => ({
+  values: VALUE_ICONS.map((icon) => ({
     icon,
     title: 'Valor',
     text: 'Texto del valor',
@@ -80,18 +81,19 @@ describe('aboutSchema', () => {
     );
   });
 
-  it.each(['shield', 'heart', 'truck', 'leaf'])(
-    'accepts the icon %s',
-    (icon) => {
-      const file = makeAbout();
-      const values = file.values.map((value, i) =>
-        i === 0 ? { ...value, icon } : value,
-      );
-      expect(aboutSchema(image).safeParse({ ...file, values }).success).toBe(
-        true,
-      );
-    },
-  );
+  it.each(VALUE_ICONS)('has a drawing for the icon %s', (icon) => {
+    expect(Object.hasOwn(ICON_PATHS, icon)).toBe(true);
+  });
+
+  it.each(VALUE_ICONS)('accepts the icon %s', (icon) => {
+    const file = makeAbout();
+    const values = file.values.map((value, i) =>
+      i === 0 ? { ...value, icon } : value,
+    );
+    expect(aboutSchema(image).safeParse({ ...file, values }).success).toBe(
+      true,
+    );
+  });
 
   it.each(['Shield', 'star', ''])('rejects the icon "%s"', (icon) => {
     const file = makeAbout();

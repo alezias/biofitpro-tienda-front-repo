@@ -1,6 +1,15 @@
 /** The `about` page (Nosotros): src/content/pages/about.yaml. */
 import { z } from 'astro/zod';
+import type { IconName } from '../../../components/icons/icon-paths';
 import { type ImageFactory, link, meta, picture, text } from '../shared';
+
+/** The drawings a value card can show: names of the storefront icon set, checked against it by the type. */
+export const VALUE_ICONS = [
+  'shield',
+  'heart',
+  'truck',
+  'leaf',
+] as const satisfies readonly IconName[];
 
 export const aboutSchema = (image: ImageFactory) =>
   z.object({
@@ -33,9 +42,7 @@ export const aboutSchema = (image: ImageFactory) =>
     values: z
       .array(
         z.object({
-          icon: z
-            .enum(['shield', 'heart', 'truck', 'leaf'])
-            .describe('The drawing on the card.'),
+          icon: z.enum(VALUE_ICONS).describe('The drawing on the card.'),
           title: text('Name of the value.'),
           text: text('One or two sentences about the value.'),
         }),

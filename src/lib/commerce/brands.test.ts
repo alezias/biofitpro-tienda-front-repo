@@ -26,10 +26,20 @@ describe('distinctBrands', () => {
     ]);
   });
 
-  it('treats names that differ only in case as one brand, keeping the first spelling', () => {
+  it('treats names that differ only in case as one brand, keeping the spelling that sorts first', () => {
+    expect(distinctBrands(['sottcor', 'Sottcor'])).toEqual(['Sottcor']);
     expect(distinctBrands(['sottcor', 'Sottcor', 'SOTTCOR'])).toEqual([
-      'sottcor',
+      'SOTTCOR',
     ]);
+  });
+
+  it('keeps the same spelling whatever the order of the products', () => {
+    expect(distinctBrands(['sottcor', 'Sottcor'])).toEqual(
+      distinctBrands(['Sottcor', 'sottcor']),
+    );
+    expect(distinctBrands(['sottcor', 'Sottcor', 'SOTTCOR'])).toEqual(
+      distinctBrands(['SOTTCOR', 'Sottcor', 'sottcor']),
+    );
   });
 
   it('keeps names that differ in more than case', () => {
@@ -46,6 +56,40 @@ describe('distinctBrands', () => {
       'Ñandú',
       'Sottcor',
     ]);
+  });
+
+  it('folds the case of non-ASCII letters: Ñandú and ñANDÚ are one brand', () => {
+    expect(distinctBrands(['Ñandú', 'ñANDÚ'])).toEqual(['Ñandú']);
+    expect(distinctBrands(['ñANDÚ', 'Ñandú'])).toEqual(['Ñandú']);
+  });
+
+  it('keeps Sottcór and Sottcor as two brands, because the accent differs', () => {
+    expect(distinctBrands(['Sottcor', 'Sottcór'])).toEqual([
+      'Sottcor',
+      'Sottcór',
+    ]);
+  });
+
+  it('counts an NFD spelling and its NFC spelling of é as one brand, in NFC', () => {
+    expect(distinctBrands(['Café', 'Café'])).toEqual(['Café']);
+    expect(distinctBrands(['Café', 'Café'])).toEqual(['Café']);
+  });
+
+  it('gives the same brands whatever the order of the products', () => {
+    const products = [
+      'Sottcor',
+      'sottcor',
+      'Monverd',
+      'Ñandú',
+      'ñANDÚ',
+      'Café',
+      'Café',
+      ' Monverd ',
+      undefined,
+    ];
+    const expected = ['Café', 'Monverd', 'Ñandú', 'Sottcor'];
+    expect(distinctBrands(products)).toEqual(expected);
+    expect(distinctBrands([...products].reverse())).toEqual(expected);
   });
 
   it('keeps the names as they are, with their punctuation', () => {
