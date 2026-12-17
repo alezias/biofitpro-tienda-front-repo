@@ -12,7 +12,7 @@ export function shippingStatus(
   subtotal: number,
   threshold: number,
 ): ShippingStatus {
-  // Cart sums are floats (3 x 10.1 - 0.3 is 29.999999999999996), so compare whole cents.
+  // Cart sums are floats and can land a hair under the exact total, so compare whole cents.
   const cents = Math.round(subtotal * 100);
   const free = cents >= Math.round(threshold * 100);
   const remaining = free

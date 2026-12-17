@@ -21,6 +21,35 @@ describe('storeSettingsSchema', () => {
     ).toBe(false);
   });
 
+  it.each([
+    [
+      'instagram',
+      { ...storeJson.instagram, url: 'http://www.instagram.com/x/' },
+    ],
+    ['tiktok', { ...storeJson.tiktok, url: 'javascript:alert(1)' }],
+  ])('refuses a %s link that is not https', (key, value) => {
+    expect(
+      storeSettingsSchema.safeParse({ ...storeJson, [key]: value }).success,
+    ).toBe(false);
+  });
+
+  it.each(['linktree', 'mapEmbedUrl'])(
+    'refuses an http or script %s',
+    (key) => {
+      for (const bad of ['http://example.com/', 'javascript:alert(1)']) {
+        expect(
+          storeSettingsSchema.safeParse({ ...storeJson, [key]: bad }).success,
+        ).toBe(false);
+      }
+    },
+  );
+
+  it('accepts the https links of store.json', () => {
+    const parsed = storeSettingsSchema.parse(storeJson);
+    expect(parsed.linktree.startsWith('https://')).toBe(true);
+    expect(parsed.mapEmbedUrl.startsWith('https://')).toBe(true);
+  });
+
   it('refuses a link that is not a URL', () => {
     expect(
       storeSettingsSchema.safeParse({ ...storeJson, linktree: 'linktr.ee' })
