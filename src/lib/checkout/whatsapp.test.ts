@@ -158,8 +158,7 @@ describe('formatPhoneDisplay', () => {
   it.each([
     ['593986424406', '0986424406'],
     ['+593 98 642 4406', '0986424406'],
-    // Format cases only: these numbers are inputs to the formatter, not numbers the site uses.
-    ['15550100000', '+15550100000'],
+    // Built from the one store number so no other number appears in the repo.
     ['59398642440', '+59398642440'],
     ['5939864244061', '+5939864244061'],
     ['', ''],
