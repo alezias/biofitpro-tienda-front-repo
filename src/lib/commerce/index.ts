@@ -9,12 +9,13 @@
  * Checkout is runtime code, chosen separately by CHECKOUT_PROVIDER (see ./env.ts):
  * Shopify's hosted checkout (./shopify.ts) or a WhatsApp order message (../checkout/whatsapp.ts).
  */
-import type { CommerceProvider } from './types';
-import { checkoutProviderName, commerceProviderName } from './env';
-import * as content from './content';
-import { shopifyCheckoutUrl } from './shopify';
+
 import { whatsappCheckoutUrl } from '../checkout/whatsapp';
-import whatsappSettings from '../../data/settings/whatsapp.json';
+import { whatsapp } from '../settings';
+import * as content from './content';
+import { checkoutProviderName, commerceProviderName } from './env';
+import { shopifyCheckoutUrl } from './shopify';
+import type { CommerceProvider } from './types';
 
 export const providerName = commerceProviderName();
 export const checkoutProvider = checkoutProviderName();
@@ -27,7 +28,7 @@ export const commerce: CommerceProvider = {
   async checkoutUrl(lines) {
     if (checkoutProvider === 'shopify') return shopifyCheckoutUrl(lines);
     if (checkoutProvider === 'whatsapp')
-      return whatsappCheckoutUrl(lines, whatsappSettings);
+      return whatsappCheckoutUrl(lines, whatsapp);
     // No checkout configured: the cart UI explains how to connect one.
     return '/connect-a-backend';
   },

@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import defaults from '../../data/settings/whatsapp.json';
 import type { CartLine } from '../commerce/types';
+import type { WhatsAppSettings } from '../settings/schema';
 import {
   formatMoney,
-  type WhatsAppSettings,
+  formatPhoneDisplay,
   whatsappCheckoutUrl,
   whatsappOrderMessage,
   whatsappPhone,
+  whatsappTextUrl,
 } from './whatsapp';
 
-const settings: WhatsAppSettings = { ...defaults, phone: '+1 (555) 010-0000' };
+const settings: WhatsAppSettings = { ...defaults, phone: '+593 98 642 4406' };
 const usd = (amount: number) => ({ amount, currency: 'USD' });
 const lines: CartLine[] = [
   {
@@ -36,13 +38,13 @@ describe('whatsappOrderMessage', () => {
   it('lists each item with variant, SKU and line total, then the total', () => {
     expect(whatsappOrderMessage(lines, settings)).toBe(
       [
-        "Hi! I'd like to order:",
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
         '',
         '• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $56.00',
         '• 1 × Creatina — SKU BFP-CRE-001 — $19.00',
         '',
         'Total: $75.00',
-        'Thanks!',
+        '¡Gracias!',
       ].join('\n'),
     );
   });
@@ -81,22 +83,96 @@ describe('whatsappOrderMessage', () => {
 describe('whatsappCheckoutUrl', () => {
   it('uses the digits of the phone and URL-encodes the message', () => {
     const url = whatsappCheckoutUrl(lines, settings);
-    expect(url.startsWith('https://wa.me/15550100000?text=')).toBe(true);
+    expect(url.startsWith('https://wa.me/593986424406?text=')).toBe(true);
     expect(decodeURIComponent(url.split('?text=')[1] as string)).toBe(
       whatsappOrderMessage(lines, settings),
     );
   });
 
   it('throws the configured message when there is no phone', () => {
-    expect(() => whatsappCheckoutUrl(lines, defaults)).toThrow(
-      defaults.missingPhoneMessage,
+    expect(() =>
+      whatsappCheckoutUrl(lines, { ...defaults, phone: '' }),
+    ).toThrow(defaults.missingPhoneMessage);
+  });
+});
+
+const whey = lines[0] as CartLine;
+const oneWhey = (amount: number): CartLine[] => [
+  { ...whey, price: usd(amount), quantity: 1 },
+];
+
+describe('shipping line', () => {
+  it('reads the free note at exactly the threshold', () => {
+    expect(whatsappOrderMessage(oneWhey(30), settings, { threshold: 30 })).toBe(
+      [
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
+        '',
+        '• 1 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $30.00',
+        '',
+        'Envío: gratis (compra desde $30.00)',
+        'Total: $30.00',
+        '¡Gracias!',
+      ].join('\n'),
     );
+  });
+
+  it('reads the pending note one cent below the threshold', () => {
+    expect(
+      whatsappOrderMessage(oneWhey(29.99), settings, { threshold: 30 }),
+    ).toBe(
+      [
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
+        '',
+        '• 1 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $29.99',
+        '',
+        'Envío: se confirma por WhatsApp',
+        'Total: $29.99',
+        '¡Gracias!',
+      ].join('\n'),
+    );
+  });
+
+  it('passes the shipping line into the checkout link', () => {
+    const url = whatsappCheckoutUrl(oneWhey(30), settings, { threshold: 30 });
+    expect(decodeURIComponent(url.split('?text=')[1] as string)).toBe(
+      whatsappOrderMessage(oneWhey(30), settings, { threshold: 30 }),
+    );
+  });
+});
+
+describe('whatsappTextUrl', () => {
+  it('encodes accents, ampersand, hash, plus, emoji and new lines', () => {
+    expect(whatsappTextUrl('593986424406', 'Ñandú & #1 + 😀\nLínea')).toBe(
+      'https://wa.me/593986424406?text=%C3%91and%C3%BA%20%26%20%231%20%2B%20%F0%9F%98%80%0AL%C3%ADnea',
+    );
+  });
+
+  it('keeps only the digits of the phone', () => {
+    expect(whatsappTextUrl('+593 98 642 4406', 'Hola')).toBe(
+      'https://wa.me/593986424406?text=Hola',
+    );
+  });
+});
+
+const STORE_PHONE = '593986424406';
+
+describe('formatPhoneDisplay', () => {
+  it.each([
+    ['593986424406', '0986424406'],
+    ['+593 98 642 4406', '0986424406'],
+    // Built from the one store number so no other number appears in the repo.
+    [STORE_PHONE.slice(0, -1), `+${STORE_PHONE.slice(0, -1)}`],
+    [`${STORE_PHONE}1`, `+${STORE_PHONE}1`],
+    [STORE_PHONE.replace(/^593/, '1'), `+${STORE_PHONE.replace(/^593/, '1')}`],
+    ['', ''],
+  ])('shows %j as %j', (phone, shown) => {
+    expect(formatPhoneDisplay(phone)).toBe(shown);
   });
 });
 
 describe('helpers', () => {
   it('whatsappPhone keeps digits only', () => {
-    expect(whatsappPhone('+593 99 123 4567')).toBe('593991234567');
+    expect(whatsappPhone('+593 98 642 4406')).toBe(STORE_PHONE);
   });
 
   it('formatMoney falls back for an unknown currency code', () => {
