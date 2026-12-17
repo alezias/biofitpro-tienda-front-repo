@@ -35,7 +35,7 @@ Do not modify anything under `Resources\` or `handoff\`. Copy what you need into
 ## 3. Decisions already made (do not reopen)
 
 - **Brand spelling:** "Monverd", no umlaut, everywhere (the design shows "Mönverd"; fix it when building).
-- **WhatsApp numbers (hard rule):** the real number `593963744467` (shown as 0963744467) is the number to **display and to use in the production build only**. It must **never be reached during development**: no test, script, dev server, preview, screenshot run, or agent may open, call or message it. All development and testing use the **test number `593986424406`** (0986424406). See section 7 for how to enforce this. **Free shipping** from $30; card or PayPal payments add 6%.
+- **WhatsApp number (decided 2026-12-17, replaces the earlier two-number rule):** the repo holds **one number only, the test number `593986424406`** (shown as 0986424406), in `src/data/settings/whatsapp.json` `phone` (CMS-editable). The site displays it and every link uses it, in development and in the live demo. The client's own number is never written into the repo; it goes in later as a CMS edit of `phone`. See section 7. **Free shipping** from $30; card or PayPal payments add 6%.
 - **Contact:** Quito, Ecuador. Address: Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina. TikTok `@biofitpro.ec`, Instagram `@biofitproec`, Linktree `https://linktr.ee/biofitproec`. **Opening hours: keep the placeholder** `[HORARIO DE ATENCIÓN]` as a CMS field.
 - **No legal pages, no account page:** hide account, privacy, terms (and favorites). Footer keeps a one-line health disclaimer: "Estos productos no son medicamentos ni reemplazan una alimentación equilibrada. Consulta a tu médico." No footer link may point to a page that does not exist.
 - **Featured on Home:** the same 8 products as in the design export (`inicio-desktop.html`). Add a `featured` flag and set it for those 8.
@@ -100,9 +100,9 @@ Source of truth: `page-spec.md` for structure and fields, `design-system.md` + `
 
 ## 7. Checkout (stage 2)
 
-**Two-number rule.** Add a small module `src/lib/checkout/whatsapp-number.ts` (with tests) exporting `resolveWhatsappNumber()`: in dev, test and preview (`import.meta.env.DEV`, `NODE_ENV=test`, or any build where `PUBLIC_ENV` is not `production`) it returns the test number `593986424406`; only when `PUBLIC_ENV=production` (set in Cloudflare Pages production env, nowhere else) it returns the real number from `src/data/settings/whatsapp.json`. Every wa.me link, including the contact form and floating button, must go through this function. The *displayed* phone text on pages may show the real number, but must not be a clickable `wa.me`/`tel:` link outside production builds. Fixtures and tests use only the test number. Add a guard test that scans `src/`, `scripts/` and test files and fails if the real number (`593963744467` or `0963744467`) appears anywhere other than `whatsapp.json`/`settings` and the guard's own allow-list. The Reviewer checks this on every PR. Cloudflare preview deployments are not production, so they use the test number. Nobody clicks a real wa.me link to the real number while testing.
+**One number.** `src/data/settings/whatsapp.json` `phone` holds the only WhatsApp number in the repo, the test number `593986424406`, validated as digits only, 8 to 15 long. The displayed text (0986424406) is formatted from the same value. Every wa.me link, including the contact form, combos and the floating button, is built by `whatsappTextUrl(phone, text)`. Fixtures and tests use the same number. There is no environment switch and no real number to guard. Optional later: a `PUBLIC_WHATSAPP_NUMBER` env override (not built).
 
-Use the template's WhatsApp adapter (`CHECKOUT_PROVIDER=whatsapp`, `COMMERCE_PROVIDER=content`). It builds one `https://wa.me/593963744467?text=...` message with every line (title, variant, SKU, quantity, line total), the total, and the shipping note ("Envío gratis desde $30" or "Se confirma por WhatsApp"). Product pages have "Pedir por WhatsApp" for a single item. The contact form opens WhatsApp with the typed text. Keep the adapter interface so Shopify can be switched on later without touching pages. Add tests for the message builder (long carts, special characters, accents, URL length).
+Use the template's WhatsApp adapter (`CHECKOUT_PROVIDER=whatsapp`, `COMMERCE_PROVIDER=content`). It builds one `https://wa.me/<phone>?text=...` message with every line (title, variant, SKU, quantity, line total), the total, and the shipping note ("Envío gratis desde $30" or "Se confirma por WhatsApp"). Product pages have "Pedir por WhatsApp" for a single item. The contact form opens WhatsApp with the typed text. Keep the adapter interface so Shopify can be switched on later without touching pages. Add tests for the message builder (long carts, special characters, accents, URL length).
 
 ## 8. stages, roles and flow
 
@@ -130,7 +130,7 @@ Cloudflare Pages, free tier, git-connected to the repo, build `npm run build`, o
 - [ ] `npm run check` green, CI green, `npm run build` works.
 - [ ] 108 products, 13 categories; SKU check passes; every product page renders; images optimized.
 - [ ] All 6 pages and the cart match the PNG exports on desktop and mobile (side by side review).
-- [ ] An order from a multi-item cart opens WhatsApp with the right message and total (tested with the test number only; the guard test passes; the production build uses the real number, verified by reading the built HTML, not by clicking).
+- [ ] An order from a multi-item cart opens WhatsApp with the right message and total (with the test number, the only one in the repo).
 - [ ] No link in header or footer leads to a missing page; disclaimer present; account, privacy, terms hidden.
 - [ ] Brand spelling "Monverd"; no "Mönverd" anywhere.
 - [ ] CMS edit-preview-publish works once on the real repo.
