@@ -102,4 +102,4 @@ These are the reference classes in the design system's `bundle.css` (prefix `bf-
 
 ## Open items
 - A **transparent or vector logo** is needed for the header and the dark footer. Right now there is only `logo.jpg` on white.
-- WhatsApp number, address and hours for the contact blocks (the Instagram shows 0963744467; to be confirmed).
+- WhatsApp number, address and hours for the contact blocks (the Instagram shows 0963744467; to be confirmed). Dev rule: use test number 593986424406 in development; the real one only in production (BUILD-BRIEF.md section 7).

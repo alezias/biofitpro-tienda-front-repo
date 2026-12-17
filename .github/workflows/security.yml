@@ -1,15 +1,11 @@
-# Security scans: CodeQL for JavaScript and TypeScript, and the osv-scanner results as
-# SARIF in the Security tab (reports). The weekly run also runs `npm run audit` as a gate, so a new
-# advisory fails it; the push gate is `npm run audit` in ci.yml `fast`.
-# Runs on push to main, weekly and by hand. Each job asks for security-events:
-# write, and nothing else.
+# Weekly dependency audit (`npm run audit`), so a new advisory fails a run even when nobody pushes.
+# The push gate is `npm run audit` in ci.yml `fast`.
+# Project-owned: DevTemplate's version also runs CodeQL and uploads the osv-scanner SARIF to GitHub code scanning,
+# which a private repo on a free plan does not have (the upload fails with "Resource not accessible by integration").
+# Restore both jobs from DevTemplate if the repo goes public or gets GitHub Advanced Security.
 name: security
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   schedule:
     - cron: '41 4 * * 1'
   workflow_dispatch:
@@ -18,27 +14,10 @@ permissions:
   contents: read
 
 jobs:
-  codeql:
-    name: CodeQL
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        with:
-          languages: javascript-typescript
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-
-  osv-sarif:
-    name: osv-scanner SARIF
+  audit:
+    name: osv-scanner audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install osv-scanner (pinned version, checksum checked)
@@ -51,16 +30,8 @@ jobs:
           chmod +x osv-scanner_linux_amd64
           mv osv-scanner_linux_amd64 osv-scanner
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Scan the lockfile, same ignores as the audit gate
-        # A finding makes osv-scanner exit non-zero; the SARIF is still written and uploaded below.
-        run: |
-          "$RUNNER_TEMP/osv-scanner" scan source -L package-lock.json --config tooling/security/osv-scanner.toml --format sarif --output osv.sarif || test -s osv.sarif
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          sarif_file: osv.sarif
-          category: osv-scanner
-      # Scheduled runs only. On push, ci.yml `fast` runs the same audit.
-      - name: Audit gate, weekly only
-        if: github.event_name == 'schedule'
-        run: |
-          npm run audit
+          node-version-file: .node-version
+          cache: npm
+      - run: npm run audit

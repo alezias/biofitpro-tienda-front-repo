@@ -97,8 +97,8 @@
     },
     ".github/workflows/security.yml": {
       "source": ".github/workflows/security.yml",
-      "owner": "template",
-      "sha256": "777b5127c5f3c3699627044e369cbacded6bf17bf5e30b2c7f58f195c29ee825"
+      "owner": "seed",
+      "sha256": "be6b59a05db7f43faaa89fa65fad9225bbf9664495bad6d8d4ad16f460c06020"
     },
     ".github/workflows/windows.yml": {
       "source": ".github/workflows/windows.yml",
