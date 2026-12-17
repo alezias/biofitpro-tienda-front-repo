@@ -84,7 +84,7 @@ describe('escapeHtml', () => {
   });
 
   it('leaves text without those characters unchanged', () => {
-    expect(escapeHtml('Mönverd 4 lb · Ñandú ✓')).toBe('Mönverd 4 lb · Ñandú ✓');
+    expect(escapeHtml('Café 4 lb · Ñandú ✓')).toBe('Café 4 lb · Ñandú ✓');
   });
 
   it('escapes a value that would close the attribute or open a tag', () => {
