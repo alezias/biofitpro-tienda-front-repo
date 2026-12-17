@@ -62,6 +62,17 @@ export function toProduct(entry: ProductEntry): Product {
     collectionHandles: d.categories.map((c) =>
       typeof c === 'string' ? c : c.id,
     ),
+    // Empty text from a form that cleared the field means unset, as for the description.
+    brand: d.brand || undefined,
+    size: d.size || undefined,
+    servings: d.servings,
+    benefits: d.benefits,
+    includes: d.includes,
+    isCombo: d.isCombo,
+    promo: d.promo || undefined,
+    featured: d.featured,
+    freeShipping: d.freeShipping,
+    variantKind: d.variantKind,
   };
 }
 
@@ -73,6 +84,9 @@ export function toCollection(entry: CategoryEntry): Collection {
     title: d.title,
     description: d.description,
     image: d.image ? imageOf(d.image) : undefined,
+    accent: d.accent,
+    icon: d.icon,
+    order: d.order,
   };
 }
 

@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
+import { ICON_NAMES } from './icons';
 import { catalogSchemas } from './schema';
 
 const base = { imageSrc: z.string(), categoryRef: z.string() };
@@ -58,10 +59,132 @@ describe('catalogSchemas', () => {
     expect(p.catalogPage).toBe(4);
   });
 
+  it('fills defaults for the catalog fields', () => {
+    const p = catalogSchemas(base).product.parse(product);
+    expect({
+      brand: p.brand,
+      size: p.size,
+      servings: p.servings,
+      benefits: p.benefits,
+      includes: p.includes,
+      isCombo: p.isCombo,
+      promo: p.promo,
+      featured: p.featured,
+      freeShipping: p.freeShipping,
+      variantKind: p.variantKind,
+    }).toEqual({
+      brand: undefined,
+      size: undefined,
+      servings: undefined,
+      benefits: [],
+      includes: [],
+      isCombo: false,
+      promo: undefined,
+      featured: false,
+      freeShipping: false,
+      variantKind: 'flavor',
+    });
+  });
+
+  it('reads the catalog fields when given', () => {
+    const p = catalogSchemas(base).product.parse({
+      ...product,
+      brand: 'Monverd',
+      size: '4 lb',
+      servings: 30,
+      benefits: ['Energía'],
+      includes: ['Gomitas'],
+      isCombo: true,
+      promo: '3 x $50.00',
+      featured: true,
+      freeShipping: true,
+      variantKind: 'option',
+    });
+    expect({
+      brand: p.brand,
+      size: p.size,
+      servings: p.servings,
+      benefits: p.benefits,
+      includes: p.includes,
+      isCombo: p.isCombo,
+      promo: p.promo,
+      featured: p.featured,
+      freeShipping: p.freeShipping,
+      variantKind: p.variantKind,
+    }).toEqual({
+      brand: 'Monverd',
+      size: '4 lb',
+      servings: 30,
+      benefits: ['Energía'],
+      includes: ['Gomitas'],
+      isCombo: true,
+      promo: '3 x $50.00',
+      featured: true,
+      freeShipping: true,
+      variantKind: 'option',
+    });
+  });
+
+  it('accepts only the two variant kinds', () => {
+    const { product: schema } = catalogSchemas(base);
+    expect(
+      schema.safeParse({ ...product, variantKind: 'flavor' }).success,
+    ).toBe(true);
+    expect(
+      schema.safeParse({ ...product, variantKind: 'option' }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ ...product, variantKind: 'other' }).success).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    [0, false],
+    [1, true],
+    [1.5, false],
+  ])('servings %s is valid: %s', (servings, valid) => {
+    expect(
+      catalogSchemas(base).product.safeParse({ ...product, servings }).success,
+    ).toBe(valid);
+  });
+
   it('validates category skuCode', () => {
     const { category } = catalogSchemas(base);
     expect(category.parse({ title: 'P', skuCode: 'PRO' }).description).toBe('');
     expect(category.safeParse({ title: 'P', skuCode: 'pro' }).success).toBe(
+      false,
+    );
+  });
+
+  it('fills the accent and icon of a category', () => {
+    const c = catalogSchemas(base).category.parse({ title: 'P' });
+    expect({ accent: c.accent, icon: c.icon }).toEqual({
+      accent: 'default',
+      icon: 'leaf',
+    });
+  });
+
+  it.each(['default', 'kids', 'fem', 'masc'])(
+    'accepts the accent "%s"',
+    (accent) => {
+      expect(
+        catalogSchemas(base).category.safeParse({ title: 'P', accent }).success,
+      ).toBe(true);
+    },
+  );
+
+  it.each(ICON_NAMES)('accepts the icon "%s"', (icon) => {
+    expect(
+      catalogSchemas(base).category.safeParse({ title: 'P', icon }).success,
+    ).toBe(true);
+  });
+
+  it('rejects an unknown accent or icon', () => {
+    const { category } = catalogSchemas(base);
+    expect(category.safeParse({ title: 'P', accent: 'blue' }).success).toBe(
+      false,
+    );
+    expect(category.safeParse({ title: 'P', icon: 'star' }).success).toBe(
       false,
     );
   });

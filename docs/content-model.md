@@ -78,6 +78,16 @@ With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the 
 | `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
 | `categories` | list of category | default `[]` | Categories the product is listed in (picked from `categories`). | Categorías |
 | `order` | number | – | Position in listings, lower first. Without it: after the ordered ones, by file name. | Orden |
+| `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
+| `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
+| `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
+| `benefits` | list of text | default `[]` | Benefits listed on the product page, one per item. | Beneficios |
+| `includes` | list of text | default `[]` | Items of a combo, in order. | Incluye (combos) |
+| `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Arma tu combo". | Es combo |
+| `promo` | text | – | Offer label shown as an orange pill, e.g. "3 x $50.00". | Promoción |
+| `featured` | yes/no | default no | Shown in the "Destacados" section of the home page. | Destacado |
+| `freeShipping` | yes/no | default no | Shows the "Envío gratis" badge, whatever the cart total. | Envío gratis |
+| `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
 | `reviewNote` | text | – | **INTERNAL.** A note for editors, e.g. "the combo photo shows an item the list omits". Never shown on the site. | Nota de revisión (interna) |
 | `catalogPage` | integer ≥ 1 | – | **INTERNAL.** The page of the source (PDF) catalog this product is on. Never shown on the site. | Página del catálogo (interna) |
 | *(Markdown body)* | text | – | The description on the product page (Markdown: paragraphs, lists, bold). | Descripción |
@@ -96,6 +106,8 @@ With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the 
 | `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
 | `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
 | `order` | number | – | Position in listings, lower first. | Orden |
+| `accent` | choice | default `default` | Accent color of the category tile and chip: "default", "kids", "fem" or "masc". | Color de acento |
+| `icon` | choice | default `leaf` | Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf. | Ícono |
 
 ---
 
