@@ -55,7 +55,6 @@ howToOrder:
       text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde $30."
   button:
     label: "Empezar mi pedido"
-    href: "/tienda/"
 goals:
   eyebrow: "Tu objetivo"
   title: "Elige tu *meta*, nosotros el resto"

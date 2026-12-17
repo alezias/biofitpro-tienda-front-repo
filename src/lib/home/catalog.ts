@@ -61,9 +61,12 @@ export function categoryTiles(
   });
 }
 
-/** The products flagged as featured, in catalog order. */
+/** Most products the Destacados section shows. */
+const FEATURED_LIMIT = 8;
+
+/** The products flagged as featured, in catalog order, at most FEATURED_LIMIT of them. */
 export function featuredProducts(products: readonly Product[]): Product[] {
-  return products.filter((p) => p.featured === true);
+  return products.filter((p) => p.featured === true).slice(0, FEATURED_LIMIT);
 }
 
 /** The product whose card sits on the hero photo. Unset (missing or empty) means no card. */

@@ -1,7 +1,6 @@
 ---
 /**
- * Destacados: the products flagged as featured, in cards, four to a row (two on the phone). The
- * first row loads eagerly, since it is the first thing below the banner.
+ * Destacados: the products flagged as featured, in cards, four to a row (two on the phone).
  */
 import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
@@ -15,7 +14,6 @@ interface Props {
 }
 
 const { copy, products } = Astro.props;
-const FIRST_ROW = 4;
 ---
 
 <section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
@@ -28,9 +26,9 @@ const FIRST_ROW = 4;
   </div>
   <ul class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
     {
-      products.map((product, index) => (
+      products.map((product) => (
         <li>
-          <ProductCard product={product} eager={index < FIRST_ROW} />
+          <ProductCard product={product} />
         </li>
       ))
     }

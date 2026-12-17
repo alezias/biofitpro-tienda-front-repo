@@ -153,7 +153,7 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `heroVariant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo) or producto (packshots and a product card). | Variante de portada |
+| `heroVariant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero. | Variante de portada |
 | `hero` | group | Top banner of the home page. | Portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
 | `hero.headline` | text | Main heading. Words between *asterisks* are emphasized. | Título |
@@ -170,7 +170,7 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `categories.link` | link | Link beside the title. | Enlace de la sección |
 | `categories.handles` | list of text (8) | Handle of one category tile: its file name in `src/content/categories/`. The eight tiles, in order. | Categorías mostradas |
-| `featured` | group | Featured products: the products flagged as featured in the catalog. | Destacados |
+| `featured` | group | Featured products: the products flagged as featured in the catalog, at most eight. | Destacados |
 | `featured.eyebrow` | text | Small line above the title. | Antetítulo |
 | `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `featured.link` | link | Link beside the title. | Enlace de la sección |
@@ -181,7 +181,8 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `howToOrder.steps[].number` | text | Number on the step, e.g. `01`. | Número |
 | `howToOrder.steps[].title` | text | Heading of the step. | Título del paso |
 | `howToOrder.steps[].text` | text | Paragraph of the step. | Texto del paso |
-| `howToOrder.button` | link | Button that starts an order; it goes to the shop. | Botón de inicio de pedido |
+| `howToOrder.button` | group | Button that starts an order. | Botón de inicio de pedido |
+| `howToOrder.button.label` | text | Text of the button; it goes to the shop. | Texto del botón |
 | `goals` | group | Goals: three routes to choose from. | Tu objetivo |
 | `goals.eyebrow` | text | Small line above the title. | Antetítulo |
 | `goals.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -342,6 +343,7 @@ documents `data:src/data/settings/<file>`. All keys are required.
 | --- | --- | --- | --- |
 | `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
 | `header` | text | First line of the order message. | Saludo |
+| `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. No placeholders. | Saludo del botón de inicio |
 | `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |

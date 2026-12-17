@@ -1,6 +1,7 @@
 {
   "phone": "593986424406",
   "header": "¡Hola BioFitPro! Quiero hacer este pedido:",
+  "greetingTemplate": "¡Hola BioFitPro! Quiero hacer un pedido.",
   "lineTemplate": "• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}",
   "lineTemplateNoVariant": "• {qty} × {title} — SKU {sku} — {lineTotal}",
   "totalTemplate": "Total: {total}",

@@ -45,19 +45,19 @@ const ICON_BOX: Record<Accent, string> = {
           <a
             href={tile.href}
             class:list={[
-              'group flex min-h-[76px] items-center gap-3 rounded-card border p-3 pr-4 shadow-card',
+              'group flex min-h-[76px] items-center gap-2 rounded-card border p-2.5 pr-3 shadow-card md:gap-3 md:p-3 md:pr-4',
               'hover:shadow-lift focus-visible:outline-none focus-visible:shadow-focus motion-safe:transition motion-safe:duration-200',
               TILE[tile.accent],
             ]}
           >
-            <span class:list={['flex size-11 shrink-0 items-center justify-center rounded-pill', ICON_BOX[tile.accent]]}>
-              <Icon name={tile.icon} size={22} />
+            <span class:list={['flex size-9 shrink-0 items-center justify-center rounded-pill md:size-11', ICON_BOX[tile.accent]]}>
+              <Icon name={tile.icon} size={20} class="md:size-[22px]" />
             </span>
             <span class="min-w-0 flex-1">
               <span class="block text-[15px] font-bold leading-5 text-ink">{tile.title}</span>
-              <span class="mt-0.5 block text-[13px] leading-4 text-ink-muted">{productsLabel(tile.count)}</span>
+              <span class="mt-0.5 block whitespace-nowrap text-[13px] leading-4 text-ink-muted">{productsLabel(tile.count)}</span>
             </span>
-            <Icon name="arrow" size={18} class="text-ink-muted motion-safe:transition motion-safe:group-hover:translate-x-1" />
+            <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition motion-safe:group-hover:translate-x-1 md:block" />
           </a>
         </li>
       ))

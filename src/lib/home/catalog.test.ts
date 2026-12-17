@@ -145,6 +145,22 @@ describe('featuredProducts', () => {
     expect(featuredProducts(products).map((p) => p.handle)).toEqual(['a', 'd']);
   });
 
+  it('shows at most eight, the first in catalog order', () => {
+    const products = Array.from({ length: 9 }, (_, index) =>
+      makeProduct({ handle: `p${index + 1}`, featured: true }),
+    );
+    expect(featuredProducts(products).map((p) => p.handle)).toEqual([
+      'p1',
+      'p2',
+      'p3',
+      'p4',
+      'p5',
+      'p6',
+      'p7',
+      'p8',
+    ]);
+  });
+
   it('is empty when no product is featured', () => {
     expect(featuredProducts([makeProduct({ handle: 'a' })])).toEqual([]);
   });
