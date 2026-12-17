@@ -1,0 +1,910 @@
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  applyCatalog,
+  type CatalogProduct,
+  catalogSchema,
+  FEATURED_TITLES,
+  isSafeHandle,
+  mapCategory,
+  mapProduct,
+  parseArgs,
+  planCatalog,
+  renderCategory,
+  renderProduct,
+} from './import-biofitpro-catalog.ts';
+
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+
+// Each test gets its own temp folders; they are removed after the test.
+const tempDirs: string[] = [];
+function tempDir(): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'catalog-import-'));
+  tempDirs.push(dir);
+  return dir;
+}
+afterEach(() => {
+  for (const dir of tempDirs.splice(0))
+    rmSync(dir, { recursive: true, force: true });
+});
+
+function writeFile(root: string, relative: string, content: string): void {
+  const file = path.join(root, relative);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, content);
+}
+
+/** A valid product, a supplement without flavors, options or combo. Override what the test needs. */
+function makeProduct(overrides: Partial<CatalogProduct> = {}): CatalogProduct {
+  return {
+    handle: 'omega-3',
+    title: 'Omega 3',
+    brand: 'Monverd',
+    category: {
+      handle: 'suplementos-y-vitaminas',
+      title: 'Suplementos y Vitaminas',
+    },
+    flavors: [],
+    variants: [],
+    size: '60 cápsulas',
+    servings: 60,
+    benefits: ['Salud cardiovascular'],
+    includes: [],
+    isCombo: false,
+    price: 15,
+    currency: 'USD',
+    promo: null,
+    freeShipping: false,
+    extraCopy: null,
+    sourcePage: 9,
+    photo: { image: 'images/omega-3.webp', quality: 'ok', note: null },
+    confidence: 'high',
+    reviewFields: [],
+    notes: null,
+    sku: 'BFP-SUP-001',
+    variantSkus: [],
+    catalogPage: 9,
+    reviewNote: null,
+    ...overrides,
+  };
+}
+
+function makeCatalog(products: CatalogProduct[]) {
+  return {
+    currency: 'USD',
+    categories: [
+      {
+        handle: 'suplementos-y-vitaminas',
+        title: 'Suplementos y Vitaminas',
+        order: 7,
+      },
+      { handle: 'proteinas', title: 'Proteínas', order: 1 },
+    ],
+    products,
+  };
+}
+
+function errorMessage(run: () => unknown): string {
+  try {
+    run();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  throw new Error('expected the call to throw');
+}
+
+const map = (p: CatalogProduct, featured = false) =>
+  mapProduct(p, { order: 1, featured }).data;
+
+describe('mapProduct', () => {
+  it('maps a flavor product: one variant per flavor, with the SKU from variantSkus', () => {
+    const product = makeProduct({
+      handle: 'whey-protein',
+      title: 'Whey Protein',
+      category: { handle: 'proteinas', title: 'Proteínas' },
+      sku: 'BFP-PRO-001',
+      flavors: ['Chocolate', 'Oreo'],
+      size: '4 lb',
+      servings: 60,
+      price: 45,
+      variantSkus: [
+        { type: 'flavor', name: 'Chocolate', sku: 'BFP-PRO-001-CHO' },
+        { type: 'flavor', name: 'Oreo', sku: 'BFP-PRO-001-ORE' },
+      ],
+      photo: {
+        image: 'images/whey-protein.webp',
+        quality: 'ok',
+        note: null,
+      },
+      catalogPage: 2,
+    });
+
+    expect(map(product, true)).toEqual({
+      title: 'Whey Protein',
+      sku: 'BFP-PRO-001',
+      images: [
+        {
+          src: '../../assets/products/whey-protein.webp',
+          alt: 'Whey Protein',
+        },
+      ],
+      price: { amount: 45, currency: 'USD' },
+      variants: [
+        {
+          id: 'bfp-pro-001-cho',
+          sku: 'BFP-PRO-001-CHO',
+          title: 'Chocolate',
+          price: { amount: 45, currency: 'USD' },
+        },
+        {
+          id: 'bfp-pro-001-ore',
+          sku: 'BFP-PRO-001-ORE',
+          title: 'Oreo',
+          price: { amount: 45, currency: 'USD' },
+        },
+      ],
+      categories: ['proteinas'],
+      order: 1,
+      brand: 'Monverd',
+      size: '4 lb',
+      servings: 60,
+      benefits: ['Salud cardiovascular'],
+      includes: [],
+      isCombo: false,
+      featured: true,
+      freeShipping: false,
+      variantKind: 'flavor',
+      catalogPage: 2,
+    });
+  });
+
+  it('maps an option product: variantKind option, one variant per option', () => {
+    const data = map(
+      makeProduct({
+        handle: 'colagenos-hidrolizados',
+        title: 'Colágenos Hidrolizados',
+        category: { handle: 'suplementos-y-vitaminas', title: 'Suplementos' },
+        sku: 'BFP-SUP-042',
+        variants: ['Colágeno Hidrolizado', 'Colágeno Americano Marino'],
+        photo: {
+          image: 'images/colagenos-hidrolizados.webp',
+          quality: 'ok',
+          note: null,
+        },
+        variantSkus: [
+          {
+            type: 'variant',
+            name: 'Colágeno Hidrolizado',
+            sku: 'BFP-SUP-042-HID',
+          },
+          {
+            type: 'variant',
+            name: 'Colágeno Americano Marino',
+            sku: 'BFP-SUP-042-MAR',
+          },
+        ],
+      }),
+    );
+
+    expect(data.variantKind).toBe('option');
+    expect(data.variants.map((v) => [v.id, v.title])).toEqual([
+      ['bfp-sup-042-hid', 'Colágeno Hidrolizado'],
+      ['bfp-sup-042-mar', 'Colágeno Americano Marino'],
+    ]);
+  });
+
+  it('maps a product without flavors or options to one Default variant with the product SKU', () => {
+    const data = map(makeProduct());
+
+    expect(data.variants).toEqual([
+      {
+        id: 'bfp-sup-001',
+        sku: 'BFP-SUP-001',
+        title: 'Default',
+        price: { amount: 15, currency: 'USD' },
+      },
+    ]);
+    expect(data).not.toHaveProperty('variantKind');
+  });
+
+  it('maps a combo: isCombo, the items in order, and the first paragraph of extraCopy as the body', () => {
+    const entry = mapProduct(
+      makeProduct({
+        handle: 'combo-gluteos-con-obsequio',
+        title: 'Combo Glúteos + Obsequio',
+        category: { handle: 'volumen-y-curvas', title: 'Volumen' },
+        sku: 'BFP-VOL-010',
+        isCombo: true,
+        includes: ['Peptonas', 'Gomitas BBL', 'Obsequio: Aguaje Hinojo'],
+        benefits: [],
+        extraCopy: '2 meses de duración',
+        photo: {
+          image: 'images/combo-gluteos-con-obsequio.webp',
+          quality: 'ok',
+          note: null,
+        },
+      }),
+      { order: 90, featured: false },
+    );
+
+    expect(entry.data.isCombo).toBe(true);
+    expect(entry.data.includes).toEqual([
+      'Peptonas',
+      'Gomitas BBL',
+      'Obsequio: Aguaje Hinojo',
+    ]);
+    expect(entry.body).toBe('2 meses de duración');
+    expect(entry.data.order).toBe(90);
+  });
+
+  it('leaves out the null fields instead of writing them', () => {
+    const data = map(
+      makeProduct({
+        brand: null,
+        size: null,
+        servings: null,
+        promo: null,
+        reviewNote: null,
+      }),
+    );
+
+    for (const key of ['brand', 'size', 'servings', 'promo', 'reviewNote'])
+      expect(data).not.toHaveProperty(key);
+  });
+
+  it('keeps the promo label and the free shipping flag', () => {
+    const data = map(makeProduct({ promo: '3 x $50.00', freeShipping: true }));
+
+    expect(data.promo).toBe('3 x $50.00');
+    expect(data.freeShipping).toBe(true);
+  });
+
+  it.each([
+    ['Mönverd', 'Monverd'],
+    ['Mönverd', 'Monverd'],
+  ])('writes the brand "%s" as "%s", without the umlaut', (brand, expected) => {
+    expect(map(makeProduct({ brand })).brand).toBe(expected);
+  });
+
+  it('removes the umlaut from the title, the photo text and the body too', () => {
+    const entry = mapProduct(
+      makeProduct({
+        title: 'Mönverd Omega',
+        extraCopy: 'Hecho por Mönverd',
+      }),
+      { order: 1, featured: false },
+    );
+
+    expect(entry.data.title).toBe('Monverd Omega');
+    expect(entry.data.images[0]?.alt).toBe('Monverd Omega');
+    expect(entry.body).toBe('Hecho por Monverd');
+  });
+
+  it('fails when a variant has no SKU in variantSkus', () => {
+    const run = () =>
+      mapProduct(makeProduct({ flavors: ['Chocolate'], variantSkus: [] }), {
+        order: 1,
+        featured: false,
+      });
+
+    expect(errorMessage(run)).toBe(
+      'omega-3: no SKU for "Chocolate" in variantSkus',
+    );
+  });
+
+  it('fails when a product has both flavors and options', () => {
+    const run = () =>
+      mapProduct(
+        makeProduct({
+          flavors: ['Chocolate'],
+          variants: ['Grande'],
+          variantSkus: [
+            { type: 'flavor', name: 'Chocolate', sku: 'BFP-SUP-001-CHO' },
+            { type: 'variant', name: 'Grande', sku: 'BFP-SUP-001-GRA' },
+          ],
+        }),
+        { order: 1, featured: false },
+      );
+
+    expect(errorMessage(run)).toBe('omega-3: has both flavors and options');
+  });
+
+  it('fails when a variant SKU is not under its product SKU', () => {
+    const run = () =>
+      mapProduct(
+        makeProduct({
+          flavors: ['Chocolate'],
+          variantSkus: [
+            { type: 'flavor', name: 'Chocolate', sku: 'BFP-SUP-002-CHO' },
+          ],
+        }),
+        { order: 1, featured: false },
+      );
+
+    expect(errorMessage(run)).toBe(
+      'omega-3: variant SKU BFP-SUP-002-CHO is not under BFP-SUP-001',
+    );
+  });
+
+  it('fails when the product SKU uses another category code', () => {
+    const run = () =>
+      mapProduct(makeProduct({ sku: 'BFP-PRO-001' }), {
+        order: 1,
+        featured: false,
+      });
+
+    expect(errorMessage(run)).toBe(
+      'omega-3: SKU BFP-PRO-001 does not use the code of its category suplementos-y-vitaminas (SUP)',
+    );
+  });
+
+  it('fails on a category that the mapping does not know', () => {
+    const run = () =>
+      mapProduct(
+        makeProduct({ category: { handle: 'nueva', title: 'Nueva' } }),
+        { order: 1, featured: false },
+      );
+
+    expect(errorMessage(run)).toBe(
+      'Unknown category "nueva": add it to CATEGORY_SPECS and to sku-scheme.md',
+    );
+  });
+
+  it('fails when the photo is not the photo named after the handle', () => {
+    const run = () =>
+      mapProduct(
+        makeProduct({
+          photo: { image: 'images/other.webp', quality: 'ok', note: null },
+        }),
+        { order: 1, featured: false },
+      );
+
+    expect(errorMessage(run)).toBe(
+      'omega-3: photo images/other.webp is not images/omega-3.webp',
+    );
+  });
+
+  it.each([
+    ['a', true],
+    ['a1', true],
+    ['a-1', true],
+    ['omega-3', true],
+    ['A', false],
+    ['a--b', false],
+    ['a-', false],
+    ['-a', false],
+    ['a_b', false],
+    ['a.b', false],
+    ['a/b', false],
+    ['../x', false],
+    ['', false],
+  ])('isSafeHandle("%s") is %s', (handle, safe) => {
+    expect(isSafeHandle(handle)).toBe(safe);
+  });
+
+  it('refuses a handle that is not a safe file name, before anything else', () => {
+    const run = () =>
+      mapProduct(makeProduct({ handle: '../x' }), {
+        order: 1,
+        featured: false,
+      });
+
+    expect(errorMessage(run)).toBe(
+      'Handle "../x" is not a file name: use lowercase letters, digits and single hyphens',
+    );
+  });
+});
+
+describe('review note', () => {
+  it('puts the catalog note first, then what to check, the photo, the confidence and the notes', () => {
+    const data = map(
+      makeProduct({
+        reviewNote: 'Catalog says 400 g.',
+        reviewFields: ['size'],
+        photo: {
+          image: 'images/omega-3.webp',
+          quality: 'check',
+          note: 'Shadow',
+        },
+        confidence: 'medium',
+        notes: 'Read from a small label.',
+      }),
+    );
+
+    expect(data.reviewNote).toBe(
+      'Catalog says 400 g. Check: size. Photo check: Shadow. Confidence medium. Notes: Read from a small label.',
+    );
+  });
+
+  it('flags a poor photo without a note', () => {
+    const data = map(
+      makeProduct({
+        photo: { image: 'images/omega-3.webp', quality: 'poor', note: null },
+      }),
+    );
+
+    expect(data.reviewNote).toBe('Photo poor. Confidence high.');
+  });
+
+  it('adds no second period after a note that already ends with one', () => {
+    const data = map(
+      makeProduct({
+        photo: {
+          image: 'images/omega-3.webp',
+          quality: 'check',
+          note: 'Pharmaceutical box.',
+        },
+      }),
+    );
+
+    expect(data.reviewNote).toBe(
+      'Photo check: Pharmaceutical box. Confidence high.',
+    );
+  });
+
+  it('keeps only the catalog note when nothing is flagged, and writes none when there is none', () => {
+    const noted = map(
+      makeProduct({ reviewNote: 'Catalog note.', notes: 'Not shown.' }),
+    );
+    const clean = map(makeProduct({ notes: 'Not shown either.' }));
+
+    expect(noted.reviewNote).toBe('Catalog note.');
+    expect(clean).not.toHaveProperty('reviewNote');
+  });
+});
+
+describe('mapCategory', () => {
+  it('maps the accent and the icon of the design system', () => {
+    expect(
+      mapCategory({
+        handle: 'vitaminas-para-ninos',
+        title: 'Vitaminas para Niños',
+        order: 10,
+      }),
+    ).toEqual({
+      title: 'Vitaminas para Niños',
+      skuCode: 'KID',
+      order: 10,
+      accent: 'kids',
+      icon: 'smile',
+    });
+    expect(
+      mapCategory({
+        handle: 'cuidado-femenino',
+        title: 'Cuidado Femenino',
+        order: 12,
+      }),
+    ).toMatchObject({ accent: 'fem', icon: 'heart' });
+    expect(
+      mapCategory({
+        handle: 'potencia-masculina',
+        title: 'Potencia Masculina',
+        order: 13,
+      }),
+    ).toMatchObject({ accent: 'masc', icon: 'shield' });
+  });
+
+  it('gives the other categories the default accent and their own icon', () => {
+    expect(
+      mapCategory({ handle: 'proteinas', title: 'Proteínas', order: 1 }),
+    ).toEqual({
+      title: 'Proteínas',
+      skuCode: 'PRO',
+      order: 1,
+      accent: 'default',
+      icon: 'dumbbell',
+    });
+  });
+
+  it('fails on a category the mapping does not know', () => {
+    const run = () =>
+      mapCategory({ handle: 'nueva', title: 'Nueva', order: 14 });
+
+    expect(errorMessage(run)).toBe(
+      'Unknown category "nueva": add it to CATEGORY_SPECS and to sku-scheme.md',
+    );
+  });
+
+  it('gives every category in sku-scheme.md the code the scheme gives it', () => {
+    const scheme = readFileSync(
+      path.join(repoRoot, 'docs/handoff/catalog/sku-scheme.md'),
+      'utf8',
+    );
+    const rows = [...scheme.matchAll(/^\| ([A-Z]{3}) \| ([a-z-]+) \|/gm)];
+
+    expect(rows).toHaveLength(13);
+    for (const [, code, handle] of rows)
+      expect(
+        mapCategory({ handle: handle ?? '', title: '', order: 0 }).skuCode,
+      ).toBe(code);
+  });
+});
+
+describe('renderProduct and renderCategory', () => {
+  it('writes the frontmatter in the field order of the schema, with the body after a blank line', () => {
+    const entry = mapProduct(
+      makeProduct({
+        handle: 'whey-protein',
+        title: 'Whey Protein',
+        category: { handle: 'proteinas', title: 'Proteínas' },
+        sku: 'BFP-PRO-001',
+        flavors: ['Chocolate', 'Oreo'],
+        benefits: ['Desarrollo muscular'],
+        size: '4 lb',
+        servings: 60,
+        price: 45,
+        variantSkus: [
+          { type: 'flavor', name: 'Chocolate', sku: 'BFP-PRO-001-CHO' },
+          { type: 'flavor', name: 'Oreo', sku: 'BFP-PRO-001-ORE' },
+        ],
+        photo: {
+          image: 'images/whey-protein.webp',
+          quality: 'ok',
+          note: null,
+        },
+        catalogPage: 2,
+        extraCopy: 'Escoge sabor.',
+      }),
+      { order: 1, featured: true },
+    );
+
+    expect(renderProduct(entry)).toBe(`---
+title: "Whey Protein"
+sku: "BFP-PRO-001"
+images:
+  - src: "../../assets/products/whey-protein.webp"
+    alt: "Whey Protein"
+price:
+  amount: 45
+  currency: "USD"
+variants:
+  - id: "bfp-pro-001-cho"
+    sku: "BFP-PRO-001-CHO"
+    title: "Chocolate"
+    price:
+      amount: 45
+      currency: "USD"
+  - id: "bfp-pro-001-ore"
+    sku: "BFP-PRO-001-ORE"
+    title: "Oreo"
+    price:
+      amount: 45
+      currency: "USD"
+categories:
+  - "proteinas"
+order: 1
+brand: "Monverd"
+size: "4 lb"
+servings: 60
+benefits:
+  - "Desarrollo muscular"
+includes: []
+isCombo: false
+featured: true
+freeShipping: false
+variantKind: "flavor"
+catalogPage: 2
+---
+
+Escoge sabor.
+`);
+  });
+
+  it('writes no body and no blank line when the product has no extraCopy', () => {
+    const text = renderProduct(
+      mapProduct(makeProduct(), { order: 1, featured: false }),
+    );
+
+    expect(text.endsWith('catalogPage: 9\n---\n')).toBe(true);
+  });
+
+  it('quotes a text with quotes and backslashes so that it reads back as the same text', () => {
+    const text = renderProduct(
+      mapProduct(makeProduct({ benefits: ['Dice "sí" \\ no'] }), {
+        order: 1,
+        featured: false,
+      }),
+    );
+
+    expect(text).toContain('  - "Dice \\"sí\\" \\\\ no"\n');
+  });
+
+  it('writes a category file as YAML', () => {
+    expect(
+      renderCategory(
+        mapCategory({
+          handle: 'vitaminas-para-ninos',
+          title: 'Vitaminas para Niños',
+          order: 10,
+        }),
+      ),
+    ).toBe(`title: "Vitaminas para Niños"
+skuCode: "KID"
+order: 10
+accent: "kids"
+icon: "smile"
+`);
+  });
+});
+
+describe('planCatalog', () => {
+  it('plans one product file per product and one category file per category, and the photos', () => {
+    const plan = planCatalog(makeCatalog([makeProduct()]), ['Omega 3']);
+
+    expect(plan.files.map((f) => f.path)).toEqual([
+      'src/content/products/omega-3.md',
+      'src/content/categories/suplementos-y-vitaminas.yaml',
+      'src/content/categories/proteinas.yaml',
+    ]);
+    expect(plan.photos).toEqual(['omega-3']);
+  });
+
+  it('marks as featured only the products whose title is in the list', () => {
+    const catalog = makeCatalog([
+      makeProduct(),
+      makeProduct({
+        handle: 'magnesio',
+        title: 'Citrato de Magnesio',
+        sku: 'BFP-SUP-002',
+        photo: { image: 'images/magnesio.webp', quality: 'ok', note: null },
+      }),
+    ]);
+    const plan = planCatalog(catalog, ['Omega 3']);
+    const featured = plan.files
+      .filter((f) => f.path.startsWith('src/content/products/'))
+      .map((f) => [f.path, f.content.includes('\nfeatured: true\n')]);
+
+    expect(featured).toEqual([
+      ['src/content/products/omega-3.md', true],
+      ['src/content/products/magnesio.md', false],
+    ]);
+  });
+
+  it('fails when a featured title matches no product', () => {
+    const run = () => planCatalog(makeCatalog([makeProduct()]), ['Nope']);
+
+    expect(errorMessage(run)).toBe(
+      'Featured title "Nope" matches 0 products, expected 1',
+    );
+  });
+
+  it('fails when a featured title matches two products', () => {
+    const run = () =>
+      planCatalog(
+        makeCatalog([
+          makeProduct(),
+          makeProduct({
+            handle: 'omega-3-copia',
+            sku: 'BFP-SUP-002',
+            photo: {
+              image: 'images/omega-3-copia.webp',
+              quality: 'ok',
+              note: null,
+            },
+          }),
+        ]),
+        ['Omega 3'],
+      );
+
+    expect(errorMessage(run)).toBe(
+      'Featured title "Omega 3" matches 2 products, expected 1',
+    );
+  });
+
+  it('fails on two products with the same handle, or the same SKU', () => {
+    const sameHandle = () =>
+      planCatalog(
+        makeCatalog([makeProduct(), makeProduct({ sku: 'BFP-SUP-002' })]),
+        [],
+      );
+    const sameSku = () =>
+      planCatalog(
+        makeCatalog([
+          makeProduct(),
+          makeProduct({
+            handle: 'otro',
+            photo: { image: 'images/otro.webp', quality: 'ok', note: null },
+          }),
+        ]),
+        [],
+      );
+
+    expect(errorMessage(sameHandle)).toBe('Duplicate product handle "omega-3"');
+    expect(errorMessage(sameSku)).toBe('Duplicate product SKU BFP-SUP-001');
+  });
+
+  it('fails when a product names a category that is not in the catalog', () => {
+    const catalog = makeCatalog([makeProduct()]);
+    const run = () =>
+      planCatalog(
+        {
+          ...catalog,
+          categories: [{ handle: 'proteinas', title: 'Proteínas', order: 1 }],
+        },
+        [],
+      );
+
+    expect(errorMessage(run)).toBe(
+      'omega-3: category suplementos-y-vitaminas is not in the catalog',
+    );
+  });
+});
+
+describe('the real catalog', () => {
+  const loadCatalog = () =>
+    catalogSchema.parse(
+      JSON.parse(
+        readFileSync(
+          path.join(repoRoot, 'docs/handoff/catalog/products.json'),
+          'utf8',
+        ),
+      ),
+    );
+
+  it('plans 108 products, 13 categories and 108 photos, with the 8 featured products', () => {
+    const plan = planCatalog(loadCatalog());
+    const productFiles = plan.files.filter((f) =>
+      f.path.startsWith('src/content/products/'),
+    );
+    const categoryFiles = plan.files.filter((f) =>
+      f.path.startsWith('src/content/categories/'),
+    );
+
+    expect(productFiles).toHaveLength(108);
+    expect(categoryFiles).toHaveLength(13);
+    expect(plan.photos).toHaveLength(108);
+    expect(
+      productFiles
+        .filter((f) => f.content.includes('\nfeatured: true\n'))
+        .map((f) => path.basename(f.path, '.md'))
+        .sort(),
+    ).toEqual([
+      'ashwagandha-ksm-66',
+      'colageno-capsulas',
+      'combo-gluteos-con-obsequio',
+      'creatina-monohidratada',
+      'gomitas-vinagre-de-manzana',
+      'mass-gainer',
+      'omega-3',
+      'whey-protein',
+    ]);
+    expect(FEATURED_TITLES).toHaveLength(8);
+  });
+
+  it('writes no "Mönverd" with the umlaut', () => {
+    const plan = planCatalog(loadCatalog());
+
+    expect(
+      plan.files.filter((f) => f.content.normalize('NFC').includes('Mönverd')),
+    ).toEqual([]);
+  });
+});
+
+describe('applyCatalog', () => {
+  function oneProductPlan() {
+    return planCatalog(makeCatalog([makeProduct()]), ['Omega 3']);
+  }
+
+  it('writes the plan, copies the photos, removes the demo files, and changes nothing on a second run', () => {
+    const root = tempDir();
+    const photos = tempDir();
+    writeFile(root, 'src/content/products/focus-cap.md', 'demo\n');
+    writeFile(root, 'src/content/categories/apparel.yaml', 'demo\n');
+    writeFile(root, 'src/assets/products/focus-cap.jpg', 'demo');
+    writeFile(root, 'src/assets/products/hero.jpg', 'demo');
+    writeFile(root, 'src/data/settings/sku.json', '{"prefix":"BFP"}\n');
+    writeFile(photos, 'omega-3.webp', 'photo omega');
+
+    const first = applyCatalog(root, oneProductPlan(), photos);
+    const second = applyCatalog(root, oneProductPlan(), photos);
+
+    expect(first).toEqual({ written: 3, copied: 1, removed: 4 });
+    expect(second).toEqual({ written: 0, copied: 0, removed: 0 });
+    expect(
+      readFileSync(path.join(root, 'src/assets/products/omega-3.webp'), 'utf8'),
+    ).toBe('photo omega');
+    expect(
+      readFileSync(path.join(root, 'src/content/products/omega-3.md'), 'utf8'),
+    ).toContain('title: "Omega 3"');
+    expect(
+      readFileSync(path.join(root, 'src/data/settings/sku.json'), 'utf8'),
+    ).toBe('{"prefix":"BFP"}\n');
+  });
+
+  it('stops before writing anything when a photo is missing', () => {
+    const root = tempDir();
+    const photos = tempDir();
+    writeFile(root, 'src/content/products/focus-cap.md', 'demo\n');
+
+    const run = () => applyCatalog(root, oneProductPlan(), photos);
+
+    expect(errorMessage(run)).toBe(
+      `Photos not found in ${photos}: omega-3.webp`,
+    );
+    expect(
+      readFileSync(
+        path.join(root, 'src/content/products/focus-cap.md'),
+        'utf8',
+      ),
+    ).toBe('demo\n');
+    expect(() =>
+      readFileSync(path.join(root, 'src/content/products/omega-3.md')),
+    ).toThrow();
+  });
+});
+
+describe('parseArgs', () => {
+  it('reads the photos folder from --photos, and the catalog from the repo by default', () => {
+    expect(parseArgs(['--photos', 'fotos'], {}, repoRoot)).toEqual({
+      catalogPath: path.join(repoRoot, 'docs/handoff/catalog/products.json'),
+      photosDir: path.resolve('fotos'),
+    });
+  });
+
+  it('takes the photos folder from BIOFITPRO_PHOTOS, and --photos wins over it', () => {
+    expect(parseArgs([], { BIOFITPRO_PHOTOS: 'env' }, repoRoot).photosDir).toBe(
+      path.resolve('env'),
+    );
+    expect(
+      parseArgs(['--photos', 'fotos'], { BIOFITPRO_PHOTOS: 'env' }, repoRoot)
+        .photosDir,
+    ).toBe(path.resolve('fotos'));
+  });
+
+  it('reads another catalog from --catalog', () => {
+    expect(
+      parseArgs(['--photos', 'f', '--catalog', 'otro.json'], {}, repoRoot)
+        .catalogPath,
+    ).toBe(path.resolve(repoRoot, 'otro.json'));
+  });
+
+  it('fails without a photos folder', () => {
+    expect(errorMessage(() => parseArgs([], {}, repoRoot))).toBe(
+      'Give the photos folder: npm run import:catalog -- --photos <folder>, or set BIOFITPRO_PHOTOS',
+    );
+  });
+
+  it('fails on an unknown flag, and on a flag without its value', () => {
+    expect(errorMessage(() => parseArgs(['--nope', 'x'], {}, repoRoot))).toBe(
+      'Unknown or incomplete argument "--nope"',
+    );
+    expect(errorMessage(() => parseArgs(['--photos'], {}, repoRoot))).toBe(
+      'Unknown or incomplete argument "--photos"',
+    );
+  });
+});
+
+describe('the site source', () => {
+  it('has no "Mönverd" (with the umlaut) in src/', () => {
+    const scanned: string[] = [];
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const file = path.join(dir, name);
+        if (statSync(file).isDirectory()) {
+          walk(file);
+          continue;
+        }
+        scanned.push(file);
+        if (readFileSync(file, 'utf8').normalize('NFC').includes('Mönverd'))
+          offenders.push(path.relative(repoRoot, file));
+      }
+    };
+
+    walk(path.join(repoRoot, 'src'));
+
+    expect(scanned.length).toBeGreaterThan(0);
+    expect(offenders).toEqual([]);
+  });
+});

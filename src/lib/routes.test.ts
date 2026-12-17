@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { COMBOS_SEGMENT, routes } from './routes';
+
+describe('routes', () => {
+  it('builds each fixed address, with a trailing slash', () => {
+    expect(routes.home()).toBe('/');
+    expect(routes.shop()).toBe('/tienda/');
+    expect(routes.combos()).toBe('/tienda/combos/');
+    expect(routes.about()).toBe('/nosotros/');
+    expect(routes.contact()).toBe('/contacto/');
+    expect(routes.faq()).toBe('/#preguntas');
+  });
+
+  it('builds a category and a product address from the handle', () => {
+    expect(routes.category('apparel')).toBe('/tienda/apparel/');
+    expect(routes.product('focus-cap')).toBe('/producto/focus-cap/');
+  });
+
+  it('keeps the combos page at the combos segment', () => {
+    expect(COMBOS_SEGMENT).toBe('combos');
+    expect(routes.combos()).toBe(routes.category(COMBOS_SEGMENT));
+  });
+
+  it.each([
+    ['a slash', '../about', '..%2Fabout'],
+    ['a space', 'mid night', 'mid%20night'],
+    ['a question mark', 'a?b', 'a%3Fb'],
+    ['a hash', 'a#b', 'a%23b'],
+    ['a percent sign', '100%', '100%25'],
+  ])(
+    'encodes a handle with %s as one path segment',
+    (_name, handle, encoded) => {
+      expect(routes.category(handle)).toBe(`/tienda/${encoded}/`);
+      expect(routes.product(handle)).toBe(`/producto/${encoded}/`);
+    },
+  );
+});

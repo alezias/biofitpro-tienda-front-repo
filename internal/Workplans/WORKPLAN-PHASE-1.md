@@ -1,8 +1,10 @@
 # Workplan, phase 1: the storefront
 
-Written 2026-12-16 by the Architect. It turns `internal/Designs/PHASE-1-DESIGN.md` (contracts) and `SYSTEM-DESIGN.md` (decisions D2 to D10) into tasks and waves. The brief's section 8 sets stages (stage 0 Foundation, 1 data and shell, 2 pages, 3 polish and ship); waves group tasks freely inside this plan. For now waves 1 to 3 cover stages 1 to 3 one to one; the Lead may split or regroup them. **Status:** gap review round 1 done 2026-12-17 (Lead and Architect); waiting for the user's approval of D2, D4, D7 to D9.
+Written 2026-12-16 by the Architect. It turns `internal/Designs/PHASE-1-DESIGN.md` (contracts) and `SYSTEM-DESIGN.md` (decisions D2 to D10) into tasks and waves. The brief's section 8 sets stages (stage 0 Foundation, 1 data and shell, 2 pages, 3 polish and ship); waves group tasks freely inside this plan. For now waves 1 to 3 cover stages 1 to 3 one to one; the Lead may split or regroup them. **Status:** gap review round 1 done 2026-12-17 (Lead and Architect); D2 to D12 decided by the user on 2026-12-17.
 
 **Changes from the review (2026-12-17):** 1.4a loses `ProductCard` (new 1.4b); `Layout.astro` leaves 1.3a (its `data-*` change moves to the new 1.5b); 1.5a splits into 1.5a (components) and 1.5b (Layout data, removals, link test); `routes.ts` and no dependency go to 1.6a; the Inicio schema becomes 2.8a and the `producto` hero 2.9a; wave 2 dependencies are per task (section 4.1). Source paths are in section 4.3.
+
+**User decisions (2026-12-17):** one WhatsApp number in the repo, the test number (D11 replaces D3; 1.3a shrinks, 1.5b and 3.5a lose their real-number steps); dark mode as a demo (D12 replaces D9; 1.5b keeps the theme toggle); D2, D4 (as a convention), D5, D7, D8 decided; new merge policy (section 2).
 
 ## 1. Goal and done-when
 
@@ -13,7 +15,7 @@ Done when the brief's section 11 holds:
 - [ ] `npm run check` green, CI green, `npm run build` works.
 - [ ] 108 products, 13 categories; SKU check passes; every product page renders; images optimized.
 - [ ] All 6 pages and the cart match the PNG exports at 390 and 1440 (side-by-side review).
-- [ ] A multi-item cart opens WhatsApp with the right lines, shipping note and total (test number outside production).
+- [ ] A multi-item cart opens WhatsApp with the right lines, shipping note and total (the test number, the only one in the repo: D11).
 - [ ] No header or footer link leads to a missing page; disclaimer present; account, privacy, terms, favorites gone.
 - [ ] "Monverd" everywhere; no "Mönverd" in `src/`.
 - [ ] CMS edit, preview, publish works once on the real repo.
@@ -24,7 +26,9 @@ Done when the brief's section 11 holds:
 
 The rules of `internal/README.md` section 2 apply. Phase rules:
 
-- **Two-number rule (D3).** Every brief that touches a link, a message or a fixture says: use only the test number `593986424406`; the real number lives only in `src/data/settings/`. The Reviewer checks it on every PR.
+- **One number (D11).** The only WhatsApp number in the repo is the test number `593986424406`, in `whatsapp.json` `phone`. Every `wa.me` link goes through `whatsappTextUrl(phone, text)`; fixtures use the same number. The Reviewer checks that no other number and no hand-built `wa.me` link appears.
+- **Merge policy (user, 2026-12-17).** The Lead merges a PR after the Reviewer clears it and the required checks are green. The user merges 1.3a, 1.5a, 1.5b and every PR that touches the cart or the checkout (`src/lib/cart.ts`, `src/lib/checkout/**`, `CartDrawer.astro`, `cart-view.ts`; 2.5a at least).
+- **Dark mode (D12).** Each UI task checks its work in dark too: readable (AA contrast) and consistent, not pixel-matched. One dark screenshot per page is enough.
 - **Every new `.ts` under `src/` gets a `*.test.ts` next to it** (coverage floors, no exclusions without the user). Logic goes in `.ts` modules; `.astro` files stay thin.
 - **One page per task** in wave 2; a page task touches only the files section 4.2 gives it.
 - **Visual check.** Each UI task ends with screenshots at 390 and 1440 of what it built, next to the matching PNG in `docs/handoff/export/png/`, attached to the PR (the Lead takes them with the preview tools if the builder cannot).
@@ -36,17 +40,19 @@ The rules of `internal/README.md` section 2 apply. Phase rules:
 
 | # | Decision | State | Gates |
 |---|---|---|---|
-| D2 | Catalog fields are optional additions (incl. `freeShipping`, `variantKind`) | proposed | 1.1a |
-| D3 | Two WhatsApp numbers via `resolveWhatsappNumber()` | decided (brief) | 1.3a |
-| D4 | Settings reach the browser only as `data-*` | proposed | 1.3a, 1.5a |
+| D2 | Catalog fields are optional additions (incl. `freeShipping`, `variantKind`) | decided (user, 2026-12-17) | 1.1a |
+| D3 | Two WhatsApp numbers | superseded by D11 | — |
+| D4 | Settings reach the browser only as `data-*` (a convention) | decided (user, 2026-12-17) | 1.3a, 1.5b |
 | D5 | `store.json`; WhatsApp number only in `whatsapp.json` | decided (user, 2026-12-16; deviates from brief) | 1.3a |
 | D6 | CMS-edited images in page copy, not settings | decided (user, 2026-12-16; deviates from brief) | 2.1a, 2.2a |
-| D7 | Spanish routes via `src/lib/routes.ts` | proposed | 1.5a, 1.6a |
-| D8 | Static listing pages, chips are links, client sort and load-more | proposed | 2.3a |
-| D9 | Light theme only | proposed | 1.4a |
+| D7 | Spanish routes via `src/lib/routes.ts` | decided (user, 2026-12-17) | 1.6a, 1.5a |
+| D8 | Static listing pages, chips are links, client sort and load-more (fallback: JSON for cards past 12 if Lighthouse flags `/tienda/`) | decided (user, 2026-12-17) | 2.3a |
+| D9 | Light theme only | superseded by D12 | — |
 | D10 | User's answers to the brief's open items | decided (user) | 2.1a, 2.2a, 2.7a |
+| D11 | One WhatsApp number in the repo: the test number, in `whatsapp.json` `phone` | decided (user, 2026-12-17) | 1.3a |
+| D12 | Dark mode as a demo: light default, `localStorage`, no flash, subtle toggle | decided (user, 2026-12-17) | 1.4a, 1.5a, 1.5b |
 
-The user approves D2, D4 and D7 to D9 with this plan. D5 and D6 were approved on 2026-12-16.
+All decisions are settled: D5 and D6 on 2026-12-16, the rest on 2026-12-17.
 
 ## 4. Waves
 
@@ -108,7 +114,7 @@ Complexity hint for the Lead's model choice: S (low), M (standard), L (high; Son
 #### 1.0a Layer rules in dependency-cruiser — after none · `[shared]` · S · Foundation
 
 - **Why:** SYSTEM-DESIGN section 6; Foundation's stage 2 left this open.
-- **Do:** add the rules of section 6 points 1 to 3 to `tooling/dependency-cruiser/dependency-cruiser.cjs`: `lib-not-to-ui` (lib → components/layouts/pages), `browser-safe` (the listed browser modules → `astro:*`, `src/data`, `src/lib/settings`, server-only commerce files), `settings-access` (only the allowed importers of `src/data/settings`). Inline `<script>` blocks in `.astro` files are outside depcruise's reach (that is why D4 is also checked by the build grep in 1.3a). If a rule fails on `main`, add it as `warn` and name the task that fixes it.
+- **Do:** add the rules of section 6 points 1 to 3 to `tooling/dependency-cruiser/dependency-cruiser.cjs`: `lib-not-to-ui` (lib → components/layouts/pages), `browser-safe` (the listed browser modules → `astro:*`, `src/data`, `src/lib/settings`, server-only commerce files), `settings-access` (only the allowed importers of `src/data/settings`). Inline `<script>` blocks in `.astro` files are outside depcruise's reach (D4 is checked in review there). If a rule fails on `main`, add it as `warn` and name the task that fixes it.
 - **Done when:** `npm run depcruise` green; a deliberate bad import in a scratch branch fails it (note in the Result).
 
 #### 1.1a Catalog schema extension — after none · M
@@ -121,19 +127,19 @@ Complexity hint for the Lead's model choice: S (low), M (standard), L (high; Son
 
 - **Why:** brief section 5; PHASE-1-DESIGN 2.2; G2.
 - **Do:** write `scripts/import-biofitpro-catalog.ts` and its test per 2.2 (pure mapping exported and tested; I/O in `main()`); add the npm script `import:catalog`. Set `sku.json` prefix `BFP`. Run it: 108 products, 13 categories, 108 photos into `src/assets/products/`, demo products and categories and their assets removed. Featured: the 8 products listed in 2.2.
-- **Done when:** the test covers flavors, options, default variant, combos with `includes`, `extraCopy` into the body, null fields omitted, "Mönverd" normalized, a missing variant SKU failing, a featured title matching 0 or 2 products failing; a second run gives no diff; `npm run build` passes the SKU check; `npm run sku:next -- PRO` prints `BFP-PRO-<next>` and `npm run sku:next` with no arguments lists the 13 codes; spot-check 3 product pages in dev (a flavor product, an option product, a combo).
+- **Done when:** a test scans `src/` and fails on "Mönverd" (it replaces the guard dropped from 1.3a); the import test covers flavors, options, default variant, combos with `includes`, `extraCopy` into the body, null fields omitted, "Mönverd" normalized, a missing variant SKU failing, a featured title matching 0 or 2 products failing; a second run gives no diff; `npm run build` passes the SKU check; `npm run sku:next -- PRO` prints `BFP-PRO-<next>` and `npm run sku:next` with no arguments lists the 13 codes; spot-check 3 product pages in dev (a flavor product, an option product, a combo).
 
-#### 1.3a Settings and the WhatsApp number rule — after none · M
+#### 1.3a Settings and WhatsApp modules — after none · M
 
-- **Why:** G3, G7, G8; PHASE-1-DESIGN 2.3 and 2.4; D3, D4, D5.
-- **Do:** `src/data/settings/store.json` and Spanish `whatsapp.json` per 2.3 (real number only in `whatsapp.json`). `src/lib/settings/` (`schema.ts`, `index.ts`: parsed `settings`, `whatsappForBrowser()`), `src/lib/checkout/whatsapp-number.ts`, `src/lib/checkout/shipping.ts`, `whatsappTextUrl` and the optional shipping line in `whatsapp.ts`, the guard test. `commerce/index.ts` uses `whatsappForBrowser()`. **Do not touch `Layout.astro`** (its `data-*` switch and the cart key are 1.5b). Keep `whatsapp.json` `phone: ""` until 1.5b, so no dev cart can reach the real number in the meantime. Add D3, D4, D5 to `docs/decisions.md`; add the settings section of `docs/content-model.md`.
-- **Done when:** tests: production only with `PUBLIC_ENV=production` (and not dev or test), test number otherwise, a non-digit phone; shipping at 29.99, 30, 30.01; the guard fails on a planted number in a temp file (test the scanner function, not the repo state only); the resolver returns the test number in dev whatever `phone` holds.
+- **Why:** G7; PHASE-1-DESIGN 2.3 and 2.4; D4, D5, D11.
+- **Do:** `src/data/settings/store.json` and Spanish `whatsapp.json` per 2.3, `phone: "593986424406"`. `src/lib/settings/` (`schema.ts` with Zod schemas for both files, `phone` digits only 8 to 15; `index.ts`: parsed `settings`, `whatsapp`, `whatsappForBrowser()`). `src/lib/checkout/shipping.ts`; in `whatsapp.ts`: `whatsappTextUrl`, `formatPhoneDisplay`, the optional shipping line. `commerce/index.ts` uses the parsed settings. **Do not touch `Layout.astro`** (its `data-*` switch and the cart key are 1.5b). Add D4, D5, D11 to `docs/decisions.md`; add the settings section of `docs/content-model.md` (Spanish label of `phone` per 2.3).
+- **Done when:** tests: the schemas accept `593986424406` and refuse `+593…`, spaces, 7 and 16 digits; `formatPhoneDisplay` for an Ecuador mobile and another country; `whatsappTextUrl` encodes accents, `&`, `#`, `+`, emoji and new lines; shipping at 29.99, 30, 30.01.
 
 #### 1.4a Tokens, fonts and base components — after none · M
 
-- **Why:** brief section 6 first three bullets; PHASE-1-DESIGN 3; D9.
+- **Why:** brief section 6 first three bullets; PHASE-1-DESIGN 3; D12.
 - **Do:** replace the `@import`/`@theme`/`.dark` part of `src/styles/global.css` with `biofitpro-theme.css`; copy the 4 Fraunces files to `public/fonts/` (preload the italic headline weight); Manrope from Google Fonts with `preconnect` and `display=swap` (self-host only if under 30 minutes). Build `src/components/icons/` (Icon.astro and the set: category icons of Inicio, cart, menu, close, plus, minus, check, arrow, WhatsApp, Instagram, TikTok, truck, map pin, clock, phone) and `src/components/ui/` (Button variants, Badge, Price, SectionHeading with the `*word*` emphasis via `src/lib/text.ts`, Input, BenefitList, CategoryChip, QuantityStepper). `ProductCard.astro` is **not** in this task (1.4b). A temporary `src/pages/_components.astro` gallery is fine during the task; delete it before pushing.
-- **Done when:** `.ts` helpers tested (emphasis parser); the 3 Biome warnings of the old `global.css` are gone; a screenshot of each component state against `design-system.md`.
+- **Done when:** `.ts` helpers tested (emphasis parser); the 3 Biome warnings of the old `global.css` are gone; a screenshot of each component state against `design-system.md`, in light and in dark (dark: readable and consistent with the `.dark` tokens, AA contrast on text and focus rings).
 
 #### 1.4b ProductCard — after 1.1a, 1.4a · S/M
 
@@ -143,15 +149,15 @@ Complexity hint for the Lead's model choice: S (low), M (standard), L (high; Son
 
 #### 1.5a Shell components and Layout composition — after 1.3a, 1.4a, 1.6a · `[shared]` · M
 
-- **Why:** G4, G9; brief section 6 (header, announcement); D7.
-- **Do:** `src/components/site/`: AnnouncementBar, Header (nav Inicio/Tienda/Combos/Nosotros/Contacto via `routes`, WhatsApp button, cart count), NavDrawer, Footer per design (category links, Ayuda anchors to `/#preguntas`, contact block from settings, legal line, disclaimer). `src/lib/ui/drawer.ts` (open, close, focus trap, Esc; with test). Logo from `<H>\design\inputs\logo_transparent.png` (cropped) into `src/assets/site/logo.png`, rendered with `<Image>` at 52/42 px high. Header sticky with border after 8 px. Rewrite `Layout.astro` to compose these; `title`, `description` stay compatible and `ogImage` is added. The cart drawer markup and script move unchanged into `CartDrawer.astro`; the split is mechanical.
+- **Why:** G4, G9; brief section 6 (header, announcement); D7, D12.
+- **Do:** `src/components/site/`: AnnouncementBar, Header (nav Inicio/Tienda/Combos/Nosotros/Contacto via `routes`, WhatsApp button, cart count), NavDrawer, Footer per design (category links, Ayuda anchors to `/#preguntas`, contact block from settings, legal line, disclaimer). `src/lib/ui/drawer.ts` (open, close, focus trap, Esc; with test). Logo from `<H>\design\inputs\logo_transparent.png` (cropped) into `src/assets/site/logo.png`, rendered with `<Image>` at 52/42 px high. Header sticky with border after 8 px. The template's theme toggle moves into a `ThemeToggle.astro` used by Header and NavDrawer: a very subtle icon button with an accessible name; light by default, no `prefers-color-scheme`, choice in `localStorage`, the inline no-flash script in the head; its logic in `src/lib/ui/theme.ts` (with test). Rewrite `Layout.astro` to compose these; `title`, `description` stay compatible and `ogImage` is added. The cart drawer markup and script move unchanged into `CartDrawer.astro`; the split is mechanical.
 - **Done when:** keyboard: Tab through header, open and close both drawers with Enter and Esc, focus returns to the trigger; screenshots at 390 and 1440 match header and footer of `inicio-*.png`.
 
 #### 1.5b Layout data, removals and link check — after 1.5a · `[shared]` · M
 
-- **Why:** G3, G6, G8; D3, D4.
-- **Do:** render `whatsappForBrowser()` and the cart copy into `data-*` on `<body>` and parse them in the script; remove the JSON imports; cart key `biofitpro-cart`; write the real number into `whatsapp.json` `phone` in the same commit that removes the imports. Remove search, theme toggle, account and favorites buttons, the thanks modal, `favorites.ts` and their JSON.
-- **Done when:** a test over the link lists of `header.json`/`footer.json` against `routes`; `npm run build`, then `grep -r 593963744467 dist/_astro` finds nothing; in dev the cart's checkout link uses `593986424406`; no link in `dist/` points to a removed route (script or grep noted in the Result).
+- **Why:** G3, G6, G8; D4, D11, D12.
+- **Do:** render `whatsappForBrowser()` and the cart copy into `data-*` on `<body>` and parse them in the script; remove the JSON imports; cart key `biofitpro-cart`. Remove search, account and favorites buttons, the thanks modal, `favorites.ts` and their JSON. **Keep the theme toggle** (D12).
+- **Done when:** a test over the link lists of `header.json`/`footer.json` against `routes`; the cart's checkout link uses `593986424406` via `whatsappTextUrl`; no link in `dist/` points to a removed route (script or grep noted in the Result); the theme survives a reload with no flash of the other theme.
 
 #### 1.6a Page skeleton on Spanish routes — after none · S
 
@@ -207,7 +213,7 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 #### 2.6a Contacto — after 1.6a, 1.2a · S
 
 - **Why:** page-spec section 5.
-- **Do:** `contacts` schema; 6 cards from settings (WhatsApp highlighted, phone as text outside production per D3, address, hours, TikTok, Instagram); form (nombre, WhatsApp, mensaje → `contactTemplate` → `whatsappTextUrl`, required-field messages); map iframe from `mapEmbedUrl`, `loading="lazy"`, 280 px, title attribute, placeholder behind it.
+- **Do:** `contacts` schema; 6 cards from settings (WhatsApp highlighted, phone text from `formatPhoneDisplay`, links via `whatsappTextUrl` and `tel:`, address, hours, TikTok, Instagram); form (nombre, WhatsApp, mensaje → `contactTemplate` → `whatsappTextUrl`, required-field messages); map iframe from `mapEmbedUrl`, `loading="lazy"`, 280 px, title attribute, placeholder behind it.
 - **Done when:** a test of the form-to-message function (accents, empty fields refused); screenshots match `contacto-*.png`.
 
 #### 2.7a Nosotros — after 1.6a, 1.2a · S
@@ -230,7 +236,7 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 
 #### 3.3a QA pass — after wave 2 · Lead + Reviewer (not coding)
 
-- **Do:** side-by-side review of every page and the cart at 390 and 1440 against the PNGs; Lighthouse mobile on Inicio and Producto (≥ 85, CLS < 0.05); keyboard and focus pass; link check of `dist/`; a full order on the test number. Each finding becomes a task `3.<n>a` in this plan.
+- **Do:** side-by-side review of every page and the cart at 390 and 1440 against the PNGs; Lighthouse mobile on Inicio and Producto (≥ 85, CLS < 0.05); keyboard and focus pass; a dark-mode pass of every page (readable, consistent); link check of `dist/`; a full order on the test number. Each finding becomes a task `3.<n>a` in this plan.
 - **Done when:** the findings list is closed or moved to SYSTEM-DESIGN backlog with the user's OK.
 
 #### 3.4a CMS hookup — after wave 2 · `[user]` · M
@@ -240,12 +246,12 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 
 #### 3.5a Deploy — after 3.1a · `[user]`
 
-- **Do:** brief section 10. Alejandro creates the Cloudflare Pages project and the CNAME. Env: `COMMERCE_PROVIDER=content`, `CHECKOUT_PROVIDER=whatsapp`, `PUBLIC_ENV=production` **on the production environment only**, `SITE_URL`, Node version.
-- **Done when:** the production build links to the real number and a preview deployment links to the test number (check the HTML, do not click).
+- **Do:** brief section 10. Alejandro creates the Cloudflare Pages project and the CNAME. Env: `COMMERCE_PROVIDER=content`, `CHECKOUT_PROVIDER=whatsapp`, `SITE_URL`, Node version. The live demo links to the test number (D11); the client's number comes later as a CMS edit of `phone`.
+- **Done when:** the live site builds from `main`, every page loads on the subdomain, and the built HTML links to `wa.me/593986424406` (read the HTML, do not click).
 
 #### 3.6a README — after wave 2 · S
 
-- **Do:** brief section 11 last item: run, env vars (incl. `PUBLIC_ENV`), content layout, SKU rules (`sku:next`), adding a product, re-running the import, running the CMS.
+- **Do:** brief section 11 last item: run, env vars, content layout, how to change the WhatsApp number (CMS, `phone`), SKU rules (`sku:next`), adding a product, re-running the import, running the CMS.
 
 ## 6. Watch list
 

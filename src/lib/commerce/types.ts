@@ -3,6 +3,7 @@
  * Every source (local content files, Shopify, Medusa…) maps its API into these shapes,
  * so pages and components never import provider-specific code.
  */
+import type { IconName } from './icons';
 
 export interface Money {
   amount: number;
@@ -35,6 +36,17 @@ export interface Product {
   variants: ProductVariant[];
   tags: string[];
   collectionHandles: string[];
+  // Storefront catalog fields. Optional: a provider that has no such data (Shopify) leaves them unset.
+  brand?: string;
+  size?: string; // net content as printed, e.g. "4 lb"
+  servings?: number;
+  benefits?: string[];
+  includes?: string[]; // items of a combo, in order
+  isCombo?: boolean;
+  promo?: string; // orange pill, e.g. "3 x $50.00"
+  featured?: boolean;
+  freeShipping?: boolean;
+  variantKind?: 'flavor' | 'option';
 }
 
 export interface Collection {
@@ -43,6 +55,9 @@ export interface Collection {
   title: string;
   description: string;
   image?: ProductImage;
+  accent?: 'default' | 'kids' | 'fem' | 'masc';
+  icon?: IconName;
+  order?: number;
 }
 
 export interface CartLine {

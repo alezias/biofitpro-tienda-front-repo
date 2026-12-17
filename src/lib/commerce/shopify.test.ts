@@ -1,4 +1,6 @@
+import { z } from 'astro/zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { catalogSchemas } from './schema';
 import {
   categoryEntryData,
   fetchShopifyCollections,
@@ -185,6 +187,61 @@ describe('mapping', () => {
       order: 1,
     });
     expect('image' in categoryEntryData({ ...c, image: null }, 1)).toBe(false);
+  });
+
+  it('sets none of the catalog fields, so the schema fills their defaults', () => {
+    const { product } = catalogSchemas({
+      imageSrc: z.string(),
+      categoryRef: z.string(),
+    });
+    const p = product.parse(productEntryData(shopifyProduct(), 0));
+    expect({
+      brand: p.brand,
+      size: p.size,
+      servings: p.servings,
+      promo: p.promo,
+      benefits: p.benefits,
+      includes: p.includes,
+      isCombo: p.isCombo,
+      featured: p.featured,
+      freeShipping: p.freeShipping,
+      variantKind: p.variantKind,
+    }).toEqual({
+      brand: undefined,
+      size: undefined,
+      servings: undefined,
+      promo: undefined,
+      benefits: [],
+      includes: [],
+      isCombo: false,
+      featured: false,
+      freeShipping: false,
+      variantKind: 'flavor',
+    });
+  });
+
+  it('gives a Shopify collection the default accent and icon', () => {
+    const { category } = catalogSchemas({
+      imageSrc: z.string(),
+      categoryRef: z.string(),
+    });
+    const c = category.parse(
+      categoryEntryData(
+        {
+          id: 'c',
+          handle: 'k',
+          title: 'Kitchen',
+          description: null,
+          image: null,
+        },
+        1,
+      ),
+    );
+    expect({ accent: c.accent, icon: c.icon, order: c.order }).toEqual({
+      accent: 'default',
+      icon: 'leaf',
+      order: 1,
+    });
   });
 });
 
