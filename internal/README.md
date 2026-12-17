@@ -30,7 +30,7 @@ Start here. This page maps the internal documents, says which one is the authori
 | Work decided for a later phase, and known issues to carry | SYSTEM-DESIGN backlog, until that phase gets its plan |
 | Rules and commands for every phase | this file and the public `docs/development.md` |
 
-**Current phase:** none yet. Update this line when a phase opens or closes.
+**Current phase:** 1, the storefront (`Designs/PHASE-1-DESIGN.md`, `Workplans/WORKPLAN-PHASE-1.md`), draft since 2026-12-16. Update this line when a phase opens or closes.
 
 ## 2. Working rules
 

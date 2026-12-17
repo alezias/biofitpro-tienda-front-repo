@@ -1,0 +1,182 @@
+# Phase 1 design: the storefront
+
+Written 2026-12-16 by the Architect. It sets the contracts that let tasks run in parallel without touching the same files: the data shapes, the module map, the page and component split, the order message. The why of each choice is in `SYSTEM-DESIGN.md` (decisions D2 to D10); the steps are in `internal/Workplans/WORKPLAN-PHASE-1.md`. Inputs: `docs/BUILD-BRIEF.md`, `docs/handoff/page-spec.md`, the PNG exports, `docs/handoff/catalog/*`.
+
+**Status:** draft, waiting for the user's approval.
+
+## 1. Gaps found in the code on `main` (`1dca226`)
+
+| # | Gap | Where | Fixed by |
+|---|---|---|---|
+| G1 | The catalog schema lacks the design's fields (brand, size, servings, benefits, includes, isCombo, promo, featured), plus `freeShipping` (5 products carry the "Envío gratis" badge) and the kind of variant (flavor or other). | `src/lib/commerce/schema.ts`, `types.ts` | 1.1a |
+| G2 | `sku.json` has prefix `NJX`; the catalog uses `BFP`. The import fails the SKU check until it changes. | `src/data/settings/sku.json` | 1.2a |
+| G3 | The layout's client script imports `whatsapp.json` and `cart.json` directly: the real number would ship in the JS bundle. | `src/layouts/Layout.astro` lines ~305-315 | 1.3a (D3, D4) |
+| G4 | `Layout.astro` is 670 lines: header, footer, two drawers, a modal and all client scripts. Every page task would touch it. | `src/layouts/Layout.astro` | 1.5a (split) |
+| G5 | `src/lib/pages/schema.ts` is one 345-line file with every page's schema. Parallel page tasks would conflict. | `src/lib/pages/schema.ts` | 1.6a (one module per page) |
+| G6 | Demo pages and copy to remove: account, favorites, privacy, terms, faq, search, theme toggle, thanks modal, `favorites.ts`. | `src/pages`, `src/data/components`, `src/lib/favorites.ts` | 1.5a, 1.6a |
+| G7 | No site settings module and no schema for settings JSON. | new `src/lib/settings/` | 1.3a |
+| G8 | Cart storage key is `njx-store-cart`; `astro.config.mjs` `site` points at the template's domain. | `src/lib/cart.ts`, `astro.config.mjs` | 1.3a, 3.1a |
+| G9 | Footer "Ayuda" links in the design (Preguntas frecuentes, Medios de pago, Envíos) have no page. | design | anchors on Inicio's FAQ: `/#preguntas` (1.5a) |
+
+## 2. Data contracts
+
+### 2.1 Catalog (`src/lib/commerce/schema.ts`, `types.ts`) — task 1.1a
+
+Added to the **product** schema, all optional or defaulted (D2), each with `.describe()`; added to `Product` as optional properties and mapped in `content.ts` `toProduct`. `shopify.ts` sets none of them.
+
+| Key | Zod | Meaning | Etiqueta (ES) |
+|---|---|---|---|
+| `brand` | `string().optional()` | Brand on the card and product page ("Monverd"). | Marca |
+| `size` | `string().optional()` | Net content as printed: "4 lb", "120 softgels". | Contenido |
+| `servings` | `number().int().positive().optional()` | Servings per package. | Porciones |
+| `benefits` | `array(string()).default([])` | Check list on the product page. | Beneficios |
+| `includes` | `array(string()).default([])` | Items of a combo, in order. | Incluye (combos) |
+| `isCombo` | `boolean().default(false)` | Combo badge, Combos page, "Arma tu combo". | Es combo |
+| `promo` | `string().optional()` | Offer label shown as the orange pill, e.g. "3 x $50.00". | Promoción |
+| `featured` | `boolean().default(false)` | Shown in Inicio's "Destacados". | Destacado |
+| `freeShipping` | `boolean().default(false)` | "Envío gratis" badge on the card, whatever the cart total. | Envío gratis |
+| `variantKind` | `enum(['flavor','option']).default('flavor')` | What the variants are: flavors ("Sabor", "3 sabores") or other options ("Presentación", "4 opciones"). | Tipo de variantes |
+
+Added to the **category** schema:
+
+| Key | Zod | Meaning | Etiqueta (ES) |
+|---|---|---|---|
+| `accent` | `enum(['default','kids','fem','masc']).default('default')` | Accent colors of the tile and chip (design system). | Color de acento |
+| `icon` | `enum(ICON_NAMES).default('leaf')` | Icon of the tile on Inicio. `ICON_NAMES` is a plain list in `src/lib/commerce/icons.ts` (so the schema stays in `lib`); the SVGs live in `src/components/icons/`. | Ícono |
+
+The `Collection` type gains `accent`, `icon`, `order`. Product counts are computed at build (`listProducts({collection})`), never stored.
+
+### 2.2 Import mapping (`scripts/import-biofitpro-catalog.mjs`) — task 1.2a
+
+The brief section 5 mapping holds. Additions and precise rules:
+
+- `flavors[]` non-empty → `variantKind: flavor`, one variant per flavor; `variants[]` non-empty → `variantKind: option`. (No product has both; the script fails if one does.) Variant `id` = variant SKU lowercased (stable, unique). Variant `title` = the name; its SKU = the matching `variantSkus[].sku` by name (fail when missing).
+- No flavors and no variants → one variant `{ id: <sku lowercased>, sku: <product sku>, title: 'Default' }`.
+- `brand: null` → field omitted. Brand "Mönverd" → "Monverd" (the script normalizes; a test checks no `ö` in output).
+- `promo`, `freeShipping`, `size`, `servings`, `benefits`, `includes`, `isCombo` map straight across; nulls are omitted.
+- `extraCopy` (10 products, e.g. "Escoge adelgazante verde, dorado o blanco en el mismo valor") becomes the first paragraph of the Markdown body. No body otherwise.
+- `notes`, `confidence`, `reviewFields`, `photo.quality`/`photo.note` → appended to `reviewNote` (internal) only when there is something to flag: `reviewFields` non-empty or quality ≠ ok. Keep the existing `reviewNote` first.
+- `photo.quality` `poor` or `check`: nothing on the site marks it (no tag: tags are public filters). Producto renders the main image at `min(intrinsic width, 560px)`, which keeps the small poor crops near card size without a flag.
+- `featured: true` for the 8 products of `inicio-desktop.html` "Destacados": Whey Protein, Creatina Monohidratada, Omega 3, Gomitas de Vinagre de Manzana, Combo Glúteos + Obsequio, Mass Gainer, Colágeno Cápsulas, Ashwagandha KSM-66 (resolve handles from `products.json`; fail if a title does not match exactly one product). Not "Gomitas de L-Arginina".
+- `order` = position in `products.json` (catalog order), so "Más pedidos" sort has a stable default.
+- Categories: 13 YAML files from `products.json` `categories[]` with `title`, `order`, `skuCode` (table in `sku-scheme.md`), `accent` (`vitaminas-para-ninos` kids, `cuidado-femenino` fem, `potencia-masculina` masc, others default), `icon` (a fixed map in the script).
+- The script deletes the demo products and categories, never touches files it did not write otherwise, and is idempotent (second run: no diff). It reads paths from arguments with defaults (`docs/handoff/catalog/products.json`, `<P>/handoff/catalog/images/`), because the images are outside the repo.
+- Write it as `scripts/import-biofitpro-catalog.ts` (Node 26 runs TypeScript; the brief said `.mjs`), with `scripts/import-biofitpro-catalog.test.ts`: the Vitest `scripts` project already runs `scripts/**/*.test.ts`, and `typecheck:scripts` checks it. Export the pure mapping (`mapProduct`, `mapCategory`) and keep file I/O in a `main()` run only when the file is executed. npm script: `import:catalog`.
+
+### 2.3 Settings (`src/data/settings/store.json`, `src/lib/settings/`) — task 1.3a
+
+`store.json` (D5), validated by a Zod schema in `src/lib/settings/schema.ts`; `src/lib/settings/index.ts` exports `settings` (typed, parsed once) and `whatsappForBrowser()` (see 2.4).
+
+```jsonc
+{
+  "phoneDisplay": "0963744467",          // shown on pages; never a link outside production (D3)
+  "city": "Quito, Ecuador",
+  "address": "Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina",
+  "hours": "9:00 a 17:00",
+  "tiktok":    { "handle": "@biofitpro.ec", "url": "https://www.tiktok.com/@biofitpro.ec" },
+  "instagram": { "handle": "@biofitproec", "url": "https://www.instagram.com/biofitproec/" },
+  "linktree": "https://linktr.ee/biofitproec",
+  "freeShippingThreshold": 30,
+  "cardSurchargePct": 6,
+  "healthDisclaimer": "Estos productos no son medicamentos ni reemplazan una alimentación equilibrada. Consulta a tu médico.",
+  "mapEmbedUrl": "<src of the iframe in docs/handoff/export/Map Embeding.txt>"
+}
+```
+
+`whatsapp.json` (Spanish values; keys unchanged plus three):
+
+| Key | Value |
+|---|---|
+| `phone` | `+593 96 374 4467` (real; only here) |
+| `header` | `¡Hola BioFitPro! Quiero hacer este pedido:` |
+| `lineTemplate` | `• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}` |
+| `lineTemplateNoVariant` | `• {qty} × {title} — SKU {sku} — {lineTotal}` |
+| `totalTemplate` | `Total: {total}` |
+| `shippingFreeNote` (new) | `Envío: gratis (compra desde {threshold})` |
+| `shippingPendingNote` (new) | `Envío: se confirma por WhatsApp` |
+| `contactTemplate` (new) | `¡Hola BioFitPro! Soy {name} ({phone}). {message}` |
+| `offersTemplate` (new) | `¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}` |
+| `footer` | `¡Gracias!` |
+| `missingPhoneMessage` | Spanish |
+
+### 2.4 WhatsApp modules — tasks 1.3a (modules), 2.5a (cart UI)
+
+```text
+src/lib/checkout/whatsapp-number.ts   resolveWhatsappNumber(realPhone, env) -> digits
+   TEST_WHATSAPP_NUMBER = '593986424406'
+   env = { isDev, nodeEnv, publicEnv }: production only when publicEnv === 'production'
+         and not isDev and nodeEnv !== 'test'. Pure: takes env as an argument; a tiny
+         wrapper in src/lib/settings reads import.meta.env / process.env.
+src/lib/checkout/shipping.ts          shippingStatus(subtotal, threshold)
+   -> { free: boolean, remaining: number, progress: 0..1 }
+src/lib/checkout/whatsapp.ts          (existing, extended)
+   whatsappOrderMessage(lines, settings, shipping?)  adds the shipping line before the total
+   whatsappTextUrl(phone, text)                      generic wa.me builder (contact, offers, combos)
+   whatsappCheckoutUrl(lines, settings, shipping?)   unchanged signature + optional shipping
+src/lib/settings/index.ts             whatsappForBrowser(): WhatsAppSettings with phone already
+                                      resolved; the layout writes it as JSON into
+                                      <body data-whatsapp='…'>; scripts parse it (D4).
+src/lib/checkout/whatsapp-guard.test.ts  scans src/, scripts/, test/ for 593963744467 and
+                                      0963744467; allow-list: src/data/settings/*.json and
+                                      this file. Also fails on "Mönverd" anywhere in src/.
+```
+
+`commerce/index.ts` `checkoutUrl` uses `whatsappForBrowser()` instead of importing the JSON. Displayed phone text: plain text, no link, outside production; in production `tel:` and `wa.me` links are fine.
+
+Message tests (2.5a): 1 line, 30 lines, accents and `&`, `#`, `+`, emoji in titles, no-variant lines, URL length (warn, do not fail, above ~2,000 characters: WhatsApp accepts long links, but log the length in a test name so we see it), the free and pending shipping notes at exactly $30.
+
+### 2.5 Page copy (`src/lib/pages/`) — task 1.6a, then each page task
+
+`schema.ts` keeps the union and shared shapes (`text`, `link`, `meta`, `image`) in `src/lib/pages/shared.ts`. One module per page in `src/lib/pages/schemas/<page>.ts` exporting `(image) => z.object(...)`, each with its own `*.test.ts`. Pages after 1.6a: `home`, `collection`, `product`, `about`, `contacts`, `not-found`. Removed: `account`, `favorites`, `privacy`, `terms`, `faq` (YAML, schema, `.astro`). 1.6a leaves each remaining page's fields as they are; each wave-2 task reshapes only its own module, YAML and section of `docs/content-model.md`.
+
+Target fields per page follow `page-spec.md`. Points the page-spec leaves open:
+
+- **home:** `heroVariant: 'lifestyle' | 'producto'` default `lifestyle` (D10). `hero.featuredProduct` = product handle (`reference('products')`). `categories.handles` = list of 8 category references. `goals[3].image` = `image()`, `goals[].link`. `faq.items[3]` = {question, answer} (moved from the removed FAQ page; anchor id `preguntas`). `social.instagram.posts[6]` = {image, alt, href} (D6). `offers` labels. Combos section takes products with `isCombo`, first 3 by `order`.
+- **collection:** `allLabel` ("Todos"), `combosLabel` ("Combos"), `combosTitle`, `combosDescription`, `sortOptions` (values `popular`, `price-asc`, `price-desc`), `resultCount` ("{n} productos"), `loadMoreLabel`, `emptyCollection`, `freeShippingBadge` ("Envío gratis desde {threshold}").
+- **product:** `flavorLegend` ("Sabor"), `optionLegend` ("Presentación"), `includesTitle`, `benefitsTitle`, `quantityLabel`, `addToCart`, `orderWhatsapp`, `assurance[3]` {icon, text}, `relatedTitle`, `relatedLinkLabel`. Accordion removed unless the PNG shows it.
+- **about:** `story` {eyebrow, headline, paragraphs[2], buttons[2], image optional (D10: empty, slot hidden)}, `values[4]` {icon, title, text}, `brandsTitle`. Brand chips = distinct `product.brand`, sorted.
+- **contacts:** title block, `cards` labels and helper texts (values come from settings), `form` labels, `mapTitle`, `mapFallback`.
+
+### 2.6 Routes (`src/lib/routes.ts`) — task 1.5a (D7)
+
+`routes.home()`, `routes.shop()`, `routes.category(handle)`, `routes.combos()`, `routes.product(handle)`, `routes.about()`, `routes.contact()`, `routes.faq()` (`/#preguntas`). Trailing slashes on. 1.6a moves `src/pages` to match: `tienda/index.astro`, `tienda/[categoria].astro` (combos included via `getStaticPaths`), `producto/[handle].astro`, `nosotros.astro`, `contacto.astro`.
+
+### 2.7 Listing logic (`src/lib/catalog/listing.ts`) — task 2.3a (D8)
+
+Pure, browser-safe: `sortProducts(items, 'popular'|'price-asc'|'price-desc')` (popular = `order`, then title; stable), `visibleCount(page, perPage=12, total)`. The page renders every card with `data-order`, `data-price`; the script reorders DOM nodes and toggles `hidden`. URL keeps `?orden=` so a shared link keeps the sort.
+
+## 3. Component map — tasks 1.4a, 1.5a, then pages
+
+```text
+src/components/
+  icons/            Icon.astro (name -> inline SVG), the category and UI icon set
+  ui/               Button (primary|secondary|ghost|whatsapp|inverse, as <a> or <button>),
+                    Badge (combo|oferta|envio|nuevo), Price, SectionHeading (eyebrow, title
+                    with one emphasized word via *word*, lead, link), Input, BenefitList,
+                    CategoryChip, QuantityStepper
+  ProductCard.astro (rework: photo or jar placeholder, badges, brand, title, meta, price, add)
+  site/             AnnouncementBar, Header, NavDrawer, Footer, CartDrawer, WhatsAppLink
+                    (always a wa.me link built from the resolved number, so it is the test
+                    number outside production: D3)
+  home/ shop/ product/ contact/ about/   section components of each page (page tasks)
+src/lib/ui/         browser scripts as testable modules: drawer.ts (open/close, focus trap,
+                    Esc), cart-view.ts (render lines from cart state into the drawer),
+                    reveal.ts (motion, wave 3)
+```
+
+Each `.astro` script stays a thin call into `src/lib/ui/*` so logic is unit-tested under happy-dom (testing.md section 7). The emphasized-word rule (`*word*` → `<em>`) is one function in `src/lib/text.ts`.
+
+## 4. Who owns which files in phase 1
+
+| Files | Owner task(s) | Notes |
+|---|---|---|
+| `package.json`, lockfile, `astro.config.mjs`, `tooling/**`, workflows | 1.0a, 3.1a only | serialize |
+| `src/lib/commerce/schema.ts`, `types.ts`, `content.ts`, `shopify.ts` | 1.1a | later tasks read only |
+| `src/content/products|categories/**`, `src/assets/products/**`, `sku.json`, import script | 1.2a | |
+| `src/lib/settings/**`, `src/lib/checkout/**`, `src/data/settings/*.json`, `src/lib/cart.ts`, `commerce/index.ts` | 1.3a; 2.5a extends checkout | |
+| `src/styles/global.css`, `public/fonts/**`, `src/components/ui/**`, `icons/**`, `ProductCard.astro` | 1.4a; 3.2a adds motion | |
+| `src/layouts/Layout.astro`, `src/components/site/**`, `src/data/components/**`, `src/lib/ui/drawer.ts`, `src/lib/routes.ts` | 1.5a; 2.5a owns `CartDrawer.astro` + `cart-view.ts` | |
+| `src/lib/pages/schema.ts`, `shared.ts`, `index.ts`, `src/pages/**` moves and removals | 1.6a | |
+| `src/lib/pages/schemas/<page>.ts`, `src/content/pages/<page>.yaml`, `src/pages/<route>`, `src/components/<page>/**` | the page's task | one page per task |
+| `docs/content-model.md` | every schema task, own section only | rebase before push |
+| `docs/decisions.md` | the task that implements the decision | |
