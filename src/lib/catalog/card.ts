@@ -13,6 +13,14 @@ export function priceIsFrom(product: Product): boolean {
   return product.variants.some((v) => v.price.amount !== product.price.amount);
 }
 
+/**
+ * True when the buyer has a choice to make (two or more variants). Such a card links to the product
+ * page instead of adding a line to the cart.
+ */
+export function hasChoices(product: Product): boolean {
+  return product.variants.length > 1;
+}
+
 /** "1 sabor" or "3 sabores": the count with its noun in the right number. */
 function countOf(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;

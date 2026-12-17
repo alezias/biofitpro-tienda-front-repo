@@ -1,0 +1,70 @@
+---
+/**
+ * The product grid of a listing page: the sort menu, the result count, the cards (4 columns, 2 on
+ * mobile) and "Ver más productos". The HTML holds every card in catalog order. The script in
+ * src/lib/ui/listing.ts sorts them, shows the first page and reveals the controls that need it.
+ */
+import type { Product } from '../../lib/commerce';
+import type { Page } from '../../lib/pages';
+import { LISTING_PAGE_SIZE } from '../../lib/catalog/listing';
+import { fill } from '../../lib/text';
+import ProductCard from '../ProductCard.astro';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  products: Product[];
+  copy: Page<'collection'>;
+}
+
+const { products, copy } = Astro.props;
+const total = products.length;
+---
+
+{
+  total === 0 ? (
+    <p class="py-10 text-center text-ink-muted sm:py-16">{copy.emptyCollection}</p>
+  ) : (
+    <div data-listing data-page-size={LISTING_PAGE_SIZE} data-count-template={copy.resultCount}>
+      <div data-listing-sort-field class="hidden">
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="listing-sort" class="text-[15px] font-medium text-ink">
+            {copy.sortLabel}
+          </label>
+          <select
+            id="listing-sort"
+            data-listing-sort
+            class="h-11 min-w-[220px] rounded-md border border-border-input bg-surface-raised px-3 text-[15px] text-ink focus-visible:outline-none focus-visible:shadow-focus"
+          >
+            {copy.sortOptions.map((option) => (
+              <option value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <p data-listing-count class="mt-4 text-[15px] text-ink-muted">
+        {fill(copy.resultCount, { shown: total, total })}
+      </p>
+
+      <div data-listing-grid class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
+        {products.map((product, index) => (
+          <div data-listing-card data-index={index} data-price={product.price.amount}>
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+
+      <div data-listing-more class="mt-10 hidden text-center">
+        <Button variant="secondary" size="lg">
+          {copy.loadMoreLabel}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { initListing } from '../../lib/ui/listing';
+
+  document.querySelectorAll<HTMLElement>('[data-listing]').forEach((root) => initListing(root));
+</script>

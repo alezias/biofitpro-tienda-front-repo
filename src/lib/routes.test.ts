@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMBOS_SEGMENT, routes } from './routes';
+import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from './routes';
 
 describe('routes', () => {
   it('builds each fixed address, with a trailing slash', () => {
@@ -34,4 +34,21 @@ describe('routes', () => {
       expect(routes.product(handle)).toBe(`/producto/${encoded}/`);
     },
   );
+
+  it('lists the handles that would take the combos address, in any case', () => {
+    expect(
+      comboSegmentCollisions(['proteinas', 'combos', 'Combos', 'COMBOS']),
+    ).toEqual(['combos', 'Combos', 'COMBOS']);
+  });
+
+  it.each([['combo'], ['combos-2'], ['mis-combos'], ['combosx'], ['']])(
+    'does not flag the handle %j',
+    (handle) => {
+      expect(comboSegmentCollisions([handle])).toEqual([]);
+    },
+  );
+
+  it('finds nothing in a list without the combos handle', () => {
+    expect(comboSegmentCollisions(['proteinas', 'gomitas'])).toEqual([]);
+  });
 });
