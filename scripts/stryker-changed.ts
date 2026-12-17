@@ -5,7 +5,10 @@
 //   node scripts/stryker-changed.ts --all --group <name> --run   one shard of the nightly run (no judgement)
 //   node scripts/stryker-changed.ts --groups-json                the group names as JSON (the CI shard matrix)
 //   node scripts/stryker-changed.ts --level                      prints mutation.level (off, diff or full)
-// The groups come from tooling/project.config.ts (mutation.groups). With mutation.level `off` nothing runs.
+//   add --even-if-off                                            run even with mutation.level `off` (a run someone
+//                                                                asked for: mutation-branch.yml always passes it)
+// The groups come from tooling/project.config.ts (mutation.groups). With mutation.level `off` nothing runs unless
+// --even-if-off is given: the level decides what CI runs by itself, not whether a requested run may happen.
 // --base defaults to origin/main. The changed set is the diff from the merge base to HEAD, so commit first:
 // stryker-run.mjs refuses a dirty tree. Each group runs through stryker-run.mjs, never `npx stryker run`.
 import { spawnSync } from 'node:child_process';
@@ -44,6 +47,7 @@ interface Options {
   group: string | undefined;
   groupsJson: boolean;
   level: boolean;
+  evenIfOff: boolean;
 }
 
 export function parseOptions(
@@ -57,6 +61,7 @@ export function parseOptions(
     group: undefined,
     groupsJson: false,
     level: false,
+    evenIfOff: false,
   };
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
@@ -66,6 +71,7 @@ export function parseOptions(
     else if (arg === '--all') options.all = true;
     else if (arg === '--groups-json') options.groupsJson = true;
     else if (arg === '--level') options.level = true;
+    else if (arg === '--even-if-off') options.evenIfOff = true;
     else if (arg === '--base' || arg === '--group') {
       const value = args[i + 1];
       if (value === undefined) throw new Error(`${arg} needs a value`);
@@ -252,9 +258,9 @@ async function main(args: readonly string[]): Promise<number> {
     console.log(JSON.stringify(groupNames(groups)));
     return 0;
   }
-  if (project.mutation.level === 'off') {
+  if (project.mutation.level === 'off' && !options.evenIfOff) {
     console.log(
-      'stryker-changed: mutation.level is off in tooling/project.config.ts; nothing to run',
+      'stryker-changed: mutation.level is off in tooling/project.config.ts; nothing to run (add --even-if-off to run anyway)',
     );
     return 0;
   }

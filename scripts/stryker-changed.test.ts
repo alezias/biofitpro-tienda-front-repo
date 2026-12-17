@@ -12,6 +12,7 @@ describe('parseOptions', () => {
       group: undefined,
       groupsJson: false,
       level: false,
+      evenIfOff: false,
     });
   });
 
@@ -27,6 +28,7 @@ describe('parseOptions', () => {
       group: undefined,
       groupsJson: false,
       level: false,
+      evenIfOff: false,
     });
     expect(
       parseOptions(['--all', '--group', 'protocol', '--run'], NAMES),
@@ -37,7 +39,14 @@ describe('parseOptions', () => {
       group: 'protocol',
       groupsJson: false,
       level: false,
+      evenIfOff: false,
     });
+  });
+
+  it('reads --even-if-off, for a run someone asked for while the level is off', () => {
+    expect(parseOptions(['--run', '--even-if-off'], NAMES).evenIfOff).toBe(
+      true,
+    );
   });
 
   it.each([

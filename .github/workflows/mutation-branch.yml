@@ -3,6 +3,7 @@
 # per file, unless tooling/mutation-waivers.json lowers one). Start it from the Actions tab or with
 #   gh workflow run mutation-branch.yml -f ref=<branch> [-f base=main]
 # The workflow file must be on main for the dispatch to find it. The branch to check is the `ref` input.
+# It runs whatever the mutation level in tooling/project.config.ts (--even-if-off): someone asked for this run.
 name: mutation-branch
 
 on:
@@ -44,7 +45,7 @@ jobs:
       - name: Stryker on the changed files
         env:
           BASE: ${{ inputs.base }}
-        run: node scripts/stryker-changed.ts --run --base "origin/$BASE"
+        run: node scripts/stryker-changed.ts --run --even-if-off --base "origin/$BASE"
       - name: Upload the Stryker reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

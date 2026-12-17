@@ -59,7 +59,7 @@ A file can score well only through other files' tests and still have no direct t
 
 ## 8. Mutation testing (Stryker)
 
-Stryker runs in CI, not in your task. See [ci-pipeline.md](ci-pipeline.md). The level is set in `tooling/project.config.ts` (`mutation.level`: off, diff or full).
+Stryker runs in CI, not in your task. See [ci-pipeline.md](ci-pipeline.md). The level is set in `tooling/project.config.ts` (`mutation.level`: off, diff or full). With `off`, CI does not run it by itself, but a run on request still works: `gh workflow run mutation-branch.yml -f ref=<branch>`, or `node scripts/stryker-changed.ts --run --even-if-off` locally on a committed branch.
 
 - **Your part:** write the tests as sections 1 to 7 say, make sure the file's tests pass (`npx vitest run <file>`), and push the branch **once the change is reviewable, not after every commit**. The `mutation-diff` job scores the source files you changed. It fails when the changed set is under 75, or a changed file is under 80 (a file's floor can be lowered only by `tooling/mutation-waivers.json`, with a reason and the change that classified the survivors).
 - **Done when:** the survivors of your changed files are killed or classified (equivalent mutant, or noise), and the job is green. The survivors, with the original and the changed code, are in the job log.

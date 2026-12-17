@@ -10,7 +10,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e); passes at once while the list is empty | 40 min |
 | | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement (section 3); ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
-| `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet | 240 min |
+| `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet; runs even when `mutation.level` is `off` (someone asked for it) | 240 min |
 | `security.yml` | weekly, by hand | `audit` | the audit as a gate, so an advisory published between pushes fails it. No CodeQL: a private repo on the free plan has no code scanning | 10 min |
 | `windows.yml`, `macos.yml` | weekly, by hand | `unit` | `npm run coverage` on that system (not a gate) | 40 min |
 | `astro-canary.yml` (Astro only) | weekly, by hand | `canary`, `report` | the fast and e2e checks on `astro@latest` and the pre-release tag; a failure comments on one open `astro-canary` issue (not a gate) | 40 min |

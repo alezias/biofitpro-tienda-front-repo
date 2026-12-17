@@ -28,3 +28,5 @@ Left for later stages:
 ## DevTemplate sync, 2026-12-16
 
 Synced to DevTemplate 2ddc175 (the findings of this project's stage 0). `.devtemplate.json` options: `github: private-free`. Took the template's versions of `security.yml`, `osv-scanner.toml`, `ci-pipeline.md` and `quality-tooling.md`; kept our `biome.json` (it also excludes `docs/handoff`). Sync reports 40 seed, 40 current.
+
+Synced again to DevTemplate 8bb9e38: `stryker-changed.ts --even-if-off`. With mutation `off`, CI runs no Stryker by itself, but a run on request works: `gh workflow run mutation-branch.yml -f ref=<branch>`, or `node scripts/stryker-changed.ts --run --even-if-off` locally on a committed branch.
