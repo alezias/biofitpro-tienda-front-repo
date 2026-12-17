@@ -266,18 +266,18 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `meta` | group | See shared fields. | SEO |
 | `story` | group | Top of the page: the story of the shop. | Historia |
 | `story.eyebrow` | text | Small line above the heading. | Antetítulo |
-| `story.headline` | text | Main heading. | Título |
+| `story.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
 | `story.paragraphs` | list of text (2) | The two paragraphs under the heading. | Párrafos (2) |
 | `story.buttons` | list of link (2) | The two buttons: the first is the main one. | Botones (2) |
 | `story.image` | image | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
 | `valuesEyebrow` | text | Small line above the values heading. | Antetítulo de valores |
-| `valuesTitle` | text | Heading of the values. | Título de valores |
+| `valuesTitle` | text | Heading of the values. A phrase in single asterisks is shown in the accent color. | Título de valores |
 | `values` | list of group (4) | The four values, one card each. | Valores (4) |
 | `values[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Icono |
 | `values[].title` | text | Name of the value. | Nombre |
 | `values[].text` | text | One or two sentences about the value. | Texto |
 | `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |
-| `brandsTitle` | text | Heading above the brand chips. The chips are the brands of the catalog. | Título de marcas |
+| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. | Título de marcas |
 
 ### `contacts.yaml` (`template: "contacts"`)
 

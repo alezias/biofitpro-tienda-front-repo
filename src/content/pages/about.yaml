@@ -4,7 +4,7 @@ meta:
   description: "Nutrición deportiva y suplementos de calidad para entrenar mejor, con entrega en todo Ecuador."
 story:
   eyebrow: "Nosotros"
-  headline: "Nutrición para entrenar mejor, vivir mejor"
+  headline: "Nutrición para entrenar mejor, *vivir mejor*"
   paragraphs:
     - "BioFitPro EC nació para acercar la nutrición deportiva y los suplementos de calidad a quienes entrenan y cuidan su bienestar en Ecuador."
     - "Reunimos proteínas, creatinas, vitaminas y más de marcas reconocidas, y lo hacemos simple: eliges, nos escribes por WhatsApp y te lo llevamos."
@@ -15,7 +15,7 @@ story:
       href: "/contacto/"
   # The photo is not ready yet. To show it, add `image:` with `src` (a file under src/assets/) and `alt`.
 valuesEyebrow: "Lo que nos importa"
-valuesTitle: "Nuestros valores"
+valuesTitle: "Nuestros *valores*"
 values:
   - icon: "shield"
     title: "Marcas de confianza"
@@ -30,4 +30,4 @@ values:
     title: "Bienestar real"
     text: "Productos para entrenar mejor y sentirte bien cada día."
 brandsEyebrow: "Marcas"
-brandsTitle: "Trabajamos con marcas que conoces"
+brandsTitle: "Trabajamos con marcas que *conoces*"

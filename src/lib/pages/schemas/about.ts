@@ -8,7 +8,9 @@ export const aboutSchema = (image: ImageFactory) =>
     story: z
       .object({
         eyebrow: text('Small line above the heading.'),
-        headline: text('Main heading.'),
+        headline: text(
+          'Main heading. A phrase in single asterisks is shown in the accent color.',
+        ),
         paragraphs: z
           .array(z.string())
           .length(2)
@@ -25,7 +27,9 @@ export const aboutSchema = (image: ImageFactory) =>
       })
       .describe('Top of the page: the story of the shop.'),
     valuesEyebrow: text('Small line above the values heading.'),
-    valuesTitle: text('Heading of the values.'),
+    valuesTitle: text(
+      'Heading of the values. A phrase in single asterisks is shown in the accent color.',
+    ),
     values: z
       .array(
         z.object({
@@ -40,6 +44,6 @@ export const aboutSchema = (image: ImageFactory) =>
       .describe('The four values, one card each.'),
     brandsEyebrow: text('Small line above the brands heading.'),
     brandsTitle: text(
-      'Heading above the brand chips. The chips are the brands of the catalog.',
+      'Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color.',
     ),
   });

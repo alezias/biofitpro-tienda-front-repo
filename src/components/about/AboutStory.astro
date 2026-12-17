@@ -1,4 +1,6 @@
 ---
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
 import { imageSrc, type Page } from '../../lib/pages';
 
 interface Props {
@@ -15,34 +17,25 @@ const { story } = Astro.props;
   ]}
 >
   <div>
-    <p class="text-[13px] font-medium uppercase tracking-[0.12em] text-pine">{story.eyebrow}</p>
-    <h1 class="mt-3 font-display text-[clamp(36px,5vw,60px)] font-extrabold leading-[1.02] tracking-tight">
-      {story.headline}
-    </h1>
+    <SectionHeading level="h1" eyebrow={story.eyebrow} title={story.headline} lead={story.paragraphs[0]} />
     {
-      story.paragraphs.map((p, i) => (
-        <p class:list={['max-w-[52ch] text-[16px] leading-relaxed text-muted', i === 0 ? 'mt-5' : 'mt-4']}>{p}</p>
+      story.paragraphs.slice(1).map((paragraph) => (
+        <p class="mt-4 max-w-[560px] text-lg leading-7 text-ink-muted">{paragraph}</p>
       ))
     }
     <div class="mt-8 flex flex-wrap gap-3">
       {
         story.buttons.map((button, i) => (
-          <a
-            href={button.href}
-            class:list={[
-              'rounded-md px-6 py-3.5 text-[15px] font-semibold',
-              i === 0 ? 'bg-pine text-white hover:bg-pine-deep' : 'border border-line text-ink hover:bg-tile',
-            ]}
-          >
+          <Button href={button.href} variant={i === 0 ? 'primary' : 'secondary'}>
             {button.label}
-          </a>
+          </Button>
         ))
       }
     </div>
   </div>
   {
     story.image && (
-      <div class="overflow-hidden rounded-xl bg-tile">
+      <div class="overflow-hidden rounded-card bg-surface-sage">
         <img src={imageSrc(story.image.src)} alt={story.image.alt} class="aspect-[4/5] w-full object-cover" />
       </div>
     )
