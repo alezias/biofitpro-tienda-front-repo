@@ -154,13 +154,16 @@ describe('whatsappTextUrl', () => {
   });
 });
 
+const STORE_PHONE = '593986424406';
+
 describe('formatPhoneDisplay', () => {
   it.each([
     ['593986424406', '0986424406'],
     ['+593 98 642 4406', '0986424406'],
     // Built from the one store number so no other number appears in the repo.
-    ['59398642440', '+59398642440'],
-    ['5939864244061', '+5939864244061'],
+    [STORE_PHONE.slice(0, -1), `+${STORE_PHONE.slice(0, -1)}`],
+    [`${STORE_PHONE}1`, `+${STORE_PHONE}1`],
+    [STORE_PHONE.replace(/^593/, '1'), `+${STORE_PHONE.replace(/^593/, '1')}`],
     ['', ''],
   ])('shows %j as %j', (phone, shown) => {
     expect(formatPhoneDisplay(phone)).toBe(shown);
@@ -169,7 +172,7 @@ describe('formatPhoneDisplay', () => {
 
 describe('helpers', () => {
   it('whatsappPhone keeps digits only', () => {
-    expect(whatsappPhone('+593 99 123 4567')).toBe('593991234567');
+    expect(whatsappPhone('+593 98 642 4406')).toBe(STORE_PHONE);
   });
 
   it('formatMoney falls back for an unknown currency code', () => {
