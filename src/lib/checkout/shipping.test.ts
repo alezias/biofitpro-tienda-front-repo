@@ -1,5 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { shippingStatus } from './shipping';
+import { freeShippingBadge, shippingStatus, thresholdText } from './shipping';
+
+describe('freeShippingBadge', () => {
+  it('fills the threshold into the copy', () => {
+    expect(freeShippingBadge(30, 'Envío gratis desde {threshold}')).toBe(
+      'Envío gratis desde $30',
+    );
+  });
+
+  it('shows nothing when the store has no threshold', () => {
+    expect(
+      freeShippingBadge(0, 'Envío gratis desde {threshold}'),
+    ).toBeUndefined();
+  });
+});
+
+describe('thresholdText', () => {
+  it.each([
+    [30, '$30'],
+    [0.5, '$0.50'],
+    [30.5, '$30.50'],
+    [30.506, '$30.51'],
+    [0, '$0'],
+  ])('writes %s as %s', (amount, text) => {
+    expect(thresholdText(amount)).toBe(text);
+  });
+});
 
 describe('shippingStatus', () => {
   it.each([

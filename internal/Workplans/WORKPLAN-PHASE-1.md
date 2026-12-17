@@ -260,6 +260,27 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 - Cards for 108 products on `/tienda/`: if HTML weight hurts LCP, render only the first 12 and fetch the rest from a static JSON (a new task).
 - Long WhatsApp URLs (30+ lines): watch the logged length in the message tests.
 
+## 6b. Task results
+
+Recorded by the Lead on 2026-12-17, after the merges. All CI checks (fast gates, e2e and browser, mutation on changed files) were green on the merged head. Mutation scores per file were not recorded; the job passed. No Stryker run was made locally.
+
+| Task | PR | Merge | Result and open items |
+| --- | --- | --- | --- |
+| 1.1a Catalog schema | #12 | `0817547` | Done. Reviewer: no Required. |
+| 1.6a Page skeleton, Spanish routes | #13 | `ceff718` | Done. knip fix (`ImageField` un-exported). |
+| 1.4a Tokens, fonts, base components | #14 | `d496b30` | Done. Icon ids renamed to `ICON_NAMES`. Knip ignore `src/components/ui/**` stays until all components are consumed. |
+| 1.2a Catalog import | #16 | `cd15b74` | Done. 108 products, 13 categories, 132 SKUs, 8 featured, idempotent. Open: optional follow-ups in 1.7a. |
+| 2.8a Home schema and copy | #17 | `6381232` | Done. |
+| 2.7a Nosotros | #18 | `20111c1` | Done. Neutral copy. Open: "Pfizer" chip question for the user. |
+| 1.4b ProductCard | #19 | `69db042` | Done. Reviewer: no Required. |
+| 1.3a Settings and WhatsApp | #15 | `d5846d8` | Done (user merge). Shipping compares whole cents; one number only. |
+| 1.2b Import safety | #21 | `fc84f23` | Done. Dirty-tree refusal, deletion allowlist, variant SKU format. Open: committed CMS edits are still deleted on the next import. |
+| 2.1a Inicio part 1 | #20 | `9eb3839` | Done after 1 review round (Hero used a hand-built wa.me link; tiles at 390 px). Open: replace the AI-generated hero photo before a commercial launch. |
+| 2.6a Contacto | #22 | `9051cd7` | Done after 1 review round (hours helper contradiction). Hours "Lunes a viernes, 9:00 a 17:00" confirmed by the user. Open: no browser test of the form script (3.3a). |
+| 1.5a Shell components | #23 | `70d7b6a` | Done (user merge). Open: moved to 1.5b: greeting text on shell buttons, prefix nav highlight, `role="dialog"`. |
+
+In progress at this entry: 1.5b, 2.3a, 2.2a. Not started: 2.4a, 2.5a, 2.9a, 1.0a, 1.7a, wave 3.
+
 ## 7. Close checklist
 
 - [ ] Every task has a Result.

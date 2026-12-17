@@ -8,6 +8,15 @@ export const COMBOS_SEGMENT = 'combos';
 
 const segment = (handle: string) => encodeURIComponent(handle);
 
+/**
+ * The category handles that would take the combos address. A category is a page at /tienda/<handle>/,
+ * so a handle equal to the combos segment would build the same page twice. The comparison ignores
+ * case, because some static hosts serve /Combos/ and /combos/ alike. Empty when no handle collides.
+ */
+export function comboSegmentCollisions(handles: readonly string[]): string[] {
+  return handles.filter((handle) => handle.toLowerCase() === COMBOS_SEGMENT);
+}
+
 export const routes = {
   home: () => '/',
   shop: () => '/tienda/',

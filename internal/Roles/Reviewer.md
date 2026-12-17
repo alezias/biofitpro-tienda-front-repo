@@ -27,5 +27,5 @@ Watch the PR when you begin using the watch_pull_request tool available in T3Cod
 When there are no required findings left:
 
 1. Check that `mutation-diff` finished on the head commit and its survivors were killed or classified, or that the `no-mutation` label is set for an allowed reason (`docs/development/ci-pipeline.md` section 2). A red, unfinished or unread run is a Required finding.
-2. Decide whether the PR needs a second, independent review (another model or reviewer). Ask for one when the PR changes behaviour across modules, touches concurrency, file writes, security or CI, or is large. Skip it for docs, tests only, or small local changes. Send its findings to the Lead as one more round, labelled Required or Optional.
+2. Decide whether the PR needs a second, independent review (another model or reviewer), by default request for a @codex review on the PR, and if it is not available spin a Claude Sonnet subagent to do the external review.  Ask for one when the PR changes behaviour across modules, touches concurrency, file writes, security or CI, or is large. Skip it for docs, tests only, or small local changes. Send its findings to the Lead as one more round, labelled Required or Optional.
 3. Tell the Lead that the PR is cleared. The Lead tells the user, and the user merges.

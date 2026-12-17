@@ -1,9 +1,14 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import ProductCard from '../../components/ProductCard.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import CategoryChips from '../../components/shop/CategoryChips.astro';
+import CategoryHeader from '../../components/shop/CategoryHeader.astro';
+import ProductListing from '../../components/shop/ProductListing.astro';
+import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
+import { settings } from '../../lib/settings';
 
 const T = await getPage('collection');
 const [products, collections] = await Promise.all([
@@ -11,33 +16,27 @@ const [products, collections] = await Promise.all([
   commerce.listCollections(),
 ]);
 const categories = collections.filter((c) => c.handle !== 'frontpage');
+const badge = freeShippingBadge(settings.freeShippingThreshold, T.freeShippingBadge);
 ---
 
-<Layout title={`Tienda${T.metaSuffix}`}>
+<Layout title={`${T.shopLabel}${T.metaSuffix}`}>
   <section class="mx-auto max-w-6xl px-5 pt-5 md:pt-6">
-    <h1 class="font-display text-[clamp(32px,5vw,52px)] font-extrabold tracking-tight">Tienda</h1>
-
-    <div class="mt-7 flex flex-wrap gap-2 pb-6">
-      {categories.map((c) => (
-        <a
-          href={routes.category(c.handle)}
-          class="rounded-md border border-line px-4 py-2.5 text-[14px] text-muted transition hover:border-ink hover:text-ink"
-        >
-          {c.title}
-        </a>
-      ))}
+    <Breadcrumb
+      ariaLabel={T.breadcrumbLabel}
+      items={[{ label: T.homeLabel, href: routes.home() }, { label: T.shopLabel }]}
+    />
+    <CategoryHeader class="mt-5" title={T.shopLabel} badge={badge} />
+    <div class="mt-6">
+      <CategoryChips
+        categories={categories}
+        labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
+        active={{ kind: 'all' }}
+        count={products.length}
+      />
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 pb-4 sm:pb-8">
-    {products.length === 0 ? (
-      <p class="py-10 text-center sm:py-16 text-muted">{T.emptyCollection}</p>
-    ) : (
-      <div class="grid grid-cols-2 gap-x-5 gap-y-5 md:grid-cols-4">
-        {products.map((p) => (
-          <ProductCard product={p} />
-        ))}
-      </div>
-    )}
+  <section class="mx-auto max-w-6xl px-5 pb-12 pt-6 sm:pb-20">
+    <ProductListing products={products} copy={T} />
   </section>
 </Layout>
