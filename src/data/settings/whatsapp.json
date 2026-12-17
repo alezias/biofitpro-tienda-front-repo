@@ -1,9 +1,13 @@
 {
-  "phone": "",
-  "header": "Hi! I'd like to order:",
+  "phone": "593986424406",
+  "header": "¡Hola BioFitPro! Quiero hacer este pedido:",
   "lineTemplate": "• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}",
   "lineTemplateNoVariant": "• {qty} × {title} — SKU {sku} — {lineTotal}",
   "totalTemplate": "Total: {total}",
-  "footer": "Thanks!",
-  "missingPhoneMessage": "WhatsApp checkout isn't set up yet: add the store's number in the WhatsApp settings."
+  "shippingFreeNote": "Envío: gratis (compra desde {threshold})",
+  "shippingPendingNote": "Envío: se confirma por WhatsApp",
+  "contactTemplate": "¡Hola BioFitPro! Soy {name} ({phone}). {message}",
+  "offersTemplate": "¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}",
+  "footer": "¡Gracias!",
+  "missingPhoneMessage": "El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp."
 }

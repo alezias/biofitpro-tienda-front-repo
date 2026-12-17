@@ -320,17 +320,38 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 JSON files in `src/data/settings/`, read by code (not shown as page text). In the CMS they are the
 documents `data:src/data/settings/<file>`. All keys are required.
 
+### `store.json`: the store's data
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `city` | text | City line of the footer and the contact block. | Ciudad |
+| `address` | text | Street address. | Dirección |
+| `hours` | text | Opening hours line. | Horario |
+| `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
+| `tiktok.url` | text | TikTok profile link. | Enlace de TikTok |
+| `instagram.handle` | text | Instagram handle, as shown. | Usuario de Instagram |
+| `instagram.url` | text | Instagram profile link. | Enlace de Instagram |
+| `linktree` | text | Link page URL. | Enlace de Linktree |
+| `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The cart and the WhatsApp message use it. | Envío gratis desde |
+| `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
+| `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
+| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe. | Enlace del mapa |
+
 ### `whatsapp.json`: WhatsApp checkout (`CHECKOUT_PROVIDER=whatsapp`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `phone` | text | The store's WhatsApp number, international format (`+593 99 123 4567`). Only digits are used. Empty: checkout shows `missingPhoneMessage`. | Número de WhatsApp |
+| `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
 | `header` | text | First line of the order message. | Saludo |
 | `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
+| `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
+| `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
+| `contactTemplate` | text | Message from the contact form. Placeholders: `{name}` `{phone}` `{message}`. | Mensaje de contacto |
+| `offersTemplate` | text | Message to receive offers. Placeholder: `{phone}`. | Mensaje de ofertas |
 | `footer` | text | Last line; may be empty. | Despedida |
-| `missingPhoneMessage` | text | Shown in the cart while `phone` is empty. | Aviso sin número |
+| `missingPhoneMessage` | text | Shown in place of the checkout link when no number is set. The schema requires `phone`, so this is a last guard. | Aviso sin número |
 
 ### `sku.json`: SKU format
 
