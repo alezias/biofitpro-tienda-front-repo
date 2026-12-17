@@ -5,10 +5,10 @@ hero:
   text: "Heavyweight tees, walnut desk goods and coffee roasted the week it ships. Small-batch things for the hours nobody sees."
   ctaPrimary:
     label: "Shop apparel"
-    href: "/collections/apparel"
+    href: "/tienda/apparel/"
   ctaSecondary:
     label: "Fresh coffee"
-    href: "/collections/coffee"
+    href: "/tienda/coffee/"
   note: "Ships worldwide from one small warehouse. 30-day returns, no forms."
   image:
     src: "../../assets/pages/hero.jpg"
@@ -45,7 +45,7 @@ colophon:
     href: "https://github.com"
   ctaSecondary:
     label: "How it works"
-    href: "/about#theme"
+    href: "/nosotros/#theme"
   ctaThemes:
     label: "All themes & Pro"
     href: "https://example.com"

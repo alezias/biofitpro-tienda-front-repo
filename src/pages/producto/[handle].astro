@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
+import { routes } from '../../lib/routes';
 
 const T = await getPage('product');
 
@@ -41,7 +42,7 @@ const imagesJson = JSON.stringify(images);
   <nav class="mx-auto max-w-6xl px-5 pt-6 text-[13px] text-muted">
     <a href="/" class="hover:text-ink">{T.breadcrumbHome}</a>
     <span class="mx-1.5">/</span>
-    <a href={`/collections/${product.collectionHandles[0]}`} class="capitalize hover:text-ink">{product.collectionHandles[0]}</a>
+    <a href={routes.category(product.collectionHandles[0])} class="capitalize hover:text-ink">{product.collectionHandles[0]}</a>
     <span class="mx-1.5">/</span>
     <span class="text-ink">{product.title}</span>
   </nav>
