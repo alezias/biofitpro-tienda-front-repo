@@ -47,6 +47,15 @@ Do not modify anything under `Resources\` or `handoff\`. Copy what you need into
 
 ## 4. Bootstrap (Foundation, wave 0)
 
+**Status: done 2026-12-16.** `main` holds the template files (template commit `546b014`), the DevTemplate environment (synced to `8bb9e38`, preset `astro`, npm, mutation `off`, `github: private-free`) and `docs/handoff/`. `npm run check` is green and CI passes on pull requests. Deviations from the steps below:
+- Item 1: files come from the template's `origin/main`; its local `main` was 15 commits behind.
+- Item 4: a Vitest file now sits next to every `.ts` file under `src/` (100 % lines, no coverage exclusions). `scripts/test-sku.mjs` and `test-whatsapp.mjs` were ported and removed; `test:shopify` stays.
+- Item 5: the GitHub ruleset and branch protection are not available (private repo, free plan). Nothing on GitHub blocks a merge, so merge only when `fast gates` and `e2e and browser` are green. CodeQL and the SARIF upload are off for the same reason (`security.yml` keeps only a weekly audit).
+- Internal record: `tracked` (assumed, item 5 of section 12 still open).
+- Rules for later waves: every new `.ts` under `src/` needs a `*.test.ts` next to it; a mutation run on request is `gh workflow run mutation-branch.yml -f ref=<branch>`.
+
+The log is in `internal/Workplans/WORKPLAN-FOUNDATION.md`. The original steps follow.
+
 Follow DevTemplate `PLAYBOOK.md` and `stages/0-bootstrap.md`, `stages/1-stack.md`.
 
 1. In `<P>\biofitpro-tienda-front-repo` bring in the template's `main` files (no template git history; record the template commit SHA in the first commit message and in `README.md`). Do not copy `node_modules`, `dist`, `.astro`, `submit-assets` or the demo screenshots.
@@ -101,7 +110,7 @@ Follow DevTemplate's roles (`internal/Roles/*.md` after scaffolding). Suggested 
 
 | Wave | When | Work | Parallel |
 |---|---|---|---|
-| 0 Foundation | Dec 17 morning | Section 4 | alone |
+| 0 Foundation | Dec 17 morning (**done 2026-12-16**) | Section 4 | alone |
 | 1 Data and shell | Dec 17 | (a) schema + catalog import (section 5); (b) tokens, fonts, layout, header/footer, components (section 6) | a and b together |
 | 2 Pages | Dec 17 evening to Dec 18 | Inicio, Tienda, Producto, cart drawer + WhatsApp, Contacto, Nosotros, settings | up to 3 pages at once, not touching the same files |
 | 3 Polish and ship | Dec 18 | SEO, motion, Lighthouse, mobile QA, CMS hookup (section 9), deploy (section 10) | partly |
