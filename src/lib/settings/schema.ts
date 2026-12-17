@@ -4,9 +4,12 @@
  */
 import { z } from 'astro/zod';
 
+/** Links and the map go into href and iframe src, and the CMS edits them: only https is allowed. */
+const httpsUrl = z.url({ protocol: /^https$/ });
+
 const social = z.object({
   handle: z.string().min(1),
-  url: z.url(),
+  url: httpsUrl,
 });
 
 export const storeSettingsSchema = z.object({
@@ -15,11 +18,11 @@ export const storeSettingsSchema = z.object({
   hours: z.string().min(1),
   tiktok: social,
   instagram: social,
-  linktree: z.url(),
+  linktree: httpsUrl,
   freeShippingThreshold: z.number().nonnegative(),
   cardSurchargePct: z.number().nonnegative(),
   healthDisclaimer: z.string().min(1),
-  mapEmbedUrl: z.url(),
+  mapEmbedUrl: httpsUrl,
 });
 
 export type StoreSettings = z.infer<typeof storeSettingsSchema>;

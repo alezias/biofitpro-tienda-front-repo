@@ -11,7 +11,7 @@ import {
   whatsappTextUrl,
 } from './whatsapp';
 
-const settings: WhatsAppSettings = { ...defaults, phone: '+1 (555) 010-0000' };
+const settings: WhatsAppSettings = { ...defaults, phone: '+593 98 642 4406' };
 const usd = (amount: number) => ({ amount, currency: 'USD' });
 const lines: CartLine[] = [
   {
@@ -83,7 +83,7 @@ describe('whatsappOrderMessage', () => {
 describe('whatsappCheckoutUrl', () => {
   it('uses the digits of the phone and URL-encodes the message', () => {
     const url = whatsappCheckoutUrl(lines, settings);
-    expect(url.startsWith('https://wa.me/15550100000?text=')).toBe(true);
+    expect(url.startsWith('https://wa.me/593986424406?text=')).toBe(true);
     expect(decodeURIComponent(url.split('?text=')[1] as string)).toBe(
       whatsappOrderMessage(lines, settings),
     );
@@ -158,6 +158,7 @@ describe('formatPhoneDisplay', () => {
   it.each([
     ['593986424406', '0986424406'],
     ['+593 98 642 4406', '0986424406'],
+    // Format cases only: these numbers are inputs to the formatter, not numbers the site uses.
     ['15550100000', '+15550100000'],
     ['59398642440', '+59398642440'],
     ['5939864244061', '+5939864244061'],

@@ -12,10 +12,14 @@ export function shippingStatus(
   subtotal: number,
   threshold: number,
 ): ShippingStatus {
-  const free = subtotal >= threshold;
-  const remaining = free ? 0 : Math.round((threshold - subtotal) * 100) / 100;
+  // Cart sums are floats (3 x 10.1 - 0.3 is 29.999999999999996), so compare whole cents.
+  const cents = Math.round(subtotal * 100);
+  const free = cents >= Math.round(threshold * 100);
+  const remaining = free
+    ? 0
+    : Math.round((threshold - cents / 100) * 100) / 100;
   // A threshold of 0 means every cart is already free shipping, so the bar is full.
   const progress =
-    threshold > 0 ? Math.min(1, Math.max(0, subtotal / threshold)) : 1;
+    threshold > 0 ? Math.min(1, Math.max(0, cents / 100 / threshold)) : 1;
   return { free, remaining, progress };
 }
