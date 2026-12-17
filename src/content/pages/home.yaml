@@ -63,18 +63,27 @@ goals:
     - number: "01"
       title: "Ganar masa"
       text: "Proteínas, mass gainers y creatina para construir músculo y recuperarte mejor."
+      image:
+        src: "../../assets/site/goal-ganar-masa.jpg"
+        alt: "Proteína whey, BCAA y mass gainer"
       link:
         label: "Ver proteínas"
         href: "/tienda/proteinas/"
     - number: "02"
       title: "Energía y rendimiento"
       text: "Creatina y suplementos para entrenar más fuerte y mantener el ritmo del día."
+      image:
+        src: "../../assets/site/goal-energia.jpg"
+        alt: "Creatina monohidratada en polvo"
       link:
         label: "Ver creatinas"
         href: "/tienda/creatinas/"
     - number: "03"
       title: "Bienestar y piel"
       text: "Colágeno, omega y vitaminas para sentirte bien por dentro y verte bien por fuera."
+      image:
+        src: "../../assets/site/goal-bienestar.jpg"
+        alt: "Omega 3 en cápsulas"
       link:
         label: "Ver bienestar"
         href: "/tienda/"
@@ -86,11 +95,13 @@ combos:
     label: "Ver todos los combos"
     href: "/tienda/combos/"
   buttonLabel: "Pedir combo"
+  orderTemplate: "¡Hola BioFitPro! Quiero pedir el {title} (SKU {sku}) por {price}."
 faq:
   eyebrow: "Preguntas frecuentes"
   title: "Lo que más nos *preguntan*"
   lead: "Pagos, entregas y envío gratis. ¿Otra duda? Escríbenos por WhatsApp."
   askLabel: "Preguntar por WhatsApp"
+  askMessage: "¡Hola BioFitPro! Tengo una pregunta."
   items:
     - question: "¿Qué medios de pago reciben?"
       answer: "Efectivo, transferencias y tarjeta de crédito o PayPal (6% adicional)."
@@ -106,6 +117,7 @@ offers:
   placeholder: "09XXXXXXXX"
   buttonLabel: "Quiero recibir ofertas"
   helper: "Puedes dejar de recibir mensajes cuando quieras."
+  invalidMessage: "Escribe un número de WhatsApp válido, con 8 a 15 dígitos."
 social:
   eyebrow: "Redes"
   title: "Síguenos en *redes*"
@@ -114,12 +126,30 @@ social:
     followLabel: "Seguir"
     profileLabel: "Ver perfil en Instagram"
     posts:
-      - href: "https://www.instagram.com/biofitproec/"
-      - href: "https://www.instagram.com/biofitproec/"
-      - href: "https://www.instagram.com/biofitproec/"
-      - href: "https://www.instagram.com/biofitproec/"
-      - href: "https://www.instagram.com/biofitproec/"
-      - href: "https://www.instagram.com/biofitproec/"
+      - image:
+          src: "../../assets/instagram/insta-1.png"
+          alt: "Video 1 de BioFitPro en Instagram"
+        video: true
+      - image:
+          src: "../../assets/instagram/insta-2.png"
+          alt: "Video 2 de BioFitPro en Instagram"
+        video: true
+      - image:
+          src: "../../assets/instagram/insta-3.png"
+          alt: "Video 3 de BioFitPro en Instagram"
+        video: true
+      - image:
+          src: "../../assets/instagram/insta-4.png"
+          alt: "Video 4 de BioFitPro en Instagram"
+        video: true
+      - image:
+          src: "../../assets/instagram/insta-5.png"
+          alt: "Video 5 de BioFitPro en Instagram"
+        video: true
+      - image:
+          src: "../../assets/instagram/insta-6.png"
+          alt: "Video 6 de BioFitPro en Instagram"
+        video: true
   tiktok:
     followLabel: "Seguir"
     fallbackLabel: "Ver perfil en TikTok"

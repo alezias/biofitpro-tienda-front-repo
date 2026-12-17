@@ -69,6 +69,14 @@ export function featuredProducts(products: readonly Product[]): Product[] {
   return products.filter((p) => p.featured === true).slice(0, FEATURED_LIMIT);
 }
 
+/** Most combos the Combos section shows. */
+const COMBOS_LIMIT = 3;
+
+/** The products flagged as combos, in catalog order (the catalog loads them sorted by `order`), at most COMBOS_LIMIT. */
+export function comboProducts(products: readonly Product[]): Product[] {
+  return products.filter((p) => p.isCombo === true).slice(0, COMBOS_LIMIT);
+}
+
 /** The product whose card sits on the hero photo. Unset (missing or empty) means no card. */
 export function heroProduct(
   products: readonly Product[],

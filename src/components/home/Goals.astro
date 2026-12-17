@@ -1,0 +1,57 @@
+---
+/**
+ * Tu objetivo: three goal cards, each with a photo, a number, a short text and a link to a
+ * category or to the shop.
+ */
+import { Image } from 'astro:assets';
+import { buildImage } from '../../lib/home/catalog';
+import type { Page } from '../../lib/pages';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  copy: Page<'home'>['goals'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
+  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+  <ul class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
+    {
+      copy.items.map((item) => {
+        const photo = item.image && buildImage(item.image.src);
+        return (
+          <li class="flex flex-col rounded-card bg-surface-raised p-3 shadow-card">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-plinth bg-plinth">
+              {photo && item.image && (
+                <Image
+                  src={photo}
+                  alt={item.image.alt}
+                  widths={[400, 640]}
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                  class="size-full object-cover"
+                />
+              )}
+              <span class="absolute left-3 top-3 rounded-pill bg-surface-raised px-2.5 py-1 text-[13px] font-bold leading-4 text-ink">
+                {item.number}
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col gap-2 px-2 pb-2 pt-5">
+              <h3 class="font-heading text-[26px] font-medium italic leading-8 text-ink">{item.title}</h3>
+              <p class="text-[15px] leading-6 text-ink-muted">{item.text}</p>
+              <a
+                href={item.link.href}
+                class="mt-auto inline-flex items-center gap-2 pt-4 text-[15px] font-bold leading-5 text-primary focus-visible:outline-none focus-visible:shadow-focus"
+              >
+                {item.link.label}
+                <Icon name="arrow" size={18} />
+              </a>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>

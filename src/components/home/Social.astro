@@ -1,0 +1,119 @@
+---
+/**
+ * Redes: Instagram tiles, each linking to the profile from the settings, and TikTok's creator
+ * embed. The embed script loads only when the TikTok card nears the screen. The profile button
+ * under the embed stays visible whether or not the script runs.
+ */
+import { Image } from 'astro:assets';
+import { buildImage } from '../../lib/home/catalog';
+import type { Page } from '../../lib/pages';
+import { settings } from '../../lib/settings';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  copy: Page<'home'>['social'];
+}
+
+const { copy } = Astro.props;
+// TikTok's embed takes the handle without its @.
+const tiktokId = settings.tiktok.handle.replace(/^@/, '');
+---
+
+<section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
+  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+  <div class="mt-10 grid gap-6 md:grid-cols-2">
+    <article class="flex flex-col gap-5 rounded-card bg-surface-raised p-5 shadow-card md:p-6">
+      <header class="flex items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="grid size-11 shrink-0 place-items-center rounded-pill bg-primary-soft text-primary">
+            <Icon name="instagram" size={22} />
+          </span>
+          <div class="min-w-0">
+            <p class="text-[16px] font-bold leading-5 text-ink">Instagram</p>
+            <p class="truncate text-[13px] leading-5 text-ink-muted">{settings.instagram.handle}</p>
+          </div>
+        </div>
+        <Button variant="secondary" size="sm" href={settings.instagram.url}>
+          {copy.instagram.followLabel}
+        </Button>
+      </header>
+      <ul class="grid grid-cols-3 gap-2 md:gap-3">
+        {
+          copy.instagram.posts.map((post) => {
+            const photo = post.image && buildImage(post.image.src);
+            return (
+              <li>
+                <a
+                  href={settings.instagram.url}
+                  class="group relative block aspect-square overflow-hidden rounded-card bg-plinth focus-visible:outline-none focus-visible:shadow-focus"
+                >
+                  {photo && post.image && (
+                    <Image
+                      src={photo}
+                      alt={post.image.alt}
+                      width={320}
+                      height={320}
+                      fit="cover"
+                      sizes="(min-width: 768px) 160px, 30vw"
+                      class="size-full object-cover motion-safe:transition motion-safe:duration-300 group-hover:scale-[1.04]"
+                    />
+                  )}
+                  {post.video && (
+                    <span aria-hidden="true" class="absolute inset-0 grid place-items-center">
+                      <span class="grid size-10 place-items-center rounded-pill bg-surface-raised/90 text-ink shadow-card">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false">
+                          <path d="M8 5.5v13l10.5-6.5z" />
+                        </svg>
+                      </span>
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <Button variant="secondary" block href={settings.instagram.url}>{copy.instagram.profileLabel}</Button>
+    </article>
+
+    <article class="flex flex-col gap-5 rounded-card bg-surface-raised p-5 shadow-card md:p-6">
+      <header class="flex items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="grid size-11 shrink-0 place-items-center rounded-pill bg-surface-inverse text-on-inverse">
+            <Icon name="tiktok" size={22} />
+          </span>
+          <div class="min-w-0">
+            <p class="text-[16px] font-bold leading-5 text-ink">TikTok</p>
+            <p class="truncate text-[13px] leading-5 text-ink-muted">{settings.tiktok.handle}</p>
+          </div>
+        </div>
+        <Button variant="primary" size="sm" href={settings.tiktok.url}>{copy.tiktok.followLabel}</Button>
+      </header>
+      <div data-tiktok-card class="min-h-[360px]">
+        <blockquote
+          class="tiktok-embed"
+          cite={settings.tiktok.url}
+          data-unique-id={tiktokId}
+          data-embed-type="creator"
+          style="max-width: 780px; min-width: 288px;"
+        >
+          <section>
+            <a target="_blank" rel="noopener" href={`${settings.tiktok.url}?refer=creator_embed`}>
+              {settings.tiktok.handle}
+            </a>
+          </section>
+        </blockquote>
+      </div>
+      <Button variant="secondary" block href={settings.tiktok.url}>{copy.tiktok.fallbackLabel}</Button>
+    </article>
+  </div>
+</section>
+
+<script>
+  import { loadEmbedScript, observeOnce } from '../../lib/home/tiktok';
+
+  const card = document.querySelector<HTMLElement>('[data-tiktok-card]');
+  if (card) observeOnce(card, () => loadEmbedScript(document));
+</script>

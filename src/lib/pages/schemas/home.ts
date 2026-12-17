@@ -111,6 +111,9 @@ export function homeSchema(image: ImageFactory) {
       buttonLabel: text(
         'Button of each combo card; it opens WhatsApp with an order for that combo.',
       ),
+      orderTemplate: text(
+        'One-line order that opens in WhatsApp. {title}, {sku} and {price} are filled in with the combo.',
+      ),
     })
     .describe('Combos: the products flagged as combos.');
 
@@ -118,6 +121,9 @@ export function homeSchema(image: ImageFactory) {
     .extend({
       lead: text('Paragraph under the title.'),
       askLabel: text('Button under the questions; it opens WhatsApp.'),
+      askMessage: text(
+        'Text of the message that opens in WhatsApp with the question button.',
+      ),
       items: z
         .array(
           z
@@ -141,6 +147,9 @@ export function homeSchema(image: ImageFactory) {
       placeholder: text('Example text inside the phone number field.'),
       buttonLabel: text('Button under the field.'),
       helper: text('Small note under the button.'),
+      invalidMessage: text(
+        'Message under the field when the number is not valid.',
+      ),
     })
     .describe('Offers by WhatsApp: a phone number field and a button.');
 
@@ -156,9 +165,6 @@ export function homeSchema(image: ImageFactory) {
               z
                 .object({
                   image: photo.describe('Picture of the post.').optional(),
-                  href: text(
-                    'Link to the post. The profile link until the post links are known.',
-                  ),
                   video: z
                     .boolean()
                     .default(false)

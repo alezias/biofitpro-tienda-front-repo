@@ -1,0 +1,84 @@
+---
+/**
+ * Arma tu combo: the combos on a dark band, one card each. A card lists the combo's items and a
+ * button that opens WhatsApp with a one-line order for that combo. Without a store number the
+ * button is disabled rather than linking to nothing.
+ */
+import { Image } from 'astro:assets';
+import { usd } from '../../lib/catalog/card';
+import type { Product } from '../../lib/commerce';
+import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { routes } from '../../lib/routes';
+import { fill, type Page } from '../../lib/pages';
+import { whatsapp } from '../../lib/settings';
+import BenefitList from '../ui/BenefitList.astro';
+import Button from '../ui/Button.astro';
+import Price from '../ui/Price.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+  copy: Page<'home'>['combos'];
+  products: Product[];
+}
+
+const { copy, products } = Astro.props;
+const phoneReady = whatsappPhone(whatsapp.phone) !== '';
+---
+
+<section class="w-full bg-surface-inverse text-on-inverse">
+  <div class="mx-auto w-full max-w-[1216px] px-4 py-16 sm:px-6">
+    <SectionHeading
+      inverse
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      lead={copy.lead}
+      link={copy.link}
+    />
+    <ul class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
+      {
+        products.map((product) => {
+          const image = product.images[0];
+          const price = usd(product.price.amount);
+          const orderHref = phoneReady
+            ? whatsappTextUrl(
+                whatsapp.phone,
+                fill(copy.orderTemplate, { title: product.title, sku: product.sku, price }),
+              )
+            : undefined;
+          return (
+            <li class="flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card">
+              <a
+                href={routes.product(product.handle)}
+                class="relative block aspect-square overflow-hidden rounded-plinth bg-plinth focus-visible:outline-none focus-visible:shadow-focus"
+              >
+                {image?.source && (
+                  <Image
+                    src={image.source}
+                    alt={image.alt}
+                    widths={[320, 480]}
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    class="absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain"
+                  />
+                )}
+              </a>
+              <div class="flex flex-1 flex-col gap-4 px-2 pb-2 pt-4">
+                <h3 class="font-heading text-[24px] font-medium italic leading-7 text-ink">
+                  <a href={routes.product(product.handle)} class="hover:underline underline-offset-4 focus-visible:outline-none">
+                    {product.title}
+                  </a>
+                </h3>
+                {product.includes && product.includes.length > 0 && <BenefitList items={product.includes} />}
+                <div class="mt-auto flex items-center justify-between gap-3 pt-2">
+                  <Price value={price} />
+                  <Button variant="primary" size="sm" href={orderHref} disabled={!orderHref}>
+                    {copy.buttonLabel}
+                  </Button>
+                </div>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
