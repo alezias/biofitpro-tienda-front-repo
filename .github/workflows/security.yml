@@ -1,8 +1,7 @@
-# Weekly dependency audit (`npm run audit`), so a new advisory fails a run even when nobody pushes.
-# The push gate is `npm run audit` in ci.yml `fast`.
-# Project-owned: DevTemplate's version also runs CodeQL and uploads the osv-scanner SARIF to GitHub code scanning,
-# which a private repo on a free plan does not have (the upload fails with "Resource not accessible by integration").
-# Restore both jobs from DevTemplate if the repo goes public or gets GitHub Advanced Security.
+# Weekly dependency audit: `npm run audit` as a gate, so a new advisory fails it between pushes; the push gate is
+# `npm run audit` in ci.yml `fast`. Scaffolded with --github private-free: a private repo on the free plan has no
+# code scanning, so CodeQL and the SARIF upload would fail with "Resource not accessible by integration". If the repo
+# goes public or gets Advanced Security, rerun the scaffold with --github public or private-paid and merge with sync.
 name: security
 
 on:
@@ -15,7 +14,9 @@ permissions:
 
 jobs:
   audit:
-    name: osv-scanner audit
+    name: audit
+    # On push and pull request, ci.yml `fast` runs the same audit.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,8 +31,5 @@ jobs:
           chmod +x osv-scanner_linux_amd64
           mv osv-scanner_linux_amd64 osv-scanner
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm run audit
+      - name: Audit gate
+        run: npm run audit

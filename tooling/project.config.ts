@@ -36,6 +36,7 @@ const config: ProjectConfig = {
   },
   mutation: {
     // off | diff (changed files on each PR) | full (diff plus the nightly whole-repo run). PLAYBOOK stage 2 and 4.
+    // The level decides what CI runs by itself; a requested run (mutation-branch.yml, --even-if-off) ignores it.
     level: 'off',
     // First matching prefix wins. Split a group when its nightly shard passes about 60 minutes.
     groups: [{ name: 'app', prefixes: ['src/'] }],

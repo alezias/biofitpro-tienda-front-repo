@@ -24,3 +24,9 @@ Left for later stages:
 - Merge commits only, branches deleted after merge, `no-mutation` label, Dependabot alerts: done with `gh`.
 - Ruleset and branch protection: not available (private repo on a free plan). The user chose to rely on the local hooks and on the Lead opening every PR. No server-side enforcement of `fast gates`: reviewers must check that CI is green before merging.
 - A test PR (`task/0.1a-ci-check`) proved CI runs. `fast gates` and `e2e and browser` pass. CodeQL and the osv-scanner SARIF upload failed (code scanning needs GitHub Advanced Security on a private repo), so `.github/workflows/security.yml` is now project-owned (owner `seed` in `.devtemplate.json`) with only the weekly audit. Restore the DevTemplate version if the repo goes public.
+
+## DevTemplate sync, 2026-12-16
+
+Synced to DevTemplate 2ddc175 (the findings of this project's stage 0). `.devtemplate.json` options: `github: private-free`. Took the template's versions of `security.yml`, `osv-scanner.toml`, `ci-pipeline.md` and `quality-tooling.md`; kept our `biome.json` (it also excludes `docs/handoff`). Sync reports 40 seed, 40 current.
+
+Synced again to DevTemplate 8bb9e38: `stryker-changed.ts --even-if-off`. With mutation `off`, CI runs no Stryker by itself, but a run on request works: `gh workflow run mutation-branch.yml -f ref=<branch>`, or `node scripts/stryker-changed.ts --run --even-if-off` locally on a committed branch.

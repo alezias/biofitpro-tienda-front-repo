@@ -12,7 +12,8 @@
     "workspaces": false,
     "opensource": false,
     "repo": "alezias/biofitpro-tienda-front-repo",
-    "node": "26"
+    "node": "26",
+    "github": "private-free"
   },
   "files": {
     ".claude/settings.json": {
@@ -88,7 +89,7 @@
     ".github/workflows/mutation-branch.yml": {
       "source": ".github/workflows/mutation-branch.yml",
       "owner": "template",
-      "sha256": "2a23ed44503e52e1db4b4ee541f7675a6497c73e874ce0693f09194f48769050"
+      "sha256": "c41f3f41f346760676c6613ecc077726f8129dcb7a3df51ef7f760d4ab1e0c49"
     },
     ".github/workflows/mutation-full.yml": {
       "source": ".github/workflows/mutation-full.yml",
@@ -97,8 +98,8 @@
     },
     ".github/workflows/security.yml": {
       "source": ".github/workflows/security.yml",
-      "owner": "seed",
-      "sha256": "be6b59a05db7f43faaa89fa65fad9225bbf9664495bad6d8d4ad16f460c06020"
+      "owner": "template",
+      "sha256": "c9d9129088c37030da966dae2e456e2b785250bc7fe1093a571d368a6b8bd365"
     },
     ".github/workflows/windows.yml": {
       "source": ".github/workflows/windows.yml",
@@ -123,7 +124,7 @@
     "biome.json": {
       "source": "biome.json",
       "owner": "seed",
-      "sha256": "85962f2ad67a65865522a5195d5ab6bb7bcb8f34a0654ebc632c483c7587b67a"
+      "sha256": "364cd43ba7ef0a8235c90734f2758b2bc7a0b88395fe5bc55b13f8c87fc4f099"
     },
     "docs/README.md": {
       "source": "docs/README.md",
@@ -143,7 +144,7 @@
     "docs/development/ci-pipeline.md": {
       "source": "docs/development/ci-pipeline.md",
       "owner": "seed",
-      "sha256": "a7862a35a378b77b41a71e4542cf0377c35a59d7afa4e8cac05bc225ebaab206"
+      "sha256": "7241625bac41cf3b8b2d78e01bb9c09641ece09e0aa2f9b5195f52245f307773"
     },
     "docs/development/implementation.md": {
       "source": "docs/development/implementation.md",
@@ -153,17 +154,17 @@
     "docs/development/quality-tooling.md": {
       "source": "docs/development/quality-tooling.md",
       "owner": "seed",
-      "sha256": "3340086a19db91de3f163e5f745dbb968ca765471e05169c07318adc220a4e52"
+      "sha256": "8ee9c0ab9426b6acaf34defcb40e1ca17e20d50409b8d1e284a528f4b025dd85"
     },
     "docs/development/testing.md": {
       "source": "docs/development/testing.md",
       "owner": "seed",
-      "sha256": "c4c2ad0300dbd4b6e25caf3cd2dcc99c1d20906de35d4d13c74c389fe4bbe0f8"
+      "sha256": "b54de11fca19647ce84011407eca5e33123cdb2b8c1db7edf3ed761542a3659a"
     },
     "internal/Designs/SYSTEM-DESIGN.md": {
       "source": "internal/Designs/SYSTEM-DESIGN.md",
       "owner": "seed",
-      "sha256": "6cec47e4a9eb231534150f69a39d6c1e617090c921ea9bf8411a30fa6636bb18"
+      "sha256": "8e6958e8a12a928c2b538ea0f42b6e5da652ba06a8379824bbbaaddf80342d82"
     },
     "internal/Guidelines/README.md": {
       "source": "internal/Guidelines/README.md",
@@ -303,12 +304,12 @@
     "scripts/stryker-changed.test.ts": {
       "source": "scripts/stryker-changed.test.ts",
       "owner": "template",
-      "sha256": "0e45f74cb6e86e403a7102e49f696d0c8810efe1b075c29320d59dacc7fdf4bb"
+      "sha256": "f8fde1ebcded5ebac10058295cf83d925fe6af16550cbb491275416e3eac0c66"
     },
     "scripts/stryker-changed.ts": {
       "source": "scripts/stryker-changed.ts",
       "owner": "template",
-      "sha256": "a591b097b557e1ef3027be66e8b5d8646c0d19109ae73690878c0975f3690d21"
+      "sha256": "b64eeaa1ca022f3a5afa53df91f18f911a2789b046a45a12e6b68e5df4a3226b"
     },
     "scripts/stryker-run.mjs": {
       "source": "scripts/stryker-run.mjs",
@@ -358,7 +359,7 @@
     "tooling/project.config.ts": {
       "source": "tooling/project.config.ts",
       "owner": "seed",
-      "sha256": "6c92fedd5e045bec94d2f422038255dcc88824ca3b8de0ae5830e5ccc9c20aba"
+      "sha256": "c7007daa89bc99b3661891dd2473b340002a73c7c3f04e1e6ef8a9c126ea8735"
     },
     "tooling/security/gitleaks.toml": {
       "source": "tooling/security/gitleaks.toml",
@@ -368,7 +369,7 @@
     "tooling/security/osv-scanner.toml": {
       "source": "tooling/security/osv-scanner.toml",
       "owner": "seed",
-      "sha256": "14479ce4ea265017c5abfe7939f6178763ebd0d8c1951276f366774e13e64934"
+      "sha256": "e51e442bf96e9493fcba67296100dbaeb59856c3ad504d7fe1348c864ec43b4c"
     },
     "tooling/stryker/stryker.config.json": {
       "source": "tooling/stryker/stryker.config.json",

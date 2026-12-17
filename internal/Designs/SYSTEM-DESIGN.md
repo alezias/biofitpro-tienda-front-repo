@@ -28,7 +28,7 @@ The rules the code must keep (they become dependency-cruiser rules): what may im
 
 ## 7. Quality bar
 
-Mutation level (off, diff, full), browsers and devices supported, performance budgets, accessibility target.
+Mutation level (off, diff, full; `off` still allows a run on request), browsers and devices supported, performance budgets, accessibility target.
 
 ## 8. Roadmap
 
