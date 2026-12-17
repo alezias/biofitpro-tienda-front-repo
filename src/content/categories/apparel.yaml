@@ -1,8 +1,0 @@
-id: "c1"
-title: "Apparel"
-skuCode: "APP"
-description: "Tees, hoodies and caps for people who ship."
-order: 0
-image:
-  src: "../../assets/products/deep-work-hoodie.jpg"
-  alt: "Apparel — charcoal hoodie"
