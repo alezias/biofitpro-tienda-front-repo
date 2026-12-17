@@ -153,7 +153,7 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `heroVariant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo) or producto (packshots and a product card). | Variante de portada |
+| `heroVariant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero. | Variante de portada |
 | `hero` | group | Top banner of the home page. | Portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
 | `hero.headline` | text | Main heading. Words between *asterisks* are emphasized. | Título |
@@ -170,7 +170,7 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `categories.link` | link | Link beside the title. | Enlace de la sección |
 | `categories.handles` | list of text (8) | Handle of one category tile: its file name in `src/content/categories/`. The eight tiles, in order. | Categorías mostradas |
-| `featured` | group | Featured products: the products flagged as featured in the catalog. | Destacados |
+| `featured` | group | Featured products: the products flagged as featured in the catalog, at most eight. | Destacados |
 | `featured.eyebrow` | text | Small line above the title. | Antetítulo |
 | `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `featured.link` | link | Link beside the title. | Enlace de la sección |
@@ -181,7 +181,8 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `howToOrder.steps[].number` | text | Number on the step, e.g. `01`. | Número |
 | `howToOrder.steps[].title` | text | Heading of the step. | Título del paso |
 | `howToOrder.steps[].text` | text | Paragraph of the step. | Texto del paso |
-| `howToOrder.button` | link | Button that starts an order; it goes to the shop. | Botón de inicio de pedido |
+| `howToOrder.button` | group | Button that starts an order. | Botón de inicio de pedido |
+| `howToOrder.button.label` | text | Text of the button; it goes to the shop. | Texto del botón |
 | `goals` | group | Goals: three routes to choose from. | Tu objetivo |
 | `goals.eyebrow` | text | Small line above the title. | Antetítulo |
 | `goals.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -284,23 +285,24 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `text` | text | Paragraph under the heading. | Texto |
-| `cards.email.title` | text | Email card heading. | Correo: título |
-| `cards.email.address` | text | Email address. | Correo: dirección |
-| `cards.email.note` | text | Small print. | Correo: nota |
-| `cards.warehouse.title` | text | Address card heading. | Dirección: título |
-| `cards.warehouse.lines` | list of text | Address lines. | Dirección: líneas |
-| `cards.elsewhere.title` | text | Links card heading. | Redes: título |
-| `cards.elsewhere.links` | list of link | Social and other links. | Redes: enlaces |
-| `form.nameLabel` | text | Name field label. | Formulario: etiqueta nombre |
-| `form.namePlaceholder` | text | Name field example text. | Formulario: ejemplo nombre |
-| `form.emailLabel` | text | Email field label. | Formulario: etiqueta correo |
-| `form.emailPlaceholder` | text | Email field example text. | Formulario: ejemplo correo |
-| `form.messageLabel` | text | Message field label. | Formulario: etiqueta mensaje |
-| `form.messagePlaceholder` | text | Message field example text. | Formulario: ejemplo mensaje |
-| `form.submitLabel` | text | Send button. | Formulario: botón enviar |
-| `form.demoNote` | text | Note under the form. | Formulario: nota |
+| `eyebrow` | text | Small label above the heading. | Etiqueta superior |
+| `headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
+| `lead` | text | Paragraph under the heading. | Texto |
+| `cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with. | WhatsApp: etiqueta, texto, mensaje inicial |
+| `cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
+| `cards.address.label` | text | Address card label. The address and city come from the settings. | Dirección: etiqueta |
+| `cards.hours.label`, `.helper` | text | Hours card: label, small line. The hours come from the settings. | Horario: etiqueta, texto |
+| `cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
+| `cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
+| `form.title` | text | Heading above the form. | Formulario: título |
+| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. | Formulario: nombre |
+| `form.phoneLabel`, `form.phonePlaceholder` | text | WhatsApp number field label and example text. | Formulario: WhatsApp |
+| `form.messageLabel`, `form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
+| `form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
+| `form.note` | text | Note under the button. | Formulario: nota |
+| `form.errors.name`, `.phone`, `.message` | text | Messages for required fields left empty. | Formulario: errores |
+| `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
+| `map.fallback` | text | Text on the placeholder behind the map. | Mapa: texto de espera |
 
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
 
@@ -342,6 +344,7 @@ documents `data:src/data/settings/<file>`. All keys are required.
 | --- | --- | --- | --- |
 | `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
 | `header` | text | First line of the order message. | Saludo |
+| `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. No placeholders. | Saludo del botón de inicio |
 | `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |

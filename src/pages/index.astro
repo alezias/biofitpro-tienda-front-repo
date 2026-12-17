@@ -1,5 +1,22 @@
 ---
+// The home page: the copy of src/content/pages/home.yaml, laid out by the sections of src/components/home/.
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/home/Hero.astro';
+import CategoryTiles from '../components/home/CategoryTiles.astro';
+import Featured from '../components/home/Featured.astro';
+import HowToOrder from '../components/home/HowToOrder.astro';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { categoryTiles, featuredProducts, heroProduct } from '../lib/home/catalog';
+
+const home = await getPage('home');
+const products = await commerce.listProducts();
+const collections = await commerce.listCollections();
 ---
 
-<Layout />
+<Layout title={home.meta.title} description={home.meta.description}>
+  <Hero copy={home.hero} product={heroProduct(products, home.hero.featuredProduct)} />
+  <CategoryTiles copy={home.categories} tiles={categoryTiles(home.categories.handles, collections, products)} />
+  <Featured copy={home.featured} products={featuredProducts(products)} />
+  <HowToOrder copy={home.howToOrder} />
+</Layout>

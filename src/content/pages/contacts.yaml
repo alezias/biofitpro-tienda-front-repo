@@ -1,32 +1,43 @@
 template: "contacts"
 meta:
-  title: "Contacts — njX Shop"
-  description: "Questions about an order, sizing or wholesale — write to njX Shop."
-title: "Talk to us"
-text: "Orders, sizing, wholesale, or just to tell us what to make next. A human answers — usually within a day."
+  title: "Contacto | BioFitPro"
+  description: "Escríbenos por WhatsApp para pedidos, combos y dudas. Estamos en Quito, Ecuador."
+eyebrow: "Contacto"
+headline: "Hablemos de tu *pedido*"
+lead: "Escríbenos por WhatsApp y te ayudamos a elegir, armar tu combo y coordinar la entrega."
 cards:
-  email:
-    title: "Email"
-    address: "hello@example.com"
-    note: "Order number in the subject speeds things up."
-  warehouse:
-    title: "Warehouse"
-    lines:
-      - "Unit 4, 12 Roastery Lane"
-      - "Portland, OR — by appointment"
-  elsewhere:
-    title: "Elsewhere"
-    links:
-      - label: "GitHub"
-        href: "https://github.com"
-      - label: "Instagram"
-        href: "https://instagram.com"
+  whatsapp:
+    label: "WhatsApp"
+    helper: "Respondemos pedidos y dudas"
+    prefill: "¡Hola BioFitPro! Quiero hacer una consulta."
+  phone:
+    label: "Teléfono"
+    helper: "Llamadas y mensajes"
+  address:
+    label: "Dirección"
+  hours:
+    label: "Horario"
+    helper: "Escríbenos y te respondemos"
+  tiktok:
+    label: "TikTok"
+    helper: "Novedades y combos"
+  instagram:
+    label: "Instagram"
+    helper: "Fotos y promociones"
 form:
-  nameLabel: "Name"
-  namePlaceholder: "Alex Builder"
-  emailLabel: "Email"
-  emailPlaceholder: "you@work.com"
-  messageLabel: "Message"
-  messagePlaceholder: "What's on your mind?"
-  submitLabel: "Send message"
-  demoNote: "Demo mode — the form isn't wired to a backend. Point it at your email service or an API route."
+  title: "Envíanos un mensaje"
+  nameLabel: "Nombre"
+  namePlaceholder: "Tu nombre"
+  phoneLabel: "WhatsApp"
+  phonePlaceholder: "09XXXXXXXX"
+  messageLabel: "Mensaje"
+  messagePlaceholder: "Cuéntanos qué necesitas"
+  submitLabel: "Enviar por WhatsApp"
+  note: "Se abrirá WhatsApp con tu mensaje listo para enviar."
+  errors:
+    name: "Escribe tu nombre."
+    phone: "Escribe tu número de WhatsApp."
+    message: "Escribe tu mensaje."
+map:
+  title: "Mapa de ubicación de BioFitPro"
+  fallback: "Mapa de ubicación · Quito, Ecuador"

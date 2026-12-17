@@ -35,7 +35,7 @@ function homeCopy() {
         title: 'Paso',
         text: 'Texto.',
       })),
-      button: link,
+      button: { label: 'Empezar' },
     },
     goals: {
       ...head,

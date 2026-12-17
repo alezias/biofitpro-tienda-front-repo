@@ -59,7 +59,7 @@ export function homeSchema(image: ImageFactory) {
       link: link.describe('Link beside the title.'),
     })
     .describe(
-      'Featured products: the products flagged as featured in the catalog.',
+      'Featured products: the products flagged as featured in the catalog, at most eight.',
     );
 
   const howToOrder = heading
@@ -76,9 +76,11 @@ export function homeSchema(image: ImageFactory) {
         )
         .length(4)
         .describe('The four steps, in order.'),
-      button: link.describe(
-        'Button that starts an order; it goes to the shop.',
-      ),
+      button: z
+        .object({
+          label: text('Text of the button; it goes to the shop.'),
+        })
+        .describe('Button that starts an order.'),
     })
     .describe('How to order, in four steps.');
 
@@ -188,7 +190,7 @@ export function homeSchema(image: ImageFactory) {
         .enum(['lifestyle', 'producto'])
         .default('lifestyle')
         .describe(
-          'Hero variant: lifestyle (full-width photo) or producto (packshots and a product card).',
+          'Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero.',
         ),
       hero,
       categories,
