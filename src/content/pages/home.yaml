@@ -12,6 +12,10 @@ hero:
   chips:
     - "Envío gratis desde $30"
     - "Marcas reconocidas"
+  featuredProduct: "whey-protein"
+  image:
+    src: "../../assets/site/hero-lifestyle.jpg"
+    alt: "Persona entrenando o preparando un batido con luz natural"
 categories:
   eyebrow: "Categorías"
   title: "Encuentra lo que *buscas*"

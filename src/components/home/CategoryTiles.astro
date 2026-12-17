@@ -1,0 +1,66 @@
+---
+/**
+ * The category tiles of the home page, four to a row (two on the phone). Each tile shows the
+ * category's icon, name, product count and an arrow; its accent colors come from the category.
+ */
+import type { Page } from '../../lib/pages';
+import { productsLabel, type Accent, type CategoryTile } from '../../lib/home/catalog';
+import Icon from '../icons/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+  copy: Page<'home'>['categories'];
+  tiles: CategoryTile[];
+}
+
+const { copy, tiles } = Astro.props;
+
+const TILE: Record<Accent, string> = {
+  default: 'border-line bg-surface-raised hover:border-primary',
+  kids: 'border-transparent bg-cat-kids-soft',
+  fem: 'border-transparent bg-cat-fem-soft',
+  masc: 'border-transparent bg-cat-masc-soft',
+};
+
+const ICON_BOX: Record<Accent, string> = {
+  default: 'bg-primary-soft text-primary',
+  kids: 'bg-surface-raised text-cat-kids',
+  fem: 'bg-surface-raised text-cat-fem',
+  masc: 'bg-surface-raised text-cat-masc',
+};
+---
+
+<section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+    <a href={copy.link.href} class="inline-flex items-center gap-2 pb-1 text-[15px] font-bold leading-5 text-primary">
+      {copy.link.label}
+      <Icon name="arrow" size={18} />
+    </a>
+  </div>
+  <ul class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+    {
+      tiles.map((tile) => (
+        <li>
+          <a
+            href={tile.href}
+            class:list={[
+              'group flex min-h-[76px] items-center gap-3 rounded-card border p-3 pr-4 shadow-card',
+              'hover:shadow-lift focus-visible:outline-none focus-visible:shadow-focus motion-safe:transition motion-safe:duration-200',
+              TILE[tile.accent],
+            ]}
+          >
+            <span class:list={['flex size-11 shrink-0 items-center justify-center rounded-pill', ICON_BOX[tile.accent]]}>
+              <Icon name={tile.icon} size={22} />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[15px] font-bold leading-5 text-ink">{tile.title}</span>
+              <span class="mt-0.5 block text-[13px] leading-4 text-ink-muted">{productsLabel(tile.count)}</span>
+            </span>
+            <Icon name="arrow" size={18} class="text-ink-muted motion-safe:transition motion-safe:group-hover:translate-x-1" />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

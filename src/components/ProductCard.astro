@@ -16,9 +16,12 @@ import Icon from './icons/Icon.astro';
 
 interface Props {
   product: Product;
+  /** Loads the photo at once instead of lazily: the first row of a page above the fold. */
+  eager?: boolean;
 }
 
-const { product } = Astro.props;
+const { product, eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
 const img = product.images[0];
 const badges = cardBadges(product);
 const soldOut = badges.includes('agotado');
@@ -40,7 +43,7 @@ const cartLine = JSON.stringify({
 const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 group-hover:scale-[1.04]';
 ---
 
-<article class="group relative rounded-card bg-surface-raised p-2 shadow-card has-[a:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
+<article class="group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[a:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
   <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
     <span aria-hidden="true" class="absolute bottom-[8%] left-1/2 h-[6%] w-[56%] -translate-x-1/2 rounded-[50%] bg-plinth-deep opacity-70"></span>
     {
@@ -50,11 +53,11 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
           alt={img.alt}
           widths={[320, 480, 640]}
           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-          loading="lazy"
+          loading={loading}
           class={PHOTO}
         />
       ) : img ? (
-        <img src={img.src} alt={img.alt} loading="lazy" decoding="async" class={PHOTO} />
+        <img src={img.src} alt={img.alt} loading={loading} decoding="async" class={PHOTO} />
       ) : (
         <svg aria-hidden="true" focusable="false" viewBox="0 0 100 120" class="absolute left-1/2 top-1/2 h-[78%] w-[62%] -translate-x-1/2 -translate-y-1/2 text-sage">
           <rect x="34" y="6" width="32" height="14" rx="3" fill="currentColor" />
@@ -75,7 +78,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
     }
   </div>
 
-  <div class="px-2 pb-1 pt-3">
+  <div class="flex flex-1 flex-col px-2 pb-1 pt-3">
     {
       product.brand && (
         <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
@@ -86,7 +89,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
     </h3>
     {meta && <p class="mt-1 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
-    <div class="mt-3 flex items-center justify-between gap-2">
+    <div class="mt-auto flex items-center justify-between gap-2 pt-3">
       <Price value={usd(product.price.amount)} from={priceIsFrom(product)} />
       <button
         type="button"
