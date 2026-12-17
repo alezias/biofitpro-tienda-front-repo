@@ -97,6 +97,66 @@ describe('toProduct', () => {
     entry.rendered = { html: '<p>r</p>' };
     expect(toProduct(entry as never).descriptionHtml).toBe('<p>r</p>');
   });
+
+  it('maps the catalog fields', () => {
+    const {
+      brand,
+      size,
+      servings,
+      benefits,
+      includes,
+      isCombo,
+      promo,
+      featured,
+      freeShipping,
+      variantKind,
+    } = toProduct(
+      productEntry('whey', {
+        brand: 'Monverd',
+        size: '4 lb',
+        servings: 30,
+        benefits: ['Energía'],
+        includes: ['Gomitas', 'Cápsulas'],
+        isCombo: true,
+        promo: '3 x $50.00',
+        featured: true,
+        freeShipping: true,
+        variantKind: 'option',
+      }),
+    );
+    expect({
+      brand,
+      size,
+      servings,
+      benefits,
+      includes,
+      isCombo,
+      promo,
+      featured,
+      freeShipping,
+      variantKind,
+    }).toEqual({
+      brand: 'Monverd',
+      size: '4 lb',
+      servings: 30,
+      benefits: ['Energía'],
+      includes: ['Gomitas', 'Cápsulas'],
+      isCombo: true,
+      promo: '3 x $50.00',
+      featured: true,
+      freeShipping: true,
+      variantKind: 'option',
+    });
+  });
+
+  it('treats an empty brand, size or promo as unset', () => {
+    const p = toProduct(productEntry('x', { brand: '', size: '', promo: '' }));
+    expect({ brand: p.brand, size: p.size, promo: p.promo }).toEqual({
+      brand: undefined,
+      size: undefined,
+      promo: undefined,
+    });
+  });
 });
 
 describe('toCollection', () => {
@@ -117,6 +177,29 @@ describe('toCollection', () => {
       toCollection(entry({ image: { src: { src: '/c.webp' }, alt: 'c' } }))
         .image,
     ).toEqual({ src: '/c.webp', alt: 'c' });
+  });
+
+  it('maps the accent, icon and order of a category', () => {
+    const c = toCollection({
+      id: 'vitaminas-para-ninos',
+      data: {
+        title: 'Vitaminas para Niños',
+        description: 'd',
+        accent: 'kids',
+        icon: 'smile',
+        order: 9,
+      },
+    } as never);
+    expect(c).toEqual({
+      id: 'vitaminas-para-ninos',
+      handle: 'vitaminas-para-ninos',
+      title: 'Vitaminas para Niños',
+      description: 'd',
+      image: undefined,
+      accent: 'kids',
+      icon: 'smile',
+      order: 9,
+    });
   });
 });
 

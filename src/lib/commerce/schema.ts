@@ -11,6 +11,7 @@
  *   offers a picker), or plain handles for Shopify.
  */
 import { z } from 'astro/zod';
+import { ICON_NAMES } from './icons';
 import { CATEGORY_CODE, skuFormat, skuPatterns, type SkuSettings } from './sku';
 
 /** Anything that parses to an image source: Astro's ImageMetadata or a URL string. */
@@ -144,6 +145,56 @@ export function catalogSchemas({
       .describe(
         'Position in listings: lower first. Without it, after the ordered products, by file name.',
       ),
+    brand: z
+      .string()
+      .optional()
+      .describe(
+        'Brand shown on the card and the product page, e.g. "Monverd".',
+      ),
+    size: z
+      .string()
+      .optional()
+      .describe(
+        'Net content as printed on the label, e.g. "4 lb" or "120 softgels".',
+      ),
+    servings: z
+      .number()
+      .int()
+      .positive()
+      .optional()
+      .describe('Servings per package.'),
+    benefits: z
+      .array(z.string())
+      .default([])
+      .describe('Benefits listed on the product page, one per item.'),
+    includes: z
+      .array(z.string())
+      .default([])
+      .describe('Items of a combo, in order.'),
+    isCombo: z
+      .boolean()
+      .default(false)
+      .describe(
+        'Marks a combo: the combo badge, the Combos page and "Arma tu combo".',
+      ),
+    promo: z
+      .string()
+      .optional()
+      .describe('Offer label shown as an orange pill, e.g. "3 x $50.00".'),
+    featured: z
+      .boolean()
+      .default(false)
+      .describe('Shown in the "Destacados" section of the home page.'),
+    freeShipping: z
+      .boolean()
+      .default(false)
+      .describe('Shows the "Envío gratis" badge, whatever the cart total.'),
+    variantKind: z
+      .enum(['flavor', 'option'])
+      .default('flavor')
+      .describe(
+        'What the variants are: "flavor" (sabores) or "option" (presentations and other choices).',
+      ),
     reviewNote: z
       .string()
       .optional()
@@ -183,6 +234,18 @@ export function catalogSchemas({
         'Code of the category in product SKUs (2–5 capitals or digits, e.g. PRO). Its products must use it.',
       ),
     order: z.number().optional().describe('Position in listings: lower first.'),
+    accent: z
+      .enum(['default', 'kids', 'fem', 'masc'])
+      .default('default')
+      .describe(
+        'Accent color of the category tile and chip: "default", "kids", "fem" or "masc".',
+      ),
+    icon: z
+      .enum(ICON_NAMES)
+      .default('leaf')
+      .describe(
+        'Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf.',
+      ),
   });
 
   return { product, category };
