@@ -78,6 +78,16 @@ With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the 
 | `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
 | `categories` | list of category | default `[]` | Categories the product is listed in (picked from `categories`). | Categorías |
 | `order` | number | – | Position in listings, lower first. Without it: after the ordered ones, by file name. | Orden |
+| `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
+| `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
+| `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
+| `benefits` | list of text | default `[]` | Benefits listed on the product page, one per item. | Beneficios |
+| `includes` | list of text | default `[]` | Items of a combo, in order. | Incluye (combos) |
+| `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Arma tu combo". | Es combo |
+| `promo` | text | – | Offer label shown as an orange pill, e.g. "3 x $50.00". | Promoción |
+| `featured` | yes/no | default no | Shown in the "Destacados" section of the home page. | Destacado |
+| `freeShipping` | yes/no | default no | Shows the "Envío gratis" badge, whatever the cart total. | Envío gratis |
+| `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
 | `reviewNote` | text | – | **INTERNAL.** A note for editors, e.g. "the combo photo shows an item the list omits". Never shown on the site. | Nota de revisión (interna) |
 | `catalogPage` | integer ≥ 1 | – | **INTERNAL.** The page of the source (PDF) catalog this product is on. Never shown on the site. | Página del catálogo (interna) |
 | *(Markdown body)* | text | – | The description on the product page (Markdown: paragraphs, lists, bold). | Descripción |
@@ -96,6 +106,8 @@ With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the 
 | `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
 | `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
 | `order` | number | – | Position in listings, lower first. | Orden |
+| `accent` | choice | default `default` | Accent color of the category tile and chip: "default", "kids", "fem" or "masc". | Color de acento |
+| `icon` | choice | default `leaf` | Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf. | Ícono |
 
 ---
 
@@ -244,54 +256,6 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 | `form.submitLabel` | text | Send button. | Formulario: botón enviar |
 | `form.demoNote` | text | Note under the form. | Formulario: nota |
 
-### `faq.yaml` (`template: "faq"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `introHtml` | text | Paragraph under the heading; may contain HTML links. | Introducción (HTML) |
-| `items` | list of group | Questions and answers. | Preguntas |
-| `items[].q` | text | Question. | Pregunta |
-| `items[].a` | text | Answer. | Respuesta |
-
-### `account.yaml` (`template: "account"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `tabs.login` | text | Sign-in tab. | Pestaña ingresar |
-| `tabs.register` | text | Sign-up tab. | Pestaña registrarse |
-| `login` / `register` | group | Sign-in / sign-up panel. | Panel ingresar / registrarse |
-| `login.title`, `register.title` | text | Heading. | Título |
-| `login.sub`, `register.sub` | text | Line under the heading. | Subtítulo |
-| `login.submit`, `register.submit` | text | Button. | Botón |
-| `login.demoNote`, `register.demoNote` | text | Note under the button. | Nota |
-| `fields.nameLabel` | text | Name field label. | Etiqueta nombre |
-| `fields.namePlaceholder` | text | Name field example text. | Ejemplo nombre |
-| `fields.emailLabel` | text | Email field label. | Etiqueta correo |
-| `fields.emailPlaceholder` | text | Email field example text. | Ejemplo correo |
-| `fields.passwordLabel` | text | Password field label. | Etiqueta contraseña |
-| `fields.passwordPlaceholder` | text | Password field example text. | Ejemplo contraseña |
-| `fields.remember` | text | "Remember me" checkbox. | Recordarme |
-| `fields.forgot` | text | "Forgot password" link. | ¿Olvidaste tu contraseña? |
-| `pageNote` | text | Note at the bottom of the page. | Nota de la página |
-
-### `favorites.yaml` (`template: "favorites"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `subEmpty` | text | Line under the heading when nothing is saved. | Subtítulo sin favoritos |
-| `subCountOne` | text | Line for one saved product; `{n}` is the number. | Subtítulo (1 favorito) |
-| `subCountMany` | text | Line for several; `{n}` is the number. | Subtítulo (varios favoritos) |
-| `ariaRemove` | text | Screen-reader text of the remove button; `{title}` is the product name. | Texto accesible "quitar" |
-| `empty.icon` | text | Emoji or symbol. | Vacío: ícono |
-| `empty.title` | text | Heading. | Vacío: título |
-| `empty.text` | text | Paragraph. | Vacío: texto |
-| `empty.cta` | link | Button. | Vacío: botón |
-
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
 
 | Key | Type | Explanation | Etiqueta (ES) |
@@ -301,17 +265,6 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 | `text` | text | Paragraph. | Texto |
 | `ctaPrimary` | link | Main button. | Botón principal |
 | `ctaSecondary` | link | Second button. | Botón secundario |
-
-### `privacy.yaml` and `terms.yaml` (`template: "privacy"` / `"terms"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `updated` | text | "Last updated" line. | Última actualización |
-| `sections` | list of group | Sections of the document, in order. | Secciones |
-| `sections[].h` | text | Section heading. | Título de la sección |
-| `sections[].p` | text | Section text. | Texto de la sección |
 
 ---
 

@@ -29,9 +29,34 @@ describe('pagesSchema', () => {
       pagesSchema(image).safeParse({ template: 'not-found', meta: {} }).success,
     ).toBe(false);
   });
+
+  it('no longer accepts the removed pages', () => {
+    for (const template of [
+      'faq',
+      'account',
+      'favorites',
+      'privacy',
+      'terms',
+    ]) {
+      expect(
+        pagesSchema(image).safeParse({ ...notFound, template }).success,
+      ).toBe(false);
+    }
+  });
 });
 
 describe('pageSchemas', () => {
+  it('has a schema for each of the six page files', () => {
+    expect(Object.keys(pageSchemas(image)).sort()).toEqual([
+      'about',
+      'collection',
+      'contacts',
+      'home',
+      'not-found',
+      'product',
+    ]);
+  });
+
   it('has a schema for every page template of the union', () => {
     const names = Object.keys(pageSchemas(image));
     const union = pagesSchema(image).options.map(

@@ -3,19 +3,25 @@ import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
+import { COMBOS_SEGMENT, routes } from '../../lib/routes';
 
 const T = await getPage('collection');
 
 export async function getStaticPaths() {
   const collections = await commerce.listCollections();
-  return collections.map((c) => ({ params: { handle: c.handle } }));
+  const segments = [...collections.map((c) => c.handle), COMBOS_SEGMENT];
+  return segments.map((categoria) => ({ params: { categoria } }));
 }
 
 // Read by handle at render time (not via getStaticPaths props) so a CMS preview
 // that overlays draft content renders the draft.
-const collection = await commerce.getCollection(Astro.params.handle!);
+// Combos are not a category yet, so their page has no products.
+const combos = Astro.params.categoria === COMBOS_SEGMENT;
+const collection = combos
+  ? { handle: COMBOS_SEGMENT, title: 'Combos', description: '' }
+  : await commerce.getCollection(Astro.params.categoria!);
 if (!collection) return Astro.redirect('/404');
-const products = await commerce.listProducts({ collection: collection.handle });
+const products = combos ? [] : await commerce.listProducts({ collection: collection.handle });
 const all = await commerce.listCollections();
 
 // This collection's tags — used by the client-side filter
@@ -30,7 +36,7 @@ const tags = [...new Set(products.flatMap((p) => p.tags))].sort();
     <div class="mt-7 flex flex-wrap gap-2 pb-6">
       {all.filter((c) => c.handle !== 'frontpage').map((c) => (
         <a
-          href={`/collections/${c.handle}`}
+          href={routes.category(c.handle)}
           class:list={[
             'rounded-md border px-4 py-2.5 text-[14px] transition',
             c.handle === collection.handle

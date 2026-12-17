@@ -22,9 +22,9 @@ describe('getPage', () => {
   });
 
   it('rejects a file whose template is another page', async () => {
-    getEntry.mockResolvedValue({ data: { template: 'faq' } });
+    getEntry.mockResolvedValue({ data: { template: 'contacts' } });
     await expect(getPage('about')).rejects.toThrow(
-      'has template "faq"; it must be "about"',
+      'has template "contacts"; it must be "about"',
     );
   });
 });
