@@ -1,6 +1,7 @@
 ---
 import type { Product } from '../lib/commerce';
 import { PRODUCT_CARD as T } from '../constants/components';
+import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
 
 interface Props {
@@ -23,7 +24,7 @@ const cartLine = JSON.stringify({
 });
 ---
 
-<a href={`/products/${product.handle}`} class="group block rounded-lg transition hover:bg-tile/60">
+<a href={routes.product(product.handle)} class="group block rounded-lg transition hover:bg-tile/60">
   <div class="relative overflow-hidden rounded-lg bg-tile">
     <div class="aspect-square">
       {img && (

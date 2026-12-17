@@ -256,54 +256,6 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 | `form.submitLabel` | text | Send button. | Formulario: botón enviar |
 | `form.demoNote` | text | Note under the form. | Formulario: nota |
 
-### `faq.yaml` (`template: "faq"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `introHtml` | text | Paragraph under the heading; may contain HTML links. | Introducción (HTML) |
-| `items` | list of group | Questions and answers. | Preguntas |
-| `items[].q` | text | Question. | Pregunta |
-| `items[].a` | text | Answer. | Respuesta |
-
-### `account.yaml` (`template: "account"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `tabs.login` | text | Sign-in tab. | Pestaña ingresar |
-| `tabs.register` | text | Sign-up tab. | Pestaña registrarse |
-| `login` / `register` | group | Sign-in / sign-up panel. | Panel ingresar / registrarse |
-| `login.title`, `register.title` | text | Heading. | Título |
-| `login.sub`, `register.sub` | text | Line under the heading. | Subtítulo |
-| `login.submit`, `register.submit` | text | Button. | Botón |
-| `login.demoNote`, `register.demoNote` | text | Note under the button. | Nota |
-| `fields.nameLabel` | text | Name field label. | Etiqueta nombre |
-| `fields.namePlaceholder` | text | Name field example text. | Ejemplo nombre |
-| `fields.emailLabel` | text | Email field label. | Etiqueta correo |
-| `fields.emailPlaceholder` | text | Email field example text. | Ejemplo correo |
-| `fields.passwordLabel` | text | Password field label. | Etiqueta contraseña |
-| `fields.passwordPlaceholder` | text | Password field example text. | Ejemplo contraseña |
-| `fields.remember` | text | "Remember me" checkbox. | Recordarme |
-| `fields.forgot` | text | "Forgot password" link. | ¿Olvidaste tu contraseña? |
-| `pageNote` | text | Note at the bottom of the page. | Nota de la página |
-
-### `favorites.yaml` (`template: "favorites"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `subEmpty` | text | Line under the heading when nothing is saved. | Subtítulo sin favoritos |
-| `subCountOne` | text | Line for one saved product; `{n}` is the number. | Subtítulo (1 favorito) |
-| `subCountMany` | text | Line for several; `{n}` is the number. | Subtítulo (varios favoritos) |
-| `ariaRemove` | text | Screen-reader text of the remove button; `{title}` is the product name. | Texto accesible "quitar" |
-| `empty.icon` | text | Emoji or symbol. | Vacío: ícono |
-| `empty.title` | text | Heading. | Vacío: título |
-| `empty.text` | text | Paragraph. | Vacío: texto |
-| `empty.cta` | link | Button. | Vacío: botón |
-
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
 
 | Key | Type | Explanation | Etiqueta (ES) |
@@ -313,17 +265,6 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 | `text` | text | Paragraph. | Texto |
 | `ctaPrimary` | link | Main button. | Botón principal |
 | `ctaSecondary` | link | Second button. | Botón secundario |
-
-### `privacy.yaml` and `terms.yaml` (`template: "privacy"` / `"terms"`)
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `updated` | text | "Last updated" line. | Última actualización |
-| `sections` | list of group | Sections of the document, in order. | Secciones |
-| `sections[].h` | text | Section heading. | Título de la sección |
-| `sections[].p` | text | Section text. | Texto de la sección |
 
 ---
 

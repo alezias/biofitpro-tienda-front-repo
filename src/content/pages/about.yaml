@@ -37,4 +37,4 @@ cta:
   text: "We answer every email ourselves — usually within a day."
   button:
     label: "Contact us"
-    href: "/contacts"
+    href: "/contacto/"

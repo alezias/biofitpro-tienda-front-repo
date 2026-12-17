@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { commerce } from '../lib/commerce';
 import { getPage, imageSrc } from '../lib/pages';
+import { routes } from '../lib/routes';
 
 const T = await getPage('home');
 
@@ -49,7 +50,7 @@ const [products, collections] = await Promise.all([
     <h2 class="font-display text-3xl font-bold tracking-tight">{T.collections.title}</h2>
     <div class="mt-7 grid gap-5 sm:grid-cols-3">
       {collections.filter((c) => c.image).map((c) => (
-        <a href={`/collections/${c.handle}`} class="group block">
+        <a href={routes.category(c.handle)} class="group block">
           <div class="overflow-hidden rounded-lg bg-tile">
             <img
               src={c.image!.src}

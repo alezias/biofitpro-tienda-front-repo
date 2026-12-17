@@ -8,4 +8,4 @@ ctaPrimary:
   href: "/"
 ctaSecondary:
   label: "Get coffee instead"
-  href: "/collections/coffee"
+  href: "/tienda/coffee/"
