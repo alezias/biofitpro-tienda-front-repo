@@ -1,0 +1,30 @@
+---
+/**
+ * A price in Manrope 800 with tabular figures. The caller formats the amount (for example
+ * "$45.00"). `promo` draws the offer pill for a multi-unit deal such as "3 x $50.00"; `from`
+ * puts "Desde" before the amount.
+ */
+interface Props {
+  value: string;
+  size?: 'base' | 'lg';
+  promo?: boolean;
+  from?: boolean;
+  class?: string;
+}
+
+const { value, size = 'base', promo = false, from = false, class: className } = Astro.props;
+
+const SIZE: Record<'base' | 'lg', string> = {
+  base: 'text-[18px] leading-6 md:text-[20px]',
+  lg: 'text-[30px] leading-10 tracking-[-0.01em] md:text-[36px]',
+};
+
+const classes = promo
+  ? 'inline-flex h-7 items-center rounded-pill bg-offer px-3 text-[14px] font-extrabold leading-4 tabular-nums text-on-offer'
+  : `font-body font-extrabold tabular-nums text-ink ${SIZE[size]}`;
+---
+
+<span class:list={[classes, className]}>
+  {from && <span class="mr-1 text-[13px] font-medium leading-4 text-ink-muted">Desde</span>}
+  {value}
+</span>

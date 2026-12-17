@@ -1,0 +1,85 @@
+---
+/**
+ * The pill button in five variants. It renders a link when it has an href and a button otherwise.
+ * Sizes and colors follow design-system.md; every color is a theme token, so dark mode follows.
+ */
+import Icon from '../icons/Icon.astro';
+import type { IconName } from '../icons/icon-paths';
+
+type Variant = 'primary' | 'secondary' | 'ghost' | 'whatsapp' | 'inverse';
+type Size = 'sm' | 'md' | 'lg';
+
+interface Props {
+  variant?: Variant;
+  size?: Size;
+  href?: string;
+  type?: 'button' | 'submit';
+  block?: boolean;
+  disabled?: boolean;
+  /** Icon drawn before the label, such as the chat icon on the WhatsApp button. */
+  icon?: IconName;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  block = false,
+  disabled = false,
+  icon,
+  class: className,
+} = Astro.props;
+
+const BASE =
+  'inline-flex items-center justify-center gap-2 rounded-pill border-[1.5px] font-body font-bold whitespace-nowrap cursor-pointer transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-[.45] disabled:active:translate-y-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-[.45]';
+
+const VARIANT: Record<Variant, string> = {
+  primary: 'border-transparent bg-primary text-on-primary hover:bg-primary-hover',
+  secondary: 'border-primary bg-transparent text-primary hover:bg-primary-soft',
+  ghost: 'border-transparent bg-transparent text-ink hover:bg-primary-soft hover:text-primary',
+  whatsapp: 'border-transparent bg-whatsapp text-on-whatsapp hover:brightness-95',
+  inverse: 'border-transparent bg-on-inverse text-surface-inverse hover:brightness-95',
+};
+
+const HEIGHT_AND_TEXT: Record<Size, string> = {
+  sm: 'h-10 text-sm',
+  md: 'h-12 text-[15px] leading-5',
+  lg: 'h-14 text-base',
+};
+
+const PADDING: Record<Size, string> = {
+  sm: 'px-4',
+  md: 'px-6',
+  lg: 'px-8',
+};
+
+// A ghost button is a text link, so it keeps a narrow padding at every size.
+const padding = variant === 'ghost' ? 'px-3' : PADDING[size];
+const classes = [
+  BASE,
+  VARIANT[variant],
+  HEIGHT_AND_TEXT[size],
+  padding,
+  block ? 'w-full' : '',
+].join(' ');
+---
+
+{
+  href ? (
+    <a
+      class:list={[classes, className]}
+      href={href}
+      aria-disabled={disabled ? 'true' : undefined}
+    >
+      {icon && <Icon name={icon} />}
+      <slot />
+    </a>
+  ) : (
+    <button class:list={[classes, className]} type={type} disabled={disabled}>
+      {icon && <Icon name={icon} />}
+      <slot />
+    </button>
+  )
+}
