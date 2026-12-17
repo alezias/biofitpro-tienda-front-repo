@@ -1,7 +1,7 @@
 {
-  "name": "njx-shop",
-  "defaultTitle": "njX Shop — good gear for long builds",
-  "defaultDescription": "Demo storefront for astro-njx-store: apparel, desk goods and coffee. Astro + Tailwind, local content files out of the box, Shopify with two env vars.",
+  "name": "BioFitPro",
+  "defaultTitle": "BioFitPro EC — Tienda en línea",
+  "defaultDescription": "Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde Quito, Ecuador.",
   "logoDark": "/logo/njx-shop-dark.png",
   "logoLight": "/logo/njx-shop-light.png",
   "repoUrl": "https://github.com",

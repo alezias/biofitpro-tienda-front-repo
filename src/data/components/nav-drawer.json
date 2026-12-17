@@ -1,43 +1,5 @@
 {
-  "ariaDrawer": "Site navigation",
-  "ariaClose": "Close menu",
-  "home": {
-    "label": "Home",
-    "href": "/"
-  },
-  "collections": [
-    {
-      "label": "Apparel",
-      "href": "/collections/apparel"
-    },
-    {
-      "label": "Desk & setup",
-      "href": "/collections/desk"
-    },
-    {
-      "label": "Coffee",
-      "href": "/collections/coffee"
-    }
-  ],
-  "pages": [
-    {
-      "label": "About",
-      "href": "/about"
-    },
-    {
-      "label": "Contacts",
-      "href": "/contacts"
-    },
-    {
-      "label": "FAQ",
-      "href": "/faq"
-    }
-  ],
-  "footer": {
-    "builtWithLabel": "Built with",
-    "libLabel": "Astro",
-    "libHref": "https://astro.build",
-    "starLabel": "GitHub",
-    "starHref": "https://github.com"
-  }
+  "ariaDrawer": "Navegación",
+  "ariaNav": "Principal",
+  "ariaClose": "Cerrar menú"
 }

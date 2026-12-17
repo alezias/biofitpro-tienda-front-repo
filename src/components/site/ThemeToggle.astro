@@ -1,0 +1,40 @@
+---
+/**
+ * A subtle icon button that switches between the light and the dark theme. It shows the moon while
+ * the page is light and the sun while it is dark, and its accessible name says what the press does.
+ * The caller sets the display (hidden on some widths), so the button itself has none. The logic is
+ * in src/lib/ui/theme.ts.
+ */
+import { HEADER } from '../../constants/components';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-light={HEADER.theme.toLight}
+  data-label-dark={HEADER.theme.toDark}
+  aria-label={HEADER.theme.toDark}
+  class:list={[
+    'size-10 items-center justify-center rounded-full text-muted transition hover:bg-primary-soft hover:text-ink',
+    className,
+  ]}
+>
+  <svg data-icon-moon class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+  </svg>
+  <svg data-icon-sun class="hidden size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+  </svg>
+</button>
+
+<script>
+  import { bindThemeToggles } from '../../lib/ui/theme';
+
+  bindThemeToggles(document.querySelectorAll<HTMLElement>('[data-theme-toggle]'));
+</script>
