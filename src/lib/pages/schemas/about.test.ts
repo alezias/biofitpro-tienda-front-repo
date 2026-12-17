@@ -8,21 +8,27 @@ const link = { label: 'Contacto', href: '/contacto/' };
 
 const makeAbout = () => ({
   meta: {},
-  hero: {
-    title: 'Nosotros',
-    paragraphs: ['Primer párrafo'],
+  story: {
+    eyebrow: 'Nosotros',
+    headline: 'Nutrición para entrenar mejor',
+    paragraphs: ['Primer párrafo', 'Segundo párrafo'],
+    buttons: [{ label: 'Ver productos', href: '/tienda/' }, link],
     image: { src: '/about.jpg', alt: 'Equipo' },
   },
-  numbers: [{ num: '12k', label: 'Clientes' }],
-  themeBlock: {
-    eyebrow: 'Tema',
-    title: 'Título',
-    textHtml: 'Texto <a href="/">link</a>',
-    cta: link,
-    howTitle: 'Cómo',
-    howItemsHtml: ['<b>Paso</b> uno'],
-  },
-  cta: { title: 'Escríbenos', text: 'Texto', button: link },
+  valuesEyebrow: 'Lo que nos importa',
+  valuesTitle: 'Nuestros valores',
+  values: ['shield', 'heart', 'truck', 'leaf'].map((icon) => ({
+    icon,
+    title: 'Valor',
+    text: 'Texto del valor',
+  })),
+  brandsEyebrow: 'Marcas',
+  brandsTitle: 'Trabajamos con marcas que conoces',
+});
+
+const withStory = (story: Record<string, unknown>) => ({
+  ...makeAbout(),
+  story: { ...makeAbout().story, ...story },
 });
 
 describe('aboutSchema', () => {
@@ -30,19 +36,78 @@ describe('aboutSchema', () => {
     expect(aboutSchema(image).parse(makeAbout())).toEqual(makeAbout());
   });
 
-  it.each(['meta', 'hero', 'numbers', 'themeBlock', 'cta'])(
-    'requires the %s section',
-    (key) => {
-      const file: Record<string, unknown> = { ...makeAbout() };
-      delete file[key];
-      expect(aboutSchema(image).safeParse(file).success).toBe(false);
+  it('accepts a file without the photo', () => {
+    const file = makeAbout();
+    const { image: _photo, ...story } = file.story;
+    const parsed = aboutSchema(image).parse({ ...file, story });
+    expect(parsed.story).toEqual(story);
+    expect('image' in parsed.story).toBe(false);
+  });
+
+  it.each([
+    'meta',
+    'story',
+    'valuesEyebrow',
+    'valuesTitle',
+    'values',
+    'brandsEyebrow',
+    'brandsTitle',
+  ])('requires the %s field', (key) => {
+    const file: Record<string, unknown> = { ...makeAbout() };
+    delete file[key];
+    expect(aboutSchema(image).safeParse(file).success).toBe(false);
+  });
+
+  it.each([1, 3])('requires exactly two paragraphs, not %i', (count) => {
+    const paragraphs = Array.from({ length: count }, (_, i) => `Párrafo ${i}`);
+    expect(
+      aboutSchema(image).safeParse(withStory({ paragraphs })).success,
+    ).toBe(false);
+  });
+
+  it.each([1, 3])('requires exactly two buttons, not %i', (count) => {
+    const buttons = Array.from({ length: count }, () => link);
+    expect(aboutSchema(image).safeParse(withStory({ buttons })).success).toBe(
+      false,
+    );
+  });
+
+  it.each([3, 5])('requires exactly four values, not %i', (count) => {
+    const file = makeAbout();
+    const values = Array.from({ length: count }, () => file.values[0]);
+    expect(aboutSchema(image).safeParse({ ...file, values }).success).toBe(
+      false,
+    );
+  });
+
+  it.each(['shield', 'heart', 'truck', 'leaf'])(
+    'accepts the icon %s',
+    (icon) => {
+      const file = makeAbout();
+      const values = file.values.map((value, i) =>
+        i === 0 ? { ...value, icon } : value,
+      );
+      expect(aboutSchema(image).safeParse({ ...file, values }).success).toBe(
+        true,
+      );
     },
   );
 
-  it('defaults the hero image alt text to empty', () => {
+  it.each(['Shield', 'star', ''])('rejects the icon "%s"', (icon) => {
     const file = makeAbout();
-    const hero = { ...file.hero, image: { src: '/about.jpg' } };
-    expect(aboutSchema(image).parse({ ...file, hero }).hero.image.alt).toBe('');
+    const values = file.values.map((value, i) =>
+      i === 0 ? { ...value, icon } : value,
+    );
+    expect(aboutSchema(image).safeParse({ ...file, values }).success).toBe(
+      false,
+    );
+  });
+
+  it('defaults the photo alt text to empty', () => {
+    const story = withStory({ image: { src: '/about.jpg' } }).story;
+    expect(
+      aboutSchema(image).parse({ ...makeAbout(), story }).story.image,
+    ).toEqual({ src: '/about.jpg', alt: '' });
   });
 
   it('describes every field', () => {

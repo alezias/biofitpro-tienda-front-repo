@@ -5,40 +5,41 @@ import { type ImageFactory, link, meta, picture, text } from '../shared';
 export const aboutSchema = (image: ImageFactory) =>
   z.object({
     meta,
-    hero: z
-      .object({
-        title: text('Main heading.'),
-        paragraphs: z
-          .array(z.string())
-          .describe('Paragraphs under the heading.'),
-        image: picture(image).describe('Picture beside the text.'),
-      })
-      .describe('Top of the page.'),
-    numbers: z
-      .array(
-        z.object({
-          num: text('The figure, e.g. "12k".'),
-          label: text('What it counts.'),
-        }),
-      )
-      .describe('Key figures.'),
-    themeBlock: z
+    story: z
       .object({
         eyebrow: text('Small line above the heading.'),
-        title: text('Heading.'),
-        textHtml: text('Paragraph; may contain HTML links.'),
-        cta: link.describe('Button.'),
-        howTitle: text('Heading of the list.'),
-        howItemsHtml: z
+        headline: text('Main heading.'),
+        paragraphs: z
           .array(z.string())
-          .describe('List items; may contain HTML.'),
+          .length(2)
+          .describe('The two paragraphs under the heading.'),
+        buttons: z
+          .array(link)
+          .length(2)
+          .describe('The two buttons: the first is the main one.'),
+        image: picture(image)
+          .optional()
+          .describe(
+            'Photo beside the text. Leave the whole field out to hide the photo slot.',
+          ),
       })
-      .describe('Highlighted block.'),
-    cta: z
-      .object({
-        title: text('Heading.'),
-        text: text('Paragraph.'),
-        button: link.describe('Button.'),
-      })
-      .describe('Closing call to action.'),
+      .describe('Top of the page: the story of the shop.'),
+    valuesEyebrow: text('Small line above the values heading.'),
+    valuesTitle: text('Heading of the values.'),
+    values: z
+      .array(
+        z.object({
+          icon: z
+            .enum(['shield', 'heart', 'truck', 'leaf'])
+            .describe('The drawing on the card.'),
+          title: text('Name of the value.'),
+          text: text('One or two sentences about the value.'),
+        }),
+      )
+      .length(4)
+      .describe('The four values, one card each.'),
+    brandsEyebrow: text('Small line above the brands heading.'),
+    brandsTitle: text(
+      'Heading above the brand chips. The chips are the brands of the catalog.',
+    ),
   });
