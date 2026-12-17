@@ -52,6 +52,15 @@ describe('findColorLiterals', () => {
     ['oklch(0.5 0.1 120)', 'oklch('],
     ['bg-[#477029]', '[#477029]'],
     ['text-[#fff]/50', '[#fff]'],
+    ['shadow-[0_0_0_1px_#fff]', '#fff'],
+    ['border-[1px_solid_#fff]', '#fff'],
+    ['border-[1px_solid_#fff_dashed]', '#fff'],
+    ['shadow-[0_1px_2px_#0000001a]', '#0000001a'],
+    ['color: #ffffffaa;', '#ffffffaa'],
+    ['color: #ffff;', '#ffff'],
+    ['color (1 2 3)', 'color ('],
+    ['rgb (0 0 0)', 'rgb ('],
+    ['color-mix(in srgb, red 50%, blue)', 'color-mix('],
   ])('finds the literal in %s', (source, literal) => {
     expect(findColorLiterals(source)).toEqual([{ line: 1, literal }]);
   });
@@ -66,6 +75,8 @@ describe('findColorLiterals', () => {
     ['tab(1)'],
     ['font-[Fraunces]'],
     ['bg-primary-soft'],
+    ['abc#fff'],
+    ['#fffffffff'],
   ])('does not match %s', (source) => {
     expect(findColorLiterals(source)).toEqual([]);
   });

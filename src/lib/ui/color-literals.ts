@@ -1,6 +1,6 @@
 /**
- * Finds color literals in source text: hex colors (#rgb and #rrggbb), the color functions (rgb(,
- * rgba(, hsl(, hsla(, and the newer hwb, lab, lch, oklab and oklch) and Tailwind arbitrary values
+ * Finds color literals in source text: hex colors (#rgb, #rgba, #rrggbb and #rrggbbaa), the color
+ * functions (rgb(, rgba(, hsl(, hsla(, hwb(, lab(, lch(, oklab(, oklch(, color( and color-mix() and Tailwind arbitrary values
  * that start with a hash ([#…]). Every color of the site is a token in the theme file, so page code
  * must not contain one: a rebrand then changes one file. This module reads text only, with no Node
  * API, so it stays browser-safe like the rest of src/lib.
@@ -14,12 +14,14 @@ export interface ColorLiteral {
 
 /**
  * One pattern for all the forms, tried left to right. The arbitrary value comes first so that
- * `[#fff]` is reported once, as a whole. A hex color must not be part of a longer word, an HTML
- * entity (`&#160;`) or an anchor that goes on with a hyphen (`#add-to-cart`). The hex digits and
- * the function names ignore case.
+ * `[#fff]` is reported once, as a whole. A hex color has 3, 4, 6 or 8 digits. It must not follow a
+ * letter, a digit or an ampersand (a word, or an HTML entity such as `&#160;`), and it must not be
+ * followed by a letter, a digit or a hyphen (`#ffff1`, `#add-to-cart`). An underscore separates
+ * the values of an arbitrary class, so it does not count as part of the word on either side. The
+ * hex digits and the function names ignore case.
  */
 const COLOR_LITERAL =
-  /\[#[^\]\s"'`]*\]?|(?<![\w&])#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![\w-])|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/gi;
+  /\[#[^\]\s"'`]*\]?|(?<![A-Za-z0-9&])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![A-Za-z0-9-])|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix|color)\s*\(/gi;
 
 /**
  * The color literals of a text, in reading order. Each line is numbered from 1; a CRLF line
