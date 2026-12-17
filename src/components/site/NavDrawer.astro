@@ -1,0 +1,72 @@
+---
+/**
+ * The navigation drawer for small screens: the logo, the theme toggle, the main links and the
+ * WhatsApp button. It slides in from the right over a backdrop, and the menu button in the header
+ * opens it. The open and close behaviour is in src/lib/ui/drawer.ts.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/site/logo.png';
+import { HEADER, NAV_DRAWER, NAV_LINKS } from '../../constants/components';
+import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { whatsapp } from '../../lib/settings';
+import { routes } from '../../lib/routes';
+import Button from '../ui/Button.astro';
+import Icon from '../icons/Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.header);
+---
+
+<div id="nav-backdrop" class="fixed inset-0 z-40 bg-ink/40 opacity-0 pointer-events-none transition-opacity duration-300 [body.nav-open_&]:pointer-events-auto [body.nav-open_&]:opacity-100" aria-hidden="true"></div>
+<aside
+  id="nav-drawer"
+  aria-label={NAV_DRAWER.ariaDrawer}
+  class="fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-sm translate-x-[calc(100%_+_1.5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-2xl transition-transform duration-300 [body.nav-open_&]:translate-x-0"
+>
+  <div class="flex items-center justify-between border-b border-line px-5 py-4">
+    <a href={routes.home()} aria-label={HEADER.aria.logo} class="[.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-1">
+      <Image src={logo} alt="" width={68} height={52} class="h-[42px] w-auto" />
+    </a>
+    <div class="flex items-center gap-1">
+      <ThemeToggle class="inline-flex" />
+      <button id="nav-close" type="button" aria-label={NAV_DRAWER.ariaClose} class="inline-flex size-10 items-center justify-center rounded-full text-muted hover:text-ink">
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+  </div>
+
+  <nav aria-label={NAV_DRAWER.ariaNav} class="flex-1 overflow-y-auto px-4 py-4">
+    {NAV_LINKS.map((link) => {
+      const current = link.href === path;
+      return (
+        <a
+          href={link.href}
+          aria-current={current ? 'page' : undefined}
+          class:list={[
+            'block rounded-md px-3 py-3 text-[16px] font-semibold hover:bg-primary-soft',
+            current && 'bg-primary-soft text-primary',
+          ]}
+        >
+          {link.label}
+        </a>
+      );
+    })}
+  </nav>
+
+  <div class="border-t border-line px-5 py-5">
+    <Button variant="whatsapp" block href={whatsappHref} icon="whatsapp">{HEADER.whatsappLabel}</Button>
+  </div>
+</aside>
+
+<script>
+  import { createDrawer } from '../../lib/ui/drawer';
+
+  const nav = createDrawer({
+    panel: document.getElementById('nav-drawer') as HTMLElement,
+    backdrop: document.getElementById('nav-backdrop'),
+    trigger: document.getElementById('nav-button'),
+    openClass: 'nav-open',
+  });
+  document.getElementById('nav-close')?.addEventListener('click', nav.close);
+</script>

@@ -1,24 +1,20 @@
 {
-  "navLinks": [
-    {
-      "label": "Apparel",
-      "href": "/collections/apparel"
-    },
-    {
-      "label": "Desk",
-      "href": "/collections/desk"
-    },
-    {
-      "label": "Coffee",
-      "href": "/collections/coffee"
-    }
-  ],
+  "nav": {
+    "home": "Inicio",
+    "shop": "Tienda",
+    "combos": "Combos",
+    "about": "Nosotros",
+    "contact": "Contacto"
+  },
+  "whatsappLabel": "WhatsApp",
   "aria": {
-    "search": "Search",
-    "account": "Account",
-    "favorites": "Favorites",
-    "theme": "Toggle theme",
-    "cart": "Open cart",
-    "menu": "Open menu"
+    "logo": "BioFitPro, ir al inicio",
+    "nav": "Principal",
+    "cart": "Abrir carrito",
+    "menu": "Abrir menú"
+  },
+  "theme": {
+    "toLight": "Activar modo claro",
+    "toDark": "Activar modo oscuro"
   }
 }
