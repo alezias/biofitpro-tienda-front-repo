@@ -1,0 +1,36 @@
+---
+/**
+ * Destacados: the products flagged as featured, in cards, four to a row (two on the phone).
+ */
+import type { Product } from '../../lib/commerce';
+import type { Page } from '../../lib/pages';
+import ProductCard from '../ProductCard.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  copy: Page<'home'>['featured'];
+  products: Product[];
+}
+
+const { copy, products } = Astro.props;
+---
+
+<section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+    <a href={copy.link.href} class="inline-flex items-center gap-2 pb-1 text-[15px] font-bold leading-5 text-primary">
+      {copy.link.label}
+      <Icon name="arrow" size={18} />
+    </a>
+  </div>
+  <ul class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+    {
+      products.map((product) => (
+        <li>
+          <ProductCard product={product} />
+        </li>
+      ))
+    }
+  </ul>
+</section>

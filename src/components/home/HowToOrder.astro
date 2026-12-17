@@ -1,0 +1,38 @@
+---
+/**
+ * Cómo pedir: the four steps of an order, and a button to the shop. The button goes to the shop
+ * page, not to WhatsApp: the buyer chooses first.
+ */
+import { routes } from '../../lib/routes';
+import type { Page } from '../../lib/pages';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  copy: Page<'home'>['howToOrder'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section class="mx-auto w-full max-w-[1216px] px-4 pb-16 pt-16 sm:px-6">
+  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+  <ol class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+    {
+      copy.steps.map((step) => (
+        <li class="flex flex-col gap-2 lg:px-6 lg:first:pl-0 lg:last:pr-0">
+          <span class="font-heading text-[44px] font-medium italic leading-none text-primary">{step.number}</span>
+          <h3 class="mt-3 text-[17px] font-bold leading-6 text-ink">{step.title}</h3>
+          <p class="text-[14px] leading-6 text-ink-muted">{step.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="mt-10">
+    <Button variant="primary" href={routes.shop()}>
+      {copy.button.label}
+      <Icon name="arrow" size={18} />
+    </Button>
+  </div>
+</section>

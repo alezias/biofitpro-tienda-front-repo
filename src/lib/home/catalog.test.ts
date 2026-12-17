@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest';
+import type { Collection, Product } from '../commerce/types';
+import {
+  buildImage,
+  categoryTiles,
+  featuredProducts,
+  heroProduct,
+  productsLabel,
+} from './catalog';
+
+function makeProduct(
+  overrides: Partial<Product> & Pick<Product, 'handle'>,
+): Product {
+  return {
+    id: overrides.handle,
+    title: overrides.handle,
+    sku: 'BFP-PRO-001',
+    description: '',
+    images: [],
+    price: { amount: 10, currency: 'USD' },
+    variants: [],
+    tags: [],
+    collectionHandles: [],
+    ...overrides,
+  };
+}
+
+function makeCategory(
+  overrides: Partial<Collection> & Pick<Collection, 'handle'>,
+): Collection {
+  return {
+    id: overrides.handle,
+    title: overrides.handle,
+    description: '',
+    ...overrides,
+  };
+}
+
+describe('productsLabel', () => {
+  it.each([
+    [0, '0 productos'],
+    [1, '1 producto'],
+    [2, '2 productos'],
+    [45, '45 productos'],
+  ])('writes %i as "%s"', (count, label) => {
+    expect(productsLabel(count)).toBe(label);
+  });
+});
+
+describe('categoryTiles', () => {
+  it('returns the tiles in the order of the handles, with title, accent, icon and link', () => {
+    const categories = [
+      makeCategory({
+        handle: 'creatinas',
+        title: 'Creatinas',
+        accent: 'default',
+        icon: 'bolt',
+      }),
+      makeCategory({
+        handle: 'cuidado-femenino',
+        title: 'Cuidado Femenino',
+        accent: 'fem',
+        icon: 'heart',
+      }),
+    ];
+    const products = [
+      makeProduct({
+        handle: 'creatina-monohidratada',
+        collectionHandles: ['creatinas'],
+      }),
+    ];
+    expect(
+      categoryTiles(['cuidado-femenino', 'creatinas'], categories, products),
+    ).toEqual([
+      {
+        handle: 'cuidado-femenino',
+        title: 'Cuidado Femenino',
+        count: 0,
+        accent: 'fem',
+        icon: 'heart',
+        href: '/tienda/cuidado-femenino/',
+      },
+      {
+        handle: 'creatinas',
+        title: 'Creatinas',
+        count: 1,
+        accent: 'default',
+        icon: 'bolt',
+        href: '/tienda/creatinas/',
+      },
+    ]);
+  });
+
+  it('counts a product in every category it is listed in', () => {
+    const categories = [makeCategory({ handle: 'proteinas' })];
+    const products = [
+      makeProduct({
+        handle: 'a',
+        collectionHandles: ['proteinas', 'creatinas'],
+      }),
+      makeProduct({ handle: 'b', collectionHandles: ['proteinas'] }),
+      makeProduct({ handle: 'c', collectionHandles: ['creatinas'] }),
+    ];
+    expect(categoryTiles(['proteinas'], categories, products)[0]?.count).toBe(
+      2,
+    );
+  });
+
+  it('falls back to the default accent and the leaf icon when the category sets neither', () => {
+    const categories = [makeCategory({ handle: 'fibras' })];
+    expect(categoryTiles(['fibras'], categories, [])).toEqual([
+      {
+        handle: 'fibras',
+        title: 'fibras',
+        count: 0,
+        accent: 'default',
+        icon: 'leaf',
+        href: '/tienda/fibras/',
+      },
+    ]);
+  });
+
+  it('names the handle that matches no category, and the file to add', () => {
+    const categories = [makeCategory({ handle: 'proteinas' })];
+    expect(() => categoryTiles(['proteinas', 'nope'], categories, [])).toThrow(
+      'home.yaml: no category with the handle "nope". Check the handle or add src/content/categories/nope.yaml.',
+    );
+  });
+
+  it('does not find an inherited property as a category', () => {
+    expect(() => categoryTiles(['constructor'], [], [])).toThrow(
+      'no category with the handle "constructor"',
+    );
+  });
+});
+
+describe('featuredProducts', () => {
+  it('keeps only the products flagged as featured, in catalog order', () => {
+    const products = [
+      makeProduct({ handle: 'a', featured: true }),
+      makeProduct({ handle: 'b' }),
+      makeProduct({ handle: 'c', featured: false }),
+      makeProduct({ handle: 'd', featured: true }),
+    ];
+    expect(featuredProducts(products).map((p) => p.handle)).toEqual(['a', 'd']);
+  });
+
+  it('shows at most eight, the first in catalog order', () => {
+    const products = Array.from({ length: 9 }, (_, index) =>
+      makeProduct({ handle: `p${index + 1}`, featured: true }),
+    );
+    expect(featuredProducts(products).map((p) => p.handle)).toEqual([
+      'p1',
+      'p2',
+      'p3',
+      'p4',
+      'p5',
+      'p6',
+      'p7',
+      'p8',
+    ]);
+  });
+
+  it('is empty when no product is featured', () => {
+    expect(featuredProducts([makeProduct({ handle: 'a' })])).toEqual([]);
+  });
+});
+
+describe('heroProduct', () => {
+  it('returns the product of the handle', () => {
+    const products = [makeProduct({ handle: 'whey-protein' })];
+    expect(heroProduct(products, 'whey-protein')).toBe(products[0]);
+  });
+
+  it.each([undefined, ''])('is undefined when the handle is %j', (handle) => {
+    expect(heroProduct([makeProduct({ handle: 'a' })], handle)).toBeUndefined();
+  });
+
+  it('names the handle that matches no product, and the file to add', () => {
+    expect(() => heroProduct([], 'whey-protein')).toThrow(
+      'home.yaml: no product with the handle "whey-protein". Check the handle or add src/content/products/whey-protein.md.',
+    );
+  });
+});
+
+describe('buildImage', () => {
+  it('returns the metadata of a local image', () => {
+    const meta = {
+      src: '/_astro/hero.jpg',
+      width: 1920,
+      height: 1080,
+      format: 'jpg',
+    };
+    expect(buildImage(meta)).toBe(meta);
+  });
+
+  it('returns undefined for a plain URL', () => {
+    expect(buildImage('https://example.com/hero.jpg')).toBeUndefined();
+  });
+
+  it('returns undefined when the metadata lacks its format', () => {
+    const withoutFormat = {
+      src: '/_astro/hero.jpg',
+      width: 1920,
+      height: 1080,
+    };
+    expect(buildImage(withoutFormat)).toBeUndefined();
+  });
+});

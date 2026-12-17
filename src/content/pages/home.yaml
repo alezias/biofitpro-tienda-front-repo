@@ -12,6 +12,10 @@ hero:
   chips:
     - "Envío gratis desde $30"
     - "Marcas reconocidas"
+  featuredProduct: "whey-protein"
+  image:
+    src: "../../assets/site/hero-lifestyle.jpg"
+    alt: "Persona entrenando o preparando un batido con luz natural"
 categories:
   eyebrow: "Categorías"
   title: "Encuentra lo que *buscas*"
@@ -51,7 +55,6 @@ howToOrder:
       text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde $30."
   button:
     label: "Empezar mi pedido"
-    href: "/tienda/"
 goals:
   eyebrow: "Tu objetivo"
   title: "Elige tu *meta*, nosotros el resto"

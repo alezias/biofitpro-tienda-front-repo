@@ -33,6 +33,8 @@ export const phoneSchema = z.string().regex(/^\d{8,15}$/);
 export const whatsappSettingsSchema = z.object({
   phone: phoneSchema,
   header: z.string().min(1),
+  /** Opening text of the WhatsApp button on the home page. No placeholders. */
+  greetingTemplate: z.string().min(1),
   lineTemplate: z.string().min(1),
   lineTemplateNoVariant: z.string().min(1),
   totalTemplate: z.string().min(1),
