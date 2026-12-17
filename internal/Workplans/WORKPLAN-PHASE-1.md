@@ -328,8 +328,11 @@ Recorded by the Lead on 2026-12-17, after the merges. All CI checks (fast gates,
 | 2.1a Inicio part 1 | #20 | `9eb3839` | Done after 1 review round (Hero used a hand-built wa.me link; tiles at 390 px). Open: replace the AI-generated hero photo before a commercial launch. |
 | 2.6a Contacto | #22 | `9051cd7` | Done after 1 review round (hours helper contradiction). Hours "Lunes a viernes, 9:00 a 17:00" confirmed by the user. Open: no browser test of the form script (3.3a). |
 | 1.5a Shell components | #23 | `70d7b6a` | Done (user merge). Open: moved to 1.5b: greeting text on shell buttons, prefix nav highlight, `role="dialog"`. |
+| 2.3a Tienda, Categoría, Combos | #24 | `d1e019d` | Done, no Required. Open: focus after "Ver más", list semantics for the grid, descriptions for 12 categories, CLS check in QA. |
+| 1.5b Layout data and removals | #25 | `a4ad2ca` | Done (user merge). Default checkout is now `whatsapp`; `favicon.svg` added; `escapeHtml` for cart lines. Declined: Codex P2 on migrating the old cart key (new store, no returning visitors). Open: no-flash theme and full cart flow not checked in a browser (QA). |
+| 2.2a Inicio part 2 | #26 | `fcfab06` | Done after 1 review round (goal alt texts). User decision (2026-12-17): the second phone number visible in the Instagram screenshots stays as is (owner's public posts). Open: all 6 tiles flagged as video; offers placeholder shows a local format next to the country-code hint. |
 
-In progress at this entry: 1.5b, 2.3a, 2.2a. Not started: 2.4a, 2.5a, 2.9a, 1.0a, 1.7a, wave 3.
+Worktrees of merged tasks are removed except the 1.5a leftover folder (Windows "Permission denied" on delete; unregistered from git).
 
 ## 6c. Content list for the user (D13)
 
@@ -340,7 +343,7 @@ Content questions do not block merges and are not builder tasks. The Lead adds e
 | "Pfizer" among the Nosotros brand chips | 2.7a | keep or hide |
 | "Contenido neto" label; brand spelling tie-break | 1.7a | 1.7a's structural items moved to 4.3a; these stay here |
 | The AI-generated hero photo | 2.1a | replace before a commercial launch |
-| The second phone number visible in `insta-1`, `insta-5`, `insta-6` | 2.2a | user decision pending; an image, not a link: the order flow never dials it |
+| The second phone number visible in `insta-1`, `insta-5`, `insta-6` | 2.2a | decided 2026-12-17: the user leaves it as is (owner's public posts); an image, not a link: the order flow never dials it |
 | Old example numbers in `docs/handoff/page-spec.md`, `docs/template-README.md` | handoff | docs only |
 | Offers form placeholder `09XXXXXXXX` beside the country-code hint | 2.2a | wording |
 
