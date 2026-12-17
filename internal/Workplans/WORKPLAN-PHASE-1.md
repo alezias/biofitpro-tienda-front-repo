@@ -60,11 +60,11 @@ The rules of `internal/README.md` section 2 apply. Phase rules:
 | D11 | One WhatsApp number in the repo: the test number, in `whatsapp.json` `phone` | decided (user, 2026-12-17) | 1.3a |
 | D12 | Dark mode as a demo: light default, `localStorage`, no flash, subtle toggle | decided (user, 2026-12-17) | 1.4a, 1.5a, 1.5b |
 | D13 | Priorities: structure, then look and behavior, then content; review severity follows | decided (user, 2026-12-17) | all |
-| D14 | Settings and shell copy become a `settings` content collection, read per render | proposed (Architect, under D13) | 4.1a |
-| D15 | Inicio is a list of sections in its YAML, rendered by a registry | proposed (Architect, under D13) | 4.2a, 2.9a |
-| D16 | One source per business value; list counts are ranges | proposed (Architect, under D13) | 4.3a |
+| D14 | Settings and shell copy become a `settings` content collection, read per render | decided (user, 2026-12-17) | 4.1a |
+| D15 | Inicio is a list of sections in its YAML, rendered by a registry | decided (user, 2026-12-17) | 4.2a, 2.9a |
+| D16 | One source per business value; list counts are ranges | decided (user, 2026-12-17) | 4.3a |
 
-D5 and D6 were settled on 2026-12-16, the rest on 2026-12-17. D14 to D16 apply the user's priorities (D13); the user may overrule them before wave 4 starts.
+D5 and D6 were settled on 2026-12-16, the rest on 2026-12-17. D14 to D16 apply the user's priorities (D13); proposed by the Architect, accepted by the user on 2026-12-17.
 
 ## 4. Waves
 
