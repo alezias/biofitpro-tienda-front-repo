@@ -1,0 +1,27 @@
+---
+/**
+ * Short list of benefits, each line with a check in a soft circle. The check color follows the
+ * theme, so the list reads the same in dark mode.
+ */
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  items: string[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['m-0 grid list-none gap-3 p-0', className]}>
+  {
+    items.map((item) => (
+      <li class="flex items-start gap-3 text-base font-medium leading-6 text-ink">
+        <span class="grid size-6 flex-none place-items-center rounded-pill bg-primary-soft text-primary">
+          <Icon name="check" size={18} strokeWidth={2.5} />
+        </span>
+        {item}
+      </li>
+    ))
+  }
+</ul>

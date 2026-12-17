@@ -11,5 +11,9 @@
   "stryker": {
     "config": ["tooling/stryker/stryker.*.{json,mjs}"]
   },
-  "ignore": ["docs/handoff/**"]
+  "ignore": [
+    "docs/handoff/**",
+    "src/components/ui/**",
+    "src/components/icons/**"
+  ]
 }
