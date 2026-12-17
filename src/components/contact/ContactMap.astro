@@ -1,0 +1,31 @@
+---
+/**
+ * The store's map: the Google Maps embed from the settings, lazy-loaded, 280 px high. A placeholder
+ * sits behind the frame, so the card is not empty while the map loads or when it is blocked.
+ */
+import type { Page } from '../../lib/pages';
+import { settings } from '../../lib/settings';
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  copy: Page<'contacts'>['map'];
+}
+
+const { copy } = Astro.props;
+---
+
+<div class="relative h-[280px] w-full overflow-hidden rounded-card border border-line bg-surface-sage">
+  <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
+    <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
+      <Icon name="map-pin" size={22} />
+    </span>
+    <p class="rounded-pill bg-surface-raised px-4 py-2 text-sm font-semibold text-ink">{copy.fallback}</p>
+  </div>
+  <iframe
+    class="absolute inset-0 h-full w-full border-0"
+    src={settings.mapEmbedUrl}
+    title={copy.title}
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+  ></iframe>
+</div>
