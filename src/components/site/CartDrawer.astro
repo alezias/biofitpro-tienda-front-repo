@@ -50,7 +50,7 @@ import { CART, SITE } from '../../constants/components';
   import { whatsappCheckoutUrl } from '../../lib/checkout/whatsapp';
   import { readCartConfig } from '../../lib/checkout/browser-config';
   import { variantLabel } from '../../lib/catalog/variant';
-  import { fill } from '../../lib/text';
+  import { escapeHtml, fill } from '../../lib/text';
   import { createDrawer } from '../../lib/ui/drawer';
 
   // The layout writes the settings and the copy into <body>, so the script never imports them.
@@ -77,15 +77,17 @@ import { CART, SITE } from '../../constants/components';
     } else {
       box.innerHTML = lines
         .map((l) => {
-          const variant = variantLabel(l.variantTitle);
+          // Values here can come from localStorage, so each one is escaped before it goes into markup.
+          const title = escapeHtml(l.title);
+          const variant = escapeHtml(variantLabel(l.variantTitle));
           return `
-            <div class="relative flex gap-4 border-b border-line py-4" data-line="${l.variantId}">
-              <button class="absolute right-0 top-4 rounded-md p-1.5 text-muted transition hover:bg-tile hover:text-ink" data-remove aria-label="${fill(copy.ariaRemove, { title: l.title })}">
+            <div class="relative flex gap-4 border-b border-line py-4" data-line="${escapeHtml(l.variantId)}">
+              <button class="absolute right-0 top-4 rounded-md p-1.5 text-muted transition hover:bg-tile hover:text-ink" data-remove aria-label="${fill(copy.ariaRemove, { title })}">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
-              ${l.image ? `<img src="${l.image.src}" alt="" class="h-20 w-20 rounded-md bg-tile object-cover"/>` : ''}
+              ${l.image ? `<img src="${escapeHtml(l.image.src)}" alt="" class="h-20 w-20 rounded-md bg-tile object-cover"/>` : ''}
               <div class="flex-1 pr-8">
-                <p class="text-[15px] font-medium">${l.title}</p>
+                <p class="text-[15px] font-medium">${title}</p>
                 ${variant ? `<p class="text-[13px] text-muted">${variant}</p>` : ''}
                 <div class="mt-2 flex items-center gap-3">
                   <div class="flex items-center rounded-md border border-line">
