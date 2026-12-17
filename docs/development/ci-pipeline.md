@@ -11,7 +11,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement (section 3); ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
 | `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet | 240 min |
-| `security.yml` | push to `main`, pull request, weekly, by hand | `codeql`, `osv-sarif` | CodeQL, and osv-scanner results as SARIF in the Security tab. The weekly run also runs the audit as a gate | 30 min |
+| `security.yml` | weekly, by hand | `audit` | the audit as a gate, so an advisory published between pushes fails it. No CodeQL: a private repo on the free plan has no code scanning | 10 min |
 | `windows.yml`, `macos.yml` | weekly, by hand | `unit` | `npm run coverage` on that system (not a gate) | 40 min |
 | `astro-canary.yml` (Astro only) | weekly, by hand | `canary`, `report` | the fast and e2e checks on `astro@latest` and the pre-release tag; a failure comments on one open `astro-canary` issue (not a gate) | 40 min |
 
@@ -30,7 +30,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | `mutation-diff` | no for the merge button; read it before you ask for review (rules below) |
 | `mutation-full` | no. It runs after the merge; a release is tagged only when it is green |
 
-The repository ruleset on `main` requires a pull request, merge commits only, no force push, no deletion, and the two required checks. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`). Setting up the ruleset is in DevTemplate's `stages/github-manual.md`.
+GitHub enforces nothing here: a private repo on the free plan has no rulesets and no branch protection. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`), every change goes through a pull request the Lead opens, and the Lead merges only when `fast` and `e2e` are green. A red check does not disable the merge button, so read the checks before you merge.
 
 ### Mutation check rules
 
