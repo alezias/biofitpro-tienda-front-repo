@@ -1,0 +1,9 @@
+{
+  "phone": "",
+  "header": "Hi! I'd like to order:",
+  "lineTemplate": "• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}",
+  "lineTemplateNoVariant": "• {qty} × {title} — SKU {sku} — {lineTotal}",
+  "totalTemplate": "Total: {total}",
+  "footer": "Thanks!",
+  "missingPhoneMessage": "WhatsApp checkout isn't set up yet: add the store's number in the WhatsApp settings."
+}

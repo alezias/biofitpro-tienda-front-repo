@@ -1,0 +1,21 @@
+# osv-scanner config for `npm run audit` (ci.yml `fast`, security.yml). Every ignore needs a reason and an expiry at
+# most three months out; an expired entry makes the audit fail again. Say what pulls the package in, why the fix
+# cannot be taken, and when to recheck. Example:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-03-01
+# reason = "pkg 1.2.3 via dev-tool 4.5.6 (pins ~1.2; fix 2.0 is major and out of range). Dev only, not shipped"
+
+# Carried from the last project (recheck both when Stryker accepts minimatch 11): minimatch 10.2.6 comes from
+# @stryker-mutator/core 10.1.1, which pins ~10.2.4; the fixes (11.0.1, 11.0.8) are a major version out of its range.
+# Dev tool only; the globs come from our own Stryker config and it does not ship.
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-01
+reason = "minimatch 10.2.6 via @stryker-mutator/core 10.1.1 (pins ~10.2.4; fix 11.0.1 is major and out of range). Dev only, not shipped"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-01
+reason = "minimatch 10.2.6 via @stryker-mutator/core 10.1.1 (pins ~10.2.4; fix 11.0.8 is major and out of range). Dev only, not shipped"

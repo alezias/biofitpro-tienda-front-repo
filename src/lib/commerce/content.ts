@@ -1,0 +1,103 @@
+/**
+ * Content provider — reads the catalog from the `products` and `categories`
+ * content collections (src/content.config.ts). Whatever fills them (local
+ * Markdown/YAML files, or the Shopify loader at build time), pages get the same
+ * provider-agnostic `Product` / `Collection` shapes.
+ */
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import type { Collection, Product, ProductImage } from './types';
+
+type ProductEntry = CollectionEntry<'products'>;
+type CategoryEntry = CollectionEntry<'categories'>;
+type ImageData = ProductEntry['data']['images'][number];
+
+function imageOf(image: ImageData): ProductImage {
+  const src = typeof image.src === 'string' ? image.src : image.src.src;
+  return { src, alt: image.alt };
+}
+
+/** Markdown → plain text, good enough for meta descriptions and the search index. */
+function plainText(markdown: string): string {
+  return markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[*_`#>~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function byOrder<T extends { id: string; data: { order?: number } }>(
+  a: T,
+  b: T,
+): number {
+  const ao = a.data.order ?? Number.POSITIVE_INFINITY;
+  const bo = b.data.order ?? Number.POSITIVE_INFINITY;
+  return ao === bo ? a.id.localeCompare(b.id) : ao - bo;
+}
+
+export function toProduct(entry: ProductEntry): Product {
+  const d = entry.data;
+  const body = entry.body ?? '';
+  return {
+    id: d.id || entry.id,
+    handle: entry.id,
+    title: d.title,
+    sku: d.sku,
+    // Internal fields (reviewNote, catalogPage) are left out on purpose: they never reach the site.
+    // `||`, not `??`: a form that clears an optional field may save it as an empty string.
+    description: d.description || plainText(body),
+    descriptionHtml: d.descriptionHtml || entry.rendered?.html || undefined,
+    images: d.images.map(imageOf),
+    price: d.price,
+    compareAtPrice: d.compareAtPrice,
+    variants: d.variants.map(({ id, sku, title, price, available }) => ({
+      id,
+      sku,
+      title,
+      price,
+      available,
+    })),
+    tags: d.tags,
+    collectionHandles: d.categories.map((c) =>
+      typeof c === 'string' ? c : c.id,
+    ),
+  };
+}
+
+export function toCollection(entry: CategoryEntry): Collection {
+  const d = entry.data;
+  return {
+    id: d.id || entry.id,
+    handle: entry.id,
+    title: d.title,
+    description: d.description,
+    image: d.image ? imageOf(d.image) : undefined,
+  };
+}
+
+export async function listProducts(
+  opts: { collection?: string; limit?: number } = {},
+): Promise<Product[]> {
+  let out = (await getCollection('products')).sort(byOrder).map(toProduct);
+  const { collection } = opts;
+  if (collection)
+    out = out.filter((p) => p.collectionHandles.includes(collection));
+  return opts.limit ? out.slice(0, opts.limit) : out;
+}
+
+export async function getProduct(handle: string): Promise<Product | null> {
+  const entry = await getEntry('products', handle);
+  return entry ? toProduct(entry) : null;
+}
+
+export async function listCollections(): Promise<Collection[]> {
+  return (await getCollection('categories')).sort(byOrder).map(toCollection);
+}
+
+export async function getCollectionByHandle(
+  handle: string,
+): Promise<Collection | null> {
+  const entry = await getEntry('categories', handle);
+  return entry ? toCollection(entry) : null;
+}

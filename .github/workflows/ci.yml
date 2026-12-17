@@ -1,0 +1,159 @@
+# CI. The three jobs run side by side, so a push is green after the slowest one.
+#   fast           `npm run check -- --fast`: the steps of check.fast in tooling/project.config.ts. Required.
+#   e2e            `node scripts/check.ts --e2e-only`: the steps of check.e2e. Required once the project has e2e tests;
+#                  until then it finds nothing to run and passes.
+#   mutation-diff  Stryker on the source files the branch changed (mutation.level diff or full). Advisory: read it
+#                  before hand-over. With level off it passes at once.
+# Read-only token, no secret. docs/development/ci-pipeline.md explains each job and how to read it.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fast:
+    name: fast gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: A git-ignored internal/ must not be tracked
+        run: |
+          if git check-ignore -q internal; then
+            test -z "$(git ls-files -- ':(icase)internal')" || { echo 'internal/ is git-ignored but tracked; run git rm -r --cached internal' >&2; exit 1; }
+          fi
+      - name: Install osv-scanner (pinned version, checksum checked)
+        run: |
+          BASE=https://github.com/google/osv-scanner/releases/download/v2.7.0
+          cd "$RUNNER_TEMP"
+          curl -fsSL -O "$BASE/osv-scanner_linux_amd64"
+          curl -fsSL -O "$BASE/osv-scanner_SHA256SUMS"
+          grep ' osv-scanner_linux_amd64$' osv-scanner_SHA256SUMS | sha256sum -c -
+          chmod +x osv-scanner_linux_amd64
+          mv osv-scanner_linux_amd64 osv-scanner
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Lint the workflow files (actionlint, pinned version, checksum checked)
+        run: |
+          VER=1.7.12
+          BASE=https://github.com/rhysd/actionlint/releases/download/v$VER
+          cd "$RUNNER_TEMP"
+          curl -fsSL -O "$BASE/actionlint_${VER}_linux_amd64.tar.gz"
+          curl -fsSL -O "$BASE/actionlint_${VER}_checksums.txt"
+          grep " actionlint_${VER}_linux_amd64.tar.gz\$" "actionlint_${VER}_checksums.txt" | sha256sum -c -
+          tar -xzf "actionlint_${VER}_linux_amd64.tar.gz" actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint"
+      - name: Scan for secrets (gitleaks, pinned version and sha256)
+        run: |
+          VER=8.30.1
+          SHA=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          cd "$RUNNER_TEMP"
+          curl -fsSL -O "https://github.com/gitleaks/gitleaks/releases/download/v$VER/gitleaks_${VER}_linux_x64.tar.gz"
+          echo "$SHA  gitleaks_${VER}_linux_x64.tar.gz" | sha256sum -c -
+          tar -xzf "gitleaks_${VER}_linux_x64.tar.gz" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" dir . --config tooling/security/gitleaks.toml --no-banner --redact
+      - name: CI git identity (tests that commit need one)
+        run: |
+          git config --global user.name "biofitpro-store CI"
+          git config --global user.email "ci@users.noreply.github.com"
+      - name: Install dependencies
+        run: npm ci
+      - name: Fast gates
+        run: npm run check -- --fast
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: reports/coverage
+          retention-days: 14
+          if-no-files-found: ignore
+
+  e2e:
+    name: e2e and browser
+    # Pinned: `playwright install --with-deps` could not find its font packages on ubuntu 26.04 (2026-12).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium, when the project uses Playwright
+        run: |
+          if node -e "require.resolve('playwright')" 2>/dev/null; then
+            npx playwright install --with-deps chromium
+            echo "CHROME_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
+          fi
+      # The output of every suite goes to e2e-output/ (the failure diagnostics). shell: bash sets pipefail.
+      - name: End-to-end and browser suites
+        shell: bash
+        run: |
+          mkdir -p e2e-output
+          node scripts/check.ts --e2e-only 2>&1 | tee e2e-output/e2e.log
+      - name: Upload the test output of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-output
+          path: e2e-output/
+          retention-days: 14
+          if-no-files-found: warn
+
+  mutation-diff:
+    # Stryker on the source files this branch changed (against origin/main). Fails when the changed set scores under 75,
+    # or a file under 80 unless tooling/mutation-waivers.json lowers its floor. Advisory, not a required check: read it
+    # before hand-over. The `no-mutation` label skips it (docs/development/ci-pipeline.md says when that is allowed).
+    name: mutation on changed files
+    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'no-mutation')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      # The scripts import only Node built-ins, so the level is read before the install. With level off, the job ends here.
+      - name: Mutation level of tooling/project.config.ts
+        id: level
+        run: echo "level=$(node scripts/stryker-changed.ts --level)" >> "$GITHUB_OUTPUT"
+      - name: CI git identity (tests that commit need one)
+        if: steps.level.outputs.level != 'off'
+        run: |
+          git config --global user.name "biofitpro-store CI"
+          git config --global user.email "ci@users.noreply.github.com"
+      - name: Install dependencies
+        if: steps.level.outputs.level != 'off'
+        run: npm ci
+      - name: Stryker on the changed files
+        if: steps.level.outputs.level != 'off'
+        run: node scripts/stryker-changed.ts --run
+      - name: Upload the Stryker reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-diff
+          path: reports/mutation-diff
+          retention-days: 14
+          if-no-files-found: ignore

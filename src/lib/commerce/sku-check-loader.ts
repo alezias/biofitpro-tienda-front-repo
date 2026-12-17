@@ -1,0 +1,100 @@
+/**
+ * Runs the catalog-wide SKU checks (./sku.ts) when the `products` collection loads, so every
+ * build fails on SKU problems: `astro build`, `astro dev`, and a CMS's own builds (a publish
+ * check, for one). The checks see the whole catalog, which one entry's Zod schema cannot.
+ *
+ * Why not at render time: page renders also run in a CMS preview, which may render with field
+ * values swapped for placeholder tokens (to map page text back to fields). A check there
+ * would fail those renders.
+ *
+ * The wrapper keeps every property of the loader it wraps, so a tool that reads the loader's
+ * options (a CMS reading `glob()`'s pattern and base) still sees them.
+ */
+import type { Loader, LoaderContext } from 'astro/loaders';
+import {
+  checkCatalogSkus,
+  type SkuCheckProduct,
+  type SkuSettings,
+} from './sku';
+
+interface Options {
+  settings: SkuSettings;
+  /** Check the format and the category codes too (local catalog), not only duplicates (remote catalog). */
+  format: boolean;
+  /** Folder of the category files, relative to the project root: their `skuCode` is read from there. */
+  categoriesDir?: string;
+}
+
+/** The few node:fs calls used here. The template has no Node type definitions, so they are typed by hand. */
+interface Fs {
+  existsSync(path: URL): boolean;
+  readdirSync(path: URL): string[];
+  readFileSync(path: URL, encoding: 'utf8'): string;
+}
+
+/** Each category file's `skuCode`, by handle (the file name). A plain line read: skuCode is a flat scalar. */
+async function categoryCodes(
+  root: URL,
+  dir: string,
+): Promise<Map<string, string | undefined>> {
+  const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as Fs;
+  const folder = new URL(`${dir.replace(/\/?$/, '/')}`, root);
+  const codes = new Map<string, string | undefined>();
+  if (!fs.existsSync(folder)) return codes;
+  for (const file of fs.readdirSync(folder)) {
+    if (!/\.(ya?ml|json)$/.test(file)) continue;
+    const text = fs.readFileSync(new URL(file, folder), 'utf8');
+    const code =
+      /^\s*"?skuCode"?\s*:\s*["']?([A-Z0-9]{2,5})["']?\s*,?\s*$/m.exec(
+        text,
+      )?.[1];
+    codes.set(file.replace(/\.\w+$/, ''), code);
+  }
+  return codes;
+}
+
+type ProductData = {
+  sku: string;
+  variants: { title: string; sku: string }[];
+  categories: ({ id: string } | string)[];
+};
+
+export async function checkSkus(
+  context: Pick<LoaderContext, 'store' | 'config'>,
+  options: Options,
+): Promise<void> {
+  const codes = options.categoriesDir
+    ? await categoryCodes(context.config.root, options.categoriesDir)
+    : new Map<string, string | undefined>();
+  const products: SkuCheckProduct[] = context.store.values().map((entry) => {
+    const d = entry.data as ProductData;
+    const handles = d.categories.map((c) => (typeof c === 'string' ? c : c.id));
+    return {
+      handle: entry.id,
+      sku: d.sku,
+      variants: d.variants,
+      categoryCodes: Object.fromEntries(handles.map((h) => [h, codes.get(h)])),
+    };
+  });
+  const errors = checkCatalogSkus(products, options.settings, {
+    format: options.format,
+  });
+  if (errors.length) {
+    throw new Error(
+      `SKU problems in the catalog (npm run sku:next -- <CODE> prints the next free SKU):\n  ${errors.join('\n  ')}`,
+    );
+  }
+}
+
+/** `loader`, checking the SKUs of the whole catalog after each full load. */
+export function withSkuCheck<L extends Loader>(loader: L, options: Options): L {
+  // A CMS that reads the config may stub `glob()` with an object that has no load(): leave it as it is.
+  if (typeof loader.load !== 'function') return loader;
+  return {
+    ...loader,
+    async load(context: LoaderContext) {
+      await loader.load(context);
+      await checkSkus(context, options);
+    },
+  };
+}

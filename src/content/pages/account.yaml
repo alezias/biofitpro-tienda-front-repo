@@ -1,0 +1,27 @@
+template: "account"
+meta:
+  title: "Account — njX Shop"
+  description: "Sign in to your njX Shop account or create a new one."
+tabs:
+  login: "Sign in"
+  register: "Create account"
+login:
+  title: "Welcome back"
+  sub: "Orders, addresses and faster checkout."
+  submit: "Sign in"
+  demoNote: "Demo mode — sign-in is a stub. Connect Shopify Customer Accounts or your own backend here."
+register:
+  title: "Join njX Shop"
+  sub: "One account for orders, returns and early drops."
+  submit: "Create account"
+  demoNote: "Demo mode — account creation is a stub. Connect Shopify Customer Accounts or your own backend here."
+fields:
+  nameLabel: "Name"
+  namePlaceholder: "Alex Builder"
+  emailLabel: "Email"
+  emailPlaceholder: "you@work.com"
+  passwordLabel: "Password"
+  passwordPlaceholder: "••••••••"
+  remember: "Remember me"
+  forgot: "Forgot password?"
+pageNote: "Demo page — wire it to Shopify Customer Accounts or your own auth backend."

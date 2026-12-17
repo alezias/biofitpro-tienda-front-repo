@@ -1,0 +1,66 @@
+{
+  "tagline": "Good gear for long builds. A demo store for the astro-njx-store theme — every product here is fictional, the checkout is real.",
+  "columns": [
+    {
+      "title": "Shop",
+      "links": [
+        {
+          "label": "Apparel",
+          "href": "/collections/apparel"
+        },
+        {
+          "label": "Desk & setup",
+          "href": "/collections/desk"
+        },
+        {
+          "label": "Coffee",
+          "href": "/collections/coffee"
+        }
+      ]
+    },
+    {
+      "title": "Pages",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about"
+        },
+        {
+          "label": "Contacts",
+          "href": "/contacts"
+        },
+        {
+          "label": "FAQ",
+          "href": "/faq"
+        }
+      ]
+    },
+    {
+      "title": "More",
+      "links": [
+        {
+          "label": "Instagram",
+          "href": "https://instagram.com"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com"
+        },
+        {
+          "label": "Built with Astro",
+          "href": "https://astro.build"
+        }
+      ]
+    }
+  ],
+  "legalLinks": [
+    {
+      "label": "Privacy Policy",
+      "href": "/privacy"
+    },
+    {
+      "label": "Terms of Service",
+      "href": "/terms"
+    }
+  ]
+}

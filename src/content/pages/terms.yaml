@@ -1,0 +1,15 @@
+template: "terms"
+meta:
+  title: "Terms of Service — njX Shop"
+  description: "The short, honest terms for shopping at njX Shop: orders, shipping, returns and refunds."
+title: "Terms of Service"
+updated: "Last updated: September 2026 · Demo content — replace with your own terms."
+sections:
+  - h: "Orders"
+    p: "An order is confirmed when you get the confirmation email. If something is out of stock after you paid, we refund that item the same day and tell you."
+  - h: "Shipping"
+    p: "We ship within 2 business days. Tracking arrives by email. If a package goes missing, we deal with the carrier — not you."
+  - h: "Returns & refunds"
+    p: "30 days, no questions, item in usable condition. Coffee is the exception once opened — for obvious reasons. Refunds go back to the original payment method."
+  - h: "The fine print"
+    p: "Prices can change, typos happen, and we may update these terms — the date above always tells you when. Questions? The contacts page is one click away."

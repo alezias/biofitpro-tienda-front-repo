@@ -1,0 +1,92 @@
+# Weekly Astro canary (Astro projects only). Not a required check: a red run here is the signal. It runs the fast gates
+# and the e2e suites (check.fast and check.e2e of tooling/project.config.ts) on two Astro versions: `latest`, and the
+# newest pre-release. A failed leg makes `report` comment on the one open `astro-canary` issue, or open it.
+name: astro-canary
+
+on:
+  schedule:
+    - cron: '53 4 * * 4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    name: e2e on astro ${{ matrix.astro }}
+    # Pinned: ubuntu-latest moved to 26.04 on 2026-12-10, and `playwright install --with-deps` cannot find its font packages there.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # `latest` is astro@latest; `next` is the pre-release tag (check `npm view astro dist-tags` and set the tag in use).
+        astro: ['latest', 'next']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium, when the project uses Playwright
+        run: |
+          if node -e "require.resolve('playwright')" 2>/dev/null; then
+            npx playwright install --with-deps chromium
+            echo "CHROME_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
+          fi
+      # Every package.json that declares astro gets the canary version, without saving it.
+      - name: Install astro@${{ matrix.astro }} where the project declares it
+        env:
+          ASTRO_VERSION: ${{ matrix.astro }}
+        run: |
+          ws=()
+          for f in ./*/package.json ./*/*/package.json; do
+            [ -f "$f" ] && grep -q '"astro":' "$f" && ws+=("--workspace=$(dirname "${f#./}")")
+          done
+          npm install "astro@$ASTRO_VERSION" --no-save --include-workspace-root "${ws[@]}"
+      - name: Fast gates and e2e
+        shell: bash
+        run: |
+          mkdir -p e2e-output
+          node scripts/check.ts --e2e 2>&1 | tee e2e-output/canary.log
+      - name: Upload the test output of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-output-${{ matrix.astro }}
+          path: e2e-output/
+          retention-days: 14
+          if-no-files-found: warn
+
+  report:
+    name: report a failed canary
+    needs: canary
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job writes issues. The canary job runs npm install and the repo's tests, so it keeps read access only.
+    permissions:
+      contents: read
+      issues: write
+    # One report at a time: two runs that fail together must not both open the issue.
+    concurrency:
+      group: astro-canary-report
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Create the astro-canary label if it is missing
+        run: gh label create astro-canary --color D93F0B --description "The weekly Astro canary failed" --force
+      - name: Comment on the open astro-canary issue, or open one
+        run: |
+          num=$(gh issue list --label astro-canary --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "The weekly Astro canary failed again: $RUN_URL"
+          else
+            gh issue create --title "Astro canary is failing" --label astro-canary \
+              --body "The weekly Astro canary (the fast gates and e2e suites on astro@latest and on the pre-release tag) failed: $RUN_URL. Later failures are comments on this issue."
+          fi

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "gid://shopify/Collection/1",
+    "handle": "kitchen",
+    "title": "Kitchen",
+    "description": "Things for the kitchen.",
+    "image": {
+      "url": "https://cdn.shopify.com/s/files/fixture/kitchen.jpg",
+      "altText": "Kitchen shelf"
+    }
+  },
+  {
+    "id": "gid://shopify/Collection/2",
+    "handle": "textiles",
+    "title": "Textiles",
+    "description": null,
+    "image": null
+  }
+]

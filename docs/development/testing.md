@@ -1,0 +1,85 @@
+# Testing recommendations
+
+Rules for writing tests in this repo. They come from raising a Stryker mutation score from 77% to about 91% in an earlier project. The tools are described in [quality-tooling.md](quality-tooling.md).
+
+A good test fails when the code changes. Line coverage only shows that the code ran. The mutation score shows whether the tests would notice a change.
+
+## 1. Fixtures and setup
+
+- Build fixtures inside the `it` or in `beforeEach`, never at `describe` level or module level. Stryker measures coverage per test, so code that runs outside a test is not linked to any test, and its mutants are reported as surviving or uncovered.
+- Prefer small per-case helpers (`makeUser(...)`, `makeSite(...)`) to one large shared fixture. A shared fixture hides gaps because every test passes for the same reason.
+- Give each test its own temp folder and output folder.
+- To test a changed-flag or "only this differs" branch, use a fixture where that one thing is the only difference.
+
+## 2. Assert exact values
+
+- Use `toBe` and `toEqual` with the full expected value: error `name` and `message`, response body, status, headers, log arguments, rendered text.
+- `toContain`, `toMatch(/x/)` and `toBeTruthy()` let many mutants pass. Use them only when the exact value really does not matter.
+- `not.toThrow(/x/)` can pass for the wrong reason (another error was thrown). Assert what *does* happen.
+- For character-scanning loops, assert the whole output string.
+- To check how something was written (an attribute instead of a property), spy on the method, for example `setAttribute`.
+
+## 3. Make the behaviour observable
+
+Many surviving mutants are in code whose effect the test cannot see.
+
+- **Guards with the same result on both paths.** Use a fake that returns a real value, then assert it was *not* called.
+- **Path traversal guards.** Create real files where the traversal would land, so a broken guard would serve them.
+- **"Must be skipped" logic.** Give the skipped thing content that would show up in the output if it were read.
+- **Stale answers** (a slow request answering after a newer one). Start request A, start B, then let A answer. Check that A's answer is dropped.
+- **Timing.** Fake the clock (`vi.useFakeTimers`, or two `mockReturnValueOnce` calls on `performance.now`), and use numbers whose rounding shows in the result.
+
+## 4. Inputs: near misses and whole tables
+
+- Regexes and matchers: add near-miss negatives (one character off, the wrong extension, a missing anchor). More positive cases do not kill regex mutants.
+- Lookup tables and alias maps: use `it.each` over the whole table, not one sample row.
+- Limits: test every value from 0 to the limit, and one past it.
+- Outside keys: include `__proto__`, `constructor` and `toString` as inputs wherever a key comes from content, config or a request. See [implementation.md](implementation.md) section 1.
+
+## 5. Dependencies, stubs and fakes
+
+- When tests inject a dependency (`fetch`, a clock, storage), add at least one test that uses the real default.
+- Stub browser APIs that happy-dom lacks on the prototype, and restore the original property descriptor afterwards.
+- Mock `console` when a test checks logging, and restore it in `afterEach`.
+- Framework hooks (Vite plugins, Astro integrations, middleware) are plain functions. Call them directly with `vi.fn()` helpers instead of starting the framework.
+- If a file lists entry points by path, check that each path exists on disk.
+- Vitest quirk: a `vi.fn` that rejects or throws can fail the test even when the code catches the error. Workaround: in the `vi.mock` factory, use a plain function that reads a mutable state object.
+
+## 6. Every source file gets its own test file
+
+A file can score well only through other files' tests and still have no direct test. When you add `foo.ts`, add `foo.test.ts` next to it. Glue with top-level side effects (an entry that mounts the app, a server start file) is covered by the end-to-end suite and left out of the coverage floors and the `mutate` list, in both places.
+
+## 7. UI, end-to-end and browser tests
+
+- Test logic in plain modules first (implementation.md section 5). Component tests come second, and one test file per component is still the rule.
+- DOM tests run under happy-dom, set per file with `// @vitest-environment happy-dom` on the first line.
+- End-to-end and browser suites (Playwright, or Vitest browser mode) cover what only a real browser shows: hydration of islands, routing, focus and keyboard paths, layout breakpoints. Keep them few and stable: each one is slow, and a flaky one is worse than none.
+- A flaky test is a bug. Re-run once; a second failure is real. Never add a retry or a longer timeout without finding the cause.
+- Astro: render real `.astro` components through the container API (`experimental_AstroContainer`) instead of mocking the renderer. It can change in any Astro release, so keep its use in one helper.
+
+## 8. Mutation testing (Stryker)
+
+Stryker runs in CI, not in your task. See [ci-pipeline.md](ci-pipeline.md). The level is set in `tooling/project.config.ts` (`mutation.level`: off, diff or full).
+
+- **Your part:** write the tests as sections 1 to 7 say, make sure the file's tests pass (`npx vitest run <file>`), and push the branch **once the change is reviewable, not after every commit**. The `mutation-diff` job scores the source files you changed. It fails when the changed set is under 75, or a changed file is under 80 (a file's floor can be lowered only by `tooling/mutation-waivers.json`, with a reason and the change that classified the survivors).
+- **Done when:** the survivors of your changed files are killed or classified (equivalent mutant, or noise), and the job is green. The survivors, with the original and the changed code, are in the job log.
+- **Never run `npx stryker run` yourself.** A raw run puts its sandbox inside the repo, where a git call from a test or a mutant can reach the main checkout and change its branch, refs or config. It has happened.
+- **A local run is the exception:** a tight loop on one file that should take under 10 minutes, or while CI is down. Never a full run. Commit first (the script refuses a dirty tree), then from the repo root: `node scripts/stryker-changed.ts --run` (every changed file) or `node scripts/stryker-changed.ts` (the plan only). It runs a copy of `HEAD` in a temp folder with no git repository above it, and copies nothing back if the main checkout changed. If it refuses or reports a change, stop and report its message.
+- Mutants in module-level constants ("static" mutants) often survive under the Vitest runner, because modules are not reloaded for each mutant. Check them by hand and treat them as noise.
+- Floors: coverage 80 lines, 90 functions, 80 branches, 80 statements (root `vitest.config.ts`). Mutation 75 for the changed set and 80 per changed file, 75 for the whole repo; above 90 is healthy.
+
+## 9. Agent and shell notes
+
+- Do not run the full Vitest suite or `npm run check` in agent sessions. Run only the test files for the code you changed.
+- `node -e` and heredocs mangle `\n` and backslashes. Use the Edit or Write tools to change test files, and use absolute paths.
+
+## Checklist for a new test file
+
+- [ ] Fixtures are built per test, not at `describe` level.
+- [ ] Assertions use exact values.
+- [ ] Each guard has a test where breaking it would change the outcome.
+- [ ] Regexes have near-miss negatives, and tables are covered with `it.each`.
+- [ ] Prototype keys are tried wherever outside keys are accepted.
+- [ ] At least one test uses the real default of each injected dependency.
+- [ ] The targeted tests passed locally before the push, and the branch took 2 or 3 pushes.
+- [ ] `mutation-diff` finished on the last push and is green (or the `no-mutation` label is set for an allowed reason), and the survivors were read.

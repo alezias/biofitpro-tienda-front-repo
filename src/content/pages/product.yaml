@@ -1,0 +1,11 @@
+template: "product"
+metaSuffix: " — njX Shop"
+breadcrumbHome: "Home"
+optionsLegend: "Options"
+addToCart: "Add to cart"
+accordion:
+  - title: "Shipping"
+    text: "Free over $75, otherwise $6 flat. Orders leave the warehouse within 48 hours; tracking in your inbox the moment it ships."
+  - title: "Returns"
+    text: "30 days from delivery. Reply to your order email and we'll send a label — no forms, no questions beyond \"what went wrong?\"."
+relatedTitle: "Goes well with"

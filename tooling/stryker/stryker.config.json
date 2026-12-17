@@ -1,0 +1,37 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Docs: https://stryker-mutator.io/docs/stryker-js/configuration/. The exclusions mirror coverage.exclude in vitest.config.ts. Run through scripts/stryker-changed.ts, never npx stryker run.",
+  "packageManager": "npm",
+  "mutate": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.d.ts"
+  ],
+  "reporters": ["html", "clear-text", "progress"],
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "tooling/vitest/vitest.mutation.config.ts",
+    "dir": ".",
+    "related": true
+  },
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "concurrency": 4,
+  "ignorePatterns": [
+    "**/node_modules",
+    "**/dist",
+    "**/.astro",
+    "**/.vitest",
+    "**/coverage",
+    "**/.stryker-tmp",
+    "docs",
+    "internal",
+    "reports"
+  ],
+  "tempDirName": ".stryker-tmp",
+  "thresholds": { "high": 90, "low": 80, "break": 75 },
+  "incremental": true,
+  "incrementalFile": "reports/stryker-incremental.json"
+}

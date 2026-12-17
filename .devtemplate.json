@@ -1,0 +1,419 @@
+{
+  "template": "C:/Users/aleja/DesignWork/DevTemplate/",
+  "commit": "6a1781b167f1b2e5ea1f5c6381f2865347127644",
+  "options": {
+    "name": "biofitpro-store",
+    "title": "BioFitPro EC",
+    "description": "Tienda en línea de BioFitPro EC: nutrición deportiva y suplementos, Quito, Ecuador.",
+    "preset": "astro",
+    "packageManager": "npm",
+    "mutation": "off",
+    "internal": "tracked",
+    "workspaces": false,
+    "opensource": false,
+    "repo": "alezias/biofitpro-tienda-front-repo",
+    "node": "26"
+  },
+  "files": {
+    ".claude/settings.json": {
+      "source": ".claude/settings.json",
+      "owner": "seed",
+      "sha256": "25755be1f81c625eb62b4fd54b63047fc678daf7812dac6a7cb0b43861faa659"
+    },
+    ".editorconfig": {
+      "source": ".editorconfig",
+      "owner": "template",
+      "sha256": "dbba70e1bf179d2f023b05edded24c1895db1f3cec7b253d0aa2255671f72123"
+    },
+    ".gitattributes": {
+      "source": ".gitattributes",
+      "owner": "template",
+      "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c"
+    },
+    ".githooks/pre-commit": {
+      "source": ".githooks/pre-commit",
+      "owner": "template",
+      "sha256": "667a47fcead3500de6f920f0f61fd082f2f51f8a59f9ebfda48dd70f7fb9d82a"
+    },
+    ".githooks/pre-push": {
+      "source": ".githooks/pre-push",
+      "owner": "template",
+      "sha256": "f55280cf703b0af4a2ea67777eda039a6f9eafb6822b60db29e1f66cf80ee701"
+    },
+    ".githooks/reference-transaction": {
+      "source": ".githooks/reference-transaction",
+      "owner": "template",
+      "sha256": "01b4963888227630200d911dc3f86ad3868d7991beb7e0c3bf44afb671f87992"
+    },
+    ".github/ISSUE_TEMPLATE/config.yml": {
+      "source": ".github/ISSUE_TEMPLATE/config.yml",
+      "owner": "seed",
+      "sha256": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb"
+    },
+    ".github/ISSUE_TEMPLATE/feature.yml": {
+      "source": ".github/ISSUE_TEMPLATE/feature.yml",
+      "owner": "seed",
+      "sha256": "e1af12d63d18a3a530993e5ae5063ad6899b9aade232ecc67902fc5c33e94577"
+    },
+    ".github/ISSUE_TEMPLATE/problem.yml": {
+      "source": ".github/ISSUE_TEMPLATE/problem.yml",
+      "owner": "seed",
+      "sha256": "4bb5610b5090d44e9b79bfd24b464e6b9428818dbd43b9d4a09a6a2801567c44"
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "source": ".github/PULL_REQUEST_TEMPLATE.md",
+      "owner": "seed",
+      "sha256": "1d72d8915306702dd6ca65c055cfd301dde0c99ac5030704be266eecf368519c"
+    },
+    ".github/dependabot.yml": {
+      "source": ".github/dependabot.yml",
+      "owner": "seed",
+      "sha256": "fa67eb706c711919131c7010b902a99636486df5db3c80f3a9ffcf4f1054d6e8"
+    },
+    ".github/workflows/astro-canary.yml": {
+      "source": ".github/workflows/astro-canary.yml",
+      "owner": "template",
+      "sha256": "c60115a5bf125ce43d20931580b669fa3864214b562260ec5d768377d1ea78a1"
+    },
+    ".github/workflows/ci.yml": {
+      "source": ".github/workflows/ci.yml",
+      "owner": "template",
+      "sha256": "0488cedadc52b418722cbd8760ae7b3c3890162772da1536387487e6096d3de5"
+    },
+    ".github/workflows/macos.yml": {
+      "source": ".github/workflows/macos.yml",
+      "owner": "template",
+      "sha256": "1d7bce1ec73b890ff37e3a1f43cef1d252d676514d7294917ace625a5e919af5"
+    },
+    ".github/workflows/mutation-branch.yml": {
+      "source": ".github/workflows/mutation-branch.yml",
+      "owner": "template",
+      "sha256": "2a23ed44503e52e1db4b4ee541f7675a6497c73e874ce0693f09194f48769050"
+    },
+    ".github/workflows/mutation-full.yml": {
+      "source": ".github/workflows/mutation-full.yml",
+      "owner": "template",
+      "sha256": "b6ff87a9ba9a73ee29fa3dd7c3d2b2468ab21abaa0865cf8e9680b6831f89bba"
+    },
+    ".github/workflows/security.yml": {
+      "source": ".github/workflows/security.yml",
+      "owner": "template",
+      "sha256": "777b5127c5f3c3699627044e369cbacded6bf17bf5e30b2c7f58f195c29ee825"
+    },
+    ".github/workflows/windows.yml": {
+      "source": ".github/workflows/windows.yml",
+      "owner": "template",
+      "sha256": "3f422495dba34189dae247c6a0131367a6c9dd682b285635f9de9243bc91c42b"
+    },
+    ".node-version": {
+      "source": ".node-version",
+      "owner": "seed",
+      "sha256": "20d2add851bf39edcc6b5e830930f962db7e19dffa2cab8610eed551eda6c302"
+    },
+    "AGENTS.md": {
+      "source": "AGENTS.md",
+      "owner": "seed",
+      "sha256": "909ac7aed986370c3182508168fc9eb328333313cbe8e7b47ea5aa5e897b69a7"
+    },
+    "CLAUDE.md": {
+      "source": "CLAUDE.md",
+      "owner": "seed",
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    "biome.json": {
+      "source": "biome.json",
+      "owner": "seed",
+      "sha256": "85962f2ad67a65865522a5195d5ab6bb7bcb8f34a0654ebc632c483c7587b67a"
+    },
+    "docs/README.md": {
+      "source": "docs/README.md",
+      "owner": "seed",
+      "sha256": "f77df0baf2ba562cfc30a0496d5a2b1681c7dbe508b61df9da16c21efaf2c060"
+    },
+    "docs/decisions.md": {
+      "source": "docs/decisions.md",
+      "owner": "seed",
+      "sha256": "0664ea3d867da9f4b11d6a6c3d69a553b93006c340723c7079728fc253c1498b"
+    },
+    "docs/development.md": {
+      "source": "docs/development.md",
+      "owner": "seed",
+      "sha256": "972ede3d35b8907804312d4eef191296d7581af774d5296fc928e012dcbb39dc"
+    },
+    "docs/development/ci-pipeline.md": {
+      "source": "docs/development/ci-pipeline.md",
+      "owner": "seed",
+      "sha256": "a7862a35a378b77b41a71e4542cf0377c35a59d7afa4e8cac05bc225ebaab206"
+    },
+    "docs/development/implementation.md": {
+      "source": "docs/development/implementation.md",
+      "owner": "seed",
+      "sha256": "757353bf7072c557d6dc17847547f1ea7b2cdb3a8c773194a9131b00d04c0254"
+    },
+    "docs/development/quality-tooling.md": {
+      "source": "docs/development/quality-tooling.md",
+      "owner": "seed",
+      "sha256": "3340086a19db91de3f163e5f745dbb968ca765471e05169c07318adc220a4e52"
+    },
+    "docs/development/testing.md": {
+      "source": "docs/development/testing.md",
+      "owner": "seed",
+      "sha256": "c4c2ad0300dbd4b6e25caf3cd2dcc99c1d20906de35d4d13c74c389fe4bbe0f8"
+    },
+    "internal/Designs/SYSTEM-DESIGN.md": {
+      "source": "internal/Designs/SYSTEM-DESIGN.md",
+      "owner": "seed",
+      "sha256": "6cec47e4a9eb231534150f69a39d6c1e617090c921ea9bf8411a30fa6636bb18"
+    },
+    "internal/Guidelines/README.md": {
+      "source": "internal/Guidelines/README.md",
+      "owner": "seed",
+      "sha256": "b2776f1fb80cd786a69e3c315f80325eedfb3b52a8250f9935b0845cbca7dd74"
+    },
+    "internal/Handoffs/HANDOFF-TEMPLATE.md": {
+      "source": "internal/Handoffs/HANDOFF-TEMPLATE.md",
+      "owner": "seed",
+      "sha256": "370e266a4f0148bd4740b97ebcdcb8c914f4753746ac09fcb34fec2059ee967c"
+    },
+    "internal/Historic/README.md": {
+      "source": "internal/Historic/README.md",
+      "owner": "seed",
+      "sha256": "aab21605e78216ecedb784f7e148b209eb434da1a143ad0d747958582ad78aac"
+    },
+    "internal/README.md": {
+      "source": "internal/README.md",
+      "owner": "seed",
+      "sha256": "62be0ef59bd819cb3de301c4d3b4ef83e1751b352b39a862ab44962950d3a3bc"
+    },
+    "internal/Roles/Architect.md": {
+      "source": "internal/Roles/Architect.md",
+      "owner": "seed",
+      "sha256": "8f266e521553e4011e77418f82fbf2edfbd94611c6abb9ebad22d9c8421e5472"
+    },
+    "internal/Roles/Builder.md": {
+      "source": "internal/Roles/Builder.md",
+      "owner": "seed",
+      "sha256": "56483e0efcdc6896e3f6e619576ce21eeda487232c959ed0771eaeb8e0b0406e"
+    },
+    "internal/Roles/Foundation.md": {
+      "source": "internal/Roles/Foundation.md",
+      "owner": "seed",
+      "sha256": "0a6f6f84bc518e0c2550f6ff8aa0d251e4a2101f78ee716a38bf917cb40fdad4"
+    },
+    "internal/Roles/Lead.md": {
+      "source": "internal/Roles/Lead.md",
+      "owner": "seed",
+      "sha256": "b627ac05ec1f374b106db291ec5d7ed5fcb544715fdc7e2060e8688c0aea88dc"
+    },
+    "internal/Roles/Reviewer.md": {
+      "source": "internal/Roles/Reviewer.md",
+      "owner": "seed",
+      "sha256": "d9c88aafe37707d1a8ee6420fc45cdfd43c95fee92ee9abdf956977014c61a94"
+    },
+    "internal/Workplans/WORKPLAN-TEMPLATE.md": {
+      "source": "internal/Workplans/WORKPLAN-TEMPLATE.md",
+      "owner": "seed",
+      "sha256": "73fad0156640bfba3c8e5651ee5dbffbce9f91c908a6c0fb079e9cd7b9597f59"
+    },
+    "knip.json": {
+      "source": "knip.json",
+      "owner": "seed",
+      "sha256": "1403a623a76948a769db5abe831596ab7319ce2b40feea51a91d19d40a4ac11d"
+    },
+    "scripts/check-comment-ids.test.ts": {
+      "source": "scripts/check-comment-ids.test.ts",
+      "owner": "template",
+      "sha256": "bcb98dcd02142f7cf5664d73df7420d5f731c81603b64e5e92ddfa018bc829dc"
+    },
+    "scripts/check-comment-ids.ts": {
+      "source": "scripts/check-comment-ids.ts",
+      "owner": "template",
+      "sha256": "075ed51d20953bc0c965d550fecd60adccc7ee8453cc8b00c8a0ed79c9399d96"
+    },
+    "scripts/check.ts": {
+      "source": "scripts/check.ts",
+      "owner": "template",
+      "sha256": "8e8f7a2e41dc77bc318ee0cf5e42f0ce709afa265d12a4a90bfe2b030462ec5e"
+    },
+    "scripts/graph.ts": {
+      "source": "scripts/graph.ts",
+      "owner": "template",
+      "sha256": "7f49819065629b052d43ced92f4f69be2a01436c6f8632b41c688e9b6149fb34"
+    },
+    "scripts/lib/link-modules.test.ts": {
+      "source": "scripts/lib/link-modules.test.ts",
+      "owner": "template",
+      "sha256": "e70190ab6721a05bc2035592b259ea84c9b8bb957918e9dec556f7dc7b5c48dc"
+    },
+    "scripts/lib/link-modules.ts": {
+      "source": "scripts/lib/link-modules.ts",
+      "owner": "template",
+      "sha256": "98b8325588427570decadf42c8fc72da63fe68b6f28496f6fe8b34161fc9db0f"
+    },
+    "scripts/lib/project-config.test.ts": {
+      "source": "scripts/lib/project-config.test.ts",
+      "owner": "template",
+      "sha256": "d45046534f05ee3731bba6d8755b36079608b71c1fec9683123939439c55a0a0"
+    },
+    "scripts/lib/project-config.ts": {
+      "source": "scripts/lib/project-config.ts",
+      "owner": "template",
+      "sha256": "84c9a5f64b4a379ec255d60d5145177df8b98705d21b0c1535ddb4a4b50b726d"
+    },
+    "scripts/lib/stryker-plan.test.ts": {
+      "source": "scripts/lib/stryker-plan.test.ts",
+      "owner": "template",
+      "sha256": "f266f88df4ab599b8550aa879b4801e8bb1fc797f5b915c6ab31ea51917c7fd3"
+    },
+    "scripts/lib/stryker-plan.ts": {
+      "source": "scripts/lib/stryker-plan.ts",
+      "owner": "template",
+      "sha256": "b5954dc62b3362381108464a0cf287cef440063dbd391bb53275748f9cd50788"
+    },
+    "scripts/lib/stryker-reports.test.ts": {
+      "source": "scripts/lib/stryker-reports.test.ts",
+      "owner": "template",
+      "sha256": "604b76280275b800129b64677ea7e8f8fe06c2364e57ec75f96c947d7a35fc02"
+    },
+    "scripts/lib/stryker-reports.ts": {
+      "source": "scripts/lib/stryker-reports.ts",
+      "owner": "template",
+      "sha256": "e453eaf5d2626b2725ec9827f8527c3f6a235850553cb0b1eab72e683e5d4513"
+    },
+    "scripts/lib/stryker-score.test.ts": {
+      "source": "scripts/lib/stryker-score.test.ts",
+      "owner": "template",
+      "sha256": "cb3d58ab3e3c48a6b360a55ff4315e80891ef6a22fbaf036e0845b6a033664f4"
+    },
+    "scripts/lib/stryker-score.ts": {
+      "source": "scripts/lib/stryker-score.ts",
+      "owner": "template",
+      "sha256": "43f23809960f162010f17b9d5a88d2c408d9bdc8342797a4fb7a4b2ec33e4b44"
+    },
+    "scripts/lib/stryker-timing.test.ts": {
+      "source": "scripts/lib/stryker-timing.test.ts",
+      "owner": "template",
+      "sha256": "503eaeeb6aaa41c53c54e86485346607245f56c757229ae088cc79644d13c607"
+    },
+    "scripts/lib/stryker-timing.ts": {
+      "source": "scripts/lib/stryker-timing.ts",
+      "owner": "template",
+      "sha256": "5dcd812a59441300428581b8253352e3290bec9835094478d88ab63aafc537d7"
+    },
+    "scripts/stryker-changed.test.ts": {
+      "source": "scripts/stryker-changed.test.ts",
+      "owner": "template",
+      "sha256": "0e45f74cb6e86e403a7102e49f696d0c8810efe1b075c29320d59dacc7fdf4bb"
+    },
+    "scripts/stryker-changed.ts": {
+      "source": "scripts/stryker-changed.ts",
+      "owner": "template",
+      "sha256": "a591b097b557e1ef3027be66e8b5d8646c0d19109ae73690878c0975f3690d21"
+    },
+    "scripts/stryker-run.mjs": {
+      "source": "scripts/stryker-run.mjs",
+      "owner": "template",
+      "sha256": "29f63131208150fce7cc29ebcdd92080136b6be7719894ec1eb01a7d1cdde273"
+    },
+    "scripts/stryker-summary.ts": {
+      "source": "scripts/stryker-summary.ts",
+      "owner": "template",
+      "sha256": "7456461aa49bff1f88320bece45f94a4afe814bfc7bc6582a699bab94a2a97ed"
+    },
+    "scripts/trend.test.ts": {
+      "source": "scripts/trend.test.ts",
+      "owner": "template",
+      "sha256": "5112a85d44d7a7da6793b83f02a829cb8037178f089759e504c8aac33da17946"
+    },
+    "scripts/trend.ts": {
+      "source": "scripts/trend.ts",
+      "owner": "template",
+      "sha256": "28119aad510709b8ae1b55185914f13dd85a95271d8314478f07d24244b3091c"
+    },
+    "scripts/worktree.test.ts": {
+      "source": "scripts/worktree.test.ts",
+      "owner": "template",
+      "sha256": "e8d34ff850d808e1c79c010fab031c8a9e8889ecb63a05cc75ad6163f90480d4"
+    },
+    "scripts/worktree.ts": {
+      "source": "scripts/worktree.ts",
+      "owner": "template",
+      "sha256": "18a740c86d3e2069645cb151d1372e967e430384cc486965b09306374c1e6210"
+    },
+    "tooling/dependency-cruiser/dependency-cruiser-graph.cjs": {
+      "source": "tooling/dependency-cruiser/dependency-cruiser-graph.cjs",
+      "owner": "template",
+      "sha256": "27e59919dcbbc91716006587828a2f7da8a21719486a7e2a4d57fe40852d64fc"
+    },
+    "tooling/dependency-cruiser/dependency-cruiser.cjs": {
+      "source": "tooling/dependency-cruiser/dependency-cruiser.cjs",
+      "owner": "seed",
+      "sha256": "17712a3001e62507bfefe0ea74e17558fc2c5727affdad64675ddd4760434bc6"
+    },
+    "tooling/mutation-waivers.json": {
+      "source": "tooling/mutation-waivers.json",
+      "owner": "seed",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "tooling/project.config.ts": {
+      "source": "tooling/project.config.ts",
+      "owner": "seed",
+      "sha256": "6c92fedd5e045bec94d2f422038255dcc88824ca3b8de0ae5830e5ccc9c20aba"
+    },
+    "tooling/security/gitleaks.toml": {
+      "source": "tooling/security/gitleaks.toml",
+      "owner": "seed",
+      "sha256": "9ca9a2445867e0589681f449ff23e8f02e0acbc2c7cc5ce94d311464e1d82b77"
+    },
+    "tooling/security/osv-scanner.toml": {
+      "source": "tooling/security/osv-scanner.toml",
+      "owner": "seed",
+      "sha256": "14479ce4ea265017c5abfe7939f6178763ebd0d8c1951276f366774e13e64934"
+    },
+    "tooling/stryker/stryker.config.json": {
+      "source": "tooling/stryker/stryker.config.json",
+      "owner": "seed",
+      "sha256": "117cf9ffc8f7f3f389d772e83e2a4f3ac57596b9591de7fbe675bd17dc4eb514"
+    },
+    "tooling/stryker/stryker.group.config.mjs": {
+      "source": "tooling/stryker/stryker.group.config.mjs",
+      "owner": "template",
+      "sha256": "ba2aa532132ea76fa186bd4dfcf961e3acad9752e03acf92cf375fb08188358f"
+    },
+    "tooling/tsconfig.scripts.json": {
+      "source": "tooling/tsconfig.scripts.json",
+      "owner": "template",
+      "sha256": "48331b90f51bb9c15db7c3e95e4977d87d443697ae1d6914101e425cf8d28547"
+    },
+    "tooling/vitest/vitest.mutation.config.ts": {
+      "source": "tooling/vitest/vitest.mutation.config.ts",
+      "owner": "template",
+      "sha256": "d328f7382b28d8463cf0cc21d910b0fbbe88d315182755948cc68397a71c4374"
+    },
+    "vitest.app.config.ts": {
+      "source": "vitest.app.config.ts",
+      "owner": "seed",
+      "sha256": "cafc37ebefa97e742fd1e16bc3a722fc40215ffe5eb766dda4f47627bd95d2f5"
+    },
+    "vitest.config.ts": {
+      "source": "vitest.config.ts",
+      "owner": "seed",
+      "sha256": "69c45f3f867de12e5b700824fe154c691a7bbb1c3268bac9225374d54063560a"
+    },
+    "vitest.projects.ts": {
+      "source": "vitest.projects.ts",
+      "owner": "seed",
+      "sha256": "69e48dd5a0af1c3cb29a3d9e4a699107ca76880e5bc339ea5d387336a02f7fc3"
+    },
+    "README.md": {
+      "source": "README.md",
+      "owner": "seed",
+      "sha256": "eda5c94366944819c4f0d5503548569ba46b7430f1bcc269b0bec04430437ccd"
+    },
+    ".gitignore": {
+      "source": "gitignore.template",
+      "owner": "seed",
+      "sha256": "7f0d028b72671da35dcb4899beb3e7a9137462d7f23fe9d1e991e99b4fd45755"
+    }
+  }
+}

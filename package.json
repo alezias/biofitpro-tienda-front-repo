@@ -1,0 +1,64 @@
+{
+  "name": "biofitpro-store",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Tienda en línea de BioFitPro EC: nutrición deportiva y suplementos, Quito, Ecuador.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test:shopify": "node scripts/test-shopify-fixture.mjs",
+    "split-catalog": "node scripts/split-catalog.mjs",
+    "sku:next": "node scripts/sku-next.mjs",
+    "test": "vitest run",
+    "format": "biome format --write",
+    "check": "node scripts/check.ts",
+    "coverage": "vitest run --coverage",
+    "lint": "biome lint",
+    "format:check": "biome format",
+    "knip": "knip",
+    "depcruise": "depcruise src --config tooling/dependency-cruiser/dependency-cruiser.cjs",
+    "check:comments": "node scripts/check-comment-ids.ts",
+    "audit": "osv-scanner scan source -L package-lock.json --config tooling/security/osv-scanner.toml",
+    "graph": "node scripts/graph.ts",
+    "worktree": "node scripts/worktree.ts",
+    "preinstall": "node scripts/worktree.ts guard",
+    "typecheck:scripts": "tsc -p tooling/tsconfig.scripts.json",
+    "typecheck": "astro sync && tsc --noEmit && tsc -p tooling/tsconfig.scripts.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alezias/biofitpro-tienda-front-repo.git"
+  },
+  "dependencies": {
+    "@nanostores/persistent": "^0.10.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^7.3.3",
+    "nanostores": "^0.11.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@swc/core": "1.16.22",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "dependency-cruiser": "18.9.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "js-yaml": "^4.3.3",
+    "knip": "6.50.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "qs": "~6.16.2",
+    "css-what": "^8.1.0"
+  }
+}

@@ -1,0 +1,32 @@
+template: "contacts"
+meta:
+  title: "Contacts — njX Shop"
+  description: "Questions about an order, sizing or wholesale — write to njX Shop."
+title: "Talk to us"
+text: "Orders, sizing, wholesale, or just to tell us what to make next. A human answers — usually within a day."
+cards:
+  email:
+    title: "Email"
+    address: "hello@example.com"
+    note: "Order number in the subject speeds things up."
+  warehouse:
+    title: "Warehouse"
+    lines:
+      - "Unit 4, 12 Roastery Lane"
+      - "Portland, OR — by appointment"
+  elsewhere:
+    title: "Elsewhere"
+    links:
+      - label: "GitHub"
+        href: "https://github.com"
+      - label: "Instagram"
+        href: "https://instagram.com"
+form:
+  nameLabel: "Name"
+  namePlaceholder: "Alex Builder"
+  emailLabel: "Email"
+  emailPlaceholder: "you@work.com"
+  messageLabel: "Message"
+  messagePlaceholder: "What's on your mind?"
+  submitLabel: "Send message"
+  demoNote: "Demo mode — the form isn't wired to a backend. Point it at your email service or an API route."

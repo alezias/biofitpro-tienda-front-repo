@@ -1,0 +1,167 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const getCollection = vi.fn();
+const getEntry = vi.fn();
+vi.mock('astro:content', () => ({ getCollection, getEntry }));
+
+const {
+  getCollectionByHandle,
+  getProduct,
+  listCollections,
+  listProducts,
+  toCollection,
+  toProduct,
+} = await import('./content');
+
+const usd = (amount: number) => ({ amount, currency: 'USD' });
+const productEntry = (
+  id: string,
+  over: Record<string, unknown> = {},
+  body = '',
+) =>
+  ({
+    id,
+    body,
+    rendered: undefined,
+    data: {
+      title: id,
+      sku: `BFP-PRO-00${id.length}`,
+      images: [{ src: { src: `/${id}.webp` }, alt: id }],
+      price: usd(10),
+      variants: [
+        {
+          id: 'v',
+          sku: 's',
+          title: 'Default',
+          price: usd(10),
+          available: true,
+          extra: 1,
+        },
+      ],
+      tags: [],
+      categories: [{ collection: 'categories', id: 'proteinas' }, 'plain'],
+      reviewNote: 'internal',
+      catalogPage: 3,
+      ...over,
+    },
+  }) as never;
+
+beforeEach(() => {
+  getCollection.mockReset();
+  getEntry.mockReset();
+});
+
+describe('toProduct', () => {
+  it('maps the entry and leaves the internal fields out', () => {
+    const p = toProduct(productEntry('whey'));
+    expect(p).toMatchObject({
+      id: 'whey',
+      handle: 'whey',
+      collectionHandles: ['proteinas', 'plain'],
+      images: [{ src: '/whey.webp', alt: 'whey' }],
+    });
+    expect(JSON.stringify(p)).not.toContain('internal');
+    expect(p.variants[0]).not.toHaveProperty('extra');
+  });
+
+  it('uses an explicit id, a string image source and the description field', () => {
+    const p = toProduct(
+      productEntry('x', {
+        id: 'custom',
+        description: 'Given',
+        images: [{ src: '/s.webp', alt: '' }],
+      }),
+    );
+    expect(p.id).toBe('custom');
+    expect(p.description).toBe('Given');
+    expect(p.images[0]?.src).toBe('/s.webp');
+  });
+
+  it('derives plain text from the Markdown body', () => {
+    const p = toProduct(
+      productEntry(
+        'x',
+        {},
+        '# Hola **mundo**\n\n![a](i.png) [link](u) <b>b</b>',
+      ),
+    );
+    expect(p.description).toBe('Hola mundo link b');
+  });
+
+  it('prefers descriptionHtml, then the rendered body', () => {
+    expect(
+      toProduct(productEntry('x', { descriptionHtml: '<p>a</p>' }))
+        .descriptionHtml,
+    ).toBe('<p>a</p>');
+    const entry = productEntry('x') as { rendered?: unknown };
+    entry.rendered = { html: '<p>r</p>' };
+    expect(toProduct(entry as never).descriptionHtml).toBe('<p>r</p>');
+  });
+});
+
+describe('toCollection', () => {
+  it('maps a category with and without image', () => {
+    const entry = (data: object) =>
+      ({
+        id: 'proteinas',
+        data: { title: 'P', description: 'd', ...data },
+      }) as never;
+    expect(toCollection(entry({}))).toEqual({
+      id: 'proteinas',
+      handle: 'proteinas',
+      title: 'P',
+      description: 'd',
+      image: undefined,
+    });
+    expect(
+      toCollection(entry({ image: { src: { src: '/c.webp' }, alt: 'c' } }))
+        .image,
+    ).toEqual({ src: '/c.webp', alt: 'c' });
+  });
+});
+
+describe('listing', () => {
+  const entries = () => [
+    productEntry('b', { order: 2 }),
+    productEntry('a', { order: 2 }),
+    productEntry('c', { order: 1 }),
+    productEntry('z', { categories: [] }),
+  ];
+
+  it('orders by `order`, then by id, unordered last', async () => {
+    getCollection.mockResolvedValue(entries());
+    expect((await listProducts()).map((p) => p.handle)).toEqual([
+      'c',
+      'a',
+      'b',
+      'z',
+    ]);
+  });
+
+  it('filters by collection and limits', async () => {
+    getCollection.mockResolvedValue(entries());
+    expect(
+      (await listProducts({ collection: 'proteinas' })).map((p) => p.handle),
+    ).toEqual(['c', 'a', 'b']);
+    getCollection.mockResolvedValue(entries());
+    expect(await listProducts({ limit: 2 })).toHaveLength(2);
+  });
+
+  it('gets one product, or null', async () => {
+    getEntry.mockResolvedValueOnce(productEntry('whey'));
+    expect((await getProduct('whey'))?.handle).toBe('whey');
+    getEntry.mockResolvedValueOnce(undefined);
+    expect(await getProduct('nope')).toBeNull();
+  });
+
+  it('lists and gets categories', async () => {
+    const cat = (id: string, order?: number) =>
+      ({ id, data: { title: id, description: '', order } }) as never;
+    getCollection.mockResolvedValue([cat('b', 2), cat('a', 1)]);
+    expect((await listCollections()).map((c) => c.handle)).toEqual(['a', 'b']);
+    getEntry.mockResolvedValueOnce(cat('a', 1));
+    expect((await getCollectionByHandle('a'))?.handle).toBe('a');
+    getEntry.mockResolvedValueOnce(undefined);
+    expect(await getCollectionByHandle('x')).toBeNull();
+  });
+});

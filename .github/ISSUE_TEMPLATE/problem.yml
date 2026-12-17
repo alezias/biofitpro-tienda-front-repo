@@ -1,0 +1,26 @@
+name: Problem report
+description: Something did not work as expected
+title: "[Problem]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you clicked or typed, in order. Name the page if you can.
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and its version
+      placeholder: for example Windows 11 or macOS 15
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and its version
+      placeholder: for example Chrome 140

@@ -1,0 +1,8 @@
+id: "c3"
+title: "Coffee"
+skuCode: "COF"
+description: "Fuel. Freshly roasted, honestly priced."
+order: 2
+image:
+  src: "../../assets/products/midnight-roast.jpg"
+  alt: "Coffee — Midnight Roast bag"

@@ -1,0 +1,12 @@
+{
+  "emoji": "🎉",
+  "title": "Thanks for the order!",
+  "text": "This is a demo store, so nothing was charged. A confirmation would normally land in your inbox in a minute.",
+  "starLabel": "View your orders",
+  "starHref": "/account",
+  "keepLabel": "Keep browsing",
+  "madeByLabel": "Built with Astro",
+  "madeByHref": "https://astro.build",
+  "moreLabel": "Browse the shop →",
+  "moreHref": "/"
+}

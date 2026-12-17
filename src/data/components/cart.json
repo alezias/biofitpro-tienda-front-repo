@@ -1,0 +1,13 @@
+{
+  "ariaDrawer": "Shopping cart",
+  "clearLabel": "Clear all",
+  "ariaClear": "Clear cart",
+  "ariaClose": "Close cart",
+  "emptyLine1": "Your cart is empty.",
+  "emptyLine2": "Everything ships free over $75.",
+  "subtotalLabel": "Subtotal",
+  "shippingNote": "Shipping and taxes calculated at checkout.",
+  "checkoutLabel": "Checkout",
+  "checkoutPreparing": "Preparing checkout…",
+  "checkoutFailedPrefix": "Checkout failed: "
+}

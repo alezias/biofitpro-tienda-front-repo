@@ -1,0 +1,65 @@
+template: "home"
+meta: {}
+hero:
+  title: "Good gear for long builds."
+  text: "Heavyweight tees, walnut desk goods and coffee roasted the week it ships. Small-batch things for the hours nobody sees."
+  ctaPrimary:
+    label: "Shop apparel"
+    href: "/collections/apparel"
+  ctaSecondary:
+    label: "Fresh coffee"
+    href: "/collections/coffee"
+  note: "Ships worldwide from one small warehouse. 30-day returns, no forms."
+  image:
+    src: "../../assets/pages/hero.jpg"
+    alt: "Walnut desk setup with laptop and coffee"
+themeBar:
+  text: "This store is a free Astro theme."
+  cta:
+    label: "Get it on GitHub"
+    href: "https://github.com"
+  cta2:
+    label: "All themes & Pro"
+    href: "https://example.com"
+collections:
+  title: "Shop by collection"
+products:
+  title: "Everything we make"
+  countLabel: "products"
+values:
+  - title: "Made to be used up"
+    text: "220 gsm cotton, solid walnut, merino felt. Materials that wear in, not out."
+  - title: "Roasted this week"
+    text: "Coffee leaves the roaster on Monday and your doorstep by Friday. Date on every bag."
+  - title: "Returns without forms"
+    text: "30 days, reply to your order email, done. If it's not right, it goes back."
+quote:
+  text: "“The hoodie survived two winters and a hundred deploys. The coffee is the reason the deploys shipped.”"
+  author: "Jamie R., customer since 2024"
+colophon:
+  eyebrow: "njx-store · free ecommerce theme for Astro"
+  title: "This whole store is a theme. Take it."
+  text: "Everything you just clicked — cart, search, favorites, dark mode, checkout — is njx-store Lite, a static storefront you can fork today. Point one env var at your Shopify store and these same pages rebuild from your real catalog, hosted checkout included."
+  ctaPrimary:
+    label: "Get the theme on GitHub"
+    href: "https://github.com"
+  ctaSecondary:
+    label: "How it works"
+    href: "/about#theme"
+  ctaThemes:
+    label: "All themes & Pro"
+    href: "https://example.com"
+  stack:
+    - strong: "Astro 5 + Tailwind v4"
+      text: "— 18 static pages, zero client framework"
+    - strong: "Node.js build"
+      text: "— data layer runs at build time, ships pure HTML"
+    - strong: "Shopify Storefront API"
+      text: "— live products, cart and hosted checkout"
+    - strong: "Cloudflare Pages"
+      text: "— deploys in seconds on the free tier"
+  env:
+    prefix: "COMMERCE_PROVIDER="
+    value: "shopify"
+    copyValue: "COMMERCE_PROVIDER=shopify"
+    copiedLabel: "Copied ✓"

@@ -1,0 +1,452 @@
+# Content model
+
+The master glossary of every editable field in the store: what each key is, its type,
+whether it is required, what it does, and its **Spanish label** for the CMS form.
+
+- **Keys stay in English** (they are code). The values a store fills in, and the labels editors
+  see, are in Spanish.
+- **Source of truth:** `src/content.config.ts`. The schemas it uses live in `src/lib/commerce/schema.ts`
+  (catalog) and `src/lib/pages/schema.ts` (page copy). Every field there has a Zod `.describe()`
+  with the explanation below, so the text sits beside the schema. If the two disagree, the schema wins;
+  fix this file.
+- **JSON copy files** (`src/data/components/*.json`) and **settings** (`src/data/settings/*.json`) have no
+  schema: the CMS builds their forms from the values. They are listed here too.
+- **INTERNAL** marks a field that editors see in the CMS but that is never shown on the site.
+
+**Notation.**
+- **Type:** `text`, `number`, `integer`, `yes/no`, `image`, `money` (amount + currency), `link`
+  (label + href), `group` (an object with fields of its own), `list of …`.
+- **Paths:** a dot path is a field inside a group (`hero.title`); `[]` is each item of a list
+  (`variants[].sku`).
+- **Req.:** ✓ required; – optional; "default X" is optional, and X when left out.
+
+## Labels in AnangkeCMS
+
+AnangkeCMS does not read labels or help text from the template:
+
+- **Labels:** the CMS shows each field's **key** as its label, unless the CMS repo says otherwise. Per-store
+  labels (and widgets, hidden fields) are **UI hints** in the CMS repository, in
+  `preview-render-server/sites/<site>.config.ts` under `uiHints`, keyed `<collection>.<path>`:
+
+  ```ts
+  uiHints: {
+    'products.title': { label: 'Nombre' },
+    'products.variants[].sku': { label: 'SKU de la variante' },
+    'products.reviewNote': { label: 'Nota de revisión (interna)', widget: 'textarea' },
+  },
+  ```
+
+- **This file is the master.** When the CMS is set up for a store, the hints are copied from the
+  "Etiqueta (ES)" column below. A label change is made here first, then copied.
+- **Help text:** `.describe()` text is *not* shown in the CMS form today. I checked AnangkeCMS read-only:
+  the form takes labels from `ui.label` or the key (`cms-contract/src/field-tree.ts`). It renders a
+  hint line under a field only for its own messages, such as a missing image file
+  (`cms-editor/src/ui/fields/field-frame.tsx`). The JSON schema carries the `description`, but nothing
+  reads it. So the descriptions serve developers and this glossary until the CMS shows them.
+- `data:` documents (the JSON files) have no schema, so they can get labels only through hints.
+
+---
+
+## Catalog
+
+### `products`: one product per file
+
+`src/content/products/<handle>.md`. The file name is the URL handle (`/products/<handle>`). The fields
+are the frontmatter; the Markdown text below it is the product description shown on the product page.
+With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the files are not used.
+
+| Key | Type | Req. | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- | --- |
+| `id` | text | – | Internal id. Defaults to the file name. | ID interno |
+| `title` | text | ✓ | Product name, as shown on the site. | Nombre |
+| `sku` | text | ✓ | Product SKU: `<PREFIX>-<CATEGORY CODE>-<NUMBER>`, e.g. `BFP-PRO-001`. Unique in the catalog; the code must be one of the product's categories' `skuCode`. `npm run sku:next -- <CODE>` gives the next free one. | SKU |
+| `description` | text | – | Plain-text summary for search results and link previews. Empty: taken from the description text. | Resumen (buscadores) |
+| `descriptionHtml` | text | – | Description as HTML, filled by Shopify. Local products use the Markdown text instead. | Descripción HTML (Shopify) |
+| `images` | list of group | default `[]` | Product photos; the first is the main one. | Fotos |
+| `images[].src` | image | ✓ | The photo: a file under `src/assets/` (local) or a URL (Shopify). | Imagen |
+| `images[].alt` | text | default `""` | Describes the photo for screen readers and search engines. | Texto alternativo |
+| `price` | money | ✓ | Price shown on cards: the lowest variant price. | Precio |
+| `price.amount` | number | ✓ | Amount, e.g. `45` or `12.5`. | Monto |
+| `price.currency` | text | default `USD` | ISO 4217 code, e.g. `USD`. | Moneda |
+| `compareAtPrice` | money | – | Former price. When set and higher than `price`, the product shows as on sale. | Precio anterior |
+| `variants` | list of group | ✓ (≥ 1) | What the customer chooses from (size, flavor…). | Variantes |
+| `variants[].id` | text | ✓ | Unique id of the variant; the cart uses it. Don't change it once orders exist. | ID de la variante |
+| `variants[].sku` | text | ✓ | The product's SKU, optionally with `-SUFFIX` (`BFP-PRO-001-CHOC`). Without a suffix: the product's only variant. | SKU de la variante |
+| `variants[].title` | text | ✓ | What the customer picks, e.g. `M`, `Chocolate`. `Default` for a single-variant product (not shown). | Nombre de la variante |
+| `variants[].price` | money | ✓ | Price of this variant. | Precio de la variante |
+| `variants[].available` | yes/no | default yes | Whether it can be bought. No: shown crossed out. | Disponible |
+| `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
+| `categories` | list of category | default `[]` | Categories the product is listed in (picked from `categories`). | Categorías |
+| `order` | number | – | Position in listings, lower first. Without it: after the ordered ones, by file name. | Orden |
+| `reviewNote` | text | – | **INTERNAL.** A note for editors, e.g. "the combo photo shows an item the list omits". Never shown on the site. | Nota de revisión (interna) |
+| `catalogPage` | integer ≥ 1 | – | **INTERNAL.** The page of the source (PDF) catalog this product is on. Never shown on the site. | Página del catálogo (interna) |
+| *(Markdown body)* | text | – | The description on the product page (Markdown: paragraphs, lists, bold). | Descripción |
+
+### `categories`: one category per file
+
+`src/content/categories/<handle>.yaml`. The file name is the URL handle (`/collections/<handle>`).
+
+| Key | Type | Req. | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- | --- |
+| `id` | text | – | Internal id. Defaults to the file name. | ID interno |
+| `title` | text | ✓ | Category name, as shown on the site. | Nombre |
+| `description` | text | default `""` | Short text under the category title. | Descripción |
+| `image` | group | – | Picture of the category on the home page. | Imagen |
+| `image.src` | image | ✓ | The picture (a file under `src/assets/`, or a URL from Shopify). | Imagen |
+| `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
+| `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
+| `order` | number | – | Position in listings, lower first. | Orden |
+
+---
+
+## Page copy
+
+One collection, `pages`: one file per page in `src/content/pages/`. Each file's `template` field says
+which page it is, and picks that page's fields (a Zod discriminated union, `pagesSchema` in
+`src/lib/pages/schema.ts`). In the CMS the documents are `pages/<file name>`, and each shows only
+its page's fields. Pages read them with `getPage('<file name>')`. All fields are required unless marked.
+
+- **`template`:** set it to the file name (`home.yaml` has `template: "home"`). `getPage` fails the
+  build when they differ. When a page file is created in the CMS, the CMS asks for the type first;
+  pick the one matching the file name. The CMS does not show the field afterwards.
+- **UI hints** for page fields are keyed `pages.<path>`, e.g. `'pages.hero.title': { label: 'Título' }`.
+  A hint applies to every page type that has that path.
+
+- **Shared shapes:**
+  - `meta` is `{ title?, description? }` for search engines.
+  - A **link** is `{ label, href }`.
+  - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
+- **HTML fields:** fields ending in `Html` may contain HTML links.
+- **Placeholders:** `{n}` and `{title}` are filled in by the page; keep them.
+
+**Shared fields** (wherever they appear):
+
+| Key | Type | Req. | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- | --- |
+| `template` | choice | ✓ | Which page the file is (`home`, `about`, …). Same as the file name; set once. | Tipo de página |
+| `meta` | group | ✓ | Search engines and link previews. | SEO |
+| `meta.title` | text | – | Browser tab and search-result title. Empty: the site default. | Título SEO |
+| `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. | Descripción SEO |
+| `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
+| `….href` (in a link) | text | ✓ | Where it goes: a path (`/about`) or a full URL. | Enlace |
+| `….src` (in an image) | image | ✓ | The image file. | Imagen |
+| `….alt` (in an image) | text | default `""` | Describes the image for screen readers. | Texto alternativo |
+
+### `home.yaml` (`template: "home"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `hero` | group | Top banner of the home page. | Portada |
+| `hero.title` | text | Main heading. | Título |
+| `hero.text` | text | Paragraph under the heading. | Texto |
+| `hero.ctaPrimary` | link | Main button. | Botón principal |
+| `hero.ctaSecondary` | link | Second button. | Botón secundario |
+| `hero.note` | text | Small print under the buttons. | Nota |
+| `hero.image` | image | Large picture beside the heading. | Imagen |
+| `themeBar` | group | Strip under the banner. | Franja |
+| `themeBar.text` | text | Text of the strip. | Texto |
+| `themeBar.cta` | link | First link. | Enlace 1 |
+| `themeBar.cta2` | link | Second link. | Enlace 2 |
+| `collections.title` | text | Heading of the categories section. | Título de categorías |
+| `products.title` | text | Heading of the products section. | Título de productos |
+| `products.countLabel` | text | Text after the number of products, e.g. "productos". | Texto del contador |
+| `values` | list of group | Short blocks on what the store stands for. | Valores |
+| `values[].title` | text | Heading. | Título |
+| `values[].text` | text | Paragraph. | Texto |
+| `quote.text` | text | The quote. | Cita |
+| `quote.author` | text | Who said it. | Autor |
+| `colophon` | group | Closing section of the home page. | Cierre |
+| `colophon.eyebrow` | text | Small line above the heading. | Antetítulo |
+| `colophon.title` | text | Heading. | Título |
+| `colophon.text` | text | Paragraph. | Texto |
+| `colophon.ctaPrimary` | link | Main button. | Botón principal |
+| `colophon.ctaSecondary` | link | Second button. | Botón secundario |
+| `colophon.ctaThemes` | link | Third link. | Enlace adicional |
+| `colophon.stack` | list of group | List of highlighted items. | Lista destacada |
+| `colophon.stack[].strong` | text | Highlighted word. | Palabra destacada |
+| `colophon.stack[].text` | text | Text after it. | Texto |
+| `colophon.env` | group | Copyable line. | Línea copiable |
+| `colophon.env.prefix` | text | Text before the value. | Prefijo |
+| `colophon.env.value` | text | Value shown. | Valor mostrado |
+| `colophon.env.copyValue` | text | Value the copy button copies. | Valor copiado |
+| `colophon.env.copiedLabel` | text | Shown after copying, e.g. "¡Copiado!". | Texto al copiar |
+
+### `collection.yaml` (`template: "collection"`) (every category page)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `metaSuffix` | text | Added after the category name in the browser tab, e.g. " — Mi Tienda". | Sufijo del título |
+| `allTag` | text | Filter chip that shows every product, e.g. "Todos". | Filtro "todos" |
+| `sortLabel` | text | Label of the sort menu. | Etiqueta de orden |
+| `sortOptions` | list of group | Sort menu options. | Opciones de orden |
+| `sortOptions[].value` | text | Internal value; keep as is. | Valor (interno) |
+| `sortOptions[].label` | text | Option text. | Texto |
+| `emptyCollection` | text | Shown when the category has no products. | Categoría vacía |
+| `emptyFilter` | text | Shown when the filter matches nothing. | Filtro sin resultados |
+
+### `product.yaml` (`template: "product"`) (every product page)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `metaSuffix` | text | Added after the product name in the browser tab. | Sufijo del título |
+| `breadcrumbHome` | text | First item of the breadcrumb, e.g. "Inicio". | Migas: inicio |
+| `optionsLegend` | text | Label above the variant buttons, e.g. "Sabor". | Título de variantes |
+| `addToCart` | text | Add-to-cart button. | Botón agregar al carrito |
+| `accordion` | list of group | Fold-out blocks under the description (envío, devoluciones…), on every product. | Bloques desplegables |
+| `accordion[].title` | text | Heading. | Título |
+| `accordion[].text` | text | Paragraph. | Texto |
+| `relatedTitle` | text | Heading of the related products. | Título de relacionados |
+
+### `about.yaml` (`template: "about"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `hero.title` | text | Main heading. | Título |
+| `hero.paragraphs` | list of text | Paragraphs under the heading. | Párrafos |
+| `hero.image` | image | Picture beside the text. | Imagen |
+| `numbers` | list of group | Key figures. | Cifras |
+| `numbers[].num` | text | The figure, e.g. "12k". | Cifra |
+| `numbers[].label` | text | What it counts. | Descripción |
+| `themeBlock` | group | Highlighted block. | Bloque destacado |
+| `themeBlock.eyebrow` | text | Small line above the heading. | Antetítulo |
+| `themeBlock.title` | text | Heading. | Título |
+| `themeBlock.textHtml` | text | Paragraph; may contain HTML links. | Texto (HTML) |
+| `themeBlock.cta` | link | Button. | Botón |
+| `themeBlock.howTitle` | text | Heading of the list. | Título de la lista |
+| `themeBlock.howItemsHtml` | list of text | List items; may contain HTML. | Puntos de la lista (HTML) |
+| `cta` | group | Closing call to action. | Llamado final |
+| `cta.title` | text | Heading. | Título |
+| `cta.text` | text | Paragraph. | Texto |
+| `cta.button` | link | Button. | Botón |
+
+### `contacts.yaml` (`template: "contacts"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `title` | text | Main heading. | Título |
+| `text` | text | Paragraph under the heading. | Texto |
+| `cards.email.title` | text | Email card heading. | Correo: título |
+| `cards.email.address` | text | Email address. | Correo: dirección |
+| `cards.email.note` | text | Small print. | Correo: nota |
+| `cards.warehouse.title` | text | Address card heading. | Dirección: título |
+| `cards.warehouse.lines` | list of text | Address lines. | Dirección: líneas |
+| `cards.elsewhere.title` | text | Links card heading. | Redes: título |
+| `cards.elsewhere.links` | list of link | Social and other links. | Redes: enlaces |
+| `form.nameLabel` | text | Name field label. | Formulario: etiqueta nombre |
+| `form.namePlaceholder` | text | Name field example text. | Formulario: ejemplo nombre |
+| `form.emailLabel` | text | Email field label. | Formulario: etiqueta correo |
+| `form.emailPlaceholder` | text | Email field example text. | Formulario: ejemplo correo |
+| `form.messageLabel` | text | Message field label. | Formulario: etiqueta mensaje |
+| `form.messagePlaceholder` | text | Message field example text. | Formulario: ejemplo mensaje |
+| `form.submitLabel` | text | Send button. | Formulario: botón enviar |
+| `form.demoNote` | text | Note under the form. | Formulario: nota |
+
+### `faq.yaml` (`template: "faq"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `title` | text | Main heading. | Título |
+| `introHtml` | text | Paragraph under the heading; may contain HTML links. | Introducción (HTML) |
+| `items` | list of group | Questions and answers. | Preguntas |
+| `items[].q` | text | Question. | Pregunta |
+| `items[].a` | text | Answer. | Respuesta |
+
+### `account.yaml` (`template: "account"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `tabs.login` | text | Sign-in tab. | Pestaña ingresar |
+| `tabs.register` | text | Sign-up tab. | Pestaña registrarse |
+| `login` / `register` | group | Sign-in / sign-up panel. | Panel ingresar / registrarse |
+| `login.title`, `register.title` | text | Heading. | Título |
+| `login.sub`, `register.sub` | text | Line under the heading. | Subtítulo |
+| `login.submit`, `register.submit` | text | Button. | Botón |
+| `login.demoNote`, `register.demoNote` | text | Note under the button. | Nota |
+| `fields.nameLabel` | text | Name field label. | Etiqueta nombre |
+| `fields.namePlaceholder` | text | Name field example text. | Ejemplo nombre |
+| `fields.emailLabel` | text | Email field label. | Etiqueta correo |
+| `fields.emailPlaceholder` | text | Email field example text. | Ejemplo correo |
+| `fields.passwordLabel` | text | Password field label. | Etiqueta contraseña |
+| `fields.passwordPlaceholder` | text | Password field example text. | Ejemplo contraseña |
+| `fields.remember` | text | "Remember me" checkbox. | Recordarme |
+| `fields.forgot` | text | "Forgot password" link. | ¿Olvidaste tu contraseña? |
+| `pageNote` | text | Note at the bottom of the page. | Nota de la página |
+
+### `favorites.yaml` (`template: "favorites"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `title` | text | Main heading. | Título |
+| `subEmpty` | text | Line under the heading when nothing is saved. | Subtítulo sin favoritos |
+| `subCountOne` | text | Line for one saved product; `{n}` is the number. | Subtítulo (1 favorito) |
+| `subCountMany` | text | Line for several; `{n}` is the number. | Subtítulo (varios favoritos) |
+| `ariaRemove` | text | Screen-reader text of the remove button; `{title}` is the product name. | Texto accesible "quitar" |
+| `empty.icon` | text | Emoji or symbol. | Vacío: ícono |
+| `empty.title` | text | Heading. | Vacío: título |
+| `empty.text` | text | Paragraph. | Vacío: texto |
+| `empty.cta` | link | Button. | Vacío: botón |
+
+### `not-found.yaml` (`template: "not-found"`) (the 404 page)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `title` | text | Main heading. | Título |
+| `text` | text | Paragraph. | Texto |
+| `ctaPrimary` | link | Main button. | Botón principal |
+| `ctaSecondary` | link | Second button. | Botón secundario |
+
+### `privacy.yaml` and `terms.yaml` (`template: "privacy"` / `"terms"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `title` | text | Main heading. | Título |
+| `updated` | text | "Last updated" line. | Última actualización |
+| `sections` | list of group | Sections of the document, in order. | Secciones |
+| `sections[].h` | text | Section heading. | Título de la sección |
+| `sections[].p` | text | Section text. | Texto de la sección |
+
+---
+
+## Settings
+
+JSON files in `src/data/settings/`, read by code (not shown as page text). In the CMS they are the
+documents `data:src/data/settings/<file>`. All keys are required.
+
+### `whatsapp.json`: WhatsApp checkout (`CHECKOUT_PROVIDER=whatsapp`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `phone` | text | The store's WhatsApp number, international format (`+593 99 123 4567`). Only digits are used. Empty: checkout shows `missingPhoneMessage`. | Número de WhatsApp |
+| `header` | text | First line of the order message. | Saludo |
+| `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
+| `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
+| `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
+| `footer` | text | Last line; may be empty. | Despedida |
+| `missingPhoneMessage` | text | Shown in the cart while `phone` is empty. | Aviso sin número |
+
+### `sku.json`: SKU format
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `prefix` | text | The store's SKU prefix, e.g. `BFP`. Changing it invalidates every existing SKU. | Prefijo de SKU |
+| `minDigits` | integer | Minimum digits of the SKU number, zero-padded (3 → `001`). | Dígitos del número |
+
+---
+
+## Shell copy (components)
+
+JSON files in `src/data/components/`, imported by the layout and components (re-exported by
+`src/constants/components.ts`). In the CMS they are the documents `data:src/data/components/<file>`.
+The cart drawer's script also imports `cart.json` and `whatsapp.json` in the browser. That copy shows
+the published values: in the CMS preview, a draft of it shows in the page's HTML but not in text
+the script writes (the empty-cart lines, the checkout button states).
+All keys are required; keep the shape (a list stays a list).
+
+### `site.json`: the store
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `name` | text | Store name, in the header and drawers. | Nombre de la tienda |
+| `defaultTitle` | text | Browser-tab title of pages that set none. | Título por defecto |
+| `defaultDescription` | text | Search/preview text of pages that set none. | Descripción por defecto |
+| `logoDark` | text | Logo for light backgrounds: a path under `public/`. | Logo (fondo claro) |
+| `logoLight` | text | Logo for dark backgrounds: a path under `public/`. | Logo (fondo oscuro) |
+| `repoUrl` | text | Not used by any page today (left from the theme's demo). | Enlace al repositorio |
+| `authorUrl` | text | Not used by any page today (left from the theme's demo). | Enlace del autor |
+| `themesUrl` | text | Not used by any page today (left from the theme's demo). | Enlace de temas |
+
+### `announcement.json`: top bar
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `text` | text | Announcement text. | Anuncio |
+| `linkLabel` | text | Link text. | Texto del enlace |
+| `linkHref` | text | Link target. | Enlace |
+
+### `header.json`
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `navLinks` | list of link | Main menu. | Menú principal |
+| `aria.search` | text | Screen-reader name of the search button. | Accesible: buscar |
+| `aria.account` | text | … of the account button. | Accesible: cuenta |
+| `aria.favorites` | text | … of the favorites button. | Accesible: favoritos |
+| `aria.theme` | text | … of the light/dark button. | Accesible: tema |
+| `aria.cart` | text | … of the cart button. | Accesible: carrito |
+| `aria.menu` | text | … of the mobile menu button. | Accesible: menú |
+
+### `nav-drawer.json`: mobile menu
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `ariaDrawer` | text | Screen-reader name of the menu. | Accesible: menú |
+| `ariaClose` | text | … of its close button. | Accesible: cerrar |
+| `home` | link | Home link. | Inicio |
+| `collections` | list of link | Category links. | Categorías |
+| `pages` | list of link | Other page links. | Páginas |
+| `footer.builtWithLabel` | text | "Built with" text. | Pie: "hecho con" |
+| `footer.libLabel` / `footer.libHref` | text | First footer link. | Pie: enlace 1 |
+| `footer.starLabel` / `footer.starHref` | text | Second footer link. | Pie: enlace 2 |
+
+### `footer.json`
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `tagline` | text | Line under the logo. | Lema |
+| `columns` | list of group | Link columns. | Columnas |
+| `columns[].title` | text | Column heading. | Título de la columna |
+| `columns[].links` | list of link | Its links. | Enlaces |
+| `legalLinks` | list of link | Privacy, terms… at the very bottom. | Enlaces legales |
+
+### `search.json`
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `placeholder` | text | Example text of the search box. | Texto de ejemplo |
+| `escHint` | text | Key hint to close, e.g. "Esc". | Tecla para cerrar |
+| `emptyText` | text | Shown when nothing matches. | Sin resultados |
+
+### `cart.json`: cart drawer
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `ariaDrawer` | text | Screen-reader name of the cart. | Accesible: carrito |
+| `clearLabel` | text | "Clear all" button. | Vaciar |
+| `ariaClear` | text | Its screen-reader name. | Accesible: vaciar |
+| `ariaClose` | text | Close button's screen-reader name. | Accesible: cerrar |
+| `emptyLine1` | text | First line of an empty cart. | Carrito vacío (línea 1) |
+| `emptyLine2` | text | Second line of an empty cart. | Carrito vacío (línea 2) |
+| `subtotalLabel` | text | "Subtotal" label. | Subtotal |
+| `shippingNote` | text | Note under the subtotal. | Nota de envío |
+| `checkoutLabel` | text | Checkout button. | Botón finalizar compra |
+| `checkoutPreparing` | text | Button text while Shopify checkout loads. | Preparando pago |
+| `checkoutFailedPrefix` | text | Before the error when checkout fails. | Prefijo de error |
+
+### `product-card.json`
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `saleBadge` | text | Badge on products on sale. | Etiqueta de oferta |
+| `addToCart` | text | Quick-add button. | Agregar al carrito |
+| `ariaFav` | text | Screen-reader text of the favorite button; `{title}` is the product name. | Accesible: favorito |
+| `ariaAdd` | text | Screen-reader text of the quick-add button; `{title}` is the product name. | Accesible: agregar |
+
+### `thanks-modal.json`: shown after checkout when no checkout is connected
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `emoji` | text | Big symbol at the top. | Emoji |
+| `title` | text | Heading. | Título |
+| `text` | text | Paragraph. | Texto |
+| `starLabel` / `starHref` | text | First button. | Botón 1 |
+| `keepLabel` | text | "Keep browsing" button (closes the window). | Seguir comprando |
+| `madeByLabel` / `madeByHref` | text | Small link. | Enlace pequeño |
+| `moreLabel` / `moreHref` | text | Last link. | Enlace final |

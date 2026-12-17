@@ -1,0 +1,15 @@
+# gitleaks config: scanned by .githooks/pre-commit (staged changes), by ci.yml `fast` (the whole tree) and by hand
+# (`gitleaks git . --config tooling/security/gitleaks.toml`). Default rules plus the allowlist below.
+title = "biofitpro-store"
+
+[extend]
+useDefault = true
+
+# Exact fake values in test fixtures, so a real secret added to the same files is still caught. Add one regex per
+# fake value; never a whole path.
+# [[allowlists]]
+# description = "Fake test values that look like keys"
+# regexTarget = "secret"
+# regexes = [
+#   '''^fake-secret-for-tests-0123456789$''',
+# ]

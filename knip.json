@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["osv-scanner"],
+  "entry": [
+    "scripts/*.{ts,mjs}",
+    "scripts/**/*.test.ts",
+    "tooling/**/*.{ts,mjs,cjs}",
+    "vitest.*.ts"
+  ],
+  "ignoreDependencies": ["@swc/core"],
+  "stryker": {
+    "config": ["tooling/stryker/stryker.*.{json,mjs}"]
+  }
+}

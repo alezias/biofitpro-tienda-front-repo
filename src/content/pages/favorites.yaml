@@ -1,0 +1,16 @@
+template: "favorites"
+meta:
+  title: "Favorites — njX Shop"
+  description: "Products you saved for later."
+title: "Favorites"
+subEmpty: "Everything you save, in one place."
+empty:
+  icon: "♡"
+  title: "Nothing saved yet"
+  text: "Tap the heart on any product and it will wait for you here."
+  cta:
+    label: "Browse the store"
+    href: "/"
+subCountOne: "{n} product saved for later."
+subCountMany: "{n} products saved for later."
+ariaRemove: "Remove {title} from favorites"

@@ -1,0 +1,37 @@
+# Weekly unit run on Windows. Not a required check: a red run here is the signal. Development happens on Windows and
+# CI gates on Linux, so the other systems get a weekly look. Add a quick e2e smoke step once the project has one.
+name: windows
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit tests on Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Unit tests and coverage floors
+        run: npm run coverage
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-coverage
+          path: reports/coverage
+          retention-days: 14
+          if-no-files-found: ignore

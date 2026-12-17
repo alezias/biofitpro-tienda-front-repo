@@ -1,0 +1,191 @@
+[
+  {
+    "id": "gid://shopify/Product/1",
+    "handle": "fixture-mug",
+    "title": "Fixture Mug",
+    "description": "Fixture Mug from the fixture store.",
+    "descriptionHtml": "<p><strong>Fixture Mug</strong> from the fixture store.</p>",
+    "tags": [
+      "fixture"
+    ],
+    "images": {
+      "nodes": [
+        {
+          "url": "https://cdn.shopify.com/s/files/fixture/fixture-mug.jpg",
+          "altText": null
+        }
+      ]
+    },
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "12",
+        "currencyCode": "EUR"
+      }
+    },
+    "compareAtPriceRange": {
+      "minVariantPrice": {
+        "amount": "0",
+        "currencyCode": "EUR"
+      }
+    },
+    "variants": {
+      "nodes": [
+        {
+          "id": "gid://shopify/ProductVariant/11",
+          "sku": "FIX-FIXTURE-MUG-1",
+          "title": "Default Title",
+          "availableForSale": true,
+          "price": {
+            "amount": "12",
+            "currencyCode": "EUR"
+          }
+        },
+        {
+          "id": "gid://shopify/ProductVariant/12",
+          "sku": "FIX-FIXTURE-MUG-2",
+          "title": "Large",
+          "availableForSale": false,
+          "price": {
+            "amount": "17",
+            "currencyCode": "EUR"
+          }
+        }
+      ]
+    },
+    "collections": {
+      "nodes": [
+        {
+          "handle": "kitchen"
+        }
+      ]
+    }
+  },
+  {
+    "id": "gid://shopify/Product/2",
+    "handle": "fixture-apron",
+    "title": "Fixture Apron",
+    "description": "Fixture Apron from the fixture store.",
+    "descriptionHtml": "<p><strong>Fixture Apron</strong> from the fixture store.</p>",
+    "tags": [
+      "fixture"
+    ],
+    "images": {
+      "nodes": [
+        {
+          "url": "https://cdn.shopify.com/s/files/fixture/fixture-apron.jpg",
+          "altText": null
+        }
+      ]
+    },
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "30",
+        "currencyCode": "EUR"
+      }
+    },
+    "compareAtPriceRange": {
+      "minVariantPrice": {
+        "amount": "40",
+        "currencyCode": "EUR"
+      }
+    },
+    "variants": {
+      "nodes": [
+        {
+          "id": "gid://shopify/ProductVariant/21",
+          "sku": "FIX-FIXTURE-APRON-1",
+          "title": "Default Title",
+          "availableForSale": true,
+          "price": {
+            "amount": "30",
+            "currencyCode": "EUR"
+          }
+        },
+        {
+          "id": "gid://shopify/ProductVariant/22",
+          "sku": "FIX-FIXTURE-APRON-2",
+          "title": "Large",
+          "availableForSale": false,
+          "price": {
+            "amount": "35",
+            "currencyCode": "EUR"
+          }
+        }
+      ]
+    },
+    "collections": {
+      "nodes": [
+        {
+          "handle": "kitchen"
+        },
+        {
+          "handle": "textiles"
+        }
+      ]
+    }
+  },
+  {
+    "id": "gid://shopify/Product/3",
+    "handle": "fixture-towel",
+    "title": "Fixture Towel",
+    "description": "Fixture Towel from the fixture store.",
+    "descriptionHtml": "<p><strong>Fixture Towel</strong> from the fixture store.</p>",
+    "tags": [
+      "fixture"
+    ],
+    "images": {
+      "nodes": [
+        {
+          "url": "https://cdn.shopify.com/s/files/fixture/fixture-towel.jpg",
+          "altText": null
+        }
+      ]
+    },
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "9.5",
+        "currencyCode": "EUR"
+      }
+    },
+    "compareAtPriceRange": {
+      "minVariantPrice": {
+        "amount": "0",
+        "currencyCode": "EUR"
+      }
+    },
+    "variants": {
+      "nodes": [
+        {
+          "id": "gid://shopify/ProductVariant/31",
+          "sku": null,
+          "title": "Default Title",
+          "availableForSale": true,
+          "price": {
+            "amount": "9.5",
+            "currencyCode": "EUR"
+          }
+        },
+        {
+          "id": "gid://shopify/ProductVariant/32",
+          "sku": "FIX-FIXTURE-TOWEL-2",
+          "title": "Large",
+          "availableForSale": false,
+          "price": {
+            "amount": "14.5",
+            "currencyCode": "EUR"
+          }
+        }
+      ]
+    },
+    "collections": {
+      "nodes": [
+        {
+          "handle": "textiles"
+        },
+        {
+          "handle": "frontpage"
+        }
+      ]
+    }
+  }
+]

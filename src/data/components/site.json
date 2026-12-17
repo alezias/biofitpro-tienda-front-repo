@@ -1,0 +1,10 @@
+{
+  "name": "njx-shop",
+  "defaultTitle": "njX Shop — good gear for long builds",
+  "defaultDescription": "Demo storefront for astro-njx-store: apparel, desk goods and coffee. Astro + Tailwind, local content files out of the box, Shopify with two env vars.",
+  "logoDark": "/logo/njx-shop-dark.png",
+  "logoLight": "/logo/njx-shop-light.png",
+  "repoUrl": "https://github.com",
+  "authorUrl": "https://example.com",
+  "themesUrl": "https://example.com"
+}

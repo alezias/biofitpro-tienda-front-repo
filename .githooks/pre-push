@@ -1,0 +1,20 @@
+#!/bin/sh
+# Direct pushes to main are refused: code, config and public docs change through a pull request.
+# Two exceptions: the first push, which creates main on the remote, and a push whose every changed file is under internal/ (the internal record, when it is tracked in this
+# repo) may go straight to main. When internal/ is a separate private repo it has its own main and no such hook.
+# Git passes one line per ref on stdin: <local ref> <local sha> <remote ref> <remote sha>. Only repos
+# whose core.hooksPath is .githooks run this hook. Never bypass it with --no-verify.
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r _local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  # The first push creates main; the ruleset is set up after it.
+  [ "$remote_sha" = "$zero" ] && [ "$local_sha" != "$zero" ] && continue
+  if [ "$local_sha" != "$zero" ] && [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    outside=$(git diff --name-only "$remote_sha" "$local_sha" | grep -v '^internal/' || true)
+    [ -z "$outside" ] && continue
+  fi
+  echo "pre-push: refused, main changes only through a pull request (internal/-only pushes excepted). Push a task branch and open one." >&2
+  status=1
+done
+exit $status

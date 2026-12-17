@@ -1,0 +1,24 @@
+{
+  "navLinks": [
+    {
+      "label": "Apparel",
+      "href": "/collections/apparel"
+    },
+    {
+      "label": "Desk",
+      "href": "/collections/desk"
+    },
+    {
+      "label": "Coffee",
+      "href": "/collections/coffee"
+    }
+  ],
+  "aria": {
+    "search": "Search",
+    "account": "Account",
+    "favorites": "Favorites",
+    "theme": "Toggle theme",
+    "cart": "Open cart",
+    "menu": "Open menu"
+  }
+}

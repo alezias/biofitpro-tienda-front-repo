@@ -1,0 +1,20 @@
+#!/bin/sh
+# Fast gates before every commit (a few seconds); the rest runs in `npm run check` and in CI.
+# Enable per clone: git config core.hooksPath .githooks
+set -e
+# A private internal record cloned to internal/ (git-ignored) must never be tracked by this repo.
+if git check-ignore -q internal && [ -n "$(git ls-files -- ':(icase)internal')" ]; then
+  echo "pre-commit: refused, internal/ is git-ignored but tracked. Run: git rm -r --cached internal" >&2
+  exit 1
+fi
+# Secrets first: fastest gate, and a pushed secret cannot be undone.
+# Install: winget install Gitleaks.Gitleaks (config: tooling/security/gitleaks.toml).
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks not found. Install it: winget install Gitleaks.Gitleaks (then restart the shell)" >&2
+  exit 1
+fi
+gitleaks git --staged --config tooling/security/gitleaks.toml --redact --no-banner
+npm run typecheck
+npm run lint
+npm run format:check
+npm run depcruise

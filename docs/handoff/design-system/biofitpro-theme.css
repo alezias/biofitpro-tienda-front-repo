@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+
+/* Fraunces (48pt, SuperSoft) is self-hosted: copy the four files from the
+   fonts/ folder next to this file into the Astro project's public/fonts/. */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces-MediumItalic.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces-SemiBoldItalic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ── BioFitPro design tokens ────────────────────────────────────
+   Warm off-white ground + forest ink + catalog olive brand green.
+   Headlines: Fraunces italic (self-hosted, SOFT 100 built in) · UI/body: Manrope (load from
+   Google Fonts in the Layout head). Source of truth: the BioFitPro design
+   system; see design-system.md. */
+@theme {
+  --color-surface: #f7f8f2;
+  --color-surface-sage: #eaf0e1;
+  --color-surface-raised: #ffffff;
+  --color-plinth: #eef2e6;
+  --color-plinth-deep: #dfe8d3;
+  --color-surface-inverse: #1e3318;
+  --color-ink: #1c2419;
+  --color-ink-muted: #5b6656;
+  --color-on-inverse: #ffffff;
+  --color-on-inverse-muted: #a9b5a2;
+  --color-line: #d8dfcd;
+  --color-border-input: #7f8f75;
+  --color-primary: #477029;
+  --color-primary-hover: #3d6323;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #dce6cf;
+  --color-sage: #658b49;
+  --color-sage-light: #c0ceb0;
+  --color-lime: #8ac125;
+  --color-leaf-deep: #186f28;
+  --color-whatsapp: #25d366;
+  --color-on-whatsapp: #0b3d1e;
+  --color-offer: #ff6300;
+  --color-on-offer: #1c2419;
+  --color-success: #276b2b;
+  --color-success-soft: #e3f1e2;
+  --color-error: #b3261e;
+  --color-error-soft: #fbe4e2;
+  --color-cat-kids: #fd7f21;
+  --color-cat-kids-soft: #f5f4a8;
+  --color-cat-fem: #a8338f;
+  --color-cat-fem-soft: #ebc1e0;
+  --color-cat-masc: #364292;
+  --color-cat-masc-soft: #b7c2ef;
+
+  /* njX template names, re-pointed so existing components pick up the brand */
+  --color-paper: #f7f8f2;
+  --color-tile: #eef2e6;
+  --color-muted: #5b6656;
+  --color-pine: #477029;
+  --color-pine-deep: #3d6323;
+  --color-pine-soft: #dce6cf;
+
+  --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-heading);
+  --font-sans: var(--font-body);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 24px;
+  --radius-plinth: 20px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(28,36,25,0.06), 0 8px 24px rgba(28,36,25,0.06);
+  --shadow-lift: 0 2px 4px rgba(28,36,25,0.06), 0 18px 40px rgba(28,36,25,0.12);
+  --shadow-packshot: 0 24px 24px -16px rgba(28,36,25,0.28);
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #477029;
+
+  /* Type scale (desktop; see design-system.md for mobile sizes) */
+  --text-display: 64px;
+  --text-display--line-height: 68px;
+  --text-h1: 48px;
+  --text-h1--line-height: 54px;
+  --text-h2: 38px;
+  --text-h2--line-height: 44px;
+  --text-h3: 26px;
+  --text-h3--line-height: 32px;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 0.16em;
+  --text-price: 20px;
+  --text-price--line-height: 24px;
+  --text-price-lg: 36px;
+  --text-price-lg--line-height: 40px;
+}
+
+/* Dark theme = re-mapped tokens; every bg-surface/text-ink utility follows. */
+.dark {
+  --color-surface: #131a12;
+  --color-surface-sage: #1a2418;
+  --color-surface-raised: #1f2a1d;
+  --color-plinth: #263323;
+  --color-plinth-deep: #2e3d2a;
+  --color-surface-inverse: #0c120b;
+  --color-ink: #eef2e8;
+  --color-ink-muted: #a9b5a2;
+  --color-on-inverse: #eef2e8;
+  --color-on-inverse-muted: #a9b5a2;
+  --color-line: #33402f;
+  --color-border-input: #7d8c74;
+  --color-primary: #8db86a;
+  --color-primary-hover: #a3c985;
+  --color-on-primary: #10200a;
+  --color-primary-soft: #26361f;
+  --color-sage: #5e8244;
+  --color-sage-light: #3a4d33;
+  --color-lime: #9ed13a;
+  --color-leaf-deep: #4f9a5b;
+  --color-whatsapp: #25d366;
+  --color-on-whatsapp: #0b3d1e;
+  --color-offer: #ff8a3d;
+  --color-on-offer: #1c2419;
+  --color-success: #86c98a;
+  --color-success-soft: #1d3320;
+  --color-error: #f2b8b5;
+  --color-error-soft: #3b1c1a;
+  --color-cat-kids: #fd7f21;
+  --color-cat-kids-soft: #3a3a1c;
+  --color-cat-fem: #a8338f;
+  --color-cat-fem-soft: #3a1f35;
+  --color-cat-masc: #4553b0;
+  --color-cat-masc-soft: #1f2547;
+  --color-paper: #131a12;
+  --color-tile: #263323;
+  --color-muted: #a9b5a2;
+  --color-pine: #8db86a;
+  --color-pine-deep: #a3c985;
+  --color-pine-soft: #26361f;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.3);
+  --shadow-lift: 0 2px 4px rgba(0,0,0,0.4), 0 18px 40px rgba(0,0,0,0.45);
+  --shadow-packshot: 0 24px 24px -16px rgba(0,0,0,0.6);
+  --shadow-focus: 0 0 0 2px #131a12, 0 0 0 4px #8db86a;
+}
