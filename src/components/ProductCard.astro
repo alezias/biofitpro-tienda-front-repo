@@ -9,7 +9,7 @@ import type { Product } from '../lib/commerce';
 import { PRODUCT_CARD as T } from '../constants/components';
 import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
-import { cardBadges, cardMeta, priceIsFrom, usd } from '../lib/catalog/card';
+import { cardBadges, cardMeta, hasChoices, priceIsFrom, usd } from '../lib/catalog/card';
 import Badge from './ui/Badge.astro';
 import Price from './ui/Price.astro';
 import Icon from './icons/Icon.astro';
@@ -24,6 +24,10 @@ const badges = cardBadges(product);
 const soldOut = badges.includes('agotado');
 const meta = cardMeta(product);
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
+// A product with a choice (flavor or option) opens its page; the others add their one variant here.
+const opensProduct = hasChoices(product) && !soldOut;
+const ADD_CLASS =
+  'relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-on-primary motion-safe:transition hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted';
 
 const cartLine = JSON.stringify({
   variantId: firstAvailable?.id ?? product.id,
@@ -88,16 +92,24 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
     <div class="mt-auto flex items-center justify-between gap-2 pt-3">
       <Price value={usd(product.price.amount)} from={priceIsFrom(product)} />
-      <button
-        type="button"
-        data-cart-line={cartLine}
-        data-quick-add
-        disabled={soldOut}
-        aria-label={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
-        class="relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-on-primary motion-safe:transition hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted"
-      >
-        <Icon name="plus" size={20} strokeWidth={2} />
-      </button>
+      {
+        opensProduct ? (
+          <a href={routes.product(product.handle)} aria-label={fill(T.ariaChoose, { title: product.title })} class={ADD_CLASS}>
+            <Icon name="plus" size={20} strokeWidth={2} />
+          </a>
+        ) : (
+          <button
+            type="button"
+            data-cart-line={cartLine}
+            data-quick-add
+            disabled={soldOut}
+            aria-label={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
+            class={ADD_CLASS}
+          >
+            <Icon name="plus" size={20} strokeWidth={2} />
+          </button>
+        )
+      }
     </div>
   </div>
 </article>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Product, ProductVariant } from '../commerce';
-import { cardBadges, cardMeta, priceIsFrom, usd } from './card';
+import { cardBadges, cardMeta, hasChoices, priceIsFrom, usd } from './card';
 
 const money = (amount: number) => ({ amount, currency: 'USD' });
 
@@ -204,5 +204,17 @@ describe('cardBadges', () => {
       variants: [variant(1, { available: false })],
     });
     expect(cardBadges(p)).toEqual(['combo', 'oferta', 'envio', 'agotado']);
+  });
+});
+
+describe('hasChoices', () => {
+  it.each([
+    [0, false],
+    [1, false],
+    [2, true],
+    [5, true],
+  ])('is %s variant(s) -> %s', (count, expected) => {
+    const variants = Array.from({ length: count }, (_, i) => variant(i + 1));
+    expect(hasChoices(makeProduct({ variants }))).toBe(expected);
   });
 });

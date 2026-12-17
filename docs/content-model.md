@@ -238,14 +238,21 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `metaSuffix` | text | Added after the category name in the browser tab, e.g. " — Mi Tienda". | Sufijo del título |
-| `allTag` | text | Filter chip that shows every product, e.g. "Todos". | Filtro "todos" |
-| `sortLabel` | text | Label of the sort menu. | Etiqueta de orden |
-| `sortOptions` | list of group | Sort menu options. | Opciones de orden |
-| `sortOptions[].value` | text | Internal value; keep as is. | Valor (interno) |
+| `metaSuffix` | text | Added after the page name in the browser tab, e.g. " — BioFitPro". | Sufijo del título |
+| `homeLabel` | text | First item of the breadcrumb: the home page, e.g. "Inicio". | Inicio (migas) |
+| `shopLabel` | text | Name of the store: the title of the Tienda page and its breadcrumb item, e.g. "Tienda". | Tienda |
+| `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
+| `categoriesLabel` | text | Accessible name of the row of category chips, e.g. "Categorías". | Accesible: categorías |
+| `allLabel` | text | Chip that shows every product, e.g. "Todos". | Filtro "todos" |
+| `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". | Combos |
+| `freeShippingBadge` | text | Badge in the page header. `{threshold}` becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}". | Envío gratis |
+| `sortLabel` | text | Label of the sort menu, e.g. "Ordenar". | Etiqueta de orden |
+| `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden |
+| `sortOptions[].value` | text | Internal value: `popular`, `price-asc` or `price-desc`. Keep as is. | Valor (interno) |
 | `sortOptions[].label` | text | Option text. | Texto |
-| `emptyCollection` | text | Shown when the category has no products. | Categoría vacía |
-| `emptyFilter` | text | Shown when the filter matches nothing. | Filtro sin resultados |
+| `resultCount` | text | Count above the grid. `{shown}` and `{total}` are filled in, e.g. "Mostrando {shown} de {total} productos". | Contador |
+| `loadMoreLabel` | text | Button under the grid that shows the next page of products, e.g. "Ver más productos". | Ver más |
+| `emptyCollection` | text | Shown when the list has no products. | Categoría vacía |
 
 ### `product.yaml` (`template: "product"`) (every product page)
 
@@ -461,6 +468,7 @@ All keys are required; keep the shape (a list stays a list).
 | `addToCart` | text | Quick-add button. | Agregar al carrito |
 | `ariaFav` | text | Screen-reader text of the favorite button; `{title}` is the product name. | Accesible: favorito |
 | `ariaAdd` | text | Screen-reader text of the quick-add button; `{title}` is the product name. | Accesible: agregar |
+| `ariaChoose` | text | Screen-reader text of the link to a product with several variants (it opens the product page); `{title}` is the product name. | Accesible: elegir opciones |
 
 ### `thanks-modal.json`: shown after checkout when no checkout is connected
 

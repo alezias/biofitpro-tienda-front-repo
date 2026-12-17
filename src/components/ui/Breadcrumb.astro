@@ -1,0 +1,38 @@
+---
+/**
+ * The route of a page as links, from the home page down to this page. The last item is the page
+ * itself: it has no link and is marked as the current page.
+ */
+interface Props {
+  items: { label: string; href?: string }[];
+  ariaLabel: string;
+  class?: string;
+}
+
+const { items, ariaLabel, class: className } = Astro.props;
+---
+
+<nav aria-label={ariaLabel} class:list={['text-[14px] leading-5 text-ink-muted', className]}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {
+      items.map((item, index) => (
+        <li class="flex items-center gap-2">
+          {index > 0 && (
+            <span aria-hidden="true" class="text-border-input">
+              /
+            </span>
+          )}
+          {item.href ? (
+            <a href={item.href} class="rounded-sm hover:text-ink hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-focus">
+              {item.label}
+            </a>
+          ) : (
+            <span aria-current="page" class="font-medium text-ink">
+              {item.label}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

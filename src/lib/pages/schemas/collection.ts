@@ -1,22 +1,51 @@
-/** The `collection` page (every category page): src/content/pages/collection.yaml. */
+/**
+ * The listing pages (Tienda, each category, Combos): src/content/pages/collection.yaml. Each label
+ * with {n} placeholders is filled in by the page (see src/lib/text.ts).
+ */
 import { z } from 'astro/zod';
+import { SORT_MODES } from '../../catalog/listing';
 import { text } from '../shared';
 
 export const collectionSchema = () =>
   z.object({
     metaSuffix: text(
-      'Added after the category name in the browser tab, e.g. " — My Shop".',
+      'Added after the page name in the browser tab, e.g. " — BioFitPro".',
     ),
-    allTag: text('Filter chip that shows every product, e.g. "All".'),
-    sortLabel: text('Label of the sort menu.'),
+    homeLabel: text(
+      'First item of the breadcrumb: the home page, e.g. "Inicio".',
+    ),
+    shopLabel: text(
+      'Name of the store: the title of the Tienda page and its breadcrumb item, e.g. "Tienda".',
+    ),
+    breadcrumbLabel: text(
+      'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
+    ),
+    categoriesLabel: text(
+      'Accessible name of the row of category chips, e.g. "Categorías".',
+    ),
+    allLabel: text('Chip that shows every product, e.g. "Todos".'),
+    combosLabel: text('Chip and title of the combos list, e.g. "Combos".'),
+    freeShippingBadge: text(
+      'Badge in the page header. {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
+    ),
+    sortLabel: text('Label of the sort menu, e.g. "Ordenar".'),
     sortOptions: z
       .array(
         z.object({
-          value: text('Internal value; keep as is.'),
+          value: z
+            .enum(SORT_MODES)
+            .describe(
+              'Internal value: popular, price-asc or price-desc. Keep as is.',
+            ),
           label: text('Option text.'),
         }),
       )
-      .describe('Sort menu options.'),
-    emptyCollection: text('Shown when the category has no products.'),
-    emptyFilter: text('Shown when the filter matches no products.'),
+      .describe('Sort menu options, in the order they show.'),
+    resultCount: text(
+      'Count above the grid. {shown} and {total} are filled in, e.g. "Mostrando {shown} de {total} productos".',
+    ),
+    loadMoreLabel: text(
+      'Button under the grid that shows the next page of products, e.g. "Ver más productos".',
+    ),
+    emptyCollection: text('Shown when the list has no products.'),
   });
