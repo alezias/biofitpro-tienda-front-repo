@@ -4,6 +4,36 @@ export function fill(
   values: Record<string, string | number>,
 ): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
+    Object.hasOwn(values, key) ? String(values[key]) : match,
   );
+}
+
+/** One run of heading text: plain, or emphasized (rendered as an `em` element). */
+export interface TextPart {
+  readonly text: string;
+  readonly emphasis: boolean;
+}
+
+/**
+ * A word or phrase between single asterisks. Its first and last characters are neither spaces
+ * nor asterisks, and it holds no asterisk. In "**a**" the match is the inner "*a*", so the first
+ * and last asterisks stay as text.
+ */
+const EMPHASIS = /\*([^*\s](?:[^*]*[^*\s])?)\*/;
+
+/**
+ * Splits a heading such as "Encuentra lo que *buscas*" into plain and emphasized runs.
+ * A lone asterisk, a pair with spaces inside, or "**" stays plain text. In "**a**" the
+ * emphasized run is "a" between two plain asterisks, because the match is the inner "*a*".
+ * Joining the parts gives the source back, minus the marking asterisks. The result is data,
+ * not markup: the caller renders each run as a text node.
+ */
+export function parseEmphasis(source: string): TextPart[] {
+  const parts: TextPart[] = [];
+  source.split(EMPHASIS).forEach((text, index) => {
+    if (text !== '') {
+      parts.push({ text, emphasis: index % 2 === 1 });
+    }
+  });
+  return parts;
 }

@@ -1,0 +1,109 @@
+---
+/**
+ * Labelled text field, textarea or select, 48px tall with the rounded border of the design.
+ * The caller supplies the Spanish label, help and error text. An error turns the border red and
+ * is tied to the field for assistive technology.
+ */
+import Icon from '../icons/Icon.astro';
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  label: string;
+  name: string;
+  control?: 'input' | 'textarea' | 'select';
+  type?: 'text' | 'email' | 'tel';
+  value?: string;
+  placeholder?: string;
+  autocomplete?: string;
+  required?: boolean;
+  options?: Option[];
+  help?: string;
+  error?: string;
+  class?: string;
+}
+
+const {
+  id,
+  label,
+  name,
+  control = 'input',
+  type = 'text',
+  value = '',
+  placeholder,
+  autocomplete,
+  required = false,
+  options = [],
+  help,
+  error,
+  class: className,
+} = Astro.props;
+
+const messageId = `${id}-message`;
+const message = error ?? help;
+const messageClass = error ? 'text-error' : 'text-ink-muted';
+const borderClass = error ? 'border-error' : 'border-border-input';
+const FIELD =
+  'box-border w-full rounded-md border-[1.5px] bg-surface-raised px-4 font-medium text-base leading-6 text-ink placeholder:text-ink-muted hover:border-primary focus-visible:border-primary focus-visible:shadow-focus focus-visible:outline-none';
+---
+
+<div class:list={['flex min-w-0 flex-col gap-1.5', className]}>
+  <label for={id} class="text-sm font-semibold leading-5 text-ink">{label}</label>
+  {
+    control === 'select' ? (
+      <div class="relative">
+        <select
+          id={id}
+          name={name}
+          required={required}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={message ? messageId : undefined}
+          class:list={[FIELD, 'h-12 appearance-none pr-11', borderClass]}
+        >
+          {options.map((option) => (
+            <option value={option.value} selected={option.value === value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <Icon
+          name="chevron"
+          class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-muted"
+        />
+      </div>
+    ) : control === 'textarea' ? (
+      <textarea
+        id={id}
+        name={name}
+        placeholder={placeholder}
+        required={required}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={message ? messageId : undefined}
+        class:list={[FIELD, 'min-h-28 resize-y py-3', borderClass]}>{value}</textarea>
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        autocomplete={autocomplete}
+        required={required}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={message ? messageId : undefined}
+        class:list={[FIELD, 'h-12', borderClass]}
+      />
+    )
+  }
+  {
+    message && (
+      <p id={messageId} class:list={['text-[13px] font-medium leading-[18px]', messageClass]}>
+        {message}
+      </p>
+    )
+  }
+</div>

@@ -1,0 +1,38 @@
+---
+/**
+ * Quantity control as a pill: minus, the count and plus. This component draws the control only;
+ * the cart script that changes the count is wired where the cart is.
+ */
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  value: number;
+  /** Accessible name of the group, such as "Cantidad". */
+  label?: string;
+  class?: string;
+}
+
+const { value, label = 'Cantidad', class: className } = Astro.props;
+
+const STEP_BUTTON =
+  'grid size-11 cursor-pointer place-items-center rounded-pill bg-transparent text-ink hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:shadow-focus';
+---
+
+<div
+  role="group"
+  aria-label={label}
+  class:list={[
+    'inline-flex h-12 items-center self-start rounded-pill border-[1.5px] border-border-input bg-surface-raised',
+    className,
+  ]}
+>
+  <button type="button" class={STEP_BUTTON} aria-label="Restar uno">
+    <Icon name="minus" size={18} />
+  </button>
+  <output class="min-w-8 text-center font-body text-base font-bold leading-6 tabular-nums text-ink"
+    >{value}</output
+  >
+  <button type="button" class={STEP_BUTTON} aria-label="Sumar uno">
+    <Icon name="plus" size={18} />
+  </button>
+</div>
