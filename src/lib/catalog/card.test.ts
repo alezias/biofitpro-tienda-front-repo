@@ -74,9 +74,9 @@ describe('cardMeta', () => {
     expect(cardMeta(p)).toBe('4 lb · 2 sabores');
   });
 
-  it('uses the singular for one flavor', () => {
+  it('hides the flavor count when the product has one variant', () => {
     const p = makeProduct({ size: '300 g', variantKind: 'flavor' });
-    expect(cardMeta(p)).toBe('300 g · 1 sabor');
+    expect(cardMeta(p)).toBe('300 g');
   });
 
   it('shows the option count for an option product', () => {
@@ -88,9 +88,17 @@ describe('cardMeta', () => {
     expect(cardMeta(p)).toBe('900 g · 4 opciones');
   });
 
-  it('uses the singular for one option', () => {
+  it('hides the option count when the product has one variant', () => {
     const p = makeProduct({ variantKind: 'option' });
-    expect(cardMeta(p)).toBe('1 opción');
+    expect(cardMeta(p)).toBe('');
+  });
+
+  it('shows the flavor count from two variants on', () => {
+    const two = makeProduct({
+      variantKind: 'flavor',
+      variants: [variant(1), variant(2)],
+    });
+    expect(cardMeta(two)).toBe('2 sabores');
   });
 
   it('shows only the count when the size is missing', () => {

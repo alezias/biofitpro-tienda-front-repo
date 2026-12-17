@@ -18,9 +18,9 @@ function countOf(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** The choice count of a product: flavors or options. A product with no variants shows none. */
+/** The choice count of a product: flavors or options. With fewer than two variants there is no choice to show. */
 function choiceCount(product: Product): string | undefined {
-  if (product.variants.length === 0) return undefined;
+  if (product.variants.length < 2) return undefined;
   if (product.variantKind === 'flavor') {
     return countOf(product.variants.length, 'sabor', 'sabores');
   }
