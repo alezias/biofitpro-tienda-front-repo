@@ -47,11 +47,18 @@ function homeCopy() {
         link,
       })),
     },
-    combos: { ...head, lead: 'Texto.', link, buttonLabel: 'Pedir combo' },
+    combos: {
+      ...head,
+      lead: 'Texto.',
+      link,
+      buttonLabel: 'Pedir combo',
+      orderTemplate: 'Pedido de {title}.',
+    },
     faq: {
       ...head,
       lead: 'Texto.',
       askLabel: 'Preguntar',
+      askMessage: 'Tengo una pregunta.',
       items: repeat(3, (index) => ({
         question: `Pregunta ${index + 1}`,
         answer: 'Respuesta.',
@@ -64,6 +71,7 @@ function homeCopy() {
       placeholder: '09XXXXXXXX',
       buttonLabel: 'Quiero recibir ofertas',
       helper: 'Nota.',
+      invalidMessage: 'Número no válido.',
     },
     social: {
       ...head,
@@ -71,9 +79,7 @@ function homeCopy() {
       instagram: {
         followLabel: 'Seguir',
         profileLabel: 'Ver perfil',
-        posts: repeat(6, () => ({
-          href: 'https://www.instagram.com/biofitproec/',
-        })),
+        posts: repeat(6, () => ({})),
       },
       tiktok: { followLabel: 'Seguir', fallbackLabel: 'Ver perfil' },
     },

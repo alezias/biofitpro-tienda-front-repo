@@ -201,11 +201,13 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `combos.lead` | text | Paragraph under the title. | Texto |
 | `combos.link` | link | Link beside the title, to all the combos. | Enlace de la sección |
 | `combos.buttonLabel` | text | Button of each combo card; it opens WhatsApp with an order for that combo. | Botón de pedido |
+| `combos.orderTemplate` | text | One-line order that opens in WhatsApp. `{title}`, `{sku}` and `{price}` are filled in with the combo. | Texto del pedido de combo |
 | `faq` | group | Frequently asked questions. | Preguntas frecuentes |
 | `faq.eyebrow` | text | Small line above the title. | Antetítulo |
 | `faq.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `faq.lead` | text | Paragraph under the title. | Texto |
 | `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
+| `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. | Mensaje de la pregunta |
 | `faq.items` | list of group (3) | The three questions shown, in order. The first one is open. | Preguntas |
 | `faq.items[].question` | text | Question. | Pregunta |
 | `faq.items[].answer` | text | Answer. | Respuesta |
@@ -217,6 +219,7 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `offers.placeholder` | text | Example text inside the phone number field. | Ejemplo en el campo |
 | `offers.buttonLabel` | text | Button under the field. | Texto del botón |
 | `offers.helper` | text | Small note under the button. | Nota |
+| `offers.invalidMessage` | text | Message under the field when the number is not valid. | Mensaje de número no válido |
 | `social` | group | Social networks: Instagram and TikTok. | Redes |
 | `social.eyebrow` | text | Small line above the title. | Antetítulo |
 | `social.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -228,7 +231,6 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | `social.instagram.posts[].image` | group (optional) | Picture of the post. | Imagen de la publicación |
 | `social.instagram.posts[].image.src` | image | An image file under `src/assets/`. | Imagen |
 | `social.instagram.posts[].image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
-| `social.instagram.posts[].href` | text | Link to the post. The profile link until the post links are known. | Enlace de la publicación |
 | `social.instagram.posts[].video` | yes/no (default no) | Whether the post is a video; it gets a play mark. | Es video |
 | `social.tiktok` | group | TikTok card. | TikTok |
 | `social.tiktok.followLabel` | text | Text of the follow button. | Botón seguir |

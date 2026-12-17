@@ -1,0 +1,77 @@
+---
+/**
+ * Ofertas por WhatsApp: a phone number field and a button. The button opens WhatsApp to the store
+ * with the number in the offers message. The script reads the store number and the message from
+ * data attributes; nothing is sent to the site or stored.
+ */
+import { whatsappPhone } from '../../lib/checkout/whatsapp';
+import type { Page } from '../../lib/pages';
+import { whatsapp } from '../../lib/settings';
+import Button from '../ui/Button.astro';
+import Input from '../ui/Input.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+  copy: Page<'home'>['offers'];
+}
+
+const { copy } = Astro.props;
+const storePhone = whatsappPhone(whatsapp.phone);
+---
+
+<section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
+  <div class="grid gap-8 rounded-[28px] bg-primary-soft p-6 md:p-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+    <form
+      data-offers-form
+      data-store-phone={storePhone}
+      data-offers-template={whatsapp.offersTemplate}
+      class="flex flex-col gap-4"
+      novalidate
+    >
+      <Input
+        id="ofertas-telefono"
+        name="phone"
+        type="tel"
+        label={copy.fieldLabel}
+        placeholder={copy.placeholder}
+        autocomplete="tel"
+      />
+      <p id="ofertas-error" data-offers-error hidden class="-mt-2 text-[13px] font-medium leading-[18px] text-error">
+        {copy.invalidMessage}
+      </p>
+      <Button type="submit" variant="primary" block disabled={!storePhone}>{copy.buttonLabel}</Button>
+      <p class="text-[13px] leading-5 text-ink-muted">{copy.helper}</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { offersUrl } from '../../lib/home/offers';
+
+  const form = document.querySelector<HTMLFormElement>('[data-offers-form]');
+  if (form) {
+    const field = form.querySelector<HTMLInputElement>('input[name="phone"]');
+    const error = form.querySelector<HTMLElement>('[data-offers-error]');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!field || !error) return;
+      const url = offersUrl(
+        form.dataset.storePhone ?? '',
+        form.dataset.offersTemplate ?? '',
+        field.value,
+      );
+      if (url === undefined) {
+        error.hidden = false;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+        field.focus();
+        return;
+      }
+      error.hidden = true;
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+      window.open(url, '_blank', 'noopener');
+    });
+  }
+</script>

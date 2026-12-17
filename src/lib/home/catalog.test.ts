@@ -3,6 +3,7 @@ import type { Collection, Product } from '../commerce/types';
 import {
   buildImage,
   categoryTiles,
+  comboProducts,
   featuredProducts,
   heroProduct,
   productsLabel,
@@ -131,6 +132,33 @@ describe('categoryTiles', () => {
     expect(() => categoryTiles(['constructor'], [], [])).toThrow(
       'no category with the handle "constructor"',
     );
+  });
+});
+
+describe('comboProducts', () => {
+  it('keeps only the combos, in the order given, and drops the rest', () => {
+    const products = [
+      makeProduct({ handle: 'a', isCombo: true }),
+      makeProduct({ handle: 'b' }),
+      makeProduct({ handle: 'c', isCombo: false }),
+      makeProduct({ handle: 'd', isCombo: true }),
+    ];
+    expect(comboProducts(products).map((p) => p.handle)).toEqual(['a', 'd']);
+  });
+
+  it('shows at most three, the first three in catalog order', () => {
+    const products = Array.from({ length: 4 }, (_, index) =>
+      makeProduct({ handle: `c${index + 1}`, isCombo: true }),
+    );
+    expect(comboProducts(products).map((p) => p.handle)).toEqual([
+      'c1',
+      'c2',
+      'c3',
+    ]);
+  });
+
+  it('returns nothing when no product is a combo', () => {
+    expect(comboProducts([makeProduct({ handle: 'a' })])).toEqual([]);
   });
 });
 
