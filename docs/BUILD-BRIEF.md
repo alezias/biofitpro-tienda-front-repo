@@ -45,14 +45,14 @@ Do not modify anything under `Resources\` or `handoff\`. Copy what you need into
 - **Vibazina** (a medicine) and the other flagged products are sold as normal products in the demo. Keep each product's `reviewNote` (internal, never rendered).
 - Imagery is AI-generated demo material. Real Instagram posts are used for the Instagram tiles.
 
-## 4. Bootstrap (Foundation, wave 0)
+## 4. Bootstrap (Foundation, stage 0)
 
 **Status: done 2026-12-16.** `main` holds the template files (template commit `546b014`), the DevTemplate environment (synced to `8bb9e38`, preset `astro`, npm, mutation `off`, `github: private-free`) and `docs/handoff/`. `npm run check` is green and CI passes on pull requests. Deviations from the steps below:
 - Item 1: files come from the template's `origin/main`; its local `main` was 15 commits behind.
 - Item 4: a Vitest file now sits next to every `.ts` file under `src/` (100 % lines, no coverage exclusions). `scripts/test-sku.mjs` and `test-whatsapp.mjs` were ported and removed; `test:shopify` stays.
 - Item 5: the GitHub ruleset and branch protection are not available (private repo, free plan). Nothing on GitHub blocks a merge, so merge only when `fast gates` and `e2e and browser` are green. CodeQL and the SARIF upload are off for the same reason (`security.yml` keeps only a weekly audit).
 - Internal record: `tracked` (assumed, item 5 of section 12 still open).
-- Rules for later waves: every new `.ts` under `src/` needs a `*.test.ts` next to it; a mutation run on request is `gh workflow run mutation-branch.yml -f ref=<branch>`.
+- Rules for later stages: every new `.ts` under `src/` needs a `*.test.ts` next to it; a mutation run on request is `gh workflow run mutation-branch.yml -f ref=<branch>`.
 
 The log is in `internal/Workplans/WORKPLAN-FOUNDATION.md`. The original steps follow.
 
@@ -65,7 +65,7 @@ Follow DevTemplate `PLAYBOOK.md` and `stages/0-bootstrap.md`, `stages/1-stack.md
 5. Make the first commit through the hook, push `main`, set the GitHub ruleset per `stages/github-manual.md` (with Alejandro's go-ahead).
 6. Copy the handoff material the build needs into the repo under `docs/handoff/`: `page-spec.md`, `design-system/`, `export/png/` and `export/html/`, `catalog/products.json`, `catalog/sku-scheme.md`, `catalog/catalog-palette.md`. Images go to `src/assets/` (section 5), not `docs/`.
 
-## 5. Content: catalog migration (wave 1, can run in parallel with section 6)
+## 5. Content: catalog migration (stage 1, can run in parallel with section 6)
 
 Write a one-off, re-runnable import script (`scripts/import-biofitpro-catalog.mjs`, with a test) from `products.json` to the template's collections. Keep the script; it documents the mapping.
 
@@ -82,7 +82,7 @@ Mapping:
 
 Data caveats (from `summary.md`; read it): 33 products still have open review flags (unclear brand, size or flavor, contents, photo quality). Fibra Chupa says 400 g in the catalog but its label looks like 300 g (keep as is, note in `reviewNote`). Do not feature "Gomitas de L-Arginina" (kids) in the hero or Home sections: its jar shows cartoon characters.
 
-## 6. Design implementation (wave 1 and 2)
+## 6. Design implementation (stage 1 and 2)
 
 Source of truth: `page-spec.md` for structure and fields, `design-system.md` + `biofitpro-theme.css` for tokens, the PNG exports for the look. Where they disagree, the PNG wins for look and `page-spec.md` for content fields.
 
@@ -98,24 +98,24 @@ Source of truth: `page-spec.md` for structure and fields, `design-system.md` + `
 - Quality bar: Lighthouse mobile performance 85 or more on Inicio and Producto, no layout shift from images, keyboard and focus states per the design system, `lang="es"`.
 - SEO: per-page title and description from the pages collection, Open Graph image, `sitemap.xml`, product JSON-LD (name, brand, SKU, price in USD, availability), `robots.txt`.
 
-## 7. Checkout (wave 2)
+## 7. Checkout (stage 2)
 
 **Two-number rule.** Add a small module `src/lib/checkout/whatsapp-number.ts` (with tests) exporting `resolveWhatsappNumber()`: in dev, test and preview (`import.meta.env.DEV`, `NODE_ENV=test`, or any build where `PUBLIC_ENV` is not `production`) it returns the test number `593986424406`; only when `PUBLIC_ENV=production` (set in Cloudflare Pages production env, nowhere else) it returns the real number from `src/data/settings/whatsapp.json`. Every wa.me link, including the contact form and floating button, must go through this function. The *displayed* phone text on pages may show the real number, but must not be a clickable `wa.me`/`tel:` link outside production builds. Fixtures and tests use only the test number. Add a guard test that scans `src/`, `scripts/` and test files and fails if the real number (`593963744467` or `0963744467`) appears anywhere other than `whatsapp.json`/`settings` and the guard's own allow-list. The Reviewer checks this on every PR. Cloudflare preview deployments are not production, so they use the test number. Nobody clicks a real wa.me link to the real number while testing.
 
 Use the template's WhatsApp adapter (`CHECKOUT_PROVIDER=whatsapp`, `COMMERCE_PROVIDER=content`). It builds one `https://wa.me/593963744467?text=...` message with every line (title, variant, SKU, quantity, line total), the total, and the shipping note ("Envío gratis desde $30" or "Se confirma por WhatsApp"). Product pages have "Pedir por WhatsApp" for a single item. The contact form opens WhatsApp with the typed text. Keep the adapter interface so Shopify can be switched on later without touching pages. Add tests for the message builder (long carts, special characters, accents, URL length).
 
-## 8. Waves, roles and flow
+## 8. stages, roles and flow
 
-Follow DevTemplate's roles (`internal/Roles/*.md` after scaffolding). Suggested waves; the Lead adjusts after the Architect's gap review:
+Follow DevTemplate's roles (`internal/Roles/*.md` after scaffolding). Suggested stages; the Lead adjusts after the Architect's gap review:
 
-| Wave | When | Work | Parallel |
+| stage | When | Work | Parallel |
 |---|---|---|---|
 | 0 Foundation | Dec 17 morning (**done 2026-12-16**) | Section 4 | alone |
 | 1 Data and shell | Dec 17 | (a) schema + catalog import (section 5); (b) tokens, fonts, layout, header/footer, components (section 6) | a and b together |
 | 2 Pages | Dec 17 evening to Dec 18 | Inicio, Tienda, Producto, cart drawer + WhatsApp, Contacto, Nosotros, settings | up to 3 pages at once, not touching the same files |
 | 3 Polish and ship | Dec 18 | SEO, motion, Lighthouse, mobile QA, CMS hookup (section 9), deploy (section 10) | partly |
 
-Rules from DevTemplate apply: builders work in worktrees, never push to `main`, the Lead opens PRs, the Reviewer reviews, nobody merges unless Alejandro asks. If a wave slips, drop in this order: motion polish, Nosotros polish, TikTok embed, extra page variants. Never drop: working catalog, WhatsApp order, Spanish copy, SKUs.
+Rules from DevTemplate apply: builders work in worktrees, never push to `main`, the Lead opens PRs, the Reviewer reviews, nobody merges unless Alejandro asks. If a stage slips, drop in this order: motion polish, Nosotros polish, TikTok embed, extra page variants. Never drop: working catalog, WhatsApp order, Spanish copy, SKUs.
 
 ## 9. CMS hookup (AnangkeCMS, local)
 
@@ -140,8 +140,14 @@ Cloudflare Pages, free tier, git-connected to the repo, build `npm run build`, o
 ## 12. Open items for Alejandro (ask, do not block)
 
 1. Default hero: `producto` or `lifestyle`?
+Ans: lifestyle first, producto as fallback if necessary
 2. The 6 Instagram post links (and which 6 of the 7 screenshots).
+Ans:trimmed to 6
 3. Opening hours (placeholder stays until then).
+Ans: 9am-5pm, Monday to Friday
 4. Nosotros copy and photo.
+Ans: Generic, no photo
 5. Internal record: tracked in the repo or private?
+Ans: tracked because the whole repo is private anyway
 6. Cloudflare project and the subdomain name.
+Ans: TBD by #9. Set on Dec 17; until then the build uses placeholders (`SITE_URL` defaults to the Pages URL).
