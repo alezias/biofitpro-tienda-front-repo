@@ -32,7 +32,7 @@
     "url": "git+https://github.com/alezias/biofitpro-tienda-front-repo.git"
   },
   "dependencies": {
-    "@nanostores/persistent": "^0.10.0",
+    "@nanostores/persistent": "^1.3.5",
     "@tailwindcss/vite": "^4.0.0",
     "astro": "^7.3.3",
     "nanostores": "^0.11.0",
