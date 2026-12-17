@@ -2,7 +2,7 @@
 
 Written 2026-12-16 by the Architect. It sets the contracts that let tasks run in parallel without touching the same files: the data shapes, the module map, the page and component split, the order message. The why of each choice is in `SYSTEM-DESIGN.md` (decisions D2 to D10); the steps are in `internal/Workplans/WORKPLAN-PHASE-1.md`. Inputs: `docs/BUILD-BRIEF.md`, `docs/handoff/page-spec.md`, the PNG exports, `docs/handoff/catalog/*`.
 
-**Status:** draft, waiting for the user's approval.
+**Status:** draft, waiting for the user's approval. Amended 2026-12-17 after the Lead's wave 1 gap review (task split 1.3a/1.5a/1.5b, new 1.4b, 2.8a, 2.9a; `routes.ts` to 1.6a).
 
 ## 1. Gaps found in the code on `main` (`1dca226`)
 
@@ -10,12 +10,12 @@ Written 2026-12-16 by the Architect. It sets the contracts that let tasks run in
 |---|---|---|---|
 | G1 | The catalog schema lacks the design's fields (brand, size, servings, benefits, includes, isCombo, promo, featured), plus `freeShipping` (5 products carry the "Envío gratis" badge) and the kind of variant (flavor or other). | `src/lib/commerce/schema.ts`, `types.ts` | 1.1a |
 | G2 | `sku.json` has prefix `NJX`; the catalog uses `BFP`. The import fails the SKU check until it changes. | `src/data/settings/sku.json` | 1.2a |
-| G3 | The layout's client script imports `whatsapp.json` and `cart.json` directly: the real number would ship in the JS bundle. | `src/layouts/Layout.astro` lines ~305-315 | 1.3a (D3, D4) |
-| G4 | `Layout.astro` is 670 lines: header, footer, two drawers, a modal and all client scripts. Every page task would touch it. | `src/layouts/Layout.astro` | 1.5a (split) |
+| G3 | The layout's client script imports `whatsapp.json` and `cart.json` directly: the real number would ship in the JS bundle. | `src/layouts/Layout.astro` lines ~305-315 | modules in 1.3a, which leaves `phone` empty; the `data-*` switch and the real number together in 1.5b (D3, D4) |
+| G4 | `Layout.astro` is 670 lines: header, footer, two drawers, a modal and all client scripts. Every page task would touch it. | `src/layouts/Layout.astro` | 1.5a (split), 1.5b (removals, settings) |
 | G5 | `src/lib/pages/schema.ts` is one 345-line file with every page's schema. Parallel page tasks would conflict. | `src/lib/pages/schema.ts` | 1.6a (one module per page) |
-| G6 | Demo pages and copy to remove: account, favorites, privacy, terms, faq, search, theme toggle, thanks modal, `favorites.ts`. | `src/pages`, `src/data/components`, `src/lib/favorites.ts` | 1.5a, 1.6a |
+| G6 | Demo pages and copy to remove: account, favorites, privacy, terms, faq, search, theme toggle, thanks modal, `favorites.ts`. | `src/pages`, `src/data/components`, `src/lib/favorites.ts` | 1.5b (shell parts, `favorites.ts`), 1.6a (pages) |
 | G7 | No site settings module and no schema for settings JSON. | new `src/lib/settings/` | 1.3a |
-| G8 | Cart storage key is `njx-store-cart`; `astro.config.mjs` `site` points at the template's domain. | `src/lib/cart.ts`, `astro.config.mjs` | 1.3a, 3.1a |
+| G8 | Cart storage key is `njx-store-cart`; `astro.config.mjs` `site` points at the template's domain. | `src/lib/cart.ts`, `astro.config.mjs` | 1.5b, 3.1a |
 | G9 | Footer "Ayuda" links in the design (Preguntas frecuentes, Medios de pago, Envíos) have no page. | design | anchors on Inicio's FAQ: `/#preguntas` (1.5a) |
 
 ## 2. Data contracts
@@ -87,7 +87,7 @@ The brief section 5 mapping holds. Additions and precise rules:
 
 | Key | Value |
 |---|---|
-| `phone` | `+593 96 374 4467` (real; only here) |
+| `phone` | `+593 96 374 4467` (real; only here). 1.3a leaves it `""`; 1.5b sets it in the commit that removes the script's JSON imports, so no dev cart ever links to it. |
 | `header` | `¡Hola BioFitPro! Quiero hacer este pedido:` |
 | `lineTemplate` | `• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}` |
 | `lineTemplateNoVariant` | `• {qty} × {title} — SKU {sku} — {lineTotal}` |
@@ -99,7 +99,7 @@ The brief section 5 mapping holds. Additions and precise rules:
 | `footer` | `¡Gracias!` |
 | `missingPhoneMessage` | Spanish |
 
-### 2.4 WhatsApp modules — tasks 1.3a (modules), 2.5a (cart UI)
+### 2.4 WhatsApp modules — tasks 1.3a (modules), 1.5b (layout wiring), 2.5a (cart UI)
 
 ```text
 src/lib/checkout/whatsapp-number.ts   resolveWhatsappNumber(realPhone, env) -> digits
@@ -125,7 +125,7 @@ src/lib/checkout/whatsapp-guard.test.ts  scans src/, scripts/, test/ for 5939637
 
 Message tests (2.5a): 1 line, 30 lines, accents and `&`, `#`, `+`, emoji in titles, no-variant lines, URL length (warn, do not fail, above ~2,000 characters: WhatsApp accepts long links, but log the length in a test name so we see it), the free and pending shipping notes at exactly $30.
 
-### 2.5 Page copy (`src/lib/pages/`) — task 1.6a, then each page task
+### 2.5 Page copy (`src/lib/pages/`) — task 1.6a, then each page task (`home`: 2.8a)
 
 `schema.ts` keeps the union and shared shapes (`text`, `link`, `meta`, `image`) in `src/lib/pages/shared.ts`. One module per page in `src/lib/pages/schemas/<page>.ts` exporting `(image) => z.object(...)`, each with its own `*.test.ts`. Pages after 1.6a: `home`, `collection`, `product`, `about`, `contacts`, `not-found`. Removed: `account`, `favorites`, `privacy`, `terms`, `faq` (YAML, schema, `.astro`). 1.6a leaves each remaining page's fields as they are; each wave-2 task reshapes only its own module, YAML and section of `docs/content-model.md`.
 
@@ -137,7 +137,7 @@ Target fields per page follow `page-spec.md`. Points the page-spec leaves open:
 - **about:** `story` {eyebrow, headline, paragraphs[2], buttons[2], image optional (D10: empty, slot hidden)}, `values[4]` {icon, title, text}, `brandsTitle`. Brand chips = distinct `product.brand`, sorted.
 - **contacts:** title block, `cards` labels and helper texts (values come from settings), `form` labels, `mapTitle`, `mapFallback`.
 
-### 2.6 Routes (`src/lib/routes.ts`) — task 1.5a (D7)
+### 2.6 Routes (`src/lib/routes.ts`) — task 1.6a (D7)
 
 `routes.home()`, `routes.shop()`, `routes.category(handle)`, `routes.combos()`, `routes.product(handle)`, `routes.about()`, `routes.contact()`, `routes.faq()` (`/#preguntas`). Trailing slashes on. 1.6a moves `src/pages` to match: `tienda/index.astro`, `tienda/[categoria].astro` (combos included via `getStaticPaths`), `producto/[handle].astro`, `nosotros.astro`, `contacto.astro`.
 
@@ -145,7 +145,7 @@ Target fields per page follow `page-spec.md`. Points the page-spec leaves open:
 
 Pure, browser-safe: `sortProducts(items, 'popular'|'price-asc'|'price-desc')` (popular = `order`, then title; stable), `visibleCount(page, perPage=12, total)`. The page renders every card with `data-order`, `data-price`; the script reorders DOM nodes and toggles `hidden`. URL keeps `?orden=` so a shared link keeps the sort.
 
-## 3. Component map — tasks 1.4a, 1.5a, then pages
+## 3. Component map — tasks 1.4a, 1.4b (card), 1.5a, 1.5b, then pages
 
 ```text
 src/components/
@@ -173,10 +173,14 @@ Each `.astro` script stays a thin call into `src/lib/ui/*` so logic is unit-test
 | `package.json`, lockfile, `astro.config.mjs`, `tooling/**`, workflows | 1.0a, 3.1a only | serialize |
 | `src/lib/commerce/schema.ts`, `types.ts`, `content.ts`, `shopify.ts` | 1.1a | later tasks read only |
 | `src/content/products|categories/**`, `src/assets/products/**`, `sku.json`, import script | 1.2a | |
-| `src/lib/settings/**`, `src/lib/checkout/**`, `src/data/settings/*.json`, `src/lib/cart.ts`, `commerce/index.ts` | 1.3a; 2.5a extends checkout | |
-| `src/styles/global.css`, `public/fonts/**`, `src/components/ui/**`, `icons/**`, `ProductCard.astro` | 1.4a; 3.2a adds motion | |
-| `src/layouts/Layout.astro`, `src/components/site/**`, `src/data/components/**`, `src/lib/ui/drawer.ts`, `src/lib/routes.ts` | 1.5a; 2.5a owns `CartDrawer.astro` + `cart-view.ts` | |
-| `src/lib/pages/schema.ts`, `shared.ts`, `index.ts`, `src/pages/**` moves and removals | 1.6a | |
-| `src/lib/pages/schemas/<page>.ts`, `src/content/pages/<page>.yaml`, `src/pages/<route>`, `src/components/<page>/**` | the page's task | one page per task |
+| `src/lib/settings/**`, `src/lib/checkout/**`, `src/data/settings/*.json`, `commerce/index.ts` | 1.3a; 1.5b sets `whatsapp.json` `phone`; 2.5a extends checkout | |
+| `src/styles/global.css`, `public/fonts/**`, `src/components/ui/**`, `icons/**` | 1.4a; 3.2a adds motion | |
+| `src/components/ProductCard.astro`, its meta-text helper and test | 1.4b | after 1.1a and 1.4a |
+| `src/layouts/Layout.astro`, `src/components/site/**`, `src/data/components/**`, `src/lib/ui/drawer.ts` | 1.5a (split; cart drawer moved unchanged), then 1.5b (settings `data-*`, removals, link test); 2.5a owns `CartDrawer.astro` + `cart-view.ts` | serial |
+| `src/lib/cart.ts` | 1.5b (storage key `biofitpro-cart`) | |
+| `src/lib/pages/schema.ts`, `shared.ts`, `index.ts`, `src/lib/routes.ts`, `src/pages/**` moves and removals | 1.6a | no dependency; the `dist/` link check is 1.5b's |
+| `src/lib/pages/schemas/home.ts`, `src/content/pages/home.yaml`, home section of `docs/content-model.md` | 2.8a | 2.1a, 2.2a, 2.9a read only |
+| `src/components/home/**`, `src/pages/index.astro` | 2.1a, then 2.2a; 2.9a adds the `producto` hero | one section component per section; each task adds its own lines to `index.astro` |
+| `src/lib/pages/schemas/<page>.ts`, `src/content/pages/<page>.yaml`, `src/pages/<route>`, `src/components/<page>/**` (other pages) | the page's task | one page per task |
 | `docs/content-model.md` | every schema task, own section only | rebase before push |
 | `docs/decisions.md` | the task that implements the decision | |
