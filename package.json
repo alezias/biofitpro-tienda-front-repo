@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "test:shopify": "node scripts/test-shopify-fixture.mjs",
     "split-catalog": "node scripts/split-catalog.mjs",
+    "import:catalog": "node scripts/import-biofitpro-catalog.ts",
     "sku:next": "node scripts/sku-next.mjs",
     "test": "vitest run",
     "format": "biome format --write",
