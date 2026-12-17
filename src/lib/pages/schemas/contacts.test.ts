@@ -2,30 +2,42 @@ import { describe, expect, it } from 'vitest';
 import { undescribedFields } from '../shared';
 import { contactsSchema } from './contacts';
 
-const link = { label: 'Instagram', href: 'https://instagram.com' };
-
 const makeContacts = () => ({
   meta: {},
-  title: 'Contacto',
-  text: 'Escríbenos',
+  eyebrow: 'Contacto',
+  headline: 'Hablemos de tu *pedido*',
+  lead: 'Escríbenos por WhatsApp.',
   cards: {
-    email: {
-      title: 'Correo',
-      address: 'hola@example.com',
-      note: 'Respondemos hoy',
+    whatsapp: {
+      label: 'WhatsApp',
+      helper: 'Respondemos pedidos y dudas',
+      prefill: '¡Hola BioFitPro!',
     },
-    warehouse: { title: 'Dirección', lines: ['Calle 1', 'Quito'] },
-    elsewhere: { title: 'Redes', links: [link] },
+    phone: { label: 'Teléfono', helper: 'Llamadas y mensajes' },
+    address: { label: 'Dirección' },
+    hours: { label: 'Horario', helper: 'Pedidos todos los días' },
+    tiktok: { label: 'TikTok', helper: 'Novedades y combos' },
+    instagram: { label: 'Instagram', helper: 'Fotos y promociones' },
   },
   form: {
+    title: 'Envíanos un mensaje',
     nameLabel: 'Nombre',
-    namePlaceholder: 'Ana',
-    emailLabel: 'Correo',
-    emailPlaceholder: 'ana@example.com',
+    namePlaceholder: 'Tu nombre',
+    phoneLabel: 'WhatsApp',
+    phonePlaceholder: '09XXXXXXXX',
     messageLabel: 'Mensaje',
-    messagePlaceholder: 'Hola',
-    submitLabel: 'Enviar',
-    demoNote: 'Nota',
+    messagePlaceholder: 'Cuéntanos qué necesitas',
+    submitLabel: 'Enviar por WhatsApp',
+    note: 'Se abrirá WhatsApp con tu mensaje listo para enviar.',
+    errors: {
+      name: 'Escribe tu nombre.',
+      phone: 'Escribe tu número de WhatsApp.',
+      message: 'Escribe tu mensaje.',
+    },
+  },
+  map: {
+    title: 'Mapa de ubicación de BioFitPro',
+    fallback: 'Mapa de ubicación · Quito, Ecuador',
   },
 });
 
@@ -34,17 +46,43 @@ describe('contactsSchema', () => {
     expect(contactsSchema().parse(makeContacts())).toEqual(makeContacts());
   });
 
-  it.each(['meta', 'title', 'text', 'cards', 'form'])('requires %s', (key) => {
-    const file: Record<string, unknown> = { ...makeContacts() };
-    delete file[key];
-    expect(contactsSchema().safeParse(file).success).toBe(false);
+  it.each(['meta', 'eyebrow', 'headline', 'lead', 'cards', 'form', 'map'])(
+    'requires %s',
+    (key) => {
+      const file: Record<string, unknown> = { ...makeContacts() };
+      delete file[key];
+      expect(contactsSchema().safeParse(file).success).toBe(false);
+    },
+  );
+
+  it.each(['whatsapp', 'phone', 'address', 'hours', 'tiktok', 'instagram'])(
+    'requires the %s card',
+    (key) => {
+      const cards: Record<string, unknown> = { ...makeContacts().cards };
+      delete cards[key];
+      expect(
+        contactsSchema().safeParse({ ...makeContacts(), cards }).success,
+      ).toBe(false);
+    },
+  );
+
+  it('requires the WhatsApp card to have a prefilled text', () => {
+    const whatsapp: Record<string, unknown> = {
+      ...makeContacts().cards.whatsapp,
+    };
+    delete whatsapp.prefill;
+    expect(
+      contactsSchema().safeParse({
+        ...makeContacts(),
+        cards: { ...makeContacts().cards, whatsapp },
+      }).success,
+    ).toBe(false);
   });
 
-  it('requires the three contact cards', () => {
-    const cards = { ...makeContacts().cards } as Record<string, unknown>;
-    delete cards.warehouse;
+  it('requires a message for every required field', () => {
+    const form = { ...makeContacts().form, errors: { name: 'Falta' } };
     expect(
-      contactsSchema().safeParse({ ...makeContacts(), cards }).success,
+      contactsSchema().safeParse({ ...makeContacts(), form }).success,
     ).toBe(false);
   });
 

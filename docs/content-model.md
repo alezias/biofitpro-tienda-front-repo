@@ -284,23 +284,24 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `title` | text | Main heading. | Título |
-| `text` | text | Paragraph under the heading. | Texto |
-| `cards.email.title` | text | Email card heading. | Correo: título |
-| `cards.email.address` | text | Email address. | Correo: dirección |
-| `cards.email.note` | text | Small print. | Correo: nota |
-| `cards.warehouse.title` | text | Address card heading. | Dirección: título |
-| `cards.warehouse.lines` | list of text | Address lines. | Dirección: líneas |
-| `cards.elsewhere.title` | text | Links card heading. | Redes: título |
-| `cards.elsewhere.links` | list of link | Social and other links. | Redes: enlaces |
-| `form.nameLabel` | text | Name field label. | Formulario: etiqueta nombre |
-| `form.namePlaceholder` | text | Name field example text. | Formulario: ejemplo nombre |
-| `form.emailLabel` | text | Email field label. | Formulario: etiqueta correo |
-| `form.emailPlaceholder` | text | Email field example text. | Formulario: ejemplo correo |
-| `form.messageLabel` | text | Message field label. | Formulario: etiqueta mensaje |
-| `form.messagePlaceholder` | text | Message field example text. | Formulario: ejemplo mensaje |
-| `form.submitLabel` | text | Send button. | Formulario: botón enviar |
-| `form.demoNote` | text | Note under the form. | Formulario: nota |
+| `eyebrow` | text | Small label above the heading. | Etiqueta superior |
+| `headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
+| `lead` | text | Paragraph under the heading. | Texto |
+| `cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with. | WhatsApp: etiqueta, texto, mensaje inicial |
+| `cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
+| `cards.address.label` | text | Address card label. The address and city come from the settings. | Dirección: etiqueta |
+| `cards.hours.label`, `.helper` | text | Hours card: label, small line. The hours come from the settings. | Horario: etiqueta, texto |
+| `cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
+| `cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
+| `form.title` | text | Heading above the form. | Formulario: título |
+| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. | Formulario: nombre |
+| `form.phoneLabel`, `form.phonePlaceholder` | text | WhatsApp number field label and example text. | Formulario: WhatsApp |
+| `form.messageLabel`, `form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
+| `form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
+| `form.note` | text | Note under the button. | Formulario: nota |
+| `form.errors.name`, `.phone`, `.message` | text | Messages for required fields left empty. | Formulario: errores |
+| `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
+| `map.fallback` | text | Text on the placeholder behind the map. | Mapa: texto de espera |
 
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
 

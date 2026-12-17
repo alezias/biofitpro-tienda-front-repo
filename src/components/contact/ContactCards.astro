@@ -1,0 +1,121 @@
+---
+/**
+ * The six contact cards: WhatsApp (highlighted), phone, address, hours, TikTok and Instagram.
+ * Labels and helper texts come from the page copy; the numbers, handles, address and links come
+ * from the settings, so they are edited in one place.
+ */
+import { formatPhoneDisplay, whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import type { Page } from '../../lib/pages';
+import { settings, whatsapp } from '../../lib/settings';
+import Icon from '../icons/Icon.astro';
+import type { IconName } from '../icons/icon-paths';
+
+interface Props {
+  copy: Page<'contacts'>['cards'];
+}
+
+interface ContactCard {
+  icon: IconName;
+  label: string;
+  value: string;
+  helper: string;
+  href?: string;
+  external?: true;
+  highlight?: true;
+}
+
+const { copy } = Astro.props;
+const phone = whatsapp.phone;
+
+const cards: ContactCard[] = [
+  {
+    icon: 'whatsapp',
+    label: copy.whatsapp.label,
+    value: formatPhoneDisplay(phone),
+    helper: copy.whatsapp.helper,
+    href: whatsappTextUrl(phone, copy.whatsapp.prefill),
+    external: true,
+    highlight: true,
+  },
+  {
+    icon: 'phone',
+    label: copy.phone.label,
+    value: formatPhoneDisplay(phone),
+    helper: copy.phone.helper,
+    href: `tel:+${whatsappPhone(phone)}`,
+  },
+  {
+    icon: 'map-pin',
+    label: copy.address.label,
+    value: settings.address,
+    helper: settings.city,
+  },
+  {
+    icon: 'clock',
+    label: copy.hours.label,
+    value: settings.hours,
+    helper: copy.hours.helper,
+  },
+  {
+    icon: 'tiktok',
+    label: copy.tiktok.label,
+    value: settings.tiktok.handle,
+    helper: copy.tiktok.helper,
+    href: settings.tiktok.url,
+    external: true,
+  },
+  {
+    icon: 'instagram',
+    label: copy.instagram.label,
+    value: settings.instagram.handle,
+    helper: copy.instagram.helper,
+    href: settings.instagram.url,
+    external: true,
+  },
+];
+---
+
+<ul class="grid gap-4 sm:grid-cols-2">
+  {
+    cards.map((card) => {
+      const tone = card.highlight ? 'text-on-whatsapp' : 'text-ink';
+      const muted = card.highlight ? 'text-on-whatsapp' : 'text-ink-muted';
+      return (
+        <li
+          class:list={[
+            'flex flex-col rounded-card p-5',
+            card.highlight ? 'bg-whatsapp' : 'border border-line bg-surface-raised',
+          ]}
+        >
+          <span
+            class:list={[
+              'flex size-11 items-center justify-center rounded-md',
+              card.highlight ? 'bg-on-whatsapp/15' : 'bg-primary-soft text-primary',
+            ]}
+          >
+            <Icon name={card.icon} size={22} />
+          </span>
+          <p class:list={['mt-5 text-eyebrow font-bold uppercase', card.highlight ? tone : 'text-ink-muted']}>
+            {card.label}
+          </p>
+          {card.href ? (
+            <a
+              class:list={[
+                'mt-1 w-fit rounded-sm text-[17px] font-bold leading-6 underline-offset-4 hover:underline focus-visible:shadow-focus focus-visible:outline-none',
+                tone,
+              ]}
+              href={card.href}
+              target={card.external ? '_blank' : undefined}
+              rel={card.external ? 'noopener noreferrer' : undefined}
+            >
+              {card.value}
+            </a>
+          ) : (
+            <p class:list={['mt-1 text-[17px] font-bold leading-6', tone]}>{card.value}</p>
+          )}
+          <p class:list={['mt-1 text-sm leading-5', muted]}>{card.helper}</p>
+        </li>
+      );
+    })
+  }
+</ul>
