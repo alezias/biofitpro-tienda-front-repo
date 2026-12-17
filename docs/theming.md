@@ -1,0 +1,52 @@
+# Theming
+
+Every color, font, radius and shadow the site shows is a token in one file, `src/styles/global.css`. Page code (`src/components`, `src/layouts`, `src/pages`) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`, and never a color literal. A test fails on one (`src/lib/ui/color-literals.test.ts`), so a rebrand changes one file and the pages follow.
+
+## Where each value lives
+
+| Value | Where it lives | How page code uses it |
+| --- | --- | --- |
+| Colors, light | `@theme` block of `src/styles/global.css`, names `--color-*` | Utilities: `bg-primary`, `text-ink`, `border-line` |
+| Colors, dark | `.dark` block of the same file, the same names with dark values | The same utilities. The `dark` class on `<html>` switches them |
+| Radii | `--radius-*` in `@theme` | `rounded-card`, `rounded-pill` |
+| Shadows | `--shadow-*` in `@theme`, remapped in `.dark` | `shadow-card`, `shadow-focus` |
+| Type scale | `--text-*` (size and line height) in `@theme` | `text-h1`, `text-eyebrow` |
+| Fonts, names | `--font-heading` (Fraunces), `--font-body` (Manrope) in `@theme` | `font-heading`, `font-body`, `font-display` |
+| Fraunces files | `public/fonts/` (four woff2), declared by `@font-face` in `global.css` | Heading font, self-hosted |
+| Manrope | Google Fonts `<link>` and the preconnect in `src/layouts/Layout.astro` | Body font |
+| Logo | `src/assets/site/logo.png`, imported by `src/components/site/Header.astro`, `NavDrawer.astro` and `CartDrawer.astro` | Image with a fixed size of 68 by 52 |
+| Favicon | `public/favicon.svg`, its own hex colors inside the file | Not a token; edit the file |
+| Brand name and titles | `src/data/components/site.json` (`name`, `defaultTitle`, `defaultDescription`) | `SITE` in `src/constants/components.ts` |
+| Category accents | `--color-cat-<accent>` and `--color-cat-<accent>-soft`, in both blocks | The category field `accent`: `default`, `kids`, `fem` or `masc` |
+| Category icons | `ICON_NAMES` in `src/lib/commerce/icons.ts`; the drawings in `src/components/icons/icon-paths.ts` | The category field `icon` |
+| Dark switch | `THEME_KEY` in `src/lib/ui/theme.ts`; the script in the head of `src/layouts/Layout.astro` | `dark` on `<html>`, read from localStorage before the first paint |
+
+The source of the BioFitPro look is `docs/handoff/design-system/biofitpro-theme.css`. The `@theme` and `.dark` blocks of `global.css` hold the same values in a different format, plus one rule: `.dark img` dims images slightly.
+
+### Names that the components use
+
+Some names in `@theme` are template names, re-pointed to the brand: `--color-paper`, `--color-tile`, `--color-muted`, `--color-pine`, `--color-pine-deep` and `--color-pine-soft`. Components use them (for example `bg-paper`, `bg-tile`, `text-muted`), so keep them and point them at the right brand values in both blocks.
+
+## Dark theme
+
+`.dark` re-maps the same token names, so each light token needs a dark value. A visitor picks the theme; the operating system's setting is not read. `Layout.astro` restores the choice before the page paints, and `src/lib/ui/theme.ts` does the same read for the toggle, so the two must change together. Where a logo is dark on a transparent background, `Header.astro`, `NavDrawer.astro` and `CartDrawer.astro` put a white backing behind it in dark mode (`[.dark_&]:bg-white`).
+
+## Category accents and icons
+
+- The accent is a content field. Its values are fixed by the schema (`src/lib/commerce/schema.ts`): `default`, `kids`, `fem`, `masc`. Each accent has a color token pair: `--color-cat-kids` and `-soft`, and so on. `CategoryChip.astro` and `CategoryTiles.astro` map the accent to the tokens.
+- The icon is a content field too. Its values are the names in `ICON_NAMES` (`src/lib/commerce/icons.ts`): dumbbell, bolt, flame, curves, capsule, heart, shield, smile and leaf. `leaf` is the default. Each name has a drawing in `src/components/icons/icon-paths.ts`; `icon-paths.test.ts` fails when a name has none.
+
+## Rebrand for another client
+
+1. **Palette.** In `src/styles/global.css`, change the values of the `--color-*` tokens in the `@theme` block and in the `.dark` block. Keep the names: components use them. Also update the template-name aliases listed above. `--shadow-focus` repeats the primary color as a literal value, so change it too, in both blocks. A new color needs a token here first, then its utility.
+2. **Fonts.** Put the new font files in `public/fonts/`. Update the `@font-face` rules and `--font-heading` / `--font-body`. If the body font comes from Google Fonts, change the family in the `<link>` in `src/layouts/Layout.astro`, and the preload there if the heading font changes.
+3. **Logo and favicon.** Replace `src/assets/site/logo.png`, or change the three `Image` imports. Keep the size (68 by 52) or change the `width` and `height` in the three components. Keep the white dark backing if the new logo needs it. Edit the colors inside `public/favicon.svg` by hand.
+4. **Name and titles.** Change `src/data/components/site.json`. Page copy lives in `src/content` (see [content-model.md](content-model.md)).
+5. **Category accents and icons.** Set the `--color-cat-*` values in both blocks. To rename an accent or an icon, change the enum in `src/lib/commerce/schema.ts` and the type or list it comes from, then the content files that use it. Keep the names where you can.
+6. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts` (no color literal outside the theme), then `npm run build`. Look at the home page and one product page at 390 and 1440 pixels, in light and dark.
+
+## What the guard does not cover
+
+- It scans `src/components`, `src/layouts` and `src/pages`, the `.astro`, `.ts`, `.tsx`, `.js`, `.mjs` and `.css` files in them. It does not scan `src/styles`, `src/data`, `src/content` or `public/`, so the favicon is outside it.
+- It catches hex colors, `rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(` and `[#…]` arbitrary values. It does not catch named colors such as `white` or `black`; `bg-white` in the logo backing above is one.
+- It reads text, so a comment that contains a color literal fails it too.
