@@ -1,0 +1,91 @@
+/**
+ * Reads the settings the layout writes into <body> for the cart script: the WhatsApp settings in
+ * data-whatsapp and the cart copy in data-cart-copy (D4). The script reads them here instead of
+ * importing the JSON. The layout writes them from the same files, so a check of each key's type is
+ * enough to catch a broken attribute.
+ */
+import type { WhatsAppBrowserSettings } from '../settings';
+
+/** The cart copy by key. Some values hold `{name}` placeholders, which the script fills. */
+export type CartCopy = Record<string, string>;
+
+export interface CartConfig {
+  whatsapp: WhatsAppBrowserSettings;
+  copy: CartCopy;
+}
+
+/**
+ * The type each key of the WhatsApp settings must have. Typed by key, so a new key in the settings
+ * is a compile error here until it is listed.
+ */
+const WHATSAPP_TYPES: Record<
+  keyof WhatsAppBrowserSettings,
+  'string' | 'number'
+> = {
+  phone: 'string',
+  header: 'string',
+  greetingTemplate: 'string',
+  lineTemplate: 'string',
+  lineTemplateNoVariant: 'string',
+  totalTemplate: 'string',
+  shippingFreeNote: 'string',
+  shippingPendingNote: 'string',
+  contactTemplate: 'string',
+  offersTemplate: 'string',
+  footer: 'string',
+  missingPhoneMessage: 'string',
+  freeShippingThreshold: 'number',
+};
+
+/** The entries of a JSON object held by a data attribute. Anything else is an error. */
+function entriesOf(text: string, attribute: string): [string, unknown][] {
+  const value: unknown = JSON.parse(text);
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`${attribute} must hold a JSON object`);
+  }
+  return Object.entries(value);
+}
+
+function attributeText(text: string | undefined, attribute: string): string {
+  if (text === undefined)
+    throw new Error(`${attribute} is missing from <body>`);
+  return text;
+}
+
+/** The WhatsApp settings of data-whatsapp, with every key checked for its type. */
+export function parseWhatsAppSettings(
+  text: string | undefined,
+): WhatsAppBrowserSettings {
+  const attribute = 'data-whatsapp';
+  const fields = new Map(entriesOf(attributeText(text, attribute), attribute));
+  for (const [key, type] of Object.entries(WHATSAPP_TYPES)) {
+    if (typeof fields.get(key) !== type) {
+      throw new Error(`${attribute}: "${key}" must be a ${type}`);
+    }
+  }
+  return Object.fromEntries(fields) as WhatsAppBrowserSettings;
+}
+
+/** The cart copy of data-cart-copy: every value must be text. */
+export function parseCartCopy(text: string | undefined): CartCopy {
+  const attribute = 'data-cart-copy';
+  const entries: [string, string][] = [];
+  for (const [key, value] of entriesOf(
+    attributeText(text, attribute),
+    attribute,
+  )) {
+    if (typeof value !== 'string') {
+      throw new Error(`${attribute}: "${key}" must be a string`);
+    }
+    entries.push([key, value]);
+  }
+  return Object.fromEntries(entries);
+}
+
+/** Both values the cart script needs, from the dataset of <body>. */
+export function readCartConfig(data: DOMStringMap): CartConfig {
+  return {
+    whatsapp: parseWhatsAppSettings(data.whatsapp),
+    copy: parseCartCopy(data.cartCopy),
+  };
+}

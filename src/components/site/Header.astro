@@ -10,13 +10,17 @@ import logo from '../../assets/site/logo.png';
 import { HEADER, NAV_LINKS } from '../../constants/components';
 import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { whatsapp } from '../../lib/settings';
-import { routes } from '../../lib/routes';
+import { currentNavHref, routes } from '../../lib/routes';
 import Button from '../ui/Button.astro';
 import Icon from '../icons/Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
-const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.header);
+const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
+const currentHref = currentNavHref(
+  path,
+  NAV_LINKS.map((link) => link.href),
+);
 ---
 
 <header
@@ -31,7 +35,7 @@ const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.header);
 
     <nav aria-label={HEADER.aria.nav} class="hidden items-center gap-7 text-[15px] font-semibold min-[821px]:flex">
       {NAV_LINKS.map((link) => {
-        const current = link.href === path;
+        const current = link.href === currentHref;
         return (
           <a
             href={link.href}

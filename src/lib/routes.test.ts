@@ -1,5 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { COMBOS_SEGMENT, routes } from './routes';
+import { COMBOS_SEGMENT, currentNavHref, routes } from './routes';
+
+const NAV_HREFS = [
+  routes.home(),
+  routes.shop(),
+  routes.combos(),
+  routes.about(),
+  routes.contact(),
+];
+
+describe('currentNavHref', () => {
+  it.each([
+    ['/', '/'],
+    ['/tienda/', '/tienda/'],
+    ['/tienda/apparel/', '/tienda/'],
+    ['/producto/focus-cap/', '/tienda/'],
+    ['/tienda/combos/', '/tienda/combos/'],
+    ['/nosotros/', '/nosotros/'],
+    ['/contacto/', '/contacto/'],
+  ])('marks the link of %s as %s', (path, href) => {
+    expect(currentNavHref(path, NAV_HREFS)).toBe(href);
+  });
+
+  it.each([
+    ['/tiendas/'],
+    ['/productos/focus-cap/'],
+    ['/nosotros'],
+    ['/x'],
+    ['/404/'],
+  ])('marks no link for %s', (path) => {
+    expect(currentNavHref(path, NAV_HREFS)).toBeUndefined();
+  });
+});
 
 describe('routes', () => {
   it('builds each fixed address, with a trailing slash', () => {

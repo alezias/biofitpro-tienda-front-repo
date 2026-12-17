@@ -8,7 +8,8 @@ import NavDrawer from '../components/site/NavDrawer.astro';
 import CartDrawer from '../components/site/CartDrawer.astro';
 import Footer from '../components/site/Footer.astro';
 import { providerName, checkoutProvider } from '../lib/commerce';
-import { SITE } from '../constants/components';
+import { whatsappForBrowser } from '../lib/settings';
+import { CART, SITE } from '../constants/components';
 
 interface Props {
   title?: string;
@@ -21,6 +22,9 @@ interface Props {
 const title = Astro.props.title || SITE.defaultTitle;
 const description = Astro.props.description || SITE.defaultDescription;
 const { ogImage } = Astro.props;
+// The cart script reads these from <body> instead of importing the JSON (D4).
+const whatsappData = JSON.stringify(whatsappForBrowser());
+const cartCopyData = JSON.stringify(CART);
 ---
 
 <!doctype html>
@@ -47,7 +51,13 @@ const { ogImage } = Astro.props;
       } catch {}
     </script>
   </head>
-  <body class="bg-paper font-sans text-ink antialiased" data-provider={providerName} data-checkout={checkoutProvider}>
+  <body
+    class="bg-paper font-sans text-ink antialiased"
+    data-provider={providerName}
+    data-checkout={checkoutProvider}
+    data-whatsapp={whatsappData}
+    data-cart-copy={cartCopyData}
+  >
     <AnnouncementBar />
     <Header />
 
@@ -58,95 +68,5 @@ const { ogImage } = Astro.props;
     <Footer />
     <CartDrawer />
     <NavDrawer />
-
-    <!-- ── Demo device bar (demo-only — safe to delete this whole block in production) ── -->
-    <div data-pv-root>
-      <aside
-        data-pv-bar
-        class="fixed right-3 top-1/2 z-[95] hidden -translate-y-1/2 flex-col items-center gap-1 border border-line bg-paper/90 p-1.5 backdrop-blur md:flex"
-        aria-label="Preview controls"
-      >
-        <button type="button" data-pv-size="1920" title="Desktop · 1920" aria-label="Desktop 1920px" class="grid h-9 w-9 place-items-center border border-transparent text-muted transition hover:border-current hover:text-ink">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" /><path d="M8 21h8" /><path d="M12 17v4" /></svg>
-        </button>
-        <button type="button" data-pv-size="1440" title="Laptop · 1440" aria-label="Laptop 1440px" class="grid h-9 w-9 place-items-center border border-transparent text-muted transition hover:border-current hover:text-ink">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" /><path d="M2 19h20" /></svg>
-        </button>
-        <button type="button" data-pv-size="390" title="iPhone · 390" aria-label="Phone 390px" class="grid h-9 w-9 place-items-center border border-transparent text-muted transition hover:border-current hover:text-ink">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" /><path d="M11 18.5h2" /></svg>
-        </button>
-        <button type="button" data-pv-close hidden title="Exit preview" aria-label="Exit preview" class="grid h-9 w-9 place-items-center border border-transparent text-muted transition hover:border-current hover:text-ink">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-        </button>
-      </aside>
-
-      <div data-pv-overlay class="fixed inset-0 z-[90] hidden bg-[#0a0a0a]">
-        <div data-pv-wrap class="flex h-full justify-center overflow-hidden py-5">
-          <iframe data-pv-frame title="Responsive preview" class="h-full w-full border border-white/15 bg-white [transform-origin:top_center]"></iframe>
-        </div>
-        <div data-pv-badge class="absolute bottom-3 left-1/2 -translate-x-1/2 border border-white/20 bg-black/80 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.22em] text-white/75"></div>
-      </div>
-    </div>
-
-    <script is:inline>
-      (function () {
-        var root = document.querySelector('[data-pv-root]');
-        if (!root) return;
-        if (window.self !== window.top) {
-          root.remove();
-          // inside a preview iframe: external links (GitHub etc.) refuse framing — open them in a new tab
-          document.addEventListener('click', function (e) {
-            var a = e.target.closest && e.target.closest('a[href]');
-            if (!a) return;
-            var url; try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
-            if (url.origin !== location.origin) { e.preventDefault(); window.open(url.href, '_blank', 'noopener'); }
-          });
-          return;
-        }
-        var overlay = root.querySelector('[data-pv-overlay]');
-        var frame = root.querySelector('[data-pv-frame]');
-        var badge = root.querySelector('[data-pv-badge]');
-        var closeBtn = root.querySelector('[data-pv-close]');
-        var buttons = [].slice.call(root.querySelectorAll('[data-pv-size]'));
-        var labels = { 1920: 'Desktop · 1920', 1440: 'Laptop · 1440', 390: 'iPhone · 390' };
-        var mode = null;
-
-        function apply() {
-          if (!mode) return;
-          var target = parseInt(mode, 10);
-          var wrap = root.querySelector('[data-pv-wrap]');
-          var scale = Math.min(1, (wrap.clientWidth - 16) / target);
-          frame.style.width = target + 'px';
-          frame.style.height = (wrap.clientHeight - 40) / scale + 'px';
-          frame.style.transform = scale < 1 ? 'scale(' + scale + ')' : '';
-          badge.textContent = labels[mode];
-        }
-        function close() {
-          mode = null;
-          overlay.classList.add('hidden');
-          closeBtn.hidden = true;
-          document.documentElement.style.overflow = '';
-          buttons.forEach(function (x) { x.classList.remove('border-pine', 'text-pine'); });
-          frame.src = 'about:blank';
-        }
-        buttons.forEach(function (b) {
-          b.addEventListener('click', function () {
-            if (mode === b.dataset.pvSize) { close(); return; }
-            mode = b.dataset.pvSize;
-            buttons.forEach(function (x) {
-              x.classList.toggle('border-pine', x === b);
-              x.classList.toggle('text-pine', x === b);
-            });
-            if (frame.src === '' || frame.src === 'about:blank') frame.src = window.location.href;
-            overlay.classList.remove('hidden');
-            closeBtn.hidden = false;
-            document.documentElement.style.overflow = 'hidden';
-            apply();
-          });
-        });
-        closeBtn.addEventListener('click', close);
-        window.addEventListener('resize', apply);
-      })();
-    </script>
   </body>
 </html>
