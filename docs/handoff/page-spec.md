@@ -7,6 +7,7 @@ Artboard files: `Main` (Inicio 1440), `Inicio-mobile`, `Tienda-*`, `Producto-*`,
 ## Shared data sources
 - **products** (`products.json`): handle, title, brand, category{handle,title}, price, promo, size, servings, flavors[], includes[], benefits[], isCombo, photo.
 - **categories**: 13 items (handle, title, order). Product counts are computed, not typed.
+- **DEV RULE: the real number must never be reached during development; use test number `593986424406` (0986424406) in dev/tests/previews. Production build only. See BUILD-BRIEF.md section 7.**
 - **settings** (new, editable in CMS): whatsappNumber (`593963744467`, shown as 0963744467), phone, city (Quito, Ecuador), address (Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina), hours [PENDING], tiktok (@BIOFITPRO.EC, https://www.tiktok.com/@biofitpro.ec), instagram (@biofitproec, https://www.instagram.com/biofitproec/), linktree (https://linktr.ee/biofitproec), freeShippingThreshold (30), cardSurchargePct (6), healthDisclaimer.
 - **faq**: 3 items from catalog p.65 (medios de pago, tiempo de envío, valor del envío).
 - WhatsApp link: `https://wa.me/{whatsappNumber}?text={encoded message}`.

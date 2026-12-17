@@ -18,3 +18,9 @@ Left for later stages:
 - Stage 2: layer rules in dependency-cruiser (ask the Architect), Knip entries as modules land. Mutation stays `off` (user's choice).
 - Stage 3: e2e / Lighthouse gate if wanted. Stage 4: weekly runs, Astro canary, release checklist.
 - `src/styles/global.css` has 3 Biome warnings (`!important`, specificity); the design-shell task replaces the file.
+
+## GitHub setup, 2026-12-16
+
+- Merge commits only, branches deleted after merge, `no-mutation` label, Dependabot alerts: done with `gh`.
+- Ruleset and branch protection: not available (private repo on a free plan). The user chose to rely on the local hooks and on the Lead opening every PR. No server-side enforcement of `fast gates`: reviewers must check that CI is green before merging.
+- A test PR (`task/0.1a-ci-check`) proves CI runs.
