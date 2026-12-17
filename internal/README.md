@@ -39,6 +39,7 @@ Start here. This page maps the internal documents, says which one is the authori
 - **One branch per task, one worktree per branch.** A task lives on `task/<id>-<slug>`, cut from `main` (`npm run worktree -- new <id> <slug>`). Task ids look like `1.2a`; a follow-up gets a new id, never a suffix. Push the branch and open a pull request. The user merges; agents report when it is green and leave it open.
 - **Push rarely.** 2 or 3 pushes per pull request; run the targeted tests first (`docs/development/ci-pipeline.md`, "How often to push").
 - **A task is not handed over while a check is red or pending**, `mutation-diff` included (when mutation is on).
+- **Stages and waves.** A stage is a step of the brief or of DevTemplate's PLAYBOOK (stage 0 bootstrap, and so on). A wave is a group of tasks inside a work plan, chosen freely by the plan; it need not match a stage.
 - **A wave is a milestone, not a branch.** It closes when its last pull request is merged (and, with mutation level `full`, `mutation-full` is green), then the tag `wave-<n>-closed`.
 - **Shared files are serialized.** Two tasks that touch the same config or shared module (`package.json`, `tooling/project.config.ts`, the CI workflows, the root configs) do not run at the same time. The work plan lists them.
 - **Spikes measure what ships.** A spike's numbers come from the configuration we intend to ship. "Stable under load" is an outcome with N cycles set in the brief. An unexplained native crash is a failed outcome, not a bug to work around.

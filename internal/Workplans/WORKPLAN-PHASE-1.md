@@ -1,6 +1,6 @@
 # Workplan, phase 1: the storefront
 
-Written 2026-12-16 by the Architect. It turns `internal/Designs/PHASE-1-DESIGN.md` (contracts) and `SYSTEM-DESIGN.md` (decisions D2 to D10) into tasks and waves, following `docs/BUILD-BRIEF.md` section 8. **Status:** draft, for the Lead's gap review and the user's approval.
+Written 2026-12-16 by the Architect. It turns `internal/Designs/PHASE-1-DESIGN.md` (contracts) and `SYSTEM-DESIGN.md` (decisions D2 to D10) into tasks and waves. The brief's section 8 sets stages (stage 0 Foundation, 1 data and shell, 2 pages, 3 polish and ship); waves group tasks freely inside this plan. For now waves 1 to 3 cover stages 1 to 3 one to one; the Lead may split or regroup them. **Status:** draft, for the Lead's gap review and the user's approval.
 
 ## 1. Goal and done-when
 
@@ -52,9 +52,9 @@ The user approves D2, D4 and D7 to D9 with this plan. D5 and D6 were approved on
 
 | Wave | Tasks | Goal | Closes when |
 |---|---|---|---|
-| 1 Data and shell (Dec 17) | 1.0a, 1.1a, 1.2a, 1.3a, 1.4a, 1.5a, 1.6a | Real catalog, settings, number rule, tokens and components, split layout, page skeleton on Spanish routes | All merged; site builds with 108 products in the new shell |
-| 2 Pages (Dec 17 evening to Dec 18) | 2.1a, 2.2a, 2.3a, 2.4a, 2.5a, 2.6a, 2.7a | The 6 pages and the cart per design | All merged; order flow works end to end |
-| 3 Polish and ship (Dec 18) | 3.1a, 3.2a, 3.3a, 3.4a, 3.5a, 3.6a | SEO, motion, QA, CMS, deploy, README | Done-when list of section 1 holds |
+| 1 Data and shell (brief stage 1, Dec 17) | 1.0a, 1.1a, 1.2a, 1.3a, 1.4a, 1.5a, 1.6a | Real catalog, settings, number rule, tokens and components, split layout, page skeleton on Spanish routes | All merged; site builds with 108 products in the new shell |
+| 2 Pages (brief stage 2, Dec 17 evening to Dec 18) | 2.1a, 2.2a, 2.3a, 2.4a, 2.5a, 2.6a, 2.7a | The 6 pages and the cart per design | All merged; order flow works end to end |
+| 3 Polish and ship (brief stage 3, Dec 18) | 3.1a, 3.2a, 3.3a, 3.4a, 3.5a, 3.6a | SEO, motion, QA, CMS, deploy, README | Done-when list of section 1 holds |
 
 Order and parallel lanes (at most 3 builders at once):
 
