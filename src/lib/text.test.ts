@@ -9,6 +9,16 @@ describe('fill', () => {
   it('keeps a placeholder that has no value', () => {
     expect(fill('Hello {name}', {})).toBe('Hello {name}');
   });
+
+  it('keeps a placeholder named like an Object.prototype member', () => {
+    expect(fill('Hi {constructor} {toString} {__proto__}', {})).toBe(
+      'Hi {constructor} {toString} {__proto__}',
+    );
+  });
+
+  it('fills a placeholder whose name the values object owns', () => {
+    expect(fill('{constructor}', { constructor: 'own' })).toBe('own');
+  });
 });
 
 describe('parseEmphasis', () => {
@@ -43,16 +53,16 @@ describe('parseEmphasis', () => {
     ['a*b', [{ text: 'a*b', emphasis: false }]],
     ['**', [{ text: '**', emphasis: false }]],
     ['*', [{ text: '*', emphasis: false }]],
-    [
-      '**a**',
-      [
-        { text: '*', emphasis: false },
-        { text: 'a', emphasis: true },
-        { text: '*', emphasis: false },
-      ],
-    ],
   ])('keeps near misses plain: %s', (source, expected) => {
     expect(parseEmphasis(source)).toEqual(expected);
+  });
+
+  it('emphasizes the inner pair of a doubled asterisk and keeps the outer pair as text', () => {
+    expect(parseEmphasis('**a**')).toEqual([
+      { text: '*', emphasis: false },
+      { text: 'a', emphasis: true },
+      { text: '*', emphasis: false },
+    ]);
   });
 
   it('treats markup as text, not as elements', () => {

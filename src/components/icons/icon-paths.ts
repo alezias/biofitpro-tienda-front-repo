@@ -1,7 +1,11 @@
+import type { IconName as CategoryIconName } from '../../lib/commerce/icons';
+
 /**
  * Geometry of the storefront icons, drawn on a 24 by 24 grid and taken from the design export.
  * Circles and rounded rectangles from the export are written as equivalent path data, so every
  * icon is a list of paths. The values are constants of this module and are rendered as attributes.
+ * The category icons carry the names of the content schema (`ICON_NAMES`), so a category's icon
+ * field resolves to the drawing with the same name.
  */
 
 /** One path of an icon. `transform` is an optional SVG transform, used for the tilted capsule. */
@@ -16,7 +20,32 @@ export interface IconDef {
   readonly filled?: boolean;
 }
 
-/** Every icon the storefront draws, keyed by the name used in components. */
+/** Icons the interface draws for its own controls and links, apart from the category icons. */
+export const UI_ICON_NAMES = [
+  'cart',
+  'menu',
+  'close',
+  'plus',
+  'minus',
+  'check',
+  'arrow',
+  'chevron',
+  'whatsapp',
+  'instagram',
+  'tiktok',
+  'truck',
+  'map-pin',
+  'clock',
+  'phone',
+] as const;
+
+/** The name of an interface icon. */
+export type UiIconName = (typeof UI_ICON_NAMES)[number];
+
+/**
+ * Every icon the storefront draws, keyed by the name used in components. The type requires an
+ * entry for each category icon of the content schema and for each interface icon.
+ */
 export const ICON_PATHS = {
   cart: {
     paths: [
@@ -98,7 +127,7 @@ export const ICON_PATHS = {
       },
     ],
   },
-  'cat-protein': {
+  dumbbell: {
     paths: [
       { d: 'M6 8v8' },
       { d: 'M18 8v8' },
@@ -107,23 +136,23 @@ export const ICON_PATHS = {
       { d: 'M6 12h12' },
     ],
   },
-  'cat-creatine': {
+  bolt: {
     paths: [{ d: 'M13 3L5 13h6l-1 8 8-10h-6z' }],
   },
-  'cat-weight-loss': {
+  flame: {
     paths: [
       {
         d: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8z',
       },
     ],
   },
-  'cat-volume': {
+  curves: {
     paths: [
       { d: 'M8 3c-3 4-3 7 0 9s3 5 0 9' },
       { d: 'M16 3c3 4 3 7 0 9s-3 5 0 9' },
     ],
   },
-  'cat-vitamins': {
+  capsule: {
     paths: [
       {
         d: 'M6.5 9h11a3 3 0 0 1 0 6h-11a3 3 0 0 1 0-6z',
@@ -132,20 +161,20 @@ export const ICON_PATHS = {
       { d: 'M9.5 7.2l5 9.6' },
     ],
   },
-  'cat-female-care': {
+  heart: {
     paths: [
       {
         d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
       },
     ],
   },
-  'cat-male-power': {
+  shield: {
     paths: [
       { d: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z' },
       { d: 'M9 12l2 2 4-4' },
     ],
   },
-  'cat-kids': {
+  smile: {
     paths: [
       { d: 'M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0' },
       { d: 'M8.5 14c1 1.5 2 2 3.5 2s2.5-.5 3.5-2' },
@@ -153,7 +182,13 @@ export const ICON_PATHS = {
       { d: 'M15 10v.5' },
     ],
   },
-} as const satisfies Record<string, IconDef>;
+  leaf: {
+    paths: [
+      { d: 'M5 19c0-8 5-13 14-14 0 9-5 14-13 14' },
+      { d: 'M5 19c3-4 6-6 9-8' },
+    ],
+  },
+} as const satisfies Record<CategoryIconName | UiIconName, IconDef>;
 
-/** The name of an icon in the storefront set. */
+/** The name of any icon in the storefront set. */
 export type IconName = keyof typeof ICON_PATHS;

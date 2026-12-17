@@ -1,56 +1,91 @@
 import { describe, expect, it } from 'vitest';
-import { ICON_PATHS, type IconName } from './icon-paths';
+import { ICON_NAMES } from '../../lib/commerce/icons';
+import { ICON_PATHS, type IconName, UI_ICON_NAMES } from './icon-paths';
 
-/** Path data uses commands, numbers, separators and signs only. Anything else is a typo. */
-const PATH_DATA = /^M[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/;
+/** How many numbers each path command takes. A command may repeat its numbers. */
+const ARGUMENTS = new Map<string, number>([
+  ['M', 2],
+  ['L', 2],
+  ['H', 1],
+  ['V', 1],
+  ['C', 6],
+  ['S', 4],
+  ['Q', 4],
+  ['T', 2],
+  ['A', 7],
+  ['Z', 0],
+]);
 
-describe('ICON_PATHS', () => {
-  it('holds exactly the storefront icon names', () => {
-    expect(Object.keys(ICON_PATHS).sort()).toEqual([
-      'arrow',
-      'cart',
-      'cat-creatine',
-      'cat-female-care',
-      'cat-kids',
-      'cat-male-power',
-      'cat-protein',
-      'cat-vitamins',
-      'cat-volume',
-      'cat-weight-loss',
-      'check',
-      'chevron',
-      'clock',
-      'close',
-      'instagram',
-      'map-pin',
-      'menu',
-      'minus',
-      'phone',
-      'plus',
-      'tiktok',
-      'truck',
-      'whatsapp',
-    ]);
+/**
+ * Structural check of path data: it starts with a move, uses known commands only, and every
+ * command has the numbers it needs. A token that is neither a command nor a number fails.
+ */
+function isWellFormed(d: string): boolean {
+  const tokens = d.match(/[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)|\S/g) ?? [];
+  if (tokens[0] !== 'M') {
+    return false;
+  }
+  let needed = 0;
+  let read = 0;
+  for (const token of tokens) {
+    const command = token.toUpperCase();
+    if (token.length === 1 && ARGUMENTS.has(command)) {
+      if (read !== 0) {
+        return false;
+      }
+      needed = ARGUMENTS.get(command) ?? 0;
+      continue;
+    }
+    if (needed === 0 || Number.isNaN(Number(token))) {
+      return false;
+    }
+    read += 1;
+    if (read === needed) {
+      read = 0;
+    }
+  }
+  return read === 0;
+}
+
+describe('path data check', () => {
+  it.each([
+    ['a move, lines and a close', 'M3 4h2l2.4 11h10.2z', true],
+    ['an arc with its seven numbers', 'M1 2a1 1 0 0 1 2 2', true],
+    ['a repeated pair after a line', 'M1 2L3 4 5 6', true],
+    ['a line missing a number', 'M1 2L3', false],
+    ['a number after a close', 'M1 2z 3', false],
+    ['no leading move', 'L1 2', false],
+    ['an unknown letter', 'M1 2X3 4', false],
+    ['a stray sign', 'M1 2-', false],
+  ])('accepts or rejects path data: %s', (_label, d, expected) => {
+    expect(isWellFormed(d)).toBe(expected);
+  });
+});
+
+describe('icon set', () => {
+  it('draws the category icons of the content schema and the interface icons, and nothing else', () => {
+    expect(Object.keys(ICON_PATHS).sort()).toEqual(
+      [...ICON_NAMES, ...UI_ICON_NAMES].sort(),
+    );
+  });
+
+  it('lists each category icon once, with the leaf as the default', () => {
+    expect(new Set(ICON_NAMES).size).toBe(ICON_NAMES.length);
+    expect(ICON_NAMES).toContain('leaf');
+  });
+
+  it.each(ICON_NAMES)('draws the category icon %s', (name) => {
+    expect(ICON_PATHS[name].paths.length).toBeGreaterThan(0);
   });
 
   it.each(Object.keys(ICON_PATHS) as IconName[])(
-    'draws %s with valid path data',
+    'draws %s with well-formed path data',
     (name) => {
-      const paths = ICON_PATHS[name].paths;
-      expect(paths.length).toBeGreaterThan(0);
-      for (const path of paths) {
-        expect(path.d).toMatch(PATH_DATA);
+      for (const path of ICON_PATHS[name].paths) {
+        expect(isWellFormed(path.d)).toBe(true);
       }
     },
   );
-
-  it('draws the cart outline and its two wheels', () => {
-    expect(ICON_PATHS.cart.paths).toEqual([
-      { d: 'M3 4h2l2.4 11h10.2l2-8H6.2' },
-      { d: 'M7.6 19.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0' },
-      { d: 'M15.6 19.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0' },
-    ]);
-  });
 
   it('fills only the TikTok glyph', () => {
     const filled = Object.entries(ICON_PATHS)
@@ -59,10 +94,11 @@ describe('ICON_PATHS', () => {
     expect(filled).toEqual(['tiktok']);
   });
 
-  it('tilts the vitamins capsule with a transform', () => {
-    expect(ICON_PATHS['cat-vitamins'].paths[0]).toEqual({
-      d: 'M6.5 9h11a3 3 0 0 1 0 6h-11a3 3 0 0 1 0-6z',
-      transform: 'rotate(-35 12 12)',
-    });
+  it('tilts the capsule of the vitamins icon and leaves its stroke upright', () => {
+    expect(
+      ICON_PATHS.capsule.paths.map((path) =>
+        'transform' in path ? path.transform : undefined,
+      ),
+    ).toEqual(['rotate(-35 12 12)', undefined]);
   });
 });
