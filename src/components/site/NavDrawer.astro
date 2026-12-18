@@ -33,7 +33,7 @@ const currentHref = currentNavHref(
   role="dialog"
   aria-modal="true"
   aria-label={navDrawer.ariaDrawer}
-  class="invisible fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-y-[calc(100%_+_1.5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-2xl transition-[translate,visibility] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none [body.nav-open_&]:visible [body.nav-open_&]:translate-y-0"
+  class="fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-y-[calc(100%_+_4rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-2xl transition-[translate] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none [body.nav-open_&]:translate-y-0"
 >
   <div class="flex items-center justify-between border-b border-line px-5 py-4">
     <a href={routes.home()} aria-label={logoLabel} class="[.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-1">
