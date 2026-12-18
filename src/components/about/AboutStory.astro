@@ -1,13 +1,15 @@
 ---
+import { Image } from 'astro:assets';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
-import { imageSrc, type Page } from '../../lib/pages';
+import { imageSrc, isImageMetadata, type Page } from '../../lib/pages';
 
 interface Props {
   story: Page<'about'>['story'];
 }
 
 const { story } = Astro.props;
+const PHOTO = 'aspect-[4/3] w-full object-cover md:aspect-[4/5]';
 ---
 
 <section
@@ -37,7 +39,20 @@ const { story } = Astro.props;
   {
     story.image && (
       <div class="overflow-hidden rounded-card bg-surface-sage">
-        <img src={imageSrc(story.image.src)} alt={story.image.alt} class="aspect-[4/3] w-full object-cover md:aspect-[4/5]" />
+        {
+          isImageMetadata(story.image.src) ? (
+            <Image
+              src={story.image.src}
+              alt={story.image.alt}
+              widths={[480, 640, 960]}
+              sizes="(min-width: 1024px) 510px, (min-width: 768px) 40vw, 100vw"
+              loading="eager"
+              class={PHOTO}
+            />
+          ) : (
+            <img src={imageSrc(story.image.src)} alt={story.image.alt} class={PHOTO} />
+          )
+        }
       </div>
     )
   }
