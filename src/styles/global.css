@@ -184,40 +184,19 @@ input[type="radio"] {
   cursor: pointer;
 }
 
-/* Cart drawer open state. The nav drawer is styled with utilities in NavDrawer.astro. */
+/* Drawer open state: the cart and nav drawers are styled with utilities in their components. */
 body.cart-open,
 body.nav-open {
   overflow: hidden;
 }
-#cart-backdrop {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-#cart-drawer {
-  /* +1.5rem — the card sits at right-4, so it must slide fully off-screen */
-  transform: translateX(calc(100% + 1.5rem));
-  transition: transform 0.3s cubic-bezier(0.3, 0, 0.2, 1);
-}
-body.cart-open #cart-backdrop {
-  opacity: 1;
-  pointer-events: auto;
-}
-body.cart-open #cart-drawer {
-  transform: translateX(0);
-}
 
-/* Reduced motion comes last: the drawers set their own transition on an id, which a
-   plain universal rule cannot override, so they are listed here at the same weight. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   *,
   *::before,
-  *::after,
-  #cart-backdrop,
-  #cart-drawer {
+  *::after {
     transition-duration: 0.01ms;
     animation-duration: 0.01ms;
   }

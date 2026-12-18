@@ -1,220 +1,188 @@
 ---
 /**
- * The cart drawer that the header's cart button opens. The markup is here; the client script renders
- * the lines and runs the checkout. Settings and copy come from <body> (written by Layout.astro), and
- * the open and close behaviour uses the drawer module. The cart state is in src/lib/cart.ts.
+ * The cart drawer that the header's cart button opens: a side panel on desktop, a sheet from the
+ * bottom on mobile. The markup is here; the client script shows the cart and starts the checkout.
+ * Copy and settings come from the cart and store settings (rendered here) and from <body> (the
+ * layout writes them for the script). The cart state is in src/lib/cart.ts.
  */
-import { Image } from 'astro:assets';
-import logo from '../../assets/site/logo.png';
-import { getSettings } from '../../lib/settings';
+import Icon from '../icons/Icon.astro';
+import { getSettings, getStore } from '../../lib/settings';
+import { fill } from '../../lib/text';
 
 const cart = await getSettings('cart');
-const site = await getSettings('site');
+const store = await getStore();
 ---
 
 <!-- ── Cart drawer ── -->
-<div id="cart-backdrop" class="fixed inset-0 z-40 bg-ink/40" aria-hidden="true"></div>
+<div
+  id="cart-backdrop"
+  class="pointer-events-none fixed inset-0 z-40 bg-ink/40 opacity-0 transition-opacity duration-300 motion-reduce:transition-none [body.cart-open_&]:pointer-events-auto [body.cart-open_&]:opacity-100"
+  aria-hidden="true"
+></div>
 <aside
   id="cart-drawer"
   role="dialog"
   aria-modal="true"
-  class="fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-2xl"
   aria-label={cart.ariaDrawer}
+  class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] translate-y-full flex-col overflow-hidden rounded-t-3xl bg-surface-raised shadow-lift transition-transform duration-300 motion-reduce:transition-none [body.cart-open_&]:translate-y-0 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:translate-x-full md:translate-y-0 md:rounded-none md:[body.cart-open_&]:translate-x-0"
 >
-  <div class="flex items-center justify-between border-b border-line px-6 py-5">
-    <h2 class="flex items-center gap-2 font-display text-xl font-bold"><Image src={logo} alt="" width={68} height={52} class="h-7 w-auto [.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-0.5" />{site.name}</h2>
-    <div class="flex items-center gap-1">
-      <button id="cart-clear" class="hidden rounded-md px-2.5 py-2 text-[13px] text-muted hover:text-ink" aria-label={cart.ariaClear}>
-        {cart.clearLabel}
-      </button>
-      <button id="cart-close" class="rounded-md p-2 text-muted hover:text-ink" aria-label={cart.ariaClose}>✕</button>
+  <div class="flex items-center justify-between px-6 pb-3 pt-6">
+    <h2 class="font-display text-[26px] font-medium italic leading-8 text-ink">{cart.title}</h2>
+    <button
+      id="cart-close"
+      type="button"
+      class="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
+      aria-label={cart.ariaClose}
+    >
+      <Icon name="close" size={16} />
+    </button>
+  </div>
+
+  <div class="mx-6 rounded-xl bg-success-soft px-4 py-3 text-[14px] font-semibold text-success">
+    <p id="cart-shipping-text"></p>
+    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-raised">
+      <div
+        id="cart-shipping-fill"
+        class="h-full rounded-full bg-success transition-[width] duration-300 motion-reduce:transition-none"
+        style="width: 0%"
+      ></div>
     </div>
   </div>
-  <div id="cart-lines" class="flex-1 overflow-y-auto px-6 py-4"></div>
-  <div class="border-t border-line px-6 py-5">
+
+  <div id="cart-lines" class="min-h-0 flex-1 overflow-y-auto px-6 pt-2"></div>
+
+  <div class="border-t border-line px-6 pb-6 pt-4">
     <div class="flex items-center justify-between text-[15px]">
-      <span class="text-muted">{cart.subtotalLabel}</span>
-      <span id="cart-subtotal" class="font-semibold">$0</span>
+      <span class="text-ink-muted">{cart.subtotalLabel}</span>
+      <span id="cart-subtotal" class="font-medium"></span>
     </div>
-    <p class="mt-1 text-[13px] text-muted">{cart.shippingNote}</p>
+    <div class="mt-2 flex items-center justify-between text-[15px]">
+      <span class="text-ink-muted">{cart.shippingLabel}</span>
+      <span id="cart-shipping-value" class="font-medium"></span>
+    </div>
+    <div class="mt-3 flex items-center justify-between border-t border-line pt-3 text-[20px] font-bold">
+      <span>{cart.totalLabel}</span>
+      <span id="cart-total"></span>
+    </div>
     <button
       id="cart-checkout"
-      class="mt-4 w-full rounded-md bg-pine py-3.5 text-[15px] font-semibold text-white hover:bg-pine-deep disabled:cursor-not-allowed disabled:opacity-50"
+      type="button"
+      class="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 text-[15px] font-bold text-on-whatsapp transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      {cart.checkoutLabel}
+      <Icon name="whatsapp" size={18} />
+      <span id="cart-checkout-label">{cart.checkoutLabel}</span>
     </button>
-    <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-muted"></p>
+    <button
+      id="cart-continue"
+      type="button"
+      class="mt-2 w-full rounded-full py-3 text-[15px] font-semibold text-ink hover:underline"
+    >
+      {cart.continueLabel}
+    </button>
+    <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-error"></p>
+    <p class="mt-3 text-center text-[13px] text-ink-muted">
+      {fill(cart.paymentNote, { surcharge: store.cardSurchargePct })}
+    </p>
   </div>
 </aside>
 
 <script>
-  import { cartLines, setQuantity, cartCount, cartTotal, clearCart } from '../../lib/cart';
-  import type { CartLine } from '../../lib/commerce/types';
-  import { whatsappCheckoutUrl } from '../../lib/checkout/whatsapp';
+  import { addLine, cartLines, setQuantity } from '../../lib/cart';
   import { readCartConfig } from '../../lib/checkout/browser-config';
-  import { variantLabel } from '../../lib/catalog/variant';
-  import { escapeHtml, fill } from '../../lib/text';
+  import { cartCheckoutUrl } from '../../lib/checkout/whatsapp';
+  import { shopifyCheckoutUrl } from '../../lib/checkout/shopify-cart';
+  import {
+    byId,
+    lineChange,
+    lineFromControl,
+    popBadge,
+    renderCart,
+  } from '../../lib/ui/cart-view';
   import { createDrawer } from '../../lib/ui/drawer';
 
   // The layout writes the settings and the copy into <body>, so the script never imports them.
   const { whatsapp, copy } = readCartConfig(document.body.dataset);
-  const threshold = `$${whatsapp.freeShippingThreshold}`;
-  const $ = (id: string) => document.getElementById(id)!;
   const checkout = document.body.dataset.checkout;
+  const view = { copy, threshold: whatsapp.freeShippingThreshold };
 
-  function money(n: number) {
-    return '$' + (Math.round(n * 100) / 100).toString();
-  }
-
-  function render() {
-    const lines = cartLines.get();
-    const countEl = $('cart-count');
-    const n = cartCount();
-    countEl.textContent = String(n);
-    countEl.classList.toggle('hidden', n === 0);
-
-    const box = $('cart-lines');
-    if (!lines.length) {
-      box.innerHTML =
-        `<p class="py-16 text-center text-[15px] text-muted">${copy.emptyLine1}<br/>${fill(copy.emptyLine2, { threshold })}</p>`;
-    } else {
-      box.innerHTML = lines
-        .map((l) => {
-          // Values here can come from localStorage, so each one is escaped before it goes into markup.
-          const title = escapeHtml(l.title);
-          const variant = escapeHtml(variantLabel(l.variantTitle));
-          return `
-            <div class="relative flex gap-4 border-b border-line py-4" data-line="${escapeHtml(l.variantId)}">
-              <button class="absolute right-0 top-4 rounded-md p-1.5 text-muted transition hover:bg-tile hover:text-ink" data-remove aria-label="${fill(copy.ariaRemove, { title })}">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-              ${l.image ? `<img src="${escapeHtml(l.image.src)}" alt="" class="h-20 w-20 rounded-md bg-tile object-cover"/>` : ''}
-              <div class="flex-1 pr-8">
-                <p class="text-[15px] font-medium">${title}</p>
-                ${variant ? `<p class="text-[13px] text-muted">${variant}</p>` : ''}
-                <div class="mt-2 flex items-center gap-3">
-                  <div class="flex items-center rounded-md border border-line">
-                    <button class="px-2.5 py-1 text-muted hover:text-ink" data-qty="-1" aria-label="${copy.ariaDecrease}">−</button>
-                    <span class="px-1 text-[14px]">${l.quantity}</span>
-                    <button class="px-2.5 py-1 text-muted hover:text-ink" data-qty="1" aria-label="${copy.ariaIncrease}">+</button>
-                  </div>
-                  <span class="text-[14px] font-medium">${money(l.price.amount * l.quantity)}</span>
-                </div>
-              </div>
-            </div>`;
-        })
-        .join('');
-    }
-    $('cart-subtotal').textContent = money(cartTotal());
-    ($('cart-checkout') as HTMLButtonElement).disabled = lines.length === 0;
-    $('cart-clear').classList.toggle('hidden', lines.length === 0);
-  }
-
-  const cart = createDrawer({
-    panel: $('cart-drawer'),
-    backdrop: $('cart-backdrop'),
-    trigger: $('cart-button'),
+  const drawer = createDrawer({
+    panel: byId(document, 'cart-drawer'),
+    backdrop: byId(document, 'cart-backdrop'),
+    trigger: byId(document, 'cart-button'),
     openClass: 'cart-open',
   });
-  const open = cart.open;
-  const close = cart.close;
+  const note = byId(document, 'cart-note');
 
-  $('cart-close').addEventListener('click', close);
-  $('cart-clear').addEventListener('click', clearCart);
+  function showNote(message: string): void {
+    note.textContent = message;
+    note.classList.remove('hidden');
+  }
 
-  $('cart-lines').addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
-    const removeBtn = target.closest('[data-remove]');
-    if (removeBtn) {
-      const row = removeBtn.closest('[data-line]') as HTMLElement;
-      setQuantity(row.dataset.line!, 0);
-      return;
+  function render(): void {
+    renderCart(document, cartLines.get(), view);
+  }
+
+  function openInNewTab(url: string): void {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.click();
+  }
+
+  async function checkoutWithShopify(): Promise<void> {
+    const button = byId(document, 'cart-checkout') as HTMLButtonElement;
+    const label = byId(document, 'cart-checkout-label');
+    button.disabled = true;
+    label.textContent = copy.checkoutPreparing;
+    try {
+      location.href = await shopifyCheckoutUrl(cartLines.get(), {
+        domain: import.meta.env.PUBLIC_SHOPIFY_DOMAIN ?? '',
+        token: import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN ?? '',
+      });
+    } catch (err) {
+      showNote(copy.checkoutFailedPrefix + (err as Error).message);
+      button.disabled = false;
+      label.textContent = copy.checkoutLabel;
     }
-    const btn = target.closest('[data-qty]') as HTMLElement | null;
-    if (!btn) return;
-    const row = btn.closest('[data-line]') as HTMLElement;
-    const line = cartLines.get().find((l) => l.variantId === row.dataset.line);
-    if (line) setQuantity(line.variantId, line.quantity + Number(btn.dataset.qty));
+  }
+
+  // A click on an add control (data-cart-line) adds its line and opens the drawer.
+  document.addEventListener('click', (event) => {
+    const control = (event.target as HTMLElement).closest<HTMLElement>(
+      '[data-cart-line]',
+    );
+    if (!control) return;
+    addLine(lineFromControl(control));
+    popBadge(byId(document, 'cart-count'));
+    drawer.open();
   });
 
-  // Add-to-cart: any element with data-cart-line='{json CartLine}'
-  document.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-cart-line]') as HTMLElement | null;
-    if (!el) return;
-    const line = JSON.parse(el.dataset.cartLine!) as CartLine;
-    // PDP qty & variant picker apply ONLY to the main PDP button — a quick-add
-    // on a related-products card must not inherit another product's variant/qty.
-    if (!el.hasAttribute('data-quick-add')) {
-      const qtyInput = document.querySelector('[data-qty-input]') as HTMLInputElement | null;
-      line.quantity = qtyInput ? Math.max(1, Number(qtyInput.value)) : 1;
-      const picked = document.querySelector('[data-variant-picker] [aria-pressed="true"]') as HTMLElement | null;
-      if (picked) {
-        line.variantId = picked.dataset.variantId!;
-        line.sku = picked.dataset.variantSku;
-        line.variantTitle = picked.dataset.variantTitle!;
-      }
-    }
-    import('../../lib/cart').then(({ addLine }) => {
-      addLine(line);
-      open();
-    });
+  byId(document, 'cart-close').addEventListener('click', drawer.close);
+  byId(document, 'cart-continue').addEventListener('click', drawer.close);
+
+  byId(document, 'cart-lines').addEventListener('click', (event) => {
+    const change = lineChange(event.target as HTMLElement, cartLines.get());
+    if (change) setQuantity(change.variantId, change.quantity);
   });
 
-  $('cart-checkout').addEventListener('click', async () => {
+  byId(document, 'cart-checkout').addEventListener('click', () => {
+    note.classList.add('hidden');
     const lines = cartLines.get();
     if (!lines.length) return;
-    const note = $('cart-note');
     if (checkout === 'whatsapp') {
       try {
-        const link = document.createElement('a');
-        link.href = whatsappCheckoutUrl(lines, whatsapp);
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.click();
-        note.classList.add('hidden');
+        openInNewTab(cartCheckoutUrl(lines, whatsapp));
       } catch (err) {
-        note.textContent = (err as Error).message;
-        note.classList.remove('hidden');
+        showNote((err as Error).message);
       }
       return;
     }
-    if (checkout !== 'shopify') {
-      note.textContent = copy.checkoutUnavailable;
-      note.classList.remove('hidden');
+    if (checkout === 'shopify') {
+      void checkoutWithShopify();
       return;
     }
-    const btn = $('cart-checkout') as HTMLButtonElement;
-    btn.disabled = true;
-    btn.textContent = copy.checkoutPreparing;
-    try {
-      const res = await fetch(
-        `https://${import.meta.env.PUBLIC_SHOPIFY_DOMAIN}/api/2025-07/graphql.json`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Shopify-Storefront-Access-Token': import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN,
-          },
-          body: JSON.stringify({
-            query: `mutation ($lines: [CartLineInput!]!) {
-              cartCreate(input: { lines: $lines }) { cart { checkoutUrl } userErrors { message } }
-            }`,
-            variables: {
-              lines: lines.map((l) => ({ merchandiseId: l.variantId, quantity: l.quantity })),
-            },
-          }),
-        },
-      );
-      const json = await res.json();
-      const url = json.data?.cartCreate?.cart?.checkoutUrl;
-      if (url) location.href = url;
-      else throw new Error(json.data?.cartCreate?.userErrors?.[0]?.message ?? 'cartCreate failed');
-    } catch (err) {
-      note.textContent = copy.checkoutFailedPrefix + (err as Error).message;
-      note.classList.remove('hidden');
-      btn.disabled = false;
-      btn.textContent = copy.checkoutLabel;
-    }
+    showNote(copy.checkoutUnavailable);
   });
 
   cartLines.subscribe(render);

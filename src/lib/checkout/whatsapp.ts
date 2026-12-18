@@ -112,3 +112,16 @@ export function whatsappCheckoutUrl(
     whatsappOrderMessage(lines, settings, shipping),
   );
 }
+
+/**
+ * The cart drawer's order link. The shipping line always comes from the store's free-shipping
+ * threshold, so a cart message cannot leave it out.
+ */
+export function cartCheckoutUrl(
+  lines: CartLine[],
+  settings: WhatsAppSettings & { freeShippingThreshold: number },
+): string {
+  return whatsappCheckoutUrl(lines, settings, {
+    threshold: settings.freeShippingThreshold,
+  });
+}

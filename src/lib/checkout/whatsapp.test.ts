@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppSettings } from '../settings/schema';
 import {
+  cartCheckoutUrl,
   formatMoney,
   formatPhoneDisplay,
   whatsappCheckoutUrl,
@@ -92,6 +93,78 @@ describe('whatsappOrderMessage', () => {
     expect(message).toContain('Proteína Ñandú & Co. #39');
     expect(message.split('\n').filter((l) => l.startsWith('•'))).toHaveLength(
       40,
+    );
+  });
+});
+
+describe('order message sizes and characters', () => {
+  const withTitle = (title: string, quantity = 1): CartLine =>
+    ({ ...lines[0], variantId: title, title, quantity }) as CartLine;
+
+  it('writes one item line for a one-line cart', () => {
+    const message = whatsappOrderMessage([lines[0] as CartLine], settings);
+    expect(message.split('\n').filter((l) => l.startsWith('•'))).toHaveLength(
+      1,
+    );
+  });
+
+  it('writes one item line for each of 30 lines', () => {
+    const thirty = Array.from({ length: 30 }, (_, i) =>
+      withTitle(`Producto ${i}`),
+    );
+    const message = whatsappOrderMessage(thirty, settings);
+    expect(message.split('\n').filter((l) => l.startsWith('•'))).toHaveLength(
+      30,
+    );
+    expect(message).toContain('Total: $840.00');
+  });
+
+  it('uses the no-variant template for the Default variant', () => {
+    const message = whatsappOrderMessage([lines[1] as CartLine], settings);
+    expect(message).toContain('• 1 × Creatina — SKU BFP-CRE-001 — $19.00');
+    expect(message).not.toContain('(Default)');
+  });
+
+  it('keeps plus signs and emoji in a title through the link', () => {
+    const url = whatsappCheckoutUrl([withTitle('Pre + Post 💪')], settings);
+    expect(decodeURIComponent(url.split('?text=')[1] as string)).toContain(
+      'Pre + Post 💪',
+    );
+  });
+
+  // The link has no limit in the code. Above about 2,000 characters some phones may cut it, so the
+  // length is in the test name and a longer link warns in the test output without failing it.
+  const longLink = whatsappCheckoutUrl(
+    Array.from({ length: 30 }, (_, i) =>
+      withTitle(`Proteína Ñandú & #${i}`, 2),
+    ),
+    settings,
+  );
+  it(`a 30-line cart link is ${longLink.length} characters`, () => {
+    if (longLink.length > 2000)
+      console.warn(`WhatsApp link is ${longLink.length} characters`);
+    expect(longLink.startsWith('https://wa.me/593986424406?text=')).toBe(true);
+  });
+});
+
+describe('cartCheckoutUrl', () => {
+  it('writes the shipping line at the store threshold', () => {
+    const url = cartCheckoutUrl(oneWhey(30), {
+      ...settings,
+      freeShippingThreshold: 30,
+    });
+    expect(decodeURIComponent(url.split('?text=')[1] as string)).toContain(
+      'Envío: gratis (compra desde $30.00)',
+    );
+  });
+
+  it('writes the pending note below the threshold', () => {
+    const url = cartCheckoutUrl(oneWhey(29.99), {
+      ...settings,
+      freeShippingThreshold: 30,
+    });
+    expect(decodeURIComponent(url.split('?text=')[1] as string)).toContain(
+      'Envío: se confirma por WhatsApp',
     );
   });
 });
