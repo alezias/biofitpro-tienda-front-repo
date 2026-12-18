@@ -160,9 +160,8 @@ const navDrawerSchema = z.object({
 
 const cartSchema = z.object({
   kind: kind('cart'),
+  title: text('Heading of the cart drawer.'),
   ariaDrawer: text('Screen-reader name of the cart drawer.'),
-  clearLabel: text('Label of the button that empties the cart.'),
-  ariaClear: text('Screen-reader name of the empty-cart button.'),
   ariaClose: text('Screen-reader name of the close button.'),
   ariaRemove: text(
     'Screen-reader name of the remove button of a line. Placeholder: {title}.',
@@ -171,9 +170,24 @@ const cartSchema = z.object({
   ariaIncrease: text('Screen-reader name of the plus button of a line.'),
   emptyLine1: text('First line of an empty cart.'),
   emptyLine2: text('Second line of an empty cart. Placeholder: {threshold}.'),
+  freeShippingDone: text(
+    'Free-shipping bar once the subtotal reaches the threshold.',
+  ),
+  freeShippingRemaining: text(
+    'Free-shipping bar below the threshold. Placeholder: {remaining}, the money still missing.',
+  ),
   subtotalLabel: text('Label of the subtotal.'),
-  shippingNote: text('Note under the subtotal.'),
-  checkoutLabel: text('Label of the WhatsApp checkout button.'),
+  shippingLabel: text('Label of the shipping row.'),
+  shippingFreeValue: text('Shipping value from the threshold on.'),
+  shippingPendingValue: text('Shipping value below the threshold.'),
+  totalLabel: text('Label of the total.'),
+  checkoutLabel: text('Label of the checkout button (WhatsApp).'),
+  continueLabel: text(
+    'Label of the button that closes the cart and keeps shopping.',
+  ),
+  paymentNote: text(
+    'Payment note under the buttons. Placeholder: {surcharge}, the card surcharge in percent.',
+  ),
   checkoutPreparing: text('Button text while a hosted checkout loads.'),
   checkoutFailedPrefix: text('Text before the error when the checkout fails.'),
   checkoutUnavailable: text('Message when no checkout is connected.'),

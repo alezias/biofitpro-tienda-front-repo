@@ -416,17 +416,21 @@ In the CMS each file is a document of the `settings` collection, so its form has
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
+| `title` | text | Heading of the cart drawer. | Título del carrito |
 | `ariaDrawer` | text | Screen-reader name of the cart drawer. | Accesible: carrito |
-| `clearLabel` | text | Label of the button that empties the cart. | Vaciar |
-| `ariaClear` | text | Screen-reader name of the empty-cart button. | Accesible: vaciar |
 | `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
 | `ariaRemove` | text | Screen-reader name of the remove button of a line. Placeholder: `{title}`. | Accesible: quitar |
 | `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. | Accesible: cantidad |
 | `emptyLine1` | text | First line of an empty cart. | Carrito vacío (línea 1) |
 | `emptyLine2` | text | Second line of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (línea 2) |
+| `freeShippingDone` | text | Free-shipping bar once the subtotal reaches the threshold. | Envío gratis (barra) |
+| `freeShippingRemaining` | text | Free-shipping bar below the threshold. Placeholder: `{remaining}`, the money still missing. | Faltan para envío gratis |
 | `subtotalLabel` | text | Label of the subtotal. | Subtotal |
-| `shippingNote` | text | Note under the subtotal. | Nota de envío |
-| `checkoutLabel` | text | Label of the WhatsApp checkout button. | Botón finalizar compra |
+| `shippingLabel`, `shippingFreeValue`, `shippingPendingValue` | text | Label of the shipping row, and its value from the threshold on and below it. | Envío · Gratis · Se confirma por WhatsApp |
+| `totalLabel` | text | Label of the total. | Total |
+| `checkoutLabel` | text | Label of the checkout button (WhatsApp). | Botón finalizar compra |
+| `continueLabel` | text | Label of the button that closes the cart and keeps shopping. | Seguir comprando |
+| `paymentNote` | text | Payment note under the buttons. Placeholder: `{surcharge}`, the card surcharge in percent (from `store.yaml`). | Nota de pago |
 | `checkoutPreparing` | text | Button text while a hosted checkout loads. | Preparando pago |
 | `checkoutFailedPrefix` | text | Text before the error when the checkout fails. | Prefijo de error |
 | `checkoutUnavailable` | text | Message when no checkout is connected. | Sin checkout |
