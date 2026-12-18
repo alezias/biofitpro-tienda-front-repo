@@ -376,6 +376,13 @@ Content questions do not block merges and are not builder tasks. The Lead adds e
 | The second phone number visible in `insta-1`, `insta-5`, `insta-6` | 2.2a | decided 2026-12-17: the user leaves it as is (owner's public posts); an image, not a link: the order flow never dials it |
 | Old example numbers in `docs/handoff/page-spec.md`, `docs/template-README.md` | handoff | docs only |
 | Offers form placeholder `09XXXXXXXX` beside the country-code hint | 2.2a | wording |
+| Product title not italic; no cart icon on "Agregar al carrito"; no thumbnails or size chips (one photo, no size data) | 2.4a | look vs PNG; data-limited |
+| Cart line shows no size ("Chocolate · 4 lb"); no check after "¡Genial!"; no header divider; thumbnails cropped | 2.5a | look vs PNG |
+| Branded 1200×630 share image (today the hero photo) | 3.1a | replace before launch |
+| Two products titled "Combo Chupapanza" | 3.1a | catalog data |
+| Page titles mix "—" and "\|" separators | 3.3a | wording |
+| Footer "Medios de pago" and "Envíos" both link to `#preguntas`; "Ver bienestar" links to all of `/tienda/` | 3.3a | link targets |
+| "Envío gratis desde $30" wraps to 2 lines on Producto at 1440 | 3.3a | wording or layout |
 
 ## 7. Close checklist
 
