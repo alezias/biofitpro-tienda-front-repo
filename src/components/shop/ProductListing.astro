@@ -42,7 +42,7 @@ const total = products.length;
         </div>
       </div>
 
-      <p data-listing-count class="mt-4 text-[15px] text-ink-muted">
+      <p data-listing-count aria-live="polite" class="mt-4 text-[15px] text-ink-muted">
         {fill(copy.resultCount, { shown: total, total })}
       </p>
 
