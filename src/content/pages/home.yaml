@@ -122,7 +122,7 @@ sections:
     placeholder: "09XXXXXXXX"
     buttonLabel: "Quiero recibir ofertas"
     helper: "Puedes dejar de recibir mensajes cuando quieras."
-    invalidMessage: "Escribe un número de WhatsApp válido, con 8 a 15 dígitos."
+    invalidMessage: "Escribe tu número de WhatsApp."
   - type: "social"
     eyebrow: "Redes"
     title: "Síguenos en *redes*"

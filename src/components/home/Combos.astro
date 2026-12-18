@@ -23,7 +23,7 @@ const whatsapp = await getWhatsApp();
 const phoneReady = whatsappPhone(whatsapp.phone) !== '';
 ---
 
-<section id={copy.anchor} class="mt-16 scroll-mt-24 w-full bg-surface-inverse text-on-inverse">
+<section id={copy.anchor} class="scroll-mt-24 w-full bg-surface-inverse text-on-inverse">
   <div class="mx-auto w-full max-w-[1216px] px-4 py-16 sm:px-6">
     <div data-reveal>
       <SectionHeading
@@ -46,10 +46,10 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
               )
             : undefined;
           return (
-            <li class="flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card">
+            <li class="flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[a:focus-visible]:shadow-[var(--shadow-focus)]">
               <a
                 href={routes.product(product.handle)}
-                class="relative block aspect-square overflow-hidden rounded-plinth bg-plinth focus-visible:outline-none focus-visible:shadow-focus"
+                class="relative block aspect-square overflow-hidden rounded-plinth bg-plinth focus-visible:outline-none"
               >
                 {image?.source && (
                   <Image
@@ -68,7 +68,7 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
                   </a>
                 </h3>
                 {product.includes && product.includes.length > 0 && <BenefitList items={product.includes} />}
-                <div class="mt-auto flex items-center justify-between gap-3 pt-2">
+                <div class="flex items-center justify-between gap-3 pt-2">
                   <Price value={price} />
                   <Button variant="primary" size="sm" href={orderHref} disabled={!orderHref}>
                     {copy.buttonLabel}
