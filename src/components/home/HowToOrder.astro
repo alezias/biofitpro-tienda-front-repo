@@ -16,12 +16,12 @@ const { copy } = Astro.props;
 const values = await getStoreValues();
 ---
 
-<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pb-16 pt-16 sm:px-6">
+<section id={copy.anchor} data-reveal class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pb-16 pt-16 sm:px-6">
   <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
   <ol class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0">
     {
-      copy.steps.map((step) => (
-        <li class="flex flex-col gap-2 lg:px-6 lg:first:pl-0 lg:last:pr-0">
+      copy.steps.map((step, index) => (
+        <li data-reveal style={`--reveal-delay: ${index * 80}ms`} class="flex flex-col gap-2 lg:px-6 lg:first:pl-0 lg:last:pr-0">
           <span class="font-heading text-[44px] font-medium italic leading-none text-primary">{step.number}</span>
           <h3 class="mt-3 text-[17px] font-bold leading-6 text-ink">{step.title}</h3>
           <p class="text-[14px] leading-6 text-ink-muted">{fillStore(step.text, values)}</p>

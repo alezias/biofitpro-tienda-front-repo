@@ -41,7 +41,7 @@ const singleTitle = hasChoice ? '' : variantLabel(selected.title);
 const orderJson = JSON.stringify(order);
 
 const CHIP =
-  'inline-flex h-11 items-center rounded-pill border-[1.5px] border-border-input bg-surface-raised px-4 text-[15px] font-semibold text-ink motion-safe:transition hover:border-ink focus-visible:outline-none focus-visible:shadow-focus aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:line-through';
+  'inline-flex h-11 items-center rounded-pill border-[1.5px] border-border-input bg-surface-raised px-4 text-[15px] font-semibold text-ink motion-safe:transition motion-safe:duration-150 motion-safe:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-ink focus-visible:outline-none focus-visible:shadow-focus aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:line-through';
 ---
 
 <div data-product-order data-product={orderJson}>

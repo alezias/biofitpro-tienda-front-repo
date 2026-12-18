@@ -192,6 +192,110 @@ body.nav-open {
   overflow: hidden;
 }
 
+/* ── Motion ─────────────────────────────────────────────────────
+   CSS-only motion from the design handoff: 150–200 ms hover and press,
+   400–600 ms reveals, and one soft ease. Everything that moves lives under
+   prefers-reduced-motion: no-preference, so the reduced setting leaves the
+   page still. */
+:root {
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-hover: 180ms;
+  --duration-reveal: 500ms;
+}
+
+/* Buttons lift 1 px with a stronger shadow on hover and press to .98. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-btn:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: translateY(-1px);
+  }
+  .motion-btn:not(:disabled):not([aria-disabled="true"]):hover:where(
+    :not(:focus-visible)
+  ) {
+    box-shadow: var(--shadow-card);
+  }
+  .motion-btn:not(:disabled):not([aria-disabled="true"]):active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* Scroll reveals: the markup ships visible; the reveal script marks elements
+   pending, then shown the first time they enter the screen. */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-reveal) var(--ease-soft),
+    transform var(--duration-reveal) var(--ease-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero packshots rise on load, staggered by the inline delay on each. */
+  .motion-hero-item {
+    animation: rise-in var(--duration-reveal) var(--ease-soft) both;
+    animation-delay: var(--hero-delay, 0ms);
+  }
+  /* Lifestyle hero photo: a slow twelve-second zoom in. */
+  .motion-lifestyle-photo {
+    animation: slow-zoom 12s var(--ease-soft) both;
+  }
+}
+
+/* FAQ: the answer unfolds to its height and the plus rotates into a minus.
+   ::details-content and interpolate-size are Chromium-only; elsewhere the
+   FAQ opens without a height transition. */
+.faq-details {
+  interpolate-size: allow-keywords;
+}
+.faq-details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 250ms var(--ease-soft),
+    content-visibility 250ms allow-discrete;
+}
+.faq-details[open]::details-content {
+  block-size: auto;
+}
+.faq-plus svg {
+  transition: transform 200ms var(--ease-soft);
+}
+.faq-plus svg path:first-child {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 200ms var(--ease-soft);
+}
+.faq-details[open] .faq-plus svg {
+  transform: rotate(180deg);
+}
+.faq-details[open] .faq-plus svg path:first-child {
+  transform: scaleY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -199,7 +303,23 @@ body.nav-open {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms;
     animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
+    transition-duration: 0.01ms;
+    transition-delay: 0ms;
+    scroll-behavior: auto;
+  }
+  [data-reveal],
+  [data-reveal="pending"],
+  [data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .faq-details::details-content,
+  .faq-plus svg,
+  .faq-plus svg path:first-child {
+    transition: none;
   }
 }

@@ -28,7 +28,7 @@ const firstAvailable = product.variants.find((v) => v.available) ?? product.vari
 // A product with a choice (flavor or option) opens its page; the others add their one variant here.
 const opensProduct = hasChoices(product) && !soldOut;
 const ADD_CLASS =
-  'relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-on-primary motion-safe:transition hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted';
+  'relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-on-primary motion-safe:transition motion-safe:duration-200 hover:bg-primary-hover group-hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted';
 
 const cartLine = JSON.stringify({
   variantId: firstAvailable?.id ?? product.id,
@@ -43,10 +43,10 @@ const cartLine = JSON.stringify({
 });
 
 // The photo sits at 78% of the plinth, centered, so the square keeps its size whatever the image.
-const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 group-hover:scale-[1.04]';
+const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]';
 ---
 
-<article class="group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[a:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
+<article class="group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[a:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1">
   <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
     <span aria-hidden="true" class="absolute bottom-[8%] left-1/2 h-[6%] w-[56%] -translate-x-1/2 rounded-[50%] bg-plinth-deep opacity-70"></span>
     {

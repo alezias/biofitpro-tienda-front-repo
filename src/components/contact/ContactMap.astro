@@ -15,7 +15,7 @@ const { copy } = Astro.props;
 const store = await getStore();
 ---
 
-<div class="relative h-[280px] w-full overflow-hidden rounded-card border border-line bg-surface-sage">
+<div data-reveal class="relative h-[280px] w-full overflow-hidden rounded-card border border-line bg-surface-sage">
   <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
     <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
       <Icon name="map-pin" size={22} />
