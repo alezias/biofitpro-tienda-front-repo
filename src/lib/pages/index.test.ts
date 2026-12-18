@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const getEntry = vi.fn();
 vi.mock('astro:content', () => ({ getEntry }));
 
-const { fill, getPage, imageSrc } = await import('./index');
+const { fill, getPage, imageSrc, isImageMetadata } = await import('./index');
 
 beforeEach(() => getEntry.mockReset());
 
@@ -37,5 +37,31 @@ describe('imageSrc', () => {
 
   it('re-exports fill', () => {
     expect(fill('{a}', { a: 1 })).toBe('1');
+  });
+});
+
+describe('isImageMetadata', () => {
+  it('accepts metadata with a numeric width and height', () => {
+    const metadata = {
+      src: '/b.webp',
+      width: 1792,
+      height: 1344,
+      format: 'webp',
+    };
+    expect(isImageMetadata(metadata)).toBe(true);
+  });
+
+  it.each([
+    ['a plain path', '/a.jpg'],
+    ['an object with only a path', { src: '/b.jpg' }],
+    ['a missing height', { src: '/b.jpg', width: 1792 }],
+    ['a missing width', { src: '/b.jpg', height: 1344 }],
+  ])('rejects %s', (_label, src) => {
+    expect(isImageMetadata(src)).toBe(false);
+  });
+
+  it('rejects a width given as text', () => {
+    const numbersAsText = { src: '/b.jpg', width: '1792', height: '1344' };
+    expect(isImageMetadata(numbersAsText)).toBe(false);
   });
 });

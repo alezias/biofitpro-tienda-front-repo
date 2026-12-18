@@ -2,7 +2,10 @@
  * Page copy from src/content/pages/<name>.yaml: the `pages` collection, whose
  * schema is a discriminated union on `template` (see ./schema.ts).
  */
-import { getEntry, type CollectionEntry } from 'astro:content';
+
+import { type CollectionEntry, getEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+
 export { fill } from '../text';
 
 type PageData = CollectionEntry<'pages'>['data'];
@@ -25,4 +28,17 @@ export async function getPage<N extends PageName>(name: N): Promise<Page<N>> {
 /** The URL of an image field: Astro's ImageMetadata, or a plain path/URL. */
 export function imageSrc(src: { src: string } | string): string {
   return typeof src === 'string' ? src : src.src;
+}
+
+/** True for Astro's image metadata (width and height included), as opposed to a plain path or URL. */
+export function isImageMetadata(
+  src: { src: string } | string,
+): src is ImageMetadata {
+  return (
+    typeof src === 'object' &&
+    'width' in src &&
+    typeof src.width === 'number' &&
+    'height' in src &&
+    typeof src.height === 'number'
+  );
 }
