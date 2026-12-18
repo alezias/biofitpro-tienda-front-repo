@@ -37,6 +37,12 @@ Start here. This page maps the internal documents, says which one is the authori
 - **Roles.** A thread or agent whose name contains Lead, Architect, Reviewer, Foundation or Builder follows its file in [Roles/](Roles/).
 - **Ask before committing to `main`.** Finish, summarize, ask. The exception is a commit the user names in the same message, and internal-record changes that record work or decisions the user asked for (they go straight to `main`).
 - **One branch per task, one worktree per branch.** A task lives on `task/<id>-<slug>`, cut from `main` (`npm run worktree -- new <id> <slug>`). Task ids look like `1.2a`; a follow-up gets a new id, never a suffix. Push the branch and open a pull request. The user merges; agents report when it is green and leave it open.
+- **Remove a worktree only with the script.** A linked worktree's `node_modules` holds junctions into the main checkout's, and `git worktree remove` (with or without `--force`) deletes through them: the shared packages are lost for every worktree (measured 2026-12-17, Git 2.53 on Windows). So:
+  1. Stop what runs in the worktree (dev server, vitest, the builder's shell; finish or stop its thread).
+  2. From the main checkout: `npm run worktree -- remove <worktree dir>`. Never `--force`, never `git worktree remove`, never the main checkout's path.
+  3. If the script stops partway (usually a locked file), fix the cause and run `remove` again; never fall back to git.
+  4. Do not archive or delete a T3 thread whose worktree is still linked until step 2 is done.
+  5. Check main afterwards: `node_modules/.bin/astro` exists and `npx astro --version` runs. Repair: `npm install --no-audit --no-fund` in the main checkout (`npm rebuild --ignore-scripts` is enough only when just `.bin` is missing).
 - **Push rarely.** 2 or 3 pushes per pull request; run the targeted tests first (`docs/development/ci-pipeline.md`, "How often to push").
 - **A task is not handed over while a check is red or pending**, `mutation-diff` included (when mutation is on).
 - **Stages and waves.** A stage is a step of the brief or of DevTemplate's PLAYBOOK (stage 0 bootstrap, and so on). A wave is a group of tasks inside a work plan, chosen freely by the plan; it need not match a stage.
