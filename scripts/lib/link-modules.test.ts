@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  findLinks,
   hasRealInternal,
   linkInternal,
   linkModules,
@@ -166,6 +167,56 @@ describe('removeLinkedModules', () => {
 
   it('returns 0 when there is nothing to remove', () => {
     expect(removeLinkedModules(worktree)).toBe(0);
+  });
+
+  it('refuses a node_modules without the marker, and deletes nothing in it', () => {
+    write(
+      join(worktree, 'node_modules', 'real-pkg', 'index.js'),
+      'real install',
+    );
+    expect(() => removeLinkedModules(worktree)).toThrow(
+      `${join(worktree, 'node_modules')} is not a linked folder (no ${MARKER} marker); refusing to delete it`,
+    );
+    expect(
+      readFileSync(
+        join(worktree, 'node_modules', 'real-pkg', 'index.js'),
+        'utf8',
+      ),
+    ).toBe('real install');
+  });
+
+  it('removes a node_modules that is itself one link, and leaves its target', () => {
+    workspaceLink(join(worktree, 'node_modules'), join(main, 'node_modules'));
+    expect(removeLinkedModules(worktree)).toBe(1);
+    expect(existsSync(join(worktree, 'node_modules'))).toBe(false);
+    expect(
+      readFileSync(join(main, 'node_modules', 'left-pad', 'index.js'), 'utf8'),
+    ).toBe('main left-pad');
+  });
+});
+
+describe('findLinks', () => {
+  it('finds the links inside a linked node_modules, scoped packages included', () => {
+    linkModules(main, worktree);
+    expect(findLinks(worktree).sort()).toEqual(
+      [
+        join(worktree, 'node_modules', '@scope', 'pkg'),
+        join(worktree, 'node_modules', 'left-pad'),
+        join(worktree, 'node_modules', 'preview-protocol'),
+      ].sort(),
+    );
+  });
+
+  it('reports a link once and does not enter it', () => {
+    // The target is main's node_modules, which holds a link of its own (preview-protocol).
+    workspaceLink(join(worktree, 'outside'), join(main, 'node_modules'));
+    write(join(worktree, 'src', 'app.ts'), 'worktree app');
+    expect(findLinks(worktree)).toEqual([join(worktree, 'outside')]);
+  });
+
+  it('is empty when the folder has no link', () => {
+    write(join(worktree, 'src', 'app.ts'), 'worktree app');
+    expect(findLinks(worktree)).toEqual([]);
   });
 });
 

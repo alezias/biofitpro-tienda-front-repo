@@ -59,11 +59,12 @@ One task, one branch `task/<id>-<slug>`, one worktree next to the repo (`../biof
 ```sh
 npm run worktree -- new 1.2a my-change                # branch from main, worktree, shared node_modules
 npm run worktree -- new 1.2a my-change --own-install  # for a task that changes package.json or the lockfile
-npm run worktree -- link [<dir>] [--replace]          # refresh the links; --replace rebuilds the folder's own node_modules
-npm run worktree -- remove <dir> [--force]            # unlink, then git worktree remove; keeps the branch
+npm run worktree -- link <dir> [--replace]            # refresh the links in <dir> (the folder is required); --replace first removes <dir>'s node_modules, if it has the marker
+npm run worktree -- remove <dir> [--force]            # unlink, check that no link is left, delete the folder, prune git's record; keeps the branch
 ```
 
-- **Do not install inside a shared worktree.** The `preinstall` guard stops it. After an install, run `link --replace` to share packages again.
+- **Do not install inside a shared worktree.** On npm 11 the `preinstall` guard runs too late to stop it. An installed `node_modules` has no marker, so `link` and `link --replace` refuse it. `remove` deletes it only once no link is left in the folder.
 - **A dependency change gets `--own-install`.** `link` refuses when a worktree's dependencies differ from main's.
-- **Remove a worktree with `remove`,** not `git worktree remove` by hand: `remove` unlinks the packages first, so the main checkout's packages are never deleted through a link.
+- **Remove a worktree with `remove`,** never with `git worktree remove`, with or without `--force`: git deletes through a junction it meets, which can delete the main checkout's packages. `remove` refuses the main checkout and any folder that git does not list as a worktree of this checkout. It unlinks the packages, refuses if a link is still in the folder, deletes the folder with `fs.rmSync`, and then runs `git worktree prune`. `--force` skips only the uncommitted-changes check.
+- A `node_modules` without the marker is never unlinked by the script. A worktree made with `--own-install` has such a `node_modules`: `remove` deletes it with the rest of the folder once its scan finds no link, and refuses, listing the links, if it finds any. If `remove` stops on a locked file, close what holds it and run `remove` again.
 - A checkout with a git-ignored `internal/` folder (a private internal repo) gets a link to it in each worktree.
