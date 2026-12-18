@@ -29,11 +29,10 @@ Do this only when a new wave starts.
 1. **Choose.** Pick the next tasks by priority and dependencies. Run up to 3 tasks at the same time, only tasks that do not touch the same files (the work plan's shared-files list). Tasks that build or run the e2e suite run one at a time when memory is tight.
 2. **Assign.**
    - For a coding task, start a builder subagent in its own worktree (`npm run worktree -- new <id> <slug>`), with the model in `internal/README.md` section 3.
-  -  Pick the model and effort according to the expected complexity of the task:
-     Low complexity: Deepseek 4.1 Flash Free on high effort
-     Standard complexity: Claude Haiku 5.5 on xhigh effort or Deepseek 4.1 Flash 1214 on high effort
-     High complexity: Claude Sonnet 5.5 on medium effort, **but only after the user has approved its use on the task at hand**
-     Never pick Claude Opus or Deepseek V4 pro.
+  -  Pick the model and effort according to the expected complexity of the task.
+     - Low complexity: Deepseek 4.1 Flash Free on high effort.
+     - Standard complexity: Claude Haiku 5.5 on xhigh effort.
+     - High complexity: Claude Opus 5.5 on medium effort.
    - Do a task that is not coding yourself.
    - **Keep the brief short.** It names the task, the files to read, one deliverable and the report format, and says "read `internal/Roles/Builder.md` first". Do not repeat that file. One deliverable per task; split a spike into steps so the first one fits one run.
    - Builders commit and push their task branch once the work is reviewable. They do not open pull requests.
