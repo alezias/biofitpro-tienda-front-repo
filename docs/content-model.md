@@ -128,6 +128,7 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
   - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
 - **HTML fields:** fields ending in `Html` may contain HTML links.
 - **Placeholders:** `{n}` and `{title}` are filled in by the page; keep them.
+- **Business values:** copy names the store, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files.
 
 **Shared fields** (wherever they appear):
 
@@ -135,10 +136,10 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 | --- | --- | --- | --- | --- |
 | `template` | choice | ✓ | Which page the file is (`home`, `about`, …). Same as the file name; set once. | Tipo de página |
 | `meta` | group | ✓ | Search engines and link previews. | SEO |
-| `meta.title` | text | – | Browser tab and search-result title. Empty: the site default. | Título SEO |
-| `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. | Descripción SEO |
+| `meta.title` | text | – | Browser tab and search-result title. Empty: the site default. Placeholder: `{store}`, the store name. | Título SEO |
+| `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholder: `{store}`. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
-| `….href` (in a link) | text | ✓ | Where it goes: a path (`/about`) or a full URL. | Enlace |
+| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists, or the build stops. | Enlace |
 | `….src` (in an image) | image | ✓ | The image file. | Imagen |
 | `….alt` (in an image) | text | default `""` | Describes the image for screen readers. | Texto alternativo |
 
@@ -152,15 +153,17 @@ the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eye
 and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
 banner headline are emphasized. A `combos` section with no combo in the catalog is not shown.
 
-The footer links to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor.
+The footer and help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. Each anchor is used once on the page; a repeated one is refused. A `producto` hero without `packshots` is refused.
+
+Lists take a range of items, not a fixed count; the section lays out any count in its range.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
 | `sections` | list of sections | The sections of the page, in page order. | Secciones |
 | `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
-| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. | Oculta |
-| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. | Ancla |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The footer and help links go to the anchor `preguntas`: hiding the section that has it leaves them pointing at nothing. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer and help links go to `preguntas`, so keep it on the questions section. | Ancla |
 | `hero` | group | Top banner of the home page. | Portada |
 | `hero.variant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo behind the copy) or producto (packshots beside the copy, with a product card). Each variant shows only the fields it needs. | Variante de portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
@@ -168,9 +171,9 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `hero.lead` | text | Paragraph under the headline. | Texto |
 | `hero.primaryButton` | link | Main button. | Botón principal |
 | `hero.whatsappButtonLabel` | text | Text of the button that opens WhatsApp. The number comes from the settings. | Botón de WhatsApp |
-| `hero.chips` | list of text (2) | Two small badges, e.g. the free-shipping note. | Etiquetas |
+| `hero.chips` | list of text (1 to 3) | One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Etiquetas |
 | `hero.featuredProduct` | text (optional) | Handle of the product whose card sits on the picture (its file name in `src/content/products/`). | Producto de la tarjeta |
-| `hero.packshots` | list of text (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. The lifestyle variant does not show them. | Productos de portada |
+| `hero.packshots` | list of text (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. Required by that variant; the lifestyle variant does not show them. | Productos de portada |
 | `hero.packshots[]` | text | Handle of one packshot: its file name in `src/content/products/`. The first is the large one; the second overlaps it. | Producto |
 | `hero.image` | group (optional) | Large picture beside the headline (lifestyle variant). | Imagen de portada |
 | `hero.image.src` | image | An image file under `src/assets/`. | Imagen |
@@ -179,25 +182,25 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `categories.eyebrow` | text | Small line above the title. | Antetítulo |
 | `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `categories.link` | link | Link beside the title. | Enlace de la sección |
-| `categories.handles` | list of text (8) | Handle of one category tile: its file name in `src/content/categories/`. The eight tiles, in order. | Categorías mostradas |
+| `categories.handles` | list of text (4 to 12) | Handle of one category tile: its file name in `src/content/categories/`. Four to twelve tiles, in order: four to a row, two on the phone. | Categorías mostradas |
 | `featured` | group | Featured products: the products flagged as featured in the catalog, at most eight. | Destacados |
 | `featured.eyebrow` | text | Small line above the title. | Antetítulo |
 | `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `featured.link` | link | Link beside the title. | Enlace de la sección |
-| `howToOrder` | group | How to order, in four steps. | Cómo pedir |
+| `howToOrder` | group | How to order, in three to five steps. | Cómo pedir |
 | `howToOrder.eyebrow` | text | Small line above the title. | Antetítulo |
 | `howToOrder.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
-| `howToOrder.steps` | list of group (4) | The four steps, in order. | Pasos |
+| `howToOrder.steps` | list of group (3 to 5) | Three to five steps, in order, side by side on wide screens. | Pasos |
 | `howToOrder.steps[].number` | text | Number on the step, e.g. `01`. | Número |
 | `howToOrder.steps[].title` | text | Heading of the step. | Título del paso |
-| `howToOrder.steps[].text` | text | Paragraph of the step. | Texto del paso |
+| `howToOrder.steps[].text` | text | Paragraph of the step. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Texto del paso |
 | `howToOrder.button` | group | Button that starts an order. | Botón de inicio de pedido |
 | `howToOrder.button.label` | text | Text of the button; it goes to the shop. | Texto del botón |
-| `goals` | group | Goals: three routes to choose from. | Tu objetivo |
+| `goals` | group | Goals: routes to choose from. | Tu objetivo |
 | `goals.eyebrow` | text | Small line above the title. | Antetítulo |
 | `goals.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `goals.lead` | text | Paragraph under the title. | Texto |
-| `goals.items` | list of group (3) | The three goal cards, in order. | Objetivos |
+| `goals.items` | list of group (1 to 4) | One to four goal cards, in order. | Objetivos |
 | `goals.items[].number` | text | Number on the card, e.g. `01`. | Número |
 | `goals.items[].title` | text | Heading of the goal. | Título del objetivo |
 | `goals.items[].text` | text | Paragraph of the goal. | Texto del objetivo |
@@ -215,12 +218,12 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `faq` | group | Frequently asked questions. | Preguntas frecuentes |
 | `faq.eyebrow` | text | Small line above the title. | Antetítulo |
 | `faq.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
-| `faq.lead` | text | Paragraph under the title. | Texto |
+| `faq.lead` | text | Paragraph under the title. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Texto |
 | `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
 | `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. | Mensaje de la pregunta |
-| `faq.items` | list of group (3) | The three questions shown, in order. The first one is open. | Preguntas |
+| `faq.items` | list of group (1 to 12) | One to twelve questions, in order. The first one is open. | Preguntas |
 | `faq.items[].question` | text | Question. | Pregunta |
-| `faq.items[].answer` | text | Answer. | Respuesta |
+| `faq.items[].answer` | text | Answer. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Respuesta |
 | `offers` | group | Offers by WhatsApp: a phone number field and a button. | Ofertas por WhatsApp |
 | `offers.eyebrow` | text | Small line above the title. | Antetítulo |
 | `offers.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -235,14 +238,16 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `social.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `social.lead` | text | Paragraph under the title. | Texto |
 | `social.instagram` | group | Instagram card. | Instagram |
+| `social.instagram.name` | text | Name of the network on the card, e.g. "Instagram". | Nombre de la red |
 | `social.instagram.followLabel` | text | Text of the follow button. | Botón seguir |
 | `social.instagram.profileLabel` | text | Text of the button that opens the profile. | Botón del perfil |
-| `social.instagram.posts` | list of group (6) | The six latest posts, in order. | Publicaciones |
+| `social.instagram.posts` | list of group (3 to 9) | Three to nine latest posts, in order, three to a row. | Publicaciones |
 | `social.instagram.posts[].image` | group (optional) | Picture of the post. | Imagen de la publicación |
 | `social.instagram.posts[].image.src` | image | An image file under `src/assets/`. | Imagen |
 | `social.instagram.posts[].image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
 | `social.instagram.posts[].video` | yes/no (default no) | Whether the post is a video; it gets a play mark. | Es video |
 | `social.tiktok` | group | TikTok card. | TikTok |
+| `social.tiktok.name` | text | Name of the network on the card, e.g. "TikTok". | Nombre de la red |
 | `social.tiktok.followLabel` | text | Text of the follow button. | Botón seguir |
 | `social.tiktok.fallbackLabel` | text | Link to the TikTok profile, shown when the embed is blocked. | Enlace de respaldo |
 
@@ -270,7 +275,7 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `metaSuffix` | text | Added after the product name in the browser tab. | Sufijo del título |
+| `metaSuffix` | text | Added after the product name in the browser tab, e.g. " — {store}". `{store}` becomes the store name. | Sufijo del título |
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb. | Nombre de la ruta |
 | `breadcrumbHome` | text | First item of the breadcrumb, e.g. "Inicio". | Migas: inicio |
 | `flavorLegend` | text | Label above the flavor chips, e.g. "Sabor". | Título de sabores |
@@ -280,12 +285,14 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `includesTitle` | text | Heading of a combo's list of items, e.g. "Incluye". | Título de incluye |
 | `benefitsTitle` | text | Heading of the benefits list, read by screen readers only, e.g. "Beneficios". | Título de beneficios |
 | `quantityLabel` | text | Accessible name of the quantity control, e.g. "Cantidad". | Nombre de la cantidad |
+| `quantityDecrease` | text | Accessible name of the minus button of the quantity control, e.g. "Restar uno". | Accesible: restar |
+| `quantityIncrease` | text | Accessible name of the plus button of the quantity control, e.g. "Sumar uno". | Accesible: sumar |
 | `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
 | `orderWhatsapp` | text | Button that opens a WhatsApp chat with the order filled in. | Botón pedir por WhatsApp |
 | `freeShippingBadge` | text | Badge on the photo. `{threshold}` becomes the free-shipping amount. | Insignia de envío gratis |
 | `assurance` | list of group | Assurance row under the product info: up to 4 items, in order. An empty list hides the row. | Garantías |
 | `assurance[].icon` | choice | One of `truck`, `clock`, `shield`, `check`, `phone`. | Ícono |
-| `assurance[].text` | text | Short promise. `{threshold}` becomes the free-shipping amount. | Texto |
+| `assurance[].text` | text | Short promise. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Texto |
 | `relatedEyebrow` | text | Small label above the related products, e.g. "También te puede gustar". | Etiqueta de relacionados |
 | `relatedTitle` | text | Heading of the related products. One word between asterisks is emphasized. | Título de relacionados |
 | `relatedLinkLabel` | text | Link to the product's category, e.g. "Ver más". | Enlace de relacionados |
@@ -299,12 +306,12 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `story` | group | Top of the page: the story of the shop. | Historia |
 | `story.eyebrow` | text | Small line above the heading. | Antetítulo |
 | `story.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
-| `story.paragraphs` | list of text (2) | The two paragraphs under the heading. | Párrafos (2) |
-| `story.buttons` | list of link (2) | The two buttons: the first is the main one. | Botones (2) |
+| `story.paragraphs` | list of text (1 to 3) | One to three paragraphs under the heading. The first is the larger lead. | Párrafos |
+| `story.buttons` | list of link (1 to 2) | One or two buttons: the first is the main one. | Botones |
 | `story.image` | image | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
 | `valuesEyebrow` | text | Small line above the values heading. | Antetítulo de valores |
 | `valuesTitle` | text | Heading of the values. A phrase in single asterisks is shown in the accent color. | Título de valores |
-| `values` | list of group (4) | The four values, one card each. | Valores (4) |
+| `values` | list of group (2 to 6) | Two to six values, one card each. | Valores |
 | `values[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Icono |
 | `values[].title` | text | Name of the value. | Nombre |
 | `values[].text` | text | One or two sentences about the value. | Texto |
@@ -391,8 +398,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `name` | text | Store name, in the header and the cart drawer. | Nombre de la tienda |
-| `defaultTitle` | text | Browser-tab title of pages that set none. | Título por defecto |
+| `name` | text | Store name, written once here. Other copy names it with the placeholder `{store}`; the footer shows it as the logo text. | Nombre de la tienda |
+| `defaultTitle` | text | Browser-tab title of pages that set none. Placeholder: `{store}`. | Título por defecto |
 | `defaultDescription` | text | Search and share text of pages that set none. | Descripción por defecto |
 
 ### `announcement.yaml` (`kind: "announcement"`): the bar above the header
@@ -407,7 +414,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | --- | --- | --- | --- |
 | `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
 | `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
-| `aria.logo` | text | Screen-reader name of the logo link. | Accesible: logo |
+| `aria.logo` | text | Screen-reader name of the logo link. Placeholder: `{store}`. | Accesible: logo |
 | `aria.nav` | text | Screen-reader name of the main menu. | Accesible: menú principal |
 | `aria.cart` | text | Screen-reader name of the cart button. | Accesible: carrito |
 | `aria.menu` | text | Screen-reader name of the menu button on small screens. | Accesible: menú |
@@ -426,7 +433,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `help.about` | text | Link of the help column to Nosotros. | Enlace: nosotros |
 | `contactTitle` | text | Heading of the contact column. | Título: contacto |
 | `whatsappLabel`, `instagramLabel`, `tiktokLabel` | text | Captions before the WhatsApp number and the social handles. | Etiquetas de contacto |
-| `legalLine` | text | Legal line at the bottom. Placeholder: `{year}`. | Línea legal |
+| `legalLine` | text | Legal line at the bottom. Placeholders: `{year}`, `{store}`. | Línea legal |
 
 ### `nav-drawer.yaml` (`kind: "nav-drawer"`): the menu on small screens
 
@@ -466,6 +473,10 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `ariaAdd` | text | Screen-reader name of the add button. Placeholder: `{title}`, the product name. | Accesible: agregar |
 | `ariaChoose` | text | Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: `{title}`. | Accesible: elegir opciones |
 | `ariaSoldOut` | text | Screen-reader name of a sold-out product. Placeholder: `{title}`. | Accesible: agotado |
+| `fromLabel` | text | Word before the price when the options cost more than the lowest price, e.g. "Desde". | Precio desde |
+| `badges.combo`, `.oferta`, `.envio`, `.agotado` | text | Labels of the badges on the product photo. | Insignias |
+| `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options, the products of a combo) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
+| `counts.*.one`, `counts.*.many` | text | Text for exactly one, and for any other number, e.g. "{n} sabor" and "{n} sabores". | Uno, varios |
 
 ### `sku.json`: SKU format (a data file, not in the collection)
 
