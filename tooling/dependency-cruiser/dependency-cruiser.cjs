@@ -56,10 +56,13 @@ module.exports = {
     {
       name: 'lib-not-to-ui',
       comment:
-        'Layers: pages and layouts compose components, and components use lib. lib is the bottom layer and must not import components, layouts or pages. Warn while main still has a type-only import in src/lib/pages/schemas/about.ts; the single-source values and structural cleanup task removes it.',
-      severity: 'warn',
-      from: { path: '^src/lib/' },
-      to: { path: '^src/(components|layouts|pages)/' },
+        'Layers: pages and layouts compose components, and components use lib. lib is the bottom layer and must not import components, layouts or pages at runtime. Type-only imports are allowed: they are erased at build. Tests may read component data.',
+      severity: 'error',
+      from: { path: '^src/lib/', pathNot: TESTS },
+      to: {
+        path: '^src/(components|layouts|pages)/',
+        dependencyTypesNot: ['type-only'],
+      },
     },
     {
       name: 'components-not-to-pages',
@@ -72,14 +75,15 @@ module.exports = {
     {
       name: 'browser-safe',
       comment:
-        'Modules that ship to the browser must not import astro:*, data files, settings readers or server-only commerce modules. Types come from src/lib/commerce/types.ts. Warn while main still has type-only imports to settings and the commerce barrel; the single-source values and structural cleanup task replaces them.',
-      severity: 'warn',
+        'Modules that ship to the browser must not import astro:*, data files, settings readers or server-only commerce modules. Type-only imports are allowed: they are erased at build and add nothing to the bundle.',
+      severity: 'error',
       from: {
         path: '^src/lib/(cart\\.ts$|checkout/|catalog/|text\\.ts$|ui/)',
         pathNot: TESTS,
       },
       to: {
         path: '^(astro:|src/data/|src/lib/settings/|src/lib/commerce/(index|content|shopify-loader|sku-check-loader)\\.ts$)',
+        dependencyTypesNot: ['type-only'],
       },
     },
     {
