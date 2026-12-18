@@ -8,9 +8,10 @@ import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
-import { getStore } from '../../lib/settings';
+import { fillStore, getStore, getStoreValues } from '../../lib/settings';
 
 const T = await getPage('collection');
+const values = await getStoreValues();
 const [products, collections, store] = await Promise.all([
   commerce.listProducts(),
   commerce.listCollections(),
@@ -20,7 +21,7 @@ const categories = collections.filter((c) => c.handle !== 'frontpage');
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 ---
 
-<Layout title={`${T.shopLabel}${T.metaSuffix}`}>
+<Layout title={`${T.shopLabel}${fillStore(T.metaSuffix, values)}`}>
   <section class="mx-auto max-w-6xl px-5 pt-5 md:pt-6">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}

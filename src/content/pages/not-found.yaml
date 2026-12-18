@@ -1,10 +1,10 @@
 template: "not-found"
 meta:
-  title: "Page not found — {store}"
-title: "Nothing here."
-text: "This page moved, sold out, or never existed. The good stuff is one click away."
+  title: "Página no encontrada — {store}"
+title: "Aquí no hay nada."
+text: "Esta página cambió de lugar, se agotó o nunca existió. Lo bueno está a un clic."
 ctaPrimary:
-  label: "Back to the store"
+  label: "Volver al inicio"
   href: "/"
 ctaSecondary:
   label: "Ver la tienda"
