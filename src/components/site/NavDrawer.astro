@@ -6,19 +6,23 @@
  */
 import { Image } from 'astro:assets';
 import logo from '../../assets/site/logo.png';
-import { HEADER, NAV_DRAWER, NAV_LINKS } from '../../constants/components';
 import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
-import { whatsapp } from '../../lib/settings';
+import { getSettings, getWhatsApp } from '../../lib/settings';
 import { currentNavHref, routes } from '../../lib/routes';
+import { navLinks } from '../../lib/site/links';
 import Button from '../ui/Button.astro';
 import Icon from '../icons/Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
+const header = await getSettings('header');
+const navDrawer = await getSettings('nav-drawer');
+const whatsapp = await getWhatsApp();
+const links = navLinks(header);
 const path = Astro.url.pathname;
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
 const currentHref = currentNavHref(
   path,
-  NAV_LINKS.map((link) => link.href),
+  links.map((link) => link.href),
 );
 ---
 
@@ -27,23 +31,23 @@ const currentHref = currentNavHref(
   id="nav-drawer"
   role="dialog"
   aria-modal="true"
-  aria-label={NAV_DRAWER.ariaDrawer}
+  aria-label={navDrawer.ariaDrawer}
   class="fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-sm translate-x-[calc(100%_+_1.5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-2xl transition-transform duration-300 [body.nav-open_&]:translate-x-0"
 >
   <div class="flex items-center justify-between border-b border-line px-5 py-4">
-    <a href={routes.home()} aria-label={HEADER.aria.logo} class="[.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-1">
+    <a href={routes.home()} aria-label={header.aria.logo} class="[.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-1">
       <Image src={logo} alt="" width={68} height={52} class="h-[42px] w-auto" />
     </a>
     <div class="flex items-center gap-1">
       <ThemeToggle class="inline-flex" />
-      <button id="nav-close" type="button" aria-label={NAV_DRAWER.ariaClose} class="inline-flex size-10 items-center justify-center rounded-full text-muted hover:text-ink">
+      <button id="nav-close" type="button" aria-label={navDrawer.ariaClose} class="inline-flex size-10 items-center justify-center rounded-full text-muted hover:text-ink">
         <Icon name="close" size={18} />
       </button>
     </div>
   </div>
 
-  <nav aria-label={NAV_DRAWER.ariaNav} class="flex-1 overflow-y-auto px-4 py-4">
-    {NAV_LINKS.map((link) => {
+  <nav aria-label={navDrawer.ariaNav} class="flex-1 overflow-y-auto px-4 py-4">
+    {links.map((link) => {
       const current = link.href === currentHref;
       return (
         <a
@@ -61,7 +65,7 @@ const currentHref = currentNavHref(
   </nav>
 
   <div class="border-t border-line px-5 py-5">
-    <Button variant="whatsapp" block href={whatsappHref} icon="whatsapp">{HEADER.whatsappLabel}</Button>
+    <Button variant="whatsapp" block href={whatsappHref} icon="whatsapp">{header.whatsappLabel}</Button>
   </div>
 </aside>
 

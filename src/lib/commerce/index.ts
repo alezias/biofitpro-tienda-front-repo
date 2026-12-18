@@ -11,7 +11,7 @@
  */
 
 import { whatsappCheckoutUrl } from '../checkout/whatsapp';
-import { whatsapp } from '../settings';
+import { getWhatsApp } from '../settings';
 import * as content from './content';
 import { checkoutProviderName, commerceProviderName } from './env';
 import { shopifyCheckoutUrl } from './shopify';
@@ -28,7 +28,7 @@ export const commerce: CommerceProvider = {
   async checkoutUrl(lines) {
     if (checkoutProvider === 'shopify') return shopifyCheckoutUrl(lines);
     if (checkoutProvider === 'whatsapp')
-      return whatsappCheckoutUrl(lines, whatsapp);
+      return whatsappCheckoutUrl(lines, await getWhatsApp());
     // Checkout none: the cart shows that checkout is not available.
     return '/connect-a-backend';
   },

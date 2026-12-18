@@ -6,7 +6,7 @@
  */
 import { Image } from 'astro:assets';
 import type { Product } from '../lib/commerce';
-import { PRODUCT_CARD as T } from '../constants/components';
+import { getSettings } from '../lib/settings';
 import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
 import { cardBadges, cardMeta, hasChoices, priceIsFrom, usd } from '../lib/catalog/card';
@@ -19,6 +19,7 @@ interface Props {
 }
 
 const { product } = Astro.props;
+const T = await getSettings('product-card');
 const img = product.images[0];
 const badges = cardBadges(product);
 const soldOut = badges.includes('agotado');

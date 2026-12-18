@@ -1,0 +1,4 @@
+kind: "nav-drawer"
+ariaDrawer: "Navegación"
+ariaNav: "Principal"
+ariaClose: "Cerrar menú"

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { whatsapp } from '../settings';
 import { type ContactField, contactRequest } from './form';
 
 const settings = {
-  phone: whatsapp.phone,
-  contactTemplate: whatsapp.contactTemplate,
+  phone: '593986424406',
+  contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
 };
 
 const makeInput = () => ({
@@ -19,7 +18,7 @@ describe('contactRequest', () => {
       '¡Hola BioFitPro! Soy José Muñoz (0991234567). ¿Tienen envíos a Cuenca? Año nuevo';
     expect(contactRequest(makeInput(), settings)).toEqual({
       ok: true,
-      url: `https://wa.me/${whatsapp.phone}?text=${encodeURIComponent(text)}`,
+      url: `https://wa.me/${settings.phone}?text=${encodeURIComponent(text)}`,
     });
   });
 
@@ -31,7 +30,7 @@ describe('contactRequest', () => {
       ),
     ).toEqual({
       ok: true,
-      url: `https://wa.me/${whatsapp.phone}?text=${encodeURIComponent('¡Hola BioFitPro! Soy Ana (0991234567). Hola')}`,
+      url: `https://wa.me/${settings.phone}?text=${encodeURIComponent('¡Hola BioFitPro! Soy Ana (0991234567). Hola')}`,
     });
   });
 
@@ -39,7 +38,7 @@ describe('contactRequest', () => {
     const input = { ...makeInput(), message: 'Tengo {phone} y {name}' };
     expect(contactRequest(input, settings)).toEqual({
       ok: true,
-      url: `https://wa.me/${whatsapp.phone}?text=${encodeURIComponent('¡Hola BioFitPro! Soy José Muñoz (0991234567). Tengo {phone} y {name}')}`,
+      url: `https://wa.me/${settings.phone}?text=${encodeURIComponent('¡Hola BioFitPro! Soy José Muñoz (0991234567). Tengo {phone} y {name}')}`,
     });
   });
 

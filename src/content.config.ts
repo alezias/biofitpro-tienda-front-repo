@@ -1,12 +1,13 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import skuSettings from './data/settings/sku.json';
 import { commerceProviderName } from './lib/commerce/env';
 import { catalogSchemas } from './lib/commerce/schema';
-import skuSettings from './data/settings/sku.json';
-import { pagesSchema } from './lib/pages/schema';
 import { shopifyLoader } from './lib/commerce/shopify-loader';
 import { withSkuCheck } from './lib/commerce/sku-check-loader';
+import { pagesSchema } from './lib/pages/schema';
+import { settingsSchema } from './lib/settings/schema';
 
 const provider = commerceProviderName();
 
@@ -66,8 +67,16 @@ const pages = defineCollection({
   schema: ({ image }) => pagesSchema(image),
 });
 
+// Settings and shell copy: one file per group in src/content/settings/, read per render through
+// src/lib/settings. The schema is a discriminated union on `kind` (see ./lib/settings/schema.ts).
+const settings = defineCollection({
+  loader: glob({ pattern: '*.{yaml,yml}', base: './src/content/settings' }),
+  schema: settingsSchema,
+});
+
 export const collections = {
   products,
   categories,
   pages,
+  settings,
 };
