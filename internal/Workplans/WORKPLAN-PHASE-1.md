@@ -316,6 +316,17 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 
 - **Do:** brief section 11 last item: run, env vars, content layout, how to change the WhatsApp number (CMS, `phone`), SKU rules (`sku:next`), adding a product, running the CMS. Plus (D13): how to add a section type (4.2a), how to rebrand (link `docs/theming.md`), how to switch the commerce or checkout provider, and that the catalog import is a one-time seed: after the CMS owns the content, re-running it overwrites CMS edits.
 
+### Wave 5: walkthrough fixes (the owner's visual check, 2026-12-18)
+
+Source: the owner's findings from `internal/Reviews/WALKTHROUGH-2026-12-17.md`. Already done: 5.1a/5.1b/5.1c hero, 5.2a WhatsApp icon (22 px everywhere, also in the cart drawer), logo and menu Carrito, 5.3a tile focus ring, Goals card, Instagram card, offers helper line. In review: 5.4a (fade-up motion, dark focus token, HowToOrder gap, Social rows). Tasks below start after 5.4a merges (they share `global.css`, the section components and the page files). Max three at a time; no shared files between them.
+
+- **5.4b Hero entrance** · after 5.4a · S: wire the hero pieces to the reveal system (`HeroLifestyle.astro` only).
+- **5.5a Click targets and one focus style** · after 5.4a · M: findings 1 (Contacto cards: whole card is the link), 2 (footer number to a `wa.me` link, address to a map link), 3 (44 px hit area on footer links, "Ver todos", "Ver toda la tienda", "Ver proteínas/creatinas/bienestar"), 4 (Combos title links get the card ring), 5 (one focus style for header, footer, logo, theme and cart buttons, text links: a base `:focus-visible` rule in `global.css`), 12 (footer: Tienda column in two columns on desktop; on phone the top 6 plus "Ver toda la tienda"; no wrapped phone number or product name). Files: ContactCards, Footer, Header, ThemeToggle, CategoryTiles, Featured, Goals links, Combos title links, global.css.
+- **5.5b Inicio polish** · after 5.4a · M: 7 (Combos cards: lists aligned from the top, no dead gap above the price), 11 (card title rows aligned when the brand line is missing), 15 (each section owns its separation; no double gaps), offers validation message "Escribe tu número de WhatsApp." Files: Combos, ProductCard, SectionList, Offers and its validator.
+- **5.5c Contacto and Nosotros** · after 5.4a · M: 6 (form stretches or sits sticky beside the six cards), hours on one line, 9 (Nosotros intro gets a right-hand panel from existing assets and copy; no invented facts).
+- **5.6a Producto** · after 5.4a · L, user merges (add to cart): 17 (phone: fit brand, title, price, flavors and first benefit in 664 px; the owner's tested CSS list; sticky "Agregar al carrito" on phone), 8 (desktop: sticky plinth), 10 (related shows 4 cards, 2 on phone). Files: product page, ProductGallery, ProductInfo, ProductRelated, Breadcrumb, AnnouncementBar.
+- **5.7a One shared container** · after 5.5 and 5.6 · M: 16 (one container width and gutter for header, footer and every page; the left edge no longer jumps).
+
 ## 6. Watch list
 
 - `content-model.md` rebase conflicts between page tasks: if they repeat, split it per page.
