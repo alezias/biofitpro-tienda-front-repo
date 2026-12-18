@@ -85,11 +85,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
   </div>
 
   <div class="flex flex-1 flex-col px-2 pb-1 pt-3">
-    {
-      product.brand && (
-        <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
-      )
-    }
+    <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
     <Heading class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
       <a href={routes.product(product.handle)} class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{product.title}</a>
     </Heading>

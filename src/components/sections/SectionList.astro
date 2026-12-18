@@ -34,9 +34,11 @@ const COMPONENTS = {
 } satisfies Record<SectionType, unknown>;
 ---
 
-{
-  sections.map((section) => {
-    const Component = COMPONENTS[section.type];
-    return <Component {...section} />;
-  })
-}
+<div class="flex flex-col gap-16">
+  {
+    sections.map((section) => {
+      const Component = COMPONENTS[section.type];
+      return <Component {...section} />;
+    })
+  }
+</div>
