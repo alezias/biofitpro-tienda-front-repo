@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { CART } from '../../constants/components';
-import { whatsappForBrowser } from '../settings';
 import {
   parseCartCopy,
   parseWhatsAppSettings,
@@ -12,16 +10,40 @@ import {
   whatsappTextUrl,
 } from './whatsapp';
 
+/** The WhatsApp settings as the layout writes them into <body>: the file's values and the threshold. */
+const whatsappBrowser = () => ({
+  phone: '593986424406',
+  header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+  greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
+  lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
+  lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
+  totalTemplate: 'Total: {total}',
+  shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
+  shippingPendingNote: 'Envío: se confirma por WhatsApp',
+  contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
+  offersTemplate:
+    '¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}',
+  footer: '¡Gracias!',
+  missingPhoneMessage:
+    'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',
+  freeShippingThreshold: 30,
+});
+
+const cartCopy = () => ({
+  emptyLine1: 'Tu carrito está vacío.',
+  emptyLine2: 'Envío gratis desde {threshold}.',
+});
+
 const layoutData = () => ({
-  whatsapp: JSON.stringify(whatsappForBrowser()),
-  cartCopy: JSON.stringify(CART),
+  whatsapp: JSON.stringify(whatsappBrowser()),
+  cartCopy: JSON.stringify(cartCopy()),
 });
 
 describe('readCartConfig', () => {
   it('reads what the layout writes into the body', () => {
     expect(readCartConfig(layoutData())).toEqual({
-      whatsapp: whatsappForBrowser(),
-      copy: CART,
+      whatsapp: whatsappBrowser(),
+      copy: cartCopy(),
     });
   });
 
@@ -49,7 +71,7 @@ describe('readCartConfig', () => {
       /^data-whatsapp is missing from <body>$/,
     );
     expect(() =>
-      readCartConfig({ whatsapp: JSON.stringify(whatsappForBrowser()) }),
+      readCartConfig({ whatsapp: JSON.stringify(whatsappBrowser()) }),
     ).toThrow(/^data-cart-copy is missing from <body>$/);
   });
 });
@@ -63,7 +85,7 @@ describe('parseWhatsAppSettings', () => {
 
   it('refuses a key that is missing', () => {
     const text = JSON.stringify({
-      ...whatsappForBrowser(),
+      ...whatsappBrowser(),
       freeShippingThreshold: undefined,
     });
     expect(() => parseWhatsAppSettings(text)).toThrow(
@@ -73,7 +95,7 @@ describe('parseWhatsAppSettings', () => {
 
   it('refuses a key of the wrong type', () => {
     const text = JSON.stringify({
-      ...whatsappForBrowser(),
+      ...whatsappBrowser(),
       phone: 593986424406,
     });
     expect(() => parseWhatsAppSettings(text)).toThrow(

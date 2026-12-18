@@ -6,7 +6,7 @@
  */
 import { formatPhoneDisplay, whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import type { Page } from '../../lib/pages';
-import { settings, whatsapp } from '../../lib/settings';
+import { getStore, getWhatsApp } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 import type { IconName } from '../icons/icon-paths';
 
@@ -26,6 +26,8 @@ interface ContactCard {
 }
 
 const { copy } = Astro.props;
+const store = await getStore();
+const whatsapp = await getWhatsApp();
 const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
 
@@ -53,29 +55,29 @@ const cards: ContactCard[] = [
   {
     icon: 'map-pin',
     label: copy.address.label,
-    value: settings.address,
-    helper: settings.city,
+    value: store.address,
+    helper: store.city,
   },
   {
     icon: 'clock',
     label: copy.hours.label,
-    value: settings.hours,
+    value: store.hours,
     helper: copy.hours.helper,
   },
   {
     icon: 'tiktok',
     label: copy.tiktok.label,
-    value: settings.tiktok.handle,
+    value: store.tiktok.handle,
     helper: copy.tiktok.helper,
-    href: settings.tiktok.url,
+    href: store.tiktok.url,
     external: true,
   },
   {
     icon: 'instagram',
     label: copy.instagram.label,
-    value: settings.instagram.handle,
+    value: store.instagram.handle,
     helper: copy.instagram.helper,
-    href: settings.instagram.url,
+    href: store.instagram.url,
     external: true,
   },
 ];

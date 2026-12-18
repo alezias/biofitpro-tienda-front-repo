@@ -7,19 +7,22 @@
  */
 import { Image } from 'astro:assets';
 import logo from '../../assets/site/logo.png';
-import { HEADER, NAV_LINKS } from '../../constants/components';
 import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
-import { whatsapp } from '../../lib/settings';
+import { getSettings, getWhatsApp } from '../../lib/settings';
 import { currentNavHref, routes } from '../../lib/routes';
+import { navLinks } from '../../lib/site/links';
 import Button from '../ui/Button.astro';
 import Icon from '../icons/Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
+const header = await getSettings('header');
+const whatsapp = await getWhatsApp();
+const links = navLinks(header);
 const path = Astro.url.pathname;
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
 const currentHref = currentNavHref(
   path,
-  NAV_LINKS.map((link) => link.href),
+  links.map((link) => link.href),
 );
 ---
 
@@ -29,12 +32,12 @@ const currentHref = currentNavHref(
   class="sticky top-0 z-40 border-b border-transparent bg-surface-raised/95 backdrop-blur transition-[border-color,box-shadow] duration-150 data-[scrolled=true]:border-line data-[scrolled=true]:shadow-sm"
 >
   <div class="mx-auto flex h-16 max-w-[1280px] items-center gap-3 px-4 min-[821px]:h-[76px] min-[821px]:gap-8 min-[821px]:px-8">
-    <a href={routes.home()} aria-label={HEADER.aria.logo} class="shrink-0 min-[821px]:mr-auto [.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-1">
+    <a href={routes.home()} aria-label={header.aria.logo} class="shrink-0 min-[821px]:mr-auto [.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-1">
       <Image src={logo} alt="" width={68} height={52} class="h-[42px] w-auto min-[821px]:h-[52px]" />
     </a>
 
-    <nav aria-label={HEADER.aria.nav} class="hidden items-center gap-7 text-[15px] font-semibold min-[821px]:flex">
-      {NAV_LINKS.map((link) => {
+    <nav aria-label={header.aria.nav} class="hidden items-center gap-7 text-[15px] font-semibold min-[821px]:flex">
+      {links.map((link) => {
         const current = link.href === currentHref;
         return (
           <a
@@ -53,13 +56,13 @@ const currentHref = currentNavHref(
 
     <div class="ml-auto flex items-center gap-2.5 min-[821px]:ml-0">
       <div class="hidden min-[821px]:block">
-        <Button variant="whatsapp" size="sm" href={whatsappHref} icon="whatsapp">{HEADER.whatsappLabel}</Button>
+        <Button variant="whatsapp" size="sm" href={whatsappHref} icon="whatsapp">{header.whatsappLabel}</Button>
       </div>
       <ThemeToggle class="hidden min-[821px]:inline-flex" />
       <button
         id="cart-button"
         type="button"
-        aria-label={HEADER.aria.cart}
+        aria-label={header.aria.cart}
         aria-controls="cart-drawer"
         aria-expanded="false"
         class="relative inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface-raised text-ink transition hover:border-ink"
@@ -73,7 +76,7 @@ const currentHref = currentNavHref(
       <button
         id="nav-button"
         type="button"
-        aria-label={HEADER.aria.menu}
+        aria-label={header.aria.menu}
         aria-controls="nav-drawer"
         aria-expanded="false"
         class="inline-flex size-11 items-center justify-center rounded-full text-ink transition hover:bg-primary-soft min-[821px]:hidden"

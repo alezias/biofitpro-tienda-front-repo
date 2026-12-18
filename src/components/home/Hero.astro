@@ -11,7 +11,7 @@ import { buildImage } from '../../lib/home/catalog';
 import { cardMeta, usd } from '../../lib/catalog/card';
 import { routes } from '../../lib/routes';
 import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
-import { whatsapp } from '../../lib/settings';
+import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
@@ -23,6 +23,7 @@ interface Props {
 
 const { copy, product } = Astro.props;
 const photo = copy.image && buildImage(copy.image.src);
+const whatsapp = await getWhatsApp();
 // An empty number leaves the button disabled rather than linking to nothing.
 const whatsappHref = whatsappPhone(whatsapp.phone)
   ? whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate)

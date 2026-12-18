@@ -9,7 +9,7 @@ import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from '../../lib/routes';
-import { settings } from '../../lib/settings';
+import { getStore } from '../../lib/settings';
 
 const T = await getPage('collection');
 
@@ -36,7 +36,8 @@ const products = combos
   ? comboProducts(await commerce.listProducts())
   : await commerce.listProducts({ collection: collection.handle });
 const categories = (await commerce.listCollections()).filter((c) => c.handle !== 'frontpage');
-const badge = freeShippingBadge(settings.freeShippingThreshold, T.freeShippingBadge);
+const store = await getStore();
+const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 const active = combos
   ? { kind: 'combos' as const }
   : { kind: 'category' as const, handle: collection.handle };

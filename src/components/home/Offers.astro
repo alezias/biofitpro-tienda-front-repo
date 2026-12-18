@@ -6,7 +6,7 @@
  */
 import { whatsappPhone } from '../../lib/checkout/whatsapp';
 import type { Page } from '../../lib/pages';
-import { whatsapp } from '../../lib/settings';
+import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import Input from '../ui/Input.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -16,6 +16,7 @@ interface Props {
 }
 
 const { copy } = Astro.props;
+const whatsapp = await getWhatsApp();
 const storePhone = whatsappPhone(whatsapp.phone);
 ---
 

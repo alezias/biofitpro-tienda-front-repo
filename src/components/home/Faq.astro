@@ -5,7 +5,7 @@
  */
 import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import type { Page } from '../../lib/pages';
-import { whatsapp } from '../../lib/settings';
+import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { copy } = Astro.props;
+const whatsapp = await getWhatsApp();
 const askHref = whatsappPhone(whatsapp.phone)
   ? whatsappTextUrl(whatsapp.phone, copy.askMessage)
   : undefined;

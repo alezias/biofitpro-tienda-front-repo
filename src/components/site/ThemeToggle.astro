@@ -5,21 +5,22 @@
  * The caller sets the display (hidden on some widths), so the button itself has none. The logic is
  * in src/lib/ui/theme.ts.
  */
-import { HEADER } from '../../constants/components';
+import { getSettings } from '../../lib/settings';
 
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
+const header = await getSettings('header');
 ---
 
 <button
   type="button"
   data-theme-toggle
-  data-label-light={HEADER.theme.toLight}
-  data-label-dark={HEADER.theme.toDark}
-  aria-label={HEADER.theme.toDark}
+  data-label-light={header.theme.toLight}
+  data-label-dark={header.theme.toDark}
+  aria-label={header.theme.toDark}
   class:list={[
     'size-10 items-center justify-center rounded-full text-muted transition hover:bg-primary-soft hover:text-ink',
     className,

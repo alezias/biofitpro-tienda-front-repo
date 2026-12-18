@@ -2,7 +2,7 @@
  * WhatsApp checkout: turns the cart into a wa.me link with the order prefilled.
  * Pure and browser-safe (no astro:content, no JSON imports): the cart drawer's client
  * script calls it with settings that the layout renders into a data attribute, so the
- * settings stay CMS-editable content (src/data/settings/whatsapp.json).
+ * settings stay CMS-editable content (src/content/settings/whatsapp.yaml).
  */
 
 import { isDefaultVariant } from '../catalog/variant';

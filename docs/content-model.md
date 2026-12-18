@@ -6,11 +6,11 @@ whether it is required, what it does, and its **Spanish label** for the CMS form
 - **Keys stay in English** (they are code). The values a store fills in, and the labels editors
   see, are in Spanish.
 - **Source of truth:** `src/content.config.ts`. The schemas it uses live in `src/lib/commerce/schema.ts`
-  (catalog) and `src/lib/pages/schema.ts` (page copy). Every field there has a Zod `.describe()`
+  (catalog), `src/lib/pages/schema.ts` (page copy) and `src/lib/settings/schema.ts` (settings). Every field there has a Zod `.describe()`
   with the explanation below, so the text sits beside the schema. If the two disagree, the schema wins;
   fix this file.
-- **JSON copy files** (`src/data/components/*.json`) and **settings** (`src/data/settings/*.json`) have no
-  schema: the CMS builds their forms from the values. They are listed here too.
+- **Settings and shell copy** are the `settings` collection (`src/content/settings/*.yaml`), with a schema
+  like the other collections. `src/data/settings/sku.json` is the one settings file that stays a plain data file.
 - **INTERNAL** marks a field that editors see in the CMS but that is never shown on the site.
 
 **Notation.**
@@ -327,31 +327,32 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 
 ## Settings
 
-JSON files in `src/data/settings/`, read by code (not shown as page text). In the CMS they are the
-documents `data:src/data/settings/<file>`. All keys are required.
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise.
 
-### `store.json`: the store's data
+In the CMS each file is a document of the `settings` collection, so its form has a field per key, with validation before save. Components read a group with `getSettings(kind)`, or `getStore()` and `getWhatsApp()`.
+
+### `store.yaml`: the store's data (`kind: "store"`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `city` | text | City line of the footer and the contact block. | Ciudad |
-| `address` | text | Street address. | Dirección |
-| `hours` | text | Opening hours line. | Horario |
+| `address` | text | Street address, in the footer and the contact block. | Dirección |
+| `hours` | text | Opening hours line, in the contact block. | Horario |
 | `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
-| `tiktok.url` | text | TikTok profile link. | Enlace de TikTok |
+| `tiktok.url` | text | TikTok profile link (https only). | Enlace de TikTok |
 | `instagram.handle` | text | Instagram handle, as shown. | Usuario de Instagram |
-| `instagram.url` | text | Instagram profile link. | Enlace de Instagram |
-| `linktree` | text | Link page URL. | Enlace de Linktree |
-| `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The cart and the WhatsApp message use it. | Envío gratis desde |
+| `instagram.url` | text | Instagram profile link (https only). | Enlace de Instagram |
+| `linktree` | text | Link page URL (https only). | Enlace de Linktree |
+| `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The announcement, the cart and the WhatsApp message use it. | Envío gratis desde |
 | `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
 | `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
-| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe. | Enlace del mapa |
+| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). | Enlace del mapa |
 
-### `whatsapp.json`: WhatsApp checkout (the default; `CHECKOUT_PROVIDER=whatsapp`)
+### `whatsapp.yaml`: WhatsApp checkout (`kind: "whatsapp"`; the default checkout, `CHECKOUT_PROVIDER=whatsapp`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
+| `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The only number in the repo; every WhatsApp link is built from it. The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
 | `header` | text | First line of the order message. | Saludo |
 | `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. No placeholders. | Saludo del botón de inicio |
 | `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
@@ -360,126 +361,91 @@ documents `data:src/data/settings/<file>`. All keys are required.
 | `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
 | `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
 | `contactTemplate` | text | Message from the contact form. Placeholders: `{name}` `{phone}` `{message}`. | Mensaje de contacto |
-| `offersTemplate` | text | Message to receive offers. Placeholder: `{phone}`. | Mensaje de ofertas |
-| `footer` | text | Last line; may be empty. | Despedida |
-| `missingPhoneMessage` | text | Shown in place of the checkout link when no number is set. The schema requires `phone`, so this is a last guard. | Aviso sin número |
+| `offersTemplate` | text | Message to receive offers. Placeholder: `{phone}`, the number the buyer typed. | Mensaje de ofertas |
+| `footer` | text | Last line of the order message; may be empty. | Despedida |
+| `missingPhoneMessage` | text | Error shown in place of the checkout link when no number is set. | Aviso sin número |
 
-### `sku.json`: SKU format
+### `site.yaml` (`kind: "site"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `name` | text | Store name, in the header and the cart drawer. | Nombre de la tienda |
+| `defaultTitle` | text | Browser-tab title of pages that set none. | Título por defecto |
+| `defaultDescription` | text | Search and share text of pages that set none. | Descripción por defecto |
+
+### `announcement.yaml` (`kind: "announcement"`): the bar above the header
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `text` | text | Text of the bar. `*word*` is drawn in the accent color. Placeholder: `{threshold}`, the free-shipping threshold. | Anuncio |
+
+### `header.yaml` (`kind: "header"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
+| `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
+| `aria.logo` | text | Screen-reader name of the logo link. | Accesible: logo |
+| `aria.nav` | text | Screen-reader name of the main menu. | Accesible: menú principal |
+| `aria.cart` | text | Screen-reader name of the cart button. | Accesible: carrito |
+| `aria.menu` | text | Screen-reader name of the menu button on small screens. | Accesible: menú |
+| `theme.toLight` | text | Screen-reader name of the theme button while the page is dark. | Accesible: modo claro |
+| `theme.toDark` | text | Screen-reader name of the theme button while the page is light. | Accesible: modo oscuro |
+
+### `footer.yaml` (`kind: "footer"`)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `tagline` | text | Line under the logo. | Lema |
+| `whatsappButton` | text | Label of the WhatsApp button. | Botón de WhatsApp |
+| `shopTitle` | text | Heading of the shop column. | Título: tienda |
+| `helpTitle` | text | Heading of the help column. | Título: ayuda |
+| `help.faq`, `help.payment`, `help.shipping` | text | Links of the help column that go to the questions on the home page. | Enlaces: preguntas, pagos, envíos |
+| `help.about` | text | Link of the help column to Nosotros. | Enlace: nosotros |
+| `contactTitle` | text | Heading of the contact column. | Título: contacto |
+| `whatsappLabel`, `instagramLabel`, `tiktokLabel` | text | Captions before the WhatsApp number and the social handles. | Etiquetas de contacto |
+| `legalLine` | text | Legal line at the bottom. Placeholder: `{year}`. | Línea legal |
+
+### `nav-drawer.yaml` (`kind: "nav-drawer"`): the menu on small screens
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `ariaDrawer` | text | Screen-reader name of the menu panel. | Accesible: menú |
+| `ariaNav` | text | Screen-reader name of the menu links. | Accesible: navegación |
+| `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
+
+### `cart.yaml` (`kind: "cart"`): the cart drawer
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `ariaDrawer` | text | Screen-reader name of the cart drawer. | Accesible: carrito |
+| `clearLabel` | text | Label of the button that empties the cart. | Vaciar |
+| `ariaClear` | text | Screen-reader name of the empty-cart button. | Accesible: vaciar |
+| `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
+| `ariaRemove` | text | Screen-reader name of the remove button of a line. Placeholder: `{title}`. | Accesible: quitar |
+| `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. | Accesible: cantidad |
+| `emptyLine1` | text | First line of an empty cart. | Carrito vacío (línea 1) |
+| `emptyLine2` | text | Second line of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (línea 2) |
+| `subtotalLabel` | text | Label of the subtotal. | Subtotal |
+| `shippingNote` | text | Note under the subtotal. | Nota de envío |
+| `checkoutLabel` | text | Label of the WhatsApp checkout button. | Botón finalizar compra |
+| `checkoutPreparing` | text | Button text while a hosted checkout loads. | Preparando pago |
+| `checkoutFailedPrefix` | text | Text before the error when the checkout fails. | Prefijo de error |
+| `checkoutUnavailable` | text | Message when no checkout is connected. | Sin checkout |
+
+### `product-card.yaml` (`kind: "product-card"`): the product card
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `ariaAdd` | text | Screen-reader name of the add button. Placeholder: `{title}`, the product name. | Accesible: agregar |
+| `ariaChoose` | text | Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: `{title}`. | Accesible: elegir opciones |
+| `ariaSoldOut` | text | Screen-reader name of a sold-out product. Placeholder: `{title}`. | Accesible: agotado |
+
+### `sku.json`: SKU format (a data file, not in the collection)
+
+`src/data/settings/sku.json` stays a build-time data file: the content config and the commerce modules read it (`buildTimeFields` in the CMS). It is not a settings group and has no `kind`.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `prefix` | text | The store's SKU prefix, e.g. `BFP`. Changing it invalidates every existing SKU. | Prefijo de SKU |
 | `minDigits` | integer | Minimum digits of the SKU number, zero-padded (3 → `001`). | Dígitos del número |
-
----
-
-## Shell copy (components)
-
-JSON files in `src/data/components/`, imported by the layout and components (re-exported by
-`src/constants/components.ts`). In the CMS they are the documents `data:src/data/components/<file>`.
-The cart drawer's script also imports `cart.json` and `whatsapp.json` in the browser. That copy shows
-the published values: in the CMS preview, a draft of it shows in the page's HTML but not in text
-the script writes (the empty-cart lines, the checkout button states).
-All keys are required; keep the shape (a list stays a list).
-
-### `site.json`: the store
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `name` | text | Store name, in the header and drawers. | Nombre de la tienda |
-| `defaultTitle` | text | Browser-tab title of pages that set none. | Título por defecto |
-| `defaultDescription` | text | Search/preview text of pages that set none. | Descripción por defecto |
-| `logoDark` | text | Logo for light backgrounds: a path under `public/`. | Logo (fondo claro) |
-| `logoLight` | text | Logo for dark backgrounds: a path under `public/`. | Logo (fondo oscuro) |
-| `repoUrl` | text | Not used by any page today (left from the theme's demo). | Enlace al repositorio |
-| `authorUrl` | text | Not used by any page today (left from the theme's demo). | Enlace del autor |
-| `themesUrl` | text | Not used by any page today (left from the theme's demo). | Enlace de temas |
-
-### `announcement.json`: top bar
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `text` | text | Announcement text. | Anuncio |
-| `linkLabel` | text | Link text. | Texto del enlace |
-| `linkHref` | text | Link target. | Enlace |
-
-### `header.json`
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `navLinks` | list of link | Main menu. | Menú principal |
-| `aria.search` | text | Screen-reader name of the search button. | Accesible: buscar |
-| `aria.account` | text | … of the account button. | Accesible: cuenta |
-| `aria.favorites` | text | … of the favorites button. | Accesible: favoritos |
-| `aria.theme` | text | … of the light/dark button. | Accesible: tema |
-| `aria.cart` | text | … of the cart button. | Accesible: carrito |
-| `aria.menu` | text | … of the mobile menu button. | Accesible: menú |
-
-### `nav-drawer.json`: mobile menu
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `ariaDrawer` | text | Screen-reader name of the menu. | Accesible: menú |
-| `ariaClose` | text | … of its close button. | Accesible: cerrar |
-| `home` | link | Home link. | Inicio |
-| `collections` | list of link | Category links. | Categorías |
-| `pages` | list of link | Other page links. | Páginas |
-| `footer.builtWithLabel` | text | "Built with" text. | Pie: "hecho con" |
-| `footer.libLabel` / `footer.libHref` | text | First footer link. | Pie: enlace 1 |
-| `footer.starLabel` / `footer.starHref` | text | Second footer link. | Pie: enlace 2 |
-
-### `footer.json`
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `tagline` | text | Line under the logo. | Lema |
-| `columns` | list of group | Link columns. | Columnas |
-| `columns[].title` | text | Column heading. | Título de la columna |
-| `columns[].links` | list of link | Its links. | Enlaces |
-| `legalLinks` | list of link | Privacy, terms… at the very bottom. | Enlaces legales |
-
-### `search.json`
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `placeholder` | text | Example text of the search box. | Texto de ejemplo |
-| `escHint` | text | Key hint to close, e.g. "Esc". | Tecla para cerrar |
-| `emptyText` | text | Shown when nothing matches. | Sin resultados |
-
-### `cart.json`: cart drawer
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `ariaDrawer` | text | Screen-reader name of the cart. | Accesible: carrito |
-| `clearLabel` | text | "Clear all" button. | Vaciar |
-| `ariaClear` | text | Its screen-reader name. | Accesible: vaciar |
-| `ariaClose` | text | Close button's screen-reader name. | Accesible: cerrar |
-| `emptyLine1` | text | First line of an empty cart. | Carrito vacío (línea 1) |
-| `emptyLine2` | text | Second line of an empty cart. | Carrito vacío (línea 2) |
-| `subtotalLabel` | text | "Subtotal" label. | Subtotal |
-| `shippingNote` | text | Note under the subtotal. | Nota de envío |
-| `checkoutLabel` | text | Checkout button. | Botón finalizar compra |
-| `checkoutPreparing` | text | Button text while Shopify checkout loads. | Preparando pago |
-| `checkoutFailedPrefix` | text | Before the error when checkout fails. | Prefijo de error |
-
-### `product-card.json`
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `saleBadge` | text | Badge on products on sale. | Etiqueta de oferta |
-| `addToCart` | text | Quick-add button. | Agregar al carrito |
-| `ariaFav` | text | Screen-reader text of the favorite button; `{title}` is the product name. | Accesible: favorito |
-| `ariaAdd` | text | Screen-reader text of the quick-add button; `{title}` is the product name. | Accesible: agregar |
-| `ariaChoose` | text | Screen-reader text of the link to a product with several variants (it opens the product page); `{title}` is the product name. | Accesible: elegir opciones |
-
-### `thanks-modal.json`: shown after checkout when no checkout is connected
-
-| Key | Type | Explanation | Etiqueta (ES) |
-| --- | --- | --- | --- |
-| `emoji` | text | Big symbol at the top. | Emoji |
-| `title` | text | Heading. | Título |
-| `text` | text | Paragraph. | Texto |
-| `starLabel` / `starHref` | text | First button. | Botón 1 |
-| `keepLabel` | text | "Keep browsing" button (closes the window). | Seguir comprando |
-| `madeByLabel` / `madeByHref` | text | Small link. | Enlace pequeño |
-| `moreLabel` / `moreHref` | text | Last link. | Enlace final |

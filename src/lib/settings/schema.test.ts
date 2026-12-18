@@ -1,21 +1,182 @@
 import { describe, expect, it } from 'vitest';
-import storeJson from '../../data/settings/store.json';
-import whatsappJson from '../../data/settings/whatsapp.json';
 import {
   phoneSchema,
-  storeSettingsSchema,
-  whatsappSettingsSchema,
+  type Settings,
+  type SettingsKind,
+  settingsSchema,
 } from './schema';
 
-describe('storeSettingsSchema', () => {
-  it('accepts store.json', () => {
-    expect(storeSettingsSchema.safeParse(storeJson).success).toBe(true);
+/** One valid file per settings group, typed by the schema, so a fixture that drifts fails typecheck. */
+const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
+  store: () => ({
+    kind: 'store',
+    city: 'Quito, Ecuador',
+    address: 'Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina',
+    hours: 'Lunes a viernes, 9:00 a 17:00',
+    tiktok: {
+      handle: '@biofitpro.ec',
+      url: 'https://www.tiktok.com/@biofitpro.ec',
+    },
+    instagram: {
+      handle: '@biofitproec',
+      url: 'https://www.instagram.com/biofitproec/',
+    },
+    linktree: 'https://linktr.ee/biofitproec',
+    freeShippingThreshold: 30,
+    cardSurchargePct: 6,
+    healthDisclaimer:
+      'Estos productos no son medicamentos ni reemplazan una alimentación equilibrada. Consulta a tu médico.',
+    mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m14!2m2',
+  }),
+  whatsapp: () => ({
+    kind: 'whatsapp',
+    phone: '593986424406',
+    header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+    greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
+    lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
+    lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
+    totalTemplate: 'Total: {total}',
+    shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
+    shippingPendingNote: 'Envío: se confirma por WhatsApp',
+    contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
+    offersTemplate:
+      '¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}',
+    footer: '¡Gracias!',
+    missingPhoneMessage:
+      'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',
+  }),
+  site: () => ({
+    kind: 'site',
+    name: 'BioFitPro',
+    defaultTitle: 'BioFitPro EC — Tienda en línea',
+    defaultDescription:
+      'Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde Quito, Ecuador.',
+  }),
+  announcement: () => ({
+    kind: 'announcement',
+    text: 'Envío *GRATIS* en compras desde {threshold} · Entrega el mismo día en Quito',
+  }),
+  header: () => ({
+    kind: 'header',
+    nav: {
+      home: 'Inicio',
+      shop: 'Tienda',
+      combos: 'Combos',
+      about: 'Nosotros',
+      contact: 'Contacto',
+    },
+    whatsappLabel: 'WhatsApp',
+    aria: {
+      logo: 'BioFitPro, ir al inicio',
+      nav: 'Principal',
+      cart: 'Abrir carrito',
+      menu: 'Abrir menú',
+    },
+    theme: { toLight: 'Activar modo claro', toDark: 'Activar modo oscuro' },
+  }),
+  footer: () => ({
+    kind: 'footer',
+    tagline: 'Nutrición deportiva y bienestar.',
+    whatsappButton: 'Pedir por WhatsApp',
+    shopTitle: 'Tienda',
+    helpTitle: 'Ayuda',
+    help: {
+      faq: 'Preguntas frecuentes',
+      payment: 'Medios de pago',
+      shipping: 'Envíos',
+      about: 'Nosotros',
+    },
+    contactTitle: 'Contacto',
+    whatsappLabel: 'WhatsApp',
+    instagramLabel: 'Instagram',
+    tiktokLabel: 'TikTok',
+    legalLine: '© {year} BioFitPro EC. Precios en USD.',
+  }),
+  'nav-drawer': () => ({
+    kind: 'nav-drawer',
+    ariaDrawer: 'Navegación',
+    ariaNav: 'Principal',
+    ariaClose: 'Cerrar menú',
+  }),
+  cart: () => ({
+    kind: 'cart',
+    ariaDrawer: 'Carrito de compras',
+    clearLabel: 'Vaciar',
+    ariaClear: 'Vaciar carrito',
+    ariaClose: 'Cerrar carrito',
+    ariaRemove: 'Quitar {title} del carrito',
+    ariaDecrease: 'Reducir cantidad',
+    ariaIncrease: 'Aumentar cantidad',
+    emptyLine1: 'Tu carrito está vacío.',
+    emptyLine2: 'Envío gratis desde {threshold}.',
+    subtotalLabel: 'Subtotal',
+    shippingNote: 'El envío se confirma por WhatsApp.',
+    checkoutLabel: 'Enviar pedido por WhatsApp',
+    checkoutPreparing: 'Preparando pedido…',
+    checkoutFailedPrefix: 'No se pudo completar el pedido: ',
+    checkoutUnavailable: 'El pedido no está disponible en este momento.',
+  }),
+  'product-card': () => ({
+    kind: 'product-card',
+    ariaAdd: 'Agregar {title} al carrito',
+    ariaChoose: 'Elegir opciones de {title}',
+    ariaSoldOut: '{title}: agotado',
+  }),
+};
+
+const kinds = Object.keys(fixtures) as SettingsKind[];
+
+/** A copy of a file without one key, as a file that lacks it would parse. */
+function without(data: object, key: string): object {
+  return Object.fromEntries(Object.entries(data).filter(([k]) => k !== key));
+}
+
+describe('settingsSchema, one branch per group', () => {
+  it.each(kinds)('accepts a valid %s file', (kind) => {
+    expect(settingsSchema.safeParse(fixtures[kind]()).success).toBe(true);
   });
 
+  it.each(kinds)('refuses a %s file that lacks any one of its keys', (kind) => {
+    const data = fixtures[kind]();
+    const accepted = Object.keys(data).filter(
+      (key) => settingsSchema.safeParse(without(data, key)).success,
+    );
+    expect(accepted).toEqual([]);
+  });
+
+  it('refuses a file whose kind is not a settings group', () => {
+    expect(
+      settingsSchema.safeParse({ ...fixtures.site(), kind: 'sitio' }).success,
+    ).toBe(false);
+  });
+
+  it('refuses a file without a kind', () => {
+    expect(
+      settingsSchema.safeParse(without(fixtures.cart(), 'kind')).success,
+    ).toBe(false);
+  });
+
+  it.each([
+    ['site', 'name'],
+    ['cart', 'checkoutLabel'],
+    ['product-card', 'ariaAdd'],
+  ] as const)('refuses an empty %s text (%s)', (kind, key) => {
+    const data = { ...fixtures[kind](), [key]: '' };
+    expect(settingsSchema.safeParse(data).success).toBe(false);
+  });
+
+  it('refuses an empty label of the header menu', () => {
+    const header = fixtures.header();
+    const data = { ...header, nav: { ...header.nav, shop: '' } };
+    expect(settingsSchema.safeParse(data).success).toBe(false);
+  });
+});
+
+describe('storeSettingsSchema branch', () => {
   it('refuses a threshold written as text', () => {
     expect(
-      storeSettingsSchema.safeParse({
-        ...storeJson,
+      settingsSchema.safeParse({
+        ...fixtures.store(),
         freeShippingThreshold: '30',
       }).success,
     ).toBe(false);
@@ -24,12 +185,12 @@ describe('storeSettingsSchema', () => {
   it.each([
     [
       'instagram',
-      { ...storeJson.instagram, url: 'http://www.instagram.com/x/' },
+      { ...fixtures.store().instagram, url: 'http://www.instagram.com/x/' },
     ],
-    ['tiktok', { ...storeJson.tiktok, url: 'javascript:alert(1)' }],
+    ['tiktok', { ...fixtures.store().tiktok, url: 'javascript:alert(1)' }],
   ])('refuses a %s link that is not https', (key, value) => {
     expect(
-      storeSettingsSchema.safeParse({ ...storeJson, [key]: value }).success,
+      settingsSchema.safeParse({ ...fixtures.store(), [key]: value }).success,
     ).toBe(false);
   });
 
@@ -38,28 +199,17 @@ describe('storeSettingsSchema', () => {
     (key) => {
       for (const bad of ['http://example.com/', 'javascript:alert(1)']) {
         expect(
-          storeSettingsSchema.safeParse({ ...storeJson, [key]: bad }).success,
+          settingsSchema.safeParse({ ...fixtures.store(), [key]: bad }).success,
         ).toBe(false);
       }
     },
   );
 
-  it('accepts the https links of store.json', () => {
-    const parsed = storeSettingsSchema.parse(storeJson);
-    expect(parsed.linktree.startsWith('https://')).toBe(true);
-    expect(parsed.mapEmbedUrl.startsWith('https://')).toBe(true);
-  });
-
   it('refuses a link that is not a URL', () => {
     expect(
-      storeSettingsSchema.safeParse({ ...storeJson, linktree: 'linktr.ee' })
+      settingsSchema.safeParse({ ...fixtures.store(), linktree: 'linktr.ee' })
         .success,
     ).toBe(false);
-  });
-
-  it('refuses a file without its address', () => {
-    const { address: _address, ...rest } = storeJson;
-    expect(storeSettingsSchema.safeParse(rest).success).toBe(false);
   });
 });
 
@@ -88,27 +238,23 @@ describe('phoneSchema', () => {
   });
 });
 
-describe('whatsappSettingsSchema', () => {
-  it('accepts whatsapp.json', () => {
-    expect(whatsappSettingsSchema.safeParse(whatsappJson).success).toBe(true);
-  });
-
+describe('whatsappSchema branch', () => {
   it('accepts an empty footer, the one text that may be empty', () => {
     expect(
-      whatsappSettingsSchema.safeParse({ ...whatsappJson, footer: '' }).success,
+      settingsSchema.safeParse({ ...fixtures.whatsapp(), footer: '' }).success,
     ).toBe(true);
   });
 
   it('refuses an empty header', () => {
     expect(
-      whatsappSettingsSchema.safeParse({ ...whatsappJson, header: '' }).success,
+      settingsSchema.safeParse({ ...fixtures.whatsapp(), header: '' }).success,
     ).toBe(false);
   });
 
   it('refuses a phone with a plus sign', () => {
     expect(
-      whatsappSettingsSchema.safeParse({
-        ...whatsappJson,
+      settingsSchema.safeParse({
+        ...fixtures.whatsapp(),
         phone: '+593986424406',
       }).success,
     ).toBe(false);

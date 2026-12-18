@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import defaults from '../../data/settings/whatsapp.json';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppSettings } from '../settings/schema';
 import {
@@ -11,6 +10,23 @@ import {
   whatsappTextUrl,
 } from './whatsapp';
 
+/** The values of the WhatsApp settings file. */
+const defaults: WhatsAppSettings = {
+  phone: '593986424406',
+  header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+  greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
+  lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
+  lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
+  totalTemplate: 'Total: {total}',
+  shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
+  shippingPendingNote: 'Envío: se confirma por WhatsApp',
+  contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
+  offersTemplate:
+    '¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}',
+  footer: '¡Gracias!',
+  missingPhoneMessage:
+    'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',
+};
 const settings: WhatsAppSettings = { ...defaults, phone: '+593 98 642 4406' };
 const usd = (amount: number) => ({ amount, currency: 'USD' });
 const lines: CartLine[] = [

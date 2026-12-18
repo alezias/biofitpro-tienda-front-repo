@@ -1,0 +1,109 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { routes } from '../routes';
+import type { Settings } from '../settings/schema';
+import { footerHelpLinks, navLinks } from './links';
+
+/** The page file that serves each route, as a path under src/pages. */
+const PAGE_FILES = new Map<string, string>([
+  [routes.home(), 'index.astro'],
+  [routes.shop(), 'tienda/index.astro'],
+  [routes.combos(), 'tienda/[categoria].astro'],
+  [routes.about(), 'nosotros.astro'],
+  [routes.contact(), 'contacto.astro'],
+  [routes.faq(), 'index.astro'],
+]);
+
+const makeHeader = (
+  nav: Partial<Settings<'header'>['nav']> = {},
+): Settings<'header'> => ({
+  kind: 'header',
+  nav: {
+    home: 'Inicio',
+    shop: 'Tienda',
+    combos: 'Combos',
+    about: 'Nosotros',
+    contact: 'Contacto',
+    ...nav,
+  },
+  whatsappLabel: 'WhatsApp',
+  aria: {
+    logo: 'Ir al inicio',
+    nav: 'Principal',
+    cart: 'Carrito',
+    menu: 'Menú',
+  },
+  theme: { toLight: 'Modo claro', toDark: 'Modo oscuro' },
+});
+
+const makeFooter = (): Settings<'footer'> => ({
+  kind: 'footer',
+  tagline: 'Lema',
+  whatsappButton: 'Pedir',
+  shopTitle: 'Tienda',
+  helpTitle: 'Ayuda',
+  help: {
+    faq: 'Preguntas frecuentes',
+    payment: 'Medios de pago',
+    shipping: 'Envíos',
+    about: 'Nosotros',
+  },
+  contactTitle: 'Contacto',
+  whatsappLabel: 'WhatsApp',
+  instagramLabel: 'Instagram',
+  tiktokLabel: 'TikTok',
+  legalLine: '© {year}',
+});
+
+describe('navLinks', () => {
+  it('builds the main links from the header labels and the routes, in header order', () => {
+    expect(navLinks(makeHeader())).toEqual([
+      { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda/' },
+      { label: 'Combos', href: '/tienda/combos/' },
+      { label: 'Nosotros', href: '/nosotros/' },
+      { label: 'Contacto', href: '/contacto/' },
+    ]);
+  });
+
+  it('takes each label from the settings, not from a literal', () => {
+    expect(navLinks(makeHeader({ home: 'Home' }))[0]).toEqual({
+      label: 'Home',
+      href: '/',
+    });
+  });
+});
+
+describe('footerHelpLinks', () => {
+  it('points the help links at the questions on the home page and at Nosotros', () => {
+    expect(footerHelpLinks(makeFooter())).toEqual([
+      { label: 'Preguntas frecuentes', href: '/#preguntas' },
+      { label: 'Medios de pago', href: '/#preguntas' },
+      { label: 'Envíos', href: '/#preguntas' },
+      { label: 'Nosotros', href: '/nosotros/' },
+    ]);
+  });
+});
+
+describe('header and footer links', () => {
+  const addresses = () =>
+    [...navLinks(makeHeader()), ...footerHelpLinks(makeFooter())].map(
+      (link) => link.href,
+    );
+
+  it('has no link address that is not a route', () => {
+    const known = new Set(PAGE_FILES.keys());
+    expect(addresses().filter((href) => !known.has(href))).toEqual([]);
+  });
+
+  it('has a page file in src/pages for the page of each link', () => {
+    const missing = addresses()
+      .map((href) => PAGE_FILES.get(href))
+      .filter(
+        (file) =>
+          file === undefined ||
+          !existsSync(new URL(`../../pages/${file}`, import.meta.url)),
+      );
+    expect(missing).toEqual([]);
+  });
+});
