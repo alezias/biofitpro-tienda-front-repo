@@ -44,13 +44,13 @@ const CHIP =
   'inline-flex h-11 items-center rounded-pill border-[1.5px] border-border-input bg-surface-raised px-4 text-[15px] font-semibold text-ink motion-safe:transition motion-safe:duration-150 motion-safe:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-ink focus-visible:outline-none focus-visible:shadow-focus aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:line-through';
 ---
 
-<div data-product-order data-product={orderJson}>
+<div data-product-order data-product={orderJson} class="max-md:contents">
   {product.brand && (
     <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
   )}
-  <h1 class="mt-2 font-display text-[clamp(32px,4.5vw,48px)] font-bold leading-tight tracking-tight text-ink">{product.title}</h1>
+  <h1 class="mt-1 md:mt-2 font-display text-[clamp(32px,4.5vw,48px)] font-bold leading-tight tracking-tight text-ink">{product.title}</h1>
 
-  <div class="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+  <div class="mt-2 md:mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
     {product.compareAtPrice && (
       <s class="text-[16px] text-ink-muted">{formatMoney(product.compareAtPrice.amount, product.compareAtPrice.currency)}</s>
     )}
@@ -64,7 +64,7 @@ const CHIP =
 
   {
     hasChoice && (
-      <fieldset class="mt-7 min-w-0 border-0 p-0">
+      <fieldset class="mt-4 md:mt-7 min-w-0 border-0 p-0">
         <legend class="text-[15px] font-semibold text-ink">
           {legend} · <span data-variant-current>{selected.title}</span>
         </legend>
@@ -88,7 +88,7 @@ const CHIP =
 
   {
     listed.length > 0 && (
-      <div class="mt-7">
+      <div class="mt-4 md:mt-7">
         <h2 class:list={[product.isCombo ? 'text-[15px] font-semibold text-ink' : 'sr-only']}>
           {product.isCombo ? copy.includesTitle : copy.benefitsTitle}
         </h2>
@@ -97,7 +97,7 @@ const CHIP =
     )
   }
 
-  <div class="mt-7 flex flex-wrap items-center gap-3">
+  <div class="mt-4 flex flex-wrap items-center gap-3 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:-mx-5 max-md:flex-nowrap max-md:border-t max-md:border-line max-md:bg-surface-raised/95 max-md:px-5 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-md:pt-2 max-md:backdrop-blur md:mt-7">
     <div data-quantity>
       <QuantityStepper
         value={1}
@@ -107,7 +107,7 @@ const CHIP =
       />
     </div>
     <div data-add-to-cart data-quick-add data-cart-line={addLineJson} class="min-w-[180px] flex-1">
-      <Button type="button" size="lg" block disabled={!selected.available}>{copy.addToCart}</Button>
+      <Button type="button" size="md" block class="md:h-14 md:text-base md:leading-6" disabled={!selected.available}>{copy.addToCart}</Button>
     </div>
   </div>
   <div data-order-whatsapp class="mt-3">

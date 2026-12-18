@@ -2,14 +2,22 @@
 /**
  * The thin band above the header: the free-shipping threshold and same-day delivery in Quito. The
  * threshold comes from the store settings, and `*word*` in the copy is drawn in the accent color.
+ * Phones get a shorter line of their own so the bar stays one line high.
  */
 import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 import { parseEmphasis } from '../../lib/text';
 
 const announcement = await getSettings('announcement');
-const parts = parseEmphasis(fillStore(announcement.text, await getStoreValues()));
+const values = await getStoreValues();
+const parts = parseEmphasis(fillStore(announcement.text, values));
+const phoneParts = parseEmphasis(fillStore(announcement.phoneText, values));
 ---
 
-<p class="bg-surface-inverse px-4 py-2 text-center text-[13px] font-semibold leading-5 tracking-[0.02em] text-on-inverse">
-  {parts.map((part) => (part.emphasis ? <strong class="text-lime">{part.text}</strong> : part.text))}
+<p class="bg-surface-inverse px-4 py-1.5 text-center text-[12px] font-semibold leading-4 tracking-[0.02em] text-on-inverse md:py-2 md:text-[13px] md:leading-5">
+  <span class="md:hidden">
+    {phoneParts.map((part) => (part.emphasis ? <strong class="text-lime">{part.text}</strong> : part.text))}
+  </span>
+  <span class="hidden md:inline">
+    {parts.map((part) => (part.emphasis ? <strong class="text-lime">{part.text}</strong> : part.text))}
+  </span>
 </p>
