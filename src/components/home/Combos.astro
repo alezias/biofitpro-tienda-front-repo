@@ -46,12 +46,8 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
               )
             : undefined;
           return (
-            <li class="flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
-              <a
-                href={routes.product(product.handle)}
-                data-card-link
-                class="relative block aspect-square overflow-hidden rounded-plinth bg-plinth focus-visible:outline-none focus-visible:shadow-none"
-              >
+            <li class="group relative flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
+              <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
                 {image?.source && (
                   <Image
                     src={image.source}
@@ -61,17 +57,17 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
                     class="absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain"
                   />
                 )}
-              </a>
+              </div>
               <div class="flex flex-1 flex-col gap-4 px-2 pb-2 pt-4">
                 <h3 class="font-heading text-[24px] font-medium italic leading-7 text-ink">
-                  <a href={routes.product(product.handle)} data-card-link class="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-none">
+                  <a href={routes.product(product.handle)} data-card-link class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">
                     {product.title}
                   </a>
                 </h3>
                 {product.includes && product.includes.length > 0 && <BenefitList items={product.includes} />}
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
                   <Price value={price} />
-                  <Button variant="primary" size="sm" href={orderHref} disabled={!orderHref}>
+                  <Button variant="primary" size="sm" href={orderHref} disabled={!orderHref} class="relative z-10">
                     {copy.buttonLabel}
                   </Button>
                 </div>
