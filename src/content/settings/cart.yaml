@@ -1,6 +1,8 @@
 kind: "cart"
 title: "Tu carrito"
 ariaDrawer: "Carrito de compras"
+clearLabel: "Vaciar"
+ariaClear: "Vaciar carrito"
 ariaClose: "Cerrar carrito"
 ariaRemove: "Quitar {title} del carrito"
 ariaDecrease: "Reducir cantidad"

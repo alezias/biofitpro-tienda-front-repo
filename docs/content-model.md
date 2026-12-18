@@ -449,6 +449,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | --- | --- | --- | --- |
 | `title` | text | Heading of the cart drawer. | Título del carrito |
 | `ariaDrawer` | text | Screen-reader name of the cart drawer. | Accesible: carrito |
+| `clearLabel` | text | Label of the button that empties the cart. | Vaciar |
+| `ariaClear` | text | Screen-reader name of the empty-cart button. | Accesible: vaciar |
 | `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
 | `ariaRemove` | text | Screen-reader name of the remove button of a line. Placeholder: `{title}`. | Accesible: quitar |
 | `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. | Accesible: cantidad |
