@@ -25,7 +25,7 @@ The pre-commit hook needs Gitleaks: `winget install Gitleaks.Gitleaks`. More in 
 
 ## Environment variables
 
-Set them in your shell, or in the build settings of the host (Cloudflare Pages). `.env.example` lists them.
+Set them in your shell, or in the build settings of the host (Cloudflare Pages). The table below is the full list.
 
 | Variable | Values | Default | What it does |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ The field-by-field reference, with the Spanish CMS labels, is [docs/content-mode
 
 - Format: `BFP-<CATEGORY CODE>-<NUMBER>`, for example `BFP-PRO-001`. The prefix `BFP` and the minimum of 3 digits are in `src/data/settings/sku.json`.
 - The category code is 2 to 5 capital letters or digits. It is the category's `skuCode`, and the category's products must use it.
-- A variant's SKU adds a suffix: `BFP-PRO-001-CHOC`. A product with one variant uses the product's SKU as it is.
+- A variant's SKU may add a suffix (`BFP-PRO-001-CHOC`); a variant without one uses the product's SKU. The imported catalog gives a suffix to every flavor or option.
 - Each SKU is unique in the catalog. The build checks the SKUs.
 - `npm run sku:next -- PRO` prints the next free SKU for the code `PRO`. Without a code, it lists every code and its next SKU.
 - Changing the prefix invalidates every existing SKU.
@@ -123,13 +123,15 @@ Follow `docs/own-site.md` in the AnangkeCMS repository. In short:
 
 The CMS form labels are in Spanish. [docs/content-model.md](docs/content-model.md) lists each field with its label in the column *Etiqueta (ES)*. That table is the master.
 
-A publish in the CMS makes one commit on `main` of this repo. The host deploys from `main`.
+A publish in the CMS pushes one commit to the branch set in its site config (`main` here), never forced and without a pull request. The host deploys from `main`.
+
+Run `site:deps` again after every `npm ci` in the CMS repository (`npm ci` removes what it added). The CMS clones this repo's remote, so push your commits before the first start. It needs Chrome, Edge or Brave, and ports 4400 and 4401 free.
 
 ## Checks and rules
 
 - Run `npm run check` before you push. Run `npx vitest run <file>` for the tests of each file you changed.
 - Comments must not name task ids or internal documents. `npm run check:comments` checks this.
-- One task, one branch, one worktree, one pull request. Never commit to `main`. Details are in [docs/development.md](docs/development.md#worktrees).
+- One task, one branch, one worktree, one pull request. Never commit to `main` (CMS publishes are the exception). Details are in [docs/development.md](docs/development.md#worktrees).
 
 ## Docs
 
