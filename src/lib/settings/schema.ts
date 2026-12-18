@@ -163,6 +163,7 @@ const navDrawerSchema = z.object({
   ariaDrawer: text('Screen-reader name of the menu panel.'),
   ariaNav: text('Screen-reader name of the menu links.'),
   ariaClose: text('Screen-reader name of the close button.'),
+  cartLabel: text('Label of the menu button that opens the cart.'),
 });
 
 const cartSchema = z.object({

@@ -98,6 +98,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     ariaDrawer: 'Navegación',
     ariaNav: 'Principal',
     ariaClose: 'Cerrar menú',
+    cartLabel: 'Carrito',
   }),
   cart: () => ({
     kind: 'cart',

@@ -171,6 +171,14 @@
   filter: brightness(0.92);
 }
 
+/* The logo in dark mode: the same dimming, plus a light halo so its dark wordmark reads. */
+.dark img[data-logo] {
+  filter: brightness(0.92)
+    drop-shadow(
+      0 0 2px color-mix(in srgb, var(--color-on-inverse) 45%, transparent)
+    );
+}
+
 html {
   scroll-behavior: smooth;
 }
