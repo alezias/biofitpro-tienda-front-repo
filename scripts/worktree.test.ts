@@ -15,7 +15,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { MARKER, type Unlink, unlinkLink } from './lib/link-modules.ts';
+import {
+  MARKER,
+  removeLinkedModules,
+  type Unlink,
+  unlinkLink,
+} from './lib/link-modules.ts';
 import {
   guardLinked,
   linkFolder,
@@ -277,6 +282,18 @@ describe('linkFolder', () => {
   });
 });
 
+// A worktree as `new --own-install` leaves it: a node_modules of its own, with no marker and no link.
+function ownInstallWorktree(id: string): string {
+  const dir = newWorktree(main, id, 'demo', false);
+  removeLinkedModules(dir);
+  mkdirSync(join(dir, 'node_modules', 'own-pkg'), { recursive: true });
+  writeFileSync(
+    join(dir, 'node_modules', 'own-pkg', 'index.js'),
+    'own install',
+  );
+  return dir;
+}
+
 describe('removeWorktree never deletes through a link', () => {
   it('keeps every file of main when a linked worktree is removed', () => {
     mkdirSync(join(main, 'node_modules', '@scope', 'pkg'), { recursive: true });
@@ -309,12 +326,56 @@ describe('removeWorktree never deletes through a link', () => {
       if (calls === 2) throw new Error('simulated: link is in use');
       unlinkLink(path);
     };
-    expect(() => removeWorktree(main, dir, false, failing)).toThrow(
+    expect(() => removeWorktree(main, dir, false, { unlink: failing })).toThrow(
       'simulated: link is in use',
     );
     expect(calls).toBe(2);
     expect(existsSync(dir)).toBe(true);
     expect(listedWorktrees()).toBe(2);
+    expect(snapshot(main)).toEqual(before);
+  });
+
+  it('removes an own-install worktree with no link, without force, and keeps main', () => {
+    const before = snapshot(main);
+    const dir = ownInstallWorktree('2.9z');
+    removeWorktree(main, dir, false);
+    expect(existsSync(dir)).toBe(false);
+    expect(listedWorktrees()).toBe(1);
+    expect(snapshot(main)).toEqual(before);
+  });
+
+  it('refuses an own-install worktree that holds a link, and lists it', () => {
+    const before = snapshot(main);
+    const dir = ownInstallWorktree('2.9z');
+    const inside = join(dir, 'node_modules', 'left-pad');
+    link(join(main, 'node_modules', 'left-pad'), inside);
+    expect(() => removeWorktree(main, dir, false)).toThrow(
+      `links remain in ${dir}, so the folder is not deleted: ${inside}`,
+    );
+    expect(existsSync(dir)).toBe(true);
+    expect(snapshot(main)).toEqual(before);
+  });
+
+  it('stops when a folder cannot be deleted, and a second remove succeeds', () => {
+    const before = snapshot(main);
+    const dir = ownInstallWorktree('2.9z');
+    // The first delete fails before it removes anything, as a locked file would.
+    let attempts = 0;
+    const locked = (path: string): void => {
+      attempts += 1;
+      if (attempts === 1) throw new Error('simulated: file in use');
+      rmSync(path, { recursive: true });
+    };
+    expect(() =>
+      removeWorktree(main, dir, false, { deleteFolder: locked }),
+    ).toThrow('simulated: file in use');
+    expect(existsSync(dir)).toBe(true);
+    expect(listedWorktrees()).toBe(2);
+    // The second remove uses the real delete step.
+    removeWorktree(main, dir, false);
+    expect(attempts).toBe(1);
+    expect(existsSync(dir)).toBe(false);
+    expect(listedWorktrees()).toBe(1);
     expect(snapshot(main)).toEqual(before);
   });
 

@@ -180,6 +180,13 @@ export function removeLinkedModules(
   return removed + 1;
 }
 
+// True for a real node_modules without the marker: an install made by hand or by `new --own-install`, which
+// linkModules never made. It holds no link of ours, so removing its worktree leaves the check to findLinks.
+export function isOwnInstall(worktreeRoot: string): boolean {
+  const dst = join(worktreeRoot, 'node_modules');
+  return existsSync(dst) && !isLink(dst) && !existsSync(join(dst, MARKER));
+}
+
 // Every junction and symlink under root, found without following any of them: the walk does not
 // enter a link, so a link's target (the main checkout, say) is never read. Returns the link paths.
 export function findLinks(root: string): string[] {

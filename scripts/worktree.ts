@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 import {
   findLinks,
   hasRealInternal,
+  isOwnInstall,
   linkInternal,
   linkModules,
   linkWorkspaces,
@@ -29,6 +30,7 @@ import {
   removeInternalLink,
   removeLinkedModules,
   type Unlink,
+  unlinkLink,
   workspaceDirs,
 } from './lib/link-modules.ts';
 import { loadProjectConfig } from './lib/project-config.ts';
@@ -261,15 +263,27 @@ function assertLinkedWorktree(mainRoot: string, abs: string): void {
     );
 }
 
+// The steps of removeWorktree that a test replaces to simulate a failure. The defaults are the real ones.
+export interface RemoveSteps {
+  readonly unlink: Unlink;
+  readonly deleteFolder: (path: string) => void;
+}
+
+function deleteTree(path: string): void {
+  rmSync(path, { recursive: true });
+}
+
 // Unlinks every link in the worktree, then deletes the folder with rmSync and prunes git's record.
 // git worktree remove would delete through a link it met, so it is not used: the folder is deleted here,
-// and only after a walk that does not follow links finds none left. `unlink` is replaceable by tests.
+// and only after a walk that does not follow links finds none left. An own install (no marker) is not
+// unlinked, since the script made none of its links; the scan decides for it.
 export function removeWorktree(
   mainRoot: string,
   dir: string,
   force: boolean,
-  unlink?: Unlink,
+  steps: Partial<RemoveSteps> = {},
 ): void {
+  const { unlink = unlinkLink, deleteFolder = deleteTree } = steps;
   const abs = resolve(dir);
   assertLinkedWorktree(mainRoot, abs);
   if (!force && internalIsSeparate(mainRoot) && hasRealInternal(abs)) {
@@ -285,16 +299,16 @@ export function removeWorktree(
   removeInternalLink(abs);
   // Workspace folders first, then the root. Links are removed as links; a real folder is walked, never followed.
   let removed = 0;
-  for (const workspace of workspaceDirs(mainRoot))
-    removed += removeLinkedModules(join(abs, workspace), unlink);
-  removed += removeLinkedModules(abs, unlink);
+  const folders = [...workspaceDirs(mainRoot).map((w) => join(abs, w)), abs];
+  for (const folder of folders)
+    if (!isOwnInstall(folder)) removed += removeLinkedModules(folder, unlink);
   console.log(`unlinked ${removed} entries from ${join(abs, 'node_modules')}`);
   const left = findLinks(abs);
   if (left.length > 0)
     throw new Error(
       `links remain in ${abs}, so the folder is not deleted: ${left.join(', ')}. Remove them by hand, then run remove again.`,
     );
-  rmSync(abs, { recursive: true });
+  deleteFolder(abs);
   gitText(mainRoot, ['worktree', 'prune']);
 }
 
