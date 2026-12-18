@@ -269,13 +269,25 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `metaSuffix` | text | Added after the product name in the browser tab. | Sufijo del título |
+| `breadcrumbLabel` | text | Accessible name of the breadcrumb. | Nombre de la ruta |
 | `breadcrumbHome` | text | First item of the breadcrumb, e.g. "Inicio". | Migas: inicio |
-| `optionsLegend` | text | Label above the variant buttons, e.g. "Sabor". | Título de variantes |
-| `addToCart` | text | Add-to-cart button. | Botón agregar al carrito |
-| `accordion` | list of group | Fold-out blocks under the description (envío, devoluciones…), on every product. | Bloques desplegables |
-| `accordion[].title` | text | Heading. | Título |
-| `accordion[].text` | text | Paragraph. | Texto |
-| `relatedTitle` | text | Heading of the related products. | Título de relacionados |
+| `flavorLegend` | text | Label above the flavor chips, e.g. "Sabor". | Título de sabores |
+| `optionLegend` | text | Label above the option chips (presentations and other choices), e.g. "Presentación". | Título de presentaciones |
+| `unavailableLabel` | text | Read by screen readers after the name of an option that is sold out, e.g. "Agotado". | Texto de agotado |
+| `servingsTemplate` | text | Servings in the line under the title. `{servings}` becomes the number, e.g. "{servings} porciones". | Porciones |
+| `includesTitle` | text | Heading of a combo's list of items, e.g. "Incluye". | Título de incluye |
+| `benefitsTitle` | text | Heading of the benefits list, read by screen readers only, e.g. "Beneficios". | Título de beneficios |
+| `quantityLabel` | text | Accessible name of the quantity control, e.g. "Cantidad". | Nombre de la cantidad |
+| `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
+| `orderWhatsapp` | text | Button that opens a WhatsApp chat with the order filled in. | Botón pedir por WhatsApp |
+| `freeShippingBadge` | text | Badge on the photo. `{threshold}` becomes the free-shipping amount. | Insignia de envío gratis |
+| `assurance` | list of group | Assurance row under the product info: up to 4 items, in order. An empty list hides the row. | Garantías |
+| `assurance[].icon` | choice | One of `truck`, `clock`, `shield`, `check`, `phone`. | Ícono |
+| `assurance[].text` | text | Short promise. `{threshold}` becomes the free-shipping amount. | Texto |
+| `relatedEyebrow` | text | Small label above the related products, e.g. "También te puede gustar". | Etiqueta de relacionados |
+| `relatedTitle` | text | Heading of the related products. One word between asterisks is emphasized. | Título de relacionados |
+| `relatedLinkLabel` | text | Link to the product's category, e.g. "Ver más". | Enlace de relacionados |
+| `relatedCount` | number | How many related products to show: a whole number from 1 to 8. | Cantidad de relacionados |
 
 ### `about.yaml` (`template: "about"`)
 
