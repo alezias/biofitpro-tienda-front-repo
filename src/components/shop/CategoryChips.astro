@@ -48,7 +48,7 @@ const chips: { label: string; href: string; state: ActiveChip }[] = [
         return (
           <a href={chip.href} aria-current={on ? 'page' : undefined} class:list={[CHIP, on ? ON : OFF]}>
             {chip.label}
-            {on && <span class="font-medium opacity-75">{count}</span>}
+            {on && <span class="font-medium opacity-90">{count}</span>}
           </a>
         );
       })
