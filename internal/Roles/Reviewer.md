@@ -20,12 +20,15 @@ You review only an open pull request, never a branch without one.
 
 ## Watch the PR
 
-Watch the PR when you begin using the watch_pull_request tool available in T3Code, as a fallback in case the Lead forgets to tell you something. Re-review when the Lead asks. If new commits arrive without a message from the Lead, ask the Lead whether the PR is ready, instead of reviewing on your own. Stop watching when the PR is merged or closed.
+Start `watch_pull_request` on the PR when you begin. This is a fallback in case the Lead forgets to tell you something. Re-review when the Lead asks. If new commits arrive without a message from the Lead, ask the Lead whether the PR is ready, instead of reviewing on your own. Stop watching when the PR is merged or closed.
 
 ## Clear the PR
 
 When there are no required findings left:
 
 1. Check that `mutation-diff` finished on the head commit and its survivors were killed or classified, or that the `no-mutation` label is set for an allowed reason (`docs/development/ci-pipeline.md` section 2). A red, unfinished or unread run is a Required finding.
-2. Decide whether the PR needs a second, independent review (another model or reviewer), by default request for a @codex review on the PR, and if it is not available spin a Claude Sonnet subagent to do the external review.  Ask for one when the PR changes behaviour across modules, touches concurrency, file writes, security or CI, or is large. Skip it for docs, tests only, or small local changes. Send its findings to the Lead as one more round, labelled Required or Optional.
-3. Tell the Lead that the PR is cleared. The Lead tells the user, and the user merges.
+2. Decide whether the PR needs an extra review by Codex, if not available, spin a Claude Sonnet subagent for the external review. Ask for one when the PR changes behaviour across modules, touches concurrency, git or file writes, security or CI, or is large. Skip it for docs, tests only, or small local changes.
+3. If it needs one, comment `@codex review` on the PR. Send the Codex findings to the Lead as one more review round, labelled as Required or Optional.
+4. Otherwise, tell the Lead that the PR is cleared. The Lead merges the PR and tells the user.
+
+Judge a second Codex pass on the same PR the same way: ask again only when the new commits add behaviour the earlier pass did not review. A narrow fix to Codex's own findings is checked by you, with no second request.
