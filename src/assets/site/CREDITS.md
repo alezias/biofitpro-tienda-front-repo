@@ -7,6 +7,7 @@
 ## Icon credits
 
 - `whatsapp` icon (`src/components/icons/icon-paths.ts`): the WhatsApp glyph from Bootstrap Icons, https://icons.getbootstrap.com/icons/whatsapp/. The path data is copied unchanged and scaled to the icon grid. Licence: MIT, from https://github.com/twbs/icons/blob/main/LICENSE, reproduced in full below.
+- WhatsApp is a trademark of Meta Platforms, Inc.; the mark is used only to show the ordering channel.
 
 ```text
 The MIT License (MIT)

@@ -36,9 +36,10 @@ export function isImageMetadata(
 ): src is ImageMetadata {
   return (
     typeof src === 'object' &&
+    src !== null &&
     'width' in src &&
-    typeof src.width === 'number' &&
+    Number.isFinite(src.width) &&
     'height' in src &&
-    typeof src.height === 'number'
+    Number.isFinite(src.height)
   );
 }

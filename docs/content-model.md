@@ -407,6 +407,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `text` | text | Text of the bar. `*word*` is drawn in the accent color. Placeholder: `{threshold}`, the free-shipping threshold. | Anuncio |
+| `phoneText` | text (optional) | Shorter line shown on phones only, where the bar must fit one line. `*word*` is drawn in the accent color. Placeholder: `{threshold}`. Empty or missing: phones show `text`. | Anuncio en el teléfono |
 
 ### `header.yaml` (`kind: "header"`)
 
@@ -444,6 +445,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `ariaDrawer` | text | Screen-reader name of the menu panel. | Accesible: menú |
 | `ariaNav` | text | Screen-reader name of the menu links. | Accesible: navegación |
 | `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
+| `cartLabel` | text | Label of the menu button that opens the cart. | Botón: carrito |
 
 ### `cart.yaml` (`kind: "cart"`): the cart drawer
 
