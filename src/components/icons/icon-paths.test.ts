@@ -87,11 +87,11 @@ describe('icon set', () => {
     },
   );
 
-  it('fills only the TikTok glyph', () => {
+  it('fills only the brand glyphs, WhatsApp and TikTok', () => {
     const filled = Object.entries(ICON_PATHS)
       .filter(([, icon]) => 'filled' in icon && icon.filled === true)
       .map(([name]) => name);
-    expect(filled).toEqual(['tiktok']);
+    expect(filled).toEqual(['whatsapp', 'tiktok']);
   });
 
   it('tilts the capsule of the vitamins icon and leaves its stroke upright', () => {
