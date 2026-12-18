@@ -121,6 +121,9 @@
   --text-price--line-height: 24px;
   --text-price-lg: 36px;
   --text-price-lg--line-height: 40px;
+
+  /* The one width of the page: the header, the footer and every section share it. */
+  --container-page: 76rem;
 }
 
 /* Dark theme = re-mapped tokens; every bg-surface/text-ink utility follows. */
@@ -229,6 +232,28 @@ input[type="radio"] {
     outline: 2px solid;
     outline-offset: 2px;
   }
+}
+
+/* The one content container of the site: centred, at most --container-page wide, with a 16 px
+   gutter on the phone and 24 px from the sm width up (the --page-gutter value). Header, footer, sections and pages all use
+   it, so the left and right edges are the same on every page. Vertical padding is set by each
+   user of the container. */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-page);
+  --page-gutter: calc(var(--spacing) * 4);
+  padding-inline: var(--page-gutter);
+  @variant sm {
+    --page-gutter: calc(var(--spacing) * 6);
+  }
+}
+
+/* An element inside the container that runs to the edges of the screen, such as a row that scrolls
+   sideways or a bar fixed to the bottom, keeping its own content on the container's gutter. */
+@utility page-bleed {
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
 }
 
 /* Drawer open state: the cart and nav drawers are styled with utilities in their components. */

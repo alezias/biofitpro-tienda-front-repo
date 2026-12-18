@@ -45,7 +45,7 @@ const active = combos
 ---
 
 <Layout title={`${collection.title}${fillStore(T.metaSuffix, values)}`} description={collection.description}>
-  <section data-reveal-group class="mx-auto max-w-6xl px-5 pt-5 md:pt-6">
+  <section data-reveal-group class="page-container pt-5 md:pt-6">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}
       items={[
@@ -70,7 +70,7 @@ const active = combos
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 pb-12 pt-6 sm:pb-20">
+  <section class="page-container pb-12 pt-6 sm:pb-20">
     <ProductListing products={products} copy={T} />
   </section>
 </Layout>

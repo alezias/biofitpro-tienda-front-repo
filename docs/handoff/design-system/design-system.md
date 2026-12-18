@@ -54,7 +54,7 @@ The template's own names (`paper`, `tile`, `ink`, `muted`, `line`, `pine`, `pine
 | button | 15/20 700 | same | |
 
 ## Spacing, radii, shadows
-- **Spacing:** the 4px scale (Tailwind default). Section padding-y is 96px on desktop and 64px on mobile. Page gutter is 40px on desktop and 24px on mobile, with content max-width 1280px. Grid gap is 24px on desktop and 16px on mobile.
+- **Spacing:** the 4px scale (Tailwind default). Section padding-y is 96px on desktop and 64px on mobile. The site has one content container, the `page-container` utility in `src/styles/global.css`, used by the header, the footer and every page: content max-width 1216px, centred, with a 16px gutter below the `sm` width (640px) and 24px from there up. (The handoff design drew 1280px with 40px gutters; the built site uses this container.) Grid gap is 24px on desktop and 16px on mobile.
 - **Radii:** `sm` 8 · `md` 12 (inputs) · `card` 24 · `plinth` 20 · `xl` 32 (section panels, banners) · `pill` 999 (buttons, chips, badges).
 - **Shadows:**
   - `card`: resting cards.
