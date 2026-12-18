@@ -24,8 +24,8 @@ const legal = fillStore(footer.legalLine, await getStoreValues(), { year: new Da
 // On the phone the shop column shows its first links and then the link to the whole shop. From the
 // wide desktop width (where two columns of the longest names fit) it shows every link, in two columns.
 const PHONE_SHOP_LINKS = 6;
-// The padding makes each link a 44 px target; the negative margin keeps the rows at their old spacing.
-const LINK = 'block w-fit rounded-sm py-2.5 -my-2.5 text-[15px] leading-6 text-on-inverse-muted hover:text-on-inverse';
+// The ::before layer makes each link a 44 px target without padding or a negative margin, so the rows keep their 32 px spacing and no column break can drop a margin.
+const LINK = 'relative block w-fit rounded-sm text-[15px] leading-6 text-on-inverse-muted hover:text-on-inverse before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[""]';
 ---
 
 <footer class="mt-24 bg-surface-inverse text-on-inverse max-[820px]:mt-14">

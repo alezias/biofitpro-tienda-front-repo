@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it, vi } from 'vitest';
 import { CONTACT_MAP_ANCHOR, routes } from '../../lib/routes';
 import { storeMapUrl } from '../../lib/site/links';
+import AboutBrands from '../about/AboutBrands.astro';
 import Footer from '../site/Footer.astro';
 import ContactCards from './ContactCards.astro';
 import ContactMap from './ContactMap.astro';
@@ -130,6 +131,25 @@ describe('the map anchor', () => {
     expect(cardLink).toContain('data-card-link');
     expect(cardLink).not.toContain('target=');
     expect(cardLink).toContain(`aria-label="Dirección: ${STORE.address}"`);
+  });
+});
+
+describe('the bottom padding', () => {
+  it('is the same as the About page section, so the gap to the footer matches', async () => {
+    const paddingClasses = (tag: string) => tag.match(/\bpb-[^\s"]+/g);
+    const contact = openingTag(
+      await render(ContactMap, { copy: MAP_COPY }),
+      /^<section /,
+    );
+    const about = openingTag(
+      await render(AboutBrands, {
+        eyebrow: 'Nosotros',
+        title: 'Marcas',
+        brands: [],
+      }),
+      /^<section /,
+    );
+    expect(paddingClasses(contact)).toEqual(paddingClasses(about));
   });
 });
 
