@@ -27,8 +27,11 @@ interface Props {
   description?: string;
   /** Address (a path or a full URL) of the image shown when the page is shared. Omitted: the default image. */
   ogImage?: string;
+  /** How far and how slowly the page's reveals move: rich for copy pages, calm (the default) for shop and product pages. */
+  motion?: 'rich' | 'calm';
 }
 
+const { motion = 'calm' } = Astro.props;
 const site = await getSettings('site');
 const cart = await getSettings('cart');
 const header = await getSettings('header');
@@ -103,7 +106,7 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
     <AnnouncementBar />
     <Header />
 
-    <main id="main" tabindex="-1" class="focus:outline-none">
+    <main id="main" tabindex="-1" data-motion={motion} class="focus:outline-none">
       <slot />
     </main>
 

@@ -20,15 +20,15 @@ const askHref = whatsappPhone(whatsapp.phone)
   : undefined;
 ---
 
-<section id={copy.anchor} data-reveal class="mx-auto w-full max-w-[1216px] scroll-mt-24 px-4 pt-16 sm:px-6">
+<section id={copy.anchor} class="mx-auto w-full max-w-[1216px] scroll-mt-24 px-4 pt-16 sm:px-6">
   <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-    <div class="flex flex-col items-start gap-8">
+    <div data-reveal class="flex flex-col items-start gap-8">
       <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={fillStore(copy.lead, values)} />
       <Button variant="secondary" icon="whatsapp" href={askHref} disabled={!askHref}>
         {copy.askLabel}
       </Button>
     </div>
-    <ul class="divide-y divide-line border-y border-line">
+    <ul data-reveal-group class="divide-y divide-line border-y border-line">
       {
         copy.items.map((item, index) => (
           <li>

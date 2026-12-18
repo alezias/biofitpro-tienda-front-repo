@@ -49,7 +49,7 @@ const crumbs = productCrumbs(product, category, T.breadcrumbHome);
     <Breadcrumb ariaLabel={T.breadcrumbLabel} items={crumbs} />
   </section>
 
-  <section class="mx-auto grid max-w-6xl items-start gap-10 px-5 pb-6 pt-5 md:grid-cols-2 md:gap-14 md:pt-8">
+  <section data-reveal-group class="mx-auto grid max-w-6xl items-start gap-10 px-5 pb-6 pt-5 md:grid-cols-2 md:gap-14 md:pt-8">
     <div class="md:sticky md:top-24">
       <ProductGallery image={product.images[0]} badge={badge} />
     </div>

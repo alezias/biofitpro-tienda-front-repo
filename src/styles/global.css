@@ -97,7 +97,11 @@
   --shadow-lift:
     0 2px 4px rgba(28, 36, 25, 0.06), 0 18px 40px rgba(28, 36, 25, 0.12);
   --shadow-packshot: 0 24px 24px -16px rgba(28, 36, 25, 0.28);
-  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #477029;
+  /* The focus ring names color tokens instead of holding colors: the shadow utility copies a literal
+     color into its own rule, so a literal here would keep the light ring in the dark theme. */
+  --color-focus-gap: #ffffff;
+  --shadow-focus:
+    0 0 0 2px var(--color-focus-gap), 0 0 0 4px var(--color-primary);
   /* Shadow that follows the outline of a cut-out packshot (the drop-shadow-packshot class). */
   --drop-shadow-packshot: 0 18px 14px rgba(28, 36, 25, 0.2);
 
@@ -164,7 +168,7 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.45);
   --shadow-packshot: 0 24px 24px -16px rgba(0, 0, 0, 0.6);
-  --shadow-focus: 0 0 0 2px #131a12, 0 0 0 4px #8db86a;
+  --color-focus-gap: #131a12;
 }
 
 .dark img {
@@ -202,7 +206,7 @@ body.nav-open {
 
 /* ── Motion ─────────────────────────────────────────────────────
    CSS-only motion from the design handoff: 150–200 ms hover and press,
-   400–600 ms reveals, and one soft ease. Everything that moves lives under
+   500–700 ms reveals, and one soft ease. Everything that moves lives under
    prefers-reduced-motion: no-preference, so the reduced setting leaves the
    page still. */
 :root {
@@ -226,18 +230,30 @@ body.nav-open {
   }
 }
 
-/* Scroll reveals: the markup ships visible; the reveal script marks elements
-   pending, then shown the first time they enter the screen. */
+/* Reveals: one fade-up for every page. The markup ships visible; the reveal
+   script marks elements pending, then shown, as they come into view (the ones
+   already in view on load included). Each page sets its intensity on <main>:
+   calm (shop and product pages) moves 14 px over 500 ms, rich (copy pages)
+   28 px over 700 ms. The delay of each element is set by the script. */
+:root,
+[data-motion="calm"] {
+  --reveal-distance: 14px;
+  --reveal-duration: 500ms;
+}
+[data-motion="rich"] {
+  --reveal-distance: 28px;
+  --reveal-duration: 700ms;
+}
 [data-reveal="pending"] {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(var(--reveal-distance));
 }
 [data-reveal="shown"] {
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--duration-reveal) var(--ease-soft),
-    transform var(--duration-reveal) var(--ease-soft);
+    opacity var(--reveal-duration) var(--ease-soft),
+    transform var(--reveal-duration) var(--ease-soft);
   transition-delay: var(--reveal-delay, 0ms);
 }
 

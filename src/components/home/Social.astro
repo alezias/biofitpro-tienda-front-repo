@@ -20,9 +20,11 @@ const store = await getStore();
 const tiktokId = store.tiktok.handle.replace(/^@/, '');
 ---
 
-<section id={copy.anchor} data-reveal class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
-  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
-  <div class="mt-10 grid gap-6 md:grid-cols-2">
+<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
+  <div data-reveal>
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+  </div>
+  <div data-reveal-group class="mt-10 grid gap-6 md:grid-cols-2">
     <article class="flex flex-col gap-5 rounded-card bg-surface-raised p-5 shadow-card md:p-6">
       <header class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-3">
@@ -38,7 +40,7 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
           {copy.instagram.followLabel}
         </Button>
       </header>
-      <ul class="grid grid-cols-3 gap-2 md:flex-1 md:grid-cols-2 md:grid-rows-3 md:gap-3 lg:grid-cols-3 lg:grid-rows-2">
+      <ul class="grid grid-cols-3 gap-2 md:flex-1 md:auto-rows-fr md:grid-cols-2 md:gap-3 lg:grid-cols-3">
         {
           copy.instagram.posts.map((post) => {
             const photo = post.image && buildImage(post.image.src);

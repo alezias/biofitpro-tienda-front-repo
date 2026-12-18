@@ -23,7 +23,7 @@ assertCatalogLinks(
 const brands = distinctBrands(products.map((product) => product.brand));
 ---
 
-<Layout title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
+<Layout motion="rich" title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
   <AboutStory story={T.story} />
   <AboutValues eyebrow={T.valuesEyebrow} title={T.valuesTitle} values={T.values} />
   {

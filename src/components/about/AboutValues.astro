@@ -13,9 +13,11 @@ interface Props {
 const { eyebrow, title, values } = Astro.props;
 ---
 
-<section data-reveal class="mx-auto max-w-6xl px-5 pt-14 sm:pt-20">
-  <SectionHeading eyebrow={eyebrow} title={title} />
-  <ul class:list={['mt-8 grid gap-4 sm:grid-cols-2', columnClasses(values.length, 2, 4)]}>
+<section class="mx-auto max-w-6xl px-5 pt-14 sm:pt-20">
+  <div data-reveal>
+    <SectionHeading eyebrow={eyebrow} title={title} />
+  </div>
+  <ul data-reveal-group class:list={['mt-8 grid gap-4 sm:grid-cols-2', columnClasses(values.length, 2, 4)]}>
     {
       values.map((value) => (
         <li class="rounded-card border border-line bg-surface-raised p-6">
