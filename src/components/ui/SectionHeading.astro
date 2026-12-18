@@ -38,6 +38,8 @@ const HEADING_SIZE: Record<'h1' | 'h2', string> = {
   h2: 'text-[30px] leading-9 md:text-[38px] md:leading-[44px]',
 };
 const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
+// The link pads itself to a 44 px target. The smaller top margin and the negative bottom margin
+// take the padding back out of the layout, so the text keeps its place.
 ---
 
 <div class:list={['flex flex-col', className]}>
@@ -73,7 +75,7 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
     link && (
       <a
         class:list={[
-          'mt-4 inline-flex items-center gap-2 text-[15px] font-bold leading-5',
+          'mt-1 -mb-3 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
           inverse ? 'text-lime' : 'text-primary',
         ]}
         href={link.href}
