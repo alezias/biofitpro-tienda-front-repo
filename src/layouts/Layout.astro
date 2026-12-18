@@ -17,22 +17,35 @@ import {
   valuesOf,
   whatsappForBrowser,
 } from '../lib/settings';
+import { getImage } from 'astro:assets';
+import shareImage from '../assets/pages/hero.jpg';
 
 interface Props {
+  /** The page's title, already filled with its copy. Omitted: the store's default title. */
   title?: string;
+  /** The page's description, already filled with its copy. Omitted: the store's default description. */
   description?: string;
-  /** Address of the image shown when the page is shared. Omitted when not given. */
+  /** Address (a path or a full URL) of the image shown when the page is shared. Omitted: the default image. */
   ogImage?: string;
 }
 
 const site = await getSettings('site');
 const cart = await getSettings('cart');
 // `||`, not defaults: copy edited in a form may arrive as an empty string.
-// Titles and descriptions may name the store, the threshold or the surcharge by placeholder.
+// Pages fill their own copy before they pass it in, so product names and descriptions are never filled.
+// Only the store's default copy, which names the store by placeholder, is filled here.
 const values = await getStoreValues();
-const title = fillStore(Astro.props.title || site.defaultTitle, values);
-const description = fillStore(Astro.props.description || site.defaultDescription, values);
-const { ogImage } = Astro.props;
+const title = Astro.props.title || fillStore(site.defaultTitle, values);
+const description = Astro.props.description || fillStore(site.defaultDescription, values);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const defaultShareImage = await getImage({
+  src: shareImage,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpg',
+});
+const shareImageUrl = new URL(Astro.props.ogImage || defaultShareImage.src, Astro.site).href;
 // The cart script reads these from <body> instead of importing the settings (D4).
 const whatsappData = JSON.stringify(
   whatsappForBrowser(await getWhatsApp(), await getStore()),
@@ -49,7 +62,15 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" href="/fonts/Fraunces-MediumItalic.woff2" as="font" type="font/woff2" crossorigin />
@@ -63,6 +84,7 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
         if (localStorage.getItem('biofitpro-theme') === 'dark') document.documentElement.classList.add('dark');
       } catch {}
     </script>
+    <slot name="head" />
   </head>
   <body
     class="bg-paper font-sans text-ink antialiased"

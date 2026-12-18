@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { sitemapPaths, sitemapXml } from './sitemap';
+
+const SITE = new URL('https://tienda.example');
+
+describe('sitemapPaths', () => {
+  it('lists the fixed pages, then each category and product, then about and contact', () => {
+    expect(
+      sitemapPaths(
+        [{ handle: 'fibras' }],
+        [{ handle: 'fibra-6-en-1' }, { handle: 'biotina' }],
+      ),
+    ).toStrictEqual([
+      '/',
+      '/tienda/',
+      '/tienda/combos/',
+      '/tienda/fibras/',
+      '/producto/fibra-6-en-1/',
+      '/producto/biotina/',
+      '/nosotros/',
+      '/contacto/',
+    ]);
+  });
+
+  it('encodes each handle as one path segment', () => {
+    expect(
+      sitemapPaths([{ handle: 'a b' }], [{ handle: 'x/y' }]),
+    ).toStrictEqual([
+      '/',
+      '/tienda/',
+      '/tienda/combos/',
+      '/tienda/a%20b/',
+      '/producto/x%2Fy/',
+      '/nosotros/',
+      '/contacto/',
+    ]);
+  });
+
+  it('lists the fixed pages alone when the catalog is empty', () => {
+    expect(sitemapPaths([], [])).toStrictEqual([
+      '/',
+      '/tienda/',
+      '/tienda/combos/',
+      '/nosotros/',
+      '/contacto/',
+    ]);
+  });
+});
+
+describe('sitemapXml', () => {
+  it('writes one url entry per path, resolved against the site address', () => {
+    expect(sitemapXml(SITE, ['/', '/tienda/fibras/'])).toBe(
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url><loc>https://tienda.example/</loc></url>',
+        '  <url><loc>https://tienda.example/tienda/fibras/</loc></url>',
+        '</urlset>',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('writes an empty urlset when there are no paths', () => {
+    expect(sitemapXml(SITE, [])).toBe(
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '</urlset>',
+        '',
+      ].join('\n'),
+    );
+  });
+});

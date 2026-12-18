@@ -11,9 +11,11 @@ import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
-import { getStore, getStoreValues } from '../../lib/settings';
+import { productJsonLd, serializeJsonLd } from '../../lib/seo/product-jsonld';
+import { fillStore, getStore, getStoreValues } from '../../lib/settings';
 
 const T = await getPage('product');
+const values = await getStoreValues();
 
 export async function getStaticPaths() {
   const products = await commerce.listProducts();
@@ -32,7 +34,17 @@ const related = relatedProducts(await commerce.listProducts(), product, T.relate
 const crumbs = productCrumbs(product, category, T.breadcrumbHome);
 ---
 
-<Layout title={`${product.title}${T.metaSuffix}`} description={product.description}>
+<Layout
+  title={`${product.title}${fillStore(T.metaSuffix, values)}`}
+  description={product.description}
+  ogImage={product.images[0]?.src}
+>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={serializeJsonLd(productJsonLd(product, new URL(routes.product(product.handle), Astro.site)))}
+  />
   <section class="mx-auto max-w-6xl px-5 pt-5 md:pt-6">
     <Breadcrumb ariaLabel={T.breadcrumbLabel} items={crumbs} />
   </section>
@@ -43,7 +55,7 @@ const crumbs = productCrumbs(product, category, T.breadcrumbHome);
     </div>
     <div>
       <ProductInfo product={product} copy={T} />
-      <ProductAssurance items={T.assurance} values={await getStoreValues()} />
+      <ProductAssurance items={T.assurance} values={values} />
       <ProductDescription product={product} />
     </div>
   </section>

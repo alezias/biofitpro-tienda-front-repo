@@ -5,11 +5,13 @@ import ContactForm from '../components/contact/ContactForm.astro';
 import ContactMap from '../components/contact/ContactMap.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 import { getPage } from '../lib/pages';
+import { fillStore, getStoreValues } from '../lib/settings';
 
 const T = await getPage('contacts');
+const values = await getStoreValues();
 ---
 
-<Layout title={T.meta.title} description={T.meta.description}>
+<Layout title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
   <section class="mx-auto max-w-6xl px-5 pt-8 sm:pt-14">
     <SectionHeading level="h1" eyebrow={T.eyebrow} title={T.headline} lead={T.lead} />
   </section>

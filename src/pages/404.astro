@@ -3,8 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
 import { assertCatalogLinks } from '../lib/pages/catalog-links';
+import { fillStore, getStoreValues } from '../lib/settings';
 
 const T = await getPage('not-found');
+const values = await getStoreValues();
 assertCatalogLinks(
   T,
   {
@@ -15,7 +17,7 @@ assertCatalogLinks(
 );
 ---
 
-<Layout title={T.meta.title}>
+<Layout title={fillStore(T.meta.title ?? '', values)}>
   <section class="mx-auto max-w-2xl px-5 py-24 text-center">
     <h1 class="font-display text-[clamp(40px,7vw,72px)] font-extrabold tracking-tight">{T.title}</h1>
     <p class="mt-4 text-[16px] text-muted">{T.text}</p>

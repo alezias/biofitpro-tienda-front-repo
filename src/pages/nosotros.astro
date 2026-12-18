@@ -7,8 +7,10 @@ import { commerce } from '../lib/commerce';
 import { distinctBrands } from '../lib/commerce/brands';
 import { getPage } from '../lib/pages';
 import { assertCatalogLinks } from '../lib/pages/catalog-links';
+import { fillStore, getStoreValues } from '../lib/settings';
 
 const T = await getPage('about');
+const values = await getStoreValues();
 const products = await commerce.listProducts();
 assertCatalogLinks(
   T,
@@ -21,7 +23,7 @@ assertCatalogLinks(
 const brands = distinctBrands(products.map((product) => product.brand));
 ---
 
-<Layout title={T.meta.title} description={T.meta.description}>
+<Layout title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
   <AboutStory story={T.story} />
   <AboutValues eyebrow={T.valuesEyebrow} title={T.valuesTitle} values={T.values} />
   {
