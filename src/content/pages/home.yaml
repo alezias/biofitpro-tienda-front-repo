@@ -14,6 +14,9 @@ sections:
       - "Envío gratis desde $30"
       - "Marcas reconocidas"
     featuredProduct: "whey-protein"
+    packshots:
+      - "whey-protein"
+      - "omega-3"
     image:
       src: "../../assets/site/hero-lifestyle.jpg"
       alt: "Persona entrenando o preparando un batido con luz natural"

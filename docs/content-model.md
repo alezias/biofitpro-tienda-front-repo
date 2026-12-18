@@ -162,7 +162,7 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. | Oculta |
 | `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. | Ancla |
 | `hero` | group | Top banner of the home page. | Portada |
-| `hero.variant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero. | Variante de portada |
+| `hero.variant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo behind the copy) or producto (packshots beside the copy, with a product card). Each variant shows only the fields it needs. | Variante de portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
 | `hero.headline` | text | Main heading. Words between *asterisks* are emphasized. | Título |
 | `hero.lead` | text | Paragraph under the headline. | Texto |
@@ -170,6 +170,8 @@ The footer links to the section with `anchor: "preguntas"` (the `faq` section); 
 | `hero.whatsappButtonLabel` | text | Text of the button that opens WhatsApp. The number comes from the settings. | Botón de WhatsApp |
 | `hero.chips` | list of text (2) | Two small badges, e.g. the free-shipping note. | Etiquetas |
 | `hero.featuredProduct` | text (optional) | Handle of the product whose card sits on the picture (its file name in `src/content/products/`). | Producto de la tarjeta |
+| `hero.packshots` | list of text (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. The lifestyle variant does not show them. | Productos de portada |
+| `hero.packshots[]` | text | Handle of one packshot: its file name in `src/content/products/`. The first is the large one; the second overlaps it. | Producto |
 | `hero.image` | group (optional) | Large picture beside the headline (lifestyle variant). | Imagen de portada |
 | `hero.image.src` | image | An image file under `src/assets/`. | Imagen |
 | `hero.image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |

@@ -86,6 +86,16 @@ export function heroProduct(
   return findByHandle(products, handle, 'product');
 }
 
+/** The products of the producto hero's packshots, in the order of the handles. Unset means none. */
+export function heroPackshots(
+  products: readonly Product[],
+  handles: readonly string[] | undefined,
+): Product[] {
+  return (handles ?? []).map((handle) =>
+    findByHandle(products, handle, 'product'),
+  );
+}
+
 function isBuildImage(src: { src: string }): src is ImageMetadata {
   return (
     'width' in src &&
