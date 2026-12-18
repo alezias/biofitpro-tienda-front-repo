@@ -16,6 +16,8 @@ interface Props {
   level?: 'h1' | 'h2';
   inverse?: boolean;
   link?: { href: string; label: string };
+  /** Where the link sits: under the heading (default), or at the end of the heading row as the "Ver todos" links do. */
+  linkPlacement?: 'below' | 'beside';
   class?: string;
 }
 
@@ -27,9 +29,11 @@ const {
   level = 'h2',
   inverse = false,
   link,
+  linkPlacement = 'below',
   class: className,
 } = Astro.props;
 
+const beside = linkPlacement === 'beside';
 const Heading = level;
 const parts = parseEmphasis(title);
 
@@ -38,44 +42,48 @@ const HEADING_SIZE: Record<'h1' | 'h2', string> = {
   h2: 'text-[30px] leading-9 md:text-[38px] md:leading-[44px]',
 };
 const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
-// The link pads itself to a 44 px target. The smaller top margin and the negative bottom margin
-// take the padding back out of the layout, so the text keeps its place.
+// The link pads itself to a 44 px target, and its margins take the padding back out of the layout so the
+// text keeps its place. Under the heading, the top margin spaces it and `self-start` keeps it from stretching
+// to the full width of the column. Beside the heading, the row's gap spaces it when the row wraps.
 ---
 
-<div class:list={['flex flex-col', className]}>
-  <p
-    class:list={[
-      'inline-flex items-center gap-2 text-eyebrow font-bold uppercase',
-      "before:size-2 before:rounded-pill before:bg-lime before:content-['']",
-      inverse ? 'text-lime' : 'text-primary',
-    ]}
-  >
-    {number && <span class:list={[inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>{number}</span>}
-    {eyebrow}
-  </p>
-  <Heading
-    class:list={[
-      'mt-3 font-heading font-medium italic tracking-[-0.01em]',
-      HEADING_SIZE[level],
-      inverse ? 'text-on-inverse' : 'text-ink',
-    ]}
-  >
-    {
-      parts.map((part) =>
-        part.emphasis ? <em class:list={['not-italic', EMPHASIS_COLOR]}>{part.text}</em> : part.text,
-      )
-    }
-  </Heading>
-  {lead && (
-    <p class:list={['mt-4 max-w-[560px] text-lg leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
-      {lead}
+<div class:list={['flex flex-col', beside && 'flex-row flex-wrap items-end justify-between gap-x-4 gap-y-1', className]}>
+  <div class="flex min-w-0 flex-col">
+    <p
+      class:list={[
+        'inline-flex items-center gap-2 text-eyebrow font-bold uppercase',
+        "before:size-2 before:rounded-pill before:bg-lime before:content-['']",
+        inverse ? 'text-lime' : 'text-primary',
+      ]}
+    >
+      {number && <span class:list={[inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>{number}</span>}
+      {eyebrow}
     </p>
-  )}
+    <Heading
+      class:list={[
+        'mt-3 font-heading font-medium italic tracking-[-0.01em]',
+        HEADING_SIZE[level],
+        inverse ? 'text-on-inverse' : 'text-ink',
+      ]}
+    >
+      {
+        parts.map((part) =>
+          part.emphasis ? <em class:list={['not-italic', EMPHASIS_COLOR]}>{part.text}</em> : part.text,
+        )
+      }
+    </Heading>
+    {lead && (
+      <p class:list={['mt-4 max-w-[560px] text-lg leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
+        {lead}
+      </p>
+    )}
+  </div>
   {
     link && (
       <a
         class:list={[
-          'mt-1 -mb-3 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
+          'inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
+          beside ? '-mb-3' : 'mt-1 -mb-3 self-start',
           inverse ? 'text-lime' : 'text-primary',
         ]}
         href={link.href}

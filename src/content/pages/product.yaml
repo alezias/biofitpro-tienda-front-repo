@@ -16,7 +16,7 @@ orderWhatsapp: "Pedir por WhatsApp"
 freeShippingBadge: "Envío gratis desde {threshold}"
 assurance:
   - icon: "truck"
-    text: "Envío gratis desde {threshold}"
+    text: "Envío gratis +{threshold}"
   - icon: "clock"
     text: "Quito: mismo día"
   - icon: "shield"
