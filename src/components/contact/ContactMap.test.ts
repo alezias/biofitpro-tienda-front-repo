@@ -1,0 +1,148 @@
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { describe, expect, it, vi } from 'vitest';
+import { CONTACT_MAP_ANCHOR, routes } from '../../lib/routes';
+import { storeMapUrl } from '../../lib/site/links';
+import Footer from '../site/Footer.astro';
+import ContactCards from './ContactCards.astro';
+import ContactMap from './ContactMap.astro';
+
+const STORE = {
+  kind: 'store',
+  city: 'Quito, Ecuador',
+  address: 'Calle Uno y Calle Dos, esquina',
+  hours: 'Lunes a viernes, 9:00 a 17:00',
+  tiktok: { handle: '@tt', url: 'https://www.tiktok.com/@tt' },
+  instagram: { handle: '@ig', url: 'https://www.instagram.com/ig/' },
+  linktree: 'https://linktr.ee/x',
+  freeShippingThreshold: 30,
+  cardSurchargePct: 6,
+  healthDisclaimer: 'Aviso',
+  mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1',
+};
+
+const FOOTER = {
+  kind: 'footer',
+  tagline: 'Lema',
+  whatsappButton: 'Pedir',
+  shopTitle: 'Tienda',
+  shopAllLabel: 'Ver todo',
+  helpTitle: 'Ayuda',
+  help: {
+    faq: 'Preguntas',
+    payment: 'Pagos',
+    shipping: 'Envíos',
+    about: 'Nosotros',
+  },
+  contactTitle: 'Contacto',
+  whatsappLabel: 'WhatsApp',
+  instagramLabel: 'Instagram',
+  tiktokLabel: 'TikTok',
+  legalLine: '© {year} {store}',
+};
+
+vi.mock('../../lib/settings', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/settings')>()),
+  getStore: async () => STORE,
+  getWhatsApp: async () => ({
+    phone: '593999999999',
+    greetingTemplate: 'Hola',
+  }),
+  getSettings: async (kind: string) =>
+    kind === 'footer' ? FOOTER : { kind: 'site', name: 'Marca' },
+  getStoreValues: async () => ({
+    store: 'Marca',
+    threshold: '$30',
+    surcharge: '6',
+  }),
+}));
+
+vi.mock('../../lib/commerce', () => ({
+  commerce: { listCollections: async () => [] },
+}));
+
+const MAP_COPY = {
+  title: 'Mapa',
+  fallback: 'Mapa de ubicación',
+  directions: 'Cómo llegar',
+};
+
+const CARDS_COPY = {
+  whatsapp: { label: 'WhatsApp', helper: 'h', prefill: 'Hola' },
+  phone: { label: 'Teléfono', helper: 'h' },
+  address: { label: 'Dirección' },
+  hours: { label: 'Horario', helper: 'h' },
+  tiktok: { label: 'TikTok', helper: 'h' },
+  instagram: { label: 'Instagram', helper: 'h' },
+};
+
+async function render(
+  component: Parameters<AstroContainer['renderToString']>[0],
+  props: Record<string, unknown> = {},
+): Promise<string> {
+  const container = await AstroContainer.create();
+  return container.renderToString(component, { props });
+}
+
+/** The opening tag of the first element whose attributes match `attribute`. */
+function openingTag(html: string, attribute: RegExp): string {
+  const tag = [...html.matchAll(/<[a-z][^>]*>/g)].find((m) =>
+    attribute.test(m[0]),
+  );
+  if (!tag) throw new Error(`no element matches ${attribute}`);
+  return tag[0];
+}
+
+describe('the map anchor', () => {
+  it('is the id of exactly one element, the map section', async () => {
+    const html = await render(ContactMap, { copy: MAP_COPY });
+    expect(
+      html.match(new RegExp(`id="${CONTACT_MAP_ANCHOR}"`, 'g')),
+    ).toHaveLength(1);
+    expect(openingTag(html, /^<section /)).toContain(
+      `id="${CONTACT_MAP_ANCHOR}"`,
+    );
+  });
+
+  it('is on a section that is not a reveal target, and clears the sticky header', async () => {
+    const section = openingTag(
+      await render(ContactMap, { copy: MAP_COPY }),
+      /^<section /,
+    );
+    expect(section).not.toContain('data-reveal');
+    expect(section).toContain('scroll-mt-24');
+  });
+
+  it('is what the footer address and the address card link to', async () => {
+    const footer = await render(Footer);
+    const cards = await render(ContactCards, { copy: CARDS_COPY });
+
+    const footerLink = openingTag(
+      footer,
+      new RegExp(`href="${routes.contactMap()}"`),
+    );
+    expect(footerLink).not.toContain('target=');
+    expect(new URL(routes.contactMap(), 'https://x.test').hash).toBe(
+      `#${CONTACT_MAP_ANCHOR}`,
+    );
+
+    const cardLink = openingTag(cards, /aria-label="Dirección: /);
+    expect(cardLink).toContain(`href="${routes.contactMap()}"`);
+    expect(cardLink).toContain('data-card-link');
+    expect(cardLink).not.toContain('target=');
+    expect(cardLink).toContain(`aria-label="Dirección: ${STORE.address}"`);
+  });
+});
+
+describe('the directions button', () => {
+  it('opens the Google Maps search for the address in a new tab, outside the map frame', async () => {
+    const html = await render(ContactMap, { copy: MAP_COPY });
+    const link = openingTag(html, /^<a /);
+    expect(link).toContain(
+      `href="${storeMapUrl(STORE.address, STORE.city).replaceAll('&', '&amp;')}"`,
+    );
+    expect(link).toContain('target="_blank"');
+    expect(link).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('Cómo llegar');
+    expect(html.indexOf('</iframe>')).toBeLessThan(html.indexOf('Cómo llegar'));
+  });
+});

@@ -6,6 +6,14 @@
 /** The path segment of the combos page: /tienda/combos/. */
 export const COMBOS_SEGMENT = 'combos';
 
+/**
+ * The id of the map section on the contact page. The section, the footer's address link and the
+ * contact card's address link all take it from here, so the link and its target cannot drift apart.
+ */
+export const CONTACT_MAP_ANCHOR = 'mapa';
+
+const CONTACT_PATH = '/contacto/';
+
 const segment = (handle: string) => encodeURIComponent(handle);
 
 /**
@@ -24,7 +32,9 @@ export const routes = {
   combos: () => `/tienda/${COMBOS_SEGMENT}/`,
   product: (handle: string) => `/producto/${segment(handle)}/`,
   about: () => '/nosotros/',
-  contact: () => '/contacto/',
+  contact: () => CONTACT_PATH,
+  /** The map section on the contact page. */
+  contactMap: () => `${CONTACT_PATH}#${CONTACT_MAP_ANCHOR}`,
   /** The questions section on the home page. */
   faq: () => '/#preguntas',
 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   COMBOS_SEGMENT,
+  CONTACT_MAP_ANCHOR,
   comboSegmentCollisions,
   currentNavHref,
   routes,
@@ -46,6 +47,14 @@ describe('routes', () => {
     expect(routes.about()).toBe('/nosotros/');
     expect(routes.contact()).toBe('/contacto/');
     expect(routes.faq()).toBe('/#preguntas');
+    expect(routes.contactMap()).toBe('/contacto/#mapa');
+  });
+
+  it('points the map address at the contact page and the map anchor', () => {
+    expect(CONTACT_MAP_ANCHOR).toBe('mapa');
+    expect(routes.contactMap()).toBe(
+      `${routes.contact()}#${CONTACT_MAP_ANCHOR}`,
+    );
   });
 
   it('builds a category and a product address from the handle', () => {

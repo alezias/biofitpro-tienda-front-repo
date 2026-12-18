@@ -2,13 +2,13 @@
 /**
  * The site footer: the brand line and WhatsApp button, the category links (from the catalog), the
  * help links, the contact block from the store settings, and the legal line with the health
- * disclaimer.
+ * disclaimer. The address in the contact block links to the map on the contact page.
  */
 import { commerce } from '../../lib/commerce';
 import { formatPhoneDisplay, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
-import { footerHelpLinks, storeMapUrl } from '../../lib/site/links';
+import { footerHelpLinks } from '../../lib/site/links';
 import Button from '../ui/Button.astro';
 
 const footer = await getSettings('footer');
@@ -21,7 +21,6 @@ const categories = (await commerce.listCollections()).filter(
 );
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
 const legal = fillStore(footer.legalLine, await getStoreValues(), { year: new Date().getFullYear() });
-const mapHref = storeMapUrl(store.address, store.city);
 // On the phone the shop column shows its first links and then the link to the whole shop. From the
 // wide desktop width (where two columns of the longest names fit) it shows every link, in two columns.
 const PHONE_SHOP_LINKS = 6;
@@ -71,7 +70,7 @@ const LINK = 'block w-fit rounded-sm py-2.5 -my-2.5 text-[15px] leading-6 text-o
           </li>
           <li>{store.city}</li>
           <li>
-            <a href={mapHref} target="_blank" rel="noopener" class={LINK}>{store.address}</a>
+            <a href={routes.contactMap()} class={LINK}>{store.address}</a>
           </li>
           <li>
             <a href={store.instagram.url} target="_blank" rel="noopener" class={LINK}>{footer.instagramLabel}: {store.instagram.handle}</a>
