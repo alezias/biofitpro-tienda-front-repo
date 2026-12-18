@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cartLines } from '../cart';
 import type { OrderProduct } from '../catalog/variant';
 import type { WhatsAppSettings } from '../settings/schema';
 import { initProductOrder } from './product-order';
@@ -70,11 +69,12 @@ function mountOrderBox(product: OrderProduct = PRODUCT): HTMLElement {
       <output>1</output>
       <button type="button">+</button>
     </div>
-    <div data-add-to-cart><button type="button">Agregar al carrito</button></div>
+    <div data-add-to-cart data-quick-add>
+      <button type="button">Agregar al carrito</button>
+    </div>
     <div data-order-whatsapp><a href="https://wa.me/593986424406">Pedir por WhatsApp</a></div>
   `;
   root.dataset.product = JSON.stringify(product);
-  root.dataset.whatsapp = JSON.stringify(WHATSAPP);
   document.body.appendChild(root);
   return root;
 }
@@ -93,26 +93,42 @@ const messageOf = (root: HTMLElement): string =>
     )[1] ?? '',
   );
 
+/** The cart line the add button carries for the cart's click handler, as parsed JSON. */
+const cartLineOf = (root: HTMLElement): unknown =>
+  JSON.parse(
+    el<HTMLElement>(root, '[data-add-to-cart]').dataset.cartLine ?? 'null',
+  );
+
 describe('initProductOrder', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    cartLines.set([]);
+    delete document.body.dataset.whatsapp;
   });
 
   it('starts on the first available variant with the quantity at 1', () => {
     const root = mountOrderBox();
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
     expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
     expect(el(root, '[data-quantity] output').textContent).toBe('1');
     expect(messageOf(root)).toBe(
       'Hola\n\n• 1 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $45.00\n\nTotal: $45.00\nGracias',
     );
+    expect(cartLineOf(root)).toEqual({
+      variantId: 'v-choc',
+      sku: 'BFP-PRO-001-CHOC',
+      productHandle: 'whey-protein',
+      title: 'Whey Protein',
+      variantTitle: 'Chocolate',
+      image: { src: '/img/whey.webp', alt: 'Whey' },
+      price: { amount: 45, currency: 'USD' },
+      quantity: 1,
+    });
   });
 
   it('moves the choice, the price, the pressed chip and the message to the picked variant', () => {
     const root = mountOrderBox();
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
     expect(el(root, '[data-variant-current]').textContent).toBe('Vainilla');
     expect(el(root, '[data-product-price]').textContent).toBe('$38.00');
@@ -129,48 +145,52 @@ describe('initProductOrder', () => {
 
   it('ignores a click on a variant that cannot be bought', () => {
     const root = mountOrderBox();
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     el<HTMLButtonElement>(root, '[data-variant-id="v-oreo"]').click();
     expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
     expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
   });
 
-  it('changes the quantity with the stepper and the message follows it', () => {
+  it('changes the quantity with the stepper; the message and the add button follow it', () => {
     const root = mountOrderBox();
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
     el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
     expect(el(root, '[data-quantity] output').textContent).toBe('3');
     expect(messageOf(root)).toBe(
       'Hola\n\n• 3 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $135.00\n\nTotal: $135.00\nGracias',
     );
+    expect(cartLineOf(root)).toMatchObject({
+      variantId: 'v-choc',
+      quantity: 3,
+    });
   });
 
   it('keeps the quantity at 1 when the minus button is pressed at 1', () => {
     const root = mountOrderBox();
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     el<HTMLButtonElement>(root, '[data-quantity] button:first-of-type').click();
     expect(el(root, '[data-quantity] output').textContent).toBe('1');
+    expect(cartLineOf(root)).toMatchObject({ quantity: 1 });
   });
 
-  it('adds the chosen variant and quantity to the cart', () => {
+  it('puts the chosen variant and quantity on the add button for the cart handler', () => {
     const root = mountOrderBox();
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
     el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
-    el<HTMLButtonElement>(root, '[data-add-to-cart] button').click();
-    expect(cartLines.get()).toEqual([
-      {
-        variantId: 'v-vain',
-        sku: 'BFP-PRO-001-VAIN',
-        productHandle: 'whey-protein',
-        title: 'Whey Protein',
-        variantTitle: 'Vainilla',
-        image: { src: '/img/whey.webp', alt: 'Whey' },
-        price: { amount: 38, currency: 'USD' },
-        quantity: 2,
-      },
-    ]);
+    const addTarget = el<HTMLElement>(root, '[data-add-to-cart]');
+    expect(addTarget.hasAttribute('data-quick-add')).toBe(true);
+    expect(cartLineOf(root)).toEqual({
+      variantId: 'v-vain',
+      sku: 'BFP-PRO-001-VAIN',
+      productHandle: 'whey-protein',
+      title: 'Whey Protein',
+      variantTitle: 'Vainilla',
+      image: { src: '/img/whey.webp', alt: 'Whey' },
+      price: { amount: 38, currency: 'USD' },
+      quantity: 2,
+    });
   });
 
   it('disables the add button when no variant can be bought', () => {
@@ -179,30 +199,45 @@ describe('initProductOrder', () => {
       variants: PRODUCT.variants.map((v) => ({ ...v, available: false })),
     };
     const root = mountOrderBox(soldOut);
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     expect(
       el<HTMLButtonElement>(root, '[data-add-to-cart] button').disabled,
     ).toBe(true);
-    el<HTMLButtonElement>(root, '[data-add-to-cart] button').click();
-    expect(cartLines.get()).toEqual([]);
   });
 
-  it('does nothing when its data is missing', () => {
+  it('reads the WhatsApp settings from <body> when none are passed', () => {
+    document.body.dataset.whatsapp = JSON.stringify({
+      ...WHATSAPP,
+      freeShippingThreshold: 30,
+    });
+    const root = mountOrderBox();
+    initProductOrder(root);
+    expect(messageOf(root)).toBe(
+      'Hola\n\n• 1 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $45.00\n\nTotal: $45.00\nGracias',
+    );
+  });
+
+  it('does nothing when its product data is missing', () => {
     const root = mountOrderBox();
     delete root.dataset.product;
-    initProductOrder(root);
+    initProductOrder(root, WHATSAPP);
     expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
     expect(
-      el<HTMLAnchorElement>(root, '[data-order-whatsapp] a').getAttribute(
-        'href',
+      el<HTMLElement>(root, '[data-add-to-cart]').hasAttribute(
+        'data-cart-line',
       ),
-    ).toBe('https://wa.me/593986424406');
+    ).toBe(false);
   });
 
-  it('does nothing when its data is not JSON', () => {
+  it('does nothing when its product data is not JSON', () => {
     const root = mountOrderBox();
-    root.dataset.whatsapp = '{not json';
-    initProductOrder(root);
+    root.dataset.product = '{not json';
+    initProductOrder(root, WHATSAPP);
     expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
+    expect(
+      el<HTMLElement>(root, '[data-add-to-cart]').hasAttribute(
+        'data-cart-line',
+      ),
+    ).toBe(false);
   });
 });

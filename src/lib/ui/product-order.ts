@@ -1,10 +1,11 @@
 /**
  * The order box of a product page: the variant chips, the quantity and the two actions. The page is
  * drawn with the first variant that can be bought and a quantity of 1. This script moves the choice
- * and the quantity, keeps the price, the WhatsApp link and the add button in step with them, and adds
- * the line to the cart. Lines and messages both come from productCartLine, so they always agree.
+ * and the quantity, and keeps the price, the WhatsApp link and the add button in step with them. The
+ * add button carries the current line as data-cart-line with data-quick-add; the cart's click handler
+ * adds that line and opens the drawer. Lines and messages both come from productCartLine.
  */
-import { addLine } from '../cart';
+
 import {
   clampQuantity,
   defaultVariant,
@@ -12,6 +13,7 @@ import {
   type OrderVariant,
   productCartLine,
 } from '../catalog/variant';
+import { parseWhatsAppSettings } from '../checkout/browser-config';
 import { formatMoney, whatsappCheckoutUrl } from '../checkout/whatsapp';
 import type { WhatsAppSettings } from '../settings/schema';
 
@@ -25,16 +27,18 @@ function readJson<T>(raw: string | undefined): T | undefined {
   }
 }
 
-/** Wires one order box (the element with data-product-order). Does nothing when its data is missing. */
-export function initProductOrder(root: HTMLElement): void {
+/**
+ * Wires one order box (the element with data-product-order). The WhatsApp settings are read from <body>
+ * the way the cart reads them; a caller may pass them instead. Does nothing when the box's own data is missing.
+ */
+export function initProductOrder(
+  root: HTMLElement,
+  whatsapp: WhatsAppSettings = parseWhatsAppSettings(
+    document.body.dataset.whatsapp,
+  ),
+): void {
   const product = readJson<OrderProduct>(root.dataset.product);
-  const whatsapp = readJson<WhatsAppSettings>(root.dataset.whatsapp);
-  if (
-    !product ||
-    !Array.isArray(product.variants) ||
-    typeof whatsapp?.phone !== 'string'
-  )
-    return;
+  if (!product || !Array.isArray(product.variants)) return;
   const start = defaultVariant(product.variants);
   if (!start) return;
 
@@ -54,6 +58,7 @@ export function initProductOrder(root: HTMLElement): void {
   const orderLink = root.querySelector<HTMLAnchorElement>(
     '[data-order-whatsapp] a',
   );
+  const addTarget = root.querySelector<HTMLElement>('[data-add-to-cart]');
   const addButton = root.querySelector<HTMLButtonElement>(
     '[data-add-to-cart] button',
   );
@@ -77,6 +82,7 @@ export function initProductOrder(root: HTMLElement): void {
       );
     if (output) output.textContent = String(quantity);
     if (orderLink) orderLink.href = whatsappCheckoutUrl([line], whatsapp);
+    if (addTarget) addTarget.dataset.cartLine = JSON.stringify(line);
     if (addButton) addButton.disabled = !selected.available;
   };
 
@@ -95,10 +101,6 @@ export function initProductOrder(root: HTMLElement): void {
   plus?.addEventListener('click', () => {
     quantity = clampQuantity(quantity + 1);
     render();
-  });
-  addButton?.addEventListener('click', () => {
-    if (!selected.available) return;
-    addLine(productCartLine(product, selected, quantity));
   });
 
   render();
