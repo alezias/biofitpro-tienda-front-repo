@@ -38,6 +38,7 @@ const makeContacts = () => ({
   map: {
     title: 'Mapa de ubicación de BioFitPro',
     fallback: 'Mapa de ubicación · Quito, Ecuador',
+    directions: 'Cómo llegar',
   },
 });
 
@@ -77,6 +78,14 @@ describe('contactsSchema', () => {
         cards: { ...makeContacts().cards, whatsapp },
       }).success,
     ).toBe(false);
+  });
+
+  it('requires the map to have a directions label', () => {
+    const map: Record<string, unknown> = { ...makeContacts().map };
+    delete map.directions;
+    expect(contactsSchema().safeParse({ ...makeContacts(), map }).success).toBe(
+      false,
+    );
   });
 
   it('requires a message for every required field', () => {

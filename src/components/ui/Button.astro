@@ -13,6 +13,8 @@ interface Props {
   variant?: Variant;
   size?: Size;
   href?: string;
+  /** A link that leaves the site: it opens in a new tab and keeps the opener to itself. */
+  external?: boolean;
   type?: 'button' | 'submit';
   block?: boolean;
   disabled?: boolean;
@@ -26,6 +28,7 @@ const {
   variant = 'primary',
   size = 'md',
   href,
+  external = false,
   type = 'button',
   block = false,
   disabled = false,
@@ -79,6 +82,8 @@ const classes = [
       id={id}
       class:list={[classes, className]}
       href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
       aria-disabled={disabled ? 'true' : undefined}
     >
       {icon && <Icon name={icon} size={ICON_SIZE} />}

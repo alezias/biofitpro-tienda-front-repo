@@ -1,11 +1,18 @@
 ---
 /**
- * The store's map: the Google Maps embed from the settings, lazy-loaded, 280 px high. A placeholder
- * sits behind the frame, so the card is not empty while the map loads or when it is blocked.
+ * The store's map section: the Google Maps embed from the settings, lazy-loaded, 280 px high, and
+ * the "Cómo llegar" button under it. The section carries the map anchor that the footer and the
+ * address card link to. It is not a reveal target, because the browser counts a reveal's offset
+ * when it scrolls to a hash; the frame and button inside it are. A placeholder sits behind the
+ * frame, so the card is not empty while the map loads or when it is blocked; the button is outside
+ * the frame, so it stays usable then.
  */
 import type { Page } from '../../lib/pages';
+import { CONTACT_MAP_ANCHOR } from '../../lib/routes';
 import { getStore } from '../../lib/settings';
+import { storeMapUrl } from '../../lib/site/links';
 import Icon from '../icons/Icon.astro';
+import Button from '../ui/Button.astro';
 
 interface Props {
   copy: Page<'contacts'>['map'];
@@ -15,18 +22,25 @@ const { copy } = Astro.props;
 const store = await getStore();
 ---
 
-<div data-reveal class="relative h-[280px] w-full overflow-hidden rounded-card border border-line bg-surface-sage">
-  <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
-    <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
-      <Icon name="map-pin" size={22} />
-    </span>
-    <p class="rounded-pill bg-surface-raised px-4 py-2 text-sm font-semibold text-ink">{copy.fallback}</p>
+<section id={CONTACT_MAP_ANCHOR} class="page-container scroll-mt-24 pt-8 pb-16 sm:pb-24">
+  <div data-reveal class="flex flex-col items-start gap-4">
+    <div class="relative h-[280px] w-full overflow-hidden rounded-card border border-line bg-surface-sage">
+      <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
+        <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
+          <Icon name="map-pin" size={22} />
+        </span>
+        <p class="rounded-pill bg-surface-raised px-4 py-2 text-sm font-semibold text-ink">{copy.fallback}</p>
+      </div>
+      <iframe
+        class="absolute inset-0 h-full w-full border-0"
+        src={store.mapEmbedUrl}
+        title={copy.title}
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    </div>
+    <Button variant="secondary" icon="map-pin" external href={storeMapUrl(store.address, store.city)}>
+      {copy.directions}
+    </Button>
   </div>
-  <iframe
-    class="absolute inset-0 h-full w-full border-0"
-    src={store.mapEmbedUrl}
-    title={copy.title}
-    loading="lazy"
-    referrerpolicy="strict-origin-when-cross-origin"
-  ></iframe>
-</div>
+</section>

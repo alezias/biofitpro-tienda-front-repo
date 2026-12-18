@@ -2,10 +2,12 @@
 /**
  * The six contact cards: WhatsApp (highlighted), phone, address, hours, TikTok and Instagram.
  * Labels and helper texts come from the page copy; the numbers, handles, address and links come
- * from the settings, so they are edited in one place.
+ * from the settings, so they are edited in one place. The address card links to the map section
+ * of the same page.
  */
 import { formatPhoneDisplay, whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import type { Page } from '../../lib/pages';
+import { routes } from '../../lib/routes';
 import { getStore, getWhatsApp } from '../../lib/settings';
 import { keepTimeRangeTogether } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
@@ -58,6 +60,8 @@ const cards: ContactCard[] = [
     label: copy.address.label,
     value: store.address,
     helper: store.city,
+    // The map on this page, not Google Maps: the map section holds the external link.
+    href: routes.contactMap(),
   },
   {
     icon: 'clock',
@@ -115,6 +119,7 @@ const cards: ContactCard[] = [
                 tone,
               ]}
               href={card.href}
+              data-card-link
               aria-label={`${card.label}: ${card.value}`}
               target={card.external ? '_blank' : undefined}
               rel={card.external ? 'noopener noreferrer' : undefined}

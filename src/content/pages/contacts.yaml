@@ -41,3 +41,4 @@ form:
 map:
   title: "Mapa de ubicación de BioFitPro"
   fallback: "Mapa de ubicación · Quito, Ecuador"
+  directions: "Cómo llegar"

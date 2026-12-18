@@ -74,6 +74,9 @@ export const contactsSchema = () =>
         fallback: text(
           'Text on the placeholder behind the map, shown while it loads or if it is blocked.',
         ),
+        directions: text(
+          'Label of the button under the map that opens the address in Google Maps in a new tab.',
+        ),
       })
       .describe('Map of the store.'),
   });
