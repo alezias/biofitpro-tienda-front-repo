@@ -2,7 +2,8 @@
 /**
  * Top banner of the home page, the lifestyle variant: a full-width photo with the headline on its
  * calm left side. From the laptop width up a product card sits on the photo; on the phone the
- * photo sits behind the copy with a scrim at the bottom, and the card is hidden.
+ * photo is a band across the top, its face clear of any scrim, and the bottom of the band fades
+ * into the dark ground where the copy starts. The card is hidden on the phone.
  */
 import { Image } from 'astro:assets';
 import type { SectionProps } from '../../lib/pages/sections';
@@ -40,17 +41,17 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
           sizes="(min-width: 1216px) 1216px, 100vw"
           loading="eager"
           fetchpriority="high"
-          class="motion-lifestyle-photo absolute inset-0 -z-10 size-full object-cover object-[72%_top]"
+          class="motion-lifestyle-photo absolute inset-x-0 top-0 -z-10 h-[300px] w-full object-cover object-[85%_top] md:inset-0 md:size-full md:object-[72%_top]"
         />
       )
     }
     <div
       aria-hidden="true"
-      class="absolute inset-0 -z-10 bg-gradient-to-r from-surface-inverse via-surface-inverse/80 to-surface-inverse/15"
+      class="absolute inset-0 -z-10 bg-gradient-to-r from-surface-inverse via-surface-inverse/80 to-surface-inverse/15 max-md:hidden"
     />
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-surface-inverse via-surface-inverse/70 to-transparent md:hidden"
+      class="absolute inset-x-0 top-[120px] -z-10 h-[200px] bg-gradient-to-b from-transparent via-surface-inverse/90 via-37% to-surface-inverse to-50% md:hidden"
     />
 
     {
@@ -81,7 +82,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       )
     }
 
-    <div class="relative flex min-h-[560px] flex-col justify-end gap-7 p-6 pb-8 md:min-h-[520px] md:justify-center md:p-14">
+    <div class="relative flex flex-col justify-end gap-4 px-6 pb-6 pt-[200px] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
       <SectionHeading
         level="h1"
         inverse
