@@ -1,0 +1,42 @@
+---
+/**
+ * Renders a page's sections in list order: each section type has one component, and the
+ * component takes the section's props as shownSections() builds them.
+ */
+import type { SectionType, ShownSection } from '../../lib/pages/sections';
+import CategoryTiles from '../home/CategoryTiles.astro';
+import Combos from '../home/Combos.astro';
+import Faq from '../home/Faq.astro';
+import Featured from '../home/Featured.astro';
+import Goals from '../home/Goals.astro';
+import Hero from '../home/Hero.astro';
+import HowToOrder from '../home/HowToOrder.astro';
+import Offers from '../home/Offers.astro';
+import Social from '../home/Social.astro';
+
+interface Props {
+  sections: ShownSection[];
+}
+
+const { sections } = Astro.props;
+
+// One component per section type; a type without a component fails the type check.
+const COMPONENTS = {
+  hero: Hero,
+  categories: CategoryTiles,
+  featured: Featured,
+  howToOrder: HowToOrder,
+  goals: Goals,
+  combos: Combos,
+  faq: Faq,
+  offers: Offers,
+  social: Social,
+} satisfies Record<SectionType, unknown>;
+---
+
+{
+  sections.map((section) => {
+    const Component = COMPONENTS[section.type];
+    return <Component {...section} />;
+  })
+}

@@ -5,22 +5,20 @@
  * data attributes; nothing is sent to the site or stored.
  */
 import { whatsappPhone } from '../../lib/checkout/whatsapp';
-import type { Page } from '../../lib/pages';
+import type { SectionProps } from '../../lib/pages/sections';
 import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import Input from '../ui/Input.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
-interface Props {
-  copy: Page<'home'>['offers'];
-}
+type Props = SectionProps<'offers'>;
 
 const { copy } = Astro.props;
 const whatsapp = await getWhatsApp();
 const storePhone = whatsappPhone(whatsapp.phone);
 ---
 
-<section class="mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
+<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
   <div class="grid gap-8 rounded-[28px] bg-primary-soft p-6 md:p-12 lg:grid-cols-2 lg:items-center lg:gap-16">
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
     <form

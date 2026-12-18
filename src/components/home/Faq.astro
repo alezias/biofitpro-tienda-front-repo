@@ -1,18 +1,16 @@
 ---
 /**
  * Preguntas frecuentes: three questions in <details>, the first one open, and a button that opens
- * WhatsApp with the question. The section's id is the anchor the footer links to.
+ * WhatsApp with the question. Its id is the section's anchor in home.yaml; the footer links to it.
  */
 import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
-import type { Page } from '../../lib/pages';
+import type { SectionProps } from '../../lib/pages/sections';
 import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
 
-interface Props {
-  copy: Page<'home'>['faq'];
-}
+type Props = SectionProps<'faq'>;
 
 const { copy } = Astro.props;
 const whatsapp = await getWhatsApp();
@@ -21,7 +19,7 @@ const askHref = whatsappPhone(whatsapp.phone)
   : undefined;
 ---
 
-<section id="preguntas" class="mx-auto w-full max-w-[1216px] scroll-mt-24 px-4 pt-16 sm:px-6">
+<section id={copy.anchor} class="mx-auto w-full max-w-[1216px] scroll-mt-24 px-4 pt-16 sm:px-6">
   <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
     <div class="flex flex-col items-start gap-8">
       <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />

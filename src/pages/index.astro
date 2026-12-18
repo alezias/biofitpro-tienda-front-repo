@@ -1,33 +1,18 @@
 ---
-// The home page: the copy of src/content/pages/home.yaml, laid out by the sections of src/components/home/.
+// The home page: the sections listed in src/content/pages/home.yaml, in list order.
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/home/Hero.astro';
-import CategoryTiles from '../components/home/CategoryTiles.astro';
-import Featured from '../components/home/Featured.astro';
-import HowToOrder from '../components/home/HowToOrder.astro';
-import Goals from '../components/home/Goals.astro';
-import Combos from '../components/home/Combos.astro';
-import Faq from '../components/home/Faq.astro';
-import Offers from '../components/home/Offers.astro';
-import Social from '../components/home/Social.astro';
+import SectionList from '../components/sections/SectionList.astro';
 import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
-import { categoryTiles, comboProducts, featuredProducts, heroProduct } from '../lib/home/catalog';
+import { shownSections } from '../lib/pages/sections';
 
 const home = await getPage('home');
-const products = await commerce.listProducts();
-const collections = await commerce.listCollections();
-const combos = comboProducts(products);
+const sections = shownSections(home.sections, {
+  products: await commerce.listProducts(),
+  collections: await commerce.listCollections(),
+});
 ---
 
 <Layout title={home.meta.title} description={home.meta.description}>
-  <Hero copy={home.hero} product={heroProduct(products, home.hero.featuredProduct)} />
-  <CategoryTiles copy={home.categories} tiles={categoryTiles(home.categories.handles, collections, products)} />
-  <Featured copy={home.featured} products={featuredProducts(products)} />
-  <HowToOrder copy={home.howToOrder} />
-  <Goals copy={home.goals} />
-  {combos.length > 0 && <Combos copy={home.combos} products={combos} />}
-  <Faq copy={home.faq} />
-  <Offers copy={home.offers} />
-  <Social copy={home.social} />
+  <SectionList sections={sections} />
 </Layout>

@@ -144,15 +144,25 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 
 ### `home.yaml` (`template: "home"`)
 
-The nine sections of the home page, in page order: the banner, then the sections that follow it.
-Each section heading has `eyebrow`, `title` and, where the design has one, `lead` and `link`.
-Words between `*asterisks*` in a heading or the banner headline are emphasized.
+The home page is a list of sections in `sections`, shown in list order. To move a section, move
+its item in the list; to hide one, set `hidden: true`; to add one, add an item with its `type`.
+Each item names its kind in `type`: `hero`, `categories`, `featured`, `howToOrder`, `goals`,
+`combos`, `faq`, `offers` or `social`, and has the fields of that kind below (`hero.eyebrow` is
+the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eyebrow`, `title`
+and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
+banner headline are emphasized. A `combos` section with no combo in the catalog is not shown.
+
+The footer links to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `heroVariant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero. | Variante de portada |
+| `sections` | list of sections | The sections of the page, in page order. | Secciones |
+| `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. | Ancla |
 | `hero` | group | Top banner of the home page. | Portada |
+| `hero.variant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero. | Variante de portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
 | `hero.headline` | text | Main heading. Words between *asterisks* are emphasized. | Título |
 | `hero.lead` | text | Paragraph under the headline. | Texto |
@@ -259,13 +269,25 @@ Words between `*asterisks*` in a heading or the banner headline are emphasized.
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `metaSuffix` | text | Added after the product name in the browser tab. | Sufijo del título |
+| `breadcrumbLabel` | text | Accessible name of the breadcrumb. | Nombre de la ruta |
 | `breadcrumbHome` | text | First item of the breadcrumb, e.g. "Inicio". | Migas: inicio |
-| `optionsLegend` | text | Label above the variant buttons, e.g. "Sabor". | Título de variantes |
-| `addToCart` | text | Add-to-cart button. | Botón agregar al carrito |
-| `accordion` | list of group | Fold-out blocks under the description (envío, devoluciones…), on every product. | Bloques desplegables |
-| `accordion[].title` | text | Heading. | Título |
-| `accordion[].text` | text | Paragraph. | Texto |
-| `relatedTitle` | text | Heading of the related products. | Título de relacionados |
+| `flavorLegend` | text | Label above the flavor chips, e.g. "Sabor". | Título de sabores |
+| `optionLegend` | text | Label above the option chips (presentations and other choices), e.g. "Presentación". | Título de presentaciones |
+| `unavailableLabel` | text | Read by screen readers after the name of an option that is sold out, e.g. "Agotado". | Texto de agotado |
+| `servingsTemplate` | text | Servings in the line under the title. `{servings}` becomes the number, e.g. "{servings} porciones". | Porciones |
+| `includesTitle` | text | Heading of a combo's list of items, e.g. "Incluye". | Título de incluye |
+| `benefitsTitle` | text | Heading of the benefits list, read by screen readers only, e.g. "Beneficios". | Título de beneficios |
+| `quantityLabel` | text | Accessible name of the quantity control, e.g. "Cantidad". | Nombre de la cantidad |
+| `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
+| `orderWhatsapp` | text | Button that opens a WhatsApp chat with the order filled in. | Botón pedir por WhatsApp |
+| `freeShippingBadge` | text | Badge on the photo. `{threshold}` becomes the free-shipping amount. | Insignia de envío gratis |
+| `assurance` | list of group | Assurance row under the product info: up to 4 items, in order. An empty list hides the row. | Garantías |
+| `assurance[].icon` | choice | One of `truck`, `clock`, `shield`, `check`, `phone`. | Ícono |
+| `assurance[].text` | text | Short promise. `{threshold}` becomes the free-shipping amount. | Texto |
+| `relatedEyebrow` | text | Small label above the related products, e.g. "También te puede gustar". | Etiqueta de relacionados |
+| `relatedTitle` | text | Heading of the related products. One word between asterisks is emphasized. | Título de relacionados |
+| `relatedLinkLabel` | text | Link to the product's category, e.g. "Ver más". | Enlace de relacionados |
+| `relatedCount` | number | How many related products to show: a whole number from 1 to 8. | Cantidad de relacionados |
 
 ### `about.yaml` (`template: "about"`)
 

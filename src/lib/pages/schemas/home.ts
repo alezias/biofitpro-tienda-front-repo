@@ -1,5 +1,6 @@
 /**
- * Copy of the home page (src/content/pages/home.yaml): the nine sections of the page.
+ * Copy of the home page (src/content/pages/home.yaml): a list of sections, shown in list order.
+ * Each section names its kind in `type`; the list may reorder, hide or repeat them.
  * The `pages` union in ../schema.ts adds the `template` field.
  *
  * Headings take words between *asterisks* to mark them for emphasis.
@@ -15,11 +16,41 @@ const heading = z
   })
   .describe('Heading of a section.');
 
+/** Fields every section has: its kind, whether it is hidden, and its anchor on the page. */
+const section = <T extends string>(type: T) =>
+  z.object({
+    type: z
+      .literal(type)
+      .describe(
+        'Kind of section. Set when the section is added; do not change it.',
+      ),
+    hidden: z
+      .boolean()
+      .default(false)
+      .describe('Hide the section without deleting its copy.'),
+    anchor: z
+      .string()
+      .regex(
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        'Use lowercase letters, digits and single hyphens.',
+      )
+      .optional()
+      .describe(
+        'Name of the section in a link (/#name): lowercase letters, digits and hyphens.',
+      ),
+  });
+
 export function homeSchema(image: ImageFactory) {
   const photo = picture(image);
 
-  const hero = z
-    .object({
+  const hero = section('hero')
+    .extend({
+      variant: z
+        .enum(['lifestyle', 'producto'])
+        .default('lifestyle')
+        .describe(
+          'Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero.',
+        ),
       eyebrow: text('Small line above the headline.'),
       headline: text('Main heading. Words between *asterisks* are emphasized.'),
       lead: text('Paragraph under the headline.'),
@@ -40,7 +71,8 @@ export function homeSchema(image: ImageFactory) {
     })
     .describe('Top banner of the home page.');
 
-  const categories = heading
+  const categories = section('categories')
+    .extend(heading.shape)
     .extend({
       link: link.describe('Link beside the title.'),
       handles: z
@@ -54,7 +86,8 @@ export function homeSchema(image: ImageFactory) {
     })
     .describe('Category tiles.');
 
-  const featured = heading
+  const featured = section('featured')
+    .extend(heading.shape)
     .extend({
       link: link.describe('Link beside the title.'),
     })
@@ -62,7 +95,8 @@ export function homeSchema(image: ImageFactory) {
       'Featured products: the products flagged as featured in the catalog, at most eight.',
     );
 
-  const howToOrder = heading
+  const howToOrder = section('howToOrder')
+    .extend(heading.shape)
     .extend({
       steps: z
         .array(
@@ -84,7 +118,8 @@ export function homeSchema(image: ImageFactory) {
     })
     .describe('How to order, in four steps.');
 
-  const goals = heading
+  const goals = section('goals')
+    .extend(heading.shape)
     .extend({
       lead: text('Paragraph under the title.'),
       items: z
@@ -104,7 +139,8 @@ export function homeSchema(image: ImageFactory) {
     })
     .describe('Goals: three routes to choose from.');
 
-  const combos = heading
+  const combos = section('combos')
+    .extend(heading.shape)
     .extend({
       lead: text('Paragraph under the title.'),
       link: link.describe('Link beside the title, to all the combos.'),
@@ -117,7 +153,8 @@ export function homeSchema(image: ImageFactory) {
     })
     .describe('Combos: the products flagged as combos.');
 
-  const faq = heading
+  const faq = section('faq')
+    .extend(heading.shape)
     .extend({
       lead: text('Paragraph under the title.'),
       askLabel: text('Button under the questions; it opens WhatsApp.'),
@@ -140,7 +177,8 @@ export function homeSchema(image: ImageFactory) {
     })
     .describe('Frequently asked questions.');
 
-  const offers = heading
+  const offers = section('offers')
+    .extend(heading.shape)
     .extend({
       lead: text('Paragraph under the title.'),
       fieldLabel: text('Label of the phone number field.'),
@@ -153,7 +191,8 @@ export function homeSchema(image: ImageFactory) {
     })
     .describe('Offers by WhatsApp: a phone number field and a button.');
 
-  const social = heading
+  const social = section('social')
+    .extend(heading.shape)
     .extend({
       lead: text('Paragraph under the title.'),
       instagram: z
@@ -192,21 +231,21 @@ export function homeSchema(image: ImageFactory) {
   return z
     .object({
       meta,
-      heroVariant: z
-        .enum(['lifestyle', 'producto'])
-        .default('lifestyle')
-        .describe(
-          'Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero.',
-        ),
-      hero,
-      categories,
-      featured,
-      howToOrder,
-      goals,
-      combos,
-      faq,
-      offers,
-      social,
+      sections: z
+        .array(
+          z.discriminatedUnion('type', [
+            hero,
+            categories,
+            featured,
+            howToOrder,
+            goals,
+            combos,
+            faq,
+            offers,
+            social,
+          ]),
+        )
+        .describe('The sections of the page, in page order.'),
     })
     .describe('Copy of the home page.');
 }

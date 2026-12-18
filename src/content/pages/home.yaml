@@ -1,155 +1,157 @@
 template: "home"
 meta: {}
-heroVariant: "lifestyle"
-hero:
-  eyebrow: "Nutrición deportiva y bienestar"
-  headline: "Tu mejor versión empieza *por dentro*"
-  lead: "Proteínas, creatinas, vitaminas y más, de marcas que confían los que entrenan. Elige, pide por WhatsApp y recíbelo en casa."
-  primaryButton:
-    label: "Ver productos"
-    href: "/tienda/"
-  whatsappButtonLabel: "Pedir por WhatsApp"
-  chips:
-    - "Envío gratis desde $30"
-    - "Marcas reconocidas"
-  featuredProduct: "whey-protein"
-  image:
-    src: "../../assets/site/hero-lifestyle.jpg"
-    alt: "Persona entrenando o preparando un batido con luz natural"
-categories:
-  eyebrow: "Categorías"
-  title: "Encuentra lo que *buscas*"
-  link:
-    label: "Ver toda la tienda"
-    href: "/tienda/"
-  handles:
-    - "proteinas"
-    - "creatinas"
-    - "perdida-de-peso"
-    - "volumen-y-curvas"
-    - "suplementos-y-vitaminas"
-    - "cuidado-femenino"
-    - "potencia-masculina"
-    - "vitaminas-para-ninos"
-featured:
-  eyebrow: "Destacados"
-  title: "Lo más pedido de la *semana*"
-  link:
-    label: "Ver todos"
-    href: "/tienda/"
-howToOrder:
-  eyebrow: "Cómo pedir"
-  title: "Hecho para que *pedir* sea fácil"
-  steps:
-    - number: "01"
-      title: "Elige tus productos"
-      text: "Explora la tienda y agrega al carrito lo que necesitas."
-    - number: "02"
-      title: "Envía tu pedido"
-      text: "Con un toque se abre WhatsApp con tu pedido listo. Te confirmamos en minutos."
-    - number: "03"
-      title: "Paga y recibe"
-      text: "Efectivo, transferencia o tarjeta (6% adicional con tarjeta o PayPal)."
-    - number: "04"
-      title: "Entrega rápida"
-      text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde $30."
-  button:
-    label: "Empezar mi pedido"
-goals:
-  eyebrow: "Tu objetivo"
-  title: "Elige tu *meta*, nosotros el resto"
-  lead: "Ganar masa, energía y rendimiento, bienestar y piel: tres rutas con productos que funcionan juntos."
-  items:
-    - number: "01"
-      title: "Ganar masa"
-      text: "Proteínas, mass gainers y creatina para construir músculo y recuperarte mejor."
-      image:
-        src: "../../assets/site/goal-ganar-masa.jpg"
-        alt: "Hombre levantando mancuernas sobre el pecho en un banco de gimnasio"
-      link:
-        label: "Ver proteínas"
-        href: "/tienda/proteinas/"
-    - number: "02"
-      title: "Energía y rendimiento"
-      text: "Creatina y suplementos para entrenar más fuerte y mantener el ritmo del día."
-      image:
-        src: "../../assets/site/goal-energia.jpg"
-        alt: "Mujer corriendo por un sendero de montaña con luz de sol"
-      link:
-        label: "Ver creatinas"
-        href: "/tienda/creatinas/"
-    - number: "03"
-      title: "Bienestar y piel"
-      text: "Colágeno, omega y vitaminas para sentirte bien por dentro y verte bien por fuera."
-      image:
-        src: "../../assets/site/goal-bienestar.jpg"
-        alt: "Mujer sonriendo en una cocina luminosa, con frutas y un vaso de agua"
-      link:
-        label: "Ver bienestar"
-        href: "/tienda/"
-combos:
-  eyebrow: "Combos"
-  title: "Arma tu *combo*"
-  lead: "Combina productos que se potencian entre sí y paga menos que comprándolos por separado."
-  link:
-    label: "Ver todos los combos"
-    href: "/tienda/combos/"
-  buttonLabel: "Pedir combo"
-  orderTemplate: "¡Hola BioFitPro! Quiero pedir el {title} (SKU {sku}) por {price}."
-faq:
-  eyebrow: "Preguntas frecuentes"
-  title: "Lo que más nos *preguntan*"
-  lead: "Pagos, entregas y envío gratis. ¿Otra duda? Escríbenos por WhatsApp."
-  askLabel: "Preguntar por WhatsApp"
-  askMessage: "¡Hola BioFitPro! Tengo una pregunta."
-  items:
-    - question: "¿Qué medios de pago reciben?"
-      answer: "Efectivo, transferencias y tarjeta de crédito o PayPal (6% adicional)."
-    - question: "¿Cuánto demora el envío?"
-      answer: "En Quito se entrega el mismo día que realizas el pedido. En provincia, de 24 a 48 horas desde que te llega la guía de Servientrega."
-    - question: "¿Cuál es el valor del envío?"
-      answer: "Varía según la zona y te lo confirmamos al hacer tu pedido. Si tu compra es desde $30, el envío es gratis."
-offers:
-  eyebrow: "Ofertas por WhatsApp"
-  title: "Entérate primero de promos y *combos*"
-  lead: "Déjanos tu número y te escribimos cuando haya ofertas. Sin spam."
-  fieldLabel: "Tu WhatsApp"
-  placeholder: "09XXXXXXXX"
-  buttonLabel: "Quiero recibir ofertas"
-  helper: "Escribe el número con código de país (593 en Ecuador). Puedes dejar de recibir mensajes cuando quieras."
-  invalidMessage: "Escribe un número de WhatsApp válido, con 8 a 15 dígitos."
-social:
-  eyebrow: "Redes"
-  title: "Síguenos en *redes*"
-  lead: "Novedades, combos y consejos en Instagram y TikTok."
-  instagram:
-    followLabel: "Seguir"
-    profileLabel: "Ver perfil en Instagram"
-    posts:
-      - image:
-          src: "../../assets/instagram/insta-1.png"
-          alt: "Video 1 de BioFitPro en Instagram"
-        video: true
-      - image:
-          src: "../../assets/instagram/insta-2.png"
-          alt: "Video 2 de BioFitPro en Instagram"
-        video: true
-      - image:
-          src: "../../assets/instagram/insta-3.png"
-          alt: "Video 3 de BioFitPro en Instagram"
-        video: true
-      - image:
-          src: "../../assets/instagram/insta-4.png"
-          alt: "Video 4 de BioFitPro en Instagram"
-        video: true
-      - image:
-          src: "../../assets/instagram/insta-5.png"
-          alt: "Video 5 de BioFitPro en Instagram"
-        video: true
-      - image:
-          src: "../../assets/instagram/insta-6.png"
-          alt: "Video 6 de BioFitPro en Instagram"
-        video: true
-  tiktok:
-    followLabel: "Seguir"
-    fallbackLabel: "Ver perfil en TikTok"
+sections:
+  - type: "hero"
+    variant: "lifestyle"
+    eyebrow: "Nutrición deportiva y bienestar"
+    headline: "Tu mejor versión empieza *por dentro*"
+    lead: "Proteínas, creatinas, vitaminas y más, de marcas que confían los que entrenan. Elige, pide por WhatsApp y recíbelo en casa."
+    primaryButton:
+      label: "Ver productos"
+      href: "/tienda/"
+    whatsappButtonLabel: "Pedir por WhatsApp"
+    chips:
+      - "Envío gratis desde $30"
+      - "Marcas reconocidas"
+    featuredProduct: "whey-protein"
+    image:
+      src: "../../assets/site/hero-lifestyle.jpg"
+      alt: "Persona entrenando o preparando un batido con luz natural"
+  - type: "categories"
+    eyebrow: "Categorías"
+    title: "Encuentra lo que *buscas*"
+    link:
+      label: "Ver toda la tienda"
+      href: "/tienda/"
+    handles:
+      - "proteinas"
+      - "creatinas"
+      - "perdida-de-peso"
+      - "volumen-y-curvas"
+      - "suplementos-y-vitaminas"
+      - "cuidado-femenino"
+      - "potencia-masculina"
+      - "vitaminas-para-ninos"
+  - type: "featured"
+    eyebrow: "Destacados"
+    title: "Lo más pedido de la *semana*"
+    link:
+      label: "Ver todos"
+      href: "/tienda/"
+  - type: "howToOrder"
+    eyebrow: "Cómo pedir"
+    title: "Hecho para que *pedir* sea fácil"
+    steps:
+      - number: "01"
+        title: "Elige tus productos"
+        text: "Explora la tienda y agrega al carrito lo que necesitas."
+      - number: "02"
+        title: "Envía tu pedido"
+        text: "Con un toque se abre WhatsApp con tu pedido listo. Te confirmamos en minutos."
+      - number: "03"
+        title: "Paga y recibe"
+        text: "Efectivo, transferencia o tarjeta (6% adicional con tarjeta o PayPal)."
+      - number: "04"
+        title: "Entrega rápida"
+        text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde $30."
+    button:
+      label: "Empezar mi pedido"
+  - type: "goals"
+    eyebrow: "Tu objetivo"
+    title: "Elige tu *meta*, nosotros el resto"
+    lead: "Ganar masa, energía y rendimiento, bienestar y piel: tres rutas con productos que funcionan juntos."
+    items:
+      - number: "01"
+        title: "Ganar masa"
+        text: "Proteínas, mass gainers y creatina para construir músculo y recuperarte mejor."
+        image:
+          src: "../../assets/site/goal-ganar-masa.jpg"
+          alt: "Hombre levantando mancuernas sobre el pecho en un banco de gimnasio"
+        link:
+          label: "Ver proteínas"
+          href: "/tienda/proteinas/"
+      - number: "02"
+        title: "Energía y rendimiento"
+        text: "Creatina y suplementos para entrenar más fuerte y mantener el ritmo del día."
+        image:
+          src: "../../assets/site/goal-energia.jpg"
+          alt: "Mujer corriendo por un sendero de montaña con luz de sol"
+        link:
+          label: "Ver creatinas"
+          href: "/tienda/creatinas/"
+      - number: "03"
+        title: "Bienestar y piel"
+        text: "Colágeno, omega y vitaminas para sentirte bien por dentro y verte bien por fuera."
+        image:
+          src: "../../assets/site/goal-bienestar.jpg"
+          alt: "Mujer sonriendo en una cocina luminosa, con frutas y un vaso de agua"
+        link:
+          label: "Ver bienestar"
+          href: "/tienda/"
+  - type: "combos"
+    eyebrow: "Combos"
+    title: "Arma tu *combo*"
+    lead: "Combina productos que se potencian entre sí y paga menos que comprándolos por separado."
+    link:
+      label: "Ver todos los combos"
+      href: "/tienda/combos/"
+    buttonLabel: "Pedir combo"
+    orderTemplate: "¡Hola BioFitPro! Quiero pedir el {title} (SKU {sku}) por {price}."
+  - type: "faq"
+    anchor: "preguntas"
+    eyebrow: "Preguntas frecuentes"
+    title: "Lo que más nos *preguntan*"
+    lead: "Pagos, entregas y envío gratis. ¿Otra duda? Escríbenos por WhatsApp."
+    askLabel: "Preguntar por WhatsApp"
+    askMessage: "¡Hola BioFitPro! Tengo una pregunta."
+    items:
+      - question: "¿Qué medios de pago reciben?"
+        answer: "Efectivo, transferencias y tarjeta de crédito o PayPal (6% adicional)."
+      - question: "¿Cuánto demora el envío?"
+        answer: "En Quito se entrega el mismo día que realizas el pedido. En provincia, de 24 a 48 horas desde que te llega la guía de Servientrega."
+      - question: "¿Cuál es el valor del envío?"
+        answer: "Varía según la zona y te lo confirmamos al hacer tu pedido. Si tu compra es desde $30, el envío es gratis."
+  - type: "offers"
+    eyebrow: "Ofertas por WhatsApp"
+    title: "Entérate primero de promos y *combos*"
+    lead: "Déjanos tu número y te escribimos cuando haya ofertas. Sin spam."
+    fieldLabel: "Tu WhatsApp"
+    placeholder: "09XXXXXXXX"
+    buttonLabel: "Quiero recibir ofertas"
+    helper: "Escribe el número con código de país (593 en Ecuador). Puedes dejar de recibir mensajes cuando quieras."
+    invalidMessage: "Escribe un número de WhatsApp válido, con 8 a 15 dígitos."
+  - type: "social"
+    eyebrow: "Redes"
+    title: "Síguenos en *redes*"
+    lead: "Novedades, combos y consejos en Instagram y TikTok."
+    instagram:
+      followLabel: "Seguir"
+      profileLabel: "Ver perfil en Instagram"
+      posts:
+        - image:
+            src: "../../assets/instagram/insta-1.png"
+            alt: "Video 1 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-2.png"
+            alt: "Video 2 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-3.png"
+            alt: "Video 3 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-4.png"
+            alt: "Video 4 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-5.png"
+            alt: "Video 5 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-6.png"
+            alt: "Video 6 de BioFitPro en Instagram"
+          video: true
+    tiktok:
+      followLabel: "Seguir"
+      fallbackLabel: "Ver perfil en TikTok"
