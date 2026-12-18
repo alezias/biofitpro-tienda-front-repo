@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest';
+import type { Collection, Product } from '../commerce/types';
+import { type HomeSection, shownSections } from './sections';
+
+function makeProduct(
+  overrides: Partial<Product> & Pick<Product, 'handle'>,
+): Product {
+  return {
+    id: overrides.handle,
+    title: overrides.handle,
+    sku: 'BFP-PRO-001',
+    description: '',
+    images: [],
+    price: { amount: 10, currency: 'USD' },
+    variants: [],
+    tags: [],
+    collectionHandles: [],
+    ...overrides,
+  };
+}
+
+const link = { label: 'Ver', href: '/tienda/' };
+const head = { eyebrow: 'Antetítulo', title: 'Título', hidden: false };
+
+const hero = {
+  ...head,
+  type: 'hero',
+  variant: 'lifestyle',
+  headline: 'Título',
+  lead: 'Texto.',
+  primaryButton: link,
+  whatsappButtonLabel: 'Pedir',
+  chips: ['a', 'b'],
+  featuredProduct: 'whey',
+} satisfies HomeSection;
+const categories = {
+  ...head,
+  type: 'categories',
+  link,
+  handles: ['proteinas'],
+} satisfies HomeSection;
+const featured = { ...head, type: 'featured', link } satisfies HomeSection;
+const combos = {
+  ...head,
+  type: 'combos',
+  lead: 'Texto.',
+  link,
+  buttonLabel: 'Pedir combo',
+  orderTemplate: '{title}',
+} satisfies HomeSection;
+const faq = {
+  ...head,
+  type: 'faq',
+  anchor: 'preguntas',
+  lead: 'Texto.',
+  askLabel: 'Preguntar',
+  askMessage: 'Hola.',
+  items: [],
+} satisfies HomeSection;
+const howToOrder = {
+  ...head,
+  type: 'howToOrder',
+  steps: [],
+  button: { label: 'Empezar' },
+} satisfies HomeSection;
+
+const whey = makeProduct({
+  handle: 'whey',
+  featured: true,
+  collectionHandles: ['proteinas'],
+});
+const combo = makeProduct({ handle: 'combo', isCombo: true });
+const catalog = {
+  products: [whey, combo],
+  collections: [
+    { id: 'p', handle: 'proteinas', title: 'Proteínas', description: '' },
+  ] satisfies Collection[],
+};
+
+describe('shownSections', () => {
+  it('keeps the list order, whatever it is', () => {
+    const shown = shownSections([faq, howToOrder, hero, featured], catalog);
+
+    expect(shown.map((section) => section.type)).toEqual([
+      'faq',
+      'howToOrder',
+      'hero',
+      'featured',
+    ]);
+  });
+
+  it.each(['howToOrder', 'goals', 'faq', 'offers', 'social'] as const)(
+    'passes a %s section only its copy',
+    (type) => {
+      // Only `type` matters here; the rest of the copy is passed through untouched.
+      const section = { ...faq, type } as unknown as HomeSection;
+
+      expect(shownSections([section], catalog)).toEqual([
+        { type, copy: section },
+      ]);
+    },
+  );
+
+  it('leaves out the hidden sections', () => {
+    const shown = shownSections(
+      [hero, { ...faq, hidden: true }, howToOrder],
+      catalog,
+    );
+
+    expect(shown.map((section) => section.type)).toEqual([
+      'hero',
+      'howToOrder',
+    ]);
+  });
+
+  it('gives the hero the product of its card', () => {
+    expect(shownSections([hero], catalog)).toEqual([
+      { type: 'hero', copy: hero, product: whey },
+    ]);
+  });
+
+  it('gives the categories their tiles, with counts', () => {
+    const [shown] = shownSections([categories], catalog);
+
+    expect(shown?.type === 'categories' && shown.tiles).toEqual([
+      expect.objectContaining({ handle: 'proteinas', count: 1 }),
+    ]);
+  });
+
+  it('gives the featured section the featured products', () => {
+    expect(shownSections([featured], catalog)).toEqual([
+      { type: 'featured', copy: featured, products: [whey] },
+    ]);
+  });
+
+  it('gives the combos section the combos', () => {
+    expect(shownSections([combos], catalog)).toEqual([
+      { type: 'combos', copy: combos, products: [combo] },
+    ]);
+  });
+
+  it('leaves out the combos section when the catalog has no combo', () => {
+    const shown = shownSections([combos, faq], {
+      ...catalog,
+      products: [whey],
+    });
+
+    expect(shown.map((section) => section.type)).toEqual(['faq']);
+  });
+
+  it('stops with the handle when a section names a product that is not in the catalog', () => {
+    expect(() =>
+      shownSections([{ ...hero, featuredProduct: 'nope' }], catalog),
+    ).toThrow('no product with the handle "nope"');
+  });
+});

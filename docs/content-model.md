@@ -144,15 +144,25 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
 
 ### `home.yaml` (`template: "home"`)
 
-The nine sections of the home page, in page order: the banner, then the sections that follow it.
-Each section heading has `eyebrow`, `title` and, where the design has one, `lead` and `link`.
-Words between `*asterisks*` in a heading or the banner headline are emphasized.
+The home page is a list of sections in `sections`, shown in list order. To move a section, move
+its item in the list; to hide one, set `hidden: true`; to add one, add an item with its `type`.
+Each item names its kind in `type`: `hero`, `categories`, `featured`, `howToOrder`, `goals`,
+`combos`, `faq`, `offers` or `social`, and has the fields of that kind below (`hero.eyebrow` is
+the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eyebrow`, `title`
+and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
+banner headline are emphasized. A `combos` section with no combo in the catalog is not shown.
+
+The footer links to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `heroVariant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero. | Variante de portada |
+| `sections` | list of sections | The sections of the page, in page order. | Secciones |
+| `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. | Ancla |
 | `hero` | group | Top banner of the home page. | Portada |
+| `hero.variant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero. | Variante de portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
 | `hero.headline` | text | Main heading. Words between *asterisks* are emphasized. | Título |
 | `hero.lead` | text | Paragraph under the headline. | Texto |
