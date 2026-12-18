@@ -1,3 +1,5 @@
+> Template original (njx-store), kept for reference. It is not this repo's documentation: see [README.md](../README.md) and [docs/](README.md). Its defaults and file paths differ from this project.
+
 # njx-store — free ecommerce theme for Astro
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/njbSaab/astro-njx-store) [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/njbSaab/astro-njx-store)
@@ -111,7 +113,7 @@ Thanks!
 ## Content layout
 
 Every field of every collection, settings file and copy file, with its explanation and its
-Spanish CMS label, is in [docs/content-model.md](docs/content-model.md) (the master glossary).
+Spanish CMS label, is in [docs/content-model.md](content-model.md) (the master glossary).
 
 ```
 src/content/
