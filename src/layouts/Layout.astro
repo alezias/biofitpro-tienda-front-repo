@@ -31,6 +31,7 @@ interface Props {
 
 const site = await getSettings('site');
 const cart = await getSettings('cart');
+const header = await getSettings('header');
 // `||`, not defaults: copy edited in a form may arrive as an empty string.
 // Pages fill their own copy before they pass it in, so product names and descriptions are never filled.
 // Only the store's default copy, which names the store by placeholder, is filled here.
@@ -93,10 +94,16 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
     data-whatsapp={whatsappData}
     data-cart-copy={cartCopyData}
   >
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-pill focus:bg-surface-raised focus:px-5 focus:py-3 focus:text-[15px] focus:font-bold focus:text-primary focus:shadow-focus focus:outline-none"
+    >
+      {header.skipLabel}
+    </a>
     <AnnouncementBar />
     <Header />
 
-    <main>
+    <main id="main" tabindex="-1" class="focus:outline-none">
       <slot />
     </main>
 

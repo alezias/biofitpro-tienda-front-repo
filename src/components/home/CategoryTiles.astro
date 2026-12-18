@@ -28,6 +28,14 @@ const ICON_BOX: Record<Accent, string> = {
   fem: 'bg-surface-raised text-cat-fem',
   masc: 'bg-surface-raised text-cat-masc',
 };
+
+// Muted ink falls under 4.5:1 on the pink and blue tile grounds, so the accent tiles use full ink for the count.
+const COUNT: Record<Accent, string> = {
+  default: 'text-ink-muted',
+  kids: 'text-ink',
+  fem: 'text-ink',
+  masc: 'text-ink',
+};
 ---
 
 <section id={copy.anchor} data-reveal class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-16 sm:px-6">
@@ -55,7 +63,7 @@ const ICON_BOX: Record<Accent, string> = {
             </span>
             <span class="min-w-0 flex-1">
               <span class="block text-[15px] font-bold leading-5 text-ink">{tile.title}</span>
-              <span class="mt-0.5 block whitespace-nowrap text-[13px] leading-4 text-ink-muted">{countLabel(tile.count, counts.product)}</span>
+              <span class:list={['mt-0.5 block whitespace-nowrap text-[13px] leading-4', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
             </span>
             <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.2,.7,.2,1)] motion-safe:group-hover:translate-x-1 md:block" />
           </a>

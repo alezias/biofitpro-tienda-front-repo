@@ -6,6 +6,7 @@ nav:
   about: "Nosotros"
   contact: "Contacto"
 whatsappLabel: "WhatsApp"
+skipLabel: "Saltar al contenido"
 aria:
   logo: "{store}, ir al inicio"
   nav: "Principal"

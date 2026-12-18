@@ -27,6 +27,7 @@ const makeHeader = (
     ...nav,
   },
   whatsappLabel: 'WhatsApp',
+  skipLabel: 'Saltar al contenido',
   aria: {
     logo: 'Ir al inicio',
     nav: 'Principal',

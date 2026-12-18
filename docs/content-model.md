@@ -414,6 +414,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | --- | --- | --- | --- |
 | `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
 | `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
+| `skipLabel` | text | Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus. | Enlace: saltar al contenido |
 | `aria.logo` | text | Screen-reader name of the logo link. Placeholder: `{store}`. | Accesible: logo |
 | `aria.nav` | text | Screen-reader name of the main menu. | Accesible: menú principal |
 | `aria.cart` | text | Screen-reader name of the cart button. | Accesible: carrito |
