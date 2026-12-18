@@ -22,7 +22,7 @@ const header = await getSettings('header');
   data-label-dark={header.theme.toDark}
   aria-label={header.theme.toDark}
   class:list={[
-    'size-10 items-center justify-center rounded-full text-muted transition hover:bg-primary-soft hover:text-ink',
+    "relative size-10 items-center justify-center rounded-full text-muted transition hover:bg-primary-soft hover:text-ink before:absolute before:-inset-0.5 before:content-['']",
     className,
   ]}
 >
