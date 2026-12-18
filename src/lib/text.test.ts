@@ -19,6 +19,21 @@ describe('fill', () => {
   it('fills a placeholder whose name the values object owns', () => {
     expect(fill('{constructor}', { constructor: 'own' })).toBe('own');
   });
+
+  it('fills zero and an empty string as values, not as missing', () => {
+    expect(fill('{n} [{a}]', { n: 0, a: '' })).toBe('0 []');
+  });
+
+  it('leaves text that is not a whole placeholder unchanged', () => {
+    expect(fill('{name', { name: 'x' })).toBe('{name');
+    expect(fill('name}', { name: 'x' })).toBe('name}');
+    expect(fill('{ name }', { name: 'x' })).toBe('{ name }');
+    expect(fill('{na-me}', { 'na-me': 'x' })).toBe('{na-me}');
+  });
+
+  it('keeps empty braces as text, even when the values hold an empty key', () => {
+    expect(fill('{}', { '': 'x' })).toBe('{}');
+  });
 });
 
 describe('parseEmphasis', () => {
@@ -53,6 +68,8 @@ describe('parseEmphasis', () => {
     ['a*b', [{ text: 'a*b', emphasis: false }]],
     ['**', [{ text: '**', emphasis: false }]],
     ['*', [{ text: '*', emphasis: false }]],
+    ['*a *', [{ text: '*a *', emphasis: false }]],
+    ['*abc', [{ text: '*abc', emphasis: false }]],
   ])('keeps near misses plain: %s', (source, expected) => {
     expect(parseEmphasis(source)).toEqual(expected);
   });
@@ -68,6 +85,19 @@ describe('parseEmphasis', () => {
   it('treats markup as text, not as elements', () => {
     expect(parseEmphasis('<em>hola</em>')).toEqual([
       { text: '<em>hola</em>', emphasis: false },
+    ]);
+  });
+
+  it('emphasizes a single character and a two-character word between asterisks', () => {
+    expect(parseEmphasis('*x*')).toEqual([{ text: 'x', emphasis: true }]);
+    expect(parseEmphasis('*ab*')).toEqual([{ text: 'ab', emphasis: true }]);
+  });
+
+  it('emphasizes a word inside another word and keeps both sides as text', () => {
+    expect(parseEmphasis('x*a*y')).toEqual([
+      { text: 'x', emphasis: false },
+      { text: 'a', emphasis: true },
+      { text: 'y', emphasis: false },
     ]);
   });
 });
@@ -102,6 +132,10 @@ describe('escapeHtml', () => {
       '__proto__ constructor toString',
     );
   });
+
+  it('escapes every special character in one text, each once', () => {
+    expect(escapeHtml(`a<b>c&d"e'f`)).toBe('a&lt;b&gt;c&amp;d&quot;e&#39;f');
+  });
 });
 
 describe('keepTimeRangeTogether', () => {
@@ -117,8 +151,22 @@ describe('keepTimeRangeTogether', () => {
     ['9:00a17:00', '9:00a17:00'],
     ['9 a 17', '9 a 17'],
     ['Lunes a viernes', 'Lunes a viernes'],
+    ['9:0 a 17:00', '9:0 a 17:00'],
+    ['9:00 a 17:0', '9:00 a 17:0'],
+    ['9:000 a 17:00', '9:000 a 17:00'],
+    ['9:00 A 17:00', '9:00 A 17:00'],
   ])('leaves %j unchanged: it is not a time range', (input, expected) => {
     expect(keepTimeRangeTogether(input)).toBe(expected);
+  });
+
+  it('joins a range whose start hour has one digit', () => {
+    expect(keepTimeRangeTogether('9:00 a 1:00')).toBe('9:00\u00a0a\u00a01:00');
+  });
+
+  it('joins a range with several spaces on each side of the a', () => {
+    expect(keepTimeRangeTogether('9:00  a  17:00')).toBe(
+      '9:00\u00a0a\u00a017:00',
+    );
   });
 
   it('joins every range in the text', () => {
