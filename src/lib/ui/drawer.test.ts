@@ -154,6 +154,27 @@ describe('createDrawer', () => {
     expect(document.activeElement).toBe(f.panel);
   });
 
+  it('focuses the initial control when given', () => {
+    const f = setup();
+    createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+      initialFocus: f.last,
+    }).open();
+    expect(document.activeElement).toBe(f.last);
+  });
+
+  it('falls back to the first focusable control when initialFocus is not given', () => {
+    const f = setup();
+    createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+    }).open();
+    expect(document.activeElement).toBe(f.first);
+  });
+
   it('closes on Escape and returns focus to the trigger', () => {
     const f = setup();
     const drawer = createDrawer({

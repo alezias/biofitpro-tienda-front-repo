@@ -47,6 +47,8 @@ interface DrawerOptions {
   trigger?: HTMLElement | null;
   /** The body class that marks the drawer as open. The stylesheet shows the panel with it. */
   openClass: string;
+  /** The control that takes focus on open; the first focusable one in the panel when omitted. */
+  initialFocus?: HTMLElement | null;
 }
 
 export interface Drawer {
@@ -60,7 +62,13 @@ export interface Drawer {
  * elements stay for the life of the page, so a drawer is created once per page.
  */
 export function createDrawer(options: DrawerOptions): Drawer {
-  const { panel, backdrop = null, trigger = null, openClass } = options;
+  const {
+    panel,
+    backdrop = null,
+    trigger = null,
+    openClass,
+    initialFocus = null,
+  } = options;
   let returnFocus: HTMLElement | null = null;
 
   const isOpen = (): boolean => document.body.classList.contains(openClass);
@@ -75,7 +83,7 @@ export function createDrawer(options: DrawerOptions): Drawer {
     panel.removeAttribute('inert');
     trigger?.setAttribute('aria-expanded', 'true');
     const [first] = focusableWithin(panel);
-    (first ?? panel).focus();
+    (initialFocus ?? first ?? panel).focus();
   }
 
   function close(): void {

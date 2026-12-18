@@ -25,12 +25,22 @@ const values = await getStoreValues();
   aria-label={cart.ariaDrawer}
   class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] translate-y-full flex-col overflow-hidden rounded-t-3xl bg-surface-raised shadow-lift transition-transform duration-300 motion-reduce:transition-none [body.cart-open_&]:translate-y-0 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:translate-x-full md:translate-y-0 md:rounded-none md:[body.cart-open_&]:translate-x-0"
 >
-  <div class="flex items-center justify-between px-6 pb-3 pt-6">
-    <h2 class="font-display text-[26px] font-medium italic leading-8 text-ink">{cart.title}</h2>
+  <div class="flex items-center justify-between gap-3 px-6 pb-3 pt-6">
+    <div class="flex min-w-0 items-baseline gap-3">
+      <h2 class="font-display text-[26px] font-medium italic leading-8 text-ink">{cart.title}</h2>
+      <button
+        id="cart-clear"
+        type="button"
+        class="hidden -mx-2 min-h-6 shrink-0 rounded-sm px-2 py-1.5 text-[13px] font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:shadow-focus"
+        aria-label={cart.ariaClear}
+      >
+        {cart.clearLabel}
+      </button>
+    </div>
     <button
       id="cart-close"
       type="button"
-      class="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
+      class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
       aria-label={cart.ariaClose}
     >
       <Icon name="close" size={16} />
@@ -86,11 +96,12 @@ const values = await getStoreValues();
 </aside>
 
 <script>
-  import { addLine, cartLines, setQuantity } from '../../lib/cart';
+  import { addLine, cartLines, clearCart, setQuantity } from '../../lib/cart';
   import { readCartConfig } from '../../lib/checkout/browser-config';
   import { cartCheckoutUrl } from '../../lib/checkout/whatsapp';
   import { shopifyCheckoutUrl } from '../../lib/checkout/shopify-cart';
   import {
+    bindClear,
     byId,
     lineChange,
     lineFromControl,
@@ -109,6 +120,7 @@ const values = await getStoreValues();
     backdrop: byId(document, 'cart-backdrop'),
     trigger: byId(document, 'cart-button'),
     openClass: 'cart-open',
+    initialFocus: byId(document, 'cart-close'),
   });
   const note = byId(document, 'cart-note');
 
@@ -159,6 +171,7 @@ const values = await getStoreValues();
 
   byId(document, 'cart-close').addEventListener('click', drawer.close);
   byId(document, 'cart-continue').addEventListener('click', drawer.close);
+  bindClear(document, clearCart);
 
   byId(document, 'cart-lines').addEventListener('click', (event) => {
     const change = lineChange(event.target as HTMLElement, cartLines.get());

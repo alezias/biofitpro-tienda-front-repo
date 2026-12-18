@@ -166,6 +166,8 @@ const cartSchema = z.object({
   kind: kind('cart'),
   title: text('Heading of the cart drawer.'),
   ariaDrawer: text('Screen-reader name of the cart drawer.'),
+  clearLabel: text('Label of the button that empties the cart.'),
+  ariaClear: text('Screen-reader name of the empty-cart button.'),
   ariaClose: text('Screen-reader name of the close button.'),
   ariaRemove: text(
     'Screen-reader name of the remove button of a line. Placeholder: {title}.',

@@ -102,6 +102,8 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     kind: 'cart',
     title: 'Tu carrito',
     ariaDrawer: 'Carrito de compras',
+    clearLabel: 'Vaciar',
+    ariaClear: 'Vaciar carrito',
     ariaClose: 'Cerrar carrito',
     ariaRemove: 'Quitar {title} del carrito',
     ariaDecrease: 'Reducir cantidad',
@@ -188,6 +190,12 @@ describe('settingsSchema, one branch per group', () => {
     const header = fixtures.header();
     const data = { ...header, nav: { ...header.nav, shop: '' } };
     expect(settingsSchema.safeParse(data).success).toBe(false);
+  });
+
+  it.each(['clearLabel', 'ariaClear'])('refuses an empty cart %s', (key) => {
+    expect(
+      settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
+    ).toBe(false);
   });
 });
 

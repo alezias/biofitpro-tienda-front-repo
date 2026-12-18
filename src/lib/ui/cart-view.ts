@@ -95,6 +95,14 @@ export function byId(doc: Document, id: string): HTMLElement {
   return el;
 }
 
+/** Wires the header's clear button: empties the cart and moves focus to the close button. */
+export function bindClear(doc: Document, clear: () => void): void {
+  byId(doc, 'cart-clear').addEventListener('click', () => {
+    clear();
+    byId(doc, 'cart-close').focus();
+  });
+}
+
 /** Shows the cart: the header count, the lines, the free-shipping bar, the totals and the checkout button. */
 export function renderCart(
   doc: Document,
@@ -107,6 +115,7 @@ export function renderCart(
   const count = byId(doc, 'cart-count');
   count.textContent = String(totals.count);
   count.classList.toggle('hidden', totals.count === 0);
+  byId(doc, 'cart-clear').classList.toggle('hidden', lines.length === 0);
 
   byId(doc, 'cart-lines').innerHTML = lines.length
     ? lines.map((line) => lineHtml(line, copy)).join('')

@@ -4,6 +4,7 @@ import { addLine, cartLines, clearCart, setQuantity } from '../cart';
 import type { CartCopy } from '../checkout/browser-config';
 import type { CartLine } from '../commerce/types';
 import {
+  bindClear,
   byId,
   cartTotals,
   lineChange,
@@ -17,6 +18,8 @@ import {
 const copy: CartCopy = {
   title: 'Tu carrito',
   ariaDrawer: 'Carrito de compras',
+  clearLabel: 'Vaciar',
+  ariaClear: 'Vaciar carrito',
   ariaClose: 'Cerrar carrito',
   ariaRemove: 'Quitar {title} del carrito',
   ariaDecrease: 'Reducir cantidad',
@@ -42,6 +45,8 @@ const view = { copy, threshold: 30 };
 
 const MARKUP = `
   <span id="cart-count" class="hidden"></span>
+  <button id="cart-clear" type="button" class="hidden"></button>
+  <button id="cart-close" type="button"></button>
   <div id="cart-shipping-text"></div>
   <div id="cart-shipping-fill" style="width: 0%"></div>
   <div id="cart-lines"></div>
@@ -143,6 +148,36 @@ describe('cart drawer view', () => {
     show();
     expect(byId(document, 'cart-lines').querySelector('img')).toBeNull();
     expect(text('cart-lines')).toContain('<img src=x');
+  });
+
+  it('shows the clear button only with lines and empties the cart, storage and badge on click', () => {
+    const unsubscribe = cartLines.subscribe(show);
+    try {
+      bindClear(document, clearCart);
+      show();
+      expect(byId(document, 'cart-clear').classList.contains('hidden')).toBe(
+        true,
+      );
+
+      addLine(line('a', 19));
+      expect(byId(document, 'cart-clear').classList.contains('hidden')).toBe(
+        false,
+      );
+
+      byId(document, 'cart-clear').click();
+      expect(cartLines.get()).toEqual([]);
+      expect(localStorage.getItem('biofitpro-cart')).toBe('[]');
+      expect(text('cart-count')).toBe('0');
+      expect(byId(document, 'cart-count').classList.contains('hidden')).toBe(
+        true,
+      );
+      expect(byId(document, 'cart-clear').classList.contains('hidden')).toBe(
+        true,
+      );
+      expect(document.activeElement).toBe(byId(document, 'cart-close'));
+    } finally {
+      unsubscribe();
+    }
   });
 });
 
