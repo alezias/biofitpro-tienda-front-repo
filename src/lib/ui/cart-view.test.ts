@@ -189,35 +189,34 @@ describe('lineChange', () => {
 });
 
 describe('lineFromControl', () => {
-  const cartLine = JSON.stringify(line('v1', 28));
-  const page = (attrs: string) => {
-    document.body.innerHTML = `
-      <button id="add" ${attrs} data-cart-line='${cartLine}'>Agregar</button>
-      <input data-qty-input value="3" />
-      <div data-variant-picker>
-        <button data-variant-id="v2" data-variant-sku="SKU-2" data-variant-title="Vainilla" aria-pressed="false"></button>
-        <button data-variant-id="v3" data-variant-sku="SKU-3" data-variant-title="Chocolate" aria-pressed="true"></button>
-      </div>`;
+  /** Puts markup on the page and returns its first control with a cart line. */
+  const controlIn = (html: string): HTMLElement => {
+    document.body.innerHTML = html;
     return byId(document, 'add');
   };
+  const oreo = {
+    ...line('v3', 28, 3),
+    sku: 'BFP-PRO-001-ORE',
+    variantTitle: 'Oreo',
+  };
 
-  it('takes the page quantity and the picked variant for the main button', () => {
-    const result = lineFromControl(page(''), document);
-    expect(result.quantity).toBe(3);
-    expect(result.variantId).toBe('v3');
-    expect(result.sku).toBe('SKU-3');
-    expect(result.variantTitle).toBe('Chocolate');
+  it('adds the line the product page add button carries, variant and quantity included', () => {
+    const control = controlIn(
+      `<div id="add" data-add-to-cart data-quick-add data-cart-line='${JSON.stringify(oreo)}'><button>Agregar</button></div>`,
+    );
+    expect(lineFromControl(control)).toEqual(oreo);
   });
 
-  it('keeps its own line for a quick-add control', () => {
-    const result = lineFromControl(page('data-quick-add'), document);
-    expect(result.quantity).toBe(1);
-    expect(result.variantId).toBe('v1');
+  it('adds the line a related card carries, as given', () => {
+    const control = controlIn(
+      `<button id="add" data-cart-line='${JSON.stringify(line('v1', 9))}' data-quick-add>Agregar</button>`,
+    );
+    expect(lineFromControl(control)).toEqual(line('v1', 9));
   });
 
   it('refuses a control without a cart line', () => {
-    const bare = document.createElement('button');
-    expect(() => lineFromControl(bare, document)).toThrow(
+    const bare = controlIn('<button id="add">Agregar</button>');
+    expect(() => lineFromControl(bare)).toThrow(
       'The add button has no cart line',
     );
   });

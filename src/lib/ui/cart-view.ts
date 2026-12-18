@@ -127,11 +127,11 @@ export function renderCart(
     lines.length === 0;
 }
 
-/** The line a control with data-cart-line adds: its JSON, with the page's quantity and variant when the control is the main button. */
-export function lineFromControl(
-  control: HTMLElement,
-  doc: ParentNode,
-): CartLine {
+/**
+ * The line a control with data-cart-line adds, exactly as the page wrote it: the product page's add
+ * button and the cards' add buttons carry the full line (variant and quantity included).
+ */
+export function lineFromControl(control: HTMLElement): CartLine {
   const value: unknown = JSON.parse(control.dataset.cartLine ?? 'null');
   if (
     typeof value !== 'object' ||
@@ -140,23 +140,7 @@ export function lineFromControl(
   ) {
     throw new Error('The add button has no cart line');
   }
-  const line = value as CartLine;
-  // Quick-add controls on other cards keep their own quantity and variant.
-  if (control.hasAttribute('data-quick-add')) return line;
-
-  const qtyInput = doc.querySelector<HTMLInputElement>('[data-qty-input]');
-  const typed = Math.floor(Number(qtyInput?.value ?? 1));
-  line.quantity = Number.isNaN(typed) ? 1 : Math.max(typed, 1);
-
-  const picked = doc.querySelector<HTMLElement>(
-    '[data-variant-picker] [aria-pressed="true"]',
-  );
-  if (picked?.dataset.variantId) {
-    line.variantId = picked.dataset.variantId;
-    line.sku = picked.dataset.variantSku;
-    line.variantTitle = picked.dataset.variantTitle ?? line.variantTitle;
-  }
-  return line;
+  return value as CartLine;
 }
 
 /** The quantity change a click inside the drawer asks for: a remove (0) or one stepper move. Undefined for any other click. */
