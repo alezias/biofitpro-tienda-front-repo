@@ -56,35 +56,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] bg-gradient-to-b from-transparent from-70% to-surface-inverse md:hidden"
     />
 
-    {
-      product && (
-        <a
-          href={routes.product(product.handle)}
-          class="absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
-        >
-          <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
-            {productImage?.source && (
-              <Image
-                src={productImage.source}
-                alt=""
-                width={64}
-                height={64}
-                class="size-14 object-contain"
-              />
-            )}
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-[15px] font-bold leading-5">{product.title}</span>
-            {productMeta && <span class="block truncate text-[13px] leading-5 text-ink-muted">{productMeta}</span>}
-          </span>
-          <span class="shrink-0 rounded-pill bg-primary px-4 py-2 text-[15px] font-bold leading-5 text-on-primary">
-            {usd(product.price.amount)}
-          </span>
-        </a>
-      )
-    }
-
-    <div class="relative flex flex-col justify-end gap-4 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+    <div data-reveal-group class="relative flex flex-col justify-end gap-4 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
       <SectionHeading
         level="h1"
         inverse
@@ -110,5 +82,34 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         }
       </ul>
     </div>
+    {/* Placed after the copy, so its reveal comes last in the sequence. */}
+    {
+      product && (
+        <a
+          href={routes.product(product.handle)}
+          data-reveal
+          class="absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
+        >
+          <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
+            {productImage?.source && (
+              <Image
+                src={productImage.source}
+                alt=""
+                width={64}
+                height={64}
+                class="size-14 object-contain"
+              />
+            )}
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-[15px] font-bold leading-5">{product.title}</span>
+            {productMeta && <span class="block truncate text-[13px] leading-5 text-ink-muted">{productMeta}</span>}
+          </span>
+          <span class="shrink-0 rounded-pill bg-primary px-4 py-2 text-[15px] font-bold leading-5 text-on-primary">
+            {usd(product.price.amount)}
+          </span>
+        </a>
+      )
+    }
   </div>
 </section>
