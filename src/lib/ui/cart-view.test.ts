@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addLine, cartLines, clearCart, setQuantity } from '../cart';
 import type { CartCopy } from '../checkout/browser-config';
 import type { CartLine } from '../commerce/types';
@@ -71,6 +71,60 @@ const line = (
 
 const text = (id: string) => byId(document, id).textContent;
 const show = () => renderCart(document, cartLines.get(), view);
+
+describe('cartTotals', () => {
+  it('totals an empty cart as nothing sold, in dollars, with the whole threshold still to go', () => {
+    expect(cartTotals([], 30)).toEqual({
+      count: 0,
+      subtotal: 0,
+      currency: 'USD',
+      free: false,
+      remaining: 30,
+      progress: 0,
+    });
+  });
+
+  it('counts the quantities and adds up price times quantity', () => {
+    expect(cartTotals([line('a', 19, 2), line('b', 5.5, 3)], 30)).toEqual({
+      count: 5,
+      subtotal: 54.5,
+      currency: 'USD',
+      free: true,
+      remaining: 0,
+      progress: 1,
+    });
+  });
+
+  it('reports the money still missing and the share reached below the threshold', () => {
+    expect(cartTotals([line('a', 19)], 30)).toEqual({
+      count: 1,
+      subtotal: 19,
+      currency: 'USD',
+      free: false,
+      remaining: 11,
+      progress: 19 / 30,
+    });
+  });
+
+  it('takes the currency of the first line', () => {
+    const euro = { ...line('a', 10), price: { amount: 10, currency: 'EUR' } };
+    expect(cartTotals([euro], 30).currency).toBe('EUR');
+  });
+});
+
+describe('byId', () => {
+  it('returns the element with that id', () => {
+    document.body.innerHTML = '<p id="pago">Hola</p>';
+    expect(byId(document, 'pago').textContent).toBe('Hola');
+  });
+
+  it('throws at once, naming the missing id, when the drawer markup lacks it', () => {
+    document.body.innerHTML = '';
+    expect(() => byId(document, 'cart-count')).toThrow(
+      new Error('The cart drawer has no #cart-count'),
+    );
+  });
+});
 
 describe('cart drawer view', () => {
   beforeEach(() => {
@@ -179,6 +233,34 @@ describe('cart drawer view', () => {
       unsubscribe();
     }
   });
+
+  it('shows the empty message as one paragraph with a line break, and a zero subtotal and bar', () => {
+    show();
+    const paragraph = byId(document, 'cart-lines').querySelector('p');
+    expect(paragraph?.className).toBe(
+      'py-16 text-center text-[15px] text-ink-muted',
+    );
+    expect(paragraph?.textContent).toBe(
+      'Tu carrito está vacío.Envío gratis desde $30.',
+    );
+    expect(paragraph?.querySelectorAll('br')).toHaveLength(1);
+    expect(text('cart-subtotal')).toBe('$0.00');
+    expect(text('cart-total')).toBe('$0.00');
+    expect(byId(document, 'cart-shipping-fill').style.width).toBe('0%');
+  });
+
+  it('lists the lines in cart order, with no text between the rows', () => {
+    addLine(line('a', 19));
+    addLine(line('b', 5, 2, 'Creatina'));
+    show();
+    const box = byId(document, 'cart-lines');
+    expect(
+      [...box.querySelectorAll('[data-line]')].map((row) =>
+        row.getAttribute('data-line'),
+      ),
+    ).toEqual(['a', 'b']);
+    expect(box.textContent).not.toContain(',');
+  });
 });
 
 describe('lineHtml', () => {
@@ -187,6 +269,66 @@ describe('lineHtml', () => {
     expect(
       lineHtml({ ...line('a', 19), variantTitle: 'Default' }, copy),
     ).not.toContain('Default');
+  });
+
+  it('renders a line with its image, variant, stepper and remove button exactly', () => {
+    const html = lineHtml(
+      { ...line('a', 19, 2), image: { src: '/img/whey.webp', alt: 'Whey' } },
+      copy,
+    );
+    expect(html.trimStart()).toBe(
+      [
+        '<div class="relative flex gap-4 border-b border-line py-4" data-line="a">',
+        '      <img src="/img/whey.webp" alt="" class="size-20 shrink-0 rounded-xl bg-tile object-cover" />',
+        '      <div class="min-w-0 flex-1 pr-8">',
+        '        <p class="text-[15px] font-semibold">Whey</p>',
+        '        <p class="text-[13px] text-ink-muted">Chocolate</p>',
+        '        <div class="mt-2 flex w-fit items-center rounded-full border border-line">',
+        '          <button type="button" class="px-3 py-1 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '          <span class="min-w-6 text-center text-[14px]">2</span>',
+        '          <button type="button" class="px-3 py-1 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '        </div>',
+        '      </div>',
+        '      <p class="self-end text-[15px] font-bold">$38.00</p>',
+        '      <button type="button" class="absolute right-0 top-3 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
+        '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        '      </button>',
+        '    </div>',
+      ].join('\n'),
+    );
+  });
+
+  it('renders a line without an image or a variant name with a placeholder thumbnail', () => {
+    const html = lineHtml({ ...line('a', 19), variantTitle: 'Default' }, copy);
+    expect(html.trimStart()).toBe(
+      [
+        '<div class="relative flex gap-4 border-b border-line py-4" data-line="a">',
+        '      <span class="size-20 shrink-0 rounded-xl bg-tile" aria-hidden="true"></span>',
+        '      <div class="min-w-0 flex-1 pr-8">',
+        '        <p class="text-[15px] font-semibold">Whey</p>',
+        '        ',
+        '        <div class="mt-2 flex w-fit items-center rounded-full border border-line">',
+        '          <button type="button" class="px-3 py-1 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '          <span class="min-w-6 text-center text-[14px]">1</span>',
+        '          <button type="button" class="px-3 py-1 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '        </div>',
+        '      </div>',
+        '      <p class="self-end text-[15px] font-bold">$19.00</p>',
+        '      <button type="button" class="absolute right-0 top-3 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
+        '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        '      </button>',
+        '    </div>',
+      ].join('\n'),
+    );
+  });
+
+  it('escapes the image address and the line id', () => {
+    const html = lineHtml(
+      { ...line('x"y', 19), image: { src: '/a"b.webp', alt: 'Whey' } },
+      copy,
+    );
+    expect(html).toContain('data-line="x&quot;y"');
+    expect(html).toContain('<img src="/a&quot;b.webp" alt=""');
   });
 });
 
@@ -220,6 +362,21 @@ describe('lineChange', () => {
   it('ignores a click outside a line', () => {
     document.body.innerHTML = '<p id="other">Texto</p>';
     expect(lineChange(byId(document, 'other'), lines)).toBeUndefined();
+  });
+
+  it('ignores a click on the line text, which is neither the stepper nor the remove button', () => {
+    const box = row();
+    expect(
+      lineChange(box.querySelector<HTMLElement>('p') as HTMLElement, lines),
+    ).toBeUndefined();
+  });
+
+  it('ignores a stepper click on a line that is not in the cart', () => {
+    const box = row();
+    const plus = box.querySelector<HTMLElement>(
+      '[data-qty="1"]',
+    ) as HTMLElement;
+    expect(lineChange(plus, [line('other', 19)])).toBeUndefined();
   });
 });
 
@@ -255,11 +412,80 @@ describe('lineFromControl', () => {
       'The add button has no cart line',
     );
   });
+
+  it.each(['null', '5', '"v1"', '[]', '{"variantId":5}'])(
+    'refuses the cart line %s, which is not an object with a text variant id',
+    (raw) => {
+      const control = controlIn(
+        `<button id="add" data-cart-line='${raw}'>Agregar</button>`,
+      );
+      expect(() => lineFromControl(control)).toThrow(
+        new Error('The add button has no cart line'),
+      );
+    },
+  );
 });
 
+/** Replaces a window property for one test and returns the function that puts the original back. */
+function replaceWindowProperty(name: 'matchMedia', value: unknown): () => void {
+  const own = Object.getOwnPropertyDescriptor(window, name);
+  Object.defineProperty(window, name, {
+    value,
+    configurable: true,
+    writable: true,
+  });
+  return () => {
+    if (own) Object.defineProperty(window, name, own);
+    else Reflect.deleteProperty(window, name);
+  };
+}
+
 describe('popBadge', () => {
+  const keyframes = [{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }];
+  const timing = { duration: 260, easing: 'ease-out' };
+  let restore: () => void = () => {};
+
+  afterEach(() => {
+    restore();
+    restore = () => {};
+    vi.restoreAllMocks();
+  });
+
   it('does nothing when the element has no Web Animations', () => {
     const badge = document.createElement('span');
     expect(() => popBadge(badge)).not.toThrow();
+  });
+
+  it('pops the element with the keyframes and timing when motion is allowed', () => {
+    restore = replaceWindowProperty(
+      'matchMedia',
+      vi.fn(() => ({ matches: false })),
+    );
+    const badge = document.createElement('span');
+    const animate = vi.fn();
+    Object.assign(badge, { animate });
+    popBadge(badge);
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalledWith(keyframes, timing);
+  });
+
+  it('asks the browser about the reduced-motion preference and does not pop when it is set', () => {
+    const query = vi.fn(() => ({ matches: true }));
+    restore = replaceWindowProperty('matchMedia', query);
+    const badge = document.createElement('span');
+    const animate = vi.fn();
+    Object.assign(badge, { animate });
+    popBadge(badge);
+    expect(query).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('pops the element when the browser has no media query support', () => {
+    restore = replaceWindowProperty('matchMedia', undefined);
+    const badge = document.createElement('span');
+    const animate = vi.fn();
+    Object.assign(badge, { animate });
+    popBadge(badge);
+    expect(animate).toHaveBeenCalledWith(keyframes, timing);
   });
 });

@@ -240,4 +240,132 @@ describe('initProductOrder', () => {
       ),
     ).toBe(false);
   });
+
+  it('does nothing when the product data is the JSON value null', () => {
+    const root = mountOrderBox();
+    root.dataset.product = 'null';
+    initProductOrder(root, WHATSAPP);
+    expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
+    expect(
+      el<HTMLElement>(root, '[data-add-to-cart]').hasAttribute(
+        'data-cart-line',
+      ),
+    ).toBe(false);
+  });
+
+  it('does nothing when the product lists its variants as something other than a list', () => {
+    const root = mountOrderBox();
+    root.dataset.product = JSON.stringify({ ...PRODUCT, variants: 'v-choc' });
+    initProductOrder(root, WHATSAPP);
+    expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
+    expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
+    expect(
+      el<HTMLElement>(root, '[data-add-to-cart]').hasAttribute(
+        'data-cart-line',
+      ),
+    ).toBe(false);
+  });
+
+  it('does nothing when the product has no variants', () => {
+    const root = mountOrderBox();
+    root.dataset.product = JSON.stringify({ ...PRODUCT, variants: [] });
+    initProductOrder(root, WHATSAPP);
+    expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
+    expect(
+      el<HTMLElement>(root, '[data-add-to-cart]').hasAttribute(
+        'data-cart-line',
+      ),
+    ).toBe(false);
+  });
+
+  it('starts on the first buyable variant when the first one is sold out', () => {
+    const root = mountOrderBox({
+      ...PRODUCT,
+      variants: PRODUCT.variants.filter((v) => v.id !== 'v-choc').reverse(),
+    });
+    initProductOrder(root, WHATSAPP);
+    expect(el(root, '[data-variant-current]').textContent).toBe('Vainilla');
+    expect(el(root, '[data-product-price]').textContent).toBe('$38.00');
+    expect(
+      el(root, '[data-variant-id="v-vain"]').getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      el(root, '[data-variant-id="v-oreo"]').getAttribute('aria-pressed'),
+    ).toBe('false');
+    expect(messageOf(root)).toBe(
+      'Hola\n\n• 1 × Whey Protein (Vainilla) — SKU BFP-PRO-001-VAIN — $38.00\n\nTotal: $38.00\nGracias',
+    );
+  });
+
+  it('enables the add button when the first variant can be bought', () => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP);
+    expect(
+      el<HTMLButtonElement>(root, '[data-add-to-cart] button').disabled,
+    ).toBe(false);
+  });
+
+  it('ignores a chip whose variant the product does not list, and keeps the stepper working', () => {
+    const root = mountOrderBox();
+    root.insertAdjacentHTML(
+      'afterbegin',
+      '<button type="button" data-variant-id="v-ghost" aria-pressed="false">Fantasma</button>',
+    );
+    initProductOrder(root, WHATSAPP);
+    el<HTMLButtonElement>(root, '[data-variant-id="v-ghost"]').click();
+    el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
+    expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
+    expect(el(root, '[data-quantity] output').textContent).toBe('2');
+    expect(messageOf(root)).toBe(
+      'Hola\n\n• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $90.00\n\nTotal: $90.00\nGracias',
+    );
+  });
+
+  it('works on a box with only the variant chips, without a price, link, stepper or add button', () => {
+    document.body.innerHTML = '';
+    const root = document.createElement('div');
+    root.dataset.product = JSON.stringify(PRODUCT);
+    root.innerHTML = [
+      '<button type="button" data-variant-id="v-choc" aria-pressed="false">Chocolate</button>',
+      '<button type="button" data-variant-id="v-vain" aria-pressed="false">Vainilla</button>',
+    ].join('');
+    document.body.appendChild(root);
+    initProductOrder(root, WHATSAPP);
+    el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+    expect(
+      el(root, '[data-variant-id="v-vain"]').getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      el(root, '[data-variant-id="v-choc"]').getAttribute('aria-pressed'),
+    ).toBe('false');
+  });
+
+  it('lowers the quantity with the minus button, and the message follows', () => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP);
+    const plus = el<HTMLButtonElement>(
+      root,
+      '[data-quantity] button:last-of-type',
+    );
+    plus.click();
+    plus.click();
+    el<HTMLButtonElement>(root, '[data-quantity] button:first-of-type').click();
+    expect(el(root, '[data-quantity] output').textContent).toBe('2');
+    expect(messageOf(root)).toBe(
+      'Hola\n\n• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $90.00\n\nTotal: $90.00\nGracias',
+    );
+    expect(cartLineOf(root)).toMatchObject({ quantity: 2 });
+  });
+
+  it('stops the quantity at 99', () => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP);
+    const plus = el<HTMLButtonElement>(
+      root,
+      '[data-quantity] button:last-of-type',
+    );
+    for (let i = 0; i < 120; i += 1) plus.click();
+    expect(el(root, '[data-quantity] output').textContent).toBe('99');
+    expect(cartLineOf(root)).toMatchObject({ quantity: 99 });
+  });
 });
