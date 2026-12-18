@@ -66,6 +66,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
       contact: 'Contacto',
     },
     whatsappLabel: 'WhatsApp',
+    skipLabel: 'Saltar al contenido',
     aria: {
       logo: 'BioFitPro, ir al inicio',
       nav: 'Principal',
@@ -181,6 +182,7 @@ describe('settingsSchema, one branch per group', () => {
     ['site', 'name'],
     ['cart', 'checkoutLabel'],
     ['product-card', 'ariaAdd'],
+    ['header', 'skipLabel'],
   ] as const)('refuses an empty %s text (%s)', (kind, key) => {
     const data = { ...fixtures[kind](), [key]: '' };
     expect(settingsSchema.safeParse(data).success).toBe(false);

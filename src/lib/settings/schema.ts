@@ -114,6 +114,9 @@ const headerSchema = z.object({
     })
     .describe('Labels of the main menu, in the order they show.'),
   whatsappLabel: text('Label of the WhatsApp button.'),
+  skipLabel: text(
+    'Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus.',
+  ),
   aria: z
     .object({
       logo: text('Screen-reader name of the logo link. Placeholder: {store}.'),
