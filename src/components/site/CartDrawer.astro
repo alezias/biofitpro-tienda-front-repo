@@ -31,7 +31,7 @@ const values = await getStoreValues();
       <button
         id="cart-clear"
         type="button"
-        class="hidden shrink-0 rounded-sm text-[13px] font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:shadow-focus"
+        class="hidden -mx-2 inline-flex min-h-6 shrink-0 items-center rounded-sm px-2 py-1.5 text-[13px] font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:shadow-focus"
         aria-label={cart.ariaClear}
       >
         {cart.clearLabel}
@@ -120,6 +120,7 @@ const values = await getStoreValues();
     backdrop: byId(document, 'cart-backdrop'),
     trigger: byId(document, 'cart-button'),
     openClass: 'cart-open',
+    initialFocus: byId(document, 'cart-close'),
   });
   const note = byId(document, 'cart-note');
 
