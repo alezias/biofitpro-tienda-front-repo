@@ -46,7 +46,7 @@ const total = products.length;
         {fill(copy.resultCount, { shown: total, total })}
       </p>
 
-      <div data-listing-grid class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
+      <div data-listing-grid data-reveal class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
         {products.map((product, index) => (
           <div data-listing-card data-index={index} data-price={product.price.amount}>
             <ProductCard product={product} headingLevel={2} />

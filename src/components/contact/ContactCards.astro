@@ -83,7 +83,7 @@ const cards: ContactCard[] = [
 ];
 ---
 
-<ul data-reveal class="grid gap-4 sm:grid-cols-2">
+<ul data-reveal-group class="grid gap-4 sm:grid-cols-2">
   {
     cards.map((card) => {
       const tone = card.highlight ? 'text-on-whatsapp' : 'text-ink';

@@ -17,8 +17,8 @@ assertCatalogLinks(
 );
 ---
 
-<Layout title={fillStore(T.meta.title ?? '', values)}>
-  <section class="mx-auto max-w-2xl px-5 py-24 text-center">
+<Layout motion="rich" title={fillStore(T.meta.title ?? '', values)}>
+  <section data-reveal-group class="mx-auto max-w-2xl px-5 py-24 text-center">
     <h1 class="font-display text-[clamp(40px,7vw,72px)] font-extrabold tracking-tight">{T.title}</h1>
     <p class="mt-4 text-[16px] text-muted">{T.text}</p>
     <div class="mt-8 flex justify-center gap-3">

@@ -1,13 +1,24 @@
 /**
- * Scroll reveals: each element marked with data-reveal rises 12 px and fades in the first time
- * it enters the screen. The markup ships visible, so the content never depends on JavaScript;
- * the script only marks what it observes as pending, then shown. Reduced motion leaves every
- * element visible and observes nothing.
+ * Reveals: each marked element fades up the first time it is on screen, including the ones already
+ * in view when the page loads. Mark an element with data-reveal, or mark a list or grid with
+ * data-reveal-group and each of its direct children is revealed on its own, one after another.
+ * Never nest one marked element inside another: their rises would add up.
+ *
+ * Elements that become visible in the same moment (the top of the page on load, a row of cards
+ * entering the screen) start 70 ms apart, up to five steps, so they arrive as a sequence. Distance
+ * and duration are not set here: the page's data-motion value picks them in the stylesheet.
+ *
+ * The markup ships visible, so the content never depends on JavaScript; the script marks what it
+ * observes as pending, then shown. Reduced motion leaves every element visible and observes nothing.
  */
 
-const REVEAL_SELECTOR = '[data-reveal]';
+const REVEAL_SELECTOR = '[data-reveal], [data-reveal-group] > *';
 export const REVEAL_PENDING = 'pending';
 export const REVEAL_SHOWN = 'shown';
+/** The gap between two elements revealed in the same moment, in milliseconds. */
+export const REVEAL_STEP_MS = 70;
+/** The most steps a sequence grows to; later elements share the last delay. */
+export const REVEAL_MAX_STEPS = 5;
 
 /** The part of IntersectionObserver the reveal needs: a constructor and the two observer methods. */
 export type IntersectionObserverFactory = new (
@@ -31,7 +42,7 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-/** Reveals the marked elements under `root`, once each, as they scroll into view. */
+/** Reveals the marked elements under `root`, once each, as they come into view. */
 export function initReveal(options: RevealOptions = {}): void {
   const root = options.root ?? document;
   const targets = Array.from(
@@ -54,20 +65,36 @@ export function initReveal(options: RevealOptions = {}): void {
     return;
   }
 
-  const pending = targets.filter(
-    (target) => !(target.getBoundingClientRect().top < window.innerHeight),
-  );
-  if (pending.length === 0) return;
+  let remaining = targets.length;
+  const show = (target: HTMLElement, step: number): void => {
+    target.style.setProperty(
+      '--reveal-delay',
+      `${Math.min(step, REVEAL_MAX_STEPS) * REVEAL_STEP_MS}ms`,
+    );
+    target.setAttribute('data-reveal', REVEAL_SHOWN);
+  };
 
-  let remaining = pending.length;
   const observer = new Observer(
     (entries) => {
       if (remaining === 0) return;
+      // An entry arrives with the others of its moment: they start in document order, one step apart.
+      // An element already above the screen (the page opened scrolled down) shows at once, uncounted.
+      const arriving: HTMLElement[] = [];
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
         const target = entry.target as HTMLElement;
         if (target.getAttribute('data-reveal') === REVEAL_SHOWN) continue;
-        target.setAttribute('data-reveal', REVEAL_SHOWN);
+        if (entry.isIntersecting) {
+          arriving.push(target);
+          continue;
+        }
+        if (entry.boundingClientRect.top >= 0) continue;
+        show(target, 0);
+        observer.unobserve(target);
+        remaining -= 1;
+      }
+      arriving.sort((a, b) => targets.indexOf(a) - targets.indexOf(b));
+      for (const [step, target] of arriving.entries()) {
+        show(target, step);
         observer.unobserve(target);
         remaining -= 1;
       }
@@ -75,7 +102,7 @@ export function initReveal(options: RevealOptions = {}): void {
     },
     { threshold: 0, rootMargin: '0px 0px -10% 0px' },
   );
-  for (const target of pending) {
+  for (const target of targets) {
     target.setAttribute('data-reveal', REVEAL_PENDING);
     observer.observe(target);
   }

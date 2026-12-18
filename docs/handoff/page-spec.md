@@ -116,12 +116,12 @@ Desktop: 480 px drawer from the right. Mobile: sheet from the bottom, full width
 
 ## Motion and interactions (proposal)
 Static artboards cannot show motion, so it is specified here. Prefer CSS only (transitions, `@keyframes`, `animation-timeline`/IntersectionObserver for reveals), no animation library. Use the vitanexa.framer.ai reference for feel when building, within these rules; all of it respects `prefers-reduced-motion`.
-- Durations: 150–200 ms for hover and press, 400–600 ms for reveals; easing `cubic-bezier(.2,.7,.2,1)`.
+- Durations: 150–200 ms for hover and press, 500–700 ms for reveals; easing `cubic-bezier(.2,.7,.2,1)`.
 - Buttons: hover lifts 1 px with a slightly stronger shadow; press scales to .98. WhatsApp button: no pulse.
 - Product card: hover raises 4 px, image scales to 1.04 inside its clipped frame, "+" button fills.
 - Category tiles: arrow chip slides 4 px right on hover.
 - Hero: packshots fade and rise 16 px on load (staggered 80 ms); price card follows. Lifestyle variant: slow 12 s zoom-in (scale 1 → 1.04) on the photo.
-- Sections: fade-up 12 px on first scroll into view, once. Numbered "Cómo pedir" items stagger.
+- Reveals: one fade-up (rise and fade, same easing) on every page, once, the first time an element is on screen. Elements already in view when the page loads animate too, in sequence. Each page sets one intensity: rich (Inicio, Nosotros, Contacto, 404) rises 28 px over 700 ms; calm (Tienda, categories, combos, product) rises 14 px over 500 ms. Rich pages reveal each section heading as one block, then its cards, steps and questions one after another; calm pages reveal only the large blocks (page header, product grid, product photo and details, related products), never every card. Elements that appear together start 70 ms apart, at most five steps (350 ms). Reduced motion shows everything at once, without movement.
 - Header: becomes sticky with a bottom border after 8 px scroll; mobile menu slides down.
 - Cart: drawer slides in from the right (bottom sheet on mobile) over a dimming overlay; cart badge does one small pop when an item is added; free-shipping bar fills with an animated width.
 - FAQ: `<details>` open with a height transition; plus icon rotates to minus.
