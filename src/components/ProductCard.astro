@@ -16,9 +16,12 @@ import Icon from './icons/Icon.astro';
 
 interface Props {
   product: Product;
+  /** The card title's heading level: 3 under a section heading (the default), 2 on a listing whose only heading is the h1. */
+  headingLevel?: 2 | 3;
 }
 
-const { product } = Astro.props;
+const { product, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const T = await getSettings('product-card');
 const img = product.images[0];
 const badges = cardBadges(product);
@@ -87,9 +90,9 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
         <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
       )
     }
-    <h3 class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
+    <Heading class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
       <a href={routes.product(product.handle)} class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{product.title}</a>
-    </h3>
+    </Heading>
     {meta && <p class="mt-1 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
     <div class="mt-auto flex items-center justify-between gap-2 pt-3">
