@@ -168,6 +168,26 @@ describe('toProduct', () => {
     expect(bare.images).toEqual([{ src: '/_astro/y.webp', alt: 'y' }]);
   });
 
+  it('drops blank items from the text lists, as a form leaves them', () => {
+    const p = toProduct(
+      productEntry('x', {
+        tags: ['vegano', '', '  '],
+        categories: ['', { collection: 'categories', id: 'proteinas' }, ' '],
+        benefits: ['', 'Energía', ' \t', 'Fuerza'],
+        includes: [' ', 'Whey'],
+      }),
+    );
+    expect(p.tags).toEqual(['vegano']);
+    expect(p.collectionHandles).toEqual(['proteinas']);
+    expect(p.benefits).toEqual(['Energía', 'Fuerza']);
+    expect(p.includes).toEqual(['Whey']);
+  });
+
+  it('keeps an item with text around spaces as it is', () => {
+    const p = toProduct(productEntry('x', { benefits: [' a b '] }));
+    expect(p.benefits).toEqual([' a b ']);
+  });
+
   it('derives plain text from the Markdown body', () => {
     const p = toProduct(
       productEntry(

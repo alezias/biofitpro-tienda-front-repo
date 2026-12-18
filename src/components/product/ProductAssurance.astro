@@ -1,16 +1,16 @@
 ---
 /** The assurance row under the product info: short promises with an icon, from the page copy. An empty list draws nothing. */
 import type { Page } from '../../lib/pages';
-import { fill } from '../../lib/text';
+import { fillStore, type StoreValues } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 
 interface Props {
   items: Page<'product'>['assurance'];
-  /** The free-shipping amount, as the copy shows it, e.g. "$30". */
-  threshold: string;
+  /** The values the copy names by placeholder, such as {threshold}. */
+  values: StoreValues;
 }
 
-const { items, threshold } = Astro.props;
+const { items, values } = Astro.props;
 ---
 
 {
@@ -19,7 +19,7 @@ const { items, threshold } = Astro.props;
       {items.map((item) => (
         <li class="flex items-center gap-2.5 text-[14px] font-medium leading-5 text-ink-muted">
           <Icon name={item.icon} size={20} class="text-primary" />
-          {fill(item.text, { threshold })}
+          {fillStore(item.text, values)}
         </li>
       ))}
     </ul>

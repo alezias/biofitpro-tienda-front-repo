@@ -57,7 +57,7 @@ export const productSchema = () =>
               'Icon before the text: truck, clock, shield, check or phone.',
             ),
           text: text(
-            'A short promise, e.g. "Quito: mismo día". {threshold} becomes the free-shipping amount.',
+            'A short promise, e.g. "Quito: mismo día". Placeholders: {threshold}, {surcharge}, {store}.',
           ),
         }),
       )

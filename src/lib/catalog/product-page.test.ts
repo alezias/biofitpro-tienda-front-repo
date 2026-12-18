@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Product } from '../commerce/types';
-import { productFacts, relatedProducts } from './product-page';
+import { productCrumbs, productFacts, relatedProducts } from './product-page';
 
 const makeProduct = (handle: string, collectionHandles: string[]): Product =>
   ({
@@ -15,6 +15,29 @@ const makeProduct = (handle: string, collectionHandles: string[]): Product =>
     tags: [],
     collectionHandles,
   }) as Product;
+
+describe('productCrumbs', () => {
+  it('goes from home through the category to the product', () => {
+    expect(
+      productCrumbs(
+        { title: 'Whey Protein' },
+        { title: 'Proteínas', handle: 'proteinas' },
+        'Inicio',
+      ),
+    ).toEqual([
+      { label: 'Inicio', href: '/' },
+      { label: 'Proteínas', href: '/tienda/proteinas/' },
+      { label: 'Whey Protein' },
+    ]);
+  });
+
+  it('skips the category step when the product has none', () => {
+    expect(productCrumbs({ title: 'Whey Protein' }, null, 'Inicio')).toEqual([
+      { label: 'Inicio', href: '/' },
+      { label: 'Whey Protein' },
+    ]);
+  });
+});
 
 describe('productFacts', () => {
   it.each([

@@ -73,7 +73,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
                 fetchpriority={index === 0 ? 'high' : 'auto'}
                 sizes="(min-width: 768px) 420px, 290px"
                 class:list={[
-                  'absolute drop-shadow-[0_18px_14px_rgba(28,36,25,0.2)]',
+                  'absolute drop-shadow-packshot',
                   index === 0
                     ? 'left-1/2 top-[70px] z-[2] h-auto w-[290px] -translate-x-1/2 md:left-auto md:right-9 md:top-[116px] md:w-[420px] md:translate-x-0'
                     : 'right-0 top-[130px] z-[3] h-[130px] w-auto md:-right-1 md:top-[206px] md:h-[206px]',
