@@ -267,6 +267,12 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 - **Do:** keep the cart provider-neutral: the drawer renders cart state and calls the checkout adapter (`commerce.checkoutUrl` today, the WhatsApp adapter), so a Shopify or payment checkout later replaces the adapter, not the drawer. All drawer copy from the `cart` settings document (4.1a) through `data-*`. `CartDrawer.astro` and `src/lib/ui/cart-view.ts` per design: 480 px right drawer, bottom sheet on mobile, free-shipping bar (`shipping.ts`), lines with thumbnail, variant text, stepper, line total, subtotal, shipping ("Gratis" or "Se confirma por WhatsApp"), total, "Enviar pedido por WhatsApp", "Seguir comprando", payment note (6 % card/PayPal). Message tests of PHASE-1-DESIGN 2.4. Cart badge pop on add. Import `src/lib/cart.ts` one way only in `CartDrawer.astro` (4.4a: it is imported both statically and dynamically, a build warning).
 - **Done when:** message tests pass; a happy-dom test of `cart-view.ts` (add, change qty, remove, threshold crossing); manual: a 3-item cart opens `wa.me/593986424406` with the right message; screenshots match `carrito-*.png`.
 
+#### 2.5b Cart drawer "Vaciar" button — after 4.3a · S · user merges
+
+- **Why:** the user wants the empty-cart button back (2.5a removed it, reading the page-spec header as title + close only; decided by the user 2026-12-17).
+- **Do:** a small "Vaciar" text button in the cart drawer header (beside the title, before close), shown only when the cart has lines. It empties the cart and re-renders the empty state; focus moves to the close button. Label and aria text from the `cart` settings document (restore `clearLabel` / `ariaClear` keys), reaching the script through the existing `data-cart-copy`. No confirmation dialog.
+- **Done when:** a happy-dom test in `cart-view` (button hidden when empty, shown with lines, click empties the cart and storage, badge hidden); schema test for the two keys; screenshots of the drawer header at 390 and 1440.
+
 #### 2.6a Contacto — after 1.6a, 1.2a · S
 
 - **Why:** page-spec section 5.
