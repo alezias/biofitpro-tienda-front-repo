@@ -265,7 +265,9 @@ body.nav-open {
   }
 }
 
-/* FAQ: the answer unfolds to its height and the plus rotates into a minus. */
+/* FAQ: the answer unfolds to its height and the plus rotates into a minus.
+   ::details-content and interpolate-size are Chromium-only; elsewhere the
+   FAQ opens without a height transition. */
 .faq-details {
   interpolate-size: allow-keywords;
 }

@@ -54,7 +54,12 @@ export function initReveal(options: RevealOptions = {}): void {
     return;
   }
 
-  let remaining = targets.length;
+  const pending = targets.filter(
+    (target) => !(target.getBoundingClientRect().top < window.innerHeight),
+  );
+  if (pending.length === 0) return;
+
+  let remaining = pending.length;
   const observer = new Observer(
     (entries) => {
       if (remaining === 0) return;
@@ -68,9 +73,9 @@ export function initReveal(options: RevealOptions = {}): void {
       }
       if (remaining === 0) observer.disconnect();
     },
-    { threshold: 0.1 },
+    { threshold: 0, rootMargin: '0px 0px -10% 0px' },
   );
-  for (const target of targets) {
+  for (const target of pending) {
     target.setAttribute('data-reveal', REVEAL_PENDING);
     observer.observe(target);
   }

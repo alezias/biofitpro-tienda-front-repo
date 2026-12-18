@@ -52,6 +52,28 @@ function entry(
   return { target, isIntersecting } as IntersectionObserverEntry;
 }
 
+function rect(top: number): DOMRect {
+  return {
+    x: 0,
+    y: top,
+    top,
+    left: 0,
+    right: 100,
+    bottom: top + 100,
+    width: 100,
+    height: 100,
+    toJSON: () => ({}),
+  };
+}
+
+/** Places an element below the visible viewport so the reveal leaves it pending. */
+function offscreen(element: HTMLElement): HTMLElement {
+  vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(
+    rect(window.innerHeight + 100),
+  );
+  return element;
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -60,9 +82,9 @@ afterEach(() => {
 describe('initReveal', () => {
   it('marks every target pending and observes each until it enters the screen', () => {
     const root = document.createElement('div');
-    const first = document.createElement('section');
+    const first = offscreen(document.createElement('section'));
     first.setAttribute('data-reveal', '');
-    const second = document.createElement('section');
+    const second = offscreen(document.createElement('section'));
     second.setAttribute('data-reveal', '');
     const other = document.createElement('div');
     root.append(first, second, other);
@@ -71,7 +93,10 @@ describe('initReveal', () => {
     initReveal({ root, Observer, reducedMotion: false });
 
     expect(state.constructed).toBe(1);
-    expect(state.options).toEqual({ threshold: 0.1 });
+    expect(state.options).toEqual({
+      threshold: 0,
+      rootMargin: '0px 0px -10% 0px',
+    });
     expect(state.observed).toEqual([first, second]);
     expect(first.getAttribute('data-reveal')).toBe(REVEAL_PENDING);
     expect(second.getAttribute('data-reveal')).toBe(REVEAL_PENDING);
@@ -82,7 +107,7 @@ describe('initReveal', () => {
 
   it('shows a target once when it intersects and ignores reports for it afterwards', () => {
     const root = document.createElement('div');
-    const target = document.createElement('section');
+    const target = offscreen(document.createElement('section'));
     target.setAttribute('data-reveal', '');
     root.append(target);
     const { Observer, state } = fakeObserver();
@@ -104,8 +129,8 @@ describe('initReveal', () => {
 
   it('disconnects only after the last observed target is shown', () => {
     const root = document.createElement('div');
-    const first = document.createElement('section');
-    const second = document.createElement('section');
+    const first = offscreen(document.createElement('section'));
+    const second = offscreen(document.createElement('section'));
     first.setAttribute('data-reveal', '');
     second.setAttribute('data-reveal', '');
     root.append(first, second);
@@ -161,8 +186,45 @@ describe('initReveal', () => {
     expect(state.observed).toEqual([]);
   });
 
-  it('uses the document root by default', () => {
+  it('leaves a target already in the viewport visible and observes only the rest', () => {
+    const root = document.createElement('div');
+    const onscreen = document.createElement('section');
+    onscreen.setAttribute('data-reveal', '');
+    vi.spyOn(onscreen, 'getBoundingClientRect').mockReturnValue(
+      rect(window.innerHeight - 100),
+    );
+    const below = offscreen(document.createElement('section'));
+    below.setAttribute('data-reveal', '');
+    root.append(onscreen, below);
+    const { Observer, state } = fakeObserver();
+
+    initReveal({ root, Observer, reducedMotion: false });
+
+    expect(state.constructed).toBe(1);
+    expect(state.observed).toEqual([below]);
+    expect(onscreen.getAttribute('data-reveal')).toBe('');
+    expect(below.getAttribute('data-reveal')).toBe(REVEAL_PENDING);
+  });
+
+  it('does not create an observer when every target is already in the viewport', () => {
+    const root = document.createElement('div');
     const target = document.createElement('section');
+    target.setAttribute('data-reveal', '');
+    vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(
+      rect(window.innerHeight - 100),
+    );
+    root.append(target);
+    const { Observer, state } = fakeObserver();
+
+    initReveal({ root, Observer, reducedMotion: false });
+
+    expect(state.constructed).toBe(0);
+    expect(state.observed).toEqual([]);
+    expect(target.getAttribute('data-reveal')).toBe('');
+  });
+
+  it('uses the document root by default', () => {
+    const target = offscreen(document.createElement('section'));
     target.setAttribute('data-reveal', '');
     document.body.append(target);
     const { Observer, state } = fakeObserver();
@@ -178,7 +240,7 @@ describe('initReveal', () => {
 
   it('uses the browser IntersectionObserver by default', () => {
     const root = document.createElement('div');
-    const target = document.createElement('section');
+    const target = offscreen(document.createElement('section'));
     target.setAttribute('data-reveal', '');
     root.append(target);
     const { Observer, state } = fakeObserver();
@@ -210,7 +272,7 @@ describe('initReveal', () => {
 
   it('observes when matchMedia reports no reduced-motion preference', () => {
     const root = document.createElement('div');
-    const target = document.createElement('section');
+    const target = offscreen(document.createElement('section'));
     target.setAttribute('data-reveal', '');
     root.append(target);
     const { Observer, state } = fakeObserver();
@@ -227,7 +289,7 @@ describe('initReveal', () => {
 
   it('treats a missing reduced-motion query as no preference', () => {
     const root = document.createElement('div');
-    const target = document.createElement('section');
+    const target = offscreen(document.createElement('section'));
     target.setAttribute('data-reveal', '');
     root.append(target);
     const { Observer, state } = fakeObserver();
