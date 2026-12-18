@@ -288,11 +288,17 @@ body.nav-open {
   }
 }
 
-/* Reveals: one fade-up for every page. The markup ships visible; the reveal
-   script marks elements pending, then shown, as they come into view (the ones
-   already in view on load included). Each page sets its intensity on <main>:
-   calm (shop and product pages) moves 14 px over 500 ms, rich (copy pages)
-   28 px over 700 ms. The delay of each element is set by the script. */
+/* Reveals: one fade-up for every page. The markup ships visible. A head script
+   sets the js-reveal flag on <html> only when scripting runs, the visitor has no
+   reduced-motion preference and IntersectionObserver exists; while the flag is
+   on, every reveal target that is not yet shown starts hidden, so nothing paints
+   and then vanishes. The reveal script then takes over: it marks elements
+   pending, then shown, as they come into view (the ones already in view on load
+   included) and removes the flag. The head script removes the flag after 2 s,
+   so a script that never runs leaves everything visible. Each page sets its
+   intensity on <main>: calm (shop and product pages) moves 14 px over 500 ms,
+   rich (copy pages) 28 px over 700 ms. The delay of each element is set by the
+   script. */
 :root,
 [data-motion="calm"] {
   --reveal-distance: 14px;
@@ -302,7 +308,9 @@ body.nav-open {
   --reveal-distance: 28px;
   --reveal-duration: 700ms;
 }
-[data-reveal="pending"] {
+[data-reveal="pending"],
+.js-reveal [data-reveal]:not([data-reveal="shown"]),
+.js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
   opacity: 0;
   transform: translateY(var(--reveal-distance));
 }
@@ -396,7 +404,9 @@ body.nav-open {
   }
   [data-reveal],
   [data-reveal="pending"],
-  [data-reveal="shown"] {
+  [data-reveal="shown"],
+  .js-reveal [data-reveal]:not([data-reveal="shown"]),
+  .js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
     opacity: 1;
     transform: none;
     transition: none;

@@ -17,6 +17,7 @@ import {
   valuesOf,
   whatsappForBrowser,
 } from '../lib/settings';
+import { REVEAL_PREHIDE_SCRIPT } from '../lib/ui/reveal';
 import { getImage } from 'astro:assets';
 import shareImage from '../assets/pages/hero.jpg';
 
@@ -88,6 +89,8 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
         if (localStorage.getItem('biofitpro-theme') === 'dark') document.documentElement.classList.add('dark');
       } catch {}
     </script>
+    {/* Hides the reveal targets from the first paint and gives up after 2 s; see src/lib/ui/reveal.ts. */}
+    <script is:inline set:html={REVEAL_PREHIDE_SCRIPT} />
     <slot name="head" />
   </head>
   <body

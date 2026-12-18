@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { ICON_NAMES } from '../../lib/commerce/icons';
 import { ICON_PATHS, type IconName, UI_ICON_NAMES } from './icon-paths';
@@ -91,7 +92,20 @@ describe('icon set', () => {
     const filled = Object.entries(ICON_PATHS)
       .filter(([, icon]) => 'filled' in icon && icon.filled === true)
       .map(([name]) => name);
-    expect(filled).toEqual(['whatsapp', 'tiktok']);
+    expect([...filled].sort()).toEqual(['tiktok', 'whatsapp']);
+  });
+
+  it('keeps the upstream Bootstrap path of the WhatsApp glyph, scaled to the icon grid', () => {
+    const paths: readonly { d: string; transform?: string }[] =
+      ICON_PATHS.whatsapp.paths;
+    expect(paths).toHaveLength(1);
+    expect(paths[0]?.transform).toBe('translate(3 3) scale(1.125)');
+    const d = paths[0]?.d ?? '';
+    expect(d.startsWith('M13.601 2.326')).toBe(true);
+    expect(d).toHaveLength(1041);
+    expect(createHash('sha256').update(d).digest('hex')).toBe(
+      'cdde7e9a4b721f7d04262fef48fbcaa80ded1e20492abc27c929e5a47a3fc205',
+    );
   });
 
   it('tilts the capsule of the vitamins icon and leaves its stroke upright', () => {

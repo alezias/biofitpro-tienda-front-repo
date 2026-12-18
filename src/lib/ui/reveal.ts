@@ -8,8 +8,14 @@
  * entering the screen) start 70 ms apart, up to five steps, so they arrive as a sequence. Distance
  * and duration are not set here: the page's data-motion value picks them in the stylesheet.
  *
- * The markup ships visible, so the content never depends on JavaScript; the script marks what it
- * observes as pending, then shown. Reduced motion leaves every element visible and observes nothing.
+ * The markup ships visible, so the content never depends on JavaScript. When scripting runs and
+ * the visitor has no reduced-motion preference, a tiny inline script in the document head sets the
+ * REVEAL_FLAG_CLASS flag on <html>, and the stylesheet hides the marked elements from the first
+ * paint, so nothing paints and then vanishes while this module loads. This module then takes over:
+ * it marks what it observes as pending, then shown, and removes the flag in the same task, so the
+ * hand-over never paints. The head script also removes the flag after REVEAL_FLAG_TIMEOUT_MS, so a
+ * module that is blocked, slow or broken can never leave content hidden. Reduced motion leaves every
+ * element visible and observes nothing.
  */
 
 const REVEAL_SELECTOR = '[data-reveal], [data-reveal-group] > *';
@@ -19,6 +25,17 @@ export const REVEAL_SHOWN = 'shown';
 export const REVEAL_STEP_MS = 70;
 /** The most steps a sequence grows to; later elements share the last delay. */
 export const REVEAL_MAX_STEPS = 5;
+/** The class on <html> that hides the marked elements until this module takes over. */
+export const REVEAL_FLAG_CLASS = 'js-reveal';
+/** How long the flag may stay on before the head script removes it, in milliseconds. */
+export const REVEAL_FLAG_TIMEOUT_MS = 2000;
+
+/**
+ * The script that sits inline in the document head. Only when scripting runs, IntersectionObserver
+ * exists and the visitor has no reduced-motion preference does it set the flag; the timer, armed
+ * first, removes it again so nothing can stay hidden. Any error leaves the flag unset.
+ */
+export const REVEAL_PREHIDE_SCRIPT = `try{var d=document.documentElement;if('IntersectionObserver' in window&&(typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches)){setTimeout(function(){d.classList.remove('${REVEAL_FLAG_CLASS}')},${REVEAL_FLAG_TIMEOUT_MS});d.classList.add('${REVEAL_FLAG_CLASS}')}}catch(e){}`;
 
 /** The part of IntersectionObserver the reveal needs: a constructor and the two observer methods. */
 export type IntersectionObserverFactory = new (
@@ -33,6 +50,8 @@ export interface RevealOptions {
   Observer?: IntersectionObserverFactory | null;
   /** Whether the visitor asked for reduced motion. Read from matchMedia when omitted. */
   reducedMotion?: boolean;
+  /** The element that carries REVEAL_FLAG_CLASS. The document element when omitted. */
+  flagElement?: Element;
 }
 
 function prefersReducedMotion(): boolean {
@@ -42,18 +61,35 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-/** Reveals the marked elements under `root`, once each, as they come into view. */
+/** Marks every target under `root` as shown. */
+function showAll(root: ParentNode): void {
+  for (const target of root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR))
+    target.setAttribute('data-reveal', REVEAL_SHOWN);
+}
+
+/**
+ * Reveals the marked elements under `root`, once each, as they come into view. Takes over from the
+ * head script's flag: the flag is removed when this returns, and if setup throws, every target is
+ * shown before the error propagates.
+ */
 export function initReveal(options: RevealOptions = {}): void {
   const root = options.root ?? document;
+  const flagElement = options.flagElement ?? document.documentElement;
+  try {
+    observeTargets(root, options);
+  } catch (error) {
+    showAll(root);
+    throw error;
+  } finally {
+    flagElement.classList.remove(REVEAL_FLAG_CLASS);
+  }
+}
+
+function observeTargets(root: ParentNode, options: RevealOptions): void {
   const targets = Array.from(
     root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR),
   );
   if (targets.length === 0) return;
-
-  const showAll = (): void => {
-    for (const target of targets)
-      target.setAttribute('data-reveal', REVEAL_SHOWN);
-  };
 
   const reduced = options.reducedMotion ?? prefersReducedMotion();
   const Observer =
@@ -61,7 +97,7 @@ export function initReveal(options: RevealOptions = {}): void {
       ? (globalThis.IntersectionObserver ?? null)
       : options.Observer;
   if (reduced || !Observer) {
-    showAll();
+    showAll(root);
     return;
   }
 

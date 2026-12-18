@@ -3,8 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type IntersectionObserverFactory,
   initReveal,
+  REVEAL_FLAG_CLASS,
+  REVEAL_FLAG_TIMEOUT_MS,
   REVEAL_MAX_STEPS,
   REVEAL_PENDING,
+  REVEAL_PREHIDE_SCRIPT,
   REVEAL_SHOWN,
   REVEAL_STEP_MS,
 } from './reveal';
@@ -406,5 +409,167 @@ describe('initReveal', () => {
       if (original) Object.defineProperty(window, 'matchMedia', original);
       else Reflect.deleteProperty(window, 'matchMedia');
     }
+  });
+});
+
+describe('the reveal flag', () => {
+  /** An element standing in for <html>, with the flag already on, as the head script leaves it. */
+  function flagged(): Element {
+    const element = document.createElement('html');
+    element.classList.add(REVEAL_FLAG_CLASS);
+    return element;
+  }
+
+  it('is removed once the reveal has taken over, with the targets marked pending', () => {
+    const { root, items } = markedRoot(2);
+    const { Observer } = fakeObserver();
+    const flagElement = flagged();
+
+    initReveal({ root, Observer, reducedMotion: false, flagElement });
+
+    expect(flagElement.classList.contains(REVEAL_FLAG_CLASS)).toBe(false);
+    expect(items.map((item) => item.getAttribute('data-reveal'))).toEqual([
+      REVEAL_PENDING,
+      REVEAL_PENDING,
+    ]);
+  });
+
+  it.each([
+    ['reduced motion', { reducedMotion: true }],
+    ['no IntersectionObserver', { reducedMotion: false, Observer: null }],
+  ])('is removed and every target shown under %s', (_label, options) => {
+    const { root, items } = markedRoot(2);
+    const flagElement = flagged();
+
+    initReveal({ root, flagElement, ...options });
+
+    expect(flagElement.classList.contains(REVEAL_FLAG_CLASS)).toBe(false);
+    expect(items.map((item) => item.getAttribute('data-reveal'))).toEqual([
+      REVEAL_SHOWN,
+      REVEAL_SHOWN,
+    ]);
+  });
+
+  it('is removed when the page has nothing to reveal', () => {
+    const root = document.createElement('div');
+    const flagElement = flagged();
+
+    initReveal({ root, flagElement, reducedMotion: false });
+
+    expect(flagElement.classList.contains(REVEAL_FLAG_CLASS)).toBe(false);
+  });
+
+  it('is removed from the document element by default', () => {
+    document.documentElement.classList.add(REVEAL_FLAG_CLASS);
+    const { root } = markedRoot(1);
+    const { Observer } = fakeObserver();
+
+    initReveal({ root, Observer, reducedMotion: false });
+
+    expect(document.documentElement.classList.contains(REVEAL_FLAG_CLASS)).toBe(
+      false,
+    );
+  });
+
+  it('shows every target, removes the flag and rethrows when the observer cannot be set up', () => {
+    const { root, items } = markedRoot(2);
+    const flagElement = flagged();
+    const Observer = class {
+      constructor() {
+        throw new Error('no observer');
+      }
+    } as unknown as IntersectionObserverFactory;
+
+    expect(() =>
+      initReveal({ root, Observer, reducedMotion: false, flagElement }),
+    ).toThrow('no observer');
+
+    expect(flagElement.classList.contains(REVEAL_FLAG_CLASS)).toBe(false);
+    expect(items.map((item) => item.getAttribute('data-reveal'))).toEqual([
+      REVEAL_SHOWN,
+      REVEAL_SHOWN,
+    ]);
+  });
+});
+
+describe('the head script', () => {
+  interface Page {
+    classes: Set<string>;
+    timers: { run: () => void; delay: number }[];
+  }
+
+  /** Runs the head script against a fake page and reports what it left behind. */
+  function runScript(options: {
+    observer?: boolean;
+    reduced?: boolean;
+    matchMedia?: boolean;
+    throwOnTimer?: boolean;
+  }): Page {
+    const page: Page = { classes: new Set(), timers: [] };
+    const documentStub = {
+      documentElement: {
+        classList: {
+          add: (name: string) => page.classes.add(name),
+          remove: (name: string) => page.classes.delete(name),
+        },
+      },
+    };
+    const windowStub: Record<string, unknown> =
+      options.observer === false ? {} : { IntersectionObserver: class {} };
+    const queries: string[] = [];
+    const matchMedia =
+      options.matchMedia === false
+        ? undefined
+        : (query: string) => {
+            queries.push(query);
+            return { matches: options.reduced === true };
+          };
+    const setTimeoutStub = (run: () => void, delay: number): void => {
+      if (options.throwOnTimer) throw new Error('no timers');
+      page.timers.push({ run, delay });
+    };
+    new Function(
+      'window',
+      'document',
+      'matchMedia',
+      'setTimeout',
+      REVEAL_PREHIDE_SCRIPT,
+    )(windowStub, documentStub, matchMedia, setTimeoutStub);
+    return page;
+  }
+
+  it('sets the flag when scripting runs, the observer exists and motion is allowed', () => {
+    const page = runScript({});
+    expect(page.classes).toEqual(new Set([REVEAL_FLAG_CLASS]));
+  });
+
+  it('removes the flag by itself after two seconds, so nothing can stay hidden', () => {
+    const page = runScript({});
+    expect(REVEAL_FLAG_TIMEOUT_MS).toBe(2000);
+    expect(page.timers.map((timer) => timer.delay)).toEqual([2000]);
+    page.timers[0]?.run();
+    expect(page.classes.size).toBe(0);
+  });
+
+  it('leaves the flag off when the visitor prefers reduced motion', () => {
+    const page = runScript({ reduced: true });
+    expect(page.classes.size).toBe(0);
+    expect(page.timers).toEqual([]);
+  });
+
+  it('leaves the flag off where there is no IntersectionObserver', () => {
+    const page = runScript({ observer: false });
+    expect(page.classes.size).toBe(0);
+    expect(page.timers).toEqual([]);
+  });
+
+  it('treats a missing matchMedia as no preference', () => {
+    const page = runScript({ matchMedia: false });
+    expect(page.classes).toEqual(new Set([REVEAL_FLAG_CLASS]));
+  });
+
+  it('leaves the flag off and throws nothing when the timer cannot be armed', () => {
+    const page = runScript({ throwOnTimer: true });
+    expect(page.classes.size).toBe(0);
   });
 });

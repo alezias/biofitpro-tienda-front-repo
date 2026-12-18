@@ -56,6 +56,9 @@ describe('isImageMetadata', () => {
     ['an object with only a path', { src: '/b.jpg' }],
     ['a missing height', { src: '/b.jpg', width: 1792 }],
     ['a missing width', { src: '/b.jpg', height: 1344 }],
+    ['null', null as unknown as string],
+    ['a NaN width', { src: '/b.jpg', width: Number.NaN, height: 1344 }],
+    ['an Infinity height', { src: '/b.jpg', width: 1792, height: Infinity }],
   ])('rejects %s', (_label, src) => {
     expect(isImageMetadata(src)).toBe(false);
   });
