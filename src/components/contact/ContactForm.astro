@@ -69,12 +69,12 @@ const hasPhone = whatsappPhone(whatsapp.phone) !== '';
   }
 </script>
 
-<section data-reveal class="rounded-card border border-line bg-surface-raised p-6 shadow-card sm:p-8">
+<section data-reveal class="rounded-card border border-line bg-surface-raised p-6 shadow-card sm:p-8 lg:flex lg:flex-col lg:self-stretch">
   <h2 class="font-heading text-[28px] leading-8 font-medium italic tracking-[-0.01em] text-ink">
     {copy.title}
   </h2>
   <form
-    class="mt-6 flex flex-col gap-5"
+    class="mt-6 flex flex-col gap-5 lg:flex-1"
     novalidate
     data-contact-form
     data-phone={whatsapp.phone}
@@ -109,10 +109,11 @@ const hasPhone = whatsappPhone(whatsapp.phone) !== '';
         </p>
       </div>
     </div>
-    <div class="flex min-w-0 flex-col gap-1.5">
+    <div class="flex min-w-0 flex-col gap-1.5 lg:flex-1">
       <Input
         id="contact-message"
         name="message"
+        class="lg:flex-1 lg:[&_textarea]:flex-[1_1_auto]"
         control="textarea"
         label={copy.messageLabel}
         placeholder={copy.messagePlaceholder}
