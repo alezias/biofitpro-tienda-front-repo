@@ -30,19 +30,21 @@ const productImage = product?.images[0];
 const productMeta = product && cardMeta(product, (await getSettings('product-card')).counts);
 ---
 
-<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-6 sm:px-6 md:pt-8">
+<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-6 sm:px-6 md:pt-8 [--hero-band:270px]">
   <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
     {
       photo && copy.image && (
-        <Image
-          src={photo}
-          alt={copy.image.alt}
-          widths={[768, 1280, 1920]}
-          sizes="(min-width: 1216px) 1216px, 100vw"
-          loading="eager"
-          fetchpriority="high"
-          class="motion-lifestyle-photo absolute inset-x-0 top-0 -z-10 h-[300px] w-full object-cover object-[85%_top] md:inset-0 md:size-full md:object-[72%_top]"
-        />
+        <div class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] overflow-hidden md:inset-0 md:h-auto">
+          <Image
+            src={photo}
+            alt={copy.image.alt}
+            widths={[768, 1280, 1920]}
+            sizes="(min-width: 1216px) 1216px, 900px"
+            loading="eager"
+            fetchpriority="high"
+            class="motion-lifestyle-photo absolute left-0 top-0 h-[calc(var(--hero-band)*1.8)] w-full object-cover object-[77%_top] md:size-full md:object-[72%_top]"
+          />
+        </div>
       )
     }
     <div
@@ -51,7 +53,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
     />
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 top-[120px] -z-10 h-[200px] bg-gradient-to-b from-transparent via-surface-inverse/90 via-37% to-surface-inverse to-50% md:hidden"
+      class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] bg-gradient-to-b from-transparent from-70% to-surface-inverse md:hidden"
     />
 
     {
@@ -82,7 +84,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       )
     }
 
-    <div class="relative flex flex-col justify-end gap-4 px-6 pb-6 pt-[200px] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+    <div class="relative flex flex-col justify-end gap-4 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
       <SectionHeading
         level="h1"
         inverse
