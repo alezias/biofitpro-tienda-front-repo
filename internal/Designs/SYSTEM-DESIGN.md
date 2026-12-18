@@ -2,7 +2,7 @@
 
 The authority on what we build and why, across phases. A phase design or work plan that disagrees with this file is fixed, or this file gets a new decision (ask the user first).
 
-**Status:** draft, written 2026-12-16 by the Architect from `docs/BUILD-BRIEF.md` (the brief) and the code on `main` (`1dca226`). Update this line when the user approves it.
+**Status:** in force; written 2026-12-16 by the Architect from `docs/BUILD-BRIEF.md` (the brief) and the code then on `main` (`1dca226`), amended by decisions up to D16. File paths drawn below (`src/data/settings/*.json`, the `.mjs` import script) are as first drawn: settings are now YAML in `src/content/settings/` (D14) and the import script is `scripts/import-biofitpro-catalog.ts`. `docs/content-model.md` and the schemas win over any field name here.
 
 ## 1. What it is, in one paragraph
 

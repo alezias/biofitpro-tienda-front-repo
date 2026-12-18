@@ -2,7 +2,7 @@
 
 Written 2026-12-16 by the Architect. It sets the contracts that let tasks run in parallel without touching the same files: the data shapes, the module map, the page and component split, the order message. The why of each choice is in `SYSTEM-DESIGN.md` (decisions D2 to D10); the steps are in `internal/Workplans/WORKPLAN-PHASE-1.md`. Inputs: `docs/BUILD-BRIEF.md`, `docs/handoff/page-spec.md`, the PNG exports, `docs/handoff/catalog/*`.
 
-**Status:** draft, waiting for the user's approval. Amended 2026-12-17 after the Lead's wave 1 gap review (task split 1.3a/1.5a/1.5b, new 1.4b, 2.8a, 2.9a; `routes.ts` to 1.6a).
+**Status:** contracts as first drawn, in force for the structure; field names and some defaults in section 2 have since changed (`hero.variant`, `featuredProduct` as a plain handle, `map.*`, `resultCount` with `{shown}` and `{total}`, `withCatalog()` in `sections.ts`, no `WhatsAppLink` component). `docs/content-model.md` and the Zod schemas win. Amended 2026-12-17 after the Lead's wave 1 gap review (task split 1.3a/1.5a/1.5b, new 1.4b, 2.8a, 2.9a; `routes.ts` to 1.6a).
 
 ## 1. Gaps found in the code on `main` (`1dca226`)
 

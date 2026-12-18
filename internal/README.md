@@ -30,13 +30,13 @@ Start here. This page maps the internal documents, says which one is the authori
 | Work decided for a later phase, and known issues to carry | SYSTEM-DESIGN backlog, until that phase gets its plan |
 | Rules and commands for every phase | this file and the public `docs/development.md` |
 
-**Current phase:** 1, the storefront (`Designs/PHASE-1-DESIGN.md`, `Workplans/WORKPLAN-PHASE-1.md`), draft since 2026-12-16. Update this line when a phase opens or closes.
+**Current phase:** 1, the storefront (`Designs/PHASE-1-DESIGN.md`, `Workplans/WORKPLAN-PHASE-1.md`), started 2026-12-16. As of 2026-12-18 waves 1 to 7 are merged (see the results table in the work plan); the CMS hookup (3.4a) and the deploy (3.5a) are open. Update this line when a phase opens or closes.
 
 ## 2. Working rules
 
 - **Roles.** A thread or agent whose name contains Lead, Architect, Reviewer, Foundation or Builder follows its file in [Roles/](Roles/).
 - **Ask before committing to `main`.** Finish, summarize, ask. The exception is a commit the user names in the same message, and internal-record changes that record work or decisions the user asked for (they go straight to `main`).
-- **One branch per task, one worktree per branch.** A task lives on `task/<id>-<slug>`, cut from `main` (`npm run worktree -- new <id> <slug>`). Task ids look like `1.2a`; a follow-up gets a new id, never a suffix. Push the branch and open a pull request. The user merges; agents report when it is green and leave it open.
+- **One branch per task, one worktree per branch.** A task lives on `task/<id>-<slug>`, cut from `main` (`npm run worktree -- new <id> <slug>`). Task ids look like `1.2a`; a follow-up gets a new id, never a suffix. Push the branch and open a pull request. The Lead merges a PR once the Reviewer has cleared it and the required checks are green on the last pushed commit; the user merges every PR that touches the cart or the checkout.
 - **Remove a worktree only with the script.** A linked worktree's `node_modules` holds junctions into the main checkout's, and `git worktree remove` (with or without `--force`) deletes through them: the shared packages are lost for every worktree (measured 2026-12-17, Git 2.53 on Windows). So:
   1. Stop what runs in the worktree (dev server, vitest, the builder's shell; finish or stop its thread).
   2. From the main checkout: `npm run worktree -- remove <worktree dir>`. Never `--force`, never `git worktree remove`, never the main checkout's path.
@@ -53,7 +53,7 @@ Start here. This page maps the internal documents, says which one is the authori
 
 ## 3. Models
 
-The Lead picks the model of each builder. Record the defaults the user sets here, for example: default builder model and effort, the fallback, and when a stronger setting needs the user's approval.
+The Lead picks the model of each builder by complexity; the rule the user set is in `Roles/Lead.md`, section 2 (low: Deepseek 4.1 Flash Free on high; standard: Claude Haiku 5.5 on xhigh; high: Claude Sonnet 5.5 on high). Reviews and audits use the Reviewer and Architect threads.
 
 ## 4. Environment notes
 

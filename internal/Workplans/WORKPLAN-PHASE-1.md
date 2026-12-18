@@ -1,6 +1,6 @@
 # Workplan, phase 1: the storefront
 
-Written 2026-12-16 by the Architect. It turns `internal/Designs/PHASE-1-DESIGN.md` (contracts) and `SYSTEM-DESIGN.md` (decisions D2 to D10) into tasks and waves. The brief's section 8 sets stages (stage 0 Foundation, 1 data and shell, 2 pages, 3 polish and ship); waves group tasks freely inside this plan. For now waves 1 to 3 cover stages 1 to 3 one to one; the Lead may split or regroup them. **Status:** gap review round 1 done 2026-12-17 (Lead and Architect); D2 to D12 decided by the user on 2026-12-17.
+Written 2026-12-16 by the Architect. It turns `internal/Designs/PHASE-1-DESIGN.md` (contracts) and `SYSTEM-DESIGN.md` (decisions D2 to D16) into tasks and waves. The brief's section 8 sets stages (stage 0 Foundation, 1 data and shell, 2 pages, 3 polish and ship); waves group tasks freely inside this plan. For now waves 1 to 3 cover stages 1 to 3 one to one; the Lead may split or regroup them. **Status (2026-12-18):** waves 1 to 7 merged (results table in 6b); open: 3.4a (CMS hookup with the user) and 3.5a (deploy). Decisions D2 to D16 are in `SYSTEM-DESIGN.md`.
 
 **Changes from the review (2026-12-17):** 1.4a loses `ProductCard` (new 1.4b); `Layout.astro` leaves 1.3a (its `data-*` change moves to the new 1.5b); 1.5a splits into 1.5a (components) and 1.5b (Layout data, removals, link test); `routes.ts` and no dependency go to 1.6a; the Inicio schema becomes 2.8a and the `producto` hero 2.9a; wave 2 dependencies are per task (section 4.1). Source paths are in section 4.3.
 
@@ -34,7 +34,7 @@ The rules of `internal/README.md` section 2 apply. Phase rules:
 - **Swappable content (D14, D16).** Every visible or accessible string, number and image comes from a content or settings file, never from a literal in a component, page or script (aria labels included). A business value (shipping threshold, card surcharge, hours, number) lives once, in settings; copy names it with a placeholder (`{threshold}`, `{surcharge}`). Schemas give lists a range (`.min().max()`), not an exact count, and components lay out any count in the range.
 - **CMS-ready reads (D14).** Content and settings are read during render through `getEntry`/`getCollection` or the `src/lib/settings` functions, never parsed or derived once at module load (the CMS preview overlays drafts per request; a value computed at import never sees them). Client scripts get values through `data-*` (D4). No Tailwind class is built from a content string: a content field picks from an enum that code maps to classes (as `accent` does). Every schema field has a `.describe()`.
 - **Sections (D15).** A page that is a stack of sections (Inicio now; others when they grow) takes them from a `sections` list in its YAML, rendered by a registry. A new section is a schema branch plus a component, with no change to the page file.
-- **One number (D11).** The only WhatsApp number in the repo is the test number `593986424406`, in `whatsapp.json` `phone`. Every `wa.me` link goes through `whatsappTextUrl(phone, text)`; fixtures use the same number. The Reviewer checks that no other number and no hand-built `wa.me` link appears.
+- **One number (D11).** The only WhatsApp number in the repo is the test number `593986424406`, in `src/content/settings/whatsapp.yaml` `phone`. Every `wa.me` link goes through `whatsappTextUrl(phone, text)`; fixtures use the same number. The Reviewer checks that no other number and no hand-built `wa.me` link appears.
 - **Merge policy (user, 2026-12-17).** The Lead merges a PR after the Reviewer clears it and the required checks are green. The user merges 1.3a, 1.5a, 1.5b and every PR that touches the cart or the checkout (`src/lib/cart.ts`, `src/lib/checkout/**`, `CartDrawer.astro`, `cart-view.ts`; 2.5a at least).
 - **Dark mode (D12).** Each UI task checks its work in dark too: readable (AA contrast) and consistent, not pixel-matched. One dark screenshot per page is enough.
 - **Every new `.ts` under `src/` gets a `*.test.ts` next to it** (coverage floors, no exclusions without the user). Logic goes in `.ts` modules; `.astro` files stay thin.
@@ -75,9 +75,12 @@ D5 and D6 were settled on 2026-12-16, the rest on 2026-12-17. D14 to D16 apply t
 | 1 Data and shell (brief stage 1, Dec 17) | 1.0a, 1.1a, 1.2a, 1.3a, 1.4a, 1.4b, 1.5a, 1.5b, 1.6a | Real catalog, settings, number rule, tokens and components, split layout, page skeleton on Spanish routes | All merged; site builds with 108 products in the new shell |
 | 2 Pages (brief stage 2, Dec 17 evening to Dec 18) | 2.1a, 2.2a, 2.3a, 2.4a, 2.5a, 2.6a, 2.7a, 2.8a, 2.9a | The 6 pages and the cart per design | All merged; order flow works end to end |
 | 3 Polish and ship (brief stage 3, Dec 18) | 3.1a, 3.2a, 3.3a, 3.4a, 3.5a, 3.6a | SEO, motion, QA, CMS, deploy, README | Done-when list of section 1 holds |
-| 4 Course correction (D13, runs now, before the rest of wave 2) | 4.1a, 4.2a, 4.3a, 4.4a, 4.5a, 4.6a | CMS-ready reads, sectioned Inicio, swappable values, an early CMS run, a rebrand guide, one price per product | All merged; the 4.4a findings are tasks or closed |
+| 4 Course correction (D13, run before the rest of wave 2) | 4.1a, 4.2a, 4.3a, 4.4a, 4.5a, 4.6a | CMS-ready reads, sectioned Inicio, swappable values, an early CMS run, a rebrand guide, one price per product | All merged; the 4.4a findings are tasks or closed |
+| 5 Walkthrough fixes (owner's visual check, Dec 18) | 5.1a to 5.9a | Phone hero, WhatsApp icon, logo, tile focus, motion and focus ring, container, Producto, copy | All merged |
+| 6 Second walkthrough batch (Dec 18) | 6.1a to 6.5a | Hero fit, Producto polish, menus, address and map, Combos card target | All merged |
+| 7 Quality (Dec 18) | 7.1a, 7.1b | Mutation-driven tests: cart view, product order, text, robots and sitemap endpoints, Shopify cart. 7.1c (mutation level `diff`) is parked | Merged |
 
-Wave 1 is merged; 1.5b (#25) and 2.2a (#26) merge as they are (no rework: wave 4 builds on them). Order from here (at most 3 builders at once):
+Waves 1 to 4 were the first run. Waves 5 (walkthrough fixes), 6 (second walkthrough batch) and 7 (tests) followed and are merged; see their task sections and the results table. The order list below is the historical order of waves 1 to 4 (at most 3 builders at once):
 
 ```text
 now:     4.4a  CMS smoke run [user: writes in the AnangkeCMS checkout]   (no site files; parallel)
@@ -121,7 +124,7 @@ Page tasks do not need the shell tasks: they render inside the Layout on `main` 
 
 ## 5. Tasks
 
-Complexity hint for the Lead's model choice: S (low), M (standard), L (high; Sonnet needs the user's approval).
+Complexity hint for the Lead's model choice: S (low), M (standard), L (high: Claude Sonnet 5.5 on high, the user's rule in `Roles/Lead.md`).
 
 ### Wave 1: data and shell
 
@@ -318,7 +321,7 @@ Each page task: its schema module, YAML (Spanish copy from the HTML export), pag
 
 ### Wave 5: walkthrough fixes (the owner's visual check, 2026-12-18)
 
-Source: the owner's findings from `internal/Reviews/WALKTHROUGH-2026-12-17.md`. Already done: 5.1a/5.1b/5.1c hero, 5.2a WhatsApp icon (22 px everywhere, also in the cart drawer), logo and menu Carrito, 5.3a tile focus ring, Goals card, Instagram card, offers helper line. In review: 5.4a (fade-up motion, dark focus token, HowToOrder gap, Social rows). 5.4a merged (#49). Tasks below were split by file so three can run at once. Max three at a time; no shared files between them.
+Source: the owner's findings from `internal/Reviews/WALKTHROUGH-2026-12-17.md`. Already done: 5.1a/5.1b/5.1c hero, 5.2a WhatsApp icon (22 px everywhere, also in the cart drawer), logo and menu Carrito, 5.3a tile focus ring, Goals card, Instagram card, offers helper line. 5.4a (fade-up motion, dark focus token, HowToOrder gap, Social rows) merged (#49). Every task of waves 5 and 6 is merged; the results are in table 6b. Tasks below were split by file so three can run at once. Max three at a time; no shared files between them.
 
 - **5.2b WhatsApp glyph from a reference set** · queue (a slot frees) · S: the owner still finds the redrawn icon off. Replace the `whatsapp` path in `icon-paths.ts` with the brand glyph from Bootstrap Icons (`whatsapp`, MIT) or Font Awesome Brands (`whatsapp`, CC BY 4.0, needs credit); filled, 22 px, button sizes unchanged; credit in `src/assets/site/CREDITS.md` or the project credits file. Files: `icon-paths.ts` (+test), Icon.astro only if filled needs it.
 - **5.4b Hero entrance** · after 5.4a · S: wire the hero pieces to the reveal system (`HeroLifestyle.astro` only).
