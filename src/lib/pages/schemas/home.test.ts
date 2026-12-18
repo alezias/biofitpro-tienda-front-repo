@@ -1,5 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { z } from 'astro/zod';
+// js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
+// @ts-expect-error -- untyped module
+import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
+import { routes } from '../../routes';
 import { undescribedFields } from '../shared';
 import { homeSchema } from './home';
 
@@ -8,13 +14,13 @@ const image = () => z.string();
 const repeat = <T>(count: number, make: (index: number) => T): T[] =>
   Array.from({ length: count }, (_, index) => make(index));
 
-/** A complete home copy, built fresh by each test so the test can change it. */
-function homeCopy() {
+/** One complete section of each type, built fresh by each call so a test can change it. */
+function sectionsOfEachType() {
   const link = { label: 'Ver', href: '/tienda/' };
   const head = { eyebrow: 'Antetítulo', title: 'Título *destacado*' };
   return {
-    meta: {},
     hero: {
+      type: 'hero' as const,
       eyebrow: 'Antetítulo',
       headline: 'Título *destacado*',
       lead: 'Texto.',
@@ -23,12 +29,14 @@ function homeCopy() {
       chips: repeat(2, (index) => `Etiqueta ${index + 1}`),
     },
     categories: {
+      type: 'categories' as const,
       ...head,
       link,
       handles: repeat(8, (index) => `categoria-${index + 1}`),
     },
-    featured: { ...head, link },
+    featured: { type: 'featured' as const, ...head, link },
     howToOrder: {
+      type: 'howToOrder' as const,
       ...head,
       steps: repeat(4, (index) => ({
         number: `0${index + 1}`,
@@ -38,6 +46,7 @@ function homeCopy() {
       button: { label: 'Empezar' },
     },
     goals: {
+      type: 'goals' as const,
       ...head,
       lead: 'Texto.',
       items: repeat(3, (index) => ({
@@ -48,6 +57,7 @@ function homeCopy() {
       })),
     },
     combos: {
+      type: 'combos' as const,
       ...head,
       lead: 'Texto.',
       link,
@@ -55,6 +65,7 @@ function homeCopy() {
       orderTemplate: 'Pedido de {title}.',
     },
     faq: {
+      type: 'faq' as const,
       ...head,
       lead: 'Texto.',
       askLabel: 'Preguntar',
@@ -65,6 +76,7 @@ function homeCopy() {
       })),
     },
     offers: {
+      type: 'offers' as const,
       ...head,
       lead: 'Texto.',
       fieldLabel: 'Tu WhatsApp',
@@ -74,6 +86,7 @@ function homeCopy() {
       invalidMessage: 'Número no válido.',
     },
     social: {
+      type: 'social' as const,
       ...head,
       lead: 'Texto.',
       instagram: {
@@ -86,7 +99,8 @@ function homeCopy() {
   };
 }
 
-type Copy = ReturnType<typeof homeCopy>;
+type Sections = ReturnType<typeof sectionsOfEachType>;
+type SectionName = keyof Sections;
 
 /** The paths of the fields that fail the schema; none when the copy is valid. */
 function issuePaths(copy: unknown): string[] {
@@ -96,71 +110,179 @@ function issuePaths(copy: unknown): string[] {
     : result.error.issues.map((issue) => issue.path.join('.'));
 }
 
-const lists: Array<[string, (copy: Copy) => unknown[]]> = [
-  ['hero.chips', (copy) => copy.hero.chips],
-  ['categories.handles', (copy) => copy.categories.handles],
-  ['howToOrder.steps', (copy) => copy.howToOrder.steps],
-  ['goals.items', (copy) => copy.goals.items],
-  ['faq.items', (copy) => copy.faq.items],
-  ['social.instagram.posts', (copy) => copy.social.instagram.posts],
+/** A home copy with one section: the given one. */
+const withSection = (section: unknown) => ({ meta: {}, sections: [section] });
+
+/** Parses a home copy with one section and returns that section. */
+function parseSection<N extends SectionName>(name: N, section: Sections[N]) {
+  const copy = homeSchema(image).parse(withSection(section));
+  const [parsed] = copy.sections;
+  if (parsed?.type !== name) throw new Error(`expected a ${name} section`);
+  return parsed as Extract<typeof parsed, { type: N }>;
+}
+
+const names = Object.keys(sectionsOfEachType()) as SectionName[];
+
+const lists: Array<[string, SectionName, (sections: Sections) => unknown[]]> = [
+  ['chips', 'hero', (sections) => sections.hero.chips],
+  ['handles', 'categories', (sections) => sections.categories.handles],
+  ['steps', 'howToOrder', (sections) => sections.howToOrder.steps],
+  ['items', 'goals', (sections) => sections.goals.items],
+  ['items', 'faq', (sections) => sections.faq.items],
+  ['instagram.posts', 'social', (sections) => sections.social.instagram.posts],
 ];
 
 describe('homeSchema', () => {
-  it('parses a complete copy and fills the defaults', () => {
-    const copy = homeSchema(image).parse(homeCopy());
+  it('parses a list with one section of each type, in list order', () => {
+    const copy = homeSchema(image).parse({
+      meta: {},
+      sections: Object.values(sectionsOfEachType()),
+    });
 
-    expect(copy.heroVariant).toBe('lifestyle');
-    expect(copy.social.instagram.posts[0].video).toBe(false);
-    expect(copy.hero.image).toBeUndefined();
-    expect(copy.goals.items[0].image).toBeUndefined();
+    expect(copy.sections.map((section) => section.type)).toEqual(names);
+  });
+
+  it.each(names)(
+    'fills the defaults of a %s section: shown, no anchor',
+    (name) => {
+      const [section] = homeSchema(image).parse(
+        withSection(sectionsOfEachType()[name]),
+      ).sections;
+
+      expect(section?.hidden).toBe(false);
+      expect(section?.anchor).toBeUndefined();
+    },
+  );
+
+  it('keeps hidden and anchor when they are set', () => {
+    const faq = parseSection('faq', {
+      ...sectionsOfEachType().faq,
+      hidden: true,
+      anchor: 'preguntas',
+    } as Sections['faq']);
+
+    expect(faq.hidden).toBe(true);
+    expect(faq.anchor).toBe('preguntas');
+  });
+
+  it.each(['Preguntas', 'con espacio', '-borde', 'doble--guion', ''])(
+    'refuses the anchor "%s"',
+    (anchor) => {
+      expect(
+        issuePaths(withSection({ ...sectionsOfEachType().faq, anchor })),
+      ).toEqual(['sections.0.anchor']);
+    },
+  );
+
+  it('accepts an empty list, a repeated type and any order', () => {
+    const { faq, hero } = sectionsOfEachType();
+
+    expect(issuePaths({ meta: {}, sections: [] })).toEqual([]);
+    expect(issuePaths({ meta: {}, sections: [faq, hero, faq] })).toEqual([]);
+  });
+
+  it('refuses a section of an unknown type', () => {
+    expect(
+      issuePaths(withSection({ ...sectionsOfEachType().faq, type: 'banner' })),
+    ).toEqual(['sections.0.type']);
+  });
+
+  it('needs the sections list', () => {
+    expect(issuePaths({ meta: {} })).toEqual(['sections']);
+  });
+
+  it('fills the hero defaults: lifestyle variant, video off, no pictures', () => {
+    const sections = sectionsOfEachType();
+    const hero = parseSection('hero', sections.hero);
+    const social = parseSection('social', sections.social);
+    const goals = parseSection('goals', sections.goals);
+
+    expect(hero.variant).toBe('lifestyle');
+    expect(hero.image).toBeUndefined();
+    expect(social.instagram.posts[0]?.video).toBe(false);
+    expect(goals.items[0]?.image).toBeUndefined();
   });
 
   it('gives a picture an empty alt text when alt is left out', () => {
-    const base = homeCopy();
-    const copy = homeSchema(image).parse({
-      ...base,
-      hero: { ...base.hero, image: { src: 'hero.jpg' } },
-    });
+    const hero = parseSection('hero', {
+      ...sectionsOfEachType().hero,
+      image: { src: 'hero.jpg' },
+    } as Sections['hero']);
 
-    expect(copy.hero.image).toEqual({ src: 'hero.jpg', alt: '' });
+    expect(hero.image).toEqual({ src: 'hero.jpg', alt: '' });
   });
 
   it('accepts the two hero variants and no other', () => {
-    const base = homeCopy();
+    const { hero } = sectionsOfEachType();
 
     expect(
-      homeSchema(image).parse({ ...base, heroVariant: 'producto' }).heroVariant,
+      parseSection('hero', { ...hero, variant: 'producto' } as Sections['hero'])
+        .variant,
     ).toBe('producto');
-    expect(issuePaths({ ...base, heroVariant: 'otra' })).toEqual([
-      'heroVariant',
+    expect(issuePaths(withSection({ ...hero, variant: 'otra' }))).toEqual([
+      'sections.0.variant',
     ]);
   });
 
-  it.each(lists)('needs exactly the number of items in %s', (path, list) => {
-    const short = homeCopy();
-    list(short).pop();
-    const long = homeCopy();
-    list(long).push(list(long)[0]);
+  it.each(lists)(
+    'needs exactly the number of items in %s of a %s section',
+    (path, name, list) => {
+      const short = sectionsOfEachType();
+      list(short).pop();
+      const long = sectionsOfEachType();
+      list(long).push(list(long)[0]);
 
-    expect(issuePaths(short)).toEqual([path]);
-    expect(issuePaths(long)).toEqual([path]);
-    expect(issuePaths(homeCopy())).toEqual([]);
-  });
+      expect(issuePaths(withSection(short[name]))).toEqual([
+        `sections.0.${path}`,
+      ]);
+      expect(issuePaths(withSection(long[name]))).toEqual([
+        `sections.0.${path}`,
+      ]);
+      expect(issuePaths(withSection(sectionsOfEachType()[name]))).toEqual([]);
+    },
+  );
 
   it('needs a label and an address on every link', () => {
-    const base = homeCopy();
-    const hero = { ...base.hero, primaryButton: { label: 'Ver' } };
+    const { hero } = sectionsOfEachType();
 
-    expect(issuePaths({ ...base, hero })).toEqual(['hero.primaryButton.href']);
-  });
-
-  it('needs every section', () => {
-    const { faq: _faq, ...withoutFaq } = homeCopy();
-
-    expect(issuePaths(withoutFaq)).toEqual(['faq']);
+    expect(
+      issuePaths(withSection({ ...hero, primaryButton: { label: 'Ver' } })),
+    ).toEqual(['sections.0.primaryButton.href']);
   });
 
   it('describes every field, so the glossary has its explanation', () => {
-    expect(undescribedFields(homeSchema(image))).toEqual([]);
+    const schema = homeSchema(image);
+    const branches = schema.shape.sections.element.options;
+
+    expect(undescribedFields(schema)).toEqual([]);
+    expect(branches).toHaveLength(names.length);
+    for (const branch of branches) {
+      expect(undescribedFields(branch)).toEqual([]);
+    }
+  });
+});
+
+describe('src/content/pages/home.yaml', () => {
+  const file = fileURLToPath(
+    new URL('../../../content/pages/home.yaml', import.meta.url),
+  );
+  const copy = homeSchema(image).parse(load(readFileSync(file, 'utf8')));
+
+  it('parses, with every section type shown once', () => {
+    expect(copy.sections.filter((section) => !section.hidden)).toHaveLength(
+      names.length,
+    );
+    expect(new Set(copy.sections.map((section) => section.type))).toEqual(
+      new Set(names),
+    );
+  });
+
+  it('has the section the footer links to: anchor "preguntas"', () => {
+    const footerAnchor = routes.faq().split('#')[1];
+
+    expect(footerAnchor).toBe('preguntas');
+    expect(copy.sections.map((section) => section.anchor)).toContain(
+      footerAnchor,
+    );
   });
 });

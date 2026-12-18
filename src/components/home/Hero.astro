@@ -5,8 +5,7 @@
  * photo sits behind the copy with a scrim at the bottom, and the card is hidden.
  */
 import { Image } from 'astro:assets';
-import type { Page } from '../../lib/pages';
-import type { Product } from '../../lib/commerce';
+import type { SectionProps } from '../../lib/pages/sections';
 import { buildImage } from '../../lib/home/catalog';
 import { cardMeta, usd } from '../../lib/catalog/card';
 import { routes } from '../../lib/routes';
@@ -16,10 +15,7 @@ import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
 
-interface Props {
-  copy: Page<'home'>['hero'];
-  product?: Product;
-}
+type Props = SectionProps<'hero'>;
 
 const { copy, product } = Astro.props;
 const photo = copy.image && buildImage(copy.image.src);
@@ -32,7 +28,7 @@ const productImage = product?.images[0];
 const productMeta = product && cardMeta(product);
 ---
 
-<section class="mx-auto w-full max-w-[1216px] px-4 pt-6 sm:px-6 md:pt-8">
+<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-6 sm:px-6 md:pt-8">
   <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
     {
       photo && copy.image && (
