@@ -18,7 +18,7 @@ const makeProduct = () => ({
   addToCart: 'Agregar',
   orderWhatsapp: 'Pedir',
   freeShippingBadge: 'Envío gratis desde {threshold}',
-  assurance: [{ icon: 'truck', text: 'Envío gratis desde {threshold}' }],
+  assurance: [{ icon: 'truck', text: 'Envío gratis +{threshold}' }],
   relatedEyebrow: 'También',
   relatedTitle: 'Productos *relacionados*',
   relatedLinkLabel: 'Ver más',
