@@ -49,7 +49,7 @@ const cartLine = JSON.stringify({
 const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]';
 ---
 
-<article class="group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[a:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1">
+<article class="group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[[data-card-link]:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1">
   <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
     <span aria-hidden="true" class="absolute bottom-[8%] left-1/2 h-[6%] w-[56%] -translate-x-1/2 rounded-[50%] bg-plinth-deep opacity-70"></span>
     {
@@ -87,7 +87,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
   <div class="flex flex-1 flex-col px-2 pb-1 pt-3">
     <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
     <Heading class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
-      <a href={routes.product(product.handle)} class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{product.title}</a>
+      <a href={routes.product(product.handle)} data-card-link class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">{product.title}</a>
     </Heading>
     {meta && <p class="mt-1 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}

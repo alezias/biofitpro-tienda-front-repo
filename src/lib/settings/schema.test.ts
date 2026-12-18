@@ -80,6 +80,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     tagline: 'Nutrición deportiva y bienestar.',
     whatsappButton: 'Pedir por WhatsApp',
     shopTitle: 'Tienda',
+    shopAllLabel: 'Ver toda la tienda',
     helpTitle: 'Ayuda',
     help: {
       faq: 'Preguntas frecuentes',
@@ -287,6 +288,21 @@ describe('whatsappSchema branch', () => {
         ...fixtures.whatsapp(),
         phone: '+593986424406',
       }).success,
+    ).toBe(false);
+  });
+});
+
+describe('footerSchema shop-all label', () => {
+  it('refuses a footer without the shop-all label', () => {
+    const footer: Record<string, unknown> = { ...fixtures.footer() };
+    delete footer.shopAllLabel;
+    expect(settingsSchema.safeParse(footer).success).toBe(false);
+  });
+
+  it('refuses an empty shop-all label', () => {
+    expect(
+      settingsSchema.safeParse({ ...fixtures.footer(), shopAllLabel: '' })
+        .success,
     ).toBe(false);
   });
 });

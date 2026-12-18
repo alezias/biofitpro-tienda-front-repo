@@ -38,6 +38,16 @@ export function parseEmphasis(source: string): TextPart[] {
   return parts;
 }
 
+const TIME_RANGE = /(\d{1,2}:\d{2})\s+a\s+(\d{1,2}:\d{2})/g;
+
+/**
+ * Joins the two ends of a time range such as "9:00 a 17:00" with no-break spaces, so the range
+ * wraps as one piece and "17:00" never sits alone on a line. The rest of the text is unchanged.
+ */
+export function keepTimeRangeTogether(text: string): string {
+  return text.replace(TIME_RANGE, '$1\u00a0a\u00a0$2');
+}
+
 const HTML_ESCAPES = new Map([
   ['&', '&amp;'],
   ['<', '&lt;'],
