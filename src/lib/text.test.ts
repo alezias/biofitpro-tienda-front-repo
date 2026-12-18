@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, fill, parseEmphasis } from './text';
+import { escapeHtml, fill, keepTimeRangeTogether, parseEmphasis } from './text';
 
 describe('fill', () => {
   it('replaces each {name} placeholder with its value', () => {
@@ -100,6 +100,30 @@ describe('escapeHtml', () => {
   it('keeps prototype names as plain text', () => {
     expect(escapeHtml('__proto__ constructor toString')).toBe(
       '__proto__ constructor toString',
+    );
+  });
+});
+
+describe('keepTimeRangeTogether', () => {
+  it('joins the two ends of a time range with no-break spaces', () => {
+    expect(keepTimeRangeTogether('Lunes a viernes, 9:00 a 17:00')).toBe(
+      'Lunes a viernes, 9:00\u00a0a\u00a017:00',
+    );
+  });
+
+  it.each([
+    ['9:00 a 17', '9:00 a 17'],
+    ['9:00 y 17:00', '9:00 y 17:00'],
+    ['9:00a17:00', '9:00a17:00'],
+    ['9 a 17', '9 a 17'],
+    ['Lunes a viernes', 'Lunes a viernes'],
+  ])('leaves %j unchanged: it is not a time range', (input, expected) => {
+    expect(keepTimeRangeTogether(input)).toBe(expected);
+  });
+
+  it('joins every range in the text', () => {
+    expect(keepTimeRangeTogether('8:30 a 12:00 y 14:00 a 18:30')).toBe(
+      '8:30\u00a0a\u00a012:00 y 14:00\u00a0a\u00a018:30',
     );
   });
 });

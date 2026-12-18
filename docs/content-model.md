@@ -429,6 +429,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `tagline` | text | Line under the logo. | Lema |
 | `whatsappButton` | text | Label of the WhatsApp button. | Botón de WhatsApp |
 | `shopTitle` | text | Heading of the shop column. | Título: tienda |
+| `shopAllLabel` | text | Link under the shop links on the phone, to the whole shop. | Enlace: ver toda la tienda |
 | `helpTitle` | text | Heading of the help column. | Título: ayuda |
 | `help.faq`, `help.payment`, `help.shipping` | text | Links of the help column that go to the questions on the home page. | Enlaces: preguntas, pagos, envíos |
 | `help.about` | text | Link of the help column to Nosotros. | Enlace: nosotros |

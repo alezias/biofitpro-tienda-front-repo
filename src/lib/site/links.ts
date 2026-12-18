@@ -22,6 +22,14 @@ export function navLinks(header: Settings<'header'>): SiteLink[] {
   ];
 }
 
+/**
+ * The map link of the store's address: a Google Maps search for the street address and the city,
+ * from the settings. The map embed on the contact page is an iframe source, not a place to link to.
+ */
+export function storeMapUrl(address: string, city: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, ${city}`)}`;
+}
+
 /** The "Ayuda" column of the footer. Payment and shipping answers are in the home page's questions. */
 export function footerHelpLinks(footer: Settings<'footer'>): SiteLink[] {
   return [

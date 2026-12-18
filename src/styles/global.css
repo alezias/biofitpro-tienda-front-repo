@@ -198,6 +198,39 @@ input[type="radio"] {
   cursor: pointer;
 }
 
+/* One focus style for every control: the ring the components use, on keyboard focus only. It sits
+   in a layer, so a component's own focus utility still wins. The forced-colors rule below keeps an
+   outline for Windows high contrast, where the shadow is not drawn. */
+@layer base {
+  :where(
+    a,
+    button,
+    summary,
+    [role="button"],
+    input,
+    select,
+    textarea
+  ):focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(
+    a,
+    button,
+    summary,
+    [role="button"],
+    input,
+    select,
+    textarea
+  ):focus-visible {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+}
+
 /* Drawer open state: the cart and nav drawers are styled with utilities in their components. */
 body.cart-open,
 body.nav-open {
@@ -251,10 +284,12 @@ body.nav-open {
 [data-reveal="shown"] {
   opacity: 1;
   transform: none;
+  /* The reveal delay applies to the reveal only. The shadow keeps the hover duration, so a revealed
+     card still eases its hover and focus shadow. */
   transition:
-    opacity var(--reveal-duration) var(--ease-soft),
-    transform var(--reveal-duration) var(--ease-soft);
-  transition-delay: var(--reveal-delay, 0ms);
+    opacity var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
+    transform var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
+    box-shadow var(--duration-hover) var(--ease-soft);
 }
 
 @keyframes rise-in {

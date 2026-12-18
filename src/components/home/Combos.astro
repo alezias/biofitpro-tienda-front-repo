@@ -46,10 +46,11 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
               )
             : undefined;
           return (
-            <li class="flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[a:focus-visible]:shadow-[var(--shadow-focus)]">
+            <li class="flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
               <a
                 href={routes.product(product.handle)}
-                class="relative block aspect-square overflow-hidden rounded-plinth bg-plinth focus-visible:outline-none"
+                data-card-link
+                class="relative block aspect-square overflow-hidden rounded-plinth bg-plinth focus-visible:outline-none focus-visible:shadow-none"
               >
                 {image?.source && (
                   <Image
@@ -63,7 +64,7 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
               </a>
               <div class="flex flex-1 flex-col gap-4 px-2 pb-2 pt-4">
                 <h3 class="font-heading text-[24px] font-medium italic leading-7 text-ink">
-                  <a href={routes.product(product.handle)} class="hover:underline underline-offset-4 focus-visible:outline-none">
+                  <a href={routes.product(product.handle)} data-card-link class="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-none">
                     {product.title}
                   </a>
                 </h3>
