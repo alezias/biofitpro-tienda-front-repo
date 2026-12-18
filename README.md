@@ -4,9 +4,9 @@ Tienda en línea de BioFitPro EC: nutrición deportiva y suplementos, Quito, Ecu
 
 Built from `astro-njx-store-template`, branch `main`, commit `546b0140701fd3c85167e09194cd3cb5235d2ebd` (PR #1 merge). The template's own README is kept as [docs/template-README.md](docs/template-README.md). The build plan is [docs/BUILD-BRIEF.md](docs/BUILD-BRIEF.md).
 
-## Develop
+## Run it
 
-Node 26 and git, then:
+You need Node 26 (see `.node-version`) and git.
 
 ```sh
 npm install
@@ -14,6 +14,127 @@ git config core.hooksPath .githooks
 npm run dev
 ```
 
-The rules, commands and checks are in [docs/development.md](docs/development.md). Coding agents start at [AGENTS.md](AGENTS.md).
+The pre-commit hook needs Gitleaks: `winget install Gitleaks.Gitleaks`. More in [docs/development.md](docs/development.md).
 
-(The final README, with env vars, content layout, SKU rules and CMS notes, is a wave 3 task.)
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` | Static build into `dist/` |
+| `npm run check` | Fast quality gates. `-- --e2e` adds the browser suites. |
+| `npx vitest run <file>` | Tests of one file |
+
+## Environment variables
+
+Set them in your shell, or in the build settings of the host (Cloudflare Pages). `.env.example` lists them.
+
+| Variable | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `SITE_URL` | The public `https` address of the store | `https://biofitpro-store.pages.dev` | Sitemap, `robots.txt` and share tags. `astro.config.mjs` reads it from the process environment, so set it where the build runs. |
+| `COMMERCE_PROVIDER` | `content` or `shopify` | `content` | Where the catalog comes from. See [Switch the providers](#switch-the-providers). |
+| `CHECKOUT_PROVIDER` | `whatsapp`, `shopify` or `none` | `whatsapp`, or `shopify` when `COMMERCE_PROVIDER=shopify` | How the cart becomes an order. |
+| `PUBLIC_SHOPIFY_DOMAIN` | `your-store.myshopify.com` | empty | Shopify store. Needed with `COMMERCE_PROVIDER=shopify`. |
+| `PUBLIC_SHOPIFY_STOREFRONT_TOKEN` | The Storefront API token (a public token) | empty | Needed with `COMMERCE_PROVIDER=shopify`. |
+| `BIOFITPRO_PHOTOS` | A folder of product photos | none | Photos folder for the catalog import, instead of `--photos`. |
+
+## Content layout
+
+Each folder in `src/content/` is a collection. Keys are in English. Values and CMS labels are in Spanish.
+
+| Folder | Holds | One file per |
+| --- | --- | --- |
+| `products/` | The catalog. The Markdown body is the product description. | Product. The file name is the handle: `/producto/<handle>/`. |
+| `categories/` | Categories and their SKU code. | Category. The file name is the handle: `/tienda/<handle>/`. |
+| `pages/` | Copy of each page: `home`, `about`, `contacts`, `collection`, `product`, `not-found`. | Page. `template` must match the file name. |
+| `settings/` | Store data and shell copy: `store`, `whatsapp`, `site`, `announcement`, `header`, `footer`, `nav-drawer`, `cart`, `product-card`. | Group. `kind` must match the file name. |
+
+Other data and assets:
+
+- `src/data/settings/sku.json`: the SKU prefix and the minimum number of digits.
+- `src/assets/`: images. Product photos are in `products/<handle>.webp`, site images in `site/`. Content refers to them by a relative path.
+- `src/content.config.ts` declares the collections. Their schemas are in `src/lib/`.
+
+The field-by-field reference, with the Spanish CMS labels, is [docs/content-model.md](docs/content-model.md).
+
+## SKU rules
+
+- Format: `BFP-<CATEGORY CODE>-<NUMBER>`, for example `BFP-PRO-001`. The prefix `BFP` and the minimum of 3 digits are in `src/data/settings/sku.json`.
+- The category code is 2 to 5 capital letters or digits. It is the category's `skuCode`, and the category's products must use it.
+- A variant's SKU adds a suffix: `BFP-PRO-001-CHOC`. A product with one variant uses the product's SKU as it is.
+- Each SKU is unique in the catalog. The build checks the SKUs.
+- `npm run sku:next -- PRO` prints the next free SKU for the code `PRO`. Without a code, it lists every code and its next SKU.
+- Changing the prefix invalidates every existing SKU.
+
+## Add a product
+
+1. Pick the category and run `npm run sku:next -- <CODE>` to get the SKU.
+2. Put the photo in `src/assets/products/<handle>.webp`.
+3. Create `src/content/products/<handle>.md`. Copy an existing file, such as `berberina.md`, and change it. The frontmatter holds `title`, `sku`, `images`, `variants` and `categories`. The Markdown below it is the description.
+4. Run `npm run build`.
+
+Notes:
+
+- Each variant has its own `price`, with `amount` and `currency: "USD"`. A local product must not have a product-level `price`: the build fails on one.
+- A variant `id` must be unique. Do not change it once there are orders.
+- In the CMS, the same fields are in the `products` collection.
+
+## Catalog import (one-time seed)
+
+`npm run import:catalog -- --photos <folder>` builds the products and categories from `docs/handoff/catalog/products.json`. Pass `--catalog <file>` to use another file. Run it once, to seed the catalog.
+
+Do not run it again once the CMS owns the content:
+
+- It deletes every `.md`, `.yaml` and `.webp` file in those folders that it did not write. That includes products and categories added in the CMS.
+- It rewrites the files it writes, so it overwrites CMS edits to them.
+- It refuses to run when git has uncommitted changes, unless you pass `--force`.
+
+## Switch the providers
+
+**Catalog.** `COMMERCE_PROVIDER=content` (the default) reads the files in `src/content/`, which the CMS edits too. `COMMERCE_PROVIDER=shopify` reads the catalog from Shopify at build time. Set `PUBLIC_SHOPIFY_DOMAIN` and `PUBLIC_SHOPIFY_STOREFRONT_TOKEN`. With `shopify`, the product and category files are not used.
+
+**Checkout.** `CHECKOUT_PROVIDER=whatsapp` (the default with `content`) opens a WhatsApp message with the order, sent to the number in `phone`. `CHECKOUT_PROVIDER=shopify` uses Shopify's checkout, and is an error without `COMMERCE_PROVIDER=shopify`. `CHECKOUT_PROVIDER=none` shows that checkout is not available.
+
+**WhatsApp number.** The only WhatsApp number in the repo is the test number, `593986424406` (shown as `0986424406`). To change it, edit `phone` in `src/content/settings/whatsapp.yaml`, or change the `phone` field of the `whatsapp` document in the CMS. Use digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from this value.
+
+## Home page sections
+
+The home page (Inicio) is a list of sections in `sections` in `src/content/pages/home.yaml`. The sections show in list order. Each one has a `type`, and can have `hidden` and `anchor`. The types are `hero`, `categories`, `featured`, `howToOrder`, `goals`, `combos`, `faq`, `offers` and `social`. The footer and help links go to the section with the anchor `preguntas`, so keep that anchor on the FAQ section.
+
+To add a section type:
+
+1. Add its schema in `src/lib/pages/schemas/home.ts`: a `z.object` that starts with `section('<type>')`, and add it to the `z.discriminatedUnion('type', [...])` list.
+2. Add its catalog data to `CatalogData` in `src/lib/pages/sections.ts` (use `NoData` if it takes nothing from the catalog), and add a case to `withCatalog()`.
+3. Write the component in `src/components/home/`, and add it to `COMPONENTS` in `src/components/sections/SectionList.astro`. The `satisfies` check fails until you do.
+4. Add the section to `src/content/pages/home.yaml`.
+5. Cover it with tests in `src/lib/pages/sections.test.ts` and `src/lib/pages/schemas/home.test.ts`, and update the `home.yaml` table in `docs/content-model.md`.
+
+## Rebrand
+
+Colors, fonts, the logo and the favicon are set in one place each. See [docs/theming.md](docs/theming.md). The store name is `name` in `src/content/settings/site.yaml`.
+
+## Run the CMS
+
+The CMS is AnangkeCMS. It is a separate repository. Its config for this site (the preview site config and `cms.config.ts`) lives in that repository, not here.
+
+Follow `docs/own-site.md` in the AnangkeCMS repository. In short:
+
+1. In the CMS repository, run `npm ci`, then `npm run site:deps -- <path to this repo>`.
+2. Create the preview site config and `cms.config.ts`, as the guide says.
+3. Run `npm run doctor`, then `npm start`.
+
+The CMS form labels are in Spanish. [docs/content-model.md](docs/content-model.md) lists each field with its label in the column *Etiqueta (ES)*. That table is the master.
+
+A publish in the CMS makes one commit on `main` of this repo. The host deploys from `main`.
+
+## Checks and rules
+
+- Run `npm run check` before you push. Run `npx vitest run <file>` for the tests of each file you changed.
+- Comments must not name task ids or internal documents. `npm run check:comments` checks this.
+- One task, one branch, one worktree, one pull request. Never commit to `main`. Details are in [docs/development.md](docs/development.md#worktrees).
+
+## Docs
+
+- [docs/content-model.md](docs/content-model.md): every field, with its Spanish label
+- [docs/theming.md](docs/theming.md): colors, fonts, logo, rebrand
+- [docs/development.md](docs/development.md): rules, checks, worktrees
+- [docs/decisions.md](docs/decisions.md): why things are as they are
+- [AGENTS.md](AGENTS.md): for coding agents
