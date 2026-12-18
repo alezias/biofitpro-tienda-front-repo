@@ -33,7 +33,7 @@ const {
 } = Astro.props;
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-pill border-[1.5px] font-body font-bold whitespace-nowrap cursor-pointer transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-[.45] disabled:active:translate-y-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-[.45]';
+  'motion-btn inline-flex items-center justify-center gap-2 rounded-pill border-[1.5px] font-body font-bold whitespace-nowrap cursor-pointer transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(.2,.7,.2,1)] focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-[.45] aria-disabled:cursor-not-allowed aria-disabled:opacity-[.45]';
 
 const VARIANT: Record<Variant, string> = {
   primary: 'border-transparent bg-primary text-on-primary hover:bg-primary-hover',

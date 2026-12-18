@@ -72,8 +72,9 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
                 loading="eager"
                 fetchpriority={index === 0 ? 'high' : 'auto'}
                 sizes="(min-width: 768px) 420px, 290px"
+                style={`--hero-delay: ${index * 80}ms`}
                 class:list={[
-                  'absolute drop-shadow-packshot',
+                  'motion-hero-item absolute drop-shadow-packshot',
                   index === 0
                     ? 'left-1/2 top-[70px] z-[2] h-auto w-[290px] -translate-x-1/2 md:left-auto md:right-9 md:top-[116px] md:w-[420px] md:translate-x-0'
                     : 'right-0 top-[130px] z-[3] h-[130px] w-auto md:-right-1 md:top-[206px] md:h-[206px]',
@@ -87,7 +88,8 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         product && (
           <a
             href={routes.product(product.handle)}
-            class="absolute inset-x-0 bottom-0 z-[4] flex items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:inset-x-auto md:bottom-2 md:left-0 md:w-[360px] md:p-3 md:pr-4"
+            style={`--hero-delay: ${packshots.length * 80}ms`}
+            class="motion-hero-item absolute inset-x-0 bottom-0 z-[4] flex items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:inset-x-auto md:bottom-2 md:left-0 md:w-[360px] md:p-3 md:pr-4"
           >
             <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
               {productImage?.source && (
