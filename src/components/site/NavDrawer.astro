@@ -1,8 +1,9 @@
 ---
 /**
- * The navigation drawer for small screens: the logo, the theme toggle, the main links and the
- * WhatsApp button. It slides in from the right over a backdrop, and the menu button in the header
- * opens it. The open and close behaviour is in src/lib/ui/drawer.ts.
+ * The navigation drawer for small screens: the logo, the theme toggle, the main links, a cart
+ * button with its count, and the WhatsApp button. It slides in from the right over a backdrop, and
+ * the menu button in the header opens it. The cart button closes it and opens the cart drawer
+ * through the header's cart button. The open and close behaviour is in src/lib/ui/drawer.ts.
  */
 import { Image } from 'astro:assets';
 import logo from '../../assets/site/logo.png';
@@ -36,7 +37,7 @@ const currentHref = currentNavHref(
   class="fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-y-[calc(100%_+_4rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-2xl transition-[translate] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none [body.nav-open_&]:translate-y-0"
 >
   <div class="flex items-center justify-between border-b border-line px-5 py-4">
-    <a href={routes.home()} aria-label={logoLabel} class="[.dark_&]:rounded-md [.dark_&]:bg-white [.dark_&]:px-1">
+    <a href={routes.home()} aria-label={logoLabel}>
       <Image src={logo} alt="" width={68} height={52} class="h-[42px] w-auto" />
     </a>
     <div class="flex items-center gap-1">
@@ -65,12 +66,20 @@ const currentHref = currentNavHref(
     })}
   </nav>
 
-  <div class="border-t border-line px-5 py-5">
+  <div class="flex flex-col gap-3 border-t border-line px-5 py-5">
+    <Button variant="secondary" block id="nav-cart" icon="cart">
+      {navDrawer.cartLabel}
+      <span
+        id="nav-cart-count"
+        class="hidden min-w-5 rounded-full bg-offer px-1.5 py-0.5 text-center text-[11px] font-extrabold leading-none text-on-offer"
+      ></span>
+    </Button>
     <Button variant="whatsapp" block href={whatsappHref} icon="whatsapp">{header.whatsappLabel}</Button>
   </div>
 </aside>
 
 <script>
+  import { cartLines } from '../../lib/cart';
   import { createDrawer } from '../../lib/ui/drawer';
 
   const nav = createDrawer({
@@ -80,4 +89,18 @@ const currentHref = currentNavHref(
     openClass: 'nav-open',
   });
   document.getElementById('nav-close')?.addEventListener('click', nav.close);
+
+  // The cart drawer is opened by the header's cart button, so this button closes the menu and presses that one.
+  document.getElementById('nav-cart')?.addEventListener('click', () => {
+    nav.close();
+    document.getElementById('cart-button')?.click();
+  });
+
+  // The same count the header badge shows: the quantities of all lines.
+  const badge = document.getElementById('nav-cart-count');
+  cartLines.subscribe((lines) => {
+    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+    badge?.classList.toggle('hidden', count === 0);
+    if (badge) badge.textContent = String(count);
+  });
 </script>
