@@ -30,7 +30,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
 
 <section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-6 sm:px-6 md:pt-8">
   <div class="grid gap-6 overflow-hidden rounded-[28px] bg-surface-sage px-6 pb-7 pt-9 md:grid-cols-[1.05fr_1fr] md:items-center md:rounded-[40px] md:px-16 md:py-[72px]">
-    <div class="flex flex-col gap-7">
+    <div data-reveal-group class="flex flex-col gap-7">
       <SectionHeading
         level="h1"
         eyebrow={copy.eyebrow}
@@ -88,8 +88,8 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         product && (
           <a
             href={routes.product(product.handle)}
-            style={`--hero-delay: ${packshots.length * 80}ms`}
-            class="motion-hero-item absolute inset-x-0 bottom-0 z-[4] flex items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:inset-x-auto md:bottom-2 md:left-0 md:w-[360px] md:p-3 md:pr-4"
+            data-reveal
+            class="absolute inset-x-0 bottom-0 z-[4] flex items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:inset-x-auto md:bottom-2 md:left-0 md:w-[360px] md:p-3 md:pr-4"
           >
             <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
               {productImage?.source && (
