@@ -135,9 +135,12 @@ describe('relatedProducts', () => {
   });
 
   it('matches only real categories, not object keys', () => {
-    const odd = makeProduct('g', ['constructor']);
-    const other = makeProduct('h', ['toString']);
-    expect(relatedProducts([other, odd], odd, 4)).toEqual([other]);
-    expect(relatedProducts([odd, other], other, 1)).toEqual([odd]);
+    const other = makeProduct('other', ['toString']);
+    const same = makeProduct('same', ['constructor']);
+    const odd = makeProduct('odd', ['constructor']);
+    // A prototype-key match would rank `other` as a same-category product, ahead of `same`.
+    expect(
+      relatedProducts([other, same, odd], odd, 4).map((p) => p.handle),
+    ).toEqual(['same', 'other']);
   });
 });

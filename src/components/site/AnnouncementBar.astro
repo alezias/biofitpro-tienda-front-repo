@@ -2,7 +2,8 @@
 /**
  * The thin band above the header: the free-shipping threshold and same-day delivery in Quito. The
  * threshold comes from the store settings, and `*word*` in the copy is drawn in the accent color.
- * Phones get a shorter line of their own so the bar stays one line high.
+ * Phones get a shorter line of their own when the settings have one, so the bar stays one line high;
+ * without it they show the same text.
  */
 import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 import { parseEmphasis } from '../../lib/text';
@@ -10,7 +11,8 @@ import { parseEmphasis } from '../../lib/text';
 const announcement = await getSettings('announcement');
 const values = await getStoreValues();
 const parts = parseEmphasis(fillStore(announcement.text, values));
-const phoneParts = parseEmphasis(fillStore(announcement.phoneText, values));
+// `||`, not `??`: a form may save the empty phone text as an empty string.
+const phoneParts = parseEmphasis(fillStore(announcement.phoneText || announcement.text, values));
 ---
 
 <p class="bg-surface-inverse px-4 py-1.5 text-center text-[12px] font-semibold leading-4 tracking-[0.02em] text-on-inverse md:py-2 md:text-[13px] md:leading-5">

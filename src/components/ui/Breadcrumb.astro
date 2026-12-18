@@ -20,7 +20,7 @@ const parent = backOnPhone ? items.findLast((item, index) => item.href && index 
 <nav aria-label={ariaLabel} class:list={['text-[14px] leading-5 text-ink-muted', className]}>
   {
     parent?.href && (
-      <a href={parent.href} class:list={[LINK, 'inline-flex items-center gap-1.5 py-1 md:hidden']}>
+      <a href={parent.href} class:list={[LINK, '-my-1.5 inline-flex min-h-10 items-center gap-1.5 md:hidden']}>
         <span aria-hidden="true">←</span>
         {parent.label}
       </a>
