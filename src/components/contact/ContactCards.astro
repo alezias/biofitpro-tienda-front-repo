@@ -115,6 +115,7 @@ const cards: ContactCard[] = [
                 tone,
               ]}
               href={card.href}
+              aria-label={`${card.label}: ${card.value}`}
               target={card.external ? '_blank' : undefined}
               rel={card.external ? 'noopener noreferrer' : undefined}
             >

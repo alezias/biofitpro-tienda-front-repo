@@ -69,7 +69,7 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
                   </a>
                 </h3>
                 {product.includes && product.includes.length > 0 && <BenefitList items={product.includes} />}
-                <div class="flex items-center justify-between gap-3 pt-2">
+                <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
                   <Price value={price} />
                   <Button variant="primary" size="sm" href={orderHref} disabled={!orderHref}>
                     {copy.buttonLabel}
