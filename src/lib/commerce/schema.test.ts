@@ -21,7 +21,7 @@ const product = {
 describe('catalogSchemas', () => {
   it('fills defaults on a minimal product', () => {
     const p = catalogSchemas(base).product.parse(product);
-    expect(p.price.currency).toBe('USD');
+    expect(p.price?.currency).toBe('USD');
     expect(p.variants[0]?.available).toBe(true);
     expect(p.images).toEqual([]);
     expect(p.categories).toEqual([]);
@@ -172,6 +172,43 @@ describe('catalogSchemas', () => {
       ).toBe(true);
     },
   );
+
+  it('keeps the price a source stores, as Shopify does', () => {
+    expect(catalogSchemas(base).product.parse(product).price).toEqual({
+      amount: 10,
+      currency: 'USD',
+    });
+  });
+
+  it('refuses a stored price in a local product, with the reason', () => {
+    const { product: local } = catalogSchemas({
+      ...base,
+      priceSource: 'variants',
+    });
+    const result = local.safeParse(product);
+    expect(result.success).toBe(false);
+    expect(
+      result.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.message,
+      ]),
+    ).toEqual([
+      [
+        'price',
+        'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
+      ],
+    ]);
+  });
+
+  it('accepts a local product without a price', () => {
+    const { product: local } = catalogSchemas({
+      ...base,
+      priceSource: 'variants',
+    });
+    expect(local.safeParse({ ...product, price: undefined }).success).toBe(
+      true,
+    );
+  });
 
   it.each(ICON_NAMES)('accepts the icon "%s"', (icon) => {
     expect(

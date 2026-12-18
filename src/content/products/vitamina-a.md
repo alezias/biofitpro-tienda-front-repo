@@ -4,9 +4,6 @@ sku: "BFP-SUP-011"
 images:
   - src: "../../assets/products/vitamina-a.webp"
     alt: "Vitamina A"
-price:
-  amount: 11
-  currency: "USD"
 variants:
   - id: "bfp-sup-011"
     sku: "BFP-SUP-011"

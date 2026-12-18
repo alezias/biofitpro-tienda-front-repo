@@ -4,9 +4,6 @@ sku: "BFP-CRE-002"
 images:
   - src: "../../assets/products/creatina-monohidratada.webp"
     alt: "Creatina Monohidratada"
-price:
-  amount: 23
-  currency: "USD"
 variants:
   - id: "bfp-cre-002"
     sku: "BFP-CRE-002"

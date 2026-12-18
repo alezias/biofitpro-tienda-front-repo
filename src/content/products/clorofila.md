@@ -4,9 +4,6 @@ sku: "BFP-SUP-032"
 images:
   - src: "../../assets/products/clorofila.webp"
     alt: "Clorofila"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-sup-032-men"
     sku: "BFP-SUP-032-MEN"

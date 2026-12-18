@@ -4,9 +4,6 @@ sku: "BFP-SUP-018"
 images:
   - src: "../../assets/products/berberina.webp"
     alt: "Berberina"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-sup-018"
     sku: "BFP-SUP-018"

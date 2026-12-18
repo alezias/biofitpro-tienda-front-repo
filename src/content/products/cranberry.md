@@ -4,9 +4,6 @@ sku: "BFP-SUP-025"
 images:
   - src: "../../assets/products/cranberry.webp"
     alt: "Cranberry"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-sup-025"
     sku: "BFP-SUP-025"

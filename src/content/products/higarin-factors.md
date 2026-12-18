@@ -4,9 +4,6 @@ sku: "BFP-JAR-006"
 images:
   - src: "../../assets/products/higarin-factors.webp"
     alt: "Higarin Factors"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-006"
     sku: "BFP-JAR-006"

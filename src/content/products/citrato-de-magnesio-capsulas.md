@@ -4,9 +4,6 @@ sku: "BFP-SUP-013"
 images:
   - src: "../../assets/products/citrato-de-magnesio-capsulas.webp"
     alt: "Citrato de Magnesio Cápsulas"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-sup-013"
     sku: "BFP-SUP-013"

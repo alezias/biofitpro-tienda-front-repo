@@ -4,9 +4,6 @@ sku: "BFP-SUP-027"
 images:
   - src: "../../assets/products/aceite-de-coco.webp"
     alt: "Aceite de Coco"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-027"
     sku: "BFP-SUP-027"

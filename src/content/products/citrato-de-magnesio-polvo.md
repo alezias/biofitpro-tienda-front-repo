@@ -4,9 +4,6 @@ sku: "BFP-SUP-012"
 images:
   - src: "../../assets/products/citrato-de-magnesio-polvo.webp"
     alt: "Citrato de Magnesio Polvo"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-sup-012-ss"
     sku: "BFP-SUP-012-SS"

@@ -4,9 +4,6 @@ sku: "BFP-MAS-005"
 images:
   - src: "../../assets/products/shilajitmen.webp"
     alt: "Shilajitmen"
-price:
-  amount: 24
-  currency: "USD"
 variants:
   - id: "bfp-mas-005"
     sku: "BFP-MAS-005"

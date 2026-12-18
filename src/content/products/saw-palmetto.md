@@ -4,9 +4,6 @@ sku: "BFP-MAS-004"
 images:
   - src: "../../assets/products/saw-palmetto.webp"
     alt: "Saw Palmetto"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-mas-004"
     sku: "BFP-MAS-004"

@@ -4,9 +4,6 @@ sku: "BFP-PES-001"
 images:
   - src: "../../assets/products/adelgazante-natural-gold.webp"
     alt: "Adelgazante Natural Gold"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-pes-001"
     sku: "BFP-PES-001"

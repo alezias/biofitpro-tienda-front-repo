@@ -4,9 +4,6 @@ sku: "BFP-FEM-009"
 images:
   - src: "../../assets/products/ovarina.webp"
     alt: "Ovarina"
-price:
-  amount: 9
-  currency: "USD"
 variants:
   - id: "bfp-fem-009"
     sku: "BFP-FEM-009"

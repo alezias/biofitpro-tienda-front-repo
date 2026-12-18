@@ -4,9 +4,6 @@ sku: "BFP-SUP-021"
 images:
   - src: "../../assets/products/l-arginina.webp"
     alt: "L-Arginina"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-sup-021"
     sku: "BFP-SUP-021"

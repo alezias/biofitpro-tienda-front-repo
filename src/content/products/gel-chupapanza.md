@@ -4,9 +4,6 @@ sku: "BFP-PES-007"
 images:
   - src: "../../assets/products/gel-chupapanza.webp"
     alt: "Gel Chupapanza"
-price:
-  amount: 8
-  currency: "USD"
 variants:
   - id: "bfp-pes-007"
     sku: "BFP-PES-007"

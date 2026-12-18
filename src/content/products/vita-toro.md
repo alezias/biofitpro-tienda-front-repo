@@ -4,9 +4,6 @@ sku: "BFP-SUP-017"
 images:
   - src: "../../assets/products/vita-toro.webp"
     alt: "Vita Toro"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-017"
     sku: "BFP-SUP-017"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-016"
 images:
   - src: "../../assets/products/magnesium-complex.webp"
     alt: "Magnesium Complex"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-sup-016"
     sku: "BFP-SUP-016"

@@ -4,9 +4,6 @@ sku: "BFP-KID-004"
 images:
   - src: "../../assets/products/gomitas-l-arginina.webp"
     alt: "Gomitas de L-Arginina"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-kid-004"
     sku: "BFP-KID-004"

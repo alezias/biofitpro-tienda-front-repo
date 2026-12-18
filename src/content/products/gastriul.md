@@ -4,9 +4,6 @@ sku: "BFP-SUP-037"
 images:
   - src: "../../assets/products/gastriul.webp"
     alt: "Gastriul"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-sup-037"
     sku: "BFP-SUP-037"

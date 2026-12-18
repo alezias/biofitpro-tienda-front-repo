@@ -4,9 +4,6 @@ sku: "BFP-PRO-004"
 images:
   - src: "../../assets/products/mass-gainer.webp"
     alt: "Mass Gainer"
-price:
-  amount: 40
-  currency: "USD"
 variants:
   - id: "bfp-pro-004-cho"
     sku: "BFP-PRO-004-CHO"

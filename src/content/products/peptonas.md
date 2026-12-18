@@ -4,9 +4,6 @@ sku: "BFP-VOL-005"
 images:
   - src: "../../assets/products/peptonas.webp"
     alt: "Peptonas"
-price:
-  amount: 35
-  currency: "USD"
 variants:
   - id: "bfp-vol-005"
     sku: "BFP-VOL-005"

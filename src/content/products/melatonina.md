@@ -4,9 +4,6 @@ sku: "BFP-SUP-020"
 images:
   - src: "../../assets/products/melatonina.webp"
     alt: "Melatonina"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-020"
     sku: "BFP-SUP-020"

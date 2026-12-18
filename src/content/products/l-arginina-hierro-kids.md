@@ -4,9 +4,6 @@ sku: "BFP-KID-003"
 images:
   - src: "../../assets/products/l-arginina-hierro-kids.webp"
     alt: "L-Arginina + Hierro"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-kid-003"
     sku: "BFP-KID-003"

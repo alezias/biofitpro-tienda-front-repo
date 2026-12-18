@@ -4,9 +4,6 @@ sku: "BFP-FEM-004"
 images:
   - src: "../../assets/products/lady-eros.webp"
     alt: "Lady Eros"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-fem-004"
     sku: "BFP-FEM-004"

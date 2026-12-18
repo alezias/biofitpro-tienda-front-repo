@@ -4,9 +4,6 @@ sku: "BFP-FEM-007"
 images:
   - src: "../../assets/products/ovarina-natures-garden.webp"
     alt: "Ovarina (caja)"
-price:
-  amount: 14
-  currency: "USD"
 variants:
   - id: "bfp-fem-007"
     sku: "BFP-FEM-007"

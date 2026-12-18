@@ -4,9 +4,6 @@ sku: "BFP-SUP-044"
 images:
   - src: "../../assets/products/glicinato-de-magnesio.webp"
     alt: "Glicinato de Magnesio"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-044-lim"
     sku: "BFP-SUP-044-LIM"

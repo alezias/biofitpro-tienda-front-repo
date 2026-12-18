@@ -35,6 +35,7 @@ const products = defineCollection({
             imageSrc: image(),
             categoryRef: reference('categories'),
             sku: skuSettings,
+            priceSource: 'variants',
           },
     ).product,
 });

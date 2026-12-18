@@ -4,9 +4,6 @@ sku: "BFP-VOL-001"
 images:
   - src: "../../assets/products/vibazina.webp"
     alt: "Vibazina 40 cápsulas"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-vol-001"
     sku: "BFP-VOL-001"

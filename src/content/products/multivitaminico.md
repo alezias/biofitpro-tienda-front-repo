@@ -4,9 +4,6 @@ sku: "BFP-SUP-041"
 images:
   - src: "../../assets/products/multivitaminico.webp"
     alt: "Multivitamínico"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-041-vai"
     sku: "BFP-SUP-041-VAI"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-029"
 images:
   - src: "../../assets/products/selenium.webp"
     alt: "Selenium"
-price:
-  amount: 7
-  currency: "USD"
 variants:
   - id: "bfp-sup-029"
     sku: "BFP-SUP-029"

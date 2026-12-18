@@ -4,9 +4,6 @@ sku: "BFP-PRO-003"
 images:
   - src: "../../assets/products/proteina-vegana.webp"
     alt: "Proteína Vegana"
-price:
-  amount: 45
-  currency: "USD"
 variants:
   - id: "bfp-pro-003-vai"
     sku: "BFP-PRO-003-VAI"

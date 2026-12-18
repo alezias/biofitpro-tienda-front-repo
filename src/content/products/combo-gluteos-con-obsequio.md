@@ -4,9 +4,6 @@ sku: "BFP-VOL-010"
 images:
   - src: "../../assets/products/combo-gluteos-con-obsequio.webp"
     alt: "Combo Glúteos + Obsequio"
-price:
-  amount: 45
-  currency: "USD"
 variants:
   - id: "bfp-vol-010"
     sku: "BFP-VOL-010"

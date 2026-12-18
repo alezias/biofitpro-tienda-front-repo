@@ -4,9 +4,6 @@ sku: "BFP-SUP-031"
 images:
   - src: "../../assets/products/stevia.webp"
     alt: "Stevia"
-price:
-  amount: 7
-  currency: "USD"
 variants:
   - id: "bfp-sup-031"
     sku: "BFP-SUP-031"

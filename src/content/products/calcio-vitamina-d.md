@@ -4,9 +4,6 @@ sku: "BFP-SUP-003"
 images:
   - src: "../../assets/products/calcio-vitamina-d.webp"
     alt: "Calcio + Vitamina D"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-003"
     sku: "BFP-SUP-003"

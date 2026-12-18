@@ -4,9 +4,6 @@ sku: "BFP-SUP-022"
 images:
   - src: "../../assets/products/vitamina-d3.webp"
     alt: "Vitamina D3"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-022"
     sku: "BFP-SUP-022"

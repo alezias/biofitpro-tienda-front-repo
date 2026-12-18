@@ -4,9 +4,6 @@ sku: "BFP-SUP-045"
 images:
   - src: "../../assets/products/shampoo-crecimiento-de-cabello.webp"
     alt: "Shampoo Crecimiento de Cabello"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-sup-045"
     sku: "BFP-SUP-045"

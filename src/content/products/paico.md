@@ -4,9 +4,6 @@ sku: "BFP-DES-002"
 images:
   - src: "../../assets/products/paico.webp"
     alt: "Paico"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-des-002"
     sku: "BFP-DES-002"

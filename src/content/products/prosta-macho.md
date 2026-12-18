@@ -4,9 +4,6 @@ sku: "BFP-MAS-001"
 images:
   - src: "../../assets/products/prosta-macho.webp"
     alt: "Prosta Macho"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-mas-001"
     sku: "BFP-MAS-001"

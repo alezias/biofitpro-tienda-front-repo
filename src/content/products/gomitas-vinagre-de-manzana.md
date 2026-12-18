@@ -4,9 +4,6 @@ sku: "BFP-GOM-002"
 images:
   - src: "../../assets/products/gomitas-vinagre-de-manzana.webp"
     alt: "Gomitas de Vinagre de Manzana"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-gom-002"
     sku: "BFP-GOM-002"

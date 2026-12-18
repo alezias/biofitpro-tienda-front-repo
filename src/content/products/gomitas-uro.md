@@ -4,9 +4,6 @@ sku: "BFP-FEM-003"
 images:
   - src: "../../assets/products/gomitas-uro.webp"
     alt: "130 Gomitas Uro"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-fem-003-fre"
     sku: "BFP-FEM-003-FRE"

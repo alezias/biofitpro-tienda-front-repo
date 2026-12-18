@@ -4,9 +4,6 @@ sku: "BFP-KID-005"
 images:
   - src: "../../assets/products/multivitaminico-kids.webp"
     alt: "Multivitamínico Kids"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-kid-005-vai"
     sku: "BFP-KID-005-VAI"

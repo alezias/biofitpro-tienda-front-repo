@@ -142,7 +142,6 @@ describe('mapProduct', () => {
           alt: 'Whey Protein',
         },
       ],
-      price: { amount: 45, currency: 'USD' },
       variants: [
         {
           id: 'bfp-pro-001-cho',
@@ -613,9 +612,6 @@ sku: "BFP-PRO-001"
 images:
   - src: "../../assets/products/whey-protein.webp"
     alt: "Whey Protein"
-price:
-  amount: 45
-  currency: "USD"
 variants:
   - id: "bfp-pro-001-cho"
     sku: "BFP-PRO-001-CHO"

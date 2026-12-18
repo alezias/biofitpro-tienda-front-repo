@@ -164,7 +164,6 @@ export type ProductData = {
   title: string;
   sku: string;
   images: { src: string; alt: string }[];
-  price: Money;
   variants: VariantData[];
   categories: string[];
   order: number;
@@ -343,7 +342,6 @@ export function mapProduct(
           alt: siteText(p.title),
         },
       ],
-      price: { amount: p.price, currency: p.currency },
       variants:
         names.length > 0
           ? names.map((name) => variantOf(p, name))

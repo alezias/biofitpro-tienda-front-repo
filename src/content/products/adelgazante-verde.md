@@ -4,9 +4,6 @@ sku: "BFP-PES-003"
 images:
   - src: "../../assets/products/adelgazante-verde.webp"
     alt: "Adelgazante Verde"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-pes-003"
     sku: "BFP-PES-003"

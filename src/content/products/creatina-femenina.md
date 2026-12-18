@@ -4,9 +4,6 @@ sku: "BFP-CRE-001"
 images:
   - src: "../../assets/products/creatina-femenina.webp"
     alt: "Creatina Femenina"
-price:
-  amount: 23
-  currency: "USD"
 variants:
   - id: "bfp-cre-001"
     sku: "BFP-CRE-001"

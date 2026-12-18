@@ -4,9 +4,6 @@ sku: "BFP-JAR-001"
 images:
   - src: "../../assets/products/rinomon.webp"
     alt: "Riñomon"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-001"
     sku: "BFP-JAR-001"

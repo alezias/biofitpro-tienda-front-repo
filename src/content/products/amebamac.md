@@ -4,9 +4,6 @@ sku: "BFP-DES-001"
 images:
   - src: "../../assets/products/amebamac.webp"
     alt: "Amebamac"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-des-001"
     sku: "BFP-DES-001"

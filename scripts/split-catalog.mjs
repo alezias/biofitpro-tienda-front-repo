@@ -109,7 +109,6 @@ catalog.products.forEach((p, order) => {
       src: localImage(i.src, productsDir),
       alt: i.alt,
     })),
-    price: p.price,
     compareAtPrice: p.compareAtPrice,
     variants: p.variants.map((v) => ({
       id: v.id,

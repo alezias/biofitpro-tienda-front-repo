@@ -4,9 +4,6 @@ sku: "BFP-FEM-008"
 images:
   - src: "../../assets/products/myo-d-chiro-inositol-max.webp"
     alt: "Myo & D-Chiro Inositol"
-price:
-  amount: 25
-  currency: "USD"
 variants:
   - id: "bfp-fem-008"
     sku: "BFP-FEM-008"

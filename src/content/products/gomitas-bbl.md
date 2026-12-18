@@ -4,9 +4,6 @@ sku: "BFP-VOL-004"
 images:
   - src: "../../assets/products/gomitas-bbl.webp"
     alt: "Gomitas BBL"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-vol-004"
     sku: "BFP-VOL-004"

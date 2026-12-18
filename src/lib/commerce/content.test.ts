@@ -9,6 +9,7 @@ const {
   getProduct,
   listCollections,
   listProducts,
+  lowestVariantPrice,
   toCollection,
   toProduct,
 } = await import('./content');
@@ -51,7 +52,68 @@ beforeEach(() => {
   getEntry.mockReset();
 });
 
+describe('lowestVariantPrice', () => {
+  const variant = (amount: number, available = true) => ({
+    price: usd(amount),
+    available,
+  });
+
+  it('is the price of the only variant', () => {
+    expect(lowestVariantPrice([variant(12)])).toEqual(usd(12));
+  });
+
+  it('is the lowest of several variants', () => {
+    expect(
+      lowestVariantPrice([variant(20), variant(12.5), variant(15)]),
+    ).toEqual(usd(12.5));
+  });
+
+  it('skips a cheaper variant that is not available', () => {
+    expect(
+      lowestVariantPrice([variant(8, false), variant(15), variant(12)]),
+    ).toEqual(usd(12));
+  });
+
+  it('counts every variant when none is available', () => {
+    expect(lowestVariantPrice([variant(20, false), variant(9, false)])).toEqual(
+      usd(9),
+    );
+  });
+
+  it('keeps the currency of the variant it takes', () => {
+    expect(
+      lowestVariantPrice([
+        { price: { amount: 5, currency: 'EUR' }, available: true },
+      ]),
+    ).toEqual({ amount: 5, currency: 'EUR' });
+  });
+
+  it('refuses a product with no variant', () => {
+    expect(() => lowestVariantPrice([])).toThrow(
+      'A product needs at least one variant to have a price',
+    );
+  });
+});
+
 describe('toProduct', () => {
+  it('takes the price of the lowest variant when the entry stores none', () => {
+    const p = toProduct(
+      productEntry('whey', {
+        price: undefined,
+        variants: [
+          { id: 'a', sku: 'sa', title: 'M', price: usd(20), available: true },
+          { id: 'b', sku: 'sb', title: 'L', price: usd(14), available: true },
+        ],
+      }),
+    );
+    expect(p.price).toEqual(usd(14));
+  });
+
+  it('keeps a price the source stores, as Shopify does', () => {
+    const p = toProduct(productEntry('whey', { price: usd(9) }));
+    expect(p.price).toEqual(usd(9));
+  });
+
   it('maps the entry and leaves the internal fields out', () => {
     const p = toProduct(productEntry('whey'));
     expect(p).toMatchObject({

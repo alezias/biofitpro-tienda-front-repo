@@ -65,9 +65,7 @@ With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the 
 | `images` | list of group | default `[]` | Product photos; the first is the main one. | Fotos |
 | `images[].src` | image | ✓ | The photo: a file under `src/assets/` (local) or a URL (Shopify). | Imagen |
 | `images[].alt` | text | default `""` | Describes the photo for screen readers and search engines. | Texto alternativo |
-| `price` | money | ✓ | Price shown on cards: the lowest variant price. | Precio |
-| `price.amount` | number | ✓ | Amount, e.g. `45` or `12.5`. | Monto |
-| `price.currency` | text | default `USD` | ISO 4217 code, e.g. `USD`. | Moneda |
+| `price` | money | – (Shopify only) | Local products store no price: a `price` line in a local file fails the build. Their price is the lowest variant price, available variants first (all variants if none is available). Shopify sends its own price. | – (no se edita) |
 | `compareAtPrice` | money | – | Former price. When set and higher than `price`, the product shows as on sale. | Precio anterior |
 | `variants` | list of group | ✓ (≥ 1) | What the customer chooses from (size, flavor…). | Variantes |
 | `variants[].id` | text | ✓ | Unique id of the variant; the cart uses it. Don't change it once orders exist. | ID de la variante |

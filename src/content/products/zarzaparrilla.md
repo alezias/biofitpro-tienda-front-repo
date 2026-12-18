@@ -4,9 +4,6 @@ sku: "BFP-JAR-005"
 images:
   - src: "../../assets/products/zarzaparrilla.webp"
     alt: "Zarzaparrilla"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-005"
     sku: "BFP-JAR-005"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-028"
 images:
   - src: "../../assets/products/colageno-capsulas.webp"
     alt: "Colágeno Cápsulas"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-sup-028"
     sku: "BFP-SUP-028"

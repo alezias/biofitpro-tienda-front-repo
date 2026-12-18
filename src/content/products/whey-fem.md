@@ -4,9 +4,6 @@ sku: "BFP-PRO-002"
 images:
   - src: "../../assets/products/whey-fem.webp"
     alt: "Whey Fem"
-price:
-  amount: 45
-  currency: "USD"
 variants:
   - id: "bfp-pro-002-cho"
     sku: "BFP-PRO-002-CHO"

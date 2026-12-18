@@ -4,9 +4,6 @@ sku: "BFP-PES-004"
 images:
   - src: "../../assets/products/aguaje-plus.webp"
     alt: "Aguaje Plus"
-price:
-  amount: 9
-  currency: "USD"
 variants:
   - id: "bfp-pes-004"
     sku: "BFP-PES-004"
