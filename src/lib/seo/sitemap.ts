@@ -1,0 +1,36 @@
+/**
+ * The sitemap of the site: one address for every page the build writes, in the order of the routes
+ * module. The catalog lists come in as arguments, so the endpoint and the tests share this code.
+ */
+import type { Collection, Product } from '../commerce/types';
+import { routes } from '../routes';
+
+/** The paths of the sitemap: the fixed pages, then one page per category and per product. */
+export function sitemapPaths(
+  collections: readonly Pick<Collection, 'handle'>[],
+  products: readonly Pick<Product, 'handle'>[],
+): string[] {
+  return [
+    routes.home(),
+    routes.shop(),
+    routes.combos(),
+    ...collections.map((collection) => routes.category(collection.handle)),
+    ...products.map((product) => routes.product(product.handle)),
+    routes.about(),
+    routes.contact(),
+  ];
+}
+
+/** The sitemap XML of the sitemaps.org protocol. Each path is resolved against the site address. */
+export function sitemapXml(site: URL, paths: readonly string[]): string {
+  const entries = paths.map(
+    (path) => `  <url><loc>${new URL(path, site).href}</loc></url>`,
+  );
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entries,
+    '</urlset>',
+    '',
+  ].join('\n');
+}

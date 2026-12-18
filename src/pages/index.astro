@@ -6,8 +6,10 @@ import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
 import { assertCatalogLinks } from '../lib/pages/catalog-links';
 import { shownSections } from '../lib/pages/sections';
+import { fillStore, getStoreValues } from '../lib/settings';
 
 const home = await getPage('home');
+const values = await getStoreValues();
 const products = await commerce.listProducts();
 const collections = await commerce.listCollections();
 assertCatalogLinks(
@@ -18,6 +20,6 @@ assertCatalogLinks(
 const sections = shownSections(home.sections, { products, collections });
 ---
 
-<Layout title={home.meta.title} description={home.meta.description}>
+<Layout title={fillStore(home.meta.title ?? '', values)} description={fillStore(home.meta.description ?? '', values)}>
   <SectionList sections={sections} />
 </Layout>
