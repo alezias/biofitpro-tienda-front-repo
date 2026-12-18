@@ -12,16 +12,16 @@ const values = await getStoreValues();
 ---
 
 <Layout motion="rich" title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
-  <section data-reveal class="mx-auto max-w-6xl px-5 pt-8 sm:pt-14">
+  <section data-reveal class="page-container pt-8 sm:pt-14">
     <SectionHeading level="h1" eyebrow={T.eyebrow} title={T.headline} lead={T.lead} />
   </section>
 
-  <section class="mx-auto mt-10 grid max-w-6xl gap-8 px-5 lg:grid-cols-2 lg:items-start">
+  <section class="page-container mt-10 grid gap-8 lg:grid-cols-2 lg:items-start">
     <ContactCards copy={T.cards} />
     <ContactForm copy={T.form} />
   </section>
 
-  <section class="mx-auto max-w-6xl px-5 pt-8 pb-16 sm:pb-24">
+  <section class="page-container pt-8 pb-16 sm:pb-24">
     <ContactMap copy={T.map} />
   </section>
 </Layout>

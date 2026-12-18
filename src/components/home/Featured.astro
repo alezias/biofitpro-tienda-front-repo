@@ -12,7 +12,7 @@ type Props = SectionProps<'featured'>;
 const { copy, products } = Astro.props;
 ---
 
-<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 sm:px-6">
+<section id={copy.anchor} class="page-container scroll-mt-24">
   <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
     <a href={copy.link.href} class="-mb-2 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 text-primary">
