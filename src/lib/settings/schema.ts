@@ -100,6 +100,12 @@ const announcementSchema = z.object({
   text: text(
     'Text of the bar above the header. *word* is drawn in the accent color. Placeholder: {threshold}.',
   ),
+  phoneText: z
+    .string()
+    .optional()
+    .describe(
+      'Shorter text of the bar on phones, where it must fit one line. *word* is drawn in the accent color. Placeholder: {threshold}. May be empty: phones then show the text above.',
+    ),
 });
 
 const headerSchema = z.object({

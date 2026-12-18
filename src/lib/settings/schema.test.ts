@@ -55,6 +55,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   announcement: () => ({
     kind: 'announcement',
     text: 'Envío *GRATIS* en compras desde {threshold} · Entrega el mismo día en Quito',
+    phoneText: 'Envío *GRATIS* desde {threshold} · Mismo día en Quito',
   }),
   header: () => ({
     kind: 'header',
@@ -165,7 +166,15 @@ describe('settingsSchema, one branch per group', () => {
     const accepted = Object.keys(data).filter(
       (key) => settingsSchema.safeParse(without(data, key)).success,
     );
-    expect(accepted).toEqual([]);
+    expect(accepted).toEqual(kind === 'announcement' ? ['phoneText'] : []);
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+  ])('accepts an announcement whose phone text is %s', (_, phoneText) => {
+    const data = { ...fixtures.announcement(), phoneText };
+    expect(settingsSchema.safeParse(data).success).toBe(true);
   });
 
   it('refuses a file whose kind is not a settings group', () => {
@@ -185,6 +194,7 @@ describe('settingsSchema, one branch per group', () => {
     ['cart', 'checkoutLabel'],
     ['product-card', 'ariaAdd'],
     ['header', 'skipLabel'],
+    ['announcement', 'text'],
   ] as const)('refuses an empty %s text (%s)', (kind, key) => {
     const data = { ...fixtures[kind](), [key]: '' };
     expect(settingsSchema.safeParse(data).success).toBe(false);

@@ -67,10 +67,35 @@ describe('relatedProducts', () => {
 
   it('lists the other products of the same category in catalog order', () => {
     const current = catalog[0]!;
+    expect(relatedProducts(catalog, current, 3).map((p) => p.handle)).toEqual([
+      'c',
+      'd',
+      'e',
+    ]);
+  });
+
+  it('fills the count with the rest of the catalog after the same category', () => {
+    const current = catalog[0]!;
     expect(relatedProducts(catalog, current, 4).map((p) => p.handle)).toEqual([
       'c',
       'd',
       'e',
+      'b',
+    ]);
+    expect(relatedProducts(catalog, current, 8).map((p) => p.handle)).toEqual([
+      'c',
+      'd',
+      'e',
+      'b',
+      'f',
+    ]);
+  });
+
+  it('keeps a product of the same category ahead of an earlier one of another', () => {
+    const current = catalog[1]!;
+    expect(relatedProducts(catalog, current, 2).map((p) => p.handle)).toEqual([
+      'a',
+      'c',
     ]);
   });
 
@@ -88,6 +113,8 @@ describe('relatedProducts', () => {
       'a',
       'd',
       'e',
+      'b',
+      'f',
     ]);
   });
 
@@ -97,15 +124,23 @@ describe('relatedProducts', () => {
     expect(relatedProducts(catalog, current, -1)).toEqual([]);
   });
 
-  it('has no related products without categories', () => {
+  it('falls back to the catalog order for a product without categories', () => {
     const current = catalog[5]!;
-    expect(relatedProducts(catalog, current, 4)).toEqual([]);
+    expect(relatedProducts(catalog, current, 4).map((p) => p.handle)).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+    ]);
   });
 
   it('matches only real categories, not object keys', () => {
-    const odd = makeProduct('g', ['constructor']);
+    const other = makeProduct('other', ['toString']);
+    const same = makeProduct('same', ['constructor']);
+    const odd = makeProduct('odd', ['constructor']);
+    // A prototype-key match would rank `other` as a same-category product, ahead of `same`.
     expect(
-      relatedProducts([makeProduct('h', ['toString']), odd], odd, 4),
-    ).toEqual([]);
+      relatedProducts([other, same, odd], odd, 4).map((p) => p.handle),
+    ).toEqual(['same', 'other']);
   });
 });

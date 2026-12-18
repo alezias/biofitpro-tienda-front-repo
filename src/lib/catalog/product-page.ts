@@ -48,8 +48,9 @@ export function productFacts(
 }
 
 /**
- * Up to `count` other products of one of the product's categories, in the order the catalog gives.
- * The product itself is left out. A product without categories has no related products.
+ * Up to `count` other products: first those sharing a category with the product, in the order the
+ * catalog gives, then, when the categories do not fill the count, the rest of the catalog in the same
+ * order, so a product from a small category still shows a full row. The product itself is left out.
  */
 export function relatedProducts(
   catalog: readonly Product[],
@@ -58,11 +59,10 @@ export function relatedProducts(
 ): Product[] {
   if (count <= 0) return [];
   const categories = new Set(product.collectionHandles);
-  return catalog
-    .filter(
-      (p) =>
-        p.handle !== product.handle &&
-        p.collectionHandles.some((handle) => categories.has(handle)),
-    )
-    .slice(0, count);
+  const others = catalog.filter((p) => p.handle !== product.handle);
+  const sameCategory = others.filter((p) =>
+    p.collectionHandles.some((handle) => categories.has(handle)),
+  );
+  const rest = others.filter((p) => !sameCategory.includes(p));
+  return [...sameCategory, ...rest].slice(0, count);
 }

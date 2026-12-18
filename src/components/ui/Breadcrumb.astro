@@ -1,19 +1,32 @@
 ---
 /**
  * The route of a page as links, from the home page down to this page. The last item is the page
- * itself: it has no link and is marked as the current page.
+ * itself: it has no link and is marked as the current page. With `backOnPhone`, phones show only a
+ * "← parent" link to the nearest linked item before the page, and the full route shows from md up.
  */
 interface Props {
   items: { label: string; href?: string }[];
   ariaLabel: string;
+  /** Show a single back link instead of the full route below md. */
+  backOnPhone?: boolean;
   class?: string;
 }
 
-const { items, ariaLabel, class: className } = Astro.props;
+const { items, ariaLabel, backOnPhone = false, class: className } = Astro.props;
+const LINK = 'rounded-sm hover:text-ink hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-focus';
+const parent = backOnPhone ? items.findLast((item, index) => item.href && index < items.length - 1) : undefined;
 ---
 
 <nav aria-label={ariaLabel} class:list={['text-[14px] leading-5 text-ink-muted', className]}>
-  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+  {
+    parent?.href && (
+      <a href={parent.href} class:list={[LINK, '-my-1.5 inline-flex min-h-10 items-center gap-1.5 md:hidden']}>
+        <span aria-hidden="true">←</span>
+        {parent.label}
+      </a>
+    )
+  }
+  <ol class:list={['flex-wrap items-center gap-x-2 gap-y-1', parent ? 'hidden md:flex' : 'flex']}>
     {
       items.map((item, index) => (
         <li class="flex items-center gap-2">
@@ -23,7 +36,7 @@ const { items, ariaLabel, class: className } = Astro.props;
             </span>
           )}
           {item.href ? (
-            <a href={item.href} class="rounded-sm hover:text-ink hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-focus">
+            <a href={item.href} class={LINK}>
               {item.label}
             </a>
           ) : (
