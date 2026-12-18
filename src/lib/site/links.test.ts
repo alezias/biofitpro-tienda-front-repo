@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
-import { footerHelpLinks, navLinks } from './links';
+import { footerHelpLinks, navLinks, storeMapUrl } from './links';
 
 /** The page file that serves each route, as a path under src/pages. */
 const PAGE_FILES = new Map<string, string>([
@@ -42,6 +42,7 @@ const makeFooter = (): Settings<'footer'> => ({
   tagline: 'Lema',
   whatsappButton: 'Pedir',
   shopTitle: 'Tienda',
+  shopAllLabel: 'Ver toda la tienda',
   helpTitle: 'Ayuda',
   help: {
     faq: 'Preguntas frecuentes',
@@ -83,6 +84,20 @@ describe('footerHelpLinks', () => {
       { label: 'Envíos', href: '/#preguntas' },
       { label: 'Nosotros', href: '/nosotros/' },
     ]);
+  });
+});
+
+describe('storeMapUrl', () => {
+  it('searches the map for the address and the city, joined by a comma', () => {
+    expect(storeMapUrl('Av. 10 de Agosto', 'Quito')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Av.%2010%20de%20Agosto%2C%20Quito',
+    );
+  });
+
+  it('encodes the characters that would end the query early', () => {
+    expect(storeMapUrl('A & B #1', 'Quito, Ecuador')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=A%20%26%20B%20%231%2C%20Quito%2C%20Ecuador',
+    );
   });
 });
 

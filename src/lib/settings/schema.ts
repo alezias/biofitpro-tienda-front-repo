@@ -142,6 +142,9 @@ const footerSchema = z.object({
   tagline: text('Line under the logo in the footer.'),
   whatsappButton: text('Label of the WhatsApp button in the footer.'),
   shopTitle: text('Heading of the shop column.'),
+  shopAllLabel: text(
+    'Link under the shop links on the phone, to the whole shop.',
+  ),
   helpTitle: text('Heading of the help column.'),
   help: z
     .object({
