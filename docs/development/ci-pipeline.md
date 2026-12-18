@@ -30,7 +30,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | `mutation-diff` | no for the merge button; read it before you ask for review (rules below) |
 | `mutation-full` | no. It runs after the merge; a release is tagged only when it is green |
 
-GitHub enforces nothing here: a private repo on the free plan has no rulesets and no branch protection. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`), and every change goes through a pull request the Lead opens. The Lead merges after the Reviewer clears the PR and the required checks are green, once GitHub's head SHA equals the last pushed commit; the user merges PRs that touch the cart or checkout. A red check does not disable the merge button, so read the checks before you merge.
+GitHub enforces nothing here: a private repo on the free plan has no rulesets and no branch protection. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`), and every change goes through a pull request the Lead opens. The Lead merges after the Reviewer clears the PR and the required checks are green, once GitHub's head SHA equals the last pushed commit; the user merges PRs that touch the cart or checkout (the paths are in `internal/Roles/Lead.md`, step 7). A red check does not disable the merge button, so read the checks before you merge.
 
 ### Mutation check rules
 
@@ -74,7 +74,7 @@ Each push starts `fast`, `e2e` and `mutation-diff` again.
 1. Put the logic in a script under `scripts/`, with unit tests in the `scripts` Vitest project (pure rules in `scripts/lib/`).
 2. Add a step to `check.fast` in `tooling/project.config.ts` if it is quick, or to `check.e2e`, or a job in `ci.yml` if it needs its own runner. Make it fail on CI when its tool is missing (`requires`).
 3. Add a row to the overview of [quality-tooling.md](quality-tooling.md).
-4. If it should block merges, add it to section 2 and to the merge checklist.
+4. If it should block merges, add it to the table in section 2; that table is the required-check list the Lead merges on (`internal/Roles/Lead.md`, step 7).
 
 A new mutation group is one entry in `mutation.groups` (before any group whose prefix contains its folder), plus a Vitest config if it should run fewer tests than the default. `mutation-full.yml` reads the groups itself.
 
