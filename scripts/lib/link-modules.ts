@@ -6,8 +6,8 @@
 // into it, are re-pointed through the worktree's own .pnpm junction.
 import {
   copyFileSync,
-  globSync,
   existsSync,
+  globSync,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -37,8 +37,11 @@ function isInside(path: string, dir: string): boolean {
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
 
+// Removes one link. Callers pass this as the default for `unlink` parameters, so tests can replace it.
+export type Unlink = (path: string) => void;
+
 // Removes a link itself. A junction is a directory on Windows, so it needs rmdir; nothing is followed.
-function unlinkLink(path: string): void {
+export function unlinkLink(path: string): void {
   if (process.platform === 'win32') rmdirSync(path);
   else unlinkSync(path);
 }
@@ -142,29 +145,54 @@ export function linkModules(
 }
 
 // Removes worktreeRoot/node_modules. Links are removed as links and never followed, so the main
-// checkout's packages are untouched. Returns the number of entries removed.
-export function removeLinkedModules(worktreeRoot: string): number {
+// checkout's packages are untouched. A node_modules that is itself one link is removed as it is.
+// A real folder is removed only when it carries the MARKER: any other folder is someone's own install,
+// and it is refused before anything is deleted. Returns the number of entries removed.
+export function removeLinkedModules(
+  worktreeRoot: string,
+  unlink: Unlink = unlinkLink,
+): number {
   const dst = join(worktreeRoot, 'node_modules');
-  if (!existsSync(dst) && !isLink(dst)) return 0;
+  if (isLink(dst)) {
+    unlink(dst);
+    return 1;
+  }
+  if (!existsSync(dst)) return 0;
+  if (!existsSync(join(dst, MARKER))) {
+    throw new Error(
+      `${dst} is not a linked folder (no ${MARKER} marker); refusing to delete it`,
+    );
+  }
   let removed = 0;
   const walk = (dir: string): void => {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
       removed += 1;
-      if (isLink(path)) unlinkLink(path);
+      if (isLink(path)) unlink(path);
       else if (lstatSync(path).isDirectory()) {
         walk(path);
         rmdirSync(path);
       } else unlinkSync(path);
     }
   };
-  if (isLink(dst)) {
-    unlinkLink(dst);
-    return 1;
-  }
   walk(dst);
   rmdirSync(dst);
   return removed + 1;
+}
+
+// Every junction and symlink under root, found without following any of them: the walk does not
+// enter a link, so a link's target (the main checkout, say) is never read. Returns the link paths.
+export function findLinks(root: string): string[] {
+  const found: string[] = [];
+  const walk = (dir: string): void => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (isLink(path)) found.push(path);
+      else if (lstatSync(path).isDirectory()) walk(path);
+    }
+  };
+  walk(root);
+  return found;
 }
 
 // The private internal record is cloned to <main>/internal (git-ignored). A worktree gets a junction
