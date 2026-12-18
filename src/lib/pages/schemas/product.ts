@@ -8,7 +8,7 @@ const ASSURANCE_ICONS = ['truck', 'clock', 'shield', 'check', 'phone'] as const;
 export const productSchema = () =>
   z.object({
     metaSuffix: text(
-      'Added after the product name in the browser tab, e.g. " — BioFitPro".',
+      'Added after the product name in the browser tab, e.g. " — {store}". {store} becomes the store name.',
     ),
     breadcrumbLabel: text(
       'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
@@ -33,6 +33,12 @@ export const productSchema = () =>
     quantityLabel: text(
       'Accessible name of the quantity control, e.g. "Cantidad".',
     ),
+    quantityDecrease: text(
+      'Accessible name of the minus button of the quantity control, e.g. "Restar uno".',
+    ),
+    quantityIncrease: text(
+      'Accessible name of the plus button of the quantity control, e.g. "Sumar uno".',
+    ),
     addToCart: text(
       'Button that adds the chosen option and quantity to the cart, e.g. "Agregar al carrito".',
     ),
@@ -51,7 +57,7 @@ export const productSchema = () =>
               'Icon before the text: truck, clock, shield, check or phone.',
             ),
           text: text(
-            'A short promise, e.g. "Quito: mismo día". {threshold} becomes the free-shipping amount.',
+            'A short promise, e.g. "Quito: mismo día". Placeholders: {threshold}, {surcharge}, {store}.',
           ),
         }),
       )

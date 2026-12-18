@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import type { Product, ProductVariant } from '../commerce';
-import { cardBadges, cardMeta, hasChoices, priceIsFrom, usd } from './card';
+import {
+  type CountWords,
+  cardBadges,
+  cardMeta,
+  countLabel,
+  hasChoices,
+  priceIsFrom,
+  usd,
+} from './card';
+
+const makeWords = (): CountWords => ({
+  flavor: { one: '{n} sabor', many: '{n} sabores' },
+  option: { one: '{n} opción', many: '{n} opciones' },
+  product: { one: '{n} producto', many: '{n} productos' },
+});
 
 const money = (amount: number) => ({ amount, currency: 'USD' });
 
@@ -58,9 +72,26 @@ describe('priceIsFrom', () => {
   });
 });
 
+describe('countLabel', () => {
+  it.each([
+    [0, '0 productos'],
+    [1, '1 producto'],
+    [2, '2 productos'],
+    [45, '45 productos'],
+  ])('writes %i as "%s"', (count, label) => {
+    expect(countLabel(count, makeWords().product)).toBe(label);
+  });
+
+  it('puts the number where the text says, in another language too', () => {
+    expect(countLabel(3, { one: 'one item', many: 'items: {n}' })).toBe(
+      'items: 3',
+    );
+  });
+});
+
 describe('cardMeta', () => {
   it('shows the size alone when the product has no choices', () => {
-    expect(cardMeta(makeProduct({ size: '120 cápsulas' }))).toBe(
+    expect(cardMeta(makeProduct({ size: '120 cápsulas' }), makeWords())).toBe(
       '120 cápsulas',
     );
   });
@@ -71,12 +102,12 @@ describe('cardMeta', () => {
       variantKind: 'flavor',
       variants: [variant(1), variant(2)],
     });
-    expect(cardMeta(p)).toBe('4 lb · 2 sabores');
+    expect(cardMeta(p, makeWords())).toBe('4 lb · 2 sabores');
   });
 
   it('hides the flavor count when the product has one variant', () => {
     const p = makeProduct({ size: '300 g', variantKind: 'flavor' });
-    expect(cardMeta(p)).toBe('300 g');
+    expect(cardMeta(p, makeWords())).toBe('300 g');
   });
 
   it('shows the option count for an option product', () => {
@@ -85,12 +116,12 @@ describe('cardMeta', () => {
       variantKind: 'option',
       variants: [variant(1), variant(2), variant(3), variant(4)],
     });
-    expect(cardMeta(p)).toBe('900 g · 4 opciones');
+    expect(cardMeta(p, makeWords())).toBe('900 g · 4 opciones');
   });
 
   it('hides the option count when the product has one variant', () => {
     const p = makeProduct({ variantKind: 'option' });
-    expect(cardMeta(p)).toBe('');
+    expect(cardMeta(p, makeWords())).toBe('');
   });
 
   it('shows the flavor count from two variants on', () => {
@@ -98,7 +129,7 @@ describe('cardMeta', () => {
       variantKind: 'flavor',
       variants: [variant(1), variant(2)],
     });
-    expect(cardMeta(two)).toBe('2 sabores');
+    expect(cardMeta(two, makeWords())).toBe('2 sabores');
   });
 
   it('shows only the count when the size is missing', () => {
@@ -106,12 +137,12 @@ describe('cardMeta', () => {
       variantKind: 'flavor',
       variants: [variant(1), variant(2), variant(3)],
     });
-    expect(cardMeta(p)).toBe('3 sabores');
+    expect(cardMeta(p, makeWords())).toBe('3 sabores');
   });
 
   it('shows no count for a product with variants but no variant kind', () => {
     const p = makeProduct({ size: '1 lb', variants: [variant(1), variant(2)] });
-    expect(cardMeta(p)).toBe('1 lb');
+    expect(cardMeta(p, makeWords())).toBe('1 lb');
   });
 
   it('shows no count for a choice kind when the product has no variants', () => {
@@ -120,11 +151,11 @@ describe('cardMeta', () => {
       variantKind: 'option',
       variants: [],
     });
-    expect(cardMeta(p)).toBe('1 lb');
+    expect(cardMeta(p, makeWords())).toBe('1 lb');
   });
 
   it('returns an empty line when there is nothing to show', () => {
-    expect(cardMeta(makeProduct())).toBe('');
+    expect(cardMeta(makeProduct(), makeWords())).toBe('');
   });
 
   it('counts the contents of a combo in plural and in singular', () => {
@@ -133,8 +164,8 @@ describe('cardMeta', () => {
       includes: ['A', 'B', 'C'],
     });
     const one = makeProduct({ isCombo: true, includes: ['A'] });
-    expect(cardMeta(three)).toBe('3 productos');
-    expect(cardMeta(one)).toBe('1 producto');
+    expect(cardMeta(three, makeWords())).toBe('3 productos');
+    expect(cardMeta(one, makeWords())).toBe('1 producto');
   });
 
   it('puts the size before the contents of a combo', () => {
@@ -143,7 +174,7 @@ describe('cardMeta', () => {
       isCombo: true,
       includes: ['A', 'B'],
     });
-    expect(cardMeta(p)).toBe('2 kg · 2 productos');
+    expect(cardMeta(p, makeWords())).toBe('2 kg · 2 productos');
   });
 
   it('shows nothing for a combo with no contents, and ignores its choice kind', () => {
@@ -154,8 +185,8 @@ describe('cardMeta', () => {
       variantKind: 'flavor',
       variants: [variant(1), variant(2)],
     });
-    expect(cardMeta(empty)).toBe('');
-    expect(cardMeta(withKind)).toBe('');
+    expect(cardMeta(empty, makeWords())).toBe('');
+    expect(cardMeta(withKind, makeWords())).toBe('');
   });
 });
 

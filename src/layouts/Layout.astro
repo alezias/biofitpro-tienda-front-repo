@@ -8,7 +8,15 @@ import NavDrawer from '../components/site/NavDrawer.astro';
 import CartDrawer from '../components/site/CartDrawer.astro';
 import Footer from '../components/site/Footer.astro';
 import { providerName, checkoutProvider } from '../lib/commerce';
-import { getSettings, getStore, getWhatsApp, valuesOf, whatsappForBrowser } from '../lib/settings';
+import {
+  fillStore,
+  getSettings,
+  getStore,
+  getStoreValues,
+  getWhatsApp,
+  valuesOf,
+  whatsappForBrowser,
+} from '../lib/settings';
 
 interface Props {
   title?: string;
@@ -20,8 +28,10 @@ interface Props {
 const site = await getSettings('site');
 const cart = await getSettings('cart');
 // `||`, not defaults: copy edited in a form may arrive as an empty string.
-const title = Astro.props.title || site.defaultTitle;
-const description = Astro.props.description || site.defaultDescription;
+// Titles and descriptions may name the store, the threshold or the surcharge by placeholder.
+const values = await getStoreValues();
+const title = fillStore(Astro.props.title || site.defaultTitle, values);
+const description = fillStore(Astro.props.description || site.defaultDescription, values);
 const { ogImage } = Astro.props;
 // The cart script reads these from <body> instead of importing the settings (D4).
 const whatsappData = JSON.stringify(

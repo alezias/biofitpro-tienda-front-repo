@@ -4,8 +4,15 @@ import type { Settings } from './schema';
 const getEntry = vi.fn();
 vi.mock('astro:content', () => ({ getEntry }));
 
-const { getSettings, getStore, getWhatsApp, valuesOf, whatsappForBrowser } =
-  await import('./index');
+const {
+  fillStore,
+  getSettings,
+  getStore,
+  getStoreValues,
+  getWhatsApp,
+  valuesOf,
+  whatsappForBrowser,
+} = await import('./index');
 
 beforeEach(() => getEntry.mockReset());
 
@@ -78,6 +85,32 @@ describe('the shorthands', () => {
       ['settings', 'store'],
       ['settings', 'whatsapp'],
     ]);
+  });
+});
+
+describe('getStoreValues', () => {
+  it('takes the name from the site file and the threshold and surcharge from the store file', async () => {
+    getEntry.mockResolvedValueOnce({ data: makeSite() });
+    getEntry.mockResolvedValueOnce({
+      data: {
+        ...makeStore(),
+        freeShippingThreshold: 45.5,
+        cardSurchargePct: 8,
+      },
+    });
+    const values = await getStoreValues();
+    expect(values).toEqual({
+      store: 'BioFitPro',
+      threshold: '$45.50',
+      surcharge: '8',
+    });
+    expect(getEntry.mock.calls).toEqual([
+      ['settings', 'site'],
+      ['settings', 'store'],
+    ]);
+    expect(fillStore('{store}: {threshold}, {surcharge}%', values)).toBe(
+      'BioFitPro: $45.50, 8%',
+    );
   });
 });
 

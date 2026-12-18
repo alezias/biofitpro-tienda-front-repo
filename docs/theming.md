@@ -10,13 +10,14 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 | Colors, dark | `.dark` block of the same file, the same names with dark values | The same utilities. The `dark` class on `<html>` switches them |
 | Radii | `--radius-*` in `@theme` | `rounded-card`, `rounded-pill` |
 | Shadows | `--shadow-*` in `@theme`, remapped in `.dark` | `shadow-card`, `shadow-focus` |
+| Outline shadows | `--drop-shadow-*` in `@theme` (`packshot`: the shadow under a cut-out product photo) | `drop-shadow-packshot` |
 | Type scale | `--text-*` (size and line height) in `@theme` | `text-h1`, `text-eyebrow` |
 | Fonts, names | `--font-heading` (Fraunces), `--font-body` (Manrope) in `@theme` | `font-heading`, `font-body`, `font-display` |
 | Fraunces files | `public/fonts/` (four woff2), declared by `@font-face` in `global.css` | Heading font, self-hosted |
 | Manrope | Google Fonts `<link>` and the preconnect in `src/layouts/Layout.astro` | Body font |
 | Logo | `src/assets/site/logo.png`, imported by `src/components/site/Header.astro`, `NavDrawer.astro` and `CartDrawer.astro` | Image with a fixed size of 68 by 52 |
 | Favicon | `public/favicon.svg`, its own hex colors inside the file | Not a token; edit the file |
-| Brand name and titles | `src/data/components/site.json` (`name`, `defaultTitle`, `defaultDescription`) | `SITE` in `src/constants/components.ts` |
+| Brand name and titles | `src/content/settings/site.yaml` (`name`, `defaultTitle`, `defaultDescription`) | `getSettings('site')` in `src/lib/settings`; other copy names the store with the placeholder `{store}` |
 | Category accents | `--color-cat-<accent>` and `--color-cat-<accent>-soft`, in both blocks | The category field `accent`: `default`, `kids`, `fem` or `masc` |
 | Category icons | `ICON_NAMES` in `src/lib/commerce/icons.ts`; the drawings in `src/components/icons/icon-paths.ts` | The category field `icon` |
 | Dark switch | `THEME_KEY` in `src/lib/ui/theme.ts`; the script in the head of `src/layouts/Layout.astro` | `dark` on `<html>`, read from localStorage before the first paint |
@@ -41,16 +42,14 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 1. **Palette.** In `src/styles/global.css`, change the values of the `--color-*` tokens in the `@theme` block and in the `.dark` block. Keep the names: components use them. Also update the template-name aliases listed above. `--shadow-focus` repeats the primary color as a literal value, so change it too, in both blocks. A new color needs a token here first, then its utility.
 2. **Fonts.** Put the new font files in `public/fonts/`. Update the `@font-face` rules and `--font-heading` / `--font-body`. If the body font comes from Google Fonts, change the family in the `<link>` in `src/layouts/Layout.astro`, and the preload there if the heading font changes.
 3. **Logo and favicon.** Replace `src/assets/site/logo.png`, or change the three `Image` imports. Keep the size (68 by 52) or change the `width` and `height` in the three components. Keep the white dark backing if the new logo needs it. Edit the colors inside `public/favicon.svg` by hand.
-4. **Name and titles.** Change `name`, `defaultTitle` and `defaultDescription` in `src/data/components/site.json`. The brand name is also written out in these places, so change them too:
-   - `src/components/site/Footer.astro`, line 26: "BioFitPro" is hard-coded as the footer's brand name. Use `SITE.name` there instead.
-   - `src/data/components/footer.json`: `legalLine`.
-   - `src/data/components/header.json`: `aria.logo`, the label of the logo link.
-   - `src/content/pages`: page titles and copy (for example `about.yaml`, `contacts.yaml`, `home.yaml`) and `metaSuffix` in `collection.yaml`. The WhatsApp message templates are in `src/data/settings/whatsapp.json`. See [content-model.md](content-model.md).
+4. **Name and titles.** Change `name`, `defaultTitle` and `defaultDescription` in `src/content/settings/site.yaml`. The footer's brand line shows `name`. Page titles, `metaSuffix` (`product.yaml`, `collection.yaml`), the footer's `legalLine` and the header's `aria.logo` name the store with `{store}`, so they follow. The name is still written out in prose and messages, so change them too:
+   - `src/content/settings/whatsapp.yaml`: the message templates ("¡Hola BioFitPro!").
+   - `src/content/pages`: the `about.yaml` paragraphs, the `contacts.yaml` WhatsApp prefill and map title, and the WhatsApp messages in `home.yaml` (`askMessage`, `orderTemplate`). See [content-model.md](content-model.md).
 5. **Category accents and icons.** Set the `--color-cat-*` values in both blocks. To rename an accent or an icon, change the enum in `src/lib/commerce/schema.ts` and the type or list it comes from, then the content files that use it. Keep the names where you can.
 6. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts` (no color literal outside the theme), then `npm run build`. Look at the home page and one product page at 390 and 1440 pixels, in light and dark.
 
 ## What the guard does not cover
 
 - It scans `src/components`, `src/layouts` and `src/pages`, the `.astro`, `.ts`, `.tsx`, `.js`, `.mjs` and `.css` files in them. It does not scan `src/styles`, `src/data`, `src/content` or `public/`, so the favicon is outside it.
-- It catches hex colors of 3, 4, 6 or 8 digits, the functions `rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(`, `color(` and `color-mix(` (also with a space before the parenthesis), and `[#…]` arbitrary values. It does not catch named colors such as `white` or `black`; `bg-white` in the logo backing above is one. Tailwind's default palette (`bg-red-500`, `text-gray-700`) is not guarded either, because Tailwind still provides it next to the theme's colors. Use the theme tokens for brand colors.
+- It catches hex colors of 3, 4, 6 or 8 digits, the functions `rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(`, `color(` and `color-mix(` (also with a space before the parenthesis, or after an underscore or hyphen, as in `drop-shadow-[0_2px_rgba(…)]`), and `[#…]` arbitrary values. It does not catch named colors such as `white` or `black`; `bg-white` in the logo backing above is one. Tailwind's default palette (`bg-red-500`, `text-gray-700`) is not guarded either, because Tailwind still provides it next to the theme's colors. Use the theme tokens for brand colors.
 - It reads text, so a comment that contains a color literal fails it too, and so does visible copy with a `#` followed by 3, 4, 6 or 8 hex digits, such as the order number `#1234`.

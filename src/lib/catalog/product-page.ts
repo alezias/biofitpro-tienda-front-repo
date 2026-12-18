@@ -1,8 +1,35 @@
 /**
- * Pure helpers of the product page: the facts line under the title and the products shown after it.
+ * Pure helpers of the product page: the breadcrumb, the facts line under the title and the products
+ * shown after it.
  */
-import type { Product } from '../commerce/types';
+import type { Collection, Product } from '../commerce/types';
+import { routes } from '../routes';
 import { fill } from '../text';
+
+/** One item of the breadcrumb; the last one, the current page, has no link. */
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+/**
+ * The breadcrumb of a product page: home, the product's category when it has one that exists, and
+ * the product. A product with no category (or whose category file is gone) skips that step instead
+ * of showing an empty link.
+ */
+export function productCrumbs(
+  product: Pick<Product, 'title'>,
+  category: Pick<Collection, 'title' | 'handle'> | null,
+  homeLabel: string,
+): Crumb[] {
+  return [
+    { label: homeLabel, href: routes.home() },
+    ...(category
+      ? [{ label: category.title, href: routes.category(category.handle) }]
+      : []),
+    { label: product.title },
+  ];
+}
 
 /**
  * The facts line under the title: the net content, then the servings, joined with " · ". A missing part

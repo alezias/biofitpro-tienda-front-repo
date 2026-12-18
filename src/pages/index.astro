@@ -4,13 +4,18 @@ import Layout from '../layouts/Layout.astro';
 import SectionList from '../components/sections/SectionList.astro';
 import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
+import { assertCatalogLinks } from '../lib/pages/catalog-links';
 import { shownSections } from '../lib/pages/sections';
 
 const home = await getPage('home');
-const sections = shownSections(home.sections, {
-  products: await commerce.listProducts(),
-  collections: await commerce.listCollections(),
-});
+const products = await commerce.listProducts();
+const collections = await commerce.listCollections();
+assertCatalogLinks(
+  home,
+  { categories: collections.map((c) => c.handle), products: products.map((p) => p.handle) },
+  'src/content/pages/home.yaml',
+);
+const sections = shownSections(home.sections, { products, collections });
 ---
 
 <Layout title={home.meta.title} description={home.meta.description}>

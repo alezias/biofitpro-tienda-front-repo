@@ -98,6 +98,8 @@
     0 2px 4px rgba(28, 36, 25, 0.06), 0 18px 40px rgba(28, 36, 25, 0.12);
   --shadow-packshot: 0 24px 24px -16px rgba(28, 36, 25, 0.28);
   --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #477029;
+  /* Shadow that follows the outline of a cut-out packshot (the drop-shadow-packshot class). */
+  --drop-shadow-packshot: 0 18px 14px rgba(28, 36, 25, 0.2);
 
   /* Type scale (desktop; see design-system.md for mobile sizes) */
   --text-display: 64px;

@@ -1,6 +1,7 @@
 ---
 import Icon from '../icons/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
+import { columnClasses } from '../../lib/ui/columns';
 import type { Page } from '../../lib/pages';
 
 interface Props {
@@ -14,7 +15,7 @@ const { eyebrow, title, values } = Astro.props;
 
 <section class="mx-auto max-w-6xl px-5 pt-14 sm:pt-20">
   <SectionHeading eyebrow={eyebrow} title={title} />
-  <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <ul class:list={['mt-8 grid gap-4 sm:grid-cols-2', columnClasses(values.length, 2, 4)]}>
     {
       values.map((value) => (
         <li class="rounded-card border border-line bg-surface-raised p-6">

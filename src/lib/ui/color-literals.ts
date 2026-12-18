@@ -17,11 +17,13 @@ export interface ColorLiteral {
  * `[#fff]` is reported once, as a whole. A hex color has 3, 4, 6 or 8 digits. It must not follow a
  * letter, a digit or an ampersand (a word, or an HTML entity such as `&#160;`), and it must not be
  * followed by a letter, a digit or a hyphen (`#ffff1`, `#add-to-cart`). An underscore separates
- * the values of an arbitrary class, so it does not count as part of the word on either side. The
- * hex digits and the function names ignore case.
+ * the values of an arbitrary class, so it does not count as part of the word on either side. A
+ * function name must not follow a letter or a digit; an underscore or a hyphen before it still
+ * counts (`[0_1px_rgba(…)]`, `--x:rgb(…)`), which a word boundary would miss after an underscore.
+ * The hex digits and the function names ignore case.
  */
 const COLOR_LITERAL =
-  /\[#[^\]\s"'`]*\]?|(?<![A-Za-z0-9&])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![A-Za-z0-9-])|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix|color)\s*\(/gi;
+  /\[#[^\]\s"'`]*\]?|(?<![A-Za-z0-9&])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![A-Za-z0-9-])|(?<![A-Za-z0-9])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix|color)\s*\(/gi;
 
 /**
  * The color literals of a text, in reading order. Each line is numbered from 1; a CRLF line

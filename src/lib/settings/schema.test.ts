@@ -128,6 +128,18 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     ariaAdd: 'Agregar {title} al carrito',
     ariaChoose: 'Elegir opciones de {title}',
     ariaSoldOut: '{title}: agotado',
+    fromLabel: 'Desde',
+    badges: {
+      combo: 'Combo',
+      oferta: 'Oferta',
+      envio: 'Envío gratis',
+      agotado: 'Agotado',
+    },
+    counts: {
+      flavor: { one: '{n} sabor', many: '{n} sabores' },
+      option: { one: '{n} opción', many: '{n} opciones' },
+      product: { one: '{n} producto', many: '{n} productos' },
+    },
   }),
 };
 

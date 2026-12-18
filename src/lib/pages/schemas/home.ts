@@ -27,7 +27,9 @@ const section = <T extends string>(type: T) =>
     hidden: z
       .boolean()
       .default(false)
-      .describe('Hide the section without deleting its copy.'),
+      .describe(
+        'Hide the section without deleting its copy. The footer and help links go to the anchor "preguntas": hiding the section that has it leaves them pointing at nothing.',
+      ),
     anchor: z
       .string()
       .regex(
@@ -36,9 +38,53 @@ const section = <T extends string>(type: T) =>
       )
       .optional()
       .describe(
-        'Name of the section in a link (/#name): lowercase letters, digits and hyphens.',
+        'Name of the section in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer and help links go to "preguntas", so keep it on the questions section.',
       ),
   });
+
+interface SectionIssue {
+  message: string;
+  path: (string | number)[];
+}
+
+/**
+ * Rules across the fields of a section or across sections: an anchor is used once on the page (a
+ * second one would make /#name ambiguous), and the producto hero needs its packshots.
+ */
+function sectionIssues(
+  sections: readonly {
+    type: string;
+    anchor?: string | undefined;
+    variant?: string;
+    packshots?: readonly string[] | undefined;
+  }[],
+): SectionIssue[] {
+  const issues: SectionIssue[] = [];
+  const seen = new Set<string>();
+  sections.forEach((section, index) => {
+    if (section.anchor !== undefined) {
+      if (seen.has(section.anchor)) {
+        issues.push({
+          message: `The anchor "${section.anchor}" is already used by another section; each anchor is used once.`,
+          path: [index, 'anchor'],
+        });
+      }
+      seen.add(section.anchor);
+    }
+    if (
+      section.type === 'hero' &&
+      section.variant === 'producto' &&
+      section.packshots === undefined
+    ) {
+      issues.push({
+        message:
+          'The producto hero needs one or two packshots: add product handles under packshots.',
+        path: [index, 'packshots'],
+      });
+    }
+  });
+  return issues;
+}
 
 export function homeSchema(image: ImageFactory) {
   const photo = picture(image);
@@ -59,9 +105,16 @@ export function homeSchema(image: ImageFactory) {
         'Text of the button that opens WhatsApp. The number comes from the settings.',
       ),
       chips: z
-        .array(text('One small badge under the buttons.'))
-        .length(2)
-        .describe('Two small badges, e.g. the free-shipping note.'),
+        .array(
+          text(
+            'One small badge under the buttons. Placeholders: {threshold}, {surcharge}, {store}.',
+          ),
+        )
+        .min(1)
+        .max(3)
+        .describe(
+          'One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check.',
+        ),
       featuredProduct: text(
         'Handle of the product whose card sits on the picture (its file name in src/content/products/).',
       ).optional(),
@@ -75,7 +128,7 @@ export function homeSchema(image: ImageFactory) {
         .max(2)
         .optional()
         .describe(
-          'Packshots of the producto variant: one or two products, in order. The lifestyle variant does not show them.',
+          'Packshots of the producto variant: one or two products, in order. Required by that variant; the lifestyle variant does not show them.',
         ),
       image: photo
         .describe('Large picture beside the headline (lifestyle variant).')
@@ -93,8 +146,11 @@ export function homeSchema(image: ImageFactory) {
             'Handle of one category tile: its file name in src/content/categories/.',
           ),
         )
-        .length(8)
-        .describe('The eight category tiles, in order.'),
+        .min(4)
+        .max(12)
+        .describe(
+          'Four to twelve category tiles, in order: four to a row, two on the phone.',
+        ),
     })
     .describe('Category tiles.');
 
@@ -116,19 +172,24 @@ export function homeSchema(image: ImageFactory) {
             .object({
               number: text('Number on the step, e.g. "01".'),
               title: text('Heading of the step.'),
-              text: text('Paragraph of the step.'),
+              text: text(
+                'Paragraph of the step. Placeholders: {threshold}, {surcharge}, {store}.',
+              ),
             })
             .describe('One step.'),
         )
-        .length(4)
-        .describe('The four steps, in order.'),
+        .min(3)
+        .max(5)
+        .describe(
+          'Three to five steps, in order, side by side on wide screens.',
+        ),
       button: z
         .object({
           label: text('Text of the button; it goes to the shop.'),
         })
         .describe('Button that starts an order.'),
     })
-    .describe('How to order, in four steps.');
+    .describe('How to order, in three to five steps.');
 
   const goals = section('goals')
     .extend(heading.shape)
@@ -146,10 +207,11 @@ export function homeSchema(image: ImageFactory) {
             })
             .describe('One goal card.'),
         )
-        .length(3)
-        .describe('The three goal cards, in order.'),
+        .min(1)
+        .max(4)
+        .describe('One to four goal cards, in order.'),
     })
-    .describe('Goals: three routes to choose from.');
+    .describe('Goals: routes to choose from.');
 
   const combos = section('combos')
     .extend(heading.shape)
@@ -168,7 +230,9 @@ export function homeSchema(image: ImageFactory) {
   const faq = section('faq')
     .extend(heading.shape)
     .extend({
-      lead: text('Paragraph under the title.'),
+      lead: text(
+        'Paragraph under the title. Placeholders: {threshold}, {surcharge}, {store}.',
+      ),
       askLabel: text('Button under the questions; it opens WhatsApp.'),
       askMessage: text(
         'Text of the message that opens in WhatsApp with the question button.',
@@ -178,14 +242,15 @@ export function homeSchema(image: ImageFactory) {
           z
             .object({
               question: text('Question.'),
-              answer: text('Answer.'),
+              answer: text(
+                'Answer. Placeholders: {threshold}, {surcharge}, {store}.',
+              ),
             })
             .describe('One question and its answer.'),
         )
-        .length(3)
-        .describe(
-          'The three questions shown, in order. The first one is open.',
-        ),
+        .min(1)
+        .max(12)
+        .describe('One to twelve questions, in order. The first one is open.'),
     })
     .describe('Frequently asked questions.');
 
@@ -209,6 +274,7 @@ export function homeSchema(image: ImageFactory) {
       lead: text('Paragraph under the title.'),
       instagram: z
         .object({
+          name: text('Name of the network on the card, e.g. "Instagram".'),
           followLabel: text('Text of the follow button.'),
           profileLabel: text('Text of the button that opens the profile.'),
           posts: z
@@ -225,12 +291,14 @@ export function homeSchema(image: ImageFactory) {
                 })
                 .describe('One post tile.'),
             )
-            .length(6)
-            .describe('The six latest posts, in order.'),
+            .min(3)
+            .max(9)
+            .describe('Three to nine latest posts, in order, three to a row.'),
         })
         .describe('Instagram card.'),
       tiktok: z
         .object({
+          name: text('Name of the network on the card, e.g. "TikTok".'),
           followLabel: text('Text of the follow button.'),
           fallbackLabel: text(
             'Link to the TikTok profile, shown when the embed is blocked.',
@@ -257,6 +325,11 @@ export function homeSchema(image: ImageFactory) {
             social,
           ]),
         )
+        .superRefine((sections, ctx) => {
+          for (const issue of sectionIssues(sections)) {
+            ctx.addIssue({ code: 'custom', ...issue });
+          }
+        })
         .describe('The sections of the page, in page order.'),
     })
     .describe('Copy of the home page.');

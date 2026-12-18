@@ -17,17 +17,17 @@ export const text = (description: string) => z.string().describe(description);
 export const link = z
   .object({
     label: text('Text of the link or button.'),
-    href: text('Where it goes: a path on the site (/about) or a full URL.'),
+    href: text('Where it goes: a path on the site (/nosotros/) or a full URL.'),
   })
   .describe('A link or button.');
 
 export const meta = z
   .object({
     title: text(
-      'Browser tab and search-result title. Empty: the site default.',
+      'Browser tab and search-result title. Empty: the site default. Placeholder: {store}, the store name.',
     ).optional(),
     description: text(
-      'Search-result and link-preview text. Empty: the site default.',
+      'Search-result and link-preview text. Empty: the site default. Placeholder: {store}.',
     ).optional(),
   })
   .describe('Search engines and link previews.');

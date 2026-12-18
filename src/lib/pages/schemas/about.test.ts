@@ -59,25 +59,40 @@ describe('aboutSchema', () => {
     expect(aboutSchema(image).safeParse(file).success).toBe(false);
   });
 
-  it.each([1, 3])('requires exactly two paragraphs, not %i', (count) => {
+  it.each([
+    [0, false],
+    [1, true],
+    [3, true],
+    [4, false],
+  ])('with %i paragraphs: accepted is %s', (count, accepted) => {
     const paragraphs = Array.from({ length: count }, (_, i) => `Párrafo ${i}`);
     expect(
       aboutSchema(image).safeParse(withStory({ paragraphs })).success,
-    ).toBe(false);
+    ).toBe(accepted);
   });
 
-  it.each([1, 3])('requires exactly two buttons, not %i', (count) => {
+  it.each([
+    [0, false],
+    [1, true],
+    [2, true],
+    [3, false],
+  ])('with %i buttons: accepted is %s', (count, accepted) => {
     const buttons = Array.from({ length: count }, () => link);
     expect(aboutSchema(image).safeParse(withStory({ buttons })).success).toBe(
-      false,
+      accepted,
     );
   });
 
-  it.each([3, 5])('requires exactly four values, not %i', (count) => {
+  it.each([
+    [1, false],
+    [2, true],
+    [6, true],
+    [7, false],
+  ])('with %i values: accepted is %s', (count, accepted) => {
     const file = makeAbout();
     const values = Array.from({ length: count }, () => file.values[0]);
     expect(aboutSchema(image).safeParse({ ...file, values }).success).toBe(
-      false,
+      accepted,
     );
   });
 

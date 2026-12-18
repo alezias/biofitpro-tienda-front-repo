@@ -7,12 +7,12 @@
 import { commerce } from '../../lib/commerce';
 import { formatPhoneDisplay, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { routes } from '../../lib/routes';
-import { fill } from '../../lib/text';
-import { getSettings, getStore, getWhatsApp } from '../../lib/settings';
+import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { footerHelpLinks } from '../../lib/site/links';
 import Button from '../ui/Button.astro';
 
 const footer = await getSettings('footer');
+const site = await getSettings('site');
 const store = await getStore();
 const whatsapp = await getWhatsApp();
 const helpLinks = footerHelpLinks(footer);
@@ -20,14 +20,14 @@ const categories = (await commerce.listCollections()).filter(
   (c) => c.handle !== 'frontpage',
 );
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
-const legal = fill(footer.legalLine, { year: String(new Date().getFullYear()) });
+const legal = fillStore(footer.legalLine, await getStoreValues(), { year: new Date().getFullYear() });
 ---
 
 <footer class="mt-24 bg-surface-inverse text-on-inverse max-[820px]:mt-14">
   <div class="mx-auto max-w-[1280px] px-5 pb-8 pt-16 min-[821px]:px-8 min-[821px]:pt-[72px]">
     <div class="grid grid-cols-2 gap-x-8 gap-y-10 min-[821px]:grid-cols-[1.5fr_1fr_1fr_1.2fr] min-[821px]:gap-12">
       <div class="col-span-2 min-[821px]:col-span-1">
-        <p class="font-display text-[32px] font-semibold italic leading-9">BioFitPro</p>
+        <p class="font-display text-[32px] font-semibold italic leading-9">{site.name}</p>
         <p class="mt-3 max-w-[300px] text-[15px] leading-6 text-on-inverse-muted">{footer.tagline}</p>
         <div class="mt-5">
           <Button variant="whatsapp" size="sm" href={whatsappHref} icon="whatsapp">{footer.whatsappButton}</Button>

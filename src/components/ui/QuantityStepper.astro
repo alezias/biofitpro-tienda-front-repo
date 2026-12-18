@@ -1,18 +1,23 @@
 ---
 /**
  * Quantity control as a pill: minus, the count and plus. This component draws the control only;
- * the cart script that changes the count is wired where the cart is.
+ * the cart script that changes the count is wired where the cart is. Its accessible names come from
+ * the caller's copy.
  */
 import Icon from '../icons/Icon.astro';
 
 interface Props {
   value: number;
   /** Accessible name of the group, such as "Cantidad". */
-  label?: string;
+  label: string;
+  /** Accessible name of the minus button, such as "Restar uno". */
+  decreaseLabel: string;
+  /** Accessible name of the plus button, such as "Sumar uno". */
+  increaseLabel: string;
   class?: string;
 }
 
-const { value, label = 'Cantidad', class: className } = Astro.props;
+const { value, label, decreaseLabel, increaseLabel, class: className } = Astro.props;
 
 const STEP_BUTTON =
   'grid size-11 cursor-pointer place-items-center rounded-pill bg-transparent text-ink hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:shadow-focus';
@@ -26,13 +31,13 @@ const STEP_BUTTON =
     className,
   ]}
 >
-  <button type="button" class={STEP_BUTTON} aria-label="Restar uno">
+  <button type="button" class={STEP_BUTTON} aria-label={decreaseLabel}>
     <Icon name="minus" size={18} />
   </button>
   <output class="min-w-8 text-center font-body text-base font-bold leading-6 tabular-nums text-ink"
     >{value}</output
   >
-  <button type="button" class={STEP_BUTTON} aria-label="Sumar uno">
+  <button type="button" class={STEP_BUTTON} aria-label={increaseLabel}>
     <Icon name="plus" size={18} />
   </button>
 </div>

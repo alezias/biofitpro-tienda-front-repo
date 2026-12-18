@@ -1,8 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
+import { assertCatalogLinks } from '../lib/pages/catalog-links';
 
 const T = await getPage('not-found');
+assertCatalogLinks(
+  T,
+  {
+    categories: (await commerce.listCollections()).map((c) => c.handle),
+    products: (await commerce.listProducts()).map((p) => p.handle),
+  },
+  'src/content/pages/not-found.yaml',
+);
 ---
 
 <Layout title={T.meta.title}>

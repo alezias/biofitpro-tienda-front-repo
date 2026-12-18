@@ -99,7 +99,12 @@ const CHIP =
 
   <div class="mt-7 flex flex-wrap items-center gap-3">
     <div data-quantity>
-      <QuantityStepper value={1} label={copy.quantityLabel} />
+      <QuantityStepper
+        value={1}
+        label={copy.quantityLabel}
+        decreaseLabel={copy.quantityDecrease}
+        increaseLabel={copy.quantityIncrease}
+      />
     </div>
     <div data-add-to-cart data-quick-add data-cart-line={addLineJson} class="min-w-[180px] flex-1">
       <Button type="button" size="lg" block disabled={!selected.available}>{copy.addToCart}</Button>

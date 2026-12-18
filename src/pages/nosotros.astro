@@ -6,9 +6,19 @@ import AboutValues from '../components/about/AboutValues.astro';
 import { commerce } from '../lib/commerce';
 import { distinctBrands } from '../lib/commerce/brands';
 import { getPage } from '../lib/pages';
+import { assertCatalogLinks } from '../lib/pages/catalog-links';
 
 const T = await getPage('about');
-const brands = distinctBrands((await commerce.listProducts()).map((product) => product.brand));
+const products = await commerce.listProducts();
+assertCatalogLinks(
+  T,
+  {
+    categories: (await commerce.listCollections()).map((c) => c.handle),
+    products: products.map((p) => p.handle),
+  },
+  'src/content/pages/about.yaml',
+);
+const brands = distinctBrands(products.map((product) => product.brand));
 ---
 
 <Layout title={T.meta.title} description={T.meta.description}>

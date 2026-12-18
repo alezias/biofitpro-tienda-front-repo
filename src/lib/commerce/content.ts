@@ -77,6 +77,14 @@ export function lowestVariantPrice(
   return { amount: cheapest.amount, currency: cheapest.currency };
 }
 
+/**
+ * The items of a text list without the blank ones. A form that adds a list item and leaves it empty
+ * saves "" (or spaces); the site would draw an empty bullet or chip for it.
+ */
+function filled(items: readonly string[]): string[] {
+  return items.filter((item) => item.trim() !== '');
+}
+
 export function toProduct(entry: ProductEntry): Product {
   const d = entry.data;
   const body = entry.body ?? '';
@@ -100,16 +108,16 @@ export function toProduct(entry: ProductEntry): Product {
       price,
       available,
     })),
-    tags: d.tags,
-    collectionHandles: d.categories.map((c) =>
-      typeof c === 'string' ? c : c.id,
+    tags: filled(d.tags),
+    collectionHandles: filled(
+      d.categories.map((c) => (typeof c === 'string' ? c : c.id)),
     ),
     // Empty text from a form that cleared the field means unset, as for the description.
     brand: d.brand || undefined,
     size: d.size || undefined,
     servings: d.servings,
-    benefits: d.benefits,
-    includes: d.includes,
+    benefits: d.benefits && filled(d.benefits),
+    includes: d.includes && filled(d.includes),
     isCombo: d.isCombo,
     promo: d.promo || undefined,
     featured: d.featured,

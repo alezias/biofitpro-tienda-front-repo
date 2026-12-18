@@ -1,16 +1,19 @@
 ---
 /**
- * The category tiles of the home page, four to a row (two on the phone). Each tile shows the
+ * The category tiles of the home page (four to twelve), four to a row (two on the phone). Each tile shows the
  * category's icon, name, product count and an arrow; its accent colors come from the category.
  */
 import type { SectionProps } from '../../lib/pages/sections';
-import { productsLabel, type Accent, type CategoryTile } from '../../lib/home/catalog';
+import { countLabel } from '../../lib/catalog/card';
+import type { Accent, CategoryTile } from '../../lib/home/catalog';
+import { getSettings } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 type Props = SectionProps<'categories'>;
 
 const { copy, tiles } = Astro.props;
+const { counts } = await getSettings('product-card');
 
 const TILE: Record<Accent, string> = {
   default: 'border-line bg-surface-raised hover:border-primary',
@@ -52,7 +55,7 @@ const ICON_BOX: Record<Accent, string> = {
             </span>
             <span class="min-w-0 flex-1">
               <span class="block text-[15px] font-bold leading-5 text-ink">{tile.title}</span>
-              <span class="mt-0.5 block whitespace-nowrap text-[13px] leading-4 text-ink-muted">{productsLabel(tile.count)}</span>
+              <span class="mt-0.5 block whitespace-nowrap text-[13px] leading-4 text-ink-muted">{countLabel(tile.count, counts.product)}</span>
             </span>
             <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition motion-safe:group-hover:translate-x-1 md:block" />
           </a>

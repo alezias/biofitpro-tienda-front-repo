@@ -86,8 +86,12 @@ const whatsappSchema = z.object({
 
 const siteSchema = z.object({
   kind: kind('site'),
-  name: text('Store name, in the header and the cart drawer.'),
-  defaultTitle: text('Browser-tab title of pages that set none.'),
+  name: text(
+    'Store name, written once here. Other copy names it with the placeholder {store}; the footer shows it as the logo text.',
+  ),
+  defaultTitle: text(
+    'Browser-tab title of pages that set none. Placeholder: {store}.',
+  ),
   defaultDescription: text('Search and share text of pages that set none.'),
 });
 
@@ -112,7 +116,7 @@ const headerSchema = z.object({
   whatsappLabel: text('Label of the WhatsApp button.'),
   aria: z
     .object({
-      logo: text('Screen-reader name of the logo link.'),
+      logo: text('Screen-reader name of the logo link. Placeholder: {store}.'),
       nav: text('Screen-reader name of the main menu.'),
       cart: text('Screen-reader name of the cart button.'),
       menu: text('Screen-reader name of the menu button on small screens.'),
@@ -148,7 +152,7 @@ const footerSchema = z.object({
   whatsappLabel: text('Caption before the WhatsApp number.'),
   instagramLabel: text('Caption before the Instagram handle.'),
   tiktokLabel: text('Caption before the TikTok handle.'),
-  legalLine: text('Legal line at the bottom. Placeholder: {year}.'),
+  legalLine: text('Legal line at the bottom. Placeholders: {year}, {store}.'),
 });
 
 const navDrawerSchema = z.object({
@@ -193,6 +197,15 @@ const cartSchema = z.object({
   checkoutUnavailable: text('Message when no checkout is connected.'),
 });
 
+/** A count in copy: the text for exactly one, and the text for any other number. */
+const plural = (description: string) =>
+  z
+    .object({
+      one: text('Text for exactly one. Placeholder: {n}.'),
+      many: text('Text for any other number. Placeholder: {n}.'),
+    })
+    .describe(description);
+
 const productCardSchema = z.object({
   kind: kind('product-card'),
   ariaAdd: text('Screen-reader name of the add button. Placeholder: {title}.'),
@@ -202,6 +215,28 @@ const productCardSchema = z.object({
   ariaSoldOut: text(
     'Screen-reader name of a sold-out product. Placeholder: {title}.',
   ),
+  fromLabel: text(
+    'Word before the price when the options cost more than the lowest price, e.g. "Desde".',
+  ),
+  badges: z
+    .object({
+      combo: text('Badge of a combo.'),
+      oferta: text('Badge of a product on offer.'),
+      envio: text('Badge of a product with free shipping.'),
+      agotado: text('Badge of a sold-out product.'),
+    })
+    .describe('Labels of the badges on the product photo.'),
+  counts: z
+    .object({
+      flavor: plural('Number of flavors, e.g. "{n} sabores".'),
+      option: plural('Number of options, e.g. "{n} opciones".'),
+      product: plural(
+        'Number of products: the contents of a combo, and the count on a category tile, e.g. "{n} productos".',
+      ),
+    })
+    .describe(
+      'Counts in the line under a product name and on the category tiles. {n} becomes the number.',
+    ),
 });
 
 /** Every settings group. A file whose `kind` is not one of these is refused. */

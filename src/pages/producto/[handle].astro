@@ -6,12 +6,12 @@ import ProductDescription from '../../components/product/ProductDescription.astr
 import ProductGallery from '../../components/product/ProductGallery.astro';
 import ProductInfo from '../../components/product/ProductInfo.astro';
 import ProductRelated from '../../components/product/ProductRelated.astro';
-import { relatedProducts } from '../../lib/catalog/product-page';
-import { freeShippingBadge, thresholdText } from '../../lib/checkout/shipping';
+import { productCrumbs, relatedProducts } from '../../lib/catalog/product-page';
+import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
-import { getStore } from '../../lib/settings';
+import { getStore, getStoreValues } from '../../lib/settings';
 
 const T = await getPage('product');
 
@@ -29,10 +29,7 @@ const category = categoryHandle ? await commerce.getCollection(categoryHandle) :
 const store = await getStore();
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 const related = relatedProducts(await commerce.listProducts(), product, T.relatedCount);
-
-const crumbs: { label: string; href?: string }[] = [{ label: T.breadcrumbHome, href: routes.home() }];
-if (category) crumbs.push({ label: category.title, href: routes.category(category.handle) });
-crumbs.push({ label: product.title });
+const crumbs = productCrumbs(product, category, T.breadcrumbHome);
 ---
 
 <Layout title={`${product.title}${T.metaSuffix}`} description={product.description}>
@@ -46,7 +43,7 @@ crumbs.push({ label: product.title });
     </div>
     <div>
       <ProductInfo product={product} copy={T} />
-      <ProductAssurance items={T.assurance} threshold={thresholdText(store.freeShippingThreshold)} />
+      <ProductAssurance items={T.assurance} values={await getStoreValues()} />
       <ProductDescription product={product} />
     </div>
   </section>
