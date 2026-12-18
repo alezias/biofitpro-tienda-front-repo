@@ -22,12 +22,16 @@ export const aboutSchema = (image: ImageFactory) =>
         ),
         paragraphs: z
           .array(z.string())
-          .length(2)
-          .describe('The two paragraphs under the heading.'),
+          .min(1)
+          .max(3)
+          .describe(
+            'One to three paragraphs under the heading. The first is the larger lead.',
+          ),
         buttons: z
           .array(link)
-          .length(2)
-          .describe('The two buttons: the first is the main one.'),
+          .min(1)
+          .max(2)
+          .describe('One or two buttons: the first is the main one.'),
         image: picture(image)
           .optional()
           .describe(
@@ -47,8 +51,9 @@ export const aboutSchema = (image: ImageFactory) =>
           text: text('One or two sentences about the value.'),
         }),
       )
-      .length(4)
-      .describe('The four values, one card each.'),
+      .min(2)
+      .max(6)
+      .describe('Two to six values, one card each.'),
     brandsEyebrow: text('Small line above the brands heading.'),
     brandsTitle: text(
       'Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color.',

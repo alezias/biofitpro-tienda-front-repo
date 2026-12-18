@@ -11,7 +11,7 @@ sections:
       href: "/tienda/"
     whatsappButtonLabel: "Pedir por WhatsApp"
     chips:
-      - "Envío gratis desde $30"
+      - "Envío gratis desde {threshold}"
       - "Marcas reconocidas"
     featuredProduct: "whey-protein"
     packshots:
@@ -53,10 +53,10 @@ sections:
         text: "Con un toque se abre WhatsApp con tu pedido listo. Te confirmamos en minutos."
       - number: "03"
         title: "Paga y recibe"
-        text: "Efectivo, transferencia o tarjeta (6% adicional con tarjeta o PayPal)."
+        text: "Efectivo, transferencia o tarjeta ({surcharge}% adicional con tarjeta o PayPal)."
       - number: "04"
         title: "Entrega rápida"
-        text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde $30."
+        text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde {threshold}."
     button:
       label: "Empezar mi pedido"
   - type: "goals"
@@ -109,11 +109,11 @@ sections:
     askMessage: "¡Hola BioFitPro! Tengo una pregunta."
     items:
       - question: "¿Qué medios de pago reciben?"
-        answer: "Efectivo, transferencias y tarjeta de crédito o PayPal (6% adicional)."
+        answer: "Efectivo, transferencias y tarjeta de crédito o PayPal ({surcharge}% adicional)."
       - question: "¿Cuánto demora el envío?"
         answer: "En Quito se entrega el mismo día que realizas el pedido. En provincia, de 24 a 48 horas desde que te llega la guía de Servientrega."
       - question: "¿Cuál es el valor del envío?"
-        answer: "Varía según la zona y te lo confirmamos al hacer tu pedido. Si tu compra es desde $30, el envío es gratis."
+        answer: "Varía según la zona y te lo confirmamos al hacer tu pedido. Si tu compra es desde {threshold}, el envío es gratis."
   - type: "offers"
     eyebrow: "Ofertas por WhatsApp"
     title: "Entérate primero de promos y *combos*"
@@ -128,6 +128,7 @@ sections:
     title: "Síguenos en *redes*"
     lead: "Novedades, combos y consejos en Instagram y TikTok."
     instagram:
+      name: "Instagram"
       followLabel: "Seguir"
       profileLabel: "Ver perfil en Instagram"
       posts:
@@ -156,5 +157,6 @@ sections:
             alt: "Video 6 de BioFitPro en Instagram"
           video: true
     tiktok:
+      name: "TikTok"
       followLabel: "Seguir"
       fallbackLabel: "Ver perfil en TikTok"

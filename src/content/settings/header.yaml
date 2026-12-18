@@ -7,7 +7,7 @@ nav:
   contact: "Contacto"
 whatsappLabel: "WhatsApp"
 aria:
-  logo: "BioFitPro, ir al inicio"
+  logo: "{store}, ir al inicio"
   nav: "Principal"
   cart: "Abrir carrito"
   menu: "Abrir menú"

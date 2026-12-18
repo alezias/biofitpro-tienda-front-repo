@@ -1,10 +1,11 @@
 ---
 /**
- * Cómo pedir: the four steps of an order, and a button to the shop. The button goes to the shop
- * page, not to WhatsApp: the buyer chooses first.
+ * Cómo pedir: the steps of an order (three to five, side by side on wide screens), and a button
+ * to the shop. The button goes to the shop page, not to WhatsApp: the buyer chooses first.
  */
 import { routes } from '../../lib/routes';
 import type { SectionProps } from '../../lib/pages/sections';
+import { fillStore, getStoreValues } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
@@ -12,17 +13,18 @@ import Icon from '../icons/Icon.astro';
 type Props = SectionProps<'howToOrder'>;
 
 const { copy } = Astro.props;
+const values = await getStoreValues();
 ---
 
 <section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pb-16 pt-16 sm:px-6">
   <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
-  <ol class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+  <ol class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0">
     {
       copy.steps.map((step) => (
         <li class="flex flex-col gap-2 lg:px-6 lg:first:pl-0 lg:last:pr-0">
           <span class="font-heading text-[44px] font-medium italic leading-none text-primary">{step.number}</span>
           <h3 class="mt-3 text-[17px] font-bold leading-6 text-ink">{step.title}</h3>
-          <p class="text-[14px] leading-6 text-ink-muted">{step.text}</p>
+          <p class="text-[14px] leading-6 text-ink-muted">{fillStore(step.text, values)}</p>
         </li>
       ))
     }

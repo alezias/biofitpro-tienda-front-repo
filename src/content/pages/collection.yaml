@@ -1,5 +1,5 @@
 template: "collection"
-metaSuffix: " — BioFitPro"
+metaSuffix: " — {store}"
 homeLabel: "Inicio"
 shopLabel: "Tienda"
 breadcrumbLabel: "Ruta de navegación"

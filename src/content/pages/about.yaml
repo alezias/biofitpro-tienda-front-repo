@@ -1,6 +1,6 @@
 template: "about"
 meta:
-  title: "Nosotros | BioFitPro"
+  title: "Nosotros | {store}"
   description: "Nutrición deportiva y suplementos para entrenar y cuidar tu bienestar en Ecuador."
 story:
   eyebrow: "Nosotros"

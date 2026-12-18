@@ -1,6 +1,6 @@
 template: "contacts"
 meta:
-  title: "Contacto | BioFitPro"
+  title: "Contacto | {store}"
   description: "Escríbenos por WhatsApp para pedidos, combos y dudas. Estamos en Quito, Ecuador."
 eyebrow: "Contacto"
 headline: "Hablemos de tu *pedido*"

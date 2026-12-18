@@ -9,7 +9,7 @@ import { text } from '../shared';
 export const collectionSchema = () =>
   z.object({
     metaSuffix: text(
-      'Added after the page name in the browser tab, e.g. " — BioFitPro".',
+      'Added after the page name in the browser tab, e.g. " — {store}". {store} becomes the store name.',
     ),
     homeLabel: text(
       'First item of the breadcrumb: the home page, e.g. "Inicio".',

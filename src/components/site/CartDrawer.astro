@@ -6,11 +6,10 @@
  * layout writes them for the script). The cart state is in src/lib/cart.ts.
  */
 import Icon from '../icons/Icon.astro';
-import { getSettings, getStore } from '../../lib/settings';
-import { fill } from '../../lib/text';
+import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 
 const cart = await getSettings('cart');
-const store = await getStore();
+const values = await getStoreValues();
 ---
 
 <!-- ── Cart drawer ── -->
@@ -81,7 +80,7 @@ const store = await getStore();
     </button>
     <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-error"></p>
     <p class="mt-3 text-center text-[13px] text-ink-muted">
-      {fill(cart.paymentNote, { surcharge: store.cardSurchargePct })}
+      {fillStore(cart.paymentNote, values)}
     </p>
   </div>
 </aside>

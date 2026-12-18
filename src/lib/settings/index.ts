@@ -5,6 +5,9 @@
  */
 import { getEntry } from 'astro:content';
 import type { Settings, SettingsKind, WhatsAppSettings } from './schema';
+import { type StoreValues, storeValues } from './values';
+
+export { fillStore, type StoreValues } from './values';
 
 /** Loads the settings of one group: src/content/settings/<kind>.yaml, whose `kind` must be <kind>. */
 export async function getSettings<K extends SettingsKind>(
@@ -23,6 +26,11 @@ export async function getSettings<K extends SettingsKind>(
 
 export const getStore = () => getSettings('store');
 export const getWhatsApp = () => getSettings('whatsapp');
+
+/** The values copy names by placeholder ({store}, {threshold}, {surcharge}), read for this render. */
+export async function getStoreValues(): Promise<StoreValues> {
+  return storeValues(await getSettings('site'), await getStore());
+}
 
 /** The values of a settings entry without its `kind`: what a payload for the browser carries. */
 export function valuesOf<K extends SettingsKind>(

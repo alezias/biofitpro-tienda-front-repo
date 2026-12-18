@@ -7,7 +7,6 @@ import {
   featuredProducts,
   heroPackshots,
   heroProduct,
-  productsLabel,
 } from './catalog';
 
 function makeProduct(
@@ -37,17 +36,6 @@ function makeCategory(
     ...overrides,
   };
 }
-
-describe('productsLabel', () => {
-  it.each([
-    [0, '0 productos'],
-    [1, '1 producto'],
-    [2, '2 productos'],
-    [45, '45 productos'],
-  ])('writes %i as "%s"', (count, label) => {
-    expect(productsLabel(count)).toBe(label);
-  });
-});
 
 describe('categoryTiles', () => {
   it('returns the tiles in the order of the handles, with title, accent, icon and link', () => {

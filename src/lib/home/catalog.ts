@@ -36,11 +36,6 @@ function findByHandle<T extends { handle: string }>(
   );
 }
 
-/** "1 producto" or "3 productos": the count with its noun in the right number. */
-export function productsLabel(count: number): string {
-  return count === 1 ? '1 producto' : `${count} productos`;
-}
-
 /** The category tiles, in the order of the handles. Each count is the products listed in that category. */
 export function categoryTiles(
   handles: readonly string[],

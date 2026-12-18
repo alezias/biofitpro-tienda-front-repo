@@ -3,14 +3,11 @@
  * The thin band above the header: the free-shipping threshold and same-day delivery in Quito. The
  * threshold comes from the store settings, and `*word*` in the copy is drawn in the accent color.
  */
-import { getSettings, getStore } from '../../lib/settings';
-import { fill, parseEmphasis } from '../../lib/text';
+import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
+import { parseEmphasis } from '../../lib/text';
 
 const announcement = await getSettings('announcement');
-const store = await getStore();
-const parts = parseEmphasis(
-  fill(announcement.text, { threshold: `$${store.freeShippingThreshold}` }),
-);
+const parts = parseEmphasis(fillStore(announcement.text, await getStoreValues()));
 ---
 
 <p class="bg-surface-inverse px-4 py-2 text-center text-[13px] font-semibold leading-5 tracking-[0.02em] text-on-inverse">

@@ -1,24 +1,17 @@
 ---
 /**
- * Small uppercase label on a product card or banner. Each kind has a fixed Spanish label and
- * the colors of design-system.md.
+ * Small uppercase label on a product card or banner. The kind picks the colors of
+ * design-system.md; the caller passes the label from its copy.
  */
 type Kind = 'nuevo' | 'oferta' | 'envio' | 'combo' | 'agotado';
 
 interface Props {
   kind: Kind;
+  label: string;
   class?: string;
 }
 
-const { kind, class: className } = Astro.props;
-
-const LABEL: Record<Kind, string> = {
-  nuevo: 'Nuevo',
-  oferta: 'Oferta',
-  envio: 'Envío gratis',
-  combo: 'Combo',
-  agotado: 'Agotado',
-};
+const { kind, label, class: className } = Astro.props;
 
 // Lime has no text token of its own; the dark ink used on the offer color is the same ink.
 const KIND_CLASS: Record<Kind, string> = {
@@ -36,4 +29,4 @@ const KIND_CLASS: Record<Kind, string> = {
     'inline-flex h-6 items-center gap-1 rounded-pill px-2.5 text-xs font-bold uppercase leading-4 tracking-[0.04em] whitespace-nowrap',
     KIND_CLASS[kind],
     className,
-  ]}>{LABEL[kind]}</span>
+  ]}>{label}</span>

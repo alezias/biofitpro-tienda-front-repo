@@ -90,11 +90,16 @@ function sectionsOfEachType() {
       ...head,
       lead: 'Texto.',
       instagram: {
+        name: 'Instagram',
         followLabel: 'Seguir',
         profileLabel: 'Ver perfil',
         posts: repeat(6, () => ({})),
       },
-      tiktok: { followLabel: 'Seguir', fallbackLabel: 'Ver perfil' },
+      tiktok: {
+        name: 'TikTok',
+        followLabel: 'Seguir',
+        fallbackLabel: 'Ver perfil',
+      },
     },
   };
 }
@@ -123,14 +128,36 @@ function parseSection<N extends SectionName>(name: N, section: Sections[N]) {
 
 const names = Object.keys(sectionsOfEachType()) as SectionName[];
 
-const lists: Array<[string, SectionName, (sections: Sections) => unknown[]]> = [
-  ['chips', 'hero', (sections) => sections.hero.chips],
-  ['handles', 'categories', (sections) => sections.categories.handles],
-  ['steps', 'howToOrder', (sections) => sections.howToOrder.steps],
-  ['items', 'goals', (sections) => sections.goals.items],
-  ['items', 'faq', (sections) => sections.faq.items],
-  ['instagram.posts', 'social', (sections) => sections.social.instagram.posts],
+/** Each list with a range: its path, its section, how to reach it, and the lowest and highest count. */
+const lists: Array<
+  [string, SectionName, (sections: Sections) => unknown[], number, number]
+> = [
+  ['chips', 'hero', (sections) => sections.hero.chips, 1, 3],
+  ['handles', 'categories', (sections) => sections.categories.handles, 4, 12],
+  ['steps', 'howToOrder', (sections) => sections.howToOrder.steps, 3, 5],
+  ['items', 'goals', (sections) => sections.goals.items, 1, 4],
+  ['items', 'faq', (sections) => sections.faq.items, 1, 12],
+  [
+    'instagram.posts',
+    'social',
+    (sections) => sections.social.instagram.posts,
+    3,
+    9,
+  ],
 ];
+
+/** A fresh section whose list has `count` items, each a copy of the list's first item. */
+function withCount(
+  name: SectionName,
+  list: (sections: Sections) => unknown[],
+  count: number,
+): unknown {
+  const sections = sectionsOfEachType();
+  const items = list(sections);
+  const [first] = items;
+  items.splice(0, items.length, ...repeat(count, () => first));
+  return sections[name];
+}
 
 describe('homeSchema', () => {
   it('parses a list with one section of each type, in list order', () => {
@@ -216,8 +243,11 @@ describe('homeSchema', () => {
     const { hero } = sectionsOfEachType();
 
     expect(
-      parseSection('hero', { ...hero, variant: 'producto' } as Sections['hero'])
-        .variant,
+      parseSection('hero', {
+        ...hero,
+        variant: 'producto',
+        packshots: ['whey'],
+      } as Sections['hero']).variant,
     ).toBe('producto');
     expect(issuePaths(withSection({ ...hero, variant: 'otra' }))).toEqual([
       'sections.0.variant',
@@ -225,22 +255,92 @@ describe('homeSchema', () => {
   });
 
   it.each(lists)(
-    'needs exactly the number of items in %s of a %s section',
-    (path, name, list) => {
-      const short = sectionsOfEachType();
-      list(short).pop();
-      const long = sectionsOfEachType();
-      list(long).push(list(long)[0]);
-
-      expect(issuePaths(withSection(short[name]))).toEqual([
+    'takes %s of a %s section from %i to %i items, and refuses one beyond either end',
+    (path, name, list, min, max) => {
+      expect(issuePaths(withSection(withCount(name, list, min)))).toEqual([]);
+      expect(issuePaths(withSection(withCount(name, list, max)))).toEqual([]);
+      expect(issuePaths(withSection(withCount(name, list, min - 1)))).toEqual([
         `sections.0.${path}`,
       ]);
-      expect(issuePaths(withSection(long[name]))).toEqual([
+      expect(issuePaths(withSection(withCount(name, list, max + 1)))).toEqual([
         `sections.0.${path}`,
       ]);
-      expect(issuePaths(withSection(sectionsOfEachType()[name]))).toEqual([]);
     },
   );
+
+  it('refuses an anchor used by an earlier section, and names the second one', () => {
+    const { faq, goals, hero } = sectionsOfEachType();
+    const copy = {
+      meta: {},
+      sections: [
+        { ...faq, anchor: 'preguntas' },
+        { ...goals, anchor: 'metas' },
+        { ...hero, anchor: 'preguntas' },
+      ],
+    };
+    const result = homeSchema(image).safeParse(copy);
+
+    expect(result.success).toBe(false);
+    expect(
+      result.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.message,
+      ]),
+    ).toEqual([
+      [
+        'sections.2.anchor',
+        'The anchor "preguntas" is already used by another section; each anchor is used once.',
+      ],
+    ]);
+  });
+
+  it('accepts different anchors and several sections without one', () => {
+    const { faq, goals, hero } = sectionsOfEachType();
+
+    expect(
+      issuePaths({
+        meta: {},
+        sections: [
+          { ...faq, anchor: 'preguntas' },
+          goals,
+          hero,
+          { ...goals, anchor: 'metas' },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it('refuses the producto hero without packshots, and names the field', () => {
+    const { hero } = sectionsOfEachType();
+    const result = homeSchema(image).safeParse(
+      withSection({ ...hero, variant: 'producto' }),
+    );
+
+    expect(
+      result.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.message,
+      ]),
+    ).toEqual([
+      [
+        'sections.0.packshots',
+        'The producto hero needs one or two packshots: add product handles under packshots.',
+      ],
+    ]);
+  });
+
+  it('takes the producto hero with packshots, and the lifestyle hero without them', () => {
+    const { hero } = sectionsOfEachType();
+
+    expect(
+      issuePaths(
+        withSection({ ...hero, variant: 'producto', packshots: ['whey'] }),
+      ),
+    ).toEqual([]);
+    expect(issuePaths(withSection({ ...hero, variant: 'lifestyle' }))).toEqual(
+      [],
+    );
+  });
 
   it('needs a label and an address on every link', () => {
     const { hero } = sectionsOfEachType();

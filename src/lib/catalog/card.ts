@@ -1,4 +1,10 @@
 import type { Product } from '../commerce';
+import type { Settings } from '../settings/schema';
+import { fill } from '../text';
+
+/** The count texts of the product-card settings: flavors, options and products, each in one and many. */
+export type CountWords = Settings<'product-card'>['counts'];
+type Plural = CountWords['product'];
 
 /** A badge a product card can show. Each one is a kind of the Badge component. */
 export type CardBadge = 'combo' | 'oferta' | 'envio' | 'agotado';
@@ -21,19 +27,19 @@ export function hasChoices(product: Product): boolean {
   return product.variants.length > 1;
 }
 
-/** "1 sabor" or "3 sabores": the count with its noun in the right number. */
-function countOf(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
+/** "1 sabor" or "3 sabores": the text for one or for many, with {n} filled in. */
+export function countLabel(n: number, words: Plural): string {
+  return fill(n === 1 ? words.one : words.many, { n });
 }
 
 /** The choice count of a product: flavors or options. With fewer than two variants there is no choice to show. */
-function choiceCount(product: Product): string | undefined {
+function choiceCount(product: Product, words: CountWords): string | undefined {
   if (product.variants.length < 2) return undefined;
   if (product.variantKind === 'flavor') {
-    return countOf(product.variants.length, 'sabor', 'sabores');
+    return countLabel(product.variants.length, words.flavor);
   }
   if (product.variantKind === 'option') {
-    return countOf(product.variants.length, 'opción', 'opciones');
+    return countLabel(product.variants.length, words.option);
   }
   return undefined;
 }
@@ -44,14 +50,14 @@ function choiceCount(product: Product): string | undefined {
  * Parts that are missing are left out, and the rest joins with " · " (for example
  * "4 lb · 2 sabores", "3 productos" or "" when there is nothing to show).
  */
-export function cardMeta(product: Product): string {
+export function cardMeta(product: Product, words: CountWords): string {
   const parts: string[] = [];
   if (product.size) parts.push(product.size);
   if (product.isCombo) {
     const contents = product.includes?.length ?? 0;
-    if (contents > 0) parts.push(countOf(contents, 'producto', 'productos'));
+    if (contents > 0) parts.push(countLabel(contents, words.product));
   } else {
-    const choices = choiceCount(product);
+    const choices = choiceCount(product, words);
     if (choices) parts.push(choices);
   }
   return parts.join(' · ');
