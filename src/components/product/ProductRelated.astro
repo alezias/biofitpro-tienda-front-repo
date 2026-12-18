@@ -1,0 +1,33 @@
+---
+/** The related products under a product page: a heading with a link to its category, then the cards. */
+import type { Product } from '../../lib/commerce';
+import type { Page } from '../../lib/pages';
+import ProductCard from '../ProductCard.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+interface Props {
+  products: Product[];
+  copy: Page<'product'>;
+  /** The product's category page; without one the heading has no link. */
+  categoryHref?: string;
+}
+
+const { products, copy, categoryHref } = Astro.props;
+---
+
+{
+  products.length > 0 && (
+    <section class="mx-auto max-w-6xl px-5 pb-12 pt-4 sm:pb-20 sm:pt-10">
+      <SectionHeading
+        eyebrow={copy.relatedEyebrow}
+        title={copy.relatedTitle}
+        link={categoryHref ? { href: categoryHref, label: copy.relatedLinkLabel } : undefined}
+      />
+      <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
+        {products.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    </section>
+  )
+}
