@@ -4,9 +4,6 @@ sku: "BFP-PES-012"
 images:
   - src: "../../assets/products/combo-chupapanza.webp"
     alt: "Combo Chupapanza"
-price:
-  amount: 25
-  currency: "USD"
 variants:
   - id: "bfp-pes-012"
     sku: "BFP-PES-012"

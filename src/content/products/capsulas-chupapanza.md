@@ -4,9 +4,6 @@ sku: "BFP-PES-005"
 images:
   - src: "../../assets/products/capsulas-chupapanza.webp"
     alt: "Cápsulas Chupapanza"
-price:
-  amount: 9
-  currency: "USD"
 variants:
   - id: "bfp-pes-005"
     sku: "BFP-PES-005"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-019"
 images:
   - src: "../../assets/products/biotina.webp"
     alt: "Biotina"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-019"
     sku: "BFP-SUP-019"

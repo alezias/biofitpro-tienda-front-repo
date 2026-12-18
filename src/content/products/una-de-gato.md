@@ -4,9 +4,6 @@ sku: "BFP-JAR-004"
 images:
   - src: "../../assets/products/una-de-gato.webp"
     alt: "Uña de Gato"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-004"
     sku: "BFP-JAR-004"

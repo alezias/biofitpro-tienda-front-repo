@@ -4,9 +4,6 @@ sku: "BFP-PES-006"
 images:
   - src: "../../assets/products/drenaje-linfatico.webp"
     alt: "Drenaje Linfático"
-price:
-  amount: 25
-  currency: "USD"
 variants:
   - id: "bfp-pes-006"
     sku: "BFP-PES-006"

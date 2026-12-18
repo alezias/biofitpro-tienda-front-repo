@@ -4,9 +4,6 @@ sku: "BFP-SUP-015"
 images:
   - src: "../../assets/products/citrato-de-potasio-capsulas.webp"
     alt: "Citrato de Potasio Cápsulas"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-sup-015"
     sku: "BFP-SUP-015"

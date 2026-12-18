@@ -4,9 +4,6 @@ sku: "BFP-SUP-033"
 images:
   - src: "../../assets/products/melena-de-leon.webp"
     alt: "Melena de León"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-sup-033"
     sku: "BFP-SUP-033"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-024"
 images:
   - src: "../../assets/products/vitamina-e.webp"
     alt: "Vitamina E"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-024"
     sku: "BFP-SUP-024"

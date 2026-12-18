@@ -4,9 +4,6 @@ sku: "BFP-SUP-023"
 images:
   - src: "../../assets/products/vitamina-b12.webp"
     alt: "Vitamina B12"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-sup-023"
     sku: "BFP-SUP-023"

@@ -4,9 +4,6 @@ sku: "BFP-FEM-002"
 images:
   - src: "../../assets/products/uro-jarabe.webp"
     alt: "Uro Jarabe"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-fem-002-fre"
     sku: "BFP-FEM-002-FRE"

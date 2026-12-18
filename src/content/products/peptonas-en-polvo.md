@@ -4,9 +4,6 @@ sku: "BFP-VOL-009"
 images:
   - src: "../../assets/products/peptonas-en-polvo.webp"
     alt: "Peptonas en Polvo"
-price:
-  amount: 17
-  currency: "USD"
 variants:
   - id: "bfp-vol-009"
     sku: "BFP-VOL-009"

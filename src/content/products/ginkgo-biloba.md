@@ -4,9 +4,6 @@ sku: "BFP-SUP-040"
 images:
   - src: "../../assets/products/ginkgo-biloba.webp"
     alt: "Ginkgo Biloba"
-price:
-  amount: 16
-  currency: "USD"
 variants:
   - id: "bfp-sup-040"
     sku: "BFP-SUP-040"

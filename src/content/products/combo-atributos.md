@@ -4,9 +4,6 @@ sku: "BFP-VOL-006"
 images:
   - src: "../../assets/products/combo-atributos.webp"
     alt: "Combo Atributos"
-price:
-  amount: 25
-  currency: "USD"
 variants:
   - id: "bfp-vol-006"
     sku: "BFP-VOL-006"

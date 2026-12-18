@@ -4,9 +4,6 @@ sku: "BFP-FIB-003"
 images:
   - src: "../../assets/products/bloom.webp"
     alt: "Bloom"
-price:
-  amount: 13
-  currency: "USD"
 variants:
   - id: "bfp-fib-003-lmo"
     sku: "BFP-FIB-003-LMO"

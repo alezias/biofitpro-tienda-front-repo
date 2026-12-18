@@ -4,9 +4,6 @@ sku: "BFP-FIB-002"
 images:
   - src: "../../assets/products/fibra-chupa.webp"
     alt: "Fibra Chupa"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-fib-002"
     sku: "BFP-FIB-002"

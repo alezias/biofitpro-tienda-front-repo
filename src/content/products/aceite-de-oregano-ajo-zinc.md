@@ -4,9 +4,6 @@ sku: "BFP-SUP-010"
 images:
   - src: "../../assets/products/aceite-de-oregano-ajo-zinc.webp"
     alt: "Aceite de Orégano + Ajo + Zinc"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-010"
     sku: "BFP-SUP-010"

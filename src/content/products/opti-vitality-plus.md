@@ -4,9 +4,6 @@ sku: "BFP-KID-001"
 images:
   - src: "../../assets/products/opti-vitality-plus.webp"
     alt: "Opti Vitality Plus Polvo Vainilla"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-kid-001-vai"
     sku: "BFP-KID-001-VAI"

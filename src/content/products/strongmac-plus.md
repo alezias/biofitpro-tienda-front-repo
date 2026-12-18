@@ -4,9 +4,6 @@ sku: "BFP-FEM-005"
 images:
   - src: "../../assets/products/strongmac-plus.webp"
     alt: "Strongmac Plus"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-fem-005"
     sku: "BFP-FEM-005"

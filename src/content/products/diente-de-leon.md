@@ -4,9 +4,6 @@ sku: "BFP-SUP-034"
 images:
   - src: "../../assets/products/diente-de-leon.webp"
     alt: "Diente de León"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-sup-034"
     sku: "BFP-SUP-034"

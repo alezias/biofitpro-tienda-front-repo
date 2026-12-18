@@ -4,9 +4,6 @@ sku: "BFP-VOL-002"
 images:
   - src: "../../assets/products/aguaje-hinojo-triple-maca.webp"
     alt: "Aguaje Hinojo Triple Maca"
-price:
-  amount: 9
-  currency: "USD"
 variants:
   - id: "bfp-vol-002"
     sku: "BFP-VOL-002"

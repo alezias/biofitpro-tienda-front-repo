@@ -4,9 +4,6 @@ sku: "BFP-MAS-003"
 images:
   - src: "../../assets/products/maca-negra.webp"
     alt: "Maca Negra"
-price:
-  amount: 8
-  currency: "USD"
 variants:
   - id: "bfp-mas-003"
     sku: "BFP-MAS-003"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-043"
 images:
   - src: "../../assets/products/celulas-madre.webp"
     alt: "Células Madre"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-043"
     sku: "BFP-SUP-043"

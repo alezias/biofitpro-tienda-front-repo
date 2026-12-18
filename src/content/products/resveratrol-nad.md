@@ -4,9 +4,6 @@ sku: "BFP-SUP-007"
 images:
   - src: "../../assets/products/resveratrol-nad.webp"
     alt: "Resveratrol + NAD"
-price:
-  amount: 13
-  currency: "USD"
 variants:
   - id: "bfp-sup-007"
     sku: "BFP-SUP-007"

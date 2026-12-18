@@ -4,9 +4,6 @@ sku: "BFP-JAR-007"
 images:
   - src: "../../assets/products/vitamina-c-jarabe.webp"
     alt: "Vitamina C Jarabe"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-007"
     sku: "BFP-JAR-007"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-035"
 images:
   - src: "../../assets/products/higarino-factors.webp"
     alt: "Higariño Factors"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-sup-035"
     sku: "BFP-SUP-035"

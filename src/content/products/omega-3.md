@@ -4,9 +4,6 @@ sku: "BFP-SUP-001"
 images:
   - src: "../../assets/products/omega-3.webp"
     alt: "Omega 3"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-001"
     sku: "BFP-SUP-001"

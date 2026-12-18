@@ -4,9 +4,6 @@ sku: "BFP-PES-008"
 images:
   - src: "../../assets/products/seven-lax.webp"
     alt: "Seven Lax Laxante y Desparasitante Natural"
-price:
-  amount: 1
-  currency: "USD"
 variants:
   - id: "bfp-pes-008"
     sku: "BFP-PES-008"

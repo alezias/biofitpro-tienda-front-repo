@@ -12,7 +12,7 @@
  */
 import { z } from 'astro/zod';
 import { ICON_NAMES } from './icons';
-import { CATEGORY_CODE, skuFormat, skuPatterns, type SkuSettings } from './sku';
+import { CATEGORY_CODE, type SkuSettings, skuFormat, skuPatterns } from './sku';
 
 /** Anything that parses to an image source: Astro's ImageMetadata or a URL string. */
 type ImageSrc = z.ZodType<{ src: string } | string>;
@@ -33,15 +33,19 @@ const money = z.object({
 /**
  * `sku`: when given, SKUs must follow the store's format (./sku.ts). Local catalogs pass it; a remote
  * catalog (Shopify) keeps its own SKUs, so only their uniqueness is checked (in ./content.ts).
+ * `priceSource`: "variants" (local catalog) refuses a stored product price, since the price is the lowest
+ * variant price (./content.ts). "stored" (Shopify) keeps the price its catalog sends.
  */
 export function catalogSchemas({
   imageSrc,
   categoryRef,
   sku: skuSettings,
+  priceSource = 'stored',
 }: {
   imageSrc: ImageSrc;
   categoryRef: CategoryRef;
   sku?: SkuSettings;
+  priceSource?: 'stored' | 'variants';
 }) {
   const productImage = z.object({
     src: imageSrc.describe(
@@ -90,7 +94,7 @@ export function catalogSchemas({
   });
 
   // Each field's .describe() text is its explanation in docs/content-model.md (the master glossary).
-  const product = z.object({
+  const productFields = z.object({
     id: z
       .string()
       .optional()
@@ -117,7 +121,11 @@ export function catalogSchemas({
       .array(productImage)
       .default([])
       .describe('Product photos; the first is the main one.'),
-    price: money.describe('Price shown on cards: the lowest variant price.'),
+    price: money
+      .optional()
+      .describe(
+        'Shopify only: the price its catalog sends. A local product stores none: its price is the lowest variant price.',
+      ),
     compareAtPrice: money
       .optional()
       .describe(
@@ -210,6 +218,16 @@ export function catalogSchemas({
         'INTERNAL, never shown on the site. The page of the source (PDF) catalog this product is on.',
       ),
   });
+
+  // A stored price in a local file would drift from the variant prices, so it is refused, not ignored.
+  const product =
+    priceSource === 'variants'
+      ? productFields.refine((p) => p.price === undefined, {
+          message:
+            'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
+          path: ['price'],
+        })
+      : productFields;
 
   const category = z.object({
     id: z

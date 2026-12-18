@@ -4,9 +4,6 @@ sku: "BFP-SUP-039"
 images:
   - src: "../../assets/products/centella-asiatica-y-spirulina.webp"
     alt: "Centella Asiática y Spirulina"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-sup-039"
     sku: "BFP-SUP-039"

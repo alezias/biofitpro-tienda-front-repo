@@ -4,9 +4,6 @@ sku: "BFP-JAR-003"
 images:
   - src: "../../assets/products/glucosamina-y-curcuma.webp"
     alt: "Glucosamina y Cúrcuma"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-003"
     sku: "BFP-JAR-003"

@@ -4,9 +4,6 @@ sku: "BFP-SUP-030"
 images:
   - src: "../../assets/products/silimarina-b3-alcachofa.webp"
     alt: "Silimarina B3 y Alcachofa"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-030"
     sku: "BFP-SUP-030"

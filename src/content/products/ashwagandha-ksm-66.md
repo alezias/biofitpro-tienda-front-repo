@@ -4,9 +4,6 @@ sku: "BFP-SUP-005"
 images:
   - src: "../../assets/products/ashwagandha-ksm-66.webp"
     alt: "Ashwagandha KSM-66"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-sup-005"
     sku: "BFP-SUP-005"

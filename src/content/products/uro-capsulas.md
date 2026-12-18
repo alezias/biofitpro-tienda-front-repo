@@ -4,9 +4,6 @@ sku: "BFP-FEM-001"
 images:
   - src: "../../assets/products/uro-capsulas.webp"
     alt: "Uro Cápsulas"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-fem-001"
     sku: "BFP-FEM-001"

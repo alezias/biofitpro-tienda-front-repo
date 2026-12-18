@@ -4,9 +4,6 @@ sku: "BFP-SUP-042"
 images:
   - src: "../../assets/products/colagenos-hidrolizados.webp"
     alt: "Colágenos Hidrolizados"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-042-hid"
     sku: "BFP-SUP-042-HID"

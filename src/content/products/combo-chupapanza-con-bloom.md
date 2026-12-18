@@ -4,9 +4,6 @@ sku: "BFP-PES-010"
 images:
   - src: "../../assets/products/combo-chupapanza-con-bloom.webp"
     alt: "Combo Chupapanza"
-price:
-  amount: 30
-  currency: "USD"
 variants:
   - id: "bfp-pes-010"
     sku: "BFP-PES-010"

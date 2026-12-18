@@ -4,9 +4,6 @@ sku: "BFP-KID-002"
 images:
   - src: "../../assets/products/gomitas-omega-369.webp"
     alt: "Gomitas Omega 369"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-kid-002"
     sku: "BFP-KID-002"

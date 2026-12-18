@@ -4,9 +4,6 @@ sku: "BFP-SUP-036"
 images:
   - src: "../../assets/products/zerebrin.webp"
     alt: "Zerebrin"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-sup-036"
     sku: "BFP-SUP-036"

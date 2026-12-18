@@ -4,9 +4,6 @@ sku: "BFP-JAR-002"
 images:
   - src: "../../assets/products/zarzaparrilla-ortiga-sangre-de-drago.webp"
     alt: "Zarzaparrilla, Ortiga, Sangre de Drago"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-002"
     sku: "BFP-JAR-002"

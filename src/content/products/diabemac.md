@@ -4,9 +4,6 @@ sku: "BFP-SUP-038"
 images:
   - src: "../../assets/products/diabemac.webp"
     alt: "Diabemac"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-sup-038"
     sku: "BFP-SUP-038"

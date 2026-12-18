@@ -4,9 +4,6 @@ sku: "BFP-SUP-026"
 images:
   - src: "../../assets/products/aceite-de-coco-capsulas.webp"
     alt: "Aceite de Coco Cápsulas"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-sup-026"
     sku: "BFP-SUP-026"

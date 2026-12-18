@@ -4,9 +4,6 @@ sku: "BFP-MAS-002"
 images:
   - src: "../../assets/products/testosterone-booster.webp"
     alt: "Testosterone Booster"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-mas-002"
     sku: "BFP-MAS-002"

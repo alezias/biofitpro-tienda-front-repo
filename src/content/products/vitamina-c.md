@@ -4,9 +4,6 @@ sku: "BFP-SUP-008"
 images:
   - src: "../../assets/products/vitamina-c.webp"
     alt: "Vitamina C"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-008"
     sku: "BFP-SUP-008"

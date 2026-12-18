@@ -4,9 +4,6 @@ sku: "BFP-COL-001"
 images:
   - src: "../../assets/products/collagen-peptides.webp"
     alt: "Collagen Peptides"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-col-001"
     sku: "BFP-COL-001"

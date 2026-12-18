@@ -4,9 +4,6 @@ sku: "BFP-GOM-001"
 images:
   - src: "../../assets/products/gomitas-acido-hialuronico-colageno.webp"
     alt: "Gomitas de Ácido Hialurónico y Colágeno"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-gom-001-cer"
     sku: "BFP-GOM-001-CER"

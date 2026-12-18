@@ -7,7 +7,13 @@
 
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
-import type { Collection, Product, ProductImage } from './types';
+import type {
+  Collection,
+  Money,
+  Product,
+  ProductImage,
+  ProductVariant,
+} from './types';
 
 type ProductEntry = CollectionEntry<'products'>;
 type CategoryEntry = CollectionEntry<'categories'>;
@@ -53,6 +59,24 @@ function byOrder<T extends { id: string; data: { order?: number } }>(
   return ao === bo ? a.id.localeCompare(b.id) : ao - bo;
 }
 
+/**
+ * The price of a product that stores none: the lowest variant price. Available variants come first, so
+ * the price shown is one a customer can pay; all variants count only when none is available.
+ */
+export function lowestVariantPrice(
+  variants: Pick<ProductVariant, 'price' | 'available'>[],
+): Money {
+  const available = variants.filter((v) => v.available);
+  const pool = available.length > 0 ? available : variants;
+  let cheapest: Money | undefined;
+  for (const v of pool) {
+    if (!cheapest || v.price.amount < cheapest.amount) cheapest = v.price;
+  }
+  if (!cheapest)
+    throw new Error('A product needs at least one variant to have a price');
+  return { amount: cheapest.amount, currency: cheapest.currency };
+}
+
 export function toProduct(entry: ProductEntry): Product {
   const d = entry.data;
   const body = entry.body ?? '';
@@ -66,7 +90,8 @@ export function toProduct(entry: ProductEntry): Product {
     description: d.description || plainText(body),
     descriptionHtml: d.descriptionHtml || entry.rendered?.html || undefined,
     images: d.images.map(imageOf),
-    price: d.price,
+    // Local files store no price (the schema refuses one), so it is the lowest variant price. Shopify sends its own.
+    price: d.price ?? lowestVariantPrice(d.variants),
     compareAtPrice: d.compareAtPrice,
     variants: d.variants.map(({ id, sku, title, price, available }) => ({
       id,

@@ -4,9 +4,6 @@ sku: "BFP-SUP-004"
 images:
   - src: "../../assets/products/zinc.webp"
     alt: "Zinc"
-price:
-  amount: 12
-  currency: "USD"
 variants:
   - id: "bfp-sup-004"
     sku: "BFP-SUP-004"

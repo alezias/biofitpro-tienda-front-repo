@@ -4,9 +4,6 @@ sku: "BFP-PES-011"
 images:
   - src: "../../assets/products/combo-adelgazante-y-drenaje-linfatico.webp"
     alt: "Combo Adelgazante y Drenaje Linfático"
-price:
-  amount: 45
-  currency: "USD"
 variants:
   - id: "bfp-pes-011"
     sku: "BFP-PES-011"

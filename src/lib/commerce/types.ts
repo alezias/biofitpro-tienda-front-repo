@@ -34,7 +34,7 @@ export interface Product {
   description: string; // plain text (meta tags, search)
   descriptionHtml?: string; // rendered description, when the source has one
   images: ProductImage[];
-  price: Money; // min variant price
+  price: Money; // lowest variant price, unless the source sends its own (Shopify); see lowestVariantPrice in ./content.ts
   compareAtPrice?: Money; // for "sale" badges
   variants: ProductVariant[];
   tags: string[];

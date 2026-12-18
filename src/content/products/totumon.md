@@ -4,9 +4,6 @@ sku: "BFP-JAR-008"
 images:
   - src: "../../assets/products/totumon.webp"
     alt: "Totumon"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-jar-008"
     sku: "BFP-JAR-008"

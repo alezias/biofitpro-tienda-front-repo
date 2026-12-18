@@ -4,9 +4,6 @@ sku: "BFP-VOL-008"
 images:
   - src: "../../assets/products/combo-gluteos.webp"
     alt: "Combo Glúteos"
-price:
-  amount: 45
-  currency: "USD"
 variants:
   - id: "bfp-vol-008"
     sku: "BFP-VOL-008"

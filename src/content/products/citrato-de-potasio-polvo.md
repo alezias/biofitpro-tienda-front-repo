@@ -4,9 +4,6 @@ sku: "BFP-SUP-014"
 images:
   - src: "../../assets/products/citrato-de-potasio-polvo.webp"
     alt: "Citrato de Potasio Polvo"
-price:
-  amount: 18
-  currency: "USD"
 variants:
   - id: "bfp-sup-014-ss"
     sku: "BFP-SUP-014-SS"

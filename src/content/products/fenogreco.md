@@ -4,9 +4,6 @@ sku: "BFP-VOL-003"
 images:
   - src: "../../assets/products/fenogreco.webp"
     alt: "Fenogreco"
-price:
-  amount: 9
-  currency: "USD"
 variants:
   - id: "bfp-vol-003"
     sku: "BFP-VOL-003"

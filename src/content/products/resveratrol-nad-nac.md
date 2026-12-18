@@ -4,9 +4,6 @@ sku: "BFP-SUP-006"
 images:
   - src: "../../assets/products/resveratrol-nad-nac.webp"
     alt: "Resveratrol + NAD y NAC"
-price:
-  amount: 15
-  currency: "USD"
 variants:
   - id: "bfp-sup-006"
     sku: "BFP-SUP-006"

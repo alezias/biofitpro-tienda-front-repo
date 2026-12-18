@@ -4,9 +4,6 @@ sku: "BFP-FEM-006"
 images:
   - src: "../../assets/products/myo-d-chiro-inositol-natural-factors.webp"
     alt: "Myo y D-Chiro Inositol 40:1"
-price:
-  amount: 20
-  currency: "USD"
 variants:
   - id: "bfp-fem-006"
     sku: "BFP-FEM-006"

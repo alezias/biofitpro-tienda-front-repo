@@ -4,9 +4,6 @@ sku: "BFP-FIB-001"
 images:
   - src: "../../assets/products/fibra-6-en-1.webp"
     alt: "Fibra 6 en 1"
-price:
-  amount: 10
-  currency: "USD"
 variants:
   - id: "bfp-fib-001"
     sku: "BFP-FIB-001"
