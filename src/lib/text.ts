@@ -15,13 +15,6 @@ export interface TextPart {
 }
 
 /**
- * A word or phrase between single asterisks. Its first and last characters are neither spaces
- * nor asterisks, and it holds no asterisk. In "**a**" the match is the inner "*a*", so the first
- * and last asterisks stay as text.
- */
-const EMPHASIS = /\*([^*\s](?:[^*]*[^*\s])?)\*/;
-
-/**
  * Splits a heading such as "Encuentra lo que *buscas*" into plain and emphasized runs.
  * A lone asterisk, a pair with spaces inside, or "**" stays plain text. In "**a**" the
  * emphasized run is "a" between two plain asterisks, because the match is the inner "*a*".
@@ -29,8 +22,12 @@ const EMPHASIS = /\*([^*\s](?:[^*]*[^*\s])?)\*/;
  * not markup: the caller renders each run as a text node.
  */
 export function parseEmphasis(source: string): TextPart[] {
+  // A word or phrase between single asterisks. Its first and last characters are neither spaces
+  // nor asterisks, and it holds no asterisk. In "**a**" the match is the inner "*a*", so the first
+  // and last asterisks stay as text.
+  const emphasis = /\*([^*\s](?:[^*]*[^*\s])?)\*/;
   const parts: TextPart[] = [];
-  source.split(EMPHASIS).forEach((text, index) => {
+  source.split(emphasis).forEach((text, index) => {
     if (text !== '') {
       parts.push({ text, emphasis: index % 2 === 1 });
     }
@@ -38,28 +35,28 @@ export function parseEmphasis(source: string): TextPart[] {
   return parts;
 }
 
-const TIME_RANGE = /(\d{1,2}:\d{2})\s+a\s+(\d{1,2}:\d{2})/g;
-
 /**
  * Joins the two ends of a time range such as "9:00 a 17:00" with no-break spaces, so the range
  * wraps as one piece and "17:00" never sits alone on a line. The rest of the text is unchanged.
  */
 export function keepTimeRangeTogether(text: string): string {
-  return text.replace(TIME_RANGE, '$1\u00a0a\u00a0$2');
+  return text.replace(
+    /(\d{1,2}:\d{2})\s+a\s+(\d{1,2}:\d{2})/g,
+    '$1\u00a0a\u00a0$2',
+  );
 }
-
-const HTML_ESCAPES = new Map([
-  ['&', '&amp;'],
-  ['<', '&lt;'],
-  ['>', '&gt;'],
-  ['"', '&quot;'],
-  ["'", '&#39;'],
-]);
 
 /**
  * Escapes text for an HTML attribute value or element text. Client scripts build markup from values
  * that can come from localStorage, so every such value goes through this first.
  */
 export function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => HTML_ESCAPES.get(ch) ?? ch);
+  const escapes = new Map([
+    ['&', '&amp;'],
+    ['<', '&lt;'],
+    ['>', '&gt;'],
+    ['"', '&quot;'],
+    ["'", '&#39;'],
+  ]);
+  return text.replace(/[&<>"']/g, (ch) => escapes.get(ch) ?? ch);
 }
