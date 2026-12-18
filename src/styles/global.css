@@ -294,7 +294,7 @@ body.nav-open {
    on, every reveal target that is not yet shown starts hidden, so nothing paints
    and then vanishes. The reveal script then takes over: it marks elements
    pending, then shown, as they come into view (the ones already in view on load
-   included) and removes the flag. The head script removes the flag after 2 s,
+   included) and removes the flag. The head script removes the flag after 3 s,
    so a script that never runs leaves everything visible. Each page sets its
    intensity on <main>: calm (shop and product pages) moves 14 px over 500 ms,
    rich (copy pages) 28 px over 700 ms. The delay of each element is set by the
@@ -323,6 +323,26 @@ body.nav-open {
     opacity var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
     transform var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
     box-shadow var(--duration-hover) var(--ease-soft);
+}
+
+/* Print shows every reveal target and every child of a reveal group in its final state, whatever the
+   flag or the pending state says. The two flagged selectors are repeated here with the same
+   specificity, so this rule wins by coming later, without !important. The drawers are never printed. */
+@media print {
+  [data-reveal],
+  [data-reveal-group] > *,
+  .js-reveal [data-reveal]:not([data-reveal="shown"]),
+  .js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  #cart-backdrop,
+  #cart-drawer,
+  #nav-backdrop,
+  #nav-drawer {
+    display: none;
+  }
 }
 
 @keyframes rise-in {
