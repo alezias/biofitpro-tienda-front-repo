@@ -14,8 +14,8 @@
  * paint, so nothing paints and then vanishes while this module loads. This module then takes over:
  * it marks what it observes as pending, then shown, and removes the flag in the same task, so the
  * hand-over never paints. The head script also removes the flag after REVEAL_FLAG_TIMEOUT_MS, so a
- * module that is blocked, slow or broken can never leave content hidden. Reduced motion leaves every
- * element visible and observes nothing.
+ * module that is blocked, slow or broken never leaves content hidden on screen, and print always
+ * shows it. Reduced motion leaves every element visible and observes nothing.
  */
 
 const REVEAL_SELECTOR = '[data-reveal], [data-reveal-group] > *';
@@ -28,12 +28,13 @@ export const REVEAL_MAX_STEPS = 5;
 /** The class on <html> that hides the marked elements until this module takes over. */
 export const REVEAL_FLAG_CLASS = 'js-reveal';
 /** How long the flag may stay on before the head script removes it, in milliseconds. */
-export const REVEAL_FLAG_TIMEOUT_MS = 2000;
+export const REVEAL_FLAG_TIMEOUT_MS = 3000;
 
 /**
  * The script that sits inline in the document head. Only when scripting runs, IntersectionObserver
  * exists and the visitor has no reduced-motion preference does it set the flag; the timer, armed
- * first, removes it again so nothing can stay hidden. Any error leaves the flag unset.
+ * first, removes it again so content never stays hidden on screen, and print always shows it. Any
+ * error leaves the flag unset.
  */
 export const REVEAL_PREHIDE_SCRIPT = `try{var d=document.documentElement;if('IntersectionObserver' in window&&(typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches)){setTimeout(function(){d.classList.remove('${REVEAL_FLAG_CLASS}')},${REVEAL_FLAG_TIMEOUT_MS});d.classList.add('${REVEAL_FLAG_CLASS}')}}catch(e){}`;
 

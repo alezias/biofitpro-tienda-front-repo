@@ -543,10 +543,10 @@ describe('the head script', () => {
     expect(page.classes).toEqual(new Set([REVEAL_FLAG_CLASS]));
   });
 
-  it('removes the flag by itself after two seconds, so nothing can stay hidden', () => {
+  it('removes the flag by itself after three seconds, so content never stays hidden on screen', () => {
     const page = runScript({});
-    expect(REVEAL_FLAG_TIMEOUT_MS).toBe(2000);
-    expect(page.timers.map((timer) => timer.delay)).toEqual([2000]);
+    expect(REVEAL_FLAG_TIMEOUT_MS).toBe(3000);
+    expect(page.timers.map((timer) => timer.delay)).toEqual([3000]);
     page.timers[0]?.run();
     expect(page.classes.size).toBe(0);
   });
