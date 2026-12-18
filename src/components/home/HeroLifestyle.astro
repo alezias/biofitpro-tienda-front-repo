@@ -40,7 +40,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
           sizes="(min-width: 1216px) 1216px, 100vw"
           loading="eager"
           fetchpriority="high"
-          class="motion-lifestyle-photo absolute inset-0 -z-10 size-full object-cover object-[72%_center]"
+          class="motion-lifestyle-photo absolute inset-0 -z-10 size-full object-cover object-[72%_top]"
         />
       )
     }
@@ -57,7 +57,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       product && (
         <a
           href={routes.product(product.handle)}
-          class="absolute right-8 top-8 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:flex"
+          class="absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
         >
           <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
             {productImage?.source && (
@@ -81,7 +81,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       )
     }
 
-    <div class="relative flex min-h-[560px] flex-col justify-end gap-7 p-6 pb-8 md:min-h-[600px] md:justify-center md:p-14">
+    <div class="relative flex min-h-[560px] flex-col justify-end gap-7 p-6 pb-8 md:min-h-[520px] md:justify-center md:p-14">
       <SectionHeading
         level="h1"
         inverse
