@@ -24,7 +24,7 @@ Our own code, in rough priority order. Keep this table in step with the code: ad
 | Path | Why it is worth reviewing |
 | --- | --- |
 | `src/` | The product |
-| `**/test/e2e/`, `**/*.browser.test.ts` | End-to-end and browser tests. Look for flaky or weakened assertions |
+| `**/test/e2e/`, `**/*.browser.test.ts` | End-to-end and browser tests (none yet). Look for flaky or weakened assertions |
 | `scripts/`, `.githooks/` | The quality-check runner, the worktree and mutation scripts, the git hooks |
 
 Config that sets the quality bar (review when it changes, since a loosened rule silently weakens every other review): `biome.json`, `knip.json`, `tsconfig*.json`, `tooling/project.config.ts`, `tooling/dependency-cruiser/dependency-cruiser.cjs`, `tooling/stryker/stryker.config.json`, `tooling/mutation-waivers.json`, `tooling/security/*`, `vitest.config.ts` (coverage floors), `.github/workflows/*`, `package.json`.

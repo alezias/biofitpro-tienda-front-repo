@@ -47,7 +47,7 @@ Many surviving mutants are in code whose effect the test cannot see.
 
 ## 6. Every source file gets its own test file
 
-A file can score well only through other files' tests and still have no direct test. When you add `foo.ts`, add `foo.test.ts` next to it. Glue with top-level side effects (an entry that mounts the app, a server start file) is covered by the end-to-end suite and left out of the coverage floors and the `mutate` list, in both places.
+A file can score well only through other files' tests and still have no direct test. When you add `foo.ts`, add `foo.test.ts` next to it. Glue with top-level side effects (an entry that mounts the app, a server start file) is covered by the end-to-end suite and left out of the coverage floors. Its exclusion goes in `vitest.config.ts`; Stryker's `mutate` list in `tooling/stryker/stryker.config.json` does not follow it, so add it there too if the file should not be mutated. `src/content.config.ts` is excluded from coverage and still mutated.
 
 ## 7. UI, end-to-end and browser tests
 

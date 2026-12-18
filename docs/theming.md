@@ -15,7 +15,7 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 | Fonts, names | `--font-heading` (Fraunces), `--font-body` (Manrope) in `@theme` | `font-heading`, `font-body`, `font-display` |
 | Fraunces files | `public/fonts/` (four woff2), declared by `@font-face` in `global.css` | Heading font, self-hosted |
 | Manrope | Google Fonts `<link>` and the preconnect in `src/layouts/Layout.astro` | Body font |
-| Logo | `src/assets/site/logo.png`, imported by `src/components/site/Header.astro`, `NavDrawer.astro` and `CartDrawer.astro` | Image with a fixed size of 68 by 52 |
+| Logo | `src/assets/site/logo.png`, imported by `src/components/site/Header.astro` and `NavDrawer.astro` | Image with a fixed size of 68 by 52 |
 | Favicon | `public/favicon.svg`, its own hex colors inside the file | Not a token; edit the file |
 | Brand name and titles | `src/content/settings/site.yaml` (`name`, `defaultTitle`, `defaultDescription`) | `getSettings('site')` in `src/lib/settings`; other copy names the store with the placeholder `{store}` |
 | Category accents | `--color-cat-<accent>` and `--color-cat-<accent>-soft`, in both blocks | The category field `accent`: `default`, `kids`, `fem` or `masc` |
@@ -31,7 +31,17 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 
 ## Dark theme
 
-`.dark` re-maps the same token names, so each light token needs a dark value. A visitor picks the theme; the operating system's setting is not read. `Layout.astro` restores the choice before the page paints, and `src/lib/ui/theme.ts` does the same read for the toggle, so the two must change together. Where a logo is dark on a transparent background, `Header.astro`, `NavDrawer.astro` and `CartDrawer.astro` put a white backing behind it in dark mode (`[.dark_&]:bg-white`).
+`.dark` re-maps the same token names, so each light token needs a dark value. A visitor picks the theme; the operating system's setting is not read. `Layout.astro` restores the choice before the page paints, and `src/lib/ui/theme.ts` does the same read for the toggle, so the two must change together. The logo is dark on a transparent background, so in dark mode `global.css` gives it a light halo: the `.dark img[data-logo]` rule dims it like other images and adds a soft drop shadow in `--color-on-inverse`. The `data-logo` attribute is on the logo in `Header.astro` and `NavDrawer.astro`.
+
+## Layout and motion
+
+- **Container.** The `page-container` utility in `global.css` is the one content width: centred, at most `--container-page` (1216 px), with the `px-4` gutter (16 px) below the `sm` width and `px-6` (24 px) from it. The header, the footer, every section and every page use it. `page-bleed` is for an element inside it that must reach the screen edges, such as a row that scrolls sideways or a bar fixed to the bottom; it keeps its content on the same gutter.
+- **Focus.** One base rule in `global.css` gives links, buttons, `summary`, `[role="button"]`, inputs, selects and textareas the `--shadow-focus` ring on keyboard focus only. A component's own focus utility still wins. Under forced colors the shadow is not drawn, so a 2 px outline takes its place.
+- **Reveals.** Mark an element with `data-reveal`, or a list with `data-reveal-group`, so each direct child fades up on its own (`src/lib/ui/reveal.ts`). `Layout.astro` sets `data-motion` on `<main>` from its `motion` prop: `calm` (the default, for shop and product pages: 14 px over 500 ms) or `rich` (copy pages: 28 px over 700 ms). Elements on screen at load reveal in a 70 ms sequence, up to five steps; elements already above the screen show at once.
+- **Fail-safes.** The head script sets the `js-reveal` flag only when scripting runs, motion is allowed and `IntersectionObserver` exists, and removes it after 3 s, so content never stays hidden. Reduced motion and print show every element.
+- **Tokens only.** Components take color, radius, shadow and type from the tokens, never a color literal; `src/lib/ui/color-literals.test.ts` enforces it.
+
+## Category accents and icons
 
 ## Category accents and icons
 
@@ -42,7 +52,7 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 
 1. **Palette.** In `src/styles/global.css`, change the values of the `--color-*` tokens in the `@theme` block and in the `.dark` block. Keep the names: components use them. Also update the template-name aliases listed above. `--shadow-focus` holds no literal colors: it is a 2 px gap of `--color-focus-gap` and a 4 px ring of `--color-primary`, so it follows the primary. Set `--color-focus-gap` in each block to the color the ring sits on (white in light, the page color in dark). A new color needs a token here first, then its utility.
 2. **Fonts.** Put the new font files in `public/fonts/`. Update the `@font-face` rules and `--font-heading` / `--font-body`. If the body font comes from Google Fonts, change the family in the `<link>` in `src/layouts/Layout.astro`, and the preload there if the heading font changes.
-3. **Logo and favicon.** Replace `src/assets/site/logo.png`, or change the three `Image` imports. Keep the size (68 by 52) or change the `width` and `height` in the three components. Keep the white dark backing if the new logo needs it. Edit the colors inside `public/favicon.svg` by hand.
+3. **Logo and favicon.** Replace `src/assets/site/logo.png`, or change the two `Image` imports (`Header.astro`, `NavDrawer.astro`). Keep the size (68 by 52) or change the `width` and `height` in those two components. Keep `data-logo` on the image so the dark-mode halo applies, and adjust `.dark img[data-logo]` in `global.css` if the new logo needs a different one. Edit the colors inside `public/favicon.svg` by hand.
 4. **Name and titles.** Change `name`, `defaultTitle` and `defaultDescription` in `src/content/settings/site.yaml`. The footer's brand line shows `name`. Page titles, `metaSuffix` (`product.yaml`, `collection.yaml`), the footer's `legalLine` and the header's `aria.logo` name the store with `{store}`, so they follow. The name is still written out in prose and messages, so change them too:
    - `src/content/settings/whatsapp.yaml`: the message templates ("¡Hola BioFitPro!").
    - `src/content/pages`: the `about.yaml` paragraphs, the `contacts.yaml` WhatsApp prefill and map title, and the WhatsApp messages in `home.yaml` (`askMessage`, `orderTemplate`). See [content-model.md](content-model.md).
@@ -52,5 +62,5 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 ## What the guard does not cover
 
 - It scans `src/components`, `src/layouts` and `src/pages`, the `.astro`, `.ts`, `.tsx`, `.js`, `.mjs` and `.css` files in them. It does not scan `src/styles`, `src/data`, `src/content` or `public/`, so the favicon is outside it.
-- It catches hex colors of 3, 4, 6 or 8 digits, the functions `rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(`, `color(` and `color-mix(` (also with a space before the parenthesis, or after an underscore or hyphen, as in `drop-shadow-[0_2px_rgba(…)]`), and `[#…]` arbitrary values. It does not catch named colors such as `white` or `black`; `bg-white` in the logo backing above is one. Tailwind's default palette (`bg-red-500`, `text-gray-700`) is not guarded either, because Tailwind still provides it next to the theme's colors. Use the theme tokens for brand colors.
+- It catches hex colors of 3, 4, 6 or 8 digits, the functions `rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(`, `color(` and `color-mix(` (also with a space before the parenthesis, or after an underscore or hyphen, as in `drop-shadow-[0_2px_rgba(…)]`), and `[#…]` arbitrary values. It does not catch named colors such as `white` or `black`, or `bg-white`. Tailwind's default palette (`bg-red-500`, `text-gray-700`) is not guarded either, because Tailwind still provides it next to the theme's colors. Use the theme tokens for brand colors.
 - It reads text, so a comment that contains a color literal fails it too, and so does visible copy with a `#` followed by 3, 4, 6 or 8 hex digits, such as the order number `#1234`.

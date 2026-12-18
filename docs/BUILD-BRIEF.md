@@ -1,3 +1,5 @@
+> Historical: the first brief for this build. The current design is `internal/Designs/SYSTEM-DESIGN.md`, the plan is `internal/Workplans/WORKPLAN-PHASE-1.md`, the field reference is [content-model.md](content-model.md); where they differ, they win.
+
 # BioFitPro EC storefront: build brief
 
 For the building team (Lead, Builders, Reviewer, Architect, Foundation roles from DevTemplate, working in T3Code). Written 2026-12-16 from the planning thread. Read this whole file first; it is the single entry point.

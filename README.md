@@ -25,7 +25,7 @@ The pre-commit hook needs Gitleaks: `winget install Gitleaks.Gitleaks`. More in 
 
 ## Environment variables
 
-Set them in your shell, or in the build settings of the host (Cloudflare Pages). The table below is the full list.
+Set them in your shell, or in the build settings of the host (Cloudflare Pages). The table below lists the variables you set.
 
 | Variable | Values | Default | What it does |
 | --- | --- | --- | --- |
@@ -35,6 +35,8 @@ Set them in your shell, or in the build settings of the host (Cloudflare Pages).
 | `PUBLIC_SHOPIFY_DOMAIN` | `your-store.myshopify.com` | empty | Shopify store. Needed with `COMMERCE_PROVIDER=shopify`. |
 | `PUBLIC_SHOPIFY_STOREFRONT_TOKEN` | The Storefront API token (a public token) | empty | Needed with `COMMERCE_PROVIDER=shopify`. |
 | `BIOFITPRO_PHOTOS` | A folder of product photos | none | Photos folder for the catalog import, instead of `--photos`. |
+
+Cloudflare Pages build settings: build command `npm run build`, output directory `dist`, Node 26 (`.node-version`).
 
 ## Content layout
 

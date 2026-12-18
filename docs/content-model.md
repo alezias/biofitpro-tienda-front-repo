@@ -51,7 +51,7 @@ AnangkeCMS does not read labels or help text from the template:
 
 ### `products`: one product per file
 
-`src/content/products/<handle>.md`. The file name is the URL handle (`/products/<handle>`). The fields
+`src/content/products/<handle>.md`. The file name is the URL handle (`/producto/<handle>/`). The fields
 are the frontmatter; the Markdown text below it is the product description shown on the product page.
 With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the files are not used.
 
@@ -92,7 +92,7 @@ With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the 
 
 ### `categories`: one category per file
 
-`src/content/categories/<handle>.yaml`. The file name is the URL handle (`/collections/<handle>`).
+`src/content/categories/<handle>.yaml`. The file name is the URL handle (`/tienda/<handle>/`).
 
 | Key | Type | Req. | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- | --- |
@@ -255,7 +255,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `metaSuffix` | text | Added after the page name in the browser tab, e.g. " — BioFitPro". | Sufijo del título |
+| `metaSuffix` | text | Added after the page name in the browser tab, e.g. " — {store}". `{store}` becomes the store name. | Sufijo del título |
 | `homeLabel` | text | First item of the breadcrumb: the home page, e.g. "Inicio". | Inicio (migas) |
 | `shopLabel` | text | Name of the store: the title of the Tienda page and its breadcrumb item, e.g. "Tienda". | Tienda |
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
@@ -341,6 +341,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `form.errors.name`, `.phone`, `.message` | text | Messages for required fields left empty. | Formulario: errores |
 | `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
 | `map.fallback` | text | Text on the placeholder behind the map. | Mapa: texto de espera |
+| `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |
 
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
 
