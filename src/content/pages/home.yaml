@@ -121,7 +121,7 @@ sections:
     fieldLabel: "Tu WhatsApp"
     placeholder: "09XXXXXXXX"
     buttonLabel: "Quiero recibir ofertas"
-    helper: "Escribe el número con código de país (593 en Ecuador). Puedes dejar de recibir mensajes cuando quieras."
+    helper: "Puedes dejar de recibir mensajes cuando quieras."
     invalidMessage: "Escribe un número de WhatsApp válido, con 8 a 15 dígitos."
   - type: "social"
     eyebrow: "Redes"

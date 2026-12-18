@@ -38,7 +38,7 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
           {copy.instagram.followLabel}
         </Button>
       </header>
-      <ul class="grid grid-cols-3 gap-2 md:gap-3">
+      <ul class="grid grid-cols-3 gap-2 md:flex-1 md:grid-cols-2 md:grid-rows-3 md:gap-3 lg:grid-cols-3 lg:grid-rows-2">
         {
           copy.instagram.posts.map((post) => {
             const photo = post.image && buildImage(post.image.src);
@@ -46,7 +46,7 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
               <li>
                 <a
                   href={store.instagram.url}
-                  class="group relative block aspect-square overflow-hidden rounded-card bg-plinth focus-visible:outline-none focus-visible:shadow-focus"
+                  class="group relative block aspect-square md:aspect-auto md:h-full overflow-hidden rounded-card bg-plinth focus-visible:outline-none focus-visible:shadow-focus"
                 >
                   {photo && post.image && (
                     <Image

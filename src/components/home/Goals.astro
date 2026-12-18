@@ -22,7 +22,7 @@ const { copy } = Astro.props;
       copy.items.map((item) => {
         const photo = item.image && buildImage(item.image.src);
         return (
-          <li class="flex flex-col rounded-card bg-surface-raised p-3 shadow-card">
+          <li class="group relative flex flex-col rounded-card bg-surface-raised p-3 shadow-card hover:shadow-lift has-[a:focus-visible]:shadow-[var(--shadow-focus)] motion-safe:transition motion-safe:duration-200">
             <div class="relative aspect-[4/3] overflow-hidden rounded-plinth bg-plinth">
               {photo && item.image && (
                 <Image
@@ -42,7 +42,7 @@ const { copy } = Astro.props;
               <p class="text-[15px] leading-6 text-ink-muted">{item.text}</p>
               <a
                 href={item.link.href}
-                class="mt-auto inline-flex items-center gap-2 pt-4 text-[15px] font-bold leading-5 text-primary focus-visible:outline-none focus-visible:shadow-focus"
+                class="mt-auto inline-flex items-center gap-2 pt-4 text-[15px] font-bold leading-5 text-primary after:absolute after:inset-0 group-hover:underline underline-offset-4 focus-visible:outline-none"
               >
                 {item.link.label}
                 <Icon name="arrow" size={18} />
