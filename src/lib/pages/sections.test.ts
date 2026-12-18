@@ -113,10 +113,19 @@ describe('shownSections', () => {
     ]);
   });
 
-  it('gives the hero the product of its card', () => {
+  it('gives the hero the product of its card and no packshots', () => {
     expect(shownSections([hero], catalog)).toEqual([
-      { type: 'hero', copy: hero, product: whey },
+      { type: 'hero', copy: hero, product: whey, packshots: [] },
     ]);
+  });
+
+  it('gives the hero its packshots, in the order the section lists them', () => {
+    const [shown] = shownSections(
+      [{ ...hero, packshots: ['combo', 'whey'] }],
+      catalog,
+    );
+
+    expect(shown?.type === 'hero' && shown.packshots).toEqual([combo, whey]);
   });
 
   it('gives the categories their tiles, with counts', () => {

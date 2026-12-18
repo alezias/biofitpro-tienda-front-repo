@@ -9,6 +9,7 @@ import {
   categoryTiles,
   comboProducts,
   featuredProducts,
+  heroPackshots,
   heroProduct,
 } from '../home/catalog';
 import type { Page } from './index';
@@ -22,7 +23,7 @@ type NoData = Record<never, never>;
 
 /** What each section type takes from the catalog. A new section type needs a line here. */
 interface CatalogData {
-  hero: { product?: Product };
+  hero: { product?: Product; packshots: Product[] };
   categories: { tiles: CategoryTile[] };
   featured: { products: Product[] };
   howToOrder: NoData;
@@ -56,6 +57,7 @@ function withCatalog(section: HomeSection, catalog: Catalog): ShownSection {
         type: 'hero',
         copy: section,
         product: heroProduct(catalog.products, section.featuredProduct),
+        packshots: heroPackshots(catalog.products, section.packshots),
       };
     case 'categories':
       return {

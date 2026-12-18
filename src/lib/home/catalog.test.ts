@@ -5,6 +5,7 @@ import {
   categoryTiles,
   comboProducts,
   featuredProducts,
+  heroPackshots,
   heroProduct,
   productsLabel,
 } from './catalog';
@@ -207,6 +208,29 @@ describe('heroProduct', () => {
   it('names the handle that matches no product, and the file to add', () => {
     expect(() => heroProduct([], 'whey-protein')).toThrow(
       'home.yaml: no product with the handle "whey-protein". Check the handle or add src/content/products/whey-protein.md.',
+    );
+  });
+});
+
+describe('heroPackshots', () => {
+  it('returns the products of the handles, in the order of the handles', () => {
+    const products = [
+      makeProduct({ handle: 'whey-protein' }),
+      makeProduct({ handle: 'omega-3' }),
+    ];
+    expect(heroPackshots(products, ['omega-3', 'whey-protein'])).toEqual([
+      products[1],
+      products[0],
+    ]);
+  });
+
+  it.each([undefined, []])('is empty when the handles are %j', (handles) => {
+    expect(heroPackshots([makeProduct({ handle: 'a' })], handles)).toEqual([]);
+  });
+
+  it('names the handle that matches no product, and the file to add', () => {
+    expect(() => heroPackshots([], ['omega-3'])).toThrow(
+      'home.yaml: no product with the handle "omega-3". Check the handle or add src/content/products/omega-3.md.',
     );
   });
 });

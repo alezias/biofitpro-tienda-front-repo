@@ -1,0 +1,110 @@
+---
+/**
+ * Top banner of the home page, the lifestyle variant: a full-width photo with the headline on its
+ * calm left side. From the laptop width up a product card sits on the photo; on the phone the
+ * photo sits behind the copy with a scrim at the bottom, and the card is hidden.
+ */
+import { Image } from 'astro:assets';
+import type { SectionProps } from '../../lib/pages/sections';
+import { buildImage } from '../../lib/home/catalog';
+import { cardMeta, usd } from '../../lib/catalog/card';
+import { routes } from '../../lib/routes';
+import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { getWhatsApp } from '../../lib/settings';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Icon from '../icons/Icon.astro';
+
+type Props = SectionProps<'hero'>;
+
+const { copy, product } = Astro.props;
+const photo = copy.image && buildImage(copy.image.src);
+const whatsapp = await getWhatsApp();
+// An empty number leaves the button disabled rather than linking to nothing.
+const whatsappHref = whatsappPhone(whatsapp.phone)
+  ? whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate)
+  : undefined;
+const productImage = product?.images[0];
+const productMeta = product && cardMeta(product);
+---
+
+<section id={copy.anchor} class="scroll-mt-24 mx-auto w-full max-w-[1216px] px-4 pt-6 sm:px-6 md:pt-8">
+  <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
+    {
+      photo && copy.image && (
+        <Image
+          src={photo}
+          alt={copy.image.alt}
+          widths={[768, 1280, 1920]}
+          sizes="(min-width: 1216px) 1216px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="absolute inset-0 -z-10 size-full object-cover object-[72%_center]"
+        />
+      )
+    }
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 -z-10 bg-gradient-to-r from-surface-inverse via-surface-inverse/80 to-surface-inverse/15"
+    />
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-surface-inverse via-surface-inverse/70 to-transparent md:hidden"
+    />
+
+    {
+      product && (
+        <a
+          href={routes.product(product.handle)}
+          class="absolute right-8 top-8 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:flex"
+        >
+          <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
+            {productImage?.source && (
+              <Image
+                src={productImage.source}
+                alt=""
+                width={64}
+                height={64}
+                class="size-14 object-contain"
+              />
+            )}
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-[15px] font-bold leading-5">{product.title}</span>
+            {productMeta && <span class="block truncate text-[13px] leading-5 text-ink-muted">{productMeta}</span>}
+          </span>
+          <span class="shrink-0 rounded-pill bg-primary px-4 py-2 text-[15px] font-bold leading-5 text-on-primary">
+            {usd(product.price.amount)}
+          </span>
+        </a>
+      )
+    }
+
+    <div class="relative flex min-h-[560px] flex-col justify-end gap-7 p-6 pb-8 md:min-h-[600px] md:justify-center md:p-14">
+      <SectionHeading
+        level="h1"
+        inverse
+        eyebrow={copy.eyebrow}
+        title={copy.headline}
+        lead={copy.lead}
+        class="max-w-[560px]"
+      />
+      <div class="flex flex-wrap gap-3">
+        <Button variant="inverse" size="lg" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
+        <Button variant="whatsapp" size="lg" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref}>
+          {copy.whatsappButtonLabel}
+        </Button>
+      </div>
+      <ul class="flex flex-wrap gap-2">
+        {
+          copy.chips.map((chip, index) => (
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse">
+              <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
+              {chip}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

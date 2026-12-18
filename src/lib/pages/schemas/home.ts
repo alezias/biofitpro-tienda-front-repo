@@ -49,7 +49,7 @@ export function homeSchema(image: ImageFactory) {
         .enum(['lifestyle', 'producto'])
         .default('lifestyle')
         .describe(
-          'Hero variant: lifestyle (full-width photo). Producto (packshots and a product card) is not built yet and shows the lifestyle hero.',
+          'Hero variant: lifestyle (full-width photo behind the copy) or producto (packshots beside the copy, with a product card). Each variant shows only the fields it needs.',
         ),
       eyebrow: text('Small line above the headline.'),
       headline: text('Main heading. Words between *asterisks* are emphasized.'),
@@ -65,6 +65,18 @@ export function homeSchema(image: ImageFactory) {
       featuredProduct: text(
         'Handle of the product whose card sits on the picture (its file name in src/content/products/).',
       ).optional(),
+      packshots: z
+        .array(
+          text(
+            'Handle of one packshot: its file name in src/content/products/. The first is the large one; the second overlaps it.',
+          ),
+        )
+        .min(1)
+        .max(2)
+        .optional()
+        .describe(
+          'Packshots of the producto variant: one or two products, in order. The lifestyle variant does not show them.',
+        ),
       image: photo
         .describe('Large picture beside the headline (lifestyle variant).')
         .optional(),
