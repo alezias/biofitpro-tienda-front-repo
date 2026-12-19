@@ -80,6 +80,15 @@ describe('lowestVariantPrice', () => {
     );
   });
 
+  it('keeps the first of several equally cheap variants', () => {
+    expect(
+      lowestVariantPrice([
+        { price: { amount: 10, currency: 'EUR' }, available: true },
+        { price: { amount: 10, currency: 'USD' }, available: true },
+      ]),
+    ).toEqual({ amount: 10, currency: 'EUR' });
+  });
+
   it('keeps the currency of the variant it takes', () => {
     expect(
       lowestVariantPrice([
@@ -168,6 +177,25 @@ describe('toProduct', () => {
     expect(bare.images).toEqual([{ src: '/_astro/y.webp', alt: 'y' }]);
   });
 
+  it.each([
+    ['has no width', { height: 800, format: 'webp' }],
+    ['has a width that is text', { width: '800', height: 800, format: 'webp' }],
+    ['has no height', { width: 800, format: 'webp' }],
+    [
+      'has a height that is text',
+      { width: 800, height: '800', format: 'webp' },
+    ],
+    ['has no format', { width: 800, height: 800 }],
+    ['has a format that is a number', { width: 800, height: 800, format: 2 }],
+  ])('takes a local image that %s for a bare path', (_label, meta) => {
+    const p = toProduct(
+      productEntry('whey', {
+        images: [{ src: { src: '/_astro/whey.webp', ...meta }, alt: 'whey' }],
+      }),
+    );
+    expect(p.images).toEqual([{ src: '/_astro/whey.webp', alt: 'whey' }]);
+  });
+
   it('drops blank items from the text lists, as a form leaves them', () => {
     const p = toProduct(
       productEntry('x', {
@@ -186,6 +214,19 @@ describe('toProduct', () => {
   it('keeps an item with text around spaces as it is', () => {
     const p = toProduct(productEntry('x', { benefits: [' a b '] }));
     expect(p.benefits).toEqual([' a b ']);
+  });
+
+  it('reads no description from an entry without a body', () => {
+    const entry = productEntry('x') as { body?: string };
+    delete entry.body;
+    expect(toProduct(entry as never).description).toBe('');
+  });
+
+  it('drops an image with empty alt text, and keeps the text of a link to a long address', () => {
+    const p = toProduct(
+      productEntry('x', {}, '![](i.png) [link](https://example.com/a) texto'),
+    );
+    expect(p.description).toBe('link texto');
   });
 
   it('derives plain text from the Markdown body', () => {
@@ -328,6 +369,19 @@ describe('listing', () => {
     ]);
   });
 
+  it('puts an unordered product after an ordered one, whichever comes first', async () => {
+    getCollection.mockResolvedValue([
+      productEntry('z'),
+      productEntry('a', { order: 1 }),
+    ]);
+    expect((await listProducts()).map((p) => p.handle)).toEqual(['a', 'z']);
+    getCollection.mockResolvedValue([
+      productEntry('a', { order: 1 }),
+      productEntry('z'),
+    ]);
+    expect((await listProducts()).map((p) => p.handle)).toEqual(['a', 'z']);
+  });
+
   it('filters by collection and limits', async () => {
     getCollection.mockResolvedValue(entries());
     expect(
@@ -340,6 +394,7 @@ describe('listing', () => {
   it('gets one product, or null', async () => {
     getEntry.mockResolvedValueOnce(productEntry('whey'));
     expect((await getProduct('whey'))?.handle).toBe('whey');
+    expect(getEntry).toHaveBeenCalledWith('products', 'whey');
     getEntry.mockResolvedValueOnce(undefined);
     expect(await getProduct('nope')).toBeNull();
   });
@@ -349,8 +404,10 @@ describe('listing', () => {
       ({ id, data: { title: id, description: '', order } }) as never;
     getCollection.mockResolvedValue([cat('b', 2), cat('a', 1)]);
     expect((await listCollections()).map((c) => c.handle)).toEqual(['a', 'b']);
+    expect(getCollection).toHaveBeenCalledWith('categories');
     getEntry.mockResolvedValueOnce(cat('a', 1));
     expect((await getCollectionByHandle('a'))?.handle).toBe('a');
+    expect(getEntry).toHaveBeenCalledWith('categories', 'a');
     getEntry.mockResolvedValueOnce(undefined);
     expect(await getCollectionByHandle('x')).toBeNull();
   });

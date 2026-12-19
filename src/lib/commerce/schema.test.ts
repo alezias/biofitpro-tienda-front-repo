@@ -229,4 +229,236 @@ describe('catalogSchemas', () => {
       false,
     );
   });
+
+  it('requires a title and a SKU on a product', () => {
+    const { product: schema } = catalogSchemas(base);
+    expect(schema.safeParse({ ...product, title: undefined }).success).toBe(
+      false,
+    );
+    expect(schema.safeParse({ ...product, sku: undefined }).success).toBe(
+      false,
+    );
+  });
+
+  it('reads a price as a non-negative amount', () => {
+    const { product: schema } = catalogSchemas(base);
+    const withPrice = (price: unknown) =>
+      schema.safeParse({ ...product, price });
+    expect(withPrice({ amount: -1 }).success).toBe(false);
+    expect(withPrice({ amount: 0 }).success).toBe(true);
+    expect(withPrice({ amount: '10' }).success).toBe(false);
+  });
+
+  it.each([
+    ['EUR', true],
+    ['US', false],
+    ['USDX', false],
+  ])(
+    'needs a three-letter currency code: %s is valid: %s',
+    (currency, valid) => {
+      expect(
+        catalogSchemas(base).product.safeParse({
+          ...product,
+          price: { amount: 10, currency },
+        }).success,
+      ).toBe(valid);
+    },
+  );
+
+  it('checks a compare-at price like a price', () => {
+    const { product: schema } = catalogSchemas(base);
+    expect(
+      schema.safeParse({ ...product, compareAtPrice: { amount: 12 } }).success,
+    ).toBe(true);
+    expect(
+      schema.safeParse({ ...product, compareAtPrice: { amount: -1 } }).success,
+    ).toBe(false);
+  });
+
+  it.each([
+    ['an id', { id: undefined }],
+    ['a SKU', { sku: '' }],
+    ['a title', { title: undefined }],
+    ['a price', { price: undefined }],
+  ])('requires %s on every variant', (_field, change) => {
+    const { product: schema } = catalogSchemas(base);
+    expect(
+      schema.safeParse({
+        ...product,
+        variants: [{ ...product.variants[0], ...change }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('keeps a variant that is off sale as not available', () => {
+    const p = catalogSchemas(base).product.parse({
+      ...product,
+      variants: [{ ...product.variants[0], available: false }],
+    });
+    expect(p.variants[0]?.available).toBe(false);
+  });
+
+  it('trims a SKU, and refuses one that is blank', () => {
+    const { product: schema } = catalogSchemas(base);
+    expect(schema.parse({ ...product, sku: '  BFP-PRO-001 ' }).sku).toBe(
+      'BFP-PRO-001',
+    );
+    expect(schema.safeParse({ ...product, sku: '   ' }).success).toBe(false);
+  });
+
+  it.each([
+    ['BFP-PRO-001', true],
+    ['BFP-PRO-0001', true],
+    ['NJX-PRO-001', false],
+    ['BFP-PRO-01', false],
+    ['BFP-pro-001', false],
+    ['BFP-P-001', false],
+    ['BFP-PROTEI-001', false],
+    ['BFP-PRO-001-CHOC', false],
+  ])('a product SKU %s is valid with the store format: %s', (sku, valid) => {
+    const { product: schema } = catalogSchemas({
+      ...base,
+      sku: { prefix: 'BFP', minDigits: 3 },
+    });
+    expect(schema.safeParse({ ...product, sku }).success).toBe(valid);
+  });
+
+  it.each([
+    ['BFP-PRO-001', true],
+    ['BFP-PRO-001-CHOC', true],
+    ['BFP-PRO-001-M2', true],
+    ['BFP-PRO-001-', false],
+    ['BFP-PRO-001-choc', false],
+    ['NJX-PRO-001-CHOC', false],
+  ])('a variant SKU %s is valid with the store format: %s', (sku, valid) => {
+    const { product: schema } = catalogSchemas({
+      ...base,
+      sku: { prefix: 'BFP', minDigits: 3 },
+    });
+    expect(
+      schema.safeParse({
+        ...product,
+        variants: [{ ...product.variants[0], sku }],
+      }).success,
+    ).toBe(valid);
+  });
+
+  it('explains the store SKU format when a SKU breaks it', () => {
+    const { product: schema } = catalogSchemas({
+      ...base,
+      sku: { prefix: 'BFP', minDigits: 3 },
+    });
+    const result = schema.safeParse({ ...product, sku: 'whey' });
+    expect(
+      result.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.message,
+      ]),
+    ).toEqual([
+      [
+        'sku',
+        'SKU format: BFP-<CATEGORY CODE>-<001>, variants optionally with -<SUFFIX>',
+      ],
+    ]);
+  });
+
+  it('requires an image source, and keeps the source and alt text', () => {
+    const { product: schema } = catalogSchemas(base);
+    expect(
+      schema.safeParse({ ...product, images: [{ alt: 'Foto' }] }).success,
+    ).toBe(false);
+    expect(
+      schema.safeParse({ ...product, images: [{ src: 42, alt: 'Foto' }] })
+        .success,
+    ).toBe(false);
+    expect(
+      schema.parse({
+        ...product,
+        images: [{ src: 'https://cdn.example/x.jpg', alt: 'Foto' }],
+      }).images,
+    ).toEqual([{ src: 'https://cdn.example/x.jpg', alt: 'Foto' }]);
+  });
+
+  it('gives an image an empty alt text when none is written', () => {
+    const p = catalogSchemas(base).product.parse({
+      ...product,
+      images: [{ src: 'x.jpg' }],
+    });
+    expect(p.images).toEqual([{ src: 'x.jpg', alt: '' }]);
+  });
+
+  it('fills the empty lists of a minimal product', () => {
+    const p = catalogSchemas(base).product.parse(product);
+    expect({
+      tags: p.tags,
+      benefits: p.benefits,
+      includes: p.includes,
+    }).toEqual({ tags: [], benefits: [], includes: [] });
+  });
+
+  it('checks each category with the reference schema', () => {
+    const { product: schema } = catalogSchemas(base);
+    expect(
+      schema.safeParse({ ...product, categories: ['proteinas'] }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ ...product, categories: [42] }).success).toBe(
+      false,
+    );
+  });
+
+  it('reads the numbers and booleans of a product', () => {
+    const { product: schema } = catalogSchemas(base);
+    expect(schema.safeParse({ ...product, order: '2' }).success).toBe(false);
+    expect(schema.safeParse({ ...product, isCombo: 'yes' }).success).toBe(
+      false,
+    );
+    expect(schema.safeParse({ ...product, featured: 'yes' }).success).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    [0, false],
+    [1, true],
+    [1.5, false],
+  ])('catalogPage %s is valid: %s', (catalogPage, valid) => {
+    expect(
+      catalogSchemas(base).product.safeParse({ ...product, catalogPage })
+        .success,
+    ).toBe(valid);
+  });
+
+  it.each([
+    ['PRO', true],
+    ['AB', true],
+    ['ABCDE', true],
+    ['A', false],
+    ['ABCDEF', false],
+    ['P-O', false],
+  ])('skuCode %s is valid: %s', (skuCode, valid) => {
+    expect(
+      catalogSchemas(base).category.safeParse({ title: 'P', skuCode }).success,
+    ).toBe(valid);
+  });
+
+  it('explains the skuCode rule in its error message', () => {
+    const result = catalogSchemas(base).category.safeParse({
+      title: 'P',
+      skuCode: 'pro',
+    });
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'skuCode: 2–5 capital letters or digits',
+    ]);
+  });
+
+  it('requires a category title, and checks its image', () => {
+    const { category: schema } = catalogSchemas(base);
+    expect(schema.safeParse({ skuCode: 'PRO' }).success).toBe(false);
+    expect(
+      schema.parse({ title: 'P', image: { src: 'c.jpg', alt: 'C' } }).image,
+    ).toEqual({ src: 'c.jpg', alt: 'C' });
+    expect(schema.safeParse({ title: 'P', image: { alt: 'C' } }).success).toBe(
+      false,
+    );
+  });
 });
