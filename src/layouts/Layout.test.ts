@@ -77,14 +77,12 @@ describe('Layout head', () => {
     );
   });
 
-  it('sets the toolbar colour for the light and the dark theme', async () => {
+  it('sets one toolbar colour, since the theme is chosen on the page and not by the system', async () => {
     const head = await renderHead();
-    expect(tagWith(head, `content="${THEME_COLOR.light}"`).get('media')).toBe(
-      '(prefers-color-scheme: light)',
+    expect(tagWith(head, `content="${THEME_COLOR.light}"`).get('name')).toBe(
+      'theme-color',
     );
-    expect(tagWith(head, `content="${THEME_COLOR.dark}"`).get('media')).toBe(
-      '(prefers-color-scheme: dark)',
-    );
+    expect(head).not.toContain('prefers-color-scheme');
   });
 
   it('gives the default share image its size, alt text and Twitter tags', async () => {

@@ -4,7 +4,7 @@
  * icons. A test reads that file and fails when a value drifts from its token.
  */
 
-/** The browser's toolbar colour in each theme: the page background (`--color-surface`). */
+/** The browser's toolbar colour of the page: the page background (`--color-surface`). */
 export const THEME_COLOR = {
   light: '#f7f8f2',
   dark: '#131a12',
