@@ -157,17 +157,17 @@ export function onEmbedLoaded(
  * width of its card, and the card is narrow in a phone column, wide in a tablet column and narrow
  * again once the page splits in two columns at 768 px. From a card about 520 px wide the embed shows
  * its wide layout; below that it shows the narrow one, with larger tiles as the card grows. The
- * ranges are written out in full so Tailwind finds the classes. Each range ends one pixel before the
- * next begins.
+ * ranges are written out in full so Tailwind finds the classes. Tailwind's `max-` variants mean
+ * "narrower than", so a range ends at the width where the next one begins (`max-[600px]` covers up to 599).
  */
 const SHOWN_IN = {
   mobile: {
-    block: 'max-[599px]:block min-[768px]:max-[1199px]:block',
-    flex: 'max-[599px]:flex min-[768px]:max-[1199px]:flex',
+    block: 'max-[600px]:block min-[768px]:max-[1200px]:block',
+    flex: 'max-[600px]:flex min-[768px]:max-[1200px]:flex',
   },
   desktop: {
-    block: 'min-[600px]:max-[767px]:block min-[1200px]:block',
-    flex: 'min-[600px]:max-[767px]:flex min-[1200px]:flex',
+    block: 'min-[600px]:max-[768px]:block min-[1200px]:block',
+    flex: 'min-[600px]:max-[768px]:flex min-[1200px]:flex',
   },
 } as const;
 

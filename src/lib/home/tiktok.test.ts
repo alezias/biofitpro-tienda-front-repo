@@ -324,10 +324,10 @@ describe('markStalled', () => {
 });
 
 describe('snapshotClasses', () => {
-  const mobileRanges = ['max-[599px]:', 'min-[768px]:max-[1199px]:'];
-  const desktopRanges = ['min-[600px]:max-[767px]:', 'min-[1200px]:'];
+  const mobileRanges = ['max-[600px]:', 'min-[768px]:max-[1200px]:'];
+  const desktopRanges = ['min-[600px]:max-[768px]:', 'min-[1200px]:'];
 
-  /** The classes of one part that start with `display` after a range, e.g. "max-[599px]:block". */
+  /** The classes of one part that start with `display` after a range, e.g. "max-[600px]:block". */
   const shownIn = (classes: string, display: string) =>
     classes
       .split(' ')
@@ -379,9 +379,9 @@ describe('snapshotClasses', () => {
     const all = [mobile, desktop].join(' ');
 
     // 0-599 mobile, 600-767 desktop, 768-1199 mobile, 1200 and up desktop.
-    expect(all).toContain('max-[599px]:block');
-    expect(all).toContain('min-[600px]:max-[767px]:block');
-    expect(all).toContain('min-[768px]:max-[1199px]:block');
+    expect(all).toContain('max-[600px]:block');
+    expect(all).toContain('min-[600px]:max-[768px]:block');
+    expect(all).toContain('min-[768px]:max-[1200px]:block');
     expect(all).toContain('min-[1200px]:block');
   });
 });
