@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { Window } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../routes';
 
@@ -11,6 +12,20 @@ const SRC_DIR = fileURLToPath(new URL('../../', import.meta.url));
 
 function read(path: string): string {
   return readFileSync(`${SRC_DIR}${path}`, 'utf8');
+}
+
+/** The rules of the page's style block that apply while the results are pending. */
+function pendingRules(
+  page: string,
+): { selector: string; declarations: string }[] {
+  const style = /<style is:global>([\s\S]*?)<\/style>/.exec(page)?.[1] ?? '';
+  const withoutComments = style.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map((match) => ({
+      selector: (match[1] ?? '').trim(),
+      declarations: (match[2] ?? '').trim().replace(/\s+/g, ' '),
+    }))
+    .filter((rule) => rule.selector.includes('data-search-pending'));
 }
 
 describe('the search page markup', () => {
@@ -48,15 +63,58 @@ describe('the search page markup', () => {
     expect(read('pages/buscar.astro')).not.toContain('canonical');
   });
 
-  it('sets the pending mark in the head, and hides only the results region under it', () => {
+  it('sets the pending mark in the head, and hides only the listing under it, not the region', () => {
     const page = read('pages/buscar.astro');
     expect(page).toContain(
       '<script slot="head" is:inline set:html={SEARCH_PENDING_SCRIPT}></script>',
     );
-    expect(page).toMatch(
-      /html\[data-search-pending\] \[data-results-region\] \{\s*visibility: hidden;\s*\}/,
-    );
+    expect(pendingRules(page)).toEqual([
+      {
+        selector:
+          'html[data-search-pending] [data-results-region] [data-listing]',
+        declarations: 'visibility: hidden;',
+      },
+      {
+        selector: 'html[data-search-pending] [data-search-summary]',
+        declarations: 'opacity: 0;',
+      },
+    ]);
     expect(page.match(/data-results-region/g)).toHaveLength(2);
+  });
+
+  it('keeps the live summary exposed to assistive technology while the results are pending', () => {
+    const page = read('pages/buscar.astro');
+    const window = new Window();
+    const { document } = window;
+    document.documentElement.setAttribute(
+      'data-search-pending',
+      '1700000000123',
+    );
+    document.body.innerHTML = `
+      <div data-search-page>
+        <section data-results-region>
+          <p data-search-summary aria-live="polite">Todos los productos</p>
+          <div data-listing><div data-listing-grid></div></div>
+        </section>
+      </div>`;
+    const summary = document.querySelector('[data-search-summary]')!;
+    const listing = document.querySelector('[data-listing]')!;
+    const hiding = pendingRules(page).filter((rule) =>
+      /visibility\s*:\s*hidden|display\s*:\s*none|content-visibility\s*:\s*hidden/.test(
+        rule.declarations,
+      ),
+    );
+    expect(hiding.length).toBeGreaterThan(0);
+    const hidden = hiding.flatMap((rule) => [
+      ...document.querySelectorAll(rule.selector),
+    ]);
+    expect(hidden).toContain(listing);
+    for (const element of hidden) expect(element.contains(summary)).toBe(false);
+    expect(summary.closest('[hidden]')).toBeNull();
+    expect(page).toMatch(
+      /<section data-results-region[^>]*>\s*<p data-search-summary aria-live="polite"/,
+    );
+    expect(page).toContain('<ProductListing products={products}');
   });
 
   it('puts the inline search bar and the full listing on the page', () => {

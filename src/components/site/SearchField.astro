@@ -3,7 +3,8 @@
  * The field of a search box: the label, the icon, the combobox input, the Esc hint and the clear
  * button. Shared by the header's panel and the inline bar; src/lib/ui/search-panel.ts wires it.
  * Every id starts with the box's prefix, so two boxes on a page do not collide. The inline bar
- * has no Esc hint: it is narrow, and the hint would cut the placeholder short.
+ * has no Esc hint: it is narrow, and the hint would cut the placeholder short. Both pad for the clear
+ * button only once there is text.
  */
 import { SEARCH_PARAM } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
@@ -22,8 +23,12 @@ const ids = searchIds(idPrefix);
 
 const INPUT =
   'box-border h-12 w-full rounded-pill border-[1.5px] border-border-input bg-surface-raised pl-11 text-base font-medium leading-6 text-ellipsis text-ink placeholder:text-ink-muted hover:border-primary focus-visible:border-primary focus-visible:shadow-focus focus-visible:outline-none';
-/** The dropdown keeps room for the Esc hint on a fine pointer. */
-const DROPDOWN_PADDING = 'pr-14 sm:pointer-fine:pr-28';
+/**
+ * The dropdown reserves room for the clear button only once there is text (the placeholder would be
+ * cut short at 360 px otherwise), and always for the Esc hint on a fine pointer, with or without text.
+ */
+const DROPDOWN_PADDING =
+  'pr-4 [&:not(:placeholder-shown)]:pr-14 sm:pointer-fine:pr-28 sm:pointer-fine:[&:not(:placeholder-shown)]:pr-28';
 const INLINE_PADDING = 'pr-4 [&:not(:placeholder-shown)]:pr-14';
 ---
 

@@ -10,11 +10,13 @@ import {
   emptyMessage,
   initSearchResults,
   parseResultsCopy,
+  pendingRemainingMs,
   rankedHandles,
   resultsView,
   SEARCH_PENDING_ATTRIBUTE,
   SEARCH_PENDING_SCRIPT,
   SEARCH_PENDING_TIMEOUT_MS,
+  SEARCH_STARTED_ATTRIBUTE,
   type SearchResultsCopy,
   sortOptionTexts,
   summaryText,
@@ -240,6 +242,52 @@ describe('parseResultsCopy', () => {
   });
 });
 
+describe('pendingRemainingMs', () => {
+  it.each([
+    ['1000', 1000, 3000],
+    ['1000', 1001, 2999],
+    ['1000', 2500, 1500],
+    ['1000', 3999, 1],
+    ['1000', 4000, 0],
+    ['1000', 4001, 0],
+    ['1000', 90000, 0],
+    ['1000', 999, 3000],
+    ['5000', 1000, 3000],
+  ])(
+    'started at %s, now %i: %i ms are left of 3000',
+    (startedAt, now, expected) => {
+      expect(pendingRemainingMs(startedAt, now, 3000)).toBe(expected);
+    },
+  );
+
+  it('counts against the time it is given', () => {
+    expect(pendingRemainingMs('100', 600, 1500)).toBe(1000);
+  });
+
+  it.each([
+    null,
+    '',
+    ' ',
+    'abc',
+    '12abc',
+    'abc12',
+    '-5',
+    '1.5',
+    '1e3',
+    ' 1000',
+    '1000 ',
+    '12345678901234567',
+  ])('gives the whole time for the value %j', (startedAt) => {
+    expect(pendingRemainingMs(startedAt, 1000, 3000)).toBe(3000);
+  });
+
+  it('accepts the longest value it takes', () => {
+    expect(pendingRemainingMs('1234567890123456', 1234567890123457, 3000)).toBe(
+      2999,
+    );
+  });
+});
+
 describe('the head script', () => {
   interface Page {
     attributes: Map<string, string>;
@@ -260,18 +308,24 @@ describe('the head script', () => {
       if (throwOnTimer) throw new Error('no timers');
       page.timers.push({ run, delay });
     };
-    new Function('location', 'document', 'setTimeout', SEARCH_PENDING_SCRIPT)(
-      { search },
-      documentStub,
-      setTimeoutStub,
-    );
+    new Function(
+      'location',
+      'document',
+      'setTimeout',
+      'Date',
+      SEARCH_PENDING_SCRIPT,
+    )({ search }, documentStub, setTimeoutStub, { now: () => 1700000000123 });
     return page;
   }
 
   it('marks the page pending while the results of a text are on their way', () => {
     const page = runScript('?q=vitamina');
     expect(SEARCH_PENDING_ATTRIBUTE).toBe('data-search-pending');
-    expect([...page.attributes]).toEqual([['data-search-pending', '']]);
+    expect(SEARCH_STARTED_ATTRIBUTE).toBe('data-search-started');
+    expect([...page.attributes]).toEqual([
+      ['data-search-pending', ''],
+      ['data-search-started', '1700000000123'],
+    ]);
   });
 
   it('lifts the mark by itself after three seconds, so the page is never left blank', () => {
@@ -279,11 +333,13 @@ describe('the head script', () => {
     expect(SEARCH_PENDING_TIMEOUT_MS).toBe(3000);
     expect(page.timers.map((timer) => timer.delay)).toEqual([3000]);
     page.timers[0]?.run();
-    expect(page.attributes.size).toBe(0);
+    expect([...page.attributes]).toEqual([
+      ['data-search-started', '1700000000123'],
+    ]);
   });
 
   it('marks a text that is too short too, because the page script lifts it at once', () => {
-    expect(runScript('?q=w').attributes.size).toBe(1);
+    expect(runScript('?q=w').attributes.get('data-search-pending')).toBe('');
   });
 
   it.each(['', '?q=', '?q=%20%20', '?orden=price-asc', '?Q=vitamina'])(
@@ -353,6 +409,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
   document.body.innerHTML = '';
   document.documentElement.removeAttribute(SEARCH_PENDING_ATTRIBUTE);
+  document.documentElement.removeAttribute(SEARCH_STARTED_ATTRIBUTE);
   vi.unstubAllGlobals();
 });
 
@@ -707,6 +764,180 @@ describe('initSearchResults: when something is missing', () => {
         });
         expect(shownHandles(listing)).toEqual(['omega-3']);
         expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('waits only for what is left of the head script time', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(10_000);
+        const { page, listing } = mountPage();
+        document.documentElement.setAttribute(
+          SEARCH_STARTED_ATTRIBUTE,
+          '10000',
+        );
+        initListing(listing);
+        vi.setSystemTime(12_500);
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: () => new Promise<SearchableEntry[]>(() => {}),
+        });
+        await vi.advanceTimersByTimeAsync(499);
+        expect(isPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        await done;
+        expect(isPending()).toBe(false);
+        expect(text(page, '[data-search-summary]')).toBe(
+          'No pudimos cargar la búsqueda.',
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('applies a ranking that arrives inside what is left of the time', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(10_000);
+        const { page, listing } = mountPage();
+        document.documentElement.setAttribute(
+          SEARCH_STARTED_ATTRIBUTE,
+          '10000',
+        );
+        initListing(listing);
+        vi.setSystemTime(12_500);
+        await initSearchResults({
+          page,
+          search: '?q=omega',
+          load: async () => index(),
+        });
+        expect(shownHandles(listing)).toEqual(['omega-3']);
+        expect(isPending()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('drops a ranking that arrives after the head script lifted the mark, even a moment before its own timer', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(10_000);
+        const { page, listing } = mountPage();
+        document.documentElement.setAttribute(
+          SEARCH_STARTED_ATTRIBUTE,
+          '10000',
+        );
+        initListing(listing);
+        vi.setSystemTime(12_000);
+        let arrive: (entries: SearchableEntry[]) => void = () => {};
+        const done = initSearchResults({
+          page,
+          search: '?q=omega',
+          load: () =>
+            new Promise<SearchableEntry[]>((resolve) => {
+              arrive = resolve;
+            }),
+        });
+        await vi.advanceTimersByTimeAsync(999);
+        document.documentElement.removeAttribute(SEARCH_PENDING_ATTRIBUTE);
+        arrive(index());
+        await done;
+        expect(shownHandles(listing)).toEqual([
+          'creatina',
+          'omega-3',
+          'whey-gold',
+        ]);
+        expect(text(page, '[data-search-summary]')).toBe(
+          'No pudimos cargar la búsqueda.',
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps a ranking when the mark is gone but the head script never recorded a start', async () => {
+      const { page, listing } = mountPage();
+      initListing(listing);
+      document.documentElement.removeAttribute(SEARCH_PENDING_ATTRIBUTE);
+      await initSearchResults({
+        page,
+        search: '?q=omega',
+        load: async () => index(),
+      });
+      expect(shownHandles(listing)).toEqual(['omega-3']);
+    });
+
+    it('falls back at once, without loading, when the time is already up', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(10_000);
+        const { page, listing } = mountPage();
+        document.documentElement.setAttribute(
+          SEARCH_STARTED_ATTRIBUTE,
+          '10000',
+        );
+        initListing(listing);
+        vi.setSystemTime(13_000);
+        const load = vi.fn(async () => index());
+        await initSearchResults({ page, search: '?q=omega', load });
+        expect(load).not.toHaveBeenCalled();
+        expect(vi.getTimerCount()).toBe(0);
+        expect(isPending()).toBe(false);
+        expect(text(page, '[data-search-summary]')).toBe(
+          'No pudimos cargar la búsqueda.',
+        );
+        expect(shownHandles(listing)).toEqual([
+          'creatina',
+          'omega-3',
+          'whey-gold',
+        ]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('takes the time now from the injected clock', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page, listing } = mountPage();
+        document.documentElement.setAttribute(SEARCH_STARTED_ATTRIBUTE, '1000');
+        initListing(listing);
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: () => new Promise<SearchableEntry[]>(() => {}),
+          now: () => 3500,
+        });
+        await vi.advanceTimersByTimeAsync(499);
+        expect(isPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        await done;
+        expect(isPending()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('waits the whole time when the mark has no start time', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(50_000);
+        const { page, listing } = mountPage();
+        initListing(listing);
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: () => new Promise<SearchableEntry[]>(() => {}),
+          timeoutMs: 1500,
+        });
+        await vi.advanceTimersByTimeAsync(1499);
+        expect(isPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        await done;
+        expect(isPending()).toBe(false);
       } finally {
         vi.useRealTimers();
       }

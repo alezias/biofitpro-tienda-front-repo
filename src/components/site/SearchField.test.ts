@@ -84,6 +84,21 @@ describe('SearchField', () => {
     expect(html.match(/data-search-input/g)).toHaveLength(1);
   });
 
+  it('pads the dropdown input for the clear button only once it has text, and always for the Esc hint on a fine pointer', async () => {
+    const html = await render('search');
+    const classes = /class="([^"]*)"/
+      .exec(openingTag(html, /^<input /))![1]!
+      .replaceAll('&amp;', '&')
+      .split(' ');
+    const padding = classes.filter((name) => /(^|:)pr-\d+$/.test(name));
+    expect(padding).toEqual([
+      'pr-4',
+      '[&:not(:placeholder-shown)]:pr-14',
+      'sm:pointer-fine:pr-28',
+      'sm:pointer-fine:[&:not(:placeholder-shown)]:pr-28',
+    ]);
+  });
+
   it('has no Esc hint in the inline bar, and its input pads for the clear button only once it has text', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SearchField, {

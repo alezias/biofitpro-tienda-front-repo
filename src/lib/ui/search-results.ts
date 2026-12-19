@@ -9,7 +9,10 @@
  *
  * Until the ranking is ready the results are hidden (`data-search-pending` on <html>, set by the inline
  * head script) so the page never shows all the products and then jumps to the matches. The head script
- * also lifts it after a few seconds, so a request that never answers cannot leave the page blank.
+ * also lifts it after a few seconds, so a request that never answers cannot leave the page blank. The
+ * script also leaves the time it started on <html> (`data-search-started`, never removed), and this
+ * script waits only for what is left of those seconds, so a late start never stretches the wait, and
+ * it drops a ranking that arrives once the head script has already shown every product.
  *
  * What to show is decided by small pure functions; `initSearchResults` wires them to the markup.
  */
@@ -32,15 +35,36 @@ import { sharedIndexLoader } from './search-panel';
 /** The attribute on <html> while the ranking is not ready; the page's style hides the results under it. */
 export const SEARCH_PENDING_ATTRIBUTE = 'data-search-pending';
 
+/** The attribute on <html> that keeps the time the head script started, as `Date.now()`; it stays after the pending one is lifted. */
+export const SEARCH_STARTED_ATTRIBUTE = 'data-search-started';
+
 /** How long the results may stay hidden before the head script lifts it, in milliseconds. */
 export const SEARCH_PENDING_TIMEOUT_MS = 3000;
 
 /**
  * The script that sits inline in the head of the search page. When the address carries a search text
- * it sets the pending attribute at once, and arms a timer that removes it, so the results are never
- * hidden for good. With no text it does nothing. Any error leaves the attribute unset.
+ * it sets the pending attribute at once and the start time on its own attribute, and arms a timer that
+ * removes the pending one, so the results are never hidden for good. With no text it does nothing.
+ * Any error leaves the pending attribute unset.
  */
-export const SEARCH_PENDING_SCRIPT = `try{var q=new URLSearchParams(location.search).get('${SEARCH_PARAM}');if(q&&q.trim()){var d=document.documentElement;d.setAttribute('${SEARCH_PENDING_ATTRIBUTE}','');setTimeout(function(){d.removeAttribute('${SEARCH_PENDING_ATTRIBUTE}')},${SEARCH_PENDING_TIMEOUT_MS})}}catch(e){}`;
+export const SEARCH_PENDING_SCRIPT = `try{var q=new URLSearchParams(location.search).get('${SEARCH_PARAM}');if(q&&q.trim()){var d=document.documentElement;d.setAttribute('${SEARCH_PENDING_ATTRIBUTE}','');d.setAttribute('${SEARCH_STARTED_ATTRIBUTE}',''+Date.now());setTimeout(function(){d.removeAttribute('${SEARCH_PENDING_ATTRIBUTE}')},${SEARCH_PENDING_TIMEOUT_MS})}}catch(e){}`;
+
+/**
+ * What is left of the pending time, in milliseconds, from the start time the head script wrote and the time now. Never more than `timeoutMs`, and 0 once the time is up. A value that is
+ * not a plain whole number of milliseconds (missing, empty, garbage) gives the whole `timeoutMs`; so
+ * does a start in the future, as when the clock was set back.
+ */
+export function pendingRemainingMs(
+  startedAt: string | null,
+  now: number,
+  timeoutMs: number,
+): number {
+  if (startedAt === null || !/^\d{1,16}$/.test(startedAt)) return timeoutMs;
+  return Math.min(
+    timeoutMs,
+    Math.max(0, timeoutMs - (now - Number(startedAt))),
+  );
+}
 
 /** The copy the script needs, written by the page into a data attribute. */
 export interface SearchResultsCopy {
@@ -194,16 +218,22 @@ export interface SearchResultsOptions {
   readonly load?: () => Promise<SearchableEntry[] | null>;
   /** The document whose <html> carries the pending attribute; the page's own by default. */
   readonly doc?: Document;
-  /** How long to wait for the index and the listing before listing every product; SEARCH_PENDING_TIMEOUT_MS by default. */
+  /**
+   * The whole time the results may stay hidden, counted from the start the head script wrote on <html>
+   * (or from now when it wrote none): after that every product is listed. SEARCH_PENDING_TIMEOUT_MS by default.
+   */
   readonly timeoutMs?: number;
+  /** The time now in milliseconds, as `Date.now()`; that one by default. */
+  readonly now?: () => number;
 }
 
 /**
  * Applies the search of the address to the page: fills the search field, writes the summary line,
  * and sends the ranking to the listing. Always lifts the pending state when it ends: with the
  * ranking; with every product when there is no usable text; or with every product and the load error
- * line when the index cannot be loaded, or does not arrive within `timeoutMs`. A ranking that arrives
- * after that is dropped, so the list the reader is looking at never jumps.
+ * line when the index cannot be loaded, or does not arrive within `timeoutMs` of the head script's
+ * start. When that time is already up on arrival, it does not even wait. A ranking that arrives after
+ * that is dropped, so the list the reader is looking at never jumps.
  */
 export async function initSearchResults(
   options: SearchResultsOptions,
@@ -248,8 +278,19 @@ export async function initSearchResults(
     return;
   }
 
+  const startedAt = doc.documentElement.getAttribute(SEARCH_STARTED_ATTRIBUTE);
+  const remaining = pendingRemainingMs(
+    startedAt,
+    (options.now ?? Date.now)(),
+    options.timeoutMs ?? SEARCH_PENDING_TIMEOUT_MS,
+  );
   const load = options.load ?? sharedIndexLoader(routes.searchIndex());
   const listing = page.querySelector<HTMLElement>('[data-listing]');
+  if (remaining === 0) {
+    showLoadError();
+    release();
+    return;
+  }
   const ready = (async () => {
     const loaded = await load();
     if (loaded === null || listing === null) return null;
@@ -258,13 +299,15 @@ export async function initSearchResults(
   })();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {
-    timer = setTimeout(
-      () => resolve(null),
-      options.timeoutMs ?? SEARCH_PENDING_TIMEOUT_MS,
-    );
+    timer = setTimeout(() => resolve(null), remaining);
   });
-  const index = await Promise.race([ready, timeout]);
+  const raced = await Promise.race([ready, timeout]);
   clearTimeout(timer);
+  /** The head script lifting the mark on its own deadline has already shown every product: a ranking now would make the list jump. */
+  const headReleased =
+    startedAt !== null &&
+    !doc.documentElement.hasAttribute(SEARCH_PENDING_ATTRIBUTE);
+  const index = headReleased ? null : raced;
   if (index === null || listing === null) {
     showLoadError();
     release();
