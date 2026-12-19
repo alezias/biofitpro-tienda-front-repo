@@ -111,7 +111,7 @@ describe('SearchBox: inline', () => {
       'top-full',
       'z-30',
       'overflow-y-auto',
-      'max-h-[min(28rem,calc(100dvh-9rem))]',
+      'max-h-[min(28rem,calc(100dvh-14rem))]',
     ]) {
       expect(popover).toContain(part);
     }
