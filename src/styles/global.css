@@ -53,6 +53,8 @@
   --color-primary-hover: #3d6323;
   --color-on-primary: #ffffff;
   --color-primary-soft: #dce6cf;
+  /* Hover fill of the category chips and tiles, one step deeper than primary-soft. Primary-hover text on it stays above 4.5:1. */
+  --color-primary-tint-strong: #c6d6b5;
   --color-sage: #658b49;
   --color-sage-light: #c0ceb0;
   --color-lime: #8ac125;
@@ -144,6 +146,8 @@
   --color-primary-hover: #a3c985;
   --color-on-primary: #10200a;
   --color-primary-soft: #26361f;
+  /* Dark value of the category chip and tile hover fill. Primary-hover and ink-muted text on it stay above 4.5:1. */
+  --color-primary-tint-strong: #34462d;
   --color-sage: #5e8244;
   --color-sage-light: #3a4d33;
   --color-lime: #9ed13a;
