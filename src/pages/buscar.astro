@@ -1,0 +1,66 @@
+---
+/**
+ * The search results page, /buscar/?q=<text>. It is static: it holds every product, and the script in
+ * src/lib/ui/search-results.ts narrows the listing to the matches of the text in the address, best
+ * match first. Without scripts the page shows every product and the bar is a form that opens this page.
+ * Search engines are told not to index it, and it is not in the sitemap.
+ */
+import Layout from '../layouts/Layout.astro';
+import ProductListing from '../components/shop/ProductListing.astro';
+import SearchBox from '../components/site/SearchBox.astro';
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { routes } from '../lib/routes';
+import { fillStore, getStoreValues } from '../lib/settings';
+import { SEARCH_PENDING_SCRIPT, type SearchResultsCopy } from '../lib/ui/search-results';
+
+const T = await getPage('search');
+const listingCopy = await getPage('collection');
+const values = await getStoreValues();
+const products = await commerce.listProducts();
+const copy: SearchResultsCopy = {
+  allLabel: T.allLabel,
+  resultCount: T.resultCount,
+  emptyText: T.emptyText,
+  minCharsHint: T.minCharsHint,
+  relevanceLabel: T.relevanceLabel,
+};
+---
+
+<Layout motion="quick" noindex title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
+  <script slot="head" is:inline set:html={SEARCH_PENDING_SCRIPT}></script>
+  <div data-search-page data-copy={JSON.stringify(copy)}>
+    <section class="page-container pt-5 md:pt-6">
+      <Breadcrumb
+        ariaLabel={T.breadcrumbLabel}
+        items={[{ label: T.homeLabel, href: routes.home() }, { label: T.pageLabel }]}
+      />
+      <SectionHeading class="mt-5" level="h1" eyebrow={T.eyebrow} title={T.title} />
+      <div class="mt-6 max-w-[640px]">
+        <SearchBox mode="inline" idPrefix="results-search" />
+      </div>
+    </section>
+
+    <section data-results-region class="page-container min-h-[70vh] pb-12 pt-8 sm:pb-20">
+      <p data-search-summary aria-live="polite" class="mb-6 break-words text-lg font-semibold leading-7 text-ink">
+        {T.allLabel}
+      </p>
+      <ProductListing products={products} copy={listingCopy} />
+    </section>
+  </div>
+</Layout>
+
+<style is:global>
+  html[data-search-pending] [data-results-region] {
+    visibility: hidden;
+  }
+</style>
+
+<script>
+  import { initSearchResults } from '../lib/ui/search-results';
+
+  const page = document.querySelector<HTMLElement>('[data-search-page]');
+  if (page) void initSearchResults({ page });
+</script>

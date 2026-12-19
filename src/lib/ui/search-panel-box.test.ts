@@ -14,9 +14,9 @@ import {
   type SearchPanel,
   type SearchPanelCopy,
   searchIds,
+  searchPageUrl,
   searchResultsUrl,
   sharedIndexLoader,
-  shopSearchUrl,
 } from './search-panel';
 
 const makeCopy = (): SearchPanelCopy => ({
@@ -203,12 +203,12 @@ describe('the ids of a box', () => {
 });
 
 describe('where the full results are', () => {
-  it('is one address, trimmed and encoded, that the shop search and the link share', () => {
+  it('is one address, trimmed and encoded, that the search page link and Enter share', () => {
     expect(searchResultsUrl('  whey protein ')).toBe(
-      '/tienda/?q=whey%20protein',
+      '/buscar/?q=whey%20protein',
     );
-    expect(shopSearchUrl('whey')).toBe(searchResultsUrl('whey'));
-    expect(shopSearchUrl('w')).toBeNull();
+    expect(searchPageUrl('whey')).toBe(searchResultsUrl('whey'));
+    expect(searchPageUrl('w')).toBeNull();
   });
 });
 
@@ -338,7 +338,7 @@ describe('an inline box', () => {
     ]);
     expect(
       m.root.querySelector('[data-search-view-all]')?.getAttribute('href'),
-    ).toBe('/tienda/?q=whey');
+    ).toBe('/buscar/?q=whey');
   });
 
   it('opens again on a click of the field after it was closed', () => {
@@ -457,7 +457,7 @@ describe('an inline box', () => {
     const event = press('Enter', m.input);
     expect(event.defaultPrevented).toBe(true);
     expect(m.navigate).toHaveBeenCalledTimes(1);
-    expect(m.navigate).toHaveBeenCalledWith('/tienda/?q=whey');
+    expect(m.navigate).toHaveBeenCalledWith('/buscar/?q=whey');
   });
 
   it('follows the active option on Enter, and names the active option with its prefix', async () => {
@@ -544,7 +544,7 @@ describe('an inline box', () => {
     try {
       typeInto(el<HTMLInputElement>('shop-search-input'), 'whey');
       press('Enter', el('shop-search-input'));
-      expect(assign).toHaveBeenCalledWith('/tienda/?q=whey');
+      expect(assign).toHaveBeenCalledWith('/buscar/?q=whey');
     } finally {
       box.destroy();
       if (original) Object.defineProperty(window, 'location', original);
@@ -742,6 +742,17 @@ describe('attachDisclosure', () => {
     await settle();
     expect(m.fetchFn).toHaveBeenCalledTimes(1);
   });
+
+  it.each(['pointerenter', 'focus'])(
+    'starts loading the index on %s of the button alone, without opening',
+    async (eventName) => {
+      const m = mountDisclosure();
+      m.button.dispatchEvent(new Event(eventName));
+      await settle();
+      expect(m.fetchFn).toHaveBeenCalledTimes(1);
+      expect(m.box.isOpen()).toBe(false);
+    },
+  );
 
   it('undoes everything when it is detached', () => {
     const m = mountDisclosure();
@@ -962,6 +973,44 @@ describe('initSearchBoxes', () => {
     el('shop-search-root').setAttribute('data-copy', 'not json');
     el('search-button').setAttribute('aria-controls', 'elsewhere');
     expect(initSearchBoxes()).toEqual([]);
+  });
+
+  it('marks a started box, and a second start leaves it with one set of listeners', () => {
+    stubFetch();
+    document.body.innerHTML =
+      dropdownHtml('search') + inlineHtml('shop-search');
+    const first = initSearchBoxes();
+    cleanup.push(...first.map((s) => s.destroy));
+    expect(first).toHaveLength(2);
+    expect(el('search-panel').hasAttribute('data-search-ready')).toBe(true);
+    expect(el('shop-search-root').hasAttribute('data-search-ready')).toBe(true);
+    expect(initSearchBoxes()).toEqual([]);
+    el('search-button').click();
+    expect(el('search-panel').hidden).toBe(false);
+    expect(first[0]?.isOpen()).toBe(true);
+  });
+
+  it('does not mark a box it could not start', () => {
+    stubFetch();
+    document.body.innerHTML = inlineHtml('shop-search');
+    el('shop-search-root').setAttribute('data-copy', 'not json');
+    expect(initSearchBoxes()).toEqual([]);
+    expect(el('shop-search-root').hasAttribute('data-search-ready')).toBe(
+      false,
+    );
+  });
+
+  it('lets a destroyed box start again', () => {
+    stubFetch();
+    document.body.innerHTML = dropdownHtml('search');
+    const [first] = initSearchBoxes() as [SearchPanel];
+    first.destroy();
+    expect(el('search-panel').hasAttribute('data-search-ready')).toBe(false);
+    const again = initSearchBoxes();
+    cleanup.push(...again.map((s) => s.destroy));
+    expect(again).toHaveLength(1);
+    el('search-button').click();
+    expect(el('search-panel').hidden).toBe(false);
   });
 
   it('looks only in the scope it is given', () => {

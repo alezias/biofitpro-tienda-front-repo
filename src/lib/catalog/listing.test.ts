@@ -15,7 +15,10 @@ import {
 
 const makeItem = (index: number, price: number) => ({ index, price });
 
-const COUNT = 'Mostrando {shown} de {total} productos';
+const COUNT = {
+  one: 'Mostrando {shown} de {total} producto',
+  many: 'Mostrando {shown} de {total} productos',
+};
 
 describe('listing constants', () => {
   it('shows 12 cards per page and offers the three sort modes in order', () => {
@@ -300,18 +303,36 @@ describe('resultCountText', () => {
     );
   });
 
+  it('uses the singular text for exactly one product', () => {
+    expect(resultCountText(COUNT, { shown: 1, total: 1 })).toBe(
+      'Mostrando 1 de 1 producto',
+    );
+  });
+
+  it.each([0, 2, 3, 15, 108])(
+    'uses the plural text for %s products',
+    (total) => {
+      expect(resultCountText(COUNT, { shown: total, total })).toBe(
+        `Mostrando ${total} de ${total} productos`,
+      );
+    },
+  );
+
   it('fills the placeholders in any place of the copy', () => {
     expect(
-      resultCountText('{total} en total, {shown} visibles', {
-        shown: 0,
-        total: 0,
-      }),
+      resultCountText(
+        { one: 'uno', many: '{total} en total, {shown} visibles' },
+        { shown: 0, total: 0 },
+      ),
     ).toBe('0 en total, 0 visibles');
   });
 
   it('keeps the dollar signs of the copy and the placeholders it does not know', () => {
     expect(
-      resultCountText('{shown} $& {n} {total}', { shown: 1, total: 2 }),
+      resultCountText(
+        { one: 'uno', many: '{shown} $& {n} {total}' },
+        { shown: 1, total: 2 },
+      ),
     ).toBe('1 $& {n} 2');
   });
 });

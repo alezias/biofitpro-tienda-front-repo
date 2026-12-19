@@ -4,6 +4,7 @@
  * button. Shared by the header's panel and the inline bar; src/lib/ui/search-panel.ts wires it.
  * Every id starts with the box's prefix, so two boxes on a page do not collide.
  */
+import { SEARCH_PARAM } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { searchIds } from '../../lib/ui/search-panel';
 import Icon from '../icons/Icon.astro';
@@ -23,6 +24,7 @@ const ids = searchIds(idPrefix);
   <input
     id={ids.input}
     data-search-input
+    name={SEARCH_PARAM}
     type="text"
     role="combobox"
     aria-expanded="false"

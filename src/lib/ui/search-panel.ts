@@ -218,7 +218,7 @@ export function panelView(
   };
 }
 
-/** True when the view lists more matches than it shows, so the link to the shop is worth showing. */
+/** True when the view lists more matches than it shows, so the link to the full results is worth showing. */
 export function hasMoreResults(view: PanelView): boolean {
   return view.kind === 'results' && view.total > view.shown.length;
 }
@@ -279,20 +279,20 @@ export function nextActiveIndex(
 
 /** The page that lists every match for the text: where "Ver todos" and Enter without a selection go. */
 export function searchResultsUrl(query: string): string {
-  return routes.shopSearch(query.trim());
+  return routes.search(query.trim());
 }
 
 /** The address of the full results for the text, or null when the text is too short to search. */
-export function shopSearchUrl(query: string): string | null {
+export function searchPageUrl(query: string): string | null {
   return isSearchQuery(query) ? searchResultsUrl(query) : null;
 }
 
-/** Where Enter goes: the active result, else the shop's search page; null when there is nowhere to go. */
+/** Where Enter goes: the active result, else the search results page; null when there is nowhere to go. */
 export function enterTarget(
   query: string,
   active: SearchEntry | undefined,
 ): string | null {
-  return active ? active.url : shopSearchUrl(query);
+  return active ? active.url : searchPageUrl(query);
 }
 
 /** What Esc does: clear a field that has text, else close the panel. */
@@ -777,28 +777,45 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
   };
 }
 
+/** The attribute a started box carries, so a second start on the same box does nothing. */
+const READY_ATTRIBUTE = 'data-search-ready';
+
 /**
  * Starts every search box in `scope`. A box is an element with `data-search-panel`, the copy in
  * `data-copy`, its mode in `data-mode` and its id prefix in `data-id-prefix`; a dropdown box is
- * toggled by the button whose `aria-controls` is the box's id.
+ * toggled by the button whose `aria-controls` is the box's id. A box that is already started (it
+ * has `data-search-ready`) is skipped, so two scripts on a page never wire one box twice; destroying
+ * the box lets it start again.
  */
 export function initSearchBoxes(scope: ParentNode = document): SearchPanel[] {
   const started: SearchPanel[] = [];
   for (const root of scope.querySelectorAll<HTMLElement>(
     '[data-search-panel]',
   )) {
+    if (root.hasAttribute(READY_ATTRIBUTE)) continue;
     const copy = parseCopy(root.dataset.copy);
     if (copy === null) continue;
     const idPrefix = root.dataset.idPrefix ?? 'search';
+    let box: SearchPanel;
     if (root.dataset.mode === 'inline') {
-      started.push(initSearchBox({ root, idPrefix, copy, mode: 'inline' }));
-      continue;
+      box = initSearchBox({ root, idPrefix, copy, mode: 'inline' });
+    } else {
+      const button = Array.from(
+        scope.querySelectorAll<HTMLElement>('[aria-controls]'),
+      ).find(
+        (candidate) => candidate.getAttribute('aria-controls') === root.id,
+      );
+      if (button === undefined) continue;
+      box = initSearchPanel({ button, panel: root, copy, idPrefix });
     }
-    const button = Array.from(
-      scope.querySelectorAll<HTMLElement>('[aria-controls]'),
-    ).find((candidate) => candidate.getAttribute('aria-controls') === root.id);
-    if (button === undefined) continue;
-    started.push(initSearchPanel({ button, panel: root, copy, idPrefix }));
+    root.setAttribute(READY_ATTRIBUTE, '');
+    started.push({
+      ...box,
+      destroy: () => {
+        box.destroy();
+        root.removeAttribute(READY_ATTRIBUTE);
+      },
+    });
   }
   return started;
 }
