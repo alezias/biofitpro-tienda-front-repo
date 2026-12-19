@@ -204,7 +204,7 @@ export function emptyParts(
   copy: SearchResultsCopy,
 ): { readonly before: string; readonly after: string } {
   if (view.kind !== 'query') return { before: '', after: '' };
-  const [before = '', after = ''] = copy.emptyText.split(LINK_PLACEHOLDER);
+  const [before, after = ''] = copy.emptyText.split(LINK_PLACEHOLDER);
   return {
     before: fill(before, { q: view.query }),
     after: fill(after, { q: view.query }),
