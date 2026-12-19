@@ -5,6 +5,7 @@
  * Every id starts with the box's prefix, so two boxes on a page do not collide. The inline bar
  * has no Esc hint: it is narrow, and the hint would cut the placeholder short.
  */
+import { SEARCH_PARAM } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { searchIds } from '../../lib/ui/search-panel';
 import Icon from '../icons/Icon.astro';
@@ -32,6 +33,7 @@ const INLINE_PADDING = 'pr-4 [&:not(:placeholder-shown)]:pr-14';
   <input
     id={ids.input}
     data-search-input
+    name={SEARCH_PARAM}
     type="text"
     role="combobox"
     aria-expanded="false"

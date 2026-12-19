@@ -15,6 +15,7 @@ import { contactsSchema } from './schemas/contacts';
 import { homeSchema } from './schemas/home';
 import { notFoundSchema } from './schemas/not-found';
 import { productSchema } from './schemas/product';
+import { searchSchema } from './schemas/search';
 import type { ImageFactory } from './shared';
 
 const template = <N extends string>(name: N) =>
@@ -32,6 +33,7 @@ export function pageSchemas(image: ImageFactory) {
     product: productSchema(),
     about: aboutSchema(image),
     contacts: contactsSchema(),
+    search: searchSchema(),
     'not-found': notFoundSchema(),
   };
 }
@@ -45,6 +47,7 @@ export function pagesSchema(image: ImageFactory) {
     p.product.extend({ template: template('product') }),
     p.about.extend({ template: template('about') }),
     p.contacts.extend({ template: template('contacts') }),
+    p.search.extend({ template: template('search') }),
     p['not-found'].extend({ template: template('not-found') }),
   ]);
 }

@@ -4,9 +4,11 @@
  * button in the header (Header.astro) opens it, the page behind stays usable and focus is not
  * trapped. `mode="inline"` is a bar on the page: the field is always visible, and the results open
  * in a popover under it, over the content, without moving it. Empty, it offers the popular terms
- * and the categories; with text, the matching products. All the behaviour is in
+ * and the categories; with text, the matching products. The inline bar is a GET form to the search
+ * page with the field named `q`, so without scripts Enter still opens the results. All the behaviour is in
  * src/lib/ui/search-panel.ts. `idPrefix` starts every id, so two boxes on one page do not collide.
  */
+import { routes } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { panelCopy, searchIds } from '../../lib/ui/search-panel';
 import SearchBody from './SearchBody.astro';
@@ -26,13 +28,15 @@ const ids = searchIds(idPrefix);
 
 {
   mode === 'inline' ? (
-    <div data-search-panel data-mode="inline" data-id-prefix={idPrefix} data-copy={copy} class="relative print:hidden">
-      <SearchField idPrefix={idPrefix} inline />
-      <p id={ids.live} data-search-live role="status" aria-live="polite" class="sr-only" />
-      <div id={ids.panel} data-search-popover hidden class="search-panel-card absolute inset-x-0 top-full z-30 mt-2 max-h-[min(28rem,calc(100dvh-14rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5">
-        <SearchBody idPrefix={idPrefix} />
+    <form action={routes.search()} method="get" role="search" aria-label={search.inputLabel}>
+      <div data-search-panel data-mode="inline" data-id-prefix={idPrefix} data-copy={copy} class="relative print:hidden">
+        <SearchField idPrefix={idPrefix} inline />
+        <p id={ids.live} data-search-live role="status" aria-live="polite" class="sr-only" />
+        <div id={ids.panel} data-search-popover hidden class="search-panel-card absolute inset-x-0 top-full z-30 mt-2 max-h-[min(28rem,calc(100dvh-14rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5">
+          <SearchBody idPrefix={idPrefix} />
+        </div>
       </div>
-    </div>
+    </form>
   ) : (
     <div id={ids.panel} data-search-panel data-mode="dropdown" data-id-prefix={idPrefix} data-copy={copy} hidden class="pointer-events-none absolute inset-x-0 top-full print:hidden">
       <div class="page-container pb-4 pt-2">

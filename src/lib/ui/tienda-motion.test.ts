@@ -16,6 +16,7 @@ function read(path: string): string {
 const TIENDA_PAGES = [
   'pages/tienda/index.astro',
   'pages/tienda/[categoria].astro',
+  'pages/buscar.astro',
 ];
 
 describe('Tienda pages: only the grid reveals', () => {

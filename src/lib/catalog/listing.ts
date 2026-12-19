@@ -137,13 +137,23 @@ export function handlesFromDetail(detail: unknown): string[] | null {
   );
 }
 
+/** The count above the grid in the copy of the page: the text for exactly one product, and for any other number. */
+export interface ResultCountCopy {
+  readonly one: string;
+  readonly many: string;
+}
+
 /**
  * The count above the grid, "Mostrando {shown} de {total} productos" in the copy of the page:
- * `template` is that copy, and `{shown}` and `{total}` are filled in.
+ * `copy.one` when the list has exactly one product, else `copy.many`, with `{shown}` and `{total}`
+ * filled in.
  */
 export function resultCountText(
-  template: string,
+  copy: ResultCountCopy,
   state: { readonly shown: number; readonly total: number },
 ): string {
-  return fill(template, { shown: state.shown, total: state.total });
+  return fill(state.total === 1 ? copy.one : copy.many, {
+    shown: state.shown,
+    total: state.total,
+  });
 }

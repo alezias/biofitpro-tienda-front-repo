@@ -15,6 +15,8 @@ sortOptions:
     label: "Precio: menor a mayor"
   - value: "price-desc"
     label: "Precio: mayor a menor"
-resultCount: "Mostrando {shown} de {total} productos"
+resultCount:
+  one: "Mostrando {shown} de {total} producto"
+  many: "Mostrando {shown} de {total} productos"
 loadMoreLabel: "Ver más productos"
 emptyCollection: "Todavía no hay productos en esta categoría."

@@ -2,13 +2,14 @@
  * The browser side of a category listing: the sort menu, "Ver más productos", the empty state and the
  * result count. The markup carries what the script needs: each card has its catalog position (data-index)
  * and its price (data-price), and inside it its product handle (data-handle). The root has the page size
- * and the count text. The sort is kept in the address (?orden=), so a shared link opens in the same order.
+ * and the count text for one product and for any other number. The sort is kept in the address (?orden=), so a shared link opens in the same order.
  *
  * The HTML holds every card. The script shows the first page and adds the hidden class to the cards that
  * are not shown, with no request. A page can narrow the list to some products: it dispatches
  * LISTING_HANDLES_EVENT on the root, with the handles to show as `detail`, in the order to show them. Then
  * only those products are listed, in that order, and the count, the pager and the sort work on them. An
- * empty list shows the empty state; no list (null) shows every product again.
+ * empty list shows the empty state and hides the count; no list (null) shows every product again. Once
+ * the listing is wired the root has `data-listing-ready` and says so with LISTING_READY_EVENT.
  *
  * The sort menu is rendered visible, so it holds its space. Without JavaScript every product is shown, and
  * the markup hides the sort menu.
@@ -38,6 +39,14 @@ export interface ListingEnv {
  */
 export const LISTING_HANDLES_EVENT = 'listing:set-handles';
 
+/**
+ * The attribute the root carries once `initListing` has wired it, and the event it dispatches on the
+ * root at that moment. A page that sends handles must wait for them: a handles event that arrives
+ * before the listing is wired is lost. Check the attribute first, then listen for the event.
+ */
+export const LISTING_READY_ATTRIBUTE = 'data-listing-ready';
+export const LISTING_READY_EVENT = 'listing:ready';
+
 const HIDDEN = 'hidden';
 
 function pageSizeOf(raw: string | undefined): number {
@@ -57,7 +66,10 @@ export function initListing(
   const count = root.querySelector<HTMLElement>('[data-listing-count]');
   const more = root.querySelector<HTMLElement>('[data-listing-more]');
   const perPage = pageSizeOf(root.dataset.pageSize);
-  const countTemplate = root.dataset.countTemplate ?? '';
+  const countCopy = {
+    one: root.dataset.countOne ?? '',
+    many: root.dataset.countMany ?? '',
+  };
 
   const cards = [
     ...grid.querySelectorAll<HTMLElement>('[data-listing-card]'),
@@ -85,11 +97,13 @@ export function initListing(
         item.card.classList.toggle(HIDDEN, !onScreen.has(item.card));
       },
     );
-    if (count)
-      count.textContent = resultCountText(countTemplate, {
+    if (count) {
+      count.textContent = resultCountText(countCopy, {
         shown,
         total: ordered.length,
       });
+      count.classList.toggle(HIDDEN, ordered.length === 0);
+    }
     empty?.classList.toggle(HIDDEN, ordered.length > 0);
     more?.classList.toggle(HIDDEN, shown >= ordered.length);
   };
@@ -118,4 +132,6 @@ export function initListing(
   });
 
   render();
+  root.setAttribute(LISTING_READY_ATTRIBUTE, '');
+  root.dispatchEvent(new CustomEvent(LISTING_READY_EVENT));
 }

@@ -266,7 +266,8 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden |
 | `sortOptions[].value` | text | Internal value: `popular`, `price-asc` or `price-desc`. Keep as is. | Valor (interno) |
 | `sortOptions[].label` | text | Option text. | Texto |
-| `resultCount` | text | Count above the grid. `{shown}` and `{total}` are filled in, e.g. "Mostrando {shown} de {total} productos". | Contador |
+| `resultCount` | group | Count above the grid. Has `one` and `many`; `{shown}` and `{total}` are filled in. | Contador |
+| `resultCount.one`, `resultCount.many` | text | Text for exactly one product, and for any other number, e.g. "Mostrando {shown} de {total} producto" and "Mostrando {shown} de {total} productos". | Uno, varios |
 | `loadMoreLabel` | text | Button under the grid that shows the next page of products, e.g. "Ver más productos". | Ver más |
 | `emptyCollection` | text | Shown when the list has no products. | Categoría vacía |
 
@@ -351,6 +352,26 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `text` | text | Paragraph. | Texto |
 | `ctaPrimary` | link | Main button. | Botón principal |
 | `ctaSecondary` | link | Second button. | Botón secundario |
+
+### `search.yaml` (`template: "search"`) (Búsqueda: the results page at `/buscar/`)
+
+The page lists the products that match `?q=` (the text of the header search and of the bar on the shop pages), best match first. With no text, or one that is too short, it lists every product. The search page is not in the sitemap and asks search engines not to index it. The text of the search field, its hints and its popular terms are in the `search` settings (below).
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `meta` | group | See shared fields. | SEO |
+| `homeLabel` | text | First item of the breadcrumb: the home page, e.g. "Inicio". | Inicio (migas) |
+| `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
+| `pageLabel` | text | Last item of the breadcrumb: this page, e.g. "Buscar". | Buscar (migas) |
+| `eyebrow` | text | Small label above the heading, e.g. "Búsqueda". | Etiqueta superior |
+| `title` | text | Main heading, e.g. "Buscar productos". | Título |
+| `allLabel` | text | Line above the products while there is no search text and the page shows every product, e.g. "Todos los productos". | Sin búsqueda |
+| `resultCount` | group | Line above the results. Has `one` and `many`; `{n}` becomes the number of results and `{q}` the text searched. | Conteo de resultados |
+| `resultCount.one`, `resultCount.many` | text | Text for exactly one result, and for any other number, e.g. "{n} resultado para «{q}»" and "{n} resultados para «{q}»". | Uno, varios |
+| `emptyText` | text | Message when no product matches. `{q}` is the text searched, e.g. "No encontramos resultados para «{q}». Prueba con otra palabra o mira toda la tienda." | Sin resultados |
+| `minCharsHint` | text | Line shown instead of the result count while the text is too short; the page shows every product. `{min}` is the fewest letters, e.g. "Escribe al menos {min} letras para buscar." | Pista: escribe más letras |
+| `loadErrorText` | text | Line shown instead of the result count when the search could not be loaded in time; the page lists every product, e.g. "No pudimos cargar la búsqueda. Mostramos todos los productos." | Error de carga |
+| `relevanceLabel` | text | Name of the first sort option while a text is searched (best match first), e.g. "Relevancia". With no text that option keeps its name on the Tienda page. | Orden: relevancia |
 
 ---
 

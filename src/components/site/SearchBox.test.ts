@@ -56,6 +56,10 @@ async function render(mode: 'dropdown' | 'inline', idPrefix: string) {
 }
 
 describe('SearchBox: dropdown', () => {
+  it('is not a form: the header panel opens the results by script', async () => {
+    expect(await render('dropdown', 'search')).not.toContain('<form');
+  });
+
   it('is the header panel: hidden, out of the layout, with the prefix in every id', async () => {
     const html = await render('dropdown', 'search');
     const root = openingTag(html, /^<div id="search-panel"/);
@@ -118,6 +122,29 @@ describe('SearchBox: inline', () => {
     expect(html.indexOf('data-search-input')).toBeLessThan(
       html.indexOf('data-search-popover'),
     );
+  });
+
+  it('is a GET form to the search page, so without scripts Enter opens the results', async () => {
+    const html = await render('inline', 'shop-search');
+    const form = openingTag(html, /^<form /);
+    expect(form).toContain('action="/buscar/"');
+    expect(form).toContain('method="get"');
+    expect(form).toContain('role="search"');
+    expect(form).toContain('aria-label="Buscar en la tienda"');
+    expect(html.indexOf('<form')).toBeLessThan(
+      html.indexOf('data-search-panel'),
+    );
+    expect(html.indexOf('data-search-popover')).toBeLessThan(
+      html.indexOf('</form>'),
+    );
+    expect(html.match(/<form /g)).toHaveLength(1);
+  });
+
+  it('has no button that would submit the form, apart from the field itself', async () => {
+    const html = await render('inline', 'shop-search');
+    const buttons = [...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]);
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) expect(button).toContain('type="button"');
   });
 
   it('keeps the field, the live region and the rows apart from the popover as the script expects', async () => {
