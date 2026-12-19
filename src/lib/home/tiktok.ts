@@ -89,14 +89,34 @@ function hasAddress(frame: HTMLIFrameElement): boolean {
 }
 
 /**
- * Calls `onLoaded` once, when the embed's frame inside `card` has loaded its page. The embed script
- * adds the frame later, so this watches `card` until a frame appears. A load of a blank frame, before
- * the script gives it an address, does not count.
+ * The least height, in pixels, of a frame that shows the embed. TikTok's script grows its frame to the
+ * embed's height (390 px or more) once the embed has drawn. A frame it never sizes, such as one that
+ * loaded an error page, stays short: a browser's default frame is 150 px tall.
+ */
+export const TIKTOK_MIN_FRAME_HEIGHT = 300;
+
+/** The part of ResizeObserver the card needs: a constructor that takes a callback. */
+export type ResizeObserverFactory = new (
+  callback: () => void,
+) => Pick<ResizeObserver, 'observe' | 'disconnect'>;
+
+/** Whether `frame` is tall enough to show the embed (see TIKTOK_MIN_FRAME_HEIGHT). */
+function isShown(frame: HTMLIFrameElement): boolean {
+  return frame.getBoundingClientRect().height >= TIKTOK_MIN_FRAME_HEIGHT;
+}
+
+/**
+ * Calls `onLoaded` once, when the embed's frame inside `card` has loaded its page and grown to the
+ * embed's height. The embed script adds the frame later, so this watches `card` until a frame appears.
+ * A load of a blank frame, before the script gives it an address, does not count. A frame that loads but
+ * stays short (an error page, a refused frame) does not count either, so the placeholder stays over it.
+ * Where the browser has no ResizeObserver, the load alone counts; pass null to take that path on purpose.
  */
 export function onEmbedLoaded(
   card: Element,
   onLoaded: () => void,
   Observer: MutationObserverFactory = globalThis.MutationObserver,
+  Resize: ResizeObserverFactory | null = globalThis.ResizeObserver ?? null,
 ): void {
   let done = false;
   const finish = () => {
@@ -105,13 +125,25 @@ export function onEmbedLoaded(
     observer.disconnect();
     onLoaded();
   };
+  const whenShown = (frame: HTMLIFrameElement) => {
+    if (isShown(frame) || Resize === null) {
+      finish();
+      return;
+    }
+    const sizes = new Resize(() => {
+      if (!isShown(frame)) return;
+      sizes.disconnect();
+      finish();
+    });
+    sizes.observe(frame);
+  };
   const watched = new WeakSet<HTMLIFrameElement>();
   const watchFrames = () => {
     for (const frame of card.querySelectorAll('iframe')) {
       if (watched.has(frame)) continue;
       watched.add(frame);
       frame.addEventListener('load', () => {
-        if (hasAddress(frame)) finish();
+        if (hasAddress(frame)) whenShown(frame);
       });
     }
   };

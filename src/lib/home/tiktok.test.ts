@@ -7,6 +7,7 @@ import {
   observeOnce,
   onEmbedLoaded,
   TIKTOK_EMBED_SRC,
+  TIKTOK_MIN_FRAME_HEIGHT,
   TIKTOK_NEAR_MARGIN,
   TIKTOK_STALL_MS,
 } from './tiktok';
@@ -113,12 +114,41 @@ describe('onEmbedLoaded', () => {
     return card;
   }
 
-  /** A frame with the given address, or none when `src` is undefined. */
-  function makeFrame(src?: string): HTMLIFrameElement {
+  /** A frame with the given address (none when `src` is undefined), as tall as `height` says: the embed's own height by default. */
+  function makeFrame(src?: string, height = 496): HTMLIFrameElement {
     const frame = document.createElement('iframe');
     if (src !== undefined) frame.setAttribute('src', src);
+    setHeight(frame, height);
     return frame;
   }
+
+  /** Makes the frame report `height` as its drawn height. */
+  function setHeight(frame: HTMLIFrameElement, height: number): void {
+    frame.getBoundingClientRect = () => new DOMRect(0, 0, 300, height);
+  }
+
+  /** A ResizeObserver whose callback the test runs by hand. */
+  function fakeResize() {
+    const state: {
+      callback: (() => void) | undefined;
+      observed: Element[];
+      disconnected: number;
+    } = { callback: undefined, observed: [], disconnected: 0 };
+    const Resize = class {
+      constructor(callback: () => void) {
+        state.callback = callback;
+      }
+      observe(target: Element) {
+        state.observed.push(target);
+      }
+      disconnect() {
+        state.disconnected += 1;
+      }
+    };
+    return { Resize, state };
+  }
+
+  const EMBED = 'https://www.tiktok.com/embed/@biofitpro.ec';
 
   /** Waits for MutationObserver callbacks, which run as microtasks. */
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -193,6 +223,52 @@ describe('onEmbedLoaded', () => {
     expect(state.disconnected).toBe(0);
     frame.dispatchEvent(new Event('load'));
     expect(state.disconnected).toBe(1);
+  });
+
+  it('keeps waiting while the loaded frame is short, and calls onLoaded once it grows to the embed', () => {
+    const card = makeCard();
+    const frame = makeFrame(EMBED, 1);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    const { Resize, state } = fakeResize();
+    onEmbedLoaded(card, onLoaded, undefined, Resize);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).not.toHaveBeenCalled();
+    expect(state.observed).toEqual([frame]);
+    setHeight(frame, 299);
+    state.callback?.();
+    expect(onLoaded).not.toHaveBeenCalled();
+    setHeight(frame, 300);
+    state.callback?.();
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+    expect(state.disconnected).toBe(1);
+  });
+
+  it('never calls onLoaded for a frame that loads but stays short, such as an error page', () => {
+    const card = makeCard();
+    const frame = makeFrame(EMBED, 150);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    const { Resize, state } = fakeResize();
+    onEmbedLoaded(card, onLoaded, undefined, Resize);
+    frame.dispatchEvent(new Event('load'));
+    state.callback?.();
+    expect(onLoaded).not.toHaveBeenCalled();
+    expect(state.disconnected).toBe(0);
+  });
+
+  it('counts the load alone where the browser has no ResizeObserver', () => {
+    const card = makeCard();
+    const frame = makeFrame(EMBED, 0);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded, undefined, null);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it('sets the least height of a shown frame at 300 px, above a default frame', () => {
+    expect(TIKTOK_MIN_FRAME_HEIGHT).toBe(300);
   });
 });
 
