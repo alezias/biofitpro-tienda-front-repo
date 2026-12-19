@@ -246,4 +246,31 @@ describe('buildImage', () => {
     };
     expect(buildImage(withoutFormat)).toBeUndefined();
   });
+
+  it.each([
+    ['width', { width: '1920' }],
+    ['height', { height: '1080' }],
+    ['format', { format: 3 }],
+  ])(
+    'returns undefined when the %s is not the right type',
+    (_field, change) => {
+      const meta = {
+        src: '/_astro/hero.jpg',
+        width: 1920,
+        height: 1080,
+        format: 'jpg',
+        ...change,
+      };
+      expect(buildImage(meta)).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ['width', { height: 1080, format: 'jpg' }],
+    ['height', { width: 1920, format: 'jpg' }],
+    ['width and height', { format: 'jpg' }],
+  ])('returns undefined when the metadata lacks the %s', (_field, rest) => {
+    const meta = { src: '/_astro/hero.jpg', ...rest };
+    expect(buildImage(meta)).toBeUndefined();
+  });
 });
