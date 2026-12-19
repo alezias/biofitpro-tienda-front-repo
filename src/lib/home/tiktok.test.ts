@@ -3,8 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   type IntersectionObserverFactory,
   loadEmbedScript,
+  markStalled,
   observeOnce,
+  onEmbedLoaded,
   TIKTOK_EMBED_SRC,
+  TIKTOK_MIN_FRAME_HEIGHT,
+  TIKTOK_NEAR_MARGIN,
+  TIKTOK_STALL_MS,
 } from './tiktok';
 
 type Callback = (entries: IntersectionObserverEntry[]) => void;
@@ -42,13 +47,14 @@ function entry(isIntersecting: boolean): IntersectionObserverEntry {
 }
 
 describe('observeOnce', () => {
-  it('observes the target with a 200 px margin and waits until it is near', () => {
+  it('observes the target with a 1200 px margin and waits until it is near', () => {
     const target = document.createElement('div');
     const onNear = vi.fn();
     const { Observer, state } = fakeObserver();
     observeOnce(target, onNear, Observer);
     expect(state.observed).toEqual([target]);
-    expect(state.options).toEqual({ rootMargin: '200px 0px' });
+    expect(state.options).toEqual({ rootMargin: '1200px 0px' });
+    expect(TIKTOK_NEAR_MARGIN).toBe('1200px 0px');
     expect(onNear).not.toHaveBeenCalled();
   });
 
@@ -97,5 +103,221 @@ describe('loadEmbedScript', () => {
     expect((appended[0] as HTMLScriptElement).getAttribute('src')).toBe(
       'https://example.test/embed.js',
     );
+  });
+});
+
+describe('onEmbedLoaded', () => {
+  /** A card as the page has it before the embed script runs. It stays out of the document, so happy-dom never tries to load its frames. */
+  function makeCard(): HTMLElement {
+    const card = document.createElement('div');
+    card.append(document.createElement('blockquote'));
+    return card;
+  }
+
+  /** A frame with the given address (none when `src` is undefined), as tall as `height` says: the embed's own height by default. */
+  function makeFrame(src?: string, height = 496): HTMLIFrameElement {
+    const frame = document.createElement('iframe');
+    if (src !== undefined) frame.setAttribute('src', src);
+    setHeight(frame, height);
+    return frame;
+  }
+
+  /** Makes the frame report `height` as its drawn height. */
+  function setHeight(frame: HTMLIFrameElement, height: number): void {
+    frame.getBoundingClientRect = () => new DOMRect(0, 0, 300, height);
+  }
+
+  /** A ResizeObserver whose callback the test runs by hand. */
+  function fakeResize() {
+    const state: {
+      callback: (() => void) | undefined;
+      observed: Element[];
+      disconnected: number;
+    } = { callback: undefined, observed: [], disconnected: 0 };
+    const Resize = class {
+      constructor(callback: () => void) {
+        state.callback = callback;
+      }
+      observe(target: Element) {
+        state.observed.push(target);
+      }
+      disconnect() {
+        state.disconnected += 1;
+      }
+    };
+    return { Resize, state };
+  }
+
+  const EMBED = 'https://www.tiktok.com/embed/@biofitpro.ec';
+
+  /** Waits for MutationObserver callbacks, which run as microtasks. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('calls onLoaded once the frame that the script adds has loaded its page', async () => {
+    const card = makeCard();
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded);
+    const frame = makeFrame('https://www.tiktok.com/embed/@biofitpro.ec');
+    card.querySelector('blockquote')?.append(frame);
+    await settle();
+    expect(onLoaded).not.toHaveBeenCalled();
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it('watches a frame that is already in the card', () => {
+    const card = makeCard();
+    const frame = makeFrame('https://www.tiktok.com/embed/@biofitpro.ec');
+    card.append(frame);
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['no address', undefined],
+    ['an empty address', ''],
+    ['about:blank', 'about:blank'],
+  ])('ignores the load of a frame with %s', (_, src) => {
+    const card = makeCard();
+    const frame = makeFrame(src);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).not.toHaveBeenCalled();
+    frame.setAttribute('src', 'https://www.tiktok.com/embed/@biofitpro.ec');
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it('listens to each frame once, observes the whole card, and stops watching once loaded', () => {
+    const card = makeCard();
+    const frame = makeFrame('https://www.tiktok.com/embed/@biofitpro.ec');
+    card.append(frame);
+    const listen = vi.spyOn(frame, 'addEventListener');
+    const state: {
+      callback: (() => void) | undefined;
+      options: MutationObserverInit | undefined;
+      disconnected: number;
+    } = { callback: undefined, options: undefined, disconnected: 0 };
+    const Observer = class {
+      constructor(callback: () => void) {
+        state.callback = callback;
+      }
+      observe(_target: Node, options: MutationObserverInit) {
+        state.options = options;
+      }
+      disconnect() {
+        state.disconnected += 1;
+      }
+    };
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded, Observer);
+    state.callback?.();
+    expect(listen).toHaveBeenCalledTimes(1);
+    expect(state.options).toEqual({ childList: true, subtree: true });
+    expect(state.disconnected).toBe(0);
+    frame.dispatchEvent(new Event('load'));
+    expect(state.disconnected).toBe(1);
+  });
+
+  it('keeps waiting while the loaded frame is short, and calls onLoaded once it grows to the embed', () => {
+    const card = makeCard();
+    const frame = makeFrame(EMBED, 1);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    const { Resize, state } = fakeResize();
+    onEmbedLoaded(card, onLoaded, undefined, Resize);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).not.toHaveBeenCalled();
+    expect(state.observed).toEqual([frame]);
+    setHeight(frame, 299);
+    state.callback?.();
+    expect(onLoaded).not.toHaveBeenCalled();
+    setHeight(frame, 300);
+    state.callback?.();
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+    expect(state.disconnected).toBe(1);
+  });
+
+  it('never calls onLoaded for a frame that loads but stays short, such as an error page', () => {
+    const card = makeCard();
+    const frame = makeFrame(EMBED, 150);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    const { Resize, state } = fakeResize();
+    onEmbedLoaded(card, onLoaded, undefined, Resize);
+    frame.dispatchEvent(new Event('load'));
+    state.callback?.();
+    expect(onLoaded).not.toHaveBeenCalled();
+    expect(state.disconnected).toBe(0);
+  });
+
+  it('counts the load alone where the browser has no ResizeObserver', () => {
+    const card = makeCard();
+    const frame = makeFrame(EMBED, 0);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded, undefined, null);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it('sets the least height of a shown frame at 300 px, above a default frame', () => {
+    expect(TIKTOK_MIN_FRAME_HEIGHT).toBe(300);
+  });
+});
+
+describe('markStalled', () => {
+  /** Runs the scheduled callback by hand and keeps the delay it was given. */
+  function manualSchedule() {
+    const state: { run: (() => void) | undefined; ms: number | undefined } = {
+      run: undefined,
+      ms: undefined,
+    };
+    const schedule = (callback: () => void, ms: number) => {
+      state.run = callback;
+      state.ms = ms;
+    };
+    return { schedule, state };
+  }
+
+  it('marks the card as stalled after ten seconds when the embed has not loaded', () => {
+    const card = document.createElement('div');
+    const { schedule, state } = manualSchedule();
+    markStalled(card, undefined, schedule);
+    expect(state.ms).toBe(10_000);
+    expect(TIKTOK_STALL_MS).toBe(10_000);
+    expect(card.hasAttribute('data-tiktok-stalled')).toBe(false);
+    state.run?.();
+    expect(card.hasAttribute('data-tiktok-stalled')).toBe(true);
+  });
+
+  it('leaves a card whose embed has loaded unmarked', () => {
+    const card = document.createElement('div');
+    const { schedule, state } = manualSchedule();
+    markStalled(card, 500, schedule);
+    expect(state.ms).toBe(500);
+    card.setAttribute('data-tiktok-ready', '');
+    state.run?.();
+    expect(card.hasAttribute('data-tiktok-stalled')).toBe(false);
+  });
+
+  it('uses the real timer by default', () => {
+    vi.useFakeTimers();
+    try {
+      const card = document.createElement('div');
+      markStalled(card, 50);
+      vi.advanceTimersByTime(49);
+      expect(card.hasAttribute('data-tiktok-stalled')).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(card.hasAttribute('data-tiktok-stalled')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -249,6 +249,9 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `social.tiktok.name` | text | Name of the network on the card, e.g. "TikTok". | Nombre de la red |
 | `social.tiktok.followLabel` | text | Text of the follow button. | Botón seguir |
 | `social.tiktok.fallbackLabel` | text | Link to the TikTok profile, shown when the embed is blocked. | Enlace de respaldo |
+| `social.tiktok.covers` | list of image (0 to 6, optional) | Up to six video covers, shown in the card until the TikTok embed has loaded; empty tiles take the place of any missing. | Portadas de videos |
+| `social.tiktok.covers[].src` | image | An image file under `src/assets/`. | Imagen |
+| `social.tiktok.covers[].alt` | text | Text that describes the image; the placeholder shows the covers as decoration. | Texto alternativo |
 
 ### `collection.yaml` (`template: "collection"`) (every category page)
 

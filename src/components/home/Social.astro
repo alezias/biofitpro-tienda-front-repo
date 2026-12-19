@@ -1,8 +1,10 @@
 ---
 /**
  * Redes: Instagram tiles, each linking to the profile from the settings, and TikTok's creator
- * embed. The embed script loads only when the TikTok card nears the screen. The profile button
- * under the embed stays visible whether or not the script runs.
+ * embed. The embed script loads when the TikTok card nears the screen. Until the embed has loaded,
+ * a placeholder shaped like it (handle and video covers from the copy, or empty tiles) links to the
+ * profile, so the card never looks empty. The profile button under the embed stays visible whether
+ * or not the script runs.
  */
 import { Image } from 'astro:assets';
 import { buildImage } from '../../lib/home/catalog';
@@ -18,7 +20,13 @@ const { copy } = Astro.props;
 const store = await getStore();
 // TikTok's embed takes the handle without its @.
 const tiktokId = store.tiktok.handle.replace(/^@/, '');
+// The placeholder always shows six tiles: the covers from the copy first, then empty ones. A build that
+// reuses content parsed before the covers existed has no list at all, so a missing list counts as empty.
+const covers = copy.tiktok.covers ?? [];
+const tiktokTiles = Array.from({ length: 6 }, (_, index) => covers[index]);
 ---
+
+<link rel="preconnect" href="https://www.tiktok.com" />
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div data-reveal>
@@ -93,7 +101,14 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
         <Button variant="primary" size="sm" href={store.tiktok.url}>{copy.tiktok.followLabel}</Button>
       </header>
       {/* The creator embed's frame is 390, 470 or 496 px tall, depending on the card's width. Each reserved height is the frame plus its 18 px margins, for the widths where that frame applies: the page does not shift when the embed loads, and the space under it stays small. */}
-      <div data-tiktok-card class="min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
+      <noscript>
+        <style is:inline>
+          [data-tiktok-placeholder] * {
+            animation: none;
+          }
+        </style>
+      </noscript>
+      <div data-tiktok-card class="group relative min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
         <blockquote
           class="tiktok-embed"
           cite={store.tiktok.url}
@@ -102,11 +117,43 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
           style="max-width: 780px; min-width: 288px;"
         >
           <section>
-            <a target="_blank" rel="noopener" class="inline-block py-3 -my-3" href={`${store.tiktok.url}?refer=creator_embed`}>
+            <a target="_blank" rel="noopener" tabindex="-1" class="invisible inline-block py-3 -my-3" href={`${store.tiktok.url}?refer=creator_embed`}>
               {store.tiktok.handle}
             </a>
           </section>
         </blockquote>
+        {/* Covers the embed until its frame has loaded, then fades out; the placeholder's link takes the place of the embed's own text link for keyboard and screen reader users. */}
+        <a
+          data-tiktok-placeholder
+          href={store.tiktok.url}
+          aria-label={`${copy.tiktok.fallbackLabel} (${store.tiktok.handle})`}
+          class="absolute inset-x-0 top-[18px] bottom-[18px] flex flex-col gap-4 rounded-card bg-surface-raised motion-safe:transition-[opacity,visibility] motion-safe:duration-300 group-data-[tiktok-ready]:invisible group-data-[tiktok-ready]:opacity-0 focus-visible:outline-none focus-visible:shadow-focus"
+        >
+          <span class="flex items-center gap-3">
+            <span class="size-14 shrink-0 rounded-pill bg-plinth"></span>
+            <span class="min-w-0 text-[16px] font-bold leading-5 text-ink">{store.tiktok.handle}</span>
+          </span>
+          <span class="grid flex-1 auto-rows-fr grid-cols-3 gap-1">
+            {
+              tiktokTiles.map((cover) => {
+                const photo = cover && buildImage(cover.src);
+                return photo && cover ? (
+                  <Image
+                    src={photo}
+                    alt=""
+                    width={240}
+                    height={320}
+                    fit="cover"
+                    sizes="(min-width: 768px) 160px, 30vw"
+                    class="size-full rounded-[4px] object-cover"
+                  />
+                ) : (
+                  <span class="rounded-[4px] bg-plinth motion-safe:animate-pulse group-data-[tiktok-stalled]:animate-none" />
+                );
+              })
+            }
+          </span>
+        </a>
       </div>
       <Button variant="secondary" block href={store.tiktok.url}>{copy.tiktok.fallbackLabel}</Button>
     </article>
@@ -114,8 +161,14 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
 </section>
 
 <script>
-  import { loadEmbedScript, observeOnce } from '../../lib/home/tiktok';
+  import { loadEmbedScript, markStalled, observeOnce, onEmbedLoaded } from '../../lib/home/tiktok';
 
   const card = document.querySelector<HTMLElement>('[data-tiktok-card]');
-  if (card) observeOnce(card, () => loadEmbedScript(document));
+  if (card) {
+    onEmbedLoaded(card, () => card.setAttribute('data-tiktok-ready', ''));
+    observeOnce(card, () => {
+      loadEmbedScript(document);
+      markStalled(card);
+    });
+  }
 </script>

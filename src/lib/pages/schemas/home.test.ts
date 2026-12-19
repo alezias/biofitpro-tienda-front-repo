@@ -230,6 +230,31 @@ describe('homeSchema', () => {
     expect(goals.items[0]?.image).toBeUndefined();
   });
 
+  it('leaves the TikTok covers empty when the copy gives none', () => {
+    const social = parseSection('social', sectionsOfEachType().social);
+
+    expect(social.tiktok.covers).toEqual([]);
+  });
+
+  it('takes up to six TikTok covers and refuses a seventh', () => {
+    const withCovers = (count: number) => {
+      const section = sectionsOfEachType().social;
+      return withSection({
+        ...section,
+        tiktok: {
+          ...section.tiktok,
+          covers: repeat(count, (index) => ({
+            src: `cover-${index}.jpg`,
+            alt: '',
+          })),
+        },
+      });
+    };
+
+    expect(issuePaths(withCovers(6))).toEqual([]);
+    expect(issuePaths(withCovers(7))).toEqual(['sections.0.tiktok.covers']);
+  });
+
   it('gives a picture an empty alt text when alt is left out', () => {
     const hero = parseSection('hero', {
       ...sectionsOfEachType().hero,
