@@ -1,17 +1,10 @@
 /**
- * The rules of a category listing: which products the list shows, in which order, which ones match
- * the search, and how many are visible. Pure and browser-safe, so the build and the browser script
- * share one definition. The catalog order is the "Más pedidos" order. The search matches with the
- * same rule as the search panel (src/lib/catalog/search.ts), so the two always agree.
+ * The rules of a category listing: which products the list shows, in which order, and how many are
+ * visible. Pure and browser-safe, so the build and the browser script share one definition. The catalog
+ * order is the "Más pedidos" order. A page can narrow the list to some products and give their order
+ * (see `itemsByHandles`).
  */
-import type { Collection, Product } from '../commerce/types';
 import { fill } from '../text';
-import {
-  categoryTitles,
-  isSearchQuery,
-  matchesSearchText,
-  searchText,
-} from './search';
 
 /** Cards on one page of a listing. "Ver más productos" adds the next page. */
 export const LISTING_PAGE_SIZE = 12;
@@ -38,7 +31,7 @@ export function sortFromQuery(search: string): SortMode {
 
 /** What a sort needs to know about each item. */
 export interface SortableItem {
-  /** Position in the catalog, from 0. The "Más pedidos" order. */
+  /** Position in the default order, from 0: the catalog order, or the order of the handles (see `listedItems`). */
   readonly index: number;
   /** The lowest variant price, in dollars. */
   readonly price: number;
@@ -86,71 +79,71 @@ export function comboProducts<T extends { readonly isCombo?: boolean }>(
   return products.filter((product) => product.isCombo === true);
 }
 
-/** What a search needs to know about each item: its search text (see `cardSearchText`). */
-export interface SearchableItem {
-  /** The normalized search text of the item. */
-  readonly text: string;
+/** What a listing needs to know about each item to pick it by its product handle. */
+export interface HandleItem {
+  /** The handle of the product. */
+  readonly handle: string;
 }
 
 /**
- * The search text of a product card, built with the same rule as the index entry of the product
- * (`searchText` over its title, brand, categories and tags). `collections` gives the category titles.
+ * The items whose handle is in `handles`, in the order of `handles`. A handle that no item has is
+ * skipped, and a handle given twice counts once, at its first place. If two items share a handle,
+ * the first of them stays.
  */
-export function cardSearchText(
-  product: Product,
-  collections: readonly Pick<Collection, 'handle' | 'title'>[],
-): string {
-  return searchText({
-    title: product.title,
-    brand: product.brand,
-    categories: categoryTitles(product, collections),
-    tags: product.tags,
-  });
-}
-
-/**
- * True when an item's search text passes the query of the listing. A query too short to search with
- * (see `isSearchQuery`) passes every item, so the list is unfiltered until the query is long enough.
- */
-export function passesQuery(text: string, query: string): boolean {
-  return !isSearchQuery(query) || matchesSearchText(text, query);
-}
-
-/** The items that pass the query, in the order given. */
-export function filterByQuery<T extends SearchableItem>(
+export function itemsByHandles<T extends HandleItem>(
   items: readonly T[],
-  query: string,
+  handles: readonly string[],
 ): T[] {
-  return items.filter((item) => passesQuery(item.text, query));
-}
-
-/** The copy of the count above the grid: the plain form and the search forms (the collection page's `resultCount` and `queryCount`). */
-export interface ResultCountWords {
-  readonly resultCount: string;
-  readonly queryCount: {
-    readonly one: string;
-    readonly many: string;
-  };
+  const byHandle = new Map<string, T>();
+  for (const item of items) {
+    if (!byHandle.has(item.handle)) byHandle.set(item.handle, item);
+  }
+  const picked = new Set<string>();
+  const found: T[] = [];
+  for (const handle of handles) {
+    const item = byHandle.get(handle);
+    if (item === undefined || picked.has(handle)) continue;
+    picked.add(handle);
+    found.push(item);
+  }
+  return found;
 }
 
 /**
- * The count above the grid. With no search it is the plain count, "Mostrando {shown} de {total}
- * productos". With a search it counts the products found: "{n} resultado para «{q}»" for exactly one,
- * "{n} resultados para «{q}»" for any other number. `{q}` is the query, trimmed. A query too short to
- * search with counts as no search.
+ * The items a listing starts from, in their default order. With no handles (null or undefined) they
+ * are all the items, in the order given. With handles they are the items those handles name, in the
+ * order of the handles. Each returned item carries its place in that order as `index`, so `sortItems`
+ * keeps that order under "Más pedidos" and sorts the rest by price.
+ */
+export function listedItems<T extends SortableItem & HandleItem>(
+  items: readonly T[],
+  handles: readonly string[] | null | undefined,
+): T[] {
+  if (!handles) return [...items];
+  return itemsByHandles(items, handles).map((item, index) => ({
+    ...item,
+    index,
+  }));
+}
+
+/**
+ * The handles a page sends with the listing's event: the strings of an array, in order. Anything else
+ * (no detail, or a value that is not a list) is no list at all, so null, and the listing shows every product.
+ */
+export function handlesFromDetail(detail: unknown): string[] | null {
+  if (!Array.isArray(detail)) return null;
+  return detail.filter(
+    (handle): handle is string => typeof handle === 'string',
+  );
+}
+
+/**
+ * The count above the grid, "Mostrando {shown} de {total} productos" in the copy of the page:
+ * `template` is that copy, and `{shown}` and `{total}` are filled in.
  */
 export function resultCountText(
-  words: ResultCountWords,
-  state: {
-    readonly shown: number;
-    readonly total: number;
-    readonly query: string;
-  },
+  template: string,
+  state: { readonly shown: number; readonly total: number },
 ): string {
-  if (!isSearchQuery(state.query)) {
-    return fill(words.resultCount, { shown: state.shown, total: state.total });
-  }
-  const template =
-    state.total === 1 ? words.queryCount.one : words.queryCount.many;
-  return fill(template, { n: state.total, q: state.query.trim() });
+  return fill(template, { shown: state.shown, total: state.total });
 }

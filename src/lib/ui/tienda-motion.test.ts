@@ -34,21 +34,17 @@ describe('Tienda pages: only the grid reveals', () => {
     expect(source).toMatch(/<div data-listing-grid data-reveal /);
   });
 
-  it('the sort menu is in place in the markup and the search field holds its space', () => {
+  it('the sort menu is in place in the markup, and the listing has no search field', () => {
     const source = read('components/shop/ProductListing.astro');
     expect(source).toContain('<div data-listing-sort-field>');
-    expect(source).toContain(
-      '<div data-listing-search-field class="invisible w-full sm:w-auto">',
-    );
-    expect(source).not.toMatch(
-      /data-listing-(?:sort|search)-field class="hidden/,
-    );
+    expect(source).not.toMatch(/data-listing-sort-field class="hidden/);
+    expect(source).not.toContain('data-listing-search');
   });
 
-  it('a noscript rule hides both controls when scripts are off', () => {
+  it('a noscript rule hides the sort menu when scripts are off', () => {
     const source = read('components/shop/ProductListing.astro');
     expect(source).toMatch(
-      /<noscript>\s*<style is:inline>\s*\[data-listing-sort-field\],\s*\[data-listing-search-field\] \{\s*display: none;\s*\}\s*<\/style>\s*<\/noscript>/,
+      /<noscript>\s*<style is:inline>\s*\[data-listing-sort-field\] \{\s*display: none;\s*\}\s*<\/style>\s*<\/noscript>/,
     );
   });
 

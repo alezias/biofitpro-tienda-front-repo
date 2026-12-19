@@ -4,10 +4,7 @@
  * so the build (the index endpoint, the cards of the shop) and the browser (the panel) share one
  * definition.
  *
- * Two surfaces search with these rules and must agree:
- * - The panel searches the index entries: `prepareSearch` once, then `searchEntries` per query.
- * - The shop page filters its cards. Each card carries `searchText(...)` in a data attribute, and
- *   the page keeps the cards for which `matchesSearchText(text, query)` is true.
+ * The search panel searches the index entries: `prepareSearch` once, then `searchEntries` per query.
  *
  * A query matches a product when every word of the query (a token) is the start of some word of the
  * product's title, brand, categories or tags. Descriptions and benefits are not searched.
@@ -50,14 +47,6 @@ export interface SearchEntry {
   readonly image: string | null;
 }
 
-/** The fields of a product that the search reads. A product and a search entry both fit. */
-export interface SearchFields {
-  readonly title: string;
-  readonly brand?: string | null;
-  readonly categories: readonly string[];
-  readonly tags: readonly string[];
-}
-
 /**
  * The text in the form the search compares: lowercase, no accents (so "Proteína" and "proteina"
  * are the same), every run of characters that are not letters or digits turned into one space, and
@@ -78,22 +67,6 @@ function wordsOf(text: string): string[] {
   return normal === '' ? [] : normal.split(' ');
 }
 
-/**
- * The normalized text that a product is searched by: title, brand, categories and tags, in that
- * order, separated by one space. The shop cards carry it in a data attribute for
- * `matchesSearchText`.
- */
-export function searchText(fields: SearchFields): string {
-  return normalize(
-    [
-      fields.title,
-      fields.brand ?? '',
-      ...fields.categories,
-      ...fields.tags,
-    ].join(' '),
-  );
-}
-
 /** True when the query is long enough to search with (SEARCH_MIN_CHARS characters after `normalize`). */
 export function isSearchQuery(query: string): boolean {
   return normalize(query).length >= SEARCH_MIN_CHARS;
@@ -105,16 +78,6 @@ function everyTokenStartsAWord(
   tokens: readonly string[],
 ): boolean {
   return tokens.every((token) => words.some((word) => word.startsWith(token)));
-}
-
-/**
- * True when a product's search text (from `searchText`) matches the query: the query is long
- * enough and every one of its words starts some word of the text. False for a query that is too
- * short, so call `isSearchQuery` first to tell "no search" from "nothing found".
- */
-export function matchesSearchText(text: string, query: string): boolean {
-  if (!isSearchQuery(query)) return false;
-  return everyTokenStartsAWord(text.split(' '), normalize(query).split(' '));
 }
 
 /** The titles of the categories of a product, in the order of the product's own list. A handle that names no category is skipped. */
