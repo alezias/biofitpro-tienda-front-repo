@@ -16,22 +16,23 @@ const { copy, tiles } = Astro.props;
 const { counts } = await getSettings('product-card');
 
 const TILE: Record<Accent, string> = {
-  default: 'border-line bg-surface-raised hover:border-primary',
-  kids: 'border-transparent bg-cat-kids-soft',
-  fem: 'border-transparent bg-cat-fem-soft',
-  masc: 'border-transparent bg-cat-masc-soft',
+  default: 'border-line bg-surface-raised hover:border-primary hover:bg-primary-tint-strong',
+  kids: 'border-transparent bg-cat-kids-soft hover:bg-primary-tint-strong',
+  fem: 'border-transparent bg-cat-fem-soft hover:bg-primary-tint-strong',
+  masc: 'border-transparent bg-cat-masc-soft hover:bg-primary-tint-strong',
 };
 
+// On hover the tile takes the tint, so the primary-soft disc turns white to stay visible; the accent discs are white already.
 const ICON_BOX: Record<Accent, string> = {
-  default: 'bg-primary-soft text-primary',
+  default: 'bg-primary-soft text-primary group-hover:bg-surface-raised',
   kids: 'bg-surface-raised text-cat-kids',
   fem: 'bg-surface-raised text-cat-fem',
   masc: 'bg-surface-raised text-cat-masc',
 };
 
-// Muted ink falls under 4.5:1 on the pink and blue tile grounds, so the accent tiles use full ink for the count.
+// Muted ink falls under 4.5:1 on the pink and blue tile grounds and on the hover tint, so those tiles use full ink for the count.
 const COUNT: Record<Accent, string> = {
-  default: 'text-ink-muted',
+  default: 'text-ink-muted group-hover:text-ink',
   kids: 'text-ink',
   fem: 'text-ink',
   masc: 'text-ink',
@@ -58,12 +59,12 @@ const COUNT: Record<Accent, string> = {
               TILE[tile.accent],
             ]}
           >
-            <span class:list={['flex size-9 shrink-0 items-center justify-center rounded-pill md:size-11', ICON_BOX[tile.accent]]}>
+            <span class:list={['flex size-9 shrink-0 items-center justify-center rounded-pill motion-safe:transition-colors motion-safe:duration-200 md:size-11', ICON_BOX[tile.accent]]}>
               <Icon name={tile.icon} size={20} class="md:size-[22px]" />
             </span>
             <span class="min-w-0 flex-1">
               <span class="block text-[15px] font-bold leading-5 text-ink">{tile.title}</span>
-              <span class:list={['mt-0.5 block whitespace-nowrap text-[13px] leading-4', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
+              <span class:list={['mt-0.5 block whitespace-nowrap text-[13px] leading-4 motion-safe:transition-colors motion-safe:duration-200', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
             </span>
             <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.2,.7,.2,1)] motion-safe:group-hover:translate-x-1 md:block" />
           </a>
