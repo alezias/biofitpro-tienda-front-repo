@@ -46,7 +46,7 @@ describe('pagesSchema', () => {
 });
 
 describe('pageSchemas', () => {
-  it('has a schema for each of the six page files', () => {
+  it('has a schema for each of the seven page files', () => {
     expect(Object.keys(pageSchemas(image)).sort()).toEqual([
       'about',
       'collection',
@@ -54,6 +54,7 @@ describe('pageSchemas', () => {
       'home',
       'not-found',
       'product',
+      'search',
     ]);
   });
 

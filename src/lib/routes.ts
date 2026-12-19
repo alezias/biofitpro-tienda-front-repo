@@ -12,10 +12,11 @@ export const COMBOS_SEGMENT = 'combos';
  */
 export const CONTACT_MAP_ANCHOR = 'mapa';
 
-/** The query parameter of the shop address that carries the search text: /tienda/?q=proteina. */
+/** The query parameter of the search page address that carries the search text: /buscar/?q=proteina. */
 export const SEARCH_PARAM = 'q';
 
 const CONTACT_PATH = '/contacto/';
+const SEARCH_PATH = '/buscar/';
 
 const segment = (handle: string) => encodeURIComponent(handle);
 
@@ -31,12 +32,17 @@ export function comboSegmentCollisions(handles: readonly string[]): string[] {
 export const routes = {
   home: () => '/',
   shop: () => '/tienda/',
-  /** The shop filtered by a search text. The text is encoded, so it cannot add parameters or end the address. */
-  shopSearch: (query: string) =>
-    `/tienda/?${SEARCH_PARAM}=${encodeURIComponent(query)}`,
   category: (handle: string) => `/tienda/${segment(handle)}/`,
   combos: () => `/tienda/${COMBOS_SEGMENT}/`,
   product: (handle: string) => `/producto/${segment(handle)}/`,
+  /**
+   * The search results page. With a text, the text is encoded, so it cannot add parameters or end the
+   * address; with none (or an empty one), the page alone.
+   */
+  search: (query?: string) =>
+    query === undefined || query === ''
+      ? SEARCH_PATH
+      : `${SEARCH_PATH}?${SEARCH_PARAM}=${encodeURIComponent(query)}`,
   about: () => '/nosotros/',
   contact: () => CONTACT_PATH,
   /** The map section on the contact page. */

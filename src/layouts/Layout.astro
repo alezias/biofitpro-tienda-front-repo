@@ -30,9 +30,11 @@ interface Props {
   ogImage?: string;
   /** How far and how slowly the page's reveals move: rich for copy pages, calm (the default) for shop and product pages. */
   motion?: 'rich' | 'calm' | 'quick';
+  /** Ask search engines not to index the page. The page also stays out of the sitemap. */
+  noindex?: boolean;
 }
 
-const { motion = 'calm' } = Astro.props;
+const { motion = 'calm', noindex = false } = Astro.props;
 const site = await getSettings('site');
 const cart = await getSettings('cart');
 const header = await getSettings('header');
@@ -68,6 +70,7 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_EC" />

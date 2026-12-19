@@ -41,9 +41,16 @@ export const collectionSchema = () =>
         }),
       )
       .describe('Sort menu options, in the order they show.'),
-    resultCount: text(
-      'Count above the grid. {shown} and {total} are filled in, e.g. "Mostrando {shown} de {total} productos".',
-    ),
+    resultCount: z
+      .object({
+        one: text(
+          'Count above the grid for exactly one product. {shown} and {total} are filled in, e.g. "Mostrando {shown} de {total} producto".',
+        ),
+        many: text(
+          'Count above the grid for any other number. {shown} and {total} are filled in, e.g. "Mostrando {shown} de {total} productos".',
+        ),
+      })
+      .describe('Count above the grid, with its singular and plural forms.'),
     loadMoreLabel: text(
       'Button under the grid that shows the next page of products, e.g. "Ver más productos".',
     ),

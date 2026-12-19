@@ -1,0 +1,793 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  prepareSearch,
+  type SearchableEntry,
+  type SearchEntry,
+} from '../catalog/search';
+import { initListing } from './listing';
+import {
+  emptyMessage,
+  initSearchResults,
+  parseResultsCopy,
+  rankedHandles,
+  resultsView,
+  SEARCH_PENDING_ATTRIBUTE,
+  SEARCH_PENDING_SCRIPT,
+  SEARCH_PENDING_TIMEOUT_MS,
+  type SearchResultsCopy,
+  sortOptionTexts,
+  summaryText,
+} from './search-results';
+
+const makeCopy = (): SearchResultsCopy => ({
+  allLabel: 'Todos los productos',
+  resultCount: {
+    one: '{n} resultado para «{q}»',
+    many: '{n} resultados para «{q}»',
+  },
+  emptyText: 'No encontramos resultados para «{q}».',
+  minCharsHint: 'Escribe al menos {min} letras.',
+  loadErrorText: 'No pudimos cargar la búsqueda.',
+  relevanceLabel: 'Relevancia',
+});
+
+const makeEntry = (
+  handle: string,
+  title: string,
+  over: Partial<SearchEntry> = {},
+): SearchEntry => ({
+  handle,
+  title,
+  brand: null,
+  categories: [],
+  tags: [],
+  price: '$10.00',
+  priceIsFrom: false,
+  url: `/producto/${handle}/`,
+  image: null,
+  ...over,
+});
+
+/** The catalog, in catalog order. "Whey Gold" is the best match for "whey"; the tag match comes last. */
+const ENTRIES: SearchEntry[] = [
+  makeEntry('creatina', 'Creatina Monohidrato', { tags: ['whey'] }),
+  makeEntry('omega-3', 'Omega 3'),
+  makeEntry('whey-gold', 'Whey Gold'),
+  makeEntry('bcaa', 'BCAA', { brand: 'Whey Labs' }),
+  makeEntry('whey-vegano', 'Proteína Whey Vegana'),
+];
+
+const index = (): SearchableEntry[] => prepareSearch(ENTRIES);
+
+describe('resultsView', () => {
+  it.each([
+    ['', { kind: 'all' }],
+    ['?', { kind: 'all' }],
+    ['?q=', { kind: 'all' }],
+    ['?q=%20%20', { kind: 'all' }],
+    ['?orden=price-asc', { kind: 'all' }],
+    ['?q=w', { kind: 'hint' }],
+    ['?q=%20w%20', { kind: 'hint' }],
+    ['?q=%26%26', { kind: 'hint' }],
+    ['?q=%3F', { kind: 'hint' }],
+    ['?q=ab', { kind: 'query', query: 'ab' }],
+    ['?q=vitamina', { kind: 'query', query: 'vitamina' }],
+    ['?q=%20whey%20gold%20', { kind: 'query', query: 'whey gold' }],
+    ['?orden=price-desc&q=prote%C3%ADna', { kind: 'query', query: 'proteína' }],
+    ['?q=%3Cscript%3E', { kind: 'query', query: '<script>' }],
+  ])('reads %j as %j', (search, view) => {
+    expect(resultsView(search)).toEqual(view);
+  });
+});
+
+describe('rankedHandles', () => {
+  it('lists every match, best first, with no limit', () => {
+    expect(rankedHandles(index(), 'whey')).toEqual([
+      'whey-gold',
+      'whey-vegano',
+      'bcaa',
+      'creatina',
+    ]);
+  });
+
+  it('lists more matches than the panel shows', () => {
+    const many = Array.from({ length: 20 }, (_, position) =>
+      makeEntry(`whey-${position}`, `Whey ${position}`),
+    );
+    expect(rankedHandles(prepareSearch(many), 'whey')).toHaveLength(20);
+  });
+
+  it('lists nothing for a text no product matches, and for an empty index', () => {
+    expect(rankedHandles(index(), 'xyz')).toEqual([]);
+    expect(rankedHandles([], 'whey')).toEqual([]);
+  });
+});
+
+describe('summaryText', () => {
+  it('says "all products" with no text, whatever the total', () => {
+    expect(summaryText({ kind: 'all' }, 108, makeCopy())).toBe(
+      'Todos los productos',
+    );
+  });
+
+  it('gives the reminder with the fewest letters when the text is too short', () => {
+    expect(summaryText({ kind: 'hint' }, 108, makeCopy())).toBe(
+      'Escribe al menos 2 letras.',
+    );
+  });
+
+  it('counts one result with the singular and any other number with the plural', () => {
+    const view = { kind: 'query', query: 'whey' } as const;
+    expect(summaryText(view, 1, makeCopy())).toBe('1 resultado para «whey»');
+    expect(summaryText(view, 2, makeCopy())).toBe('2 resultados para «whey»');
+    expect(summaryText(view, 51, makeCopy())).toBe('51 resultados para «whey»');
+  });
+
+  it('says nothing for a text that matched nothing', () => {
+    expect(summaryText({ kind: 'query', query: 'xyz' }, 0, makeCopy())).toBe(
+      '',
+    );
+  });
+
+  it('puts the text in the line as it is, never reading it as a placeholder', () => {
+    const view = { kind: 'query', query: '{n} $& <b>' } as const;
+    expect(summaryText(view, 3, makeCopy())).toBe(
+      '3 resultados para «{n} $& <b>»',
+    );
+  });
+});
+
+describe('emptyMessage', () => {
+  it('names the text searched', () => {
+    expect(emptyMessage({ kind: 'query', query: 'xyz' }, makeCopy())).toBe(
+      'No encontramos resultados para «xyz».',
+    );
+  });
+
+  it.each([{ kind: 'all' }, { kind: 'hint' }] as const)(
+    'is empty for the view %j',
+    (view) => {
+      expect(emptyMessage(view, makeCopy())).toBe('');
+    },
+  );
+});
+
+describe('sortOptionTexts', () => {
+  const options = [
+    { value: 'popular', label: 'Más pedidos' },
+    { value: 'price-asc', label: 'Precio: menor a mayor' },
+    { value: 'price-desc', label: 'Precio: mayor a menor' },
+  ];
+
+  it('offers the relevance first while a text is searched, and the price sorts as they were', () => {
+    expect(
+      sortOptionTexts(options, { kind: 'query', query: 'whey' }, 'Relevancia'),
+    ).toEqual([
+      { value: 'popular', label: 'Relevancia' },
+      { value: 'price-asc', label: 'Precio: menor a mayor' },
+      { value: 'price-desc', label: 'Precio: mayor a menor' },
+    ]);
+  });
+
+  it.each([{ kind: 'all' }, { kind: 'hint' }] as const)(
+    'keeps the menu as it is for the view %j',
+    (view) => {
+      expect(sortOptionTexts(options, view, 'Relevancia')).toEqual(options);
+    },
+  );
+
+  it('gives back new objects and leaves the options it was given alone', () => {
+    const given = options.map((option) => ({ ...option }));
+    const texts = sortOptionTexts(
+      given,
+      { kind: 'query', query: 'whey' },
+      'Relevancia',
+    );
+    expect(given).toEqual(options);
+    expect(texts[1]).not.toBe(given[1]);
+  });
+});
+
+describe('parseResultsCopy', () => {
+  it('reads the copy of the page', () => {
+    expect(parseResultsCopy(JSON.stringify(makeCopy()))).toEqual(makeCopy());
+  });
+
+  it.each([
+    ['nothing', undefined],
+    ['text that is not JSON', 'not json'],
+    ['null', 'null'],
+    ['a list', '[]'],
+    ['no count', JSON.stringify({ ...makeCopy(), resultCount: undefined })],
+    [
+      'a count that is a list',
+      JSON.stringify({ ...makeCopy(), resultCount: [] }),
+    ],
+    [
+      'a count that is text',
+      JSON.stringify({ ...makeCopy(), resultCount: 'x' }),
+    ],
+    [
+      'no singular',
+      JSON.stringify({ ...makeCopy(), resultCount: { many: 'x' } }),
+    ],
+    ['no plural', JSON.stringify({ ...makeCopy(), resultCount: { one: 'x' } })],
+    ['a number for allLabel', JSON.stringify({ ...makeCopy(), allLabel: 1 })],
+    ['a number for emptyText', JSON.stringify({ ...makeCopy(), emptyText: 1 })],
+    [
+      'a number for loadErrorText',
+      JSON.stringify({ ...makeCopy(), loadErrorText: 1 }),
+    ],
+    [
+      'a number for minCharsHint',
+      JSON.stringify({ ...makeCopy(), minCharsHint: 1 }),
+    ],
+    [
+      'a number for relevanceLabel',
+      JSON.stringify({ ...makeCopy(), relevanceLabel: 1 }),
+    ],
+    [
+      'a number in one',
+      JSON.stringify({ ...makeCopy(), resultCount: { one: 1, many: 'x' } }),
+    ],
+    [
+      'a number in many',
+      JSON.stringify({ ...makeCopy(), resultCount: { one: 'x', many: 1 } }),
+    ],
+  ])('refuses %s', (_name, raw) => {
+    expect(parseResultsCopy(raw)).toBeNull();
+  });
+});
+
+describe('the head script', () => {
+  interface Page {
+    attributes: Map<string, string>;
+    timers: { run: () => void; delay: number }[];
+  }
+
+  /** Runs the head script against a fake page at the given address, and reports what it left behind. */
+  function runScript(search: string, throwOnTimer = false): Page {
+    const page: Page = { attributes: new Map(), timers: [] };
+    const documentStub = {
+      documentElement: {
+        setAttribute: (name: string, value: string) =>
+          page.attributes.set(name, value),
+        removeAttribute: (name: string) => page.attributes.delete(name),
+      },
+    };
+    const setTimeoutStub = (run: () => void, delay: number): void => {
+      if (throwOnTimer) throw new Error('no timers');
+      page.timers.push({ run, delay });
+    };
+    new Function('location', 'document', 'setTimeout', SEARCH_PENDING_SCRIPT)(
+      { search },
+      documentStub,
+      setTimeoutStub,
+    );
+    return page;
+  }
+
+  it('marks the page pending while the results of a text are on their way', () => {
+    const page = runScript('?q=vitamina');
+    expect(SEARCH_PENDING_ATTRIBUTE).toBe('data-search-pending');
+    expect([...page.attributes]).toEqual([['data-search-pending', '']]);
+  });
+
+  it('lifts the mark by itself after three seconds, so the page is never left blank', () => {
+    const page = runScript('?q=vitamina');
+    expect(SEARCH_PENDING_TIMEOUT_MS).toBe(3000);
+    expect(page.timers.map((timer) => timer.delay)).toEqual([3000]);
+    page.timers[0]?.run();
+    expect(page.attributes.size).toBe(0);
+  });
+
+  it('marks a text that is too short too, because the page script lifts it at once', () => {
+    expect(runScript('?q=w').attributes.size).toBe(1);
+  });
+
+  it.each(['', '?q=', '?q=%20%20', '?orden=price-asc', '?Q=vitamina'])(
+    'leaves the page alone for the address %j',
+    (search) => {
+      const page = runScript(search);
+      expect(page.attributes.size).toBe(0);
+      expect(page.timers).toEqual([]);
+    },
+  );
+
+  it('leaves the mark off when it fails', () => {
+    expect(() => runScript('?q=vitamina', true)).not.toThrow();
+  });
+});
+
+/** The markup of the page: the search box field, the summary line and a listing of five products. */
+function mountPage(copy: string | null = JSON.stringify(makeCopy())): {
+  page: HTMLElement;
+  listing: HTMLElement;
+} {
+  const cards = ENTRIES.map(
+    (entry, position) =>
+      `<div data-listing-card data-index="${position}" data-price="${10 + position}"><article data-handle="${entry.handle}"></article></div>`,
+  ).join('');
+  document.body.innerHTML = `
+  <div data-search-page${copy === null ? '' : ` data-copy='${copy.replaceAll("'", '&#39;')}'`}>
+    <input data-search-input value="">
+    <p data-search-summary>Todos los productos</p>
+    <div data-listing data-page-size="3" data-count-one="{total} producto" data-count-many="Mostrando {shown} de {total} productos">
+      <select data-listing-sort>
+        <option value="popular">Más pedidos</option>
+        <option value="price-asc">Precio: menor a mayor</option>
+        <option value="price-desc">Precio: mayor a menor</option>
+      </select>
+      <p data-listing-count></p>
+      <div data-listing-grid>${cards}</div>
+      <div data-listing-empty class="hidden"><p>vacío</p></div>
+      <div data-listing-more class="hidden"><button type="button">más</button></div>
+    </div>
+  </div>`;
+  document.documentElement.setAttribute(SEARCH_PENDING_ATTRIBUTE, '');
+  return {
+    page: document.querySelector<HTMLElement>('[data-search-page]')!,
+    listing: document.querySelector<HTMLElement>('[data-listing]')!,
+  };
+}
+
+const shownHandles = (listing: HTMLElement): string[] =>
+  [...listing.querySelectorAll<HTMLElement>('[data-listing-card]')]
+    .filter((card) => !card.classList.contains('hidden'))
+    .map(
+      (card) =>
+        card.querySelector<HTMLElement>('[data-handle]')!.dataset.handle ?? '',
+    );
+
+const text = (root: ParentNode, selector: string): string =>
+  root.querySelector(selector)!.textContent;
+
+const optionTexts = (listing: HTMLElement): string[] =>
+  [...listing.querySelectorAll('option')].map((option) => option.textContent);
+
+const isPending = (): boolean =>
+  document.documentElement.hasAttribute(SEARCH_PENDING_ATTRIBUTE);
+
+afterEach(() => {
+  window.history.replaceState(null, '', '/');
+  document.body.innerHTML = '';
+  document.documentElement.removeAttribute(SEARCH_PENDING_ATTRIBUTE);
+  vi.unstubAllGlobals();
+});
+
+describe('initSearchResults: a text to search', () => {
+  it('shows the matches in the order of the ranking, with their count and the relevance sort', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => index(),
+    });
+    expect(shownHandles(listing)).toEqual(['whey-gold', 'whey-vegano', 'bcaa']);
+    expect(text(listing, '[data-listing-count]')).toBe(
+      'Mostrando 3 de 4 productos',
+    );
+    expect(text(page, '[data-search-summary]')).toBe(
+      '4 resultados para «whey»',
+    );
+    expect(
+      page.querySelector<HTMLElement>('[data-search-summary]')!.hidden,
+    ).toBe(false);
+    expect(optionTexts(listing)).toEqual([
+      'Relevancia',
+      'Precio: menor a mayor',
+      'Precio: mayor a menor',
+    ]);
+    expect(
+      page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
+    ).toBe('whey');
+    expect(isPending()).toBe(false);
+  });
+
+  it('keeps the other sorts working on the matches', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => index(),
+    });
+    const select = listing.querySelector<HTMLSelectElement>(
+      '[data-listing-sort]',
+    )!;
+    select.value = 'price-desc';
+    select.dispatchEvent(new Event('change'));
+    expect(shownHandles(listing)).toEqual(['whey-vegano', 'bcaa', 'whey-gold']);
+  });
+
+  it('waits for the listing when its script runs later than this one', async () => {
+    const { page, listing } = mountPage();
+    const done = initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => index(),
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(isPending()).toBe(true);
+    expect(listing.hasAttribute('data-listing-ready')).toBe(false);
+    initListing(listing);
+    await done;
+    expect(shownHandles(listing)).toEqual(['whey-gold', 'whey-vegano', 'bcaa']);
+    expect(isPending()).toBe(false);
+  });
+
+  it('does not wait when the listing is already wired', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    const addListener = vi.spyOn(listing, 'addEventListener');
+    await initSearchResults({
+      page,
+      search: '?q=omega',
+      load: async () => index(),
+    });
+    expect(addListener).not.toHaveBeenCalled();
+    expect(shownHandles(listing)).toEqual(['omega-3']);
+  });
+
+  it('counts one result with the singular text', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=omega',
+      load: async () => index(),
+    });
+    expect(text(page, '[data-search-summary]')).toBe(
+      '1 resultado para «omega»',
+    );
+    expect(text(listing, '[data-listing-count]')).toBe('1 producto');
+  });
+
+  it('shows the empty state with the text searched, and announces it from the summary line without showing it', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=xyz',
+      load: async () => index(),
+    });
+    expect(shownHandles(listing)).toEqual([]);
+    expect(text(listing, '[data-listing-empty] p')).toBe(
+      'No encontramos resultados para «xyz».',
+    );
+    expect(
+      listing
+        .querySelector('[data-listing-empty]')!
+        .classList.contains('hidden'),
+    ).toBe(false);
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.textContent).toBe('No encontramos resultados para «xyz».');
+    expect(summary.hidden).toBe(false);
+    expect(summary.classList.contains('sr-only')).toBe(true);
+    expect(isPending()).toBe(false);
+  });
+
+  it('shows the summary again, not screen-reader only, when a later search has matches', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=xyz',
+      load: async () => index(),
+    });
+    await initSearchResults({
+      page,
+      search: '?q=omega',
+      load: async () => index(),
+    });
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.classList.contains('sr-only')).toBe(false);
+    expect(summary.textContent).toBe('1 resultado para «omega»');
+  });
+
+  it.each([
+    '<script>alert(1)</script>',
+    '&amp; <b>x</b>',
+    '(a|b)*[',
+    'zz.*',
+    '{n} {q}',
+  ])(
+    'puts the hostile text %j in as text, never as markup or a placeholder',
+    async (hostile) => {
+      const { page, listing } = mountPage();
+      initListing(listing);
+      await initSearchResults({
+        page,
+        search: `?q=${encodeURIComponent(hostile)}`,
+        load: async () => index(),
+      });
+      expect(page.querySelector('script, b')).toBeNull();
+      expect(text(listing, '[data-listing-empty] p')).toBe(
+        `No encontramos resultados para «${hostile.trim()}».`,
+      );
+      expect(
+        page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
+      ).toBe(hostile);
+    },
+  );
+
+  it('fills the search field with the text as typed, spaces and all', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=%20whey%20gold',
+      load: async () => index(),
+    });
+    expect(
+      page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
+    ).toBe(' whey gold');
+    expect(shownHandles(listing)).toEqual(['whey-gold']);
+  });
+
+  it('asks the index through the load it was given, once', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    const load = vi.fn(async () => index());
+    await initSearchResults({ page, search: '?q=whey', load });
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('fetches the index of the site by default', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    const fetchFn = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ entries: ENTRIES }),
+    }));
+    vi.stubGlobal('fetch', fetchFn);
+    await initSearchResults({ page, search: '?q=omega' });
+    expect(fetchFn).toHaveBeenCalledWith('/search-index.json');
+    expect(shownHandles(listing)).toEqual(['omega-3']);
+  });
+
+  it('reads the address of the page by default', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    window.history.replaceState(null, '', '/buscar/?q=omega');
+    try {
+      await initSearchResults({ page, load: async () => index() });
+      expect(shownHandles(listing)).toEqual(['omega-3']);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('lifts the pending mark of the document it was given', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    const other = document.implementation.createHTMLDocument('otra');
+    other.documentElement.setAttribute(SEARCH_PENDING_ATTRIBUTE, '');
+    await initSearchResults({
+      page,
+      search: '?q=omega',
+      load: async () => index(),
+      doc: other,
+    });
+    expect(other.documentElement.hasAttribute(SEARCH_PENDING_ATTRIBUTE)).toBe(
+      false,
+    );
+    expect(isPending()).toBe(true);
+  });
+});
+
+describe('initSearchResults: no text to search', () => {
+  it('leaves every product, under the "all" line, and lifts the mark, with no request', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    const load = vi.fn(async () => index());
+    await initSearchResults({ page, search: '', load });
+    expect(load).not.toHaveBeenCalled();
+    expect(shownHandles(listing)).toEqual(['creatina', 'omega-3', 'whey-gold']);
+    expect(text(listing, '[data-listing-count]')).toBe(
+      'Mostrando 3 de 5 productos',
+    );
+    expect(text(page, '[data-search-summary]')).toBe('Todos los productos');
+    expect(optionTexts(listing)[0]).toBe('Más pedidos');
+    expect(
+      page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
+    ).toBe('');
+    expect(isPending()).toBe(false);
+  });
+
+  it('leaves the field empty for a text of spaces', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=%20%20',
+      load: async () => index(),
+    });
+    expect(
+      page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
+    ).toBe('');
+  });
+
+  it('gives the reminder for a text that is too short, fills the field and keeps every product', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    const load = vi.fn(async () => index());
+    await initSearchResults({ page, search: '?q=w', load });
+    expect(load).not.toHaveBeenCalled();
+    expect(text(page, '[data-search-summary]')).toBe(
+      'Escribe al menos 2 letras.',
+    );
+    expect(
+      page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
+    ).toBe('w');
+    expect(shownHandles(listing)).toEqual(['creatina', 'omega-3', 'whey-gold']);
+    expect(optionTexts(listing)[0]).toBe('Más pedidos');
+    expect(isPending()).toBe(false);
+  });
+});
+
+describe('initSearchResults: when something is missing', () => {
+  it('keeps every product, the old sort names and the "all" state when the index cannot be loaded', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => null,
+    });
+    expect(shownHandles(listing)).toEqual(['creatina', 'omega-3', 'whey-gold']);
+    expect(optionTexts(listing)[0]).toBe('Más pedidos');
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
+    expect(summary.hidden).toBe(false);
+    expect(summary.classList.contains('sr-only')).toBe(false);
+    expect(
+      page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
+    ).toBe('whey');
+    expect(isPending()).toBe(false);
+  });
+
+  describe('when the index does not arrive in time', () => {
+    it('lists every product with the load error line, and drops a ranking that arrives later', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page, listing } = mountPage();
+        initListing(listing);
+        let arrive: (entries: SearchableEntry[]) => void = () => {};
+        const slow = new Promise<SearchableEntry[]>((resolve) => {
+          arrive = resolve;
+        });
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: () => slow,
+          timeoutMs: 1500,
+        });
+        await vi.advanceTimersByTimeAsync(1499);
+        expect(isPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        await done;
+        expect(isPending()).toBe(false);
+        const summary = page.querySelector<HTMLElement>(
+          '[data-search-summary]',
+        )!;
+        expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
+        expect(shownHandles(listing)).toEqual([
+          'creatina',
+          'omega-3',
+          'whey-gold',
+        ]);
+        arrive(index());
+        await vi.advanceTimersByTimeAsync(10);
+        expect(shownHandles(listing)).toEqual([
+          'creatina',
+          'omega-3',
+          'whey-gold',
+        ]);
+        expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
+        expect(optionTexts(listing)[0]).toBe('Más pedidos');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('applies a ranking that arrives before the time is up, and stops the timer', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page, listing } = mountPage();
+        initListing(listing);
+        await initSearchResults({
+          page,
+          search: '?q=omega',
+          load: async () => index(),
+          timeoutMs: 1500,
+        });
+        expect(shownHandles(listing)).toEqual(['omega-3']);
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('waits three seconds by default', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page, listing } = mountPage();
+        initListing(listing);
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: () => new Promise<SearchableEntry[]>(() => {}),
+        });
+        await vi.advanceTimersByTimeAsync(2999);
+        expect(isPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        await done;
+        expect(isPending()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('gives up when the listing never gets wired', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page } = mountPage();
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: async () => index(),
+          timeoutMs: 1000,
+        });
+        await vi.advanceTimersByTimeAsync(1000);
+        await done;
+        expect(text(page, '[data-search-summary]')).toBe(
+          'No pudimos cargar la búsqueda.',
+        );
+        expect(isPending()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  it('lifts the mark and does nothing else when the copy is missing', async () => {
+    const { page, listing } = mountPage(null);
+    initListing(listing);
+    const load = vi.fn(async () => index());
+    await initSearchResults({ page, search: '?q=whey', load });
+    expect(load).not.toHaveBeenCalled();
+    expect(text(page, '[data-search-summary]')).toBe('Todos los productos');
+    expect(isPending()).toBe(false);
+  });
+
+  it('lifts the mark when the page has no listing', async () => {
+    const { page, listing } = mountPage();
+    listing.remove();
+    await initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => index(),
+    });
+    expect(isPending()).toBe(false);
+  });
+
+  it('works on a page with no search field, no summary, no sort menu and no empty line', async () => {
+    const { page, listing } = mountPage();
+    page.querySelector('[data-search-input]')!.remove();
+    page.querySelector('[data-search-summary]')!.remove();
+    listing.querySelector('[data-listing-sort]')!.remove();
+    listing.querySelector('[data-listing-empty]')!.remove();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => index(),
+    });
+    expect(shownHandles(listing)).toEqual(['whey-gold', 'whey-vegano', 'bcaa']);
+    expect(isPending()).toBe(false);
+  });
+});

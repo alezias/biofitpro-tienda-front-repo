@@ -67,10 +67,12 @@ describe('routes', () => {
     expect(routes.searchIndex()).toBe('/search-index.json');
   });
 
-  it('builds the shop address with the search text in the q parameter', () => {
+  it('builds the search page address, with the search text in the q parameter when there is one', () => {
     expect(SEARCH_PARAM).toBe('q');
-    expect(routes.shopSearch('whey')).toBe('/tienda/?q=whey');
-    expect(routes.shopSearch('')).toBe('/tienda/?q=');
+    expect(routes.search()).toBe('/buscar/');
+    expect(routes.search('')).toBe('/buscar/');
+    expect(routes.search('whey')).toBe('/buscar/?q=whey');
+    expect(routes.search(' ')).toBe('/buscar/?q=%20');
   });
 
   it.each([
@@ -83,7 +85,7 @@ describe('routes', () => {
     ['a percent sign', '100%', '100%25'],
     ['markup', '<b>', '%3Cb%3E'],
   ])('encodes a search text with %s as one value', (_name, query, encoded) => {
-    expect(routes.shopSearch(query)).toBe(`/tienda/?q=${encoded}`);
+    expect(routes.search(query)).toBe(`/buscar/?q=${encoded}`);
   });
 
   it('keeps the combos page at the combos segment', () => {

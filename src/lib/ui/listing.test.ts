@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { initListing, LISTING_HANDLES_EVENT } from './listing';
+import {
+  initListing,
+  LISTING_HANDLES_EVENT,
+  LISTING_READY_ATTRIBUTE,
+  LISTING_READY_EVENT,
+} from './listing';
 
 const OPTIONS = [
   ['popular', 'Más pedidos'],
@@ -50,7 +55,7 @@ function listingMarkup(prices: readonly number[], pageSize?: string): string {
   const options = OPTIONS.map(
     ([value, label]) => `<option value="${value}">${label}</option>`,
   ).join('');
-  return `<div data-listing data-page-size="${pageSize ?? '12'}" data-count-template="Mostrando {shown} de {total} productos">
+  return `<div data-listing data-page-size="${pageSize ?? '12'}" data-count-one="Mostrando {shown} de {total} producto" data-count-many="Mostrando {shown} de {total} productos">
     <div data-listing-sort-field><select data-listing-sort>${options}</select></div>
     <p data-listing-count>Mostrando ${prices.length} de ${prices.length} productos</p>
     <div data-listing-grid>${cards}</div>
@@ -390,11 +395,33 @@ describe('initListing: a list of handles from the page', () => {
     initListing(root);
     setHandles(root, []);
     expect(visibleOrder(root)).toEqual([]);
-    expect(countText(root)).toBe('Mostrando 0 de 0 productos');
     expect(isHidden(root, '[data-listing-empty]')).toBe(false);
     expect(isHidden(root, '[data-listing-more]')).toBe(true);
     setHandles(root, ['bcaa']);
     expect(isHidden(root, '[data-listing-empty]')).toBe(true);
+  });
+
+  it('hides the count while the list is empty, and shows it again with products', () => {
+    const root = mountListing(PRICES);
+    initListing(root);
+    expect(isHidden(root, '[data-listing-count]')).toBe(false);
+    setHandles(root, []);
+    expect(isHidden(root, '[data-listing-count]')).toBe(true);
+    expect(countText(root)).toBe('Mostrando 0 de 0 productos');
+    setHandles(root, ['bcaa', 'omega-3']);
+    expect(isHidden(root, '[data-listing-count]')).toBe(false);
+    expect(countText(root)).toBe('Mostrando 2 de 2 productos');
+  });
+
+  it('counts exactly one product with the singular text, and any other number with the plural', () => {
+    const root = mountListing(PRICES);
+    initListing(root);
+    setHandles(root, ['bcaa']);
+    expect(countText(root)).toBe('Mostrando 1 de 1 producto');
+    setHandles(root, ['bcaa', 'omega-3']);
+    expect(countText(root)).toBe('Mostrando 2 de 2 productos');
+    setHandles(root, null);
+    expect(countText(root)).toBe('Mostrando 12 de 15 productos');
   });
 
   it('shows the empty state when no handle names a product', () => {
@@ -454,11 +481,22 @@ describe('initListing: a list of handles from the page', () => {
 });
 
 describe('initListing: the empty text and the count the page gives', () => {
-  it('shows an empty count when the page has no count template', () => {
+  it('shows an empty count when the page has no count text', () => {
     const root = mountListing(PRICES);
-    root.removeAttribute('data-count-template');
+    root.removeAttribute('data-count-one');
+    root.removeAttribute('data-count-many');
     initListing(root);
     expect(countText(root)).toBe('');
+  });
+
+  it('takes the singular text from data-count-one and the plural from data-count-many', () => {
+    const root = mountListing(PRICES);
+    root.setAttribute('data-count-one', '{total} sola');
+    root.setAttribute('data-count-many', '{shown}/{total} juntas');
+    initListing(root);
+    expect(countText(root)).toBe('12/15 juntas');
+    setHandles(root, ['bcaa']);
+    expect(countText(root)).toBe('1 sola');
   });
 
   it('leaves the text of the empty state as the page wrote it', () => {
@@ -502,5 +540,40 @@ describe('initListing: markup without a grid', () => {
     expect(
       root.querySelector<HTMLSelectElement>('[data-listing-sort]')!.value,
     ).toBe('popular');
+  });
+});
+
+describe('initListing: the ready signal', () => {
+  it('marks the root and says so once it is wired, in that order', () => {
+    const root = mountListing(PRICES);
+    const seen: boolean[] = [];
+    root.addEventListener(LISTING_READY_EVENT, () => {
+      seen.push(root.hasAttribute(LISTING_READY_ATTRIBUTE));
+    });
+    expect(root.hasAttribute(LISTING_READY_ATTRIBUTE)).toBe(false);
+    initListing(root);
+    expect(LISTING_READY_ATTRIBUTE).toBe('data-listing-ready');
+    expect(LISTING_READY_EVENT).toBe('listing:ready');
+    expect(root.getAttribute(LISTING_READY_ATTRIBUTE)).toBe('');
+    expect(seen).toEqual([true]);
+  });
+
+  it('is wired to take handles by the time it says so', () => {
+    const root = mountListing(PRICES);
+    root.addEventListener(LISTING_READY_EVENT, () => {
+      setHandles(root, ['bcaa']);
+    });
+    initListing(root);
+    expect(visibleOrder(root)).toEqual([13]);
+  });
+
+  it('does not say so for a root with no grid', () => {
+    document.body.innerHTML = '<div data-listing></div>';
+    const root = document.querySelector<HTMLElement>('[data-listing]')!;
+    const heard = vi.fn();
+    root.addEventListener(LISTING_READY_EVENT, heard);
+    initListing(root);
+    expect(heard).not.toHaveBeenCalled();
+    expect(root.hasAttribute(LISTING_READY_ATTRIBUTE)).toBe(false);
   });
 });

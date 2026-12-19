@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { routes } from '../routes';
 import { sitemapPaths, sitemapXml } from './sitemap';
 
 const SITE = new URL('https://tienda.example');
@@ -20,6 +21,13 @@ describe('sitemapPaths', () => {
       '/nosotros/',
       '/contacto/',
     ]);
+  });
+
+  it('leaves the search page out, with or without a text', () => {
+    const paths = sitemapPaths([{ handle: 'fibras' }], [{ handle: 'biotina' }]);
+    expect(paths).not.toContain(routes.search());
+    expect(paths.some((path) => path.startsWith(routes.search()))).toBe(false);
+    expect(paths.some((path) => path.includes('buscar'))).toBe(false);
   });
 
   it('encodes each handle as one path segment', () => {

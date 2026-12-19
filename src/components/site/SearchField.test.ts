@@ -70,6 +70,11 @@ describe('SearchField', () => {
     expect(idsOf(html)).toEqual(['shop-search-input']);
   });
 
+  it('names the field q, so a form around it sends the text as the search parameter', async () => {
+    const html = await render('shop-search');
+    expect(openingTag(html, /^<input /)).toContain(' name="q"');
+  });
+
   it('has the Esc hint and a clear button the script finds', async () => {
     const html = await render('search');
     expect(html).toMatch(/<kbd[^>]*>Esc<\/kbd>/);

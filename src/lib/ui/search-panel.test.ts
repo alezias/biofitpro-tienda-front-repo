@@ -29,7 +29,7 @@ import {
   resultCountText,
   type SearchPanel,
   type SearchPanelCopy,
-  shopSearchUrl,
+  searchPageUrl,
   showsChips,
   viewAllText,
 } from './search-panel';
@@ -453,23 +453,23 @@ describe('nextActiveIndex', () => {
 });
 
 describe('where the keys go', () => {
-  it('builds the shop search address from the trimmed text', () => {
-    expect(shopSearchUrl(' whey protein ')).toBe('/tienda/?q=whey%20protein');
-    expect(shopSearchUrl('proteína')).toBe('/tienda/?q=prote%C3%ADna');
+  it('builds the search page address from the trimmed text', () => {
+    expect(searchPageUrl(' whey protein ')).toBe('/buscar/?q=whey%20protein');
+    expect(searchPageUrl('proteína')).toBe('/buscar/?q=prote%C3%ADna');
   });
 
   it.each(['', ' ', 'w', ' w '])(
-    'has no shop search address for %j',
+    'has no search page address for %j',
     (text) => {
-      expect(shopSearchUrl(text)).toBeNull();
+      expect(searchPageUrl(text)).toBeNull();
     },
   );
 
-  it('sends Enter to the active result, else to the shop search', () => {
+  it('sends Enter to the active result, else to the search page', () => {
     const active = makeEntry('Whey', { url: '/producto/whey/' });
     expect(enterTarget('whey', active)).toBe('/producto/whey/');
     expect(enterTarget('', active)).toBe('/producto/whey/');
-    expect(enterTarget('whey', undefined)).toBe('/tienda/?q=whey');
+    expect(enterTarget('whey', undefined)).toBe('/buscar/?q=whey');
     expect(enterTarget('w', undefined)).toBeNull();
     expect(enterTarget('', undefined)).toBeNull();
   });
@@ -902,7 +902,7 @@ describe('initSearchPanel: typing', () => {
     expect(m.titles()).toEqual(['Creatina']);
   });
 
-  it('links "ver todos" to the shop search when there are more matches than rows', async () => {
+  it('links "ver todos" to the search page when there are more matches than rows', async () => {
     const m = mount();
     m.api.open();
     await settle();
@@ -910,7 +910,7 @@ describe('initSearchPanel: typing', () => {
     const link = m.q<HTMLAnchorElement>('[data-search-view-all]');
     expect(link.hidden).toBe(false);
     expect(link.textContent).toBe('Ver todos (9)');
-    expect(link.getAttribute('href')).toBe('/tienda/?q=whey');
+    expect(link.getAttribute('href')).toBe('/buscar/?q=whey');
   });
 
   it('hides "ver todos" when every match is shown', async () => {
@@ -1182,20 +1182,20 @@ describe('initSearchPanel: the keys', () => {
     expect(m.navigate).toHaveBeenCalledWith('/producto/whey-2/');
   });
 
-  it('goes to the shop search on Enter with no active option', async () => {
+  it('goes to the search page on Enter with no active option', async () => {
     const m = await openWithResults();
     const event = m.press('Enter');
     expect(event.defaultPrevented).toBe(true);
-    expect(m.navigate).toHaveBeenCalledWith('/tienda/?q=whey');
+    expect(m.navigate).toHaveBeenCalledWith('/buscar/?q=whey');
   });
 
-  it('goes to the shop search on Enter even when nothing matched', async () => {
+  it('goes to the search page on Enter even when nothing matched', async () => {
     const m = mount();
     m.api.open();
     await settle();
     m.type('zzz');
     m.press('Enter');
-    expect(m.navigate).toHaveBeenCalledWith('/tienda/?q=zzz');
+    expect(m.navigate).toHaveBeenCalledWith('/buscar/?q=zzz');
   });
 
   it('does nothing on Enter when the text is too short to search', async () => {
@@ -1251,7 +1251,7 @@ describe('initSearchPanel: the keys', () => {
           cancelable: true,
         }),
       );
-      expect(assign).toHaveBeenCalledWith('/tienda/?q=whey');
+      expect(assign).toHaveBeenCalledWith('/buscar/?q=whey');
     } finally {
       api.destroy();
       if (original) Object.defineProperty(window, 'location', original);
