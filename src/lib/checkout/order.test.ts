@@ -11,11 +11,11 @@ import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
 import {
   browserRandomBytes,
+  ORDER_REF_ALPHABET,
   orderLinkFor,
+  orderRef,
   orderStatusUrl,
   placedOrderUrl,
-  ORDER_REF_ALPHABET,
-  orderRef,
   placeWhatsAppOrder,
   type RandomBytes,
 } from './order';
