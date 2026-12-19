@@ -9,9 +9,16 @@ import type { WhatsAppBrowserSettings } from '../settings';
 /** The cart copy by key. Some values hold `{name}` placeholders, which the script fills. */
 export type CartCopy = Record<string, string>;
 
+/** The yes/no settings of the cart file that change what the drawer shows. */
+export interface CartSwitches {
+  showSubtotal: boolean;
+  showPaymentNote: boolean;
+}
+
 export interface CartConfig {
   whatsapp: WhatsAppBrowserSettings;
   copy: CartCopy;
+  switches: CartSwitches;
 }
 
 /**
@@ -69,26 +76,43 @@ export function parseWhatsAppSettings(
   return Object.fromEntries(fields) as WhatsAppBrowserSettings;
 }
 
-/** The cart copy of data-cart-copy: every value must be text. */
-export function parseCartCopy(text: string | undefined): CartCopy {
+/**
+ * The cart settings of data-cart-copy: the two switches must be yes/no values, every other value
+ * must be text (the copy).
+ */
+export function parseCartSettings(text: string | undefined): {
+  copy: CartCopy;
+  switches: CartSwitches;
+} {
   const attribute = 'data-cart-copy';
+  const fields = new Map(entriesOf(attributeText(text, attribute), attribute));
+  const switchValue = (key: keyof CartSwitches): boolean => {
+    const value = fields.get(key);
+    if (typeof value !== 'boolean') {
+      throw new Error(`${attribute}: "${key}" must be true or false`);
+    }
+    return value;
+  };
+  const switches: CartSwitches = {
+    showSubtotal: switchValue('showSubtotal'),
+    showPaymentNote: switchValue('showPaymentNote'),
+  };
+  fields.delete('showSubtotal');
+  fields.delete('showPaymentNote');
   const entries: [string, string][] = [];
-  for (const [key, value] of entriesOf(
-    attributeText(text, attribute),
-    attribute,
-  )) {
+  for (const [key, value] of fields) {
     if (typeof value !== 'string') {
       throw new Error(`${attribute}: "${key}" must be a string`);
     }
     entries.push([key, value]);
   }
-  return Object.fromEntries(entries);
+  return { copy: Object.fromEntries(entries), switches };
 }
 
-/** Both values the cart script needs, from the dataset of <body>. */
+/** Everything the cart script needs, from the dataset of <body>. */
 export function readCartConfig(data: DOMStringMap): CartConfig {
   return {
     whatsapp: parseWhatsAppSettings(data.whatsapp),
-    copy: parseCartCopy(data.cartCopy),
+    ...parseCartSettings(data.cartCopy),
   };
 }

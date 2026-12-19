@@ -125,7 +125,10 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     emptyLine1: 'Tu carrito está vacío.',
     emptyLine2: 'Envío gratis desde {threshold}.',
     freeShippingDone: '¡Genial! Tu envío es gratis',
-    freeShippingRemaining: 'Te faltan {remaining} para envío gratis',
+    freeShippingRemaining: 'Faltan {remaining} para envío gratis',
+    unitPriceLabel: '{price} c/u',
+    showSubtotal: false,
+    showPaymentNote: true,
     subtotalLabel: 'Subtotal',
     shippingLabel: 'Envío',
     shippingFreeValue: 'Gratis',
@@ -258,6 +261,7 @@ describe('settingsSchema, one branch per group', () => {
     'ariaOrderStatus',
     'moreOrdersLabel',
     'fewerOrdersLabel',
+    'unitPriceLabel',
   ])('requires a cart %s that is not empty', (key) => {
     expect(
       settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
@@ -272,6 +276,35 @@ describe('settingsSchema, one branch per group', () => {
       settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
     ).toBe(false);
   });
+});
+
+describe('cart switches', () => {
+  it.each(['showSubtotal', 'showPaymentNote'])(
+    'accepts %s as true or false',
+    (key) => {
+      for (const value of [true, false]) {
+        expect(
+          settingsSchema.safeParse({ ...fixtures.cart(), [key]: value })
+            .success,
+        ).toBe(true);
+      }
+    },
+  );
+
+  it.each(['showSubtotal', 'showPaymentNote'])(
+    'requires %s, as a yes/no value',
+    (key) => {
+      expect(
+        settingsSchema.safeParse(without(fixtures.cart(), key)).success,
+      ).toBe(false);
+      for (const value of ['true', 'sí', 1, null, '']) {
+        expect(
+          settingsSchema.safeParse({ ...fixtures.cart(), [key]: value })
+            .success,
+        ).toBe(false);
+      }
+    },
+  );
 });
 
 describe('storeSettingsSchema branch', () => {

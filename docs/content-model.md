@@ -496,13 +496,16 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `emptyLine1` | text | First line of an empty cart. | Carrito vacío (línea 1) |
 | `emptyLine2` | text | Second line of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (línea 2) |
 | `freeShippingDone` | text | Free-shipping bar once the subtotal reaches the threshold. | Envío gratis (barra) |
-| `freeShippingRemaining` | text | Free-shipping bar below the threshold. Placeholder: `{remaining}`, the money still missing. | Faltan para envío gratis |
+| `freeShippingRemaining` | text | Free-shipping bar below the threshold; keep it short, it shares one line with the bar on a phone. Placeholder: `{remaining}`, the money still missing. | Faltan para envío gratis |
+| `unitPriceLabel` | text | Price of one unit, shown lighter after the name of a line with two or more units, only when it fits on the name's last line (measured in the browser; otherwise it is left out). Placeholder: `{price}`, for example `$24.99`. | Precio por unidad |
+| `showSubtotal` | yes/no | Show the Subtotal row above Shipping and Total. Off by default: shipping is not added to the total, so Total is the same amount. | Mostrar subtotal |
+| `showPaymentNote` | yes/no | Show the payment note right under the Total. Hidden on the sent screen with the rest of the totals. | Mostrar nota de pago |
 | `subtotalLabel` | text | Label of the subtotal. | Subtotal |
 | `shippingLabel`, `shippingFreeValue`, `shippingPendingValue` | text | Label of the shipping row, and its value from the threshold on and below it. | Envío · Gratis · Se confirma por WhatsApp |
 | `totalLabel` | text | Label of the total. | Total |
 | `checkoutLabel` | text | Label of the checkout button (WhatsApp). | Botón finalizar compra |
 | `continueLabel` | text | Label of the button that closes the cart and keeps shopping. | Seguir comprando |
-| `paymentNote` | text | Payment note under the buttons. Placeholder: `{surcharge}`, the card surcharge in percent (from `store.yaml`). | Nota de pago |
+| `paymentNote` | text | Payment note under the Total, in small print (shown when `showPaymentNote` is on). Placeholder: `{surcharge}`, the card surcharge in percent (from `store.yaml`). | Nota de pago |
 | `checkoutPreparing` | text | Button text while a hosted checkout loads. | Preparando pago |
 | `checkoutFailedPrefix` | text | Text before the error when the checkout fails. | Prefijo de error |
 | `checkoutUnavailable` | text | Message when no checkout is connected. | Sin checkout |

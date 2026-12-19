@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  parseCartCopy,
+  parseCartSettings,
   parseWhatsAppSettings,
   readCartConfig,
 } from './browser-config';
@@ -38,9 +38,11 @@ const cartCopy = () => ({
   emptyLine2: 'Envío gratis desde {threshold}.',
 });
 
+const cartSwitches = () => ({ showSubtotal: false, showPaymentNote: true });
+
 const layoutData = () => ({
   whatsapp: JSON.stringify(whatsappBrowser()),
-  cartCopy: JSON.stringify(cartCopy()),
+  cartCopy: JSON.stringify({ ...cartCopy(), ...cartSwitches() }),
 });
 
 describe('readCartConfig', () => {
@@ -48,6 +50,7 @@ describe('readCartConfig', () => {
     expect(readCartConfig(layoutData())).toEqual({
       whatsapp: whatsappBrowser(),
       copy: cartCopy(),
+      switches: cartSwitches(),
     });
   });
 
@@ -129,22 +132,68 @@ describe('parseWhatsAppSettings', () => {
   );
 });
 
-describe('parseCartCopy', () => {
-  it('accepts the copy as text values', () => {
-    expect(parseCartCopy(JSON.stringify({ emptyLine1: 'Vacío.' }))).toEqual({
-      emptyLine1: 'Vacío.',
+describe('parseCartSettings', () => {
+  const text = (value: object) =>
+    JSON.stringify({ ...cartSwitches(), ...value });
+
+  it('accepts the copy as text values and the two switches as yes/no values', () => {
+    expect(parseCartSettings(text({ emptyLine1: 'Vacío.' }))).toEqual({
+      copy: { emptyLine1: 'Vacío.' },
+      switches: { showSubtotal: false, showPaymentNote: true },
     });
   });
 
-  it('refuses a value that is not text', () => {
-    expect(() => parseCartCopy('{"emptyLine1": 1}')).toThrow(
+  it('keeps the switches out of the copy', () => {
+    const { copy } = parseCartSettings(text({}));
+    expect(copy).toEqual({});
+  });
+
+  it.each([
+    [{ showSubtotal: true, showPaymentNote: false }],
+    [{ showSubtotal: false, showPaymentNote: true }],
+    [{ showSubtotal: true, showPaymentNote: true }],
+    [{ showSubtotal: false, showPaymentNote: false }],
+  ])('reads each switch for its own key: %j', (switches) => {
+    expect(parseCartSettings(JSON.stringify(switches)).switches).toEqual(
+      switches,
+    );
+  });
+
+  it.each(['showSubtotal', 'showPaymentNote'])(
+    'refuses %s when it is missing, text or a number',
+    (key) => {
+      const message = new RegExp(
+        `^data-cart-copy: "${key}" must be true or false$`,
+      );
+      const without = { ...cartSwitches(), [key]: undefined };
+      expect(() => parseCartSettings(JSON.stringify(without))).toThrow(message);
+      for (const value of ['true', 1, null]) {
+        expect(() =>
+          parseCartSettings(
+            JSON.stringify({ ...cartSwitches(), [key]: value }),
+          ),
+        ).toThrow(message);
+      }
+    },
+  );
+
+  it('refuses a copy value that is not text, a yes/no included', () => {
+    expect(() => parseCartSettings(text({ emptyLine1: 1 }))).toThrow(
+      /^data-cart-copy: "emptyLine1" must be a string$/,
+    );
+    expect(() => parseCartSettings(text({ emptyLine1: true }))).toThrow(
       /^data-cart-copy: "emptyLine1" must be a string$/,
     );
   });
 
   it('refuses an array', () => {
-    expect(() => parseCartCopy('["Vacío."]')).toThrow(
+    expect(() => parseCartSettings('["Vacío."]')).toThrow(
       /^data-cart-copy must hold a JSON object$/,
     );
+  });
+
+  it('keeps a key that is named like an Object member as copy', () => {
+    const parsed = parseCartSettings(text({ constructor: 'a', toString: 'b' }));
+    expect(parsed.copy).toEqual({ constructor: 'a', toString: 'b' });
   });
 });
