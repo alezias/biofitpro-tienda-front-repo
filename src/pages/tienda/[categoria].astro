@@ -44,8 +44,8 @@ const active = combos
   : { kind: 'category' as const, handle: collection.handle };
 ---
 
-<Layout title={`${collection.title}${fillStore(T.metaSuffix, values)}`} description={collection.description}>
-  <section data-reveal-group class="page-container pt-5 md:pt-6">
+<Layout motion="quick" title={`${collection.title}${fillStore(T.metaSuffix, values)}`} description={collection.description}>
+  <section class="page-container pt-5 md:pt-6">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}
       items={[

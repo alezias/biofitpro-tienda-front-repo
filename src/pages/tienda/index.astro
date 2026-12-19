@@ -21,8 +21,8 @@ const categories = collections.filter((c) => c.handle !== 'frontpage');
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 ---
 
-<Layout title={`${T.shopLabel}${fillStore(T.metaSuffix, values)}`}>
-  <section data-reveal-group class="page-container pt-5 md:pt-6">
+<Layout motion="quick" title={`${T.shopLabel}${fillStore(T.metaSuffix, values)}`}>
+  <section class="page-container pt-5 md:pt-6">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}
       items={[{ label: T.homeLabel, href: routes.home() }, { label: T.shopLabel }]}

@@ -6,9 +6,10 @@
  * address (?orden=, ?q=), so a shared link opens in the same order and with the same search.
  *
  * The HTML holds every card. The script filters the cards in place, with no request, and adds the
- * hidden class to the cards that are not shown. It shows the sort menu and the search field, and the search
- * clear button and the empty state when they are needed. Without JavaScript every product is shown, and the
- * sort menu and the search field stay hidden.
+ * hidden class to the cards that are not shown. The sort menu is rendered visible and the search field
+ * invisible, so each holds its space; the script only makes the search field visible and shows the search
+ * clear button and the empty state when they are needed. Without JavaScript every product is shown, and
+ * the markup hides the sort menu and the search field.
  */
 import {
   filterByQuery,
@@ -35,6 +36,8 @@ export interface ListingEnv {
 export const SEARCH_DEBOUNCE_MS = 250;
 
 const HIDDEN = 'hidden';
+/** The class that holds the search field's space while it is not shown. */
+const INVISIBLE = 'invisible';
 
 function pageSizeOf(raw: string | undefined): number {
   const size = Number(raw);
@@ -49,9 +52,6 @@ export function initListing(
   const grid = root.querySelector<HTMLElement>('[data-listing-grid]');
   if (!grid) return;
   const select = root.querySelector<HTMLSelectElement>('[data-listing-sort]');
-  const sortField = root.querySelector<HTMLElement>(
-    '[data-listing-sort-field]',
-  );
   const searchField = root.querySelector<HTMLElement>(
     '[data-listing-search-field]',
   );
@@ -138,8 +138,7 @@ export function initListing(
 
   if (select) select.value = mode;
   if (input) input.value = query;
-  sortField?.classList.remove(HIDDEN);
-  searchField?.classList.remove(HIDDEN);
+  searchField?.classList.remove(INVISIBLE);
   if (select) {
     select.addEventListener('change', () => {
       const value = select.value;

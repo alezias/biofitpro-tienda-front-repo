@@ -10,7 +10,7 @@ const OPTIONS = [
 
 /**
  * The listing markup the page renders: every card in catalog order, each with its search text, and the
- * controls hidden until the script runs.
+ * sort menu in place and the search field invisible until the script runs.
  */
 function listingMarkup(
   prices: readonly number[],
@@ -27,8 +27,8 @@ function listingMarkup(
     ([value, label]) => `<option value="${value}">${label}</option>`,
   ).join('');
   return `<div data-listing data-page-size="${pageSize}" data-count-template="Mostrando {shown} de {total} productos" data-query-count-one="{n} resultado para «{q}»" data-query-count-many="{n} resultados para «{q}»" data-empty-search="No encontramos productos para «{q}». Prueba con otra palabra.">
-    <div data-listing-sort-field class="hidden"><select data-listing-sort>${options}</select></div>
-    <div data-listing-search-field class="hidden"><form data-listing-search-form method="get" action="/tienda/"><input type="search" name="q" data-listing-search /><button type="button" data-listing-search-clear class="hidden">Borrar búsqueda</button></form></div>
+    <div data-listing-sort-field><select data-listing-sort>${options}</select></div>
+    <div data-listing-search-field class="invisible"><form data-listing-search-form method="get" action="/tienda/"><input type="search" name="q" data-listing-search /><button type="button" data-listing-search-clear class="hidden">Borrar búsqueda</button></form></div>
     <p data-listing-count>Mostrando ${prices.length} de ${prices.length} productos</p>
     <div data-listing-grid>${cards}</div>
     <div data-listing-empty class="hidden"><p data-listing-empty-text></p><div data-listing-empty-clear><button type="button">Borrar búsqueda</button></div></div>
@@ -130,10 +130,12 @@ describe('initListing: first page and load more', () => {
 });
 
 describe('initListing: sort', () => {
-  it('shows the sort menu once the script runs', () => {
+  it('leaves the sort menu as the markup has it: shown, with no hidden or invisible class', () => {
     const root = mountListing(PRICES);
+    const field = root.querySelector('[data-listing-sort-field]')!;
+    expect(field.className).toBe('');
     initListing(root);
-    expect(isHidden(root, '[data-listing-sort-field]')).toBe(false);
+    expect(field.className).toBe('');
   });
 
   it('orders the cards by price, lowest first, and shows the first 12 of that order', () => {
@@ -626,11 +628,12 @@ describe('initListing: the empty state and clearing the search', () => {
 });
 
 describe('initListing: the search field until the script runs', () => {
-  it('keeps the search field hidden in the markup, and shows it once the script runs', () => {
+  it('keeps the search field invisible in the markup, and makes it visible once the script runs', () => {
     const root = mountListing(PRICES, undefined, TEXTS);
-    expect(isHidden(root, '[data-listing-search-field]')).toBe(true);
+    const field = root.querySelector('[data-listing-search-field]')!;
+    expect(field.className).toBe('invisible');
     initListing(root);
-    expect(isHidden(root, '[data-listing-search-field]')).toBe(false);
+    expect(field.className).toBe('');
   });
 });
 

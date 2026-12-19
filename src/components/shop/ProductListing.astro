@@ -3,8 +3,9 @@
  * The product grid of a listing page: the sort menu, the search field, the result count, the cards (4
  * columns, 2 on mobile), the empty state of a search and "Ver más productos". The HTML holds every card
  * in catalog order, each with its search text. The script in src/lib/ui/listing.ts sorts and filters
- * them, shows the first page and reveals the controls that need it. The sort menu and the search field
- * start hidden, so without JavaScript the page shows every product with no controls.
+ * them, shows the first page and wires the controls. The sort menu is rendered in place, so it never pops
+ * in; the search field is rendered invisible, so its space is held until the script shows it. Without
+ * JavaScript the page shows every product and a rule in a noscript block hides both controls.
  */
 import type { Collection, Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
@@ -39,8 +40,16 @@ const total = products.length;
       data-query-count-many={copy.queryCount.many}
       data-empty-search={copy.emptySearch}
     >
+      <noscript>
+        <style is:inline>
+          [data-listing-sort-field],
+          [data-listing-search-field] {
+            display: none;
+          }
+        </style>
+      </noscript>
       <div class="flex flex-wrap items-center gap-3">
-        <div data-listing-sort-field class="hidden">
+        <div data-listing-sort-field>
           <div class="flex flex-wrap items-center gap-3">
             <label for="listing-sort" class="text-[15px] font-medium text-ink">
               {copy.sortLabel}
@@ -56,7 +65,7 @@ const total = products.length;
             </select>
           </div>
         </div>
-        <div data-listing-search-field class="hidden w-full sm:w-auto">
+        <div data-listing-search-field class="invisible w-full sm:w-auto">
           <form
             method="get"
             action={searchAction}

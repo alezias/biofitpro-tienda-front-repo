@@ -10,6 +10,9 @@ const SITE_PLACEHOLDER = 'https://biofitpro-store.pages.dev';
 // https://astro.build/config
 export default defineConfig({
   site: process.env.SITE_URL || SITE_PLACEHOLDER,
+  // Links opt in with data-astro-prefetch, so the cart, WhatsApp and other links are never prefetched. Astro
+  // already skips other origins and, unless a link asks for a tap, data-saver and slow connections.
+  prefetch: { prefetchAll: false },
   vite: {
     plugins: [tailwindcss()],
   },

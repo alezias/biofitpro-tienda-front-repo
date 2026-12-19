@@ -296,8 +296,9 @@ body.nav-open {
    pending, then shown, as they come into view (the ones already in view on load
    included) and removes the flag. The head script removes the flag after 3 s,
    so a script that never runs leaves everything visible. Each page sets its
-   intensity on <main>: calm (shop and product pages) moves 14 px over 500 ms,
-   rich (copy pages) 28 px over 700 ms. The delay of each element is set by the
+   intensity on <main>: calm (product pages) moves 14 px over 500 ms, rich
+   (copy pages) 28 px over 700 ms, quick (the Tienda pages, where only the grid
+   reveals) fades over 250 ms with no movement. The delay of each element is set by the
    script. */
 :root,
 [data-motion="calm"] {
@@ -307,6 +308,10 @@ body.nav-open {
 [data-motion="rich"] {
   --reveal-distance: 28px;
   --reveal-duration: 700ms;
+}
+[data-motion="quick"] {
+  --reveal-distance: 0px;
+  --reveal-duration: 250ms;
 }
 [data-reveal="pending"],
 .js-reveal [data-reveal]:not([data-reveal="shown"]),
