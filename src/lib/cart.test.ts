@@ -559,6 +559,36 @@ describe('migrateLegacyOrder', () => {
     localStorage.removeItem(LEGACY_ORDER_KEY);
   });
 
+  it('does nothing when reading the old key throws', () => {
+    const storage = {
+      getItem: () => {
+        throw new Error('denied');
+      },
+      setItem: vi.fn(),
+    };
+    expect(() => migrateLegacyOrder(NOW, storage)).not.toThrow();
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(lastOrders.get()).toEqual([]);
+  });
+
+  it('does nothing when the localStorage getter itself throws', () => {
+    const original = Object.getOwnPropertyDescriptor(
+      globalThis,
+      'localStorage',
+    );
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new Error('denied');
+      },
+    });
+    try {
+      expect(() => migrateLegacyOrder(NOW)).not.toThrow();
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    }
+  });
+
   it('names the old key', () => {
     expect(LEGACY_ORDER_KEY).toBe('biofitpro-last-order');
   });
