@@ -47,7 +47,7 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 
 ## Category accents and icons
 
-- The accent is a content field. Its values are fixed by the schema (`src/lib/commerce/schema.ts`): `default`, `kids`, `fem`, `masc`. Each accent has a color token pair: `--color-cat-kids` and `-soft`, and so on. `CategoryChip.astro` and `CategoryTiles.astro` map the accent to the tokens.
+- The accent is a content field. Its values are fixed by the schema (`src/lib/commerce/schema.ts`): `default`, `kids`, `fem`, `masc`. Each accent has a color token pair: `--color-cat-kids` and `-soft`, and so on. `CategoryTiles.astro` maps the accent to the tokens.
 - The icon is a content field too. Its values are the names in `ICON_NAMES` (`src/lib/commerce/icons.ts`): dumbbell, bolt, flame, curves, capsule, heart, shield, smile and leaf. `leaf` is the default. Each name has a drawing in `src/components/icons/icon-paths.ts`; `icon-paths.test.ts` fails when a name has none.
 
 ## Rebrand for another client
