@@ -32,3 +32,7 @@ When there are no required findings left:
 4. Otherwise, tell the Lead that the PR is cleared. The Lead merges the PR and tells the user.
 
 Judge a second Codex pass on the same PR the same way: ask again only when the new commits add behaviour the earlier pass did not review. A narrow fix to Codex's own findings is checked by you, with no second request.
+
+## Working copies
+
+Keep every working copy (hand-mutation copies, builds of a PR or of `main`) OUTSIDE the repo folder: in your scratchpad or `%TEMP%`, never under the repo root. A copy inside the main checkout (for example `.rv106`) carries its own `biome.json`, which makes Biome fail, so the pre-commit hook blocks every commit in the main checkout until it is gone. Delete the copy before you report.
