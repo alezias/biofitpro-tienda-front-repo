@@ -28,7 +28,7 @@ function listingMarkup(
   ).join('');
   return `<div data-listing data-page-size="${pageSize}" data-count-template="Mostrando {shown} de {total} productos" data-query-count-one="{n} resultado para «{q}»" data-query-count-many="{n} resultados para «{q}»" data-empty-search="No encontramos productos para «{q}». Prueba con otra palabra.">
     <div data-listing-sort-field class="hidden"><select data-listing-sort>${options}</select></div>
-    <form data-listing-search-form method="get" action="/tienda/"><input type="search" name="q" data-listing-search /><button type="button" data-listing-search-clear class="hidden">Borrar búsqueda</button></form>
+    <div data-listing-search-field class="hidden"><form data-listing-search-form method="get" action="/tienda/"><input type="search" name="q" data-listing-search /><button type="button" data-listing-search-clear class="hidden">Borrar búsqueda</button></form></div>
     <p data-listing-count>Mostrando ${prices.length} de ${prices.length} productos</p>
     <div data-listing-grid>${cards}</div>
     <div data-listing-empty class="hidden"><p data-listing-empty-text></p><div data-listing-empty-clear><button type="button">Borrar búsqueda</button></div></div>
@@ -319,6 +319,22 @@ function queryInAddress(): string | null {
   return new URL(window.location.href).searchParams.get('q');
 }
 
+/** The errors thrown by the listeners that `action` runs, so a listener that fails shows up in a test. */
+function errorsOf(action: () => void): unknown[] {
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    errors.push(event.error);
+    event.preventDefault();
+  };
+  window.addEventListener('error', onError);
+  try {
+    action();
+  } finally {
+    window.removeEventListener('error', onError);
+  }
+  return errors;
+}
+
 describe('initListing: the search in the address', () => {
   it('opens filtered by ?q=, with the field showing the text', () => {
     window.history.replaceState(null, '', '/tienda/?q=whey');
@@ -606,6 +622,167 @@ describe('initListing: the empty state and clearing the search', () => {
       'No encontramos productos para «whey|omega». Prueba con otra palabra.',
     );
     expect(countText(root)).toBe('0 resultados para «whey|omega»');
+  });
+});
+
+describe('initListing: the search field until the script runs', () => {
+  it('keeps the search field hidden in the markup, and shows it once the script runs', () => {
+    const root = mountListing(PRICES, undefined, TEXTS);
+    expect(isHidden(root, '[data-listing-search-field]')).toBe(true);
+    initListing(root);
+    expect(isHidden(root, '[data-listing-search-field]')).toBe(false);
+  });
+});
+
+/** Cards with their search text, in catalog order, and the extra markup after the grid. */
+function gridOnly(prices: readonly number[], extra = ''): HTMLElement {
+  const cards = prices
+    .map(
+      (price, index) =>
+        `<div data-listing-card data-index="${index}" data-price="${price}" data-search="${TEXTS[index]}"><span>Producto ${index}</span></div>`,
+    )
+    .join('');
+  document.body.innerHTML = `<div data-listing><div data-listing-grid>${cards}</div>${extra}</div>`;
+  return document.querySelector<HTMLElement>('[data-listing]')!;
+}
+
+const CLEAR_BUTTON =
+  '<button type="button" data-listing-search-clear class="hidden">Borrar búsqueda</button>';
+
+describe('initListing: markup with only the grid', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('lists the first 12 cards with no count, sort, search, pager or empty state', () => {
+    const root = gridOnly(PRICES);
+    expect(errorsOf(() => initListing(root))).toEqual([]);
+    expect(visibleOrder(root)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  });
+
+  it('filters by the query in the address with no count, empty state or search field', () => {
+    window.history.replaceState(null, '', '/tienda/?q=whey');
+    const root = gridOnly(PRICES);
+    expect(errorsOf(() => initListing(root))).toEqual([]);
+    expect(visibleOrder(root)).toEqual([0, 2, 5, 10, 14]);
+  });
+
+  it('empties the search from the clear button when there is no field', () => {
+    window.history.replaceState(null, '', '/tienda/?q=whey');
+    const root = gridOnly(PRICES, CLEAR_BUTTON);
+    initListing(root);
+    const clear = root.querySelector<HTMLButtonElement>(
+      '[data-listing-search-clear]',
+    )!;
+    expect(errorsOf(() => clear.click())).toEqual([]);
+    expect(window.location.search).toBe('');
+    expect(visibleOrder(root)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(isHidden(root, '[data-listing-search-clear]')).toBe(true);
+  });
+
+  it('keeps the clear button hidden when there is no field to hold text', () => {
+    const root = gridOnly(PRICES, CLEAR_BUTTON);
+    expect(errorsOf(() => initListing(root))).toEqual([]);
+    expect(isHidden(root, '[data-listing-search-clear]')).toBe(true);
+  });
+});
+
+describe('initListing: attributes the markup leaves out', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows an empty count when the page has no count template', () => {
+    const root = mountListing(PRICES, undefined, TEXTS);
+    root.removeAttribute('data-count-template');
+    initListing(root);
+    expect(countText(root)).toBe('');
+  });
+
+  it('shows an empty count for one product found when the page has no one form', () => {
+    window.history.replaceState(null, '', '/tienda/?q=Whey%20Monverd');
+    const root = mountListing(PRICES, undefined, TEXTS);
+    root.removeAttribute('data-query-count-one');
+    initListing(root);
+    expect(countText(root)).toBe('');
+  });
+
+  it('shows an empty count for several products found when the page has no many form', () => {
+    window.history.replaceState(null, '', '/tienda/?q=whey');
+    const root = mountListing(PRICES, undefined, TEXTS);
+    root.removeAttribute('data-query-count-many');
+    initListing(root);
+    expect(countText(root)).toBe('');
+  });
+
+  it('shows an empty message when the page has no empty-state template', () => {
+    window.history.replaceState(null, '', '/tienda/?q=xyz');
+    const root = mountListing(PRICES, undefined, TEXTS);
+    root.removeAttribute('data-empty-search');
+    initListing(root);
+    expect(emptyText(root)).toBe('');
+    expect(isEmptyShown(root)).toBe(true);
+  });
+
+  it('gives a card without a search text no words to match', () => {
+    window.history.replaceState(null, '', '/tienda/?q=stryker');
+    const root = mountListing(PRICES, undefined, TEXTS);
+    root.querySelector('[data-listing-card]')!.removeAttribute('data-search');
+    initListing(root);
+    expect(visibleOrder(root)).toEqual([]);
+    expect(countText(root)).toBe('0 resultados para «stryker»');
+  });
+
+  it('shows the text searched without the spaces around it', () => {
+    window.history.replaceState(null, '', '/tienda/?q=%20%20xyz%20%20');
+    const root = mountListing(PRICES, undefined, TEXTS);
+    initListing(root);
+    expect(emptyText(root)).toBe(
+      'No encontramos productos para «xyz». Prueba con otra palabra.',
+    );
+    expect(countText(root)).toBe('0 resultados para «xyz»');
+  });
+});
+
+describe('initListing: the address it writes', () => {
+  /** A history that records what the script writes, in place of the browser's. */
+  function recordingHistory(): {
+    history: Pick<History, 'replaceState' | 'state'>;
+    replaceState: ReturnType<typeof vi.fn>;
+  } {
+    const replaceState = vi.fn();
+    return { history: { state: null, replaceState }, replaceState };
+  }
+
+  it('writes the sort with an empty title and the state it was given', () => {
+    const { history, replaceState } = recordingHistory();
+    const root = mountListing(PRICES, undefined, TEXTS);
+    initListing(root, { location: window.location, history });
+    choose(root, 'price-asc');
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', expect.any(URL));
+    expect(new URL(String(replaceState.mock.lastCall?.[2])).search).toBe(
+      '?orden=price-asc',
+    );
+  });
+
+  it('writes the search with an empty title and the state it was given', () => {
+    const { history, replaceState } = recordingHistory();
+    const root = mountListing(PRICES, undefined, TEXTS);
+    initListing(root, { location: window.location, history });
+    searchInput(root).value = 'whey';
+    submitSearch(root);
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', expect.any(URL));
+    expect(new URL(String(replaceState.mock.lastCall?.[2])).search).toBe(
+      '?q=whey',
+    );
   });
 });
 

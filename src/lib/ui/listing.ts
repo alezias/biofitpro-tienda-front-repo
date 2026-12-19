@@ -6,9 +6,9 @@
  * address (?orden=, ?q=), so a shared link opens in the same order and with the same search.
  *
  * The HTML holds every card. The script filters the cards in place, with no request, and adds the
- * hidden class to the cards that are not shown. It shows the sort menu, the search clear button and the
- * empty state when they are needed. Without JavaScript every product is shown, and the search form
- * submits to the same page, which shows every product again.
+ * hidden class to the cards that are not shown. It shows the sort menu and the search field, and the search
+ * clear button and the empty state when they are needed. Without JavaScript every product is shown, and the
+ * sort menu and the search field stay hidden.
  */
 import {
   filterByQuery,
@@ -51,6 +51,9 @@ export function initListing(
   const select = root.querySelector<HTMLSelectElement>('[data-listing-sort]');
   const sortField = root.querySelector<HTMLElement>(
     '[data-listing-sort-field]',
+  );
+  const searchField = root.querySelector<HTMLElement>(
+    '[data-listing-search-field]',
   );
   const form = root.querySelector<HTMLFormElement>(
     '[data-listing-search-form]',
@@ -136,6 +139,7 @@ export function initListing(
   if (select) select.value = mode;
   if (input) input.value = query;
   sortField?.classList.remove(HIDDEN);
+  searchField?.classList.remove(HIDDEN);
   if (select) {
     select.addEventListener('change', () => {
       const value = select.value;

@@ -3,8 +3,8 @@
  * The product grid of a listing page: the sort menu, the search field, the result count, the cards (4
  * columns, 2 on mobile), the empty state of a search and "Ver más productos". The HTML holds every card
  * in catalog order, each with its search text. The script in src/lib/ui/listing.ts sorts and filters
- * them, shows the first page and reveals the controls that need it. The search form is a GET form, so it
- * also works as a link: without JavaScript it reloads the page with ?q=, and the page shows every product.
+ * them, shows the first page and reveals the controls that need it. The sort menu and the search field
+ * start hidden, so without JavaScript the page shows every product with no controls.
  */
 import type { Collection, Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
@@ -56,32 +56,34 @@ const total = products.length;
             </select>
           </div>
         </div>
-        <form
-          method="get"
-          action={searchAction}
-          role="search"
-          data-listing-search-form
-          class="flex w-full items-center gap-2 sm:w-auto"
-        >
-          <label for="listing-search" class="sr-only">{copy.searchLabel}</label>
-          <input
-            id="listing-search"
-            type="search"
-            name={SEARCH_PARAM}
-            data-listing-search
-            placeholder={copy.searchPlaceholder}
-            autocomplete="off"
-            enterkeyhint="search"
-            class="h-11 min-w-0 flex-1 rounded-md border border-border-input bg-surface-raised px-3 text-[15px] text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:shadow-focus sm:w-72 sm:flex-none [&::-webkit-search-cancel-button]:appearance-none"
-          />
-          <button
-            type="button"
-            data-listing-search-clear
-            class="hidden h-11 shrink-0 rounded-pill px-4 text-[15px] font-bold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:shadow-focus"
+        <div data-listing-search-field class="hidden w-full sm:w-auto">
+          <form
+            method="get"
+            action={searchAction}
+            role="search"
+            data-listing-search-form
+            class="flex items-center gap-2"
           >
-            {copy.clearSearchLabel}
-          </button>
-        </form>
+            <label for="listing-search" class="sr-only">{copy.searchLabel}</label>
+            <input
+              id="listing-search"
+              type="search"
+              name={SEARCH_PARAM}
+              data-listing-search
+              placeholder={copy.searchPlaceholder}
+              autocomplete="off"
+              enterkeyhint="search"
+              class="h-11 min-w-0 flex-1 rounded-md border border-border-input bg-surface-raised px-3 text-[15px] text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:shadow-focus sm:w-72 sm:flex-none [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            <button
+              type="button"
+              data-listing-search-clear
+              class="hidden h-11 shrink-0 rounded-pill px-4 text-[15px] font-bold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:shadow-focus"
+            >
+              {copy.clearSearchLabel}
+            </button>
+          </form>
+        </div>
       </div>
 
       <p data-listing-count aria-live="polite" class="mt-4 text-[15px] text-ink-muted">
