@@ -485,6 +485,26 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options, the products of a combo) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
 | `counts.*.one`, `counts.*.many` | text | Text for exactly one, and for any other number, e.g. "{n} sabor" and "{n} sabores". | Uno, varios |
 
+### `search.yaml` (`kind: "search"`): product search
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `openLabel` | text | Screen-reader name of the header button that opens the search. | Accesible: abrir búsqueda |
+| `closeLabel` | text | Screen-reader name of the button that closes the search. | Accesible: cerrar búsqueda |
+| `inputLabel` | text | Label of the search field, e.g. "Buscar productos". Screen readers read it; it may be hidden on screen. | Campo de búsqueda |
+| `placeholder` | text | Hint text inside the empty search field, e.g. "Buscar por producto, marca o categoría". | Texto del campo |
+| `escHint` | text | Key hint on the search field that closes it, e.g. "Esc". | Atajo para cerrar |
+| `clearLabel` | text | Screen-reader name of the button that empties the field. | Accesible: borrar búsqueda |
+| `resultsLabel` | text | Screen-reader name of the list of results. | Accesible: resultados |
+| `popularLabel` | text | Heading of the popular terms, shown while the field is empty, e.g. "Populares". | Título: populares |
+| `categoriesLabel` | text | Heading of the category links, shown while the field is empty, e.g. "Categorías". | Título: categorías |
+| `popular` | list of text (0 to 8) | Popular search terms, shown as buttons while the field is empty. Each is a non-empty text; the list may be empty. Examples: "proteína", "creatina". | Términos populares |
+| `emptyText` | text | Message when no product matches. Placeholder: `{q}`, the text the buyer typed, e.g. "No encontramos resultados para «{q}»." | Sin resultados |
+| `resultCount` | group | Result count in the heading of the results. Each has `one` and `many`; `{n}` becomes the number. | Conteo de resultados |
+| `resultCount.one`, `resultCount.many` | text | Text for exactly one, and for any other number, e.g. "{n} resultado" and "{n} resultados". | Uno, varios |
+| `viewAllLabel` | text | Link under the results to the full list. Placeholder: `{n}`, the number of results, e.g. "Ver todos los resultados ({n})". | Enlace: ver todos |
+| `minCharsHint` | text | Hint shown while fewer letters than the minimum are typed. Placeholder: `{min}`, the minimum, e.g. "Escribe al menos {min} letras". | Pista: escribe más letras |
+
 ### `sku.json`: SKU format (a data file, not in the collection)
 
 `src/data/settings/sku.json` stays a build-time data file: the content config and the commerce modules read it (`buildTimeFields` in the CMS). It is not a settings group and has no `kind`.

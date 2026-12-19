@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import { ICON_NAMES } from '../../lib/commerce/icons';
+import Icon from './Icon.astro';
 import { ICON_PATHS, type IconName, UI_ICON_NAMES } from './icon-paths';
 
 /** How many numbers each path command takes. A command may repeat its numbers. */
@@ -79,6 +81,10 @@ describe('icon set', () => {
     expect(ICON_PATHS[name].paths.length).toBeGreaterThan(0);
   });
 
+  it.each(UI_ICON_NAMES)('draws the interface icon %s', (name) => {
+    expect(ICON_PATHS[name].paths.length).toBeGreaterThan(0);
+  });
+
   it.each(Object.keys(ICON_PATHS) as IconName[])(
     'draws %s with well-formed path data',
     (name) => {
@@ -87,6 +93,33 @@ describe('icon set', () => {
       }
     },
   );
+
+  it.each(UI_ICON_NAMES)(
+    'renders the interface icon %s in the Icon component',
+    async (name) => {
+      const container = await AstroContainer.create();
+      const html = await container.renderToString(Icon, { props: { name } });
+      expect(
+        [...html.matchAll(/<path d="([^"]*)"/g)].map((match) => match[1]),
+      ).toEqual(ICON_PATHS[name].paths.map((path) => path.d));
+    },
+  );
+
+  it('draws the search icon as an outline: a ring and a handle', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Icon, {
+      props: { name: 'search' },
+    });
+    expect(html).toContain('fill="none"');
+    expect(html).toContain('stroke="currentColor"');
+    expect(html).toContain('viewBox="0 0 24 24"');
+    expect(
+      [...html.matchAll(/<path d="([^"]*)"/g)].map((match) => match[1]),
+    ).toEqual([
+      'M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0',
+      'M15.1 15.1L20 20',
+    ]);
+  });
 
   it('fills only the brand glyphs, WhatsApp and TikTok', () => {
     const filled = Object.entries(ICON_PATHS)

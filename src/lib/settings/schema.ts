@@ -254,6 +254,46 @@ const productCardSchema = z.object({
     ),
 });
 
+const searchSchema = z.object({
+  kind: kind('search'),
+  openLabel: text(
+    'Screen-reader name of the header button that opens the search.',
+  ),
+  closeLabel: text('Screen-reader name of the button that closes the search.'),
+  inputLabel: text(
+    'Label of the search field. Screen readers read it; it may be hidden on screen.',
+  ),
+  placeholder: text('Hint text inside the empty search field.'),
+  escHint: text('Key hint on the search field that closes it, e.g. "Esc".'),
+  clearLabel: text('Screen-reader name of the button that empties the field.'),
+  resultsLabel: text('Screen-reader name of the list of results.'),
+  popularLabel: text(
+    'Heading of the popular terms, shown while the field is empty.',
+  ),
+  categoriesLabel: text(
+    'Heading of the category links, shown while the field is empty.',
+  ),
+  popular: z
+    .array(z.string().trim().min(1))
+    .min(0)
+    .max(8)
+    .describe(
+      'Popular search terms, shown as buttons while the field is empty: 0 to 8, each a non-empty text, e.g. "proteína".',
+    ),
+  emptyText: text(
+    'Message when no product matches. Placeholder: {q}, the text the buyer typed.',
+  ),
+  resultCount: plural(
+    'Result count in the heading of the results, e.g. "{n} resultados".',
+  ),
+  viewAllLabel: text(
+    'Link under the results to the full list. Placeholder: {n}, the number of results.',
+  ),
+  minCharsHint: text(
+    'Hint shown while fewer letters than the minimum are typed. Placeholder: {min}, the minimum.',
+  ),
+});
+
 /** Every settings group. A file whose `kind` is not one of these is refused. */
 export const settingsSchema = z.discriminatedUnion('kind', [
   storeSchema,
@@ -265,6 +305,7 @@ export const settingsSchema = z.discriminatedUnion('kind', [
   navDrawerSchema,
   cartSchema,
   productCardSchema,
+  searchSchema,
 ]);
 
 /** One settings file, as the collection holds it: any of the groups above. */
