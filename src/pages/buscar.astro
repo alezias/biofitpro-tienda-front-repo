@@ -10,6 +10,7 @@ import ProductListing from '../components/shop/ProductListing.astro';
 import SearchBox from '../components/site/SearchBox.astro';
 import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
+import SearchIdle from '../components/site/SearchIdle.astro';
 import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
 import { routes } from '../lib/routes';
@@ -23,7 +24,9 @@ const products = await commerce.listProducts();
 const copy: SearchResultsCopy = {
   allLabel: T.allLabel,
   resultCount: T.resultCount,
+  shownLabel: T.shownLabel,
   emptyText: T.emptyText,
+  emptyLinkLabel: T.emptyLinkLabel,
   minCharsHint: T.minCharsHint,
   loadErrorText: T.loadErrorText,
   relevanceLabel: T.relevanceLabel,
@@ -45,22 +48,33 @@ const copy: SearchResultsCopy = {
     </section>
 
     <section data-results-region class="page-container min-h-[70vh] pb-12 pt-8 sm:pb-20">
-      <p data-search-summary aria-live="polite" class="mb-6 break-words text-lg font-semibold leading-7 text-ink">
-        {T.allLabel}
-      </p>
-      <ProductListing products={products} copy={listingCopy} announceCount={false} />
+      <ProductListing products={products} copy={listingCopy} showCount={false}>
+        <p slot="summary" data-search-summary aria-live="polite" class="min-w-0 grow break-words text-lg font-semibold leading-7 text-ink">
+          {T.allLabel}
+        </p>
+        <div slot="empty">
+          <p data-search-empty-text class="break-words text-[15px] font-medium leading-6 text-ink">
+            <a data-search-empty-link href={routes.shop()} class="font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-focus">{T.emptyLinkLabel}</a>
+          </p>
+          <div class="mt-6 grid gap-5">
+            <SearchIdle terms="links" />
+          </div>
+        </div>
+      </ProductListing>
     </section>
   </div>
 </Layout>
 
 <style is:global>
-  /* While the ranking is pending only the listing is hidden. The summary is the live region: it stays in
-     the accessibility tree and keeps its space, but is transparent, so its text is announced and not seen. */
+  /* While the ranking is pending only the listing is hidden. The summary sits in the listing's row, so it
+     is made visible again: it is the live region, it stays in the accessibility tree and keeps its space,
+     but is transparent, so its text is announced and not seen. */
   html[data-search-pending] [data-results-region] [data-listing] {
     visibility: hidden;
   }
   html[data-search-pending] [data-search-summary] {
     opacity: 0;
+    visibility: visible;
   }
 </style>
 

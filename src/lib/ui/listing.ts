@@ -8,8 +8,9 @@
  * are not shown, with no request. A page can narrow the list to some products: it dispatches
  * LISTING_HANDLES_EVENT on the root, with the handles to show as `detail`, in the order to show them. Then
  * only those products are listed, in that order, and the count, the pager and the sort work on them. An
- * empty list shows the empty state and hides the count; no list (null) shows every product again. Once
- * the listing is wired the root has `data-listing-ready` and says so with LISTING_READY_EVENT.
+ * empty list shows the empty state and hides the count and the sort menu; no list (null) shows every
+ * product again. Each render dispatches LISTING_COUNT_EVENT on the root, with what is shown. Once the
+ * listing is wired the root has `data-listing-ready` and says so with LISTING_READY_EVENT.
  *
  * The sort menu is rendered visible, so it holds its space. Without JavaScript every product is shown, and
  * the markup hides the sort menu.
@@ -47,6 +48,18 @@ export const LISTING_HANDLES_EVENT = 'listing:set-handles';
 export const LISTING_READY_ATTRIBUTE = 'data-listing-ready';
 export const LISTING_READY_EVENT = 'listing:ready';
 
+/**
+ * The event the root gets each time the listing renders. Its `detail` is a ListingCount: how many
+ * products are on screen, and how many the listing lists in all.
+ */
+export const LISTING_COUNT_EVENT = 'listing:count';
+
+/** What a listing shows: the products on screen, and the products it lists in all. */
+export interface ListingCount {
+  readonly shown: number;
+  readonly total: number;
+}
+
 const HIDDEN = 'hidden';
 
 function pageSizeOf(raw: string | undefined): number {
@@ -62,6 +75,9 @@ export function initListing(
   const grid = root.querySelector<HTMLElement>('[data-listing-grid]');
   if (!grid) return;
   const select = root.querySelector<HTMLSelectElement>('[data-listing-sort]');
+  const sortField = root.querySelector<HTMLElement>(
+    '[data-listing-sort-field]',
+  );
   const empty = root.querySelector<HTMLElement>('[data-listing-empty]');
   const count = root.querySelector<HTMLElement>('[data-listing-count]');
   const more = root.querySelector<HTMLElement>('[data-listing-more]');
@@ -104,8 +120,13 @@ export function initListing(
       });
       count.classList.toggle(HIDDEN, ordered.length === 0);
     }
+    sortField?.classList.toggle(HIDDEN, ordered.length === 0);
     empty?.classList.toggle(HIDDEN, ordered.length > 0);
     more?.classList.toggle(HIDDEN, shown >= ordered.length);
+    const counted: ListingCount = { shown, total: ordered.length };
+    root.dispatchEvent(
+      new CustomEvent<ListingCount>(LISTING_COUNT_EVENT, { detail: counted }),
+    );
   };
 
   if (select) {

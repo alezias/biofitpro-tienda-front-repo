@@ -4,10 +4,10 @@
  * categories, the result list with its "see all" link, and the template the script clones for each
  * result row. Shared by the header's panel and the inline bar.
  */
-import { commerce } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { searchIds } from '../../lib/ui/search-panel';
+import SearchIdle from './SearchIdle.astro';
 
 interface Props {
   idPrefix: string;
@@ -17,14 +17,7 @@ interface Props {
 
 const { idPrefix, class: wrapperClass } = Astro.props;
 const search = await getSettings('search');
-const categories = (await commerce.listCollections()).filter(
-  (c) => c.handle !== 'frontpage',
-);
 const ids = searchIds(idPrefix);
-
-const CHIP =
-  'inline-flex h-11 items-center whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus';
-const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em] text-ink-muted';
 ---
 
 <div class={wrapperClass}>
@@ -32,42 +25,11 @@ const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em
   <p data-search-empty hidden class="break-words pb-4 pt-2 text-[15px] font-medium text-ink"></p>
 
   <div data-search-idle class="grid gap-5">
-    {
-      search.popular.length > 0 && (
-        <section>
-          <h2 class={HEADING}>{search.popularLabel}</h2>
-          <ul class="flex flex-wrap gap-2">
-            {search.popular.map((term) => (
-              <li>
-                <button type="button" data-search-term={term} class={CHIP}>
-                  {term}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-    {
-      categories.length > 0 && (
-        <section>
-          <h2 class={HEADING}>{search.categoriesLabel}</h2>
-          <ul class="flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <li>
-                <a href={routes.category(category.handle)} class={CHIP}>
-                  {category.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <SearchIdle terms="buttons" />
   </div>
 
 
-  <div data-search-results hidden>
+  <div data-search-results hidden class="max-w-[640px]">
     <p data-search-count class="mb-2 text-[13px] font-semibold text-ink-muted"></p>
     <ul id={ids.listbox} role="listbox" data-search-list aria-label={search.resultsLabel} class="grid gap-1"></ul>
     <a

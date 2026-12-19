@@ -26,9 +26,11 @@ import {
 import { routes, SEARCH_PARAM } from '../routes';
 import { fill } from '../text';
 import {
+  LISTING_COUNT_EVENT,
   LISTING_HANDLES_EVENT,
   LISTING_READY_ATTRIBUTE,
   LISTING_READY_EVENT,
+  type ListingCount,
 } from './listing';
 import { sharedIndexLoader } from './search-panel';
 
@@ -71,13 +73,21 @@ export interface SearchResultsCopy {
   /** The line above the products when there is no search text. */
   readonly allLabel: string;
   readonly resultCount: { readonly one: string; readonly many: string };
+  /** The part of the line above the results that says how many are on screen. */
+  readonly shownLabel: string;
+  /** The message when no product matches. Its LINK_PLACEHOLDER is where the link to the shop goes. */
   readonly emptyText: string;
+  /** The words of that link. */
+  readonly emptyLinkLabel: string;
   readonly minCharsHint: string;
   /** The line shown when the ranking could not be applied in time and every product is listed. */
   readonly loadErrorText: string;
   /** The name of the first sort option while a text is searched. */
   readonly relevanceLabel: string;
 }
+
+/** The place in the empty message where the link goes. */
+export const LINK_PLACEHOLDER = '{link}';
 
 function isText(value: unknown): value is string {
   return typeof value === 'string';
@@ -98,12 +108,21 @@ export function parseResultsCopy(
     return null;
   }
   if (!isRecord(value) || !isRecord(value.resultCount)) return null;
-  const { allLabel, emptyText, minCharsHint, loadErrorText, relevanceLabel } =
-    value;
+  const {
+    allLabel,
+    shownLabel,
+    emptyText,
+    emptyLinkLabel,
+    minCharsHint,
+    loadErrorText,
+    relevanceLabel,
+  } = value;
   const { one, many } = value.resultCount;
   if (
     !isText(allLabel) ||
+    !isText(shownLabel) ||
     !isText(emptyText) ||
+    !isText(emptyLinkLabel) ||
     !isText(minCharsHint) ||
     !isText(loadErrorText) ||
     !isText(relevanceLabel) ||
@@ -115,7 +134,9 @@ export function parseResultsCopy(
   return {
     allLabel,
     resultCount: { one, many },
+    shownLabel,
     emptyText,
+    emptyLinkLabel,
     minCharsHint,
     loadErrorText,
     relevanceLabel,
@@ -148,32 +169,56 @@ export function rankedHandles(
 }
 
 /**
- * The line above the results: "Todos los productos" with no text, the reminder for a text that is too
- * short, and for a text the count ("1 resultado para «x»", "7 resultados para «x»"). Nothing for a text
- * that matched nothing, since the empty state speaks then. `total` is the number of matches.
+ * The line above the results, from what the listing shows: "Todos los productos" with no text, the
+ * reminder for a text that is too short, and for a text the count ("1 resultado para «x»", "7 resultados
+ * para «x»"). When not every product is on screen, the count of what is shown follows after a separator
+ * ("51 resultados para «x» · mostrando 12"). Nothing for a text that matched nothing, since the empty
+ * state speaks then.
  */
 export function summaryText(
   view: ResultsView,
-  total: number,
+  count: ListingCount,
   copy: SearchResultsCopy,
 ): string {
-  if (view.kind === 'all') return copy.allLabel;
   if (view.kind === 'hint') {
     return fill(copy.minCharsHint, { min: SEARCH_MIN_CHARS });
   }
-  if (total === 0) return '';
-  return fill(total === 1 ? copy.resultCount.one : copy.resultCount.many, {
-    n: total,
-    q: view.query,
-  });
+  if (view.kind === 'query' && count.total === 0) return '';
+  const base =
+    view.kind === 'all'
+      ? copy.allLabel
+      : fill(count.total === 1 ? copy.resultCount.one : copy.resultCount.many, {
+          n: count.total,
+          q: view.query,
+        });
+  if (count.shown >= count.total) return base;
+  return `${base} · ${fill(copy.shownLabel, { shown: count.shown })}`;
 }
 
-/** The message of the empty state, with the text searched in it. Nothing for a view that is not a text. */
+/**
+ * The empty message in two parts, the text before the link and the text after it, with the text
+ * searched in both. Empty for a view that is not a text.
+ */
+export function emptyParts(
+  view: ResultsView,
+  copy: SearchResultsCopy,
+): { readonly before: string; readonly after: string } {
+  if (view.kind !== 'query') return { before: '', after: '' };
+  const [before = '', after = ''] = copy.emptyText.split(LINK_PLACEHOLDER);
+  return {
+    before: fill(before, { q: view.query }),
+    after: fill(after, { q: view.query }),
+  };
+}
+
+/** The empty message as one text, with the words of the link in its place. Nothing for a view that is not a text. */
 export function emptyMessage(
   view: ResultsView,
   copy: SearchResultsCopy,
 ): string {
-  return view.kind === 'query' ? fill(copy.emptyText, { q: view.query }) : '';
+  if (view.kind !== 'query') return '';
+  const { before, after } = emptyParts(view, copy);
+  return `${before}${copy.emptyLinkLabel}${after}`;
 }
 
 /** One entry of the sort menu: its value and the text it shows. */
@@ -196,6 +241,22 @@ export function sortOptionTexts(
     view.kind === 'query' && option.value === 'popular'
       ? { value: option.value, label: relevanceLabel }
       : { value: option.value, label: option.label },
+  );
+}
+
+/**
+ * Puts the empty message in its line: the text before the link, the link (which keeps its address and
+ * its words from the page), then the text after it.
+ */
+function fillEmptyLine(
+  line: HTMLElement,
+  parts: { readonly before: string; readonly after: string },
+): void {
+  const link = line.querySelector<HTMLElement>('[data-search-empty-link]');
+  line.replaceChildren(
+    parts.before,
+    ...(link === null ? [] : [link]),
+    parts.after,
   );
 }
 
@@ -252,16 +313,21 @@ export async function initSearchResults(
   const view = resultsView(search);
   const summary = page.querySelector<HTMLElement>('[data-search-summary]');
   const input = page.querySelector<HTMLInputElement>('[data-search-input]');
-  /** Writes the line above the results. A text with no match is announced but not shown: the empty state speaks. */
-  const showSummary = (total: number): void => {
+  const listing = page.querySelector<HTMLElement>('[data-listing]');
+  /** Writes the line above the results from what the listing shows. A text with no match is announced but not shown: the empty state speaks. */
+  const showSummary = (count: ListingCount): void => {
     if (summary === null) return;
-    const noMatch = view.kind === 'query' && total === 0;
+    const noMatch = view.kind === 'query' && count.total === 0;
     const text = noMatch
       ? emptyMessage(view, copy)
-      : summaryText(view, total, copy);
+      : summaryText(view, count, copy);
     summary.textContent = text;
     summary.hidden = text === '';
     summary.classList.toggle('sr-only', noMatch);
+  };
+  /** The listing reports each render; the line above the results follows it, so the count is one line. */
+  const onListingCount = (event: Event): void => {
+    showSummary((event as CustomEvent<ListingCount>).detail);
   };
   const showLoadError = (): void => {
     if (summary === null) return;
@@ -273,7 +339,17 @@ export async function initSearchResults(
   if (input !== null && view.kind !== 'all')
     input.value = searchFromQuery(search);
   if (view.kind !== 'query') {
-    showSummary(0);
+    // Every product, or the reminder: the listing lists them all, and its count goes to the line above.
+    if (listing === null) {
+      showSummary({ shown: 0, total: 0 });
+    } else {
+      listing.addEventListener(LISTING_COUNT_EVENT, onListingCount);
+      if (listing.hasAttribute(LISTING_READY_ATTRIBUTE)) {
+        listing.dispatchEvent(
+          new CustomEvent(LISTING_HANDLES_EVENT, { detail: null }),
+        );
+      }
+    }
     release();
     return;
   }
@@ -285,7 +361,6 @@ export async function initSearchResults(
     options.timeoutMs ?? SEARCH_PENDING_TIMEOUT_MS,
   );
   const load = options.load ?? sharedIndexLoader(routes.searchIndex());
-  const listing = page.querySelector<HTMLElement>('[data-listing]');
   if (remaining === 0) {
     showLoadError();
     release();
@@ -314,10 +389,8 @@ export async function initSearchResults(
     return;
   }
 
-  const emptyLine = listing.querySelector<HTMLElement>(
-    '[data-listing-empty] p',
-  );
-  if (emptyLine !== null) emptyLine.textContent = emptyMessage(view, copy);
+  const emptyLine = page.querySelector<HTMLElement>('[data-search-empty-text]');
+  if (emptyLine !== null) fillEmptyLine(emptyLine, emptyParts(view, copy));
   const select = listing.querySelector<HTMLSelectElement>(
     '[data-listing-sort]',
   );
@@ -337,9 +410,9 @@ export async function initSearchResults(
     }
   }
   const handles = rankedHandles(index, view.query);
+  listing.addEventListener(LISTING_COUNT_EVENT, onListingCount);
   listing.dispatchEvent(
     new CustomEvent(LISTING_HANDLES_EVENT, { detail: handles }),
   );
-  showSummary(handles.length);
   release();
 }

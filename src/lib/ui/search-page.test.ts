@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Window } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../routes';
 
@@ -76,7 +75,7 @@ describe('the search page markup', () => {
       },
       {
         selector: 'html[data-search-pending] [data-search-summary]',
-        declarations: 'opacity: 0;',
+        declarations: 'opacity: 0; visibility: visible;',
       },
     ]);
     expect(page.match(/data-results-region/g)).toHaveLength(2);
@@ -84,37 +83,22 @@ describe('the search page markup', () => {
 
   it('keeps the live summary exposed to assistive technology while the results are pending', () => {
     const page = read('pages/buscar.astro');
-    const window = new Window();
-    const { document } = window;
-    document.documentElement.setAttribute(
-      'data-search-pending',
-      '1700000000123',
+    const rules = pendingRules(page);
+    const hiding = rules.filter((rule) =>
+      /visibility\s*:\s*hidden/.test(rule.declarations),
     );
-    document.body.innerHTML = `
-      <div data-search-page>
-        <section data-results-region>
-          <p data-search-summary aria-live="polite">Todos los productos</p>
-          <div data-listing><div data-listing-grid></div></div>
-        </section>
-      </div>`;
-    const summary = document.querySelector('[data-search-summary]')!;
-    const listing = document.querySelector('[data-listing]')!;
-    const hiding = pendingRules(page).filter((rule) =>
-      /visibility\s*:\s*hidden|display\s*:\s*none|content-visibility\s*:\s*hidden/.test(
-        rule.declarations,
-      ),
-    );
-    expect(hiding.length).toBeGreaterThan(0);
-    const hidden = hiding.flatMap((rule) => [
-      ...document.querySelectorAll(rule.selector),
+    expect(hiding.map((rule) => rule.selector)).toEqual([
+      'html[data-search-pending] [data-results-region] [data-listing]',
     ]);
-    expect(hidden).toContain(listing);
-    for (const element of hidden) expect(element.contains(summary)).toBe(false);
-    expect(summary.closest('[hidden]')).toBeNull();
-    expect(page).toMatch(
-      /<section data-results-region[^>]*>\s*<p data-search-summary aria-live="polite"/,
+    const showing = rules.filter((rule) =>
+      /visibility\s*:\s*visible/.test(rule.declarations),
     );
-    expect(page).toContain('<ProductListing products={products}');
+    expect(showing.map((rule) => rule.selector)).toEqual([
+      'html[data-search-pending] [data-search-summary]',
+    ]);
+    expect(page).toMatch(
+      /<ProductListing[^>]*>\s*<p slot="summary" data-search-summary aria-live="polite"/,
+    );
   });
 
   it('puts the inline search bar and the full listing on the page', () => {
@@ -132,22 +116,36 @@ describe('the search page markup', () => {
     expect(page).not.toMatch(/>\s*[A-ZÁÉÍÓÚ][a-záéíóúñ ]+\s*</);
   });
 
-  it('announces the count once: the summary line is the live region, the listing count is not', () => {
+  it('shows the count once, in the summary line that is the live region, with no count line of the listing', () => {
     const page = read('pages/buscar.astro');
-    expect(page).toContain('announceCount={false}');
-    expect(page).toContain('<p data-search-summary aria-live="polite"');
-    const listing = read('components/shop/ProductListing.astro');
-    expect(listing).toContain(
-      "aria-live={announceCount ? 'polite' : undefined}",
+    expect(page).toContain('showCount={false}');
+    expect(page).toContain(
+      '<p slot="summary" data-search-summary aria-live="polite"',
     );
-    expect(listing).toContain('announceCount = true');
+    expect(page.match(/aria-live/g)).toHaveLength(1);
+    const listing = read('components/shop/ProductListing.astro');
+    expect(listing).toContain('showCount = true');
+    expect(listing).toContain('showCount && (');
+    expect(listing).not.toContain('announceCount');
+  });
+
+  it('puts the summary line in the sort row, before the sort menu, and the empty state in its own slot', () => {
+    const listing = read('components/shop/ProductListing.astro');
+    expect(listing).toMatch(
+      /<div class="flex flex-wrap items-center gap-3">\s*<slot name="summary" \/>\s*<div data-listing-sort-field>/,
+    );
+    expect(listing).toContain('<slot name="empty">');
+    const page = read('pages/buscar.astro');
+    expect(page).toContain('<div slot="empty">');
+    expect(page).toContain('data-search-empty-link href={routes.shop()}');
+    expect(page).toContain('<SearchIdle terms="links" />');
   });
 
   it.each([
     ['pages/buscar.astro', 'data-search-summary'],
     [
       'components/shop/ProductListing.astro',
-      'class="break-words text-ink-muted">{emptyText}',
+      'class="break-words text-center text-ink-muted">{emptyText}',
     ],
     [
       'components/site/SearchBody.astro',

@@ -30,8 +30,14 @@ export const searchSchema = () =>
         ),
       })
       .describe('Line above the results, with its singular and plural forms.'),
+    shownLabel: text(
+      'Part of the line above the results that says how many are on screen, after the count when not every result is shown. {shown} is that number, e.g. "mostrando {shown}".',
+    ),
     emptyText: text(
-      'Message when no product matches. {q} is the text searched, e.g. "No encontramos resultados para «{q}». Prueba con otra palabra o mira toda la tienda."',
+      'Message when no product matches. {q} is the text searched and {link} is where the link to the whole shop goes, e.g. "No encontramos resultados para «{q}». Prueba con otra palabra o mira {link}." Keep {link} once.',
+    ),
+    emptyLinkLabel: text(
+      'Words of the link in the message, which goes to the whole shop, e.g. "toda la tienda".',
     ),
     minCharsHint: text(
       'Line shown instead of the result count while the text searched is too short; the page shows every product. {min} is the fewest letters, e.g. "Escribe al menos {min} letras para buscar."',

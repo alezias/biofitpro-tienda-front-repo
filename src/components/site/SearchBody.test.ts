@@ -83,6 +83,14 @@ describe('SearchBody', () => {
     expect(idsOf(html)).toEqual(['shop-search-listbox']);
   });
 
+  it('keeps the results to a column of 640 pixels, and the idle sections the full width', async () => {
+    const html = await render('x');
+    expect(openingTag(html, /data-search-results/)).toContain(
+      'class="max-w-[640px]"',
+    );
+    expect(openingTag(html, /data-search-idle/)).not.toContain('max-w');
+  });
+
   it('puts the class it is given on the wrapper of the sections, and none otherwise', async () => {
     expect(await render('x', 'mt-4')).toMatch(/^<div class="mt-4"/);
     expect(await render('x')).toMatch(/^<div>/);
