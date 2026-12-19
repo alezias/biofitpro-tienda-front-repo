@@ -2,6 +2,9 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import SectionHeading from './SectionHeading.astro';
 
+// Built from parts so Tailwind's source scan does not find the utility in this file.
+const emptyBefore = ['before:content-[', "''", ']'].join('');
+
 async function render(props: Record<string, unknown>): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(SectionHeading, { props });
@@ -63,7 +66,7 @@ describe('SectionHeading', () => {
   it('paints the eyebrow and the number in the primary and muted colors on a light band', async () => {
     const html = await render({ eyebrow: 'E', title: 'T', number: '01' });
     expect(openingTag(html, /^<p/)).toBe(
-      '<p class="inline-flex items-center gap-2 text-eyebrow font-bold uppercase before:size-2 before:rounded-pill before:bg-lime before:content-[\'\'] text-primary">',
+      `<p class="inline-flex items-center gap-2 text-eyebrow font-bold uppercase before:size-2 before:rounded-pill before:bg-lime ${emptyBefore} text-primary">`,
     );
     expect(html).toContain('<span class="text-ink-muted">01</span>');
   });
@@ -78,7 +81,7 @@ describe('SectionHeading', () => {
       inverse: true,
     });
     expect(openingTag(html, /^<p/)).toBe(
-      '<p class="inline-flex items-center gap-2 text-eyebrow font-bold uppercase before:size-2 before:rounded-pill before:bg-lime before:content-[\'\'] text-lime">',
+      `<p class="inline-flex items-center gap-2 text-eyebrow font-bold uppercase before:size-2 before:rounded-pill before:bg-lime ${emptyBefore} text-lime">`,
     );
     expect(html).toContain('<span class="text-on-inverse-muted">02</span>');
     expect(html).toContain(
