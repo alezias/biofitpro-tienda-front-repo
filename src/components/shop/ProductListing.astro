@@ -1,22 +1,29 @@
 ---
 /**
- * The product grid of a listing page: the sort menu, the result count, the cards (4 columns, 2 on
- * mobile) and "Ver más productos". The HTML holds every card in catalog order. The script in
- * src/lib/ui/listing.ts sorts them, shows the first page and reveals the controls that need it.
+ * The product grid of a listing page: the sort menu, the search field, the result count, the cards (4
+ * columns, 2 on mobile), the empty state of a search and "Ver más productos". The HTML holds every card
+ * in catalog order, each with its search text. The script in src/lib/ui/listing.ts sorts and filters
+ * them, shows the first page and reveals the controls that need it. The search form is a GET form, so it
+ * also works as a link: without JavaScript it reloads the page with ?q=, and the page shows every product.
  */
-import type { Product } from '../../lib/commerce';
+import type { Collection, Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
-import { LISTING_PAGE_SIZE } from '../../lib/catalog/listing';
+import { cardSearchText, LISTING_PAGE_SIZE } from '../../lib/catalog/listing';
+import { SEARCH_PARAM } from '../../lib/routes';
 import { fill } from '../../lib/text';
 import ProductCard from '../ProductCard.astro';
 import Button from '../ui/Button.astro';
 
 interface Props {
   products: Product[];
+  /** The store's categories. The search reads the titles of each product's categories, as the search panel does. */
+  categories: Collection[];
+  /** The address the search form submits to: the listing page itself. */
+  searchAction: string;
   copy: Page<'collection'>;
 }
 
-const { products, copy } = Astro.props;
+const { products, categories, searchAction, copy } = Astro.props;
 const total = products.length;
 ---
 
@@ -24,22 +31,57 @@ const total = products.length;
   total === 0 ? (
     <p class="py-10 text-center text-ink-muted sm:py-16">{copy.emptyCollection}</p>
   ) : (
-    <div data-listing data-page-size={LISTING_PAGE_SIZE} data-count-template={copy.resultCount}>
-      <div data-listing-sort-field class="hidden">
-        <div class="flex flex-wrap items-center gap-3">
-          <label for="listing-sort" class="text-[15px] font-medium text-ink">
-            {copy.sortLabel}
-          </label>
-          <select
-            id="listing-sort"
-            data-listing-sort
-            class="h-11 min-w-[220px] rounded-md border border-border-input bg-surface-raised px-3 text-[15px] text-ink focus-visible:outline-none focus-visible:shadow-focus"
-          >
-            {copy.sortOptions.map((option) => (
-              <option value={option.value}>{option.label}</option>
-            ))}
-          </select>
+    <div
+      data-listing
+      data-page-size={LISTING_PAGE_SIZE}
+      data-count-template={copy.resultCount}
+      data-query-count-one={copy.queryCount.one}
+      data-query-count-many={copy.queryCount.many}
+      data-empty-search={copy.emptySearch}
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <div data-listing-sort-field class="hidden">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="listing-sort" class="text-[15px] font-medium text-ink">
+              {copy.sortLabel}
+            </label>
+            <select
+              id="listing-sort"
+              data-listing-sort
+              class="h-11 min-w-[220px] rounded-md border border-border-input bg-surface-raised px-3 text-[15px] text-ink focus-visible:outline-none focus-visible:shadow-focus"
+            >
+              {copy.sortOptions.map((option) => (
+                <option value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </div>
         </div>
+        <form
+          method="get"
+          action={searchAction}
+          role="search"
+          data-listing-search-form
+          class="flex w-full items-center gap-2 sm:w-auto"
+        >
+          <label for="listing-search" class="sr-only">{copy.searchLabel}</label>
+          <input
+            id="listing-search"
+            type="search"
+            name={SEARCH_PARAM}
+            data-listing-search
+            placeholder={copy.searchPlaceholder}
+            autocomplete="off"
+            enterkeyhint="search"
+            class="h-11 min-w-0 flex-1 rounded-md border border-border-input bg-surface-raised px-3 text-[15px] text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:shadow-focus sm:w-72 sm:flex-none [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          <button
+            type="button"
+            data-listing-search-clear
+            class="hidden h-11 shrink-0 rounded-pill px-4 text-[15px] font-bold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:shadow-focus"
+          >
+            {copy.clearSearchLabel}
+          </button>
+        </form>
       </div>
 
       <p data-listing-count aria-live="polite" class="mt-4 text-[15px] text-ink-muted">
@@ -48,10 +90,22 @@ const total = products.length;
 
       <div data-listing-grid data-reveal class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
         {products.map((product, index) => (
-          <div data-listing-card data-index={index} data-price={product.price.amount}>
+          <div
+            data-listing-card
+            data-index={index}
+            data-price={product.price.amount}
+            data-search={cardSearchText(product, categories)}
+          >
             <ProductCard product={product} headingLevel={2} />
           </div>
         ))}
+      </div>
+
+      <div data-listing-empty class="hidden py-10 text-center sm:py-16">
+        <p data-listing-empty-text class="text-ink-muted"></p>
+        <div data-listing-empty-clear class="mt-4">
+          <Button variant="secondary" size="md">{copy.clearSearchLabel}</Button>
+        </div>
       </div>
 
       <div data-listing-more class="mt-10 hidden text-center">

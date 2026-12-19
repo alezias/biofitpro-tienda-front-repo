@@ -71,6 +71,11 @@ const active = combos
   </section>
 
   <section class="page-container pb-12 pt-6 sm:pb-20">
-    <ProductListing products={products} copy={T} />
+    <ProductListing
+      products={products}
+      categories={categories}
+      searchAction={routes.category(collection.handle)}
+      copy={T}
+    />
   </section>
 </Layout>
