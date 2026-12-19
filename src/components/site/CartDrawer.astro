@@ -60,13 +60,30 @@ const values = await getStoreValues();
 
   <div id="cart-lines" class="min-h-0 flex-1 overflow-y-auto px-6 pt-2"></div>
 
-  <div id="cart-sent" class="min-h-0 flex-1 overflow-y-auto px-6 pb-2 pt-6 text-center" hidden>
-    <span class="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
-      <Icon name="check" size={28} strokeWidth={2.2} />
-    </span>
-    <h3 id="cart-sent-title" tabindex="-1" class="text-[18px] font-bold text-ink focus-visible:outline-none">{cart.sentTitle}</h3>
+  <div id="cart-sent" class="min-h-0 flex-1 overflow-y-auto px-6 pb-2 pt-3 text-center" hidden>
+    <div class="flex items-center justify-center gap-2">
+      <span class="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+        <Icon name="check" size={14} strokeWidth={2.4} />
+      </span>
+      <h3 id="cart-sent-title" tabindex="-1" class="text-[17px] font-bold text-ink focus-visible:outline-none">{cart.sentTitle}</h3>
+    </div>
     <p id="cart-sent-ref" class="mt-2 inline-block rounded-md bg-tile px-2 py-0.5 font-mono text-[13px] font-bold text-ink"></p>
-    <p class="mt-2 text-[14px] leading-snug text-ink-muted">{cart.sentBody}</p>
+    <div class="mt-2 rounded-xl bg-tile px-3 py-2 text-left text-[13px] text-ink">
+      <ul id="cart-sent-lines"></ul>
+      <p id="cart-sent-more" class="text-ink-muted" hidden></p>
+      <div class="mt-1 flex items-center justify-between border-t border-line pt-1 font-bold">
+        <span>{cart.totalLabel}</span>
+        <span id="cart-sent-total"></span>
+      </div>
+    </div>
+    <p class="mt-2 text-[13px] leading-snug text-ink-muted">{cart.sentBody}</p>
+    <button
+      id="cart-restore"
+      type="button"
+      class="mx-auto mt-1 block min-h-6 rounded-sm px-2 py-1 text-[13px] text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
+    >
+      {cart.sentRestoreLabel}
+    </button>
   </div>
 
   <p id="cart-live" class="sr-only" role="status"></p>
@@ -90,7 +107,7 @@ const values = await getStoreValues();
         <span>{cart.totalLabel}</span>
         <span id="cart-total"></span>
       </div>
-      <p id="cart-payment-note" class="mt-1 text-right text-[11px] leading-snug text-ink-muted">
+      <p id="cart-payment-note" class="mt-1 text-right text-[12px] leading-snug text-ink-muted">
         {fillStore(cart.paymentNote, values)}
       </p>
     </div>
@@ -118,36 +135,19 @@ const values = await getStoreValues();
     >
       {cart.continueLabel}
     </button>
-    <button
-      id="cart-restore"
-      type="button"
-      class="mx-auto block min-h-6 rounded-sm px-2 py-1.5 text-[13px] text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
-      hidden
-    >
-      {cart.sentRestoreLabel}
-    </button>
-    <div id="cart-orders" class="mt-2 rounded-xl border border-line px-3 text-[12px] text-ink-muted" hidden>
-      <div id="cart-orders-latest" class="flex flex-wrap items-center justify-between gap-x-2">
-        <span id="cart-order-note-0" class="py-1"></span>
-        <div class="flex items-center gap-3">
-          <button
-            id="cart-orders-latest-open"
-            type="button"
-            class="min-h-6 shrink-0 rounded-sm px-1 py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
-          >
-            {cart.orderStatusLabel}
-          </button>
-          <button
-            id="cart-orders-toggle"
-            type="button"
-            class="min-h-6 shrink-0 rounded-sm py-1 text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
-            aria-expanded="false"
-            aria-controls="cart-orders-more"
-            hidden
-          ></button>
-        </div>
+    <div id="cart-orders" class="mt-2" hidden>
+      <div class="flex items-center justify-between px-0.5 pb-0.5 text-[11px] text-ink-muted">
+        <span id="cart-orders-heading">{cart.ordersHeading}</span>
+        <button
+          id="cart-orders-toggle"
+          type="button"
+          class="min-h-6 shrink-0 rounded-sm px-1 underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
+          aria-expanded="false"
+          aria-controls="cart-orders-list"
+          hidden
+        ></button>
       </div>
-      <div id="cart-orders-more" hidden></div>
+      <ul id="cart-orders-list" aria-labelledby="cart-orders-heading" class="rounded-xl border border-line px-3 text-[12px]"></ul>
     </div>
     <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-error"></p>
   </div>

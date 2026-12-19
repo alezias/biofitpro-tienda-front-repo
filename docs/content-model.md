@@ -509,16 +509,16 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `checkoutPreparing` | text | Button text while a hosted checkout loads. | Preparando pago |
 | `checkoutFailedPrefix` | text | Text before the error when the checkout fails. | Prefijo de error |
 | `checkoutUnavailable` | text | Message when no checkout is connected. | Sin checkout |
-| `sentTitle` | text | Title shown in the cart once the order has been sent to WhatsApp. | Pedido enviado: título |
-| `sentBody` | text | Text under the title and the order reference once the order has been sent. | Pedido enviado: texto |
+| `sentTitle` | text | Title shown in the cart once the order has been sent to WhatsApp, next to a small check icon. | Pedido enviado: título |
+| `sentSummaryMore` | text | Line under the first three lines of the order summary on the sent screen, when the order has more lines. Placeholder: `{count}`, how many lines are not listed. | Pedido enviado: y N más |
+| `sentBody` | text | Text under the order summary once the order has been sent. | Pedido enviado: texto |
 | `sentReopenLabel` | text | Label of the button that opens WhatsApp again with the same order message. | Abrir WhatsApp de nuevo |
-| `sentRestoreLabel` | text | Label of the small link that puts the sent order back in the cart. | Recuperar mi carrito |
-| `lastOrderNote` | text | Row of the newest order sent, shown for 24 hours under the cart buttons, with or without lines in the cart. Placeholders: `{ref}`, the order reference, and `{time}`, the local hour it was sent. | Último pedido |
-| `earlierOrderNote` | text | Row of an older order in the expanded list (up to two more, each kept 24 hours). Placeholders: `{ref}` and `{time}`, as in the last-order row. | Pedido anterior |
-| `orderStatusLabel` | text | Label of the link on each order row; it opens WhatsApp with a message that asks about that order and says it is not a new one. | Consultar pedido |
+| `sentRestoreLabel` | text | Label of the small link, directly under the sent text, that puts the sent order back in the cart. | Recuperar mi carrito |
+| `ordersHeading` | text | Small heading above the table of earlier orders under the cart buttons. The table lists the newest three orders (each kept 24 hours), one row each with the reference, the time and the status link; on the sent screen the order just sent is not listed. | Pedidos anteriores |
+| `orderStatusLabel` | text | Label of the link on each row of the earlier orders; it opens WhatsApp with a message that asks about that order and says it is not a new one. | Consultar pedido |
 | `ariaOrderStatus` | text | Accessible name of each order-row link. Placeholder: `{ref}`, the order reference. | Consultar pedido por WhatsApp |
-| `moreOrdersLabel` | text | Button that lists the older orders. Placeholder: `{count}`, how many there are. | Ver más pedidos |
-| `fewerOrdersLabel` | text | Button that hides the older orders again. | Ver menos pedidos |
+| `moreOrdersLabel` | text | Toggle at the right of the heading (only with two or more rows) that lists the hidden rows; the table starts with one row. Placeholder: `{count}`, how many there are. | Ver más pedidos |
+| `fewerOrdersLabel` | text | Toggle that hides those rows again. | Ver menos pedidos |
 
 ### `product-card.yaml` (`kind: "product-card"`): the product card
 

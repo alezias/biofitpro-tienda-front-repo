@@ -90,10 +90,10 @@ describe('saved orders', () => {
     lastOrders.set([]);
   });
 
-  it('keeps each order 24 hours, accepts a clock up to 5 minutes behind, and holds three', () => {
+  it('keeps each order 24 hours, accepts a clock up to 5 minutes behind, and holds four', () => {
     expect(LAST_ORDER_TTL_MS).toBe(24 * HOUR);
     expect(ORDER_FUTURE_SKEW_MS).toBe(5 * MINUTE);
-    expect(MAX_SAVED_ORDERS).toBe(3);
+    expect(MAX_SAVED_ORDERS).toBe(4);
   });
 
   it('saves the order and empties the cart', () => {
@@ -140,14 +140,60 @@ describe('saved orders', () => {
     expect(stamp).toBeLessThanOrEqual(Date.now());
   });
 
-  it('puts the newest order first and keeps only the newest three', () => {
+  it('puts the newest order first and keeps only the newest four', () => {
     placeOrder([line('a', 1)], 'R1', NOW);
     placeOrder([line('a', 1)], 'R2', NOW + MINUTE);
     placeOrder([line('a', 1)], 'R3', NOW + 2 * MINUTE);
-    expect(lastOrders.get().map((o) => o.ref)).toEqual(['R3', 'R2', 'R1']);
     placeOrder([line('a', 1)], 'R4', NOW + 3 * MINUTE);
-    expect(lastOrders.get().map((o) => o.ref)).toEqual(['R4', 'R3', 'R2']);
-    expect(storedRefs()).toEqual(['R4', 'R3', 'R2']);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual([
+      'R4',
+      'R3',
+      'R2',
+      'R1',
+    ]);
+    placeOrder([line('a', 1)], 'R5', NOW + 4 * MINUTE);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual([
+      'R5',
+      'R4',
+      'R3',
+      'R2',
+    ]);
+    expect(storedRefs()).toEqual(['R5', 'R4', 'R3', 'R2']);
+  });
+
+  it('replaces a duplicate reference in a full list without pushing the oldest out', () => {
+    for (const [i, ref] of ['R1', 'R2', 'R3', 'R4'].entries()) {
+      placeOrder([line('a', 1)], ref, NOW + i * MINUTE);
+    }
+    placeOrder([line('b', 2)], 'R2', NOW + 4 * MINUTE);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual([
+      'R2',
+      'R4',
+      'R3',
+      'R1',
+    ]);
+    expect(lastOrders.get()[0]?.lines).toEqual([line('b', 2)]);
+  });
+
+  it('still reads a list of three saved before the cap was raised, and adds a fourth', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(['R1', 'R2', 'R3'].map((ref) => order(ref, NOW))),
+    );
+    vi.resetModules();
+    const fresh = await import('./cart');
+    expect(fresh.lastOrders.get().map((o) => o.ref)).toEqual([
+      'R1',
+      'R2',
+      'R3',
+    ]);
+    fresh.placeOrder([line('a', 1)], 'R4', NOW + MINUTE);
+    expect(fresh.lastOrders.get().map((o) => o.ref)).toEqual([
+      'R4',
+      'R1',
+      'R2',
+      'R3',
+    ]);
   });
 
   it('replaces an older order that has the same reference, without using a slot twice', () => {
@@ -406,18 +452,27 @@ describe('parseLastOrders', () => {
 
   it('keeps no more than the cap, from the front of the list', () => {
     expect(
-      parse([valid('R1'), valid('R2'), valid('R3'), valid('R4')]).map(
-        (o) => o.ref,
-      ),
-    ).toEqual(['R1', 'R2', 'R3']);
+      parse([
+        valid('R1'),
+        valid('R2'),
+        valid('R3'),
+        valid('R4'),
+        valid('R5'),
+      ]).map((o) => o.ref),
+    ).toEqual(['R1', 'R2', 'R3', 'R4']);
   });
 
   it('counts the cap after the bad entries are dropped', () => {
     expect(
-      parse([{}, valid('R1'), valid('R2'), valid('R3'), valid('R4')]).map(
-        (o) => o.ref,
-      ),
-    ).toEqual(['R1', 'R2', 'R3']);
+      parse([
+        {},
+        valid('R1'),
+        valid('R2'),
+        valid('R3'),
+        valid('R4'),
+        valid('R5'),
+      ]).map((o) => o.ref),
+    ).toEqual(['R1', 'R2', 'R3', 'R4']);
   });
 
   it('loads saved orders when the page starts', async () => {
@@ -611,12 +666,17 @@ describe('migrateLegacyOrder', () => {
   });
 
   it('keeps the cap: a full list leaves the old order out', () => {
-    lastOrders.set([legacy('A', NOW), legacy('B', NOW), legacy('C', NOW)]);
+    lastOrders.set([
+      legacy('A', NOW),
+      legacy('B', NOW),
+      legacy('C', NOW),
+      legacy('D', NOW),
+    ]);
     migrateLegacyOrder(
       NOW,
       legacyStorage(JSON.stringify(legacy('OLD1', NOW - HOUR))),
     );
-    expect(lastOrders.get().map((o) => o.ref)).toEqual(['A', 'B', 'C']);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['A', 'B', 'C', 'D']);
   });
 
   it('does not add the old order twice when the list already has its reference', () => {

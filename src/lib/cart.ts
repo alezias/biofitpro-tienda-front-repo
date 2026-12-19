@@ -51,8 +51,8 @@ export const LAST_ORDER_TTL_MS = 24 * 60 * 60 * 1000;
 /** How far ahead of the clock a saved order may be dated before it counts as invalid (5 minutes). */
 export const ORDER_FUTURE_SKEW_MS = 5 * 60 * 1000;
 
-/** How many orders are kept: a newer one pushes the oldest out. */
-export const MAX_SAVED_ORDERS = 3;
+/** How many orders are kept: the one just sent and the three before it. A newer one pushes the oldest out. */
+export const MAX_SAVED_ORDERS = 4;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -154,7 +154,7 @@ export function forgetExpiredOrders(now: number = Date.now()): void {
 
 /**
  * Saves the lines as the newest order under `ref`, then empties the cart. The list keeps the newest
- * three fresh orders; an older order with the same reference is replaced.
+ * four fresh orders; an older order with the same reference is replaced.
  */
 export function placeOrder(
   lines: readonly CartLine[],
