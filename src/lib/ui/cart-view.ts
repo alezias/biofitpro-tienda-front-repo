@@ -5,6 +5,7 @@
  * before they reach markup.
  */
 
+import type { LastOrder } from '../cart';
 import { variantLabel } from '../catalog/variant';
 import type { CartCopy } from '../checkout/browser-config';
 import { shippingStatus, thresholdText } from '../checkout/shipping';
@@ -16,6 +17,10 @@ export interface CartViewOptions {
   copy: CartCopy;
   /** The subtotal in dollars from which shipping is free. */
   threshold: number;
+  /** The last order sent to WhatsApp while it is still fresh. */
+  lastOrder?: LastOrder;
+  /** True from the click that sent the order until the cart changes or reopens: the sent panel replaces the lines. */
+  sent?: boolean;
 }
 
 /** What the cart shows in its header, bar and totals, computed from the lines. */
@@ -83,9 +88,15 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
     </div>`;
 }
 
-function emptyHtml(copy: CartCopy, threshold: number): string {
+/** The empty-cart message. `compact` trims its padding, so the last-order line fits under it on a short screen. */
+function emptyHtml(
+  copy: CartCopy,
+  threshold: number,
+  compact: boolean,
+): string {
   const line2 = fill(copy.emptyLine2, { threshold: thresholdText(threshold) });
-  return `<p class="py-16 text-center text-[15px] text-ink-muted">${escapeHtml(copy.emptyLine1)}<br />${escapeHtml(line2)}</p>`;
+  const padding = compact ? 'py-3' : 'py-16';
+  return `<p class="${padding} text-center text-[15px] text-ink-muted">${escapeHtml(copy.emptyLine1)}<br />${escapeHtml(line2)}</p>`;
 }
 
 /** The element with the id. Throws when the drawer markup lacks it, so a missing part fails at once. */
@@ -103,7 +114,19 @@ export function bindClear(doc: Document, clear: () => void): void {
   });
 }
 
-/** Shows the cart: the header count, the lines, the free-shipping bar, the totals and the checkout button. */
+/** The last-order line as markup: the note with the reference in bold. The reference comes from storage, so it is escaped. */
+function lastOrderNoteHtml(copy: CartCopy, ref: string): string {
+  return fill(escapeHtml(copy.lastOrderNote), {
+    ref: `<strong class="font-bold text-ink">${escapeHtml(ref)}</strong>`,
+  });
+}
+
+/**
+ * Shows the cart: the header count, the lines, the free-shipping bar, the totals and the checkout button.
+ * Right after an order was sent (`sent`, empty cart, a last order) the sent panel and its buttons take the
+ * place of the bar, the lines, the totals and the checkout button. Later, while the cart is empty and the
+ * last order is fresh, one line under "Seguir comprando" offers to reopen it.
+ */
 export function renderCart(
   doc: Document,
   lines: readonly CartLine[],
@@ -111,6 +134,9 @@ export function renderCart(
 ): void {
   const { copy, threshold } = options;
   const totals = cartTotals(lines, threshold);
+  const empty = lines.length === 0;
+  const sentOrder = empty && options.sent ? options.lastOrder : undefined;
+  const earlierOrder = empty && !sentOrder ? options.lastOrder : undefined;
 
   const count = byId(doc, 'cart-count');
   count.textContent = String(totals.count);
@@ -119,7 +145,7 @@ export function renderCart(
 
   byId(doc, 'cart-lines').innerHTML = lines.length
     ? lines.map((line) => lineHtml(line, copy)).join('')
-    : emptyHtml(copy, threshold);
+    : emptyHtml(copy, threshold, earlierOrder !== undefined);
 
   byId(doc, 'cart-shipping-text').textContent = shippingBarText(totals, copy);
   byId(doc, 'cart-shipping-fill').style.width =
@@ -132,8 +158,34 @@ export function renderCart(
     : copy.shippingPendingValue;
   byId(doc, 'cart-total').textContent = money;
 
-  (byId(doc, 'cart-checkout') as HTMLButtonElement).disabled =
-    lines.length === 0;
+  (byId(doc, 'cart-checkout') as HTMLButtonElement).disabled = empty;
+
+  const sentView = sentOrder !== undefined;
+  for (const id of [
+    'cart-shipping',
+    'cart-lines',
+    'cart-totals',
+    'cart-checkout',
+  ]) {
+    byId(doc, id).hidden = sentView;
+  }
+  for (const id of ['cart-sent', 'cart-reopen', 'cart-restore']) {
+    byId(doc, id).hidden = !sentView;
+  }
+  byId(doc, 'cart-sent-ref').textContent = sentOrder?.ref ?? '';
+  byId(doc, 'cart-live').textContent = sentOrder
+    ? `${copy.sentTitle} ${sentOrder.ref}`
+    : '';
+
+  byId(doc, 'cart-last').hidden = earlierOrder === undefined;
+  byId(doc, 'cart-last-text').innerHTML = earlierOrder
+    ? lastOrderNoteHtml(copy, earlierOrder.ref)
+    : '';
+}
+
+/** Moves focus to the sent panel's title, so a screen reader reads it where the lines were. */
+export function focusSentTitle(doc: Document): void {
+  byId(doc, 'cart-sent-title').focus();
 }
 
 /**

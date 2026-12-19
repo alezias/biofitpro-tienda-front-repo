@@ -1,12 +1,19 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addLine, cartLines, clearCart, setQuantity } from '../cart';
+import {
+  addLine,
+  cartLines,
+  clearCart,
+  type LastOrder,
+  setQuantity,
+} from '../cart';
 import type { CartCopy } from '../checkout/browser-config';
 import type { CartLine } from '../commerce/types';
 import {
   bindClear,
   byId,
   cartTotals,
+  focusSentTitle,
   lineChange,
   lineFromControl,
   lineHtml,
@@ -40,6 +47,13 @@ const copy: CartCopy = {
   checkoutPreparing: 'Preparando pedido…',
   checkoutFailedPrefix: 'No se pudo completar el pedido: ',
   checkoutUnavailable: 'El pedido no está disponible en este momento.',
+  sentTitle: '¡Pedido listo en WhatsApp!',
+  sentBody:
+    'Envía el mensaje en WhatsApp y te confirmamos stock, envío y pago por ese chat.',
+  sentReopenLabel: 'Abrir WhatsApp de nuevo',
+  sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
+  lastOrderNote: 'Último pedido {ref}',
+  lastOrderReopenLabel: 'Abrir en WhatsApp',
 };
 const view = { copy, threshold: 30 };
 
@@ -47,13 +61,20 @@ const MARKUP = `
   <span id="cart-count" class="hidden"></span>
   <button id="cart-clear" type="button" class="hidden"></button>
   <button id="cart-close" type="button"></button>
-  <div id="cart-shipping-text"></div>
-  <div id="cart-shipping-fill" style="width: 0%"></div>
+  <div id="cart-shipping"><p id="cart-shipping-text"></p><div id="cart-shipping-fill" style="width: 0%"></div></div>
   <div id="cart-lines"></div>
-  <span id="cart-subtotal"></span>
-  <span id="cart-shipping-value"></span>
-  <span id="cart-total"></span>
-  <button id="cart-checkout" type="button"></button>`;
+  <div id="cart-sent" hidden><h3 id="cart-sent-title" tabindex="-1"></h3><p id="cart-sent-ref"></p></div>
+  <p id="cart-live" role="status"></p>
+  <div id="cart-totals">
+    <span id="cart-subtotal"></span>
+    <span id="cart-shipping-value"></span>
+    <span id="cart-total"></span>
+  </div>
+  <button id="cart-checkout" type="button"></button>
+  <button id="cart-reopen" type="button" hidden></button>
+  <button id="cart-continue" type="button"></button>
+  <button id="cart-restore" type="button" hidden></button>
+  <div id="cart-last" hidden><span id="cart-last-text"></span><button id="cart-last-open" type="button"></button></div>`;
 
 const line = (
   variantId: string,
@@ -260,6 +281,172 @@ describe('cart drawer view', () => {
       ),
     ).toEqual(['a', 'b']);
     expect(box.textContent).not.toContain(',');
+  });
+});
+
+const order = (ref = 'BF-1219-K7QX'): LastOrder => ({
+  ref,
+  lines: [line('a', 19)],
+  createdAt: 1,
+});
+const isHidden = (id: string) => byId(document, id).hidden;
+const SENT_PARTS = ['cart-sent', 'cart-reopen', 'cart-restore'];
+const CART_PARTS = [
+  'cart-shipping',
+  'cart-lines',
+  'cart-totals',
+  'cart-checkout',
+];
+
+describe('cart drawer view after an order was sent', () => {
+  beforeEach(() => {
+    clearCart();
+    document.body.innerHTML = MARKUP;
+  });
+
+  it('shows the sent panel, with the reference, in place of the bar, the lines, the totals and the checkout button', () => {
+    renderCart(document, [], { ...view, lastOrder: order(), sent: true });
+    for (const id of SENT_PARTS) expect(isHidden(id)).toBe(false);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(true);
+    expect(text('cart-sent-ref')).toBe('BF-1219-K7QX');
+    expect(isHidden('cart-last')).toBe(true);
+    expect(text('cart-last-text')).toBe('');
+  });
+
+  it('shows the badge at zero: hidden, with the count 0', () => {
+    renderCart(document, [], { ...view, lastOrder: order(), sent: true });
+    expect(text('cart-count')).toBe('0');
+    expect(byId(document, 'cart-count').classList.contains('hidden')).toBe(
+      true,
+    );
+  });
+
+  it('announces the title and the reference in the live region', () => {
+    renderCart(document, [], {
+      ...view,
+      lastOrder: order('BF-0101-AAAA'),
+      sent: true,
+    });
+    expect(text('cart-live')).toBe('¡Pedido listo en WhatsApp! BF-0101-AAAA');
+  });
+
+  it('moves focus to the title of the sent panel', () => {
+    renderCart(document, [], { ...view, lastOrder: order(), sent: true });
+    focusSentTitle(document);
+    expect(document.activeElement).toBe(byId(document, 'cart-sent-title'));
+  });
+
+  it('shows the cart, not the sent panel, once the cart has lines again', () => {
+    addLine(line('a', 19));
+    renderCart(document, cartLines.get(), {
+      ...view,
+      lastOrder: order(),
+      sent: true,
+    });
+    for (const id of SENT_PARTS) expect(isHidden(id)).toBe(true);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    expect(isHidden('cart-last')).toBe(true);
+    expect(text('cart-live')).toBe('');
+  });
+
+  it('shows no sent panel when there is no last order to show', () => {
+    renderCart(document, [], { ...view, sent: true });
+    for (const id of SENT_PARTS) expect(isHidden(id)).toBe(true);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    expect(text('cart-live')).toBe('');
+    expect(text('cart-sent-ref')).toBe('');
+  });
+
+  it('hides the sent panel again when the view is shown without sent', () => {
+    renderCart(document, [], { ...view, lastOrder: order(), sent: true });
+    renderCart(document, [], { ...view, lastOrder: order(), sent: false });
+    for (const id of SENT_PARTS) expect(isHidden(id)).toBe(true);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    expect(text('cart-live')).toBe('');
+    expect(text('cart-sent-ref')).toBe('');
+  });
+});
+
+describe('cart drawer view with a last order', () => {
+  beforeEach(() => {
+    clearCart();
+    document.body.innerHTML = MARKUP;
+  });
+
+  it('shows the last-order line while the cart is empty, with the reference in bold', () => {
+    renderCart(document, [], { ...view, lastOrder: order() });
+    expect(isHidden('cart-last')).toBe(false);
+    expect(text('cart-last-text')).toBe('Último pedido BF-1219-K7QX');
+    expect(byId(document, 'cart-last-text').innerHTML).toBe(
+      'Último pedido <strong class="font-bold text-ink">BF-1219-K7QX</strong>',
+    );
+    for (const id of SENT_PARTS) expect(isHidden(id)).toBe(true);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+  });
+
+  it('trims the empty message padding only while the last-order line shows', () => {
+    renderCart(document, [], view);
+    expect(
+      byId(document, 'cart-lines').querySelector('p')?.className,
+    ).toContain('py-16');
+    renderCart(document, [], { ...view, lastOrder: order() });
+    const paragraph = byId(document, 'cart-lines').querySelector('p');
+    expect(paragraph?.className).toBe(
+      'py-3 text-center text-[15px] text-ink-muted',
+    );
+    expect(paragraph?.className).not.toContain('py-16');
+  });
+
+  it('keeps the empty cart as it is: the empty message, a disabled checkout, the bar', () => {
+    renderCart(document, [], { ...view, lastOrder: order() });
+    expect(text('cart-lines')).toContain('Tu carrito está vacío.');
+    expect(
+      (byId(document, 'cart-checkout') as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(text('cart-shipping-text')).toBe('Te faltan $30 para envío gratis');
+  });
+
+  it('hides the line as soon as the cart has a line', () => {
+    addLine(line('a', 19));
+    renderCart(document, cartLines.get(), { ...view, lastOrder: order() });
+    expect(isHidden('cart-last')).toBe(true);
+    expect(text('cart-last-text')).toBe('');
+  });
+
+  it('shows no line when there is no last order', () => {
+    renderCart(document, [], view);
+    expect(isHidden('cart-last')).toBe(true);
+    expect(text('cart-last-text')).toBe('');
+  });
+
+  it('writes the reference as text, never as markup', () => {
+    renderCart(document, [], {
+      ...view,
+      lastOrder: order('<img src=x onerror="alert(1)">'),
+    });
+    expect(byId(document, 'cart-last-text').querySelector('img')).toBeNull();
+    expect(text('cart-last-text')).toBe(
+      'Último pedido <img src=x onerror="alert(1)">',
+    );
+  });
+
+  it('writes the copy as text too, with only the reference in bold', () => {
+    renderCart(document, [], {
+      copy: { ...copy, lastOrderNote: '<b>Último</b> {ref} & {ref}' },
+      threshold: 30,
+      lastOrder: order('BF-0101-AAAA'),
+    });
+    expect(byId(document, 'cart-last-text').querySelector('b')).toBeNull();
+    expect(text('cart-last-text')).toBe(
+      '<b>Último</b> BF-0101-AAAA & BF-0101-AAAA',
+    );
+  });
+
+  it('shows the last-order line again after the sent panel is left', () => {
+    renderCart(document, [], { ...view, lastOrder: order(), sent: true });
+    expect(isHidden('cart-last')).toBe(true);
+    renderCart(document, [], { ...view, lastOrder: order(), sent: false });
+    expect(isHidden('cart-last')).toBe(false);
   });
 });
 
