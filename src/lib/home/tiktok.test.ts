@@ -4,7 +4,9 @@ import {
   type IntersectionObserverFactory,
   loadEmbedScript,
   observeOnce,
+  onEmbedLoaded,
   TIKTOK_EMBED_SRC,
+  TIKTOK_NEAR_MARGIN,
 } from './tiktok';
 
 type Callback = (entries: IntersectionObserverEntry[]) => void;
@@ -42,13 +44,14 @@ function entry(isIntersecting: boolean): IntersectionObserverEntry {
 }
 
 describe('observeOnce', () => {
-  it('observes the target with a 200 px margin and waits until it is near', () => {
+  it('observes the target with a 1200 px margin and waits until it is near', () => {
     const target = document.createElement('div');
     const onNear = vi.fn();
     const { Observer, state } = fakeObserver();
     observeOnce(target, onNear, Observer);
     expect(state.observed).toEqual([target]);
-    expect(state.options).toEqual({ rootMargin: '200px 0px' });
+    expect(state.options).toEqual({ rootMargin: '1200px 0px' });
+    expect(TIKTOK_NEAR_MARGIN).toBe('1200px 0px');
     expect(onNear).not.toHaveBeenCalled();
   });
 
@@ -97,5 +100,96 @@ describe('loadEmbedScript', () => {
     expect((appended[0] as HTMLScriptElement).getAttribute('src')).toBe(
       'https://example.test/embed.js',
     );
+  });
+});
+
+describe('onEmbedLoaded', () => {
+  /** A card as the page has it before the embed script runs. It stays out of the document, so happy-dom never tries to load its frames. */
+  function makeCard(): HTMLElement {
+    const card = document.createElement('div');
+    card.append(document.createElement('blockquote'));
+    return card;
+  }
+
+  /** A frame with the given address, or none when `src` is undefined. */
+  function makeFrame(src?: string): HTMLIFrameElement {
+    const frame = document.createElement('iframe');
+    if (src !== undefined) frame.setAttribute('src', src);
+    return frame;
+  }
+
+  /** Waits for MutationObserver callbacks, which run as microtasks. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('calls onLoaded once the frame that the script adds has loaded its page', async () => {
+    const card = makeCard();
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded);
+    const frame = makeFrame('https://www.tiktok.com/embed/@biofitpro.ec');
+    card.querySelector('blockquote')?.append(frame);
+    await settle();
+    expect(onLoaded).not.toHaveBeenCalled();
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it('watches a frame that is already in the card', () => {
+    const card = makeCard();
+    const frame = makeFrame('https://www.tiktok.com/embed/@biofitpro.ec');
+    card.append(frame);
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['no address', undefined],
+    ['an empty address', ''],
+    ['about:blank', 'about:blank'],
+  ])('ignores the load of a frame with %s', (_, src) => {
+    const card = makeCard();
+    const frame = makeFrame(src);
+    card.append(frame);
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded);
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).not.toHaveBeenCalled();
+    frame.setAttribute('src', 'https://www.tiktok.com/embed/@biofitpro.ec');
+    frame.dispatchEvent(new Event('load'));
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it('listens to each frame once, observes the whole card, and stops watching once loaded', () => {
+    const card = makeCard();
+    const frame = makeFrame('https://www.tiktok.com/embed/@biofitpro.ec');
+    card.append(frame);
+    const listen = vi.spyOn(frame, 'addEventListener');
+    const state: {
+      callback: (() => void) | undefined;
+      options: MutationObserverInit | undefined;
+      disconnected: number;
+    } = { callback: undefined, options: undefined, disconnected: 0 };
+    const Observer = class {
+      constructor(callback: () => void) {
+        state.callback = callback;
+      }
+      observe(_target: Node, options: MutationObserverInit) {
+        state.options = options;
+      }
+      disconnect() {
+        state.disconnected += 1;
+      }
+    };
+    const onLoaded = vi.fn();
+    onEmbedLoaded(card, onLoaded, Observer);
+    state.callback?.();
+    expect(listen).toHaveBeenCalledTimes(1);
+    expect(state.options).toEqual({ childList: true, subtree: true });
+    expect(state.disconnected).toBe(0);
+    frame.dispatchEvent(new Event('load'));
+    expect(state.disconnected).toBe(1);
   });
 });

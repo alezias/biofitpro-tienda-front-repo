@@ -50,7 +50,7 @@ The TikTok card is a mockup of the official creator embed. At build time replace
 </blockquote>
 <script async src="https://www.tiktok.com/embed.js"></script>
 ```
-Load `embed.js` only on this section (Astro island or inline script on Inicio). Keep the "Ver perfil en TikTok" link as a fallback when the script is blocked. The embed's own look (avatar, follower info, video grid) is set by TikTok, so the card only supplies the frame, header and follow button.
+Load `embed.js` only on this section (Astro island or inline script on Inicio). Keep the "Ver perfil en TikTok" link as a fallback when the script is blocked. The embed's own look (avatar, follower info, video grid) is set by TikTok, so the card only supplies the frame, header and follow button. Until the embed's frame has loaded (a few seconds), a placeholder in the same space shows the handle and six tiles, filled from the optional CMS list `tiktok.covers` (up to six video covers) or left as empty tiles; it links to the profile, and stays when the script is blocked. The script starts loading about 1200 px before the card reaches the screen.
 Instagram has no free profile embed, so its tiles are placeholders for 6 post images (CMS field list `instagramImages[6]`, each with alt text and link to the post).
 
 ### Hero alternativo (lifestyle)

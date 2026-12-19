@@ -1,10 +1,16 @@
 /**
  * TikTok's creator embed: its script is added to the page only when the card that holds the embed
- * nears the screen. Without JavaScript the card keeps its profile link, so the script is never
- * needed for the card to be useful.
+ * nears the screen. Until the embed's frame has loaded, the card shows a placeholder with the
+ * profile link, so the card is useful without the script and never looks empty while it loads.
  */
 
 export const TIKTOK_EMBED_SRC = 'https://www.tiktok.com/embed.js';
+
+/**
+ * How far from the screen the card starts loading the embed. The embed takes a few seconds to
+ * appear, so it starts about one and a half screens early, while the visitor is still scrolling.
+ */
+export const TIKTOK_NEAR_MARGIN = '1200px 0px';
 
 /** The part of IntersectionObserver the card needs: a constructor that takes a callback. */
 export type IntersectionObserverFactory = new (
@@ -13,7 +19,7 @@ export type IntersectionObserverFactory = new (
 ) => IntersectionObserver;
 
 /**
- * Calls `onNear` once, when `target` comes within 200 px of the screen. Where the browser has no
+ * Calls `onNear` once, when `target` comes within `TIKTOK_NEAR_MARGIN` of the screen. Where the browser has no
  * IntersectionObserver, it calls `onNear` at once, so the embed still loads. Pass null to take that
  * path on purpose.
  */
@@ -32,7 +38,7 @@ export function observeOnce(
       observer.disconnect();
       onNear();
     },
-    { rootMargin: '200px 0px' },
+    { rootMargin: TIKTOK_NEAR_MARGIN },
   );
   observer.observe(target);
 }
@@ -46,4 +52,47 @@ export function loadEmbedScript(
   script.src = src;
   script.async = true;
   doc.body.append(script);
+}
+
+/** The part of MutationObserver the card needs: a constructor that takes a callback. */
+export type MutationObserverFactory = new (
+  callback: () => void,
+) => Pick<MutationObserver, 'observe' | 'disconnect'>;
+
+/** Whether `frame` points at a real page; a frame with no address loads a blank page first. */
+function hasAddress(frame: HTMLIFrameElement): boolean {
+  const src = frame.getAttribute('src') ?? '';
+  return src !== '' && src !== 'about:blank';
+}
+
+/**
+ * Calls `onLoaded` once, when the embed's frame inside `card` has loaded its page. The embed script
+ * adds the frame later, so this watches `card` until a frame appears. A load of a blank frame, before
+ * the script gives it an address, does not count.
+ */
+export function onEmbedLoaded(
+  card: Element,
+  onLoaded: () => void,
+  Observer: MutationObserverFactory = globalThis.MutationObserver,
+): void {
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    observer.disconnect();
+    onLoaded();
+  };
+  const watched = new WeakSet<HTMLIFrameElement>();
+  const watchFrames = () => {
+    for (const frame of card.querySelectorAll('iframe')) {
+      if (watched.has(frame)) continue;
+      watched.add(frame);
+      frame.addEventListener('load', () => {
+        if (hasAddress(frame)) finish();
+      });
+    }
+  };
+  const observer = new Observer(watchFrames);
+  observer.observe(card, { childList: true, subtree: true });
+  watchFrames();
 }

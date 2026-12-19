@@ -303,6 +303,13 @@ export function homeSchema(image: ImageFactory) {
           fallbackLabel: text(
             'Link to the TikTok profile, shown when the embed is blocked.',
           ),
+          covers: z
+            .array(photo.describe('Cover of one TikTok video.'))
+            .max(6)
+            .default([])
+            .describe(
+              'Up to six video covers, shown in the card until the TikTok embed has loaded; empty tiles take the place of any missing.',
+            ),
         })
         .describe('TikTok card.'),
     })
