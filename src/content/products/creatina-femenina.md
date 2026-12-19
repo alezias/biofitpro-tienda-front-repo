@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: true
 catalogPage: 7
 ---
 

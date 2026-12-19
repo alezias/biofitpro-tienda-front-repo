@@ -25,7 +25,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand. Confidence medium. Notes: Topical gel. Packaging: 'Chupa Panza – Gel frío de jengibre', brand read as 'Artrin' (small, check)."
 catalogPage: 14
 ---

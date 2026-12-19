@@ -22,7 +22,6 @@ includes:
   - "Gomitas BBL"
 isCombo: true
 featured: false
-freeShipping: false
 reviewNote: "Includes Vibazina, a medicine whose catalog benefits are wrong (see vibazina)."
 catalogPage: 20
 ---

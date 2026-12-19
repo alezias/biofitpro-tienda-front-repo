@@ -48,7 +48,6 @@ export interface Product {
   isCombo?: boolean;
   promo?: string; // orange pill, e.g. "3 x $50.00"
   featured?: boolean;
-  freeShipping?: boolean;
   variantKind?: 'flavor' | 'option';
 }
 

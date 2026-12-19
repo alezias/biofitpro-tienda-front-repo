@@ -84,7 +84,6 @@ With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the 
 | `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Arma tu combo". | Es combo |
 | `promo` | text | – | Offer label shown as an orange pill, e.g. "3 x $50.00". | Promoción |
 | `featured` | yes/no | default no | Shown in the "Destacados" section of the home page. | Destacado |
-| `freeShipping` | yes/no | default no | Shows the "Envío gratis" badge, whatever the cart total. | Envío gratis |
 | `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
 | `reviewNote` | text | – | **INTERNAL.** A note for editors, e.g. "the combo photo shows an item the list omits". Never shown on the site. | Nota de revisión (interna) |
 | `catalogPage` | integer ≥ 1 | – | **INTERNAL.** The page of the source (PDF) catalog this product is on. Never shown on the site. | Página del catálogo (interna) |
@@ -484,6 +483,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `badges.combo`, `.oferta`, `.envio`, `.agotado` | text | Labels of the badges on the product photo. | Insignias |
 | `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options, the products of a combo) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
 | `counts.*.one`, `counts.*.many` | text | Text for exactly one, and for any other number, e.g. "{n} sabor" and "{n} sabores". | Uno, varios |
+
+The "Envío gratis" badge (`badges.envio`) appears on its own on products whose price reaches `freeShippingThreshold` in `store.yaml`; no product field sets it.
 
 ### `search.yaml` (`kind: "search"`): product search
 

@@ -121,7 +121,6 @@ export function toProduct(entry: ProductEntry): Product {
     isCombo: d.isCombo,
     promo: d.promo || undefined,
     featured: d.featured,
-    freeShipping: d.freeShipping,
     variantKind: d.variantKind,
   };
 }

@@ -21,7 +21,6 @@ includes:
   - "Fenogreco"
 isCombo: true
 featured: false
-freeShipping: true
 reviewNote: "Includes Vibazina, a medicine whose catalog benefits are wrong (see vibazina)."
 catalogPage: 19
 ---

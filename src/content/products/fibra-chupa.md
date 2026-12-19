@@ -27,7 +27,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Catalog p9 says 400 g; the jar label appears to show 300 g. Check: size. Confidence medium. Notes: Catalog says 400g; jar label appears to show '300'. Check size."
 catalogPage: 9
 ---

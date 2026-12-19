@@ -219,7 +219,6 @@ describe('toProduct', () => {
       isCombo,
       promo,
       featured,
-      freeShipping,
       variantKind,
     } = toProduct(
       productEntry('whey', {
@@ -231,7 +230,6 @@ describe('toProduct', () => {
         isCombo: true,
         promo: '3 x $50.00',
         featured: true,
-        freeShipping: true,
         variantKind: 'option',
       }),
     );
@@ -244,7 +242,6 @@ describe('toProduct', () => {
       isCombo,
       promo,
       featured,
-      freeShipping,
       variantKind,
     }).toEqual({
       brand: 'Monverd',
@@ -255,7 +252,6 @@ describe('toProduct', () => {
       isCombo: true,
       promo: '3 x $50.00',
       featured: true,
-      freeShipping: true,
       variantKind: 'option',
     });
   });

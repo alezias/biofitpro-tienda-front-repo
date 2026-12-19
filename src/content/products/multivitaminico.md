@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 variantKind: "flavor"
 reviewNote: "Check: flavors, photo. Photo poor: Background not removed (white tub on white page); image is the raw crop. Confidence medium. Notes: Packaging: 'Familiar Multivitamin' (quinua, calostro bovino, proteína de huevo, spirulina, vitaminas C y E), sabor vainilla read from small label. A kids' Multivita is on p57."
 catalogPage: 43

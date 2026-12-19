@@ -1,3 +1,4 @@
+import { shippingStatus } from '../checkout/shipping';
 import type { Product } from '../commerce';
 import type { Settings } from '../settings/schema';
 import { fill } from '../text';
@@ -63,12 +64,21 @@ export function cardMeta(product: Product, words: CountWords): string {
   return parts.join(' · ');
 }
 
-/** The badges of a card, in the order they stack: combo, offer, free shipping, sold out. */
-export function cardBadges(product: Product): CardBadge[] {
+/**
+ * The badges of a card, in the order they stack: combo, offer, free shipping, sold out. The free
+ * shipping badge follows the price the card shows (the lowest one, for "Desde"): one unit at or above
+ * the store's threshold ships free, the same rule as the cart.
+ */
+export function cardBadges(
+  product: Product,
+  freeShippingThreshold: number,
+): CardBadge[] {
   const badges: CardBadge[] = [];
   if (product.isCombo) badges.push('combo');
   if (product.promo || product.compareAtPrice) badges.push('oferta');
-  if (product.freeShipping) badges.push('envio');
+  if (shippingStatus(product.price.amount, freeShippingThreshold).free) {
+    badges.push('envio');
+  }
   if (!product.variants.some((v) => v.available)) badges.push('agotado');
   return badges;
 }

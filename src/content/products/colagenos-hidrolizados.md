@@ -45,7 +45,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 variantKind: "option"
 reviewNote: "Check: variants. Confidence medium. Notes: One listing, four variants (names read from tubs). '900 gr – 3 meses de uso'. Price $15 for 900 g; confirm it applies to each variant."
 catalogPage: 43

@@ -25,7 +25,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: size. Confidence high. Notes: Size on label not legible (looks like 500 ml)."
 catalogPage: 49
 ---

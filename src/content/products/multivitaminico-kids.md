@@ -29,7 +29,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 variantKind: "flavor"
 reviewNote: "Renamed duplicate: catalog p54 is titled 'MULTIVITAMINICO', the same title as p43 (multivitaminico, Monverd)."
 catalogPage: 54

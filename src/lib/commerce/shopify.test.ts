@@ -204,7 +204,6 @@ describe('mapping', () => {
       includes: p.includes,
       isCombo: p.isCombo,
       featured: p.featured,
-      freeShipping: p.freeShipping,
       variantKind: p.variantKind,
     }).toEqual({
       brand: undefined,
@@ -215,7 +214,6 @@ describe('mapping', () => {
       includes: [],
       isCombo: false,
       featured: false,
-      freeShipping: false,
       variantKind: 'flavor',
     });
   });

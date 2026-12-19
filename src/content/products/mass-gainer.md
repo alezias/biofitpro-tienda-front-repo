@@ -31,7 +31,6 @@ benefits:
 includes: []
 isCombo: false
 featured: true
-freeShipping: false
 variantKind: "flavor"
 catalogPage: 5
 ---

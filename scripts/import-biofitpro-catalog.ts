@@ -48,7 +48,6 @@ const productSchema = z.object({
   price: z.number().nonnegative(),
   currency: z.string(),
   promo: z.string().nullable(),
-  freeShipping: z.boolean(),
   extraCopy: z.string().nullable(),
   sourcePage: z.number().int().positive(),
   photo: z.object({
@@ -175,7 +174,6 @@ export type ProductData = {
   isCombo: boolean;
   promo?: string;
   featured: boolean;
-  freeShipping: boolean;
   variantKind?: 'flavor' | 'option';
   reviewNote?: string;
   catalogPage: number;
@@ -356,7 +354,6 @@ export function mapProduct(
       isCombo: p.isCombo,
       ...(promo ? { promo } : {}),
       featured,
-      freeShipping: p.freeShipping,
       ...(variantKind ? { variantKind } : {}),
       ...(reviewNote ? { reviewNote } : {}),
       catalogPage: p.catalogPage,

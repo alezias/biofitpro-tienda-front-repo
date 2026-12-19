@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand. Confidence medium. Notes: Catalog title typo 'ADELGANZANTE VERDE' fixed. Packaging: 'Quemador de grasa – Adelgazante Natural Escultor Anticelulítico, 60 cápsulas'."
 catalogPage: 11
 ---
