@@ -20,8 +20,10 @@ const { copy } = Astro.props;
 const store = await getStore();
 // TikTok's embed takes the handle without its @.
 const tiktokId = store.tiktok.handle.replace(/^@/, '');
-// The placeholder always shows six tiles: the covers from the copy first, then empty ones.
-const tiktokTiles = Array.from({ length: 6 }, (_, index) => copy.tiktok.covers[index]);
+// The placeholder always shows six tiles: the covers from the copy first, then empty ones. A build that
+// reuses content parsed before the covers existed has no list at all, so a missing list counts as empty.
+const covers = copy.tiktok.covers ?? [];
+const tiktokTiles = Array.from({ length: 6 }, (_, index) => covers[index]);
 ---
 
 <link rel="preconnect" href="https://www.tiktok.com" />
