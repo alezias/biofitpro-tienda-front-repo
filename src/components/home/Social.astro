@@ -139,7 +139,7 @@ const tiktokTiles = Array.from({ length: 6 }, (_, index) => copy.tiktok.covers[i
                     class="size-full rounded-[4px] object-cover"
                   />
                 ) : (
-                  <span class="rounded-[4px] bg-plinth motion-safe:animate-pulse" />
+                  <span class="rounded-[4px] bg-plinth motion-safe:animate-pulse group-data-[tiktok-stalled]:animate-none" />
                 );
               })
             }
@@ -152,11 +152,14 @@ const tiktokTiles = Array.from({ length: 6 }, (_, index) => copy.tiktok.covers[i
 </section>
 
 <script>
-  import { loadEmbedScript, observeOnce, onEmbedLoaded } from '../../lib/home/tiktok';
+  import { loadEmbedScript, markStalled, observeOnce, onEmbedLoaded } from '../../lib/home/tiktok';
 
   const card = document.querySelector<HTMLElement>('[data-tiktok-card]');
   if (card) {
     onEmbedLoaded(card, () => card.setAttribute('data-tiktok-ready', ''));
-    observeOnce(card, () => loadEmbedScript(document));
+    observeOnce(card, () => {
+      loadEmbedScript(document);
+      markStalled(card);
+    });
   }
 </script>

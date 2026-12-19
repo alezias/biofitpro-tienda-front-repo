@@ -54,6 +54,29 @@ export function loadEmbedScript(
   doc.body.append(script);
 }
 
+/**
+ * How long, after the script is asked for, the placeholder may look like it is loading. Past that, the
+ * embed is taken as blocked or failed, and the placeholder stays as a still link to the profile.
+ */
+export const TIKTOK_STALL_MS = 10_000;
+
+/**
+ * Marks `card` with `data-tiktok-stalled` after `delayMs`, unless the embed has loaded by then
+ * (`data-tiktok-ready`). The placeholder stops its loading pulse under that mark, so a blocked embed
+ * does not look like it is loading for ever.
+ */
+export function markStalled(
+  card: Element,
+  delayMs: number = TIKTOK_STALL_MS,
+  schedule: (callback: () => void, ms: number) => unknown = setTimeout,
+): void {
+  schedule(() => {
+    if (!card.hasAttribute('data-tiktok-ready')) {
+      card.setAttribute('data-tiktok-stalled', '');
+    }
+  }, delayMs);
+}
+
 /** The part of MutationObserver the card needs: a constructor that takes a callback. */
 export type MutationObserverFactory = new (
   callback: () => void,

@@ -3,10 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   type IntersectionObserverFactory,
   loadEmbedScript,
+  markStalled,
   observeOnce,
   onEmbedLoaded,
   TIKTOK_EMBED_SRC,
   TIKTOK_NEAR_MARGIN,
+  TIKTOK_STALL_MS,
 } from './tiktok';
 
 type Callback = (entries: IntersectionObserverEntry[]) => void;
@@ -191,5 +193,55 @@ describe('onEmbedLoaded', () => {
     expect(state.disconnected).toBe(0);
     frame.dispatchEvent(new Event('load'));
     expect(state.disconnected).toBe(1);
+  });
+});
+
+describe('markStalled', () => {
+  /** Runs the scheduled callback by hand and keeps the delay it was given. */
+  function manualSchedule() {
+    const state: { run: (() => void) | undefined; ms: number | undefined } = {
+      run: undefined,
+      ms: undefined,
+    };
+    const schedule = (callback: () => void, ms: number) => {
+      state.run = callback;
+      state.ms = ms;
+    };
+    return { schedule, state };
+  }
+
+  it('marks the card as stalled after ten seconds when the embed has not loaded', () => {
+    const card = document.createElement('div');
+    const { schedule, state } = manualSchedule();
+    markStalled(card, undefined, schedule);
+    expect(state.ms).toBe(10_000);
+    expect(TIKTOK_STALL_MS).toBe(10_000);
+    expect(card.hasAttribute('data-tiktok-stalled')).toBe(false);
+    state.run?.();
+    expect(card.hasAttribute('data-tiktok-stalled')).toBe(true);
+  });
+
+  it('leaves a card whose embed has loaded unmarked', () => {
+    const card = document.createElement('div');
+    const { schedule, state } = manualSchedule();
+    markStalled(card, 500, schedule);
+    expect(state.ms).toBe(500);
+    card.setAttribute('data-tiktok-ready', '');
+    state.run?.();
+    expect(card.hasAttribute('data-tiktok-stalled')).toBe(false);
+  });
+
+  it('uses the real timer by default', () => {
+    vi.useFakeTimers();
+    try {
+      const card = document.createElement('div');
+      markStalled(card, 50);
+      vi.advanceTimersByTime(49);
+      expect(card.hasAttribute('data-tiktok-stalled')).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(card.hasAttribute('data-tiktok-stalled')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
