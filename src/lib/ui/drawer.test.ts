@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDrawer, focusableWithin, trapFocusTarget } from './drawer';
 
 // Every test gets its own body class, so a drawer left over from an earlier test never reads as open.
@@ -85,6 +85,15 @@ describe('focusableWithin', () => {
     expect(focusableWithin(root).map((el) => el.id)).toEqual(['shown']);
   });
 
+  it('keeps an element when the browser offers no visibility check for it', () => {
+    document.body.innerHTML =
+      '<div id="root"><button id="plain" type="button">Sin comprobación</button></div>';
+    const root = document.getElementById('root') as HTMLElement;
+    const plain = document.getElementById('plain') as HTMLElement;
+    Reflect.set(plain, 'checkVisibility', undefined);
+    expect(focusableWithin(root).map((el) => el.id)).toEqual(['plain']);
+  });
+
   it('searches only inside the root it is given', () => {
     document.body.innerHTML =
       '<button id="outside">Fuera</button><div id="root"><button id="inside">Dentro</button></div>';
@@ -126,6 +135,17 @@ describe('createDrawer', () => {
     expect(f.panel.hasAttribute('inert')).toBe(true);
     expect(f.trigger.getAttribute('aria-expanded')).toBe('false');
     expect(f.panel.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('keeps a tabindex the panel already has', () => {
+    const f = setup();
+    f.panel.setAttribute('tabindex', '0');
+    createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+    });
+    expect(f.panel.getAttribute('tabindex')).toBe('0');
   });
 
   it('opens on a click of the trigger and moves focus to the first control', () => {
@@ -187,6 +207,7 @@ describe('createDrawer', () => {
     expect(notPrevented).toBe(false);
     expect(drawer.isOpen()).toBe(false);
     expect(f.panel.hasAttribute('inert')).toBe(true);
+    expect(f.panel.getAttribute('inert')).toBe('');
     expect(f.trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(f.trigger);
   });
@@ -201,6 +222,35 @@ describe('createDrawer', () => {
     f.trigger.focus();
     expect(press(f.trigger, 'Escape')).toBe(true);
     expect(document.activeElement).toBe(f.trigger);
+  });
+
+  it('does nothing on close while closed: focus stays where it is', () => {
+    const f = setup();
+    const drawer = createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+    });
+    const elsewhere = document.createElement('button');
+    document.body.append(elsewhere);
+    elsewhere.focus();
+    drawer.close();
+    expect(document.activeElement).toBe(elsewhere);
+    expect(f.panel.hasAttribute('inert')).toBe(true);
+    expect(f.trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('closes without error when no HTML element had focus before opening', () => {
+    const f = setup();
+    const drawer = createDrawer({ panel: f.panel, openClass: f.openClass });
+    const activeElement = vi
+      .spyOn(document, 'activeElement', 'get')
+      .mockReturnValue(null);
+    drawer.open();
+    activeElement.mockRestore();
+    expect(() => drawer.close()).not.toThrow();
+    expect(drawer.isOpen()).toBe(false);
+    expect(f.panel.hasAttribute('inert')).toBe(true);
   });
 
   it('closes on a click of the backdrop', () => {
@@ -239,6 +289,32 @@ describe('createDrawer', () => {
     expect(document.activeElement).toBe(f.first);
     expect(press(f.first, 'Tab', true)).toBe(false);
     expect(document.activeElement).toBe(f.last);
+  });
+
+  it('ignores keys other than Tab and Escape while open', () => {
+    const f = setup();
+    createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+    }).open();
+    f.last.focus();
+    expect(press(f.last, 'Enter')).toBe(true);
+    expect(document.activeElement).toBe(f.last);
+  });
+
+  it('keeps Tab in an empty panel by holding focus on the panel', () => {
+    const f = setup();
+    f.panel.innerHTML = '<p>Sin botones</p>';
+    createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+    }).open();
+    expect(document.activeElement).toBe(f.panel);
+    f.trigger.focus();
+    expect(press(f.trigger, 'Tab')).toBe(false);
+    expect(document.activeElement).toBe(f.panel);
   });
 
   it('lets Tab move on by itself between two controls inside the panel', () => {
