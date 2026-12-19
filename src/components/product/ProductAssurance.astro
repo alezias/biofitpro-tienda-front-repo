@@ -15,7 +15,7 @@ const { items, values } = Astro.props;
 
 {
   items.length > 0 && (
-    <ul class="m-0 mt-6 grid list-none grid-cols-1 gap-3 border-t border-line p-0 pt-5 sm:grid-cols-3">
+    <ul class="m-0 mt-6 grid list-none grid-cols-1 gap-3 border-t border-line p-0 pt-5 sm:grid-cols-3 min-[1000px]:grid-cols-[repeat(3,auto)]! min-[1000px]:justify-between min-[1000px]:gap-x-2">
       {items.map((item) => (
         <li class="flex items-center gap-2.5 text-[14px] font-medium leading-5 text-ink-muted">
           <Icon name={item.icon} size={20} class="text-primary" />

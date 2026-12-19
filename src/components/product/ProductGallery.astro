@@ -14,14 +14,16 @@ interface Props {
 const { image, badge } = Astro.props;
 
 // On a phone the free-shipping badge covers the top 32 px of the photo area, so the stack starts 40 px down.
-// The margin moves the stack down inside the same height: the photo keeps its size and the fold keeps its place.
-const PHOTO = 'relative z-10 max-h-[70%] w-[78%] max-md:mt-10 md:max-h-[78%] object-contain';
+// The margin moves the stack down inside the plinth, so the photo clears the badge.
+// The photo's max height is a share of the plinth: the taller phone plinth makes the photo about 15% taller.
+// The width (w-[90%]) is what makes it wider.
+const PHOTO = 'relative z-10 max-h-[70%] w-[90%] max-md:mt-10 md:w-[78%] md:max-h-[78%] object-contain';
 // The shadow sits right under the photo, so a tall plinth does not leave it far below the product.
 const SHADOW =
   '-mt-3 h-4 w-[56%] shrink-0 rounded-[50%] bg-plinth-deep opacity-70 md:-mt-4 md:h-6';
 ---
 
-<div class="relative h-[clamp(160px,26vh,200px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(100%,calc(100svh-8rem))] md:max-h-[130cqw] md:min-h-[480px]">
+<div class="relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(100%,calc(100svh-8rem))] md:max-h-[130cqw] md:min-h-[480px]">
   {
     image ? (
       <div class="absolute inset-0 flex flex-col items-center justify-center">
