@@ -216,13 +216,14 @@ function tierOf(
 }
 
 /**
- * The entries that match the query, best tier first, at most SEARCH_MAX_RESULTS. Entries of the
- * same tier keep the order of `index`, which is the catalog order. A query that is too short
- * (see `isSearchQuery`) finds nothing.
+ * The entries that match the query, best tier first, at most `limit` (SEARCH_MAX_RESULTS by
+ * default; pass the index size to count every match). Entries of the same tier keep the order of
+ * `index`, which is the catalog order. A query that is too short (see `isSearchQuery`) finds nothing.
  */
 export function searchEntries(
   index: readonly SearchableEntry[],
   query: string,
+  limit: number = SEARCH_MAX_RESULTS,
 ): SearchEntry[] {
   if (!isSearchQuery(query)) return [];
   const normal = normalize(query);
@@ -233,7 +234,7 @@ export function searchEntries(
     if (tier !== undefined) found.push({ tier, position, entry: item.entry });
   });
   found.sort((a, b) => a.tier - b.tier || a.position - b.position);
-  return found.slice(0, SEARCH_MAX_RESULTS).map(({ entry }) => entry);
+  return found.slice(0, limit).map(({ entry }) => entry);
 }
 
 /** The search text in a query string (`?q=whey`), or "" when there is none. It is the text as typed, not normalized. */

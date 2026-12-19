@@ -1,9 +1,10 @@
 ---
 /**
- * The sticky header. On desktop: the logo, the five main links, the WhatsApp button, the theme
- * toggle and the cart button with its count. On mobile: the logo, the cart button and the menu
- * button, which opens the nav drawer. The header gets a border after the page scrolls, through
- * data-scrolled. The cart and nav drawers are mounted by Layout.astro.
+ * The sticky header. On desktop: the logo, the five main links, the WhatsApp button, the search
+ * button, the theme toggle and the cart button with its count. On mobile: the logo, the search
+ * button, the cart button and the menu button, which opens the nav drawer. The search button opens
+ * the panel of SearchPanel.astro, which hangs under the row. The header gets a border after the
+ * page scrolls, through data-scrolled. The cart and nav drawers are mounted by Layout.astro.
  */
 import { Image } from 'astro:assets';
 import logo from '../../assets/site/logo.png';
@@ -13,9 +14,11 @@ import { currentNavHref, routes } from '../../lib/routes';
 import { navLinks } from '../../lib/site/links';
 import Button from '../ui/Button.astro';
 import Icon from '../icons/Icon.astro';
+import SearchPanel from './SearchPanel.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const header = await getSettings('header');
+const search = await getSettings('search');
 const whatsapp = await getWhatsApp();
 const links = navLinks(header);
 const logoLabel = fillStore(header.aria.logo, await getStoreValues());
@@ -25,8 +28,9 @@ const currentHref = currentNavHref(
   path,
   links.map((link) => link.href),
 );
-// Between 821 and 850 px the row is wider than the container with the wide gap. The narrower gap
-// there keeps the cart button inside the content edge.
+// From 821 to 900 px the row, with the search button in it, is wider than the container at the
+// usual gaps. The narrower row and link gaps there, and below 1024 px the middle row gap, keep the
+// cart button inside the content edge.
 ---
 
 <header
@@ -34,12 +38,12 @@ const currentHref = currentNavHref(
   data-scrolled="false"
   class="sticky top-0 z-40 border-b border-transparent bg-surface-raised/95 backdrop-blur transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(.2,.7,.2,1)] data-[scrolled=true]:border-line data-[scrolled=true]:shadow-sm"
 >
-  <div class="page-container flex h-16 items-center gap-3 min-[821px]:h-[76px] min-[821px]:gap-6 min-[851px]:gap-8">
+  <div class="page-container flex h-16 items-center gap-3 min-[821px]:h-[76px] min-[901px]:gap-6 min-[1024px]:gap-8">
     <a href={routes.home()} aria-label={logoLabel} class="shrink-0 min-[821px]:mr-auto">
       <Image src={logo} alt="" width={68} height={52} densities={[1, 2]} loading="eager" class="h-[42px] w-auto min-[821px]:h-[52px]" data-logo />
     </a>
 
-    <nav aria-label={header.aria.nav} class="hidden items-center gap-7 text-[15px] font-semibold min-[821px]:flex">
+    <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-[15px] font-semibold min-[821px]:flex min-[901px]:gap-7">
       {links.map((link) => {
         const current = link.href === currentHref;
         return (
@@ -61,6 +65,16 @@ const currentHref = currentNavHref(
       <div class="hidden min-[821px]:block">
         <Button variant="whatsapp" size="sm" href={whatsappHref} icon="whatsapp">{header.whatsappLabel}</Button>
       </div>
+      <button
+        id="search-button"
+        type="button"
+        aria-label={search.openLabel}
+        aria-controls="search-panel"
+        aria-expanded="false"
+        class="inline-flex size-11 items-center justify-center rounded-full text-ink transition hover:bg-primary-soft aria-expanded:bg-primary-soft"
+      >
+        <Icon name="search" size={20} />
+      </button>
       <ThemeToggle class="hidden min-[821px]:inline-flex" />
       <button
         id="cart-button"
@@ -88,6 +102,7 @@ const currentHref = currentNavHref(
       </button>
     </div>
   </div>
+  <SearchPanel />
 </header>
 
 <script>
