@@ -177,7 +177,6 @@ const values = await getStoreValues();
     bindClear,
     byId,
     focusSentTitle,
-    hideUnitPricesThatDoNotFit,
     lineChange,
     lineFromControl,
     popBadge,
@@ -337,19 +336,6 @@ const values = await getStoreValues();
     byId(document, 'cart-close').focus();
   });
   byId(document, 'cart-button').addEventListener('click', startOpening);
-
-  // A narrower or wider drawer, or the font arriving late, can move the end of a name: measure again.
-  let measuring = false;
-  function remeasure(): void {
-    if (measuring) return;
-    measuring = true;
-    requestAnimationFrame(() => {
-      measuring = false;
-      hideUnitPricesThatDoNotFit(byId(document, 'cart-lines'));
-    });
-  }
-  window.addEventListener('resize', remeasure);
-  void document.fonts?.ready.then(remeasure);
 
   migrateLegacyOrder();
   forgetExpiredOrders();

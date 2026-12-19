@@ -14,14 +14,12 @@ import {
   byId,
   cartTotals,
   focusSentTitle,
-  hideUnitPricesThatDoNotFit,
   lineChange,
   lineFromControl,
   lineHtml,
   orderTime,
   popBadge,
   renderCart,
-  unitPriceFitsNameLine,
 } from './cart-view';
 
 /** The values of the cart settings file. */
@@ -879,16 +877,19 @@ describe('lineHtml', () => {
       [
         '<div class="relative flex gap-3 border-b border-line py-2" data-line="a">',
         '      <img src="/img/whey.webp" alt="" class="size-15 shrink-0 rounded-lg bg-tile object-cover" />',
-        '      <div class="min-w-0 flex-1 pr-8">',
-        '        <p class="text-[15px] font-semibold"><span data-line-name>Whey</span> <span data-unit-price class="whitespace-nowrap text-[12px] font-normal text-ink-muted">$19.00 c/u</span></p>',
+        '      <div class="min-w-0 flex-1">',
+        '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
         '        <p class="text-[13px] text-ink-muted">Chocolate</p>',
-        '        <div class="mt-1 flex w-fit items-center rounded-full border border-line">',
-        '          <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
-        '          <span class="min-w-6 text-center text-[14px]">2</span>',
-        '          <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '        <div class="mt-1 flex items-center gap-2">',
+        '          <div class="flex shrink-0 items-center rounded-full border border-line">',
+        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '            <span class="min-w-6 text-center text-[14px]">2</span>',
+        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '          </div>',
+        '          <span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted">$19.00 c/u</span>',
+        '          <p class="ml-auto shrink-0 text-[15px] font-bold">$38.00</p>',
         '        </div>',
         '      </div>',
-        '      <p class="self-end text-[15px] font-bold">$38.00</p>',
         '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
         '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
         '      </button>',
@@ -903,16 +904,19 @@ describe('lineHtml', () => {
       [
         '<div class="relative flex gap-3 border-b border-line py-2" data-line="a">',
         '      <span class="size-15 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>',
-        '      <div class="min-w-0 flex-1 pr-8">',
-        '        <p class="text-[15px] font-semibold"><span data-line-name>Whey</span></p>',
+        '      <div class="min-w-0 flex-1">',
+        '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
         '        ',
-        '        <div class="mt-1 flex w-fit items-center rounded-full border border-line">',
-        '          <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
-        '          <span class="min-w-6 text-center text-[14px]">1</span>',
-        '          <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '        <div class="mt-1 flex items-center gap-2">',
+        '          <div class="flex shrink-0 items-center rounded-full border border-line">',
+        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '            <span class="min-w-6 text-center text-[14px]">1</span>',
+        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '          </div>',
+        '          ',
+        '          <p class="ml-auto shrink-0 text-[15px] font-bold">$19.00</p>',
         '        </div>',
         '      </div>',
-        '      <p class="self-end text-[15px] font-bold">$19.00</p>',
         '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
         '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
         '      </button>',
@@ -1160,7 +1164,6 @@ describe('unit price on a line', () => {
     (quantity, price, label) => {
       const html = lineHtml(line('a', price, quantity), copy);
       expect(html).toContain(`>${label}</span>`);
-      expect(html).toContain(' <span data-unit-price ');
     },
   );
 
@@ -1172,132 +1175,31 @@ describe('unit price on a line', () => {
     expect(html).toContain('>&lt;b&gt;$5.00&lt;/b&gt; each</span>');
   });
 
-  it('keeps the name in its own element, before the price', () => {
-    const html = lineHtml(line('a', 5, 2), copy);
-    expect(html.indexOf('<span data-line-name>Whey</span>')).toBeLessThan(
-      html.indexOf('data-unit-price'),
+  it('orders the row: stepper, unit price, line total', () => {
+    const html = lineHtml(line('a', 19, 2), copy);
+    const stepper = html.indexOf('data-qty="1"');
+    const hint = html.indexOf('data-unit-price');
+    const total = html.indexOf('ml-auto');
+    expect(stepper).toBeGreaterThan(-1);
+    expect(hint).toBeGreaterThan(stepper);
+    expect(total).toBeGreaterThan(hint);
+  });
+
+  it('truncates the price instead of wrapping it, and keeps the total on the row', () => {
+    const html = lineHtml(line('a', 129.99, 3), copy);
+    expect(html).toContain(
+      '<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted">$129.99 c/u</span>',
+    );
+    expect(html).toContain(
+      '<p class="ml-auto shrink-0 text-[15px] font-bold">$389.97</p>',
     );
   });
-});
 
-describe('unitPriceFitsNameLine', () => {
-  it.each([
-    [10, 20, true],
-    [19.9, 20, true],
-    [20, 20, false],
-    [30, 20, false],
-  ])(
-    'a price starting at %s with the name ending at %s: %s',
-    (top, bottom, fits) => {
-      expect(unitPriceFitsNameLine(top, bottom)).toBe(fits);
-    },
-  );
-});
-
-describe('hideUnitPricesThatDoNotFit', () => {
-  /** Lays out one row: the name's boxes (top, bottom) and the top of the price. happy-dom measures nothing. */
-  function layout(
-    nameBoxes: readonly [number, number][],
-    hintTop: number,
-  ): void {
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(
-      function (this: HTMLElement) {
-        return (this.hasAttribute('data-line-name')
-          ? nameBoxes.map(([top, bottom]) => ({ top, bottom }))
-          : []) as unknown as DOMRectList;
-      },
+  it('keeps the room for the remove button on the name only', () => {
+    const html = lineHtml(line('a', 19, 2), copy);
+    expect(html).toContain(
+      '<p class="pr-8 text-[15px] font-semibold">Whey</p>',
     );
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-      function (this: HTMLElement) {
-        return {
-          top: this.hasAttribute('data-unit-price') ? hintTop : 0,
-        } as DOMRect;
-      },
-    );
-  }
-
-  beforeEach(() => {
-    clearCart();
-    document.body.innerHTML = MARKUP;
-    addLine(line('a', 5, 2));
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  const hint = () =>
-    byId(document, 'cart-lines').querySelector<HTMLElement>(
-      '[data-unit-price]',
-    ) as HTMLElement;
-
-  it('keeps the price that starts on the last line of the name', () => {
-    layout([[0, 18]], 2);
-    show();
-    expect(hint().hidden).toBe(false);
-  });
-
-  it('hides the price that wrapped to a line below the name', () => {
-    layout([[0, 18]], 23);
-    show();
-    expect(hint().hidden).toBe(true);
-  });
-
-  it('compares with the last line of a name that wraps, not the first', () => {
-    layout(
-      [
-        [0, 18],
-        [22, 40],
-      ],
-      26,
-    );
-    show();
-    expect(hint().hidden).toBe(false);
-    layout(
-      [
-        [0, 18],
-        [22, 40],
-      ],
-      45,
-    );
-    hideUnitPricesThatDoNotFit(byId(document, 'cart-lines'));
-    expect(hint().hidden).toBe(true);
-  });
-
-  it('measures again from a clean state: a hidden price comes back when it fits', () => {
-    layout([[0, 18]], 23);
-    show();
-    expect(hint().hidden).toBe(true);
-    layout([[0, 18]], 2);
-    hideUnitPricesThatDoNotFit(byId(document, 'cart-lines'));
-    expect(hint().hidden).toBe(false);
-  });
-
-  it('hides and shows the price of every row', () => {
-    addLine(line('b', 7, 3, 'Creatina'));
-    layout([[0, 18]], 23);
-    show();
-    const hints = byId(document, 'cart-lines').querySelectorAll<HTMLElement>(
-      '[data-unit-price]',
-    );
-    expect([...hints].map((el) => el.hidden)).toEqual([true, true]);
-    layout([[0, 18]], 2);
-    hideUnitPricesThatDoNotFit(byId(document, 'cart-lines'));
-    expect([...hints].map((el) => el.hidden)).toEqual([false, false]);
-  });
-
-  it('leaves the price shown when nothing is laid out (a hidden or closed list)', () => {
-    layout([], 99);
-    show();
-    expect(hint().hidden).toBe(false);
-  });
-
-  it('does not measure a row without a unit price', () => {
-    cartLines.set([line('a', 5, 1)]);
-    layout([[0, 18]], 99);
-    show();
-    expect(
-      byId(document, 'cart-lines').querySelector('[data-unit-price]'),
-    ).toBeNull();
+    expect(html.match(/pr-8/g)).toHaveLength(1);
   });
 });
