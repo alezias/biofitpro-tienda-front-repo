@@ -54,8 +54,13 @@ const copy: SearchResultsCopy = {
 </Layout>
 
 <style is:global>
-  html[data-search-pending] [data-results-region] {
+  /* While the ranking is pending only the listing is hidden. The summary is the live region: it stays in
+     the accessibility tree and keeps its space, but is transparent, so its text is announced and not seen. */
+  html[data-search-pending] [data-results-region] [data-listing] {
     visibility: hidden;
+  }
+  html[data-search-pending] [data-search-summary] {
+    opacity: 0;
   }
 </style>
 
