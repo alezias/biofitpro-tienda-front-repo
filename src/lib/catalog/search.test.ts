@@ -5,7 +5,6 @@ import {
   buildSearchIndex,
   categoryTitles,
   isSearchQuery,
-  matchesSearchText,
   normalize,
   prepareSearch,
   SEARCH_MAX_RESULTS,
@@ -14,7 +13,6 @@ import {
   type SearchEntry,
   searchEntries,
   searchFromQuery,
-  searchText,
   withSearchQuery,
 } from './search';
 
@@ -98,58 +96,6 @@ describe('normalize', () => {
   });
 });
 
-describe('searchText', () => {
-  it('joins the title, brand, categories and tags, normalized, in that order', () => {
-    expect(
-      searchText({
-        title: 'Proteína Whey',
-        brand: 'Herbalmax',
-        categories: ['Proteínas', 'Suplementos y Vitaminas'],
-        tags: ['Sin Azúcar'],
-      }),
-    ).toBe(
-      'proteina whey herbalmax proteinas suplementos y vitaminas sin azucar',
-    );
-  });
-
-  it.each([[undefined], [null], ['']])(
-    'leaves a missing brand (%j) out without a double space',
-    (brand) => {
-      expect(
-        searchText({
-          title: 'Whey',
-          brand,
-          categories: ['Proteínas'],
-          tags: ['x'],
-        }),
-      ).toBe('whey proteinas x');
-    },
-  );
-
-  it('is the title alone for a product with nothing else', () => {
-    expect(searchText({ title: 'Whey', categories: [], tags: [] })).toBe(
-      'whey',
-    );
-  });
-
-  it('is the same for a product and for its search entry', () => {
-    const product = makeProduct({
-      title: 'Whey Proteína',
-      brand: 'Herbalmax',
-      tags: ['Sin azúcar'],
-      collectionHandles: ['proteinas'],
-    });
-    const categories = categoryTitles(product, [
-      { handle: 'proteinas', title: 'Proteínas' },
-    ]);
-    const entry = buildSearchEntry(product, categories, null);
-    expect(searchText(entry)).toBe(searchText({ ...product, categories }));
-    expect(searchText(entry)).toBe(
-      'whey proteina herbalmax proteinas sin azucar',
-    );
-  });
-});
-
 describe('isSearchQuery', () => {
   it.each([
     ['ab', true],
@@ -167,73 +113,6 @@ describe('isSearchQuery', () => {
     ['()', false],
   ])('says %j is %s', (query, expected) => {
     expect(isSearchQuery(query)).toBe(expected);
-  });
-});
-
-describe('matchesSearchText', () => {
-  const text = 'whey protein herbalmax proteinas';
-
-  it.each([
-    ['prot'],
-    ['whey prot'],
-    ['protein whey'],
-    ['wh'],
-    ['PROTEÍNAS'],
-    ['proteina'],
-    ['whey protein herbalmax proteinas'],
-    ['whey whey'],
-  ])('matches the query %j', (query) => {
-    expect(matchesSearchText(text, query)).toBe(true);
-  });
-
-  it.each([
-    ['rotein'],
-    ['whey xyz'],
-    ['proteins'],
-    ['whey proteinas x'],
-    ['w'],
-    [''],
-    ['   '],
-    ['('],
-    ['\\'],
-    ['.*'],
-  ])('does not match the query %j', (query) => {
-    expect(matchesSearchText(text, query)).toBe(false);
-  });
-
-  it('does not match an empty text', () => {
-    expect(matchesSearchText('', 'wh')).toBe(false);
-  });
-
-  it('agrees with the search of the panel on every query', () => {
-    const entries = [
-      makeEntry('Whey Protein', {
-        brand: 'Herbalmax',
-        categories: ['Proteínas'],
-      }),
-      makeEntry('Creatina', { tags: ['Sin sabor'] }),
-      makeEntry('Gomitas Kids', { categories: ['Vitaminas para Niños'] }),
-    ];
-    const index = prepareSearch(entries);
-    const queries = [
-      'whey',
-      'herbal',
-      'proteinas whey',
-      'sabor',
-      'ninos',
-      'niñ vit',
-      'kids gomitas',
-      'zzz',
-      'w',
-      'whey creatina',
-    ];
-    for (const query of queries) {
-      const panel = searchEntries(index, query).map((entry) => entry.title);
-      const shop = entries
-        .filter((entry) => matchesSearchText(searchText(entry), query))
-        .map((entry) => entry.title);
-      expect([...panel].sort()).toEqual([...shop].sort());
-    }
   });
 });
 

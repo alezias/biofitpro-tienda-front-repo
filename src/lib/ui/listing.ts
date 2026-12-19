@@ -1,43 +1,44 @@
 /**
- * The browser side of a category listing: the sort menu, the search field, "Ver más productos", the
- * empty state and the result count. The markup carries what the script needs: each card has its
- * catalog position (data-index), its price (data-price) and its search text (data-search), and the
- * root has the page size and the count and empty-state texts. The sort and the search are kept in the
- * address (?orden=, ?q=), so a shared link opens in the same order and with the same search.
+ * The browser side of a category listing: the sort menu, "Ver más productos", the empty state and the
+ * result count. The markup carries what the script needs: each card has its catalog position (data-index)
+ * and its price (data-price), and inside it its product handle (data-handle). The root has the page size
+ * and the count text. The sort is kept in the address (?orden=), so a shared link opens in the same order.
  *
- * The HTML holds every card. The script filters the cards in place, with no request, and adds the
- * hidden class to the cards that are not shown. The sort menu is rendered visible and the search field
- * invisible, so each holds its space; the script only makes the search field visible and shows the search
- * clear button and the empty state when they are needed. Without JavaScript every product is shown, and
- * the markup hides the sort menu and the search field.
+ * The HTML holds every card. The script shows the first page and adds the hidden class to the cards that
+ * are not shown, with no request. A page can narrow the list to some products: it dispatches
+ * LISTING_HANDLES_EVENT on the root, with the handles to show as `detail`, in the order to show them. Then
+ * only those products are listed, in that order, and the count, the pager and the sort work on them. An
+ * empty list shows the empty state; no list (null) shows every product again.
+ *
+ * The sort menu is rendered visible, so it holds its space. Without JavaScript every product is shown, and
+ * the markup hides the sort menu.
  */
 import {
-  filterByQuery,
+  handlesFromDetail,
   isSortMode,
   LISTING_PAGE_SIZE,
+  listedItems,
   ORDER_PARAM,
-  type ResultCountWords,
   resultCountText,
   type SortMode,
   sortFromQuery,
   sortItems,
   visibleCount,
 } from '../catalog/listing';
-import { searchFromQuery, withSearchQuery } from '../catalog/search';
-import { fill } from '../text';
 
-/** The address and history the sort and the search are read from and written to. The browser's own are the default. */
+/** The address and history the sort is read from and written to. The browser's own are the default. */
 export interface ListingEnv {
   readonly location: Pick<Location, 'href' | 'search'>;
   readonly history: Pick<History, 'replaceState' | 'state'>;
 }
 
-/** The wait after the last key press before the list follows the search field, in milliseconds. */
-export const SEARCH_DEBOUNCE_MS = 250;
+/**
+ * The event that sets the products a listing shows. Dispatch it on the root with the product handles as
+ * `detail`: an array, in the order to show. `null` or no list shows every product.
+ */
+export const LISTING_HANDLES_EVENT = 'listing:set-handles';
 
 const HIDDEN = 'hidden';
-/** The class that holds the search field's space while it is not shown. */
-const INVISIBLE = 'invisible';
 
 function pageSizeOf(raw: string | undefined): number {
   const size = Number(raw);
@@ -52,34 +53,11 @@ export function initListing(
   const grid = root.querySelector<HTMLElement>('[data-listing-grid]');
   if (!grid) return;
   const select = root.querySelector<HTMLSelectElement>('[data-listing-sort]');
-  const searchField = root.querySelector<HTMLElement>(
-    '[data-listing-search-field]',
-  );
-  const form = root.querySelector<HTMLFormElement>(
-    '[data-listing-search-form]',
-  );
-  const input = root.querySelector<HTMLInputElement>('[data-listing-search]');
-  const clearField = root.querySelector<HTMLElement>(
-    '[data-listing-search-clear]',
-  );
-  const clearButtons = root.querySelectorAll<HTMLElement>(
-    '[data-listing-search-clear], [data-listing-empty-clear]',
-  );
   const empty = root.querySelector<HTMLElement>('[data-listing-empty]');
-  const emptyText = root.querySelector<HTMLElement>(
-    '[data-listing-empty-text]',
-  );
   const count = root.querySelector<HTMLElement>('[data-listing-count]');
   const more = root.querySelector<HTMLElement>('[data-listing-more]');
   const perPage = pageSizeOf(root.dataset.pageSize);
-  const words: ResultCountWords = {
-    resultCount: root.dataset.countTemplate ?? '',
-    queryCount: {
-      one: root.dataset.queryCountOne ?? '',
-      many: root.dataset.queryCountMany ?? '',
-    },
-  };
-  const emptyTemplate = root.dataset.emptySearch ?? '';
+  const countTemplate = root.dataset.countTemplate ?? '';
 
   const cards = [
     ...grid.querySelectorAll<HTMLElement>('[data-listing-card]'),
@@ -87,59 +65,37 @@ export function initListing(
     card,
     index: Number(card.dataset.index),
     price: Number(card.dataset.price),
-    text: card.dataset.search ?? '',
+    handle:
+      card.querySelector<HTMLElement>('[data-handle]')?.dataset.handle ?? '',
   }));
 
   let mode: SortMode = sortFromQuery(env.location.search);
-  let query: string = searchFromQuery(env.location.search);
+  let handles: string[] | null = null;
   let pages = 1;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  const typed = (): string => input?.value ?? '';
-
-  const syncClear = (): void => {
-    clearField?.classList.toggle(HIDDEN, typed() === '');
-  };
 
   const render = (): void => {
-    const ordered = sortItems(cards, mode);
-    const matching = filterByQuery(ordered, query);
-    const shown = visibleCount(pages, perPage, matching.length);
-    const visible = new Set(matching.slice(0, shown));
-    ordered.forEach((item) => {
-      grid.appendChild(item.card);
-      item.card.classList.toggle(HIDDEN, !visible.has(item));
-    });
-    if (count)
-      count.textContent = resultCountText(words, {
-        shown,
-        total: matching.length,
-        query,
-      });
-    empty?.classList.toggle(HIDDEN, matching.length > 0);
-    if (emptyText)
-      emptyText.textContent = fill(emptyTemplate, { q: query.trim() });
-    more?.classList.toggle(HIDDEN, shown >= matching.length);
-    syncClear();
-  };
-
-  /** Searches for the text: the list starts again from its first page, and the address keeps the text in ?q=. */
-  const applyQuery = (text: string): void => {
-    clearTimeout(timer);
-    query = text;
-    pages = 1;
-    env.history.replaceState(
-      env.history.state,
-      '',
-      withSearchQuery(env.location.href, text),
+    const ordered = sortItems(listedItems(cards, handles), mode);
+    const shown = visibleCount(pages, perPage, ordered.length);
+    const onScreen = new Set(ordered.slice(0, shown).map((item) => item.card));
+    const listed = new Set(ordered.map((item) => item.card));
+    // The listed cards come first, in their order; the cards that are not listed follow, hidden.
+    [...ordered, ...cards.filter((item) => !listed.has(item.card))].forEach(
+      (item) => {
+        grid.appendChild(item.card);
+        item.card.classList.toggle(HIDDEN, !onScreen.has(item.card));
+      },
     );
-    render();
+    if (count)
+      count.textContent = resultCountText(countTemplate, {
+        shown,
+        total: ordered.length,
+      });
+    empty?.classList.toggle(HIDDEN, ordered.length > 0);
+    more?.classList.toggle(HIDDEN, shown >= ordered.length);
   };
 
-  if (select) select.value = mode;
-  if (input) input.value = query;
-  searchField?.classList.remove(INVISIBLE);
   if (select) {
+    select.value = mode;
     select.addEventListener('change', () => {
       const value = select.value;
       if (!isSortMode(value)) return;
@@ -151,22 +107,10 @@ export function initListing(
       render();
     });
   }
-  input?.addEventListener('input', () => {
-    syncClear();
-    clearTimeout(timer);
-    timer = setTimeout(() => applyQuery(typed()), SEARCH_DEBOUNCE_MS);
-  });
-  // Enter in the field submits the form. The list follows it at once, without a request.
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    applyQuery(typed());
-  });
-  clearButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      if (input) input.value = '';
-      applyQuery('');
-      input?.focus();
-    });
+  root.addEventListener(LISTING_HANDLES_EVENT, (event: Event) => {
+    handles = handlesFromDetail((event as CustomEvent<unknown>).detail);
+    pages = 1;
+    render();
   });
   more?.addEventListener('click', () => {
     pages += 1;

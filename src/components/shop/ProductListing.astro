@@ -1,30 +1,27 @@
 ---
 /**
- * The product grid of a listing page: the sort menu, the search field, the result count, the cards (4
- * columns, 2 on mobile), the empty state of a search and "Ver más productos". The HTML holds every card
- * in catalog order, each with its search text. The script in src/lib/ui/listing.ts sorts and filters
- * them, shows the first page and wires the controls. The sort menu is rendered in place, so it never pops
- * in; the search field is rendered invisible, so its space is held until the script shows it. Without
- * JavaScript the page shows every product and a rule in a noscript block hides both controls.
+ * The product grid of a listing page: the sort menu, the result count, the cards (4 columns, 2 on mobile),
+ * the empty state and "Ver más productos". The HTML holds every card in catalog order. The script in
+ * src/lib/ui/listing.ts shows the first page and wires the controls. The sort menu is rendered in place,
+ * so it never pops in. Without JavaScript the page shows every product and a rule in a noscript block
+ * hides the sort menu. A page can narrow the grid to some products with the listing's handles event
+ * (see src/lib/ui/listing.ts), and `emptyText` is the message for a list with no product.
  */
-import type { Collection, Product } from '../../lib/commerce';
+import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
-import { cardSearchText, LISTING_PAGE_SIZE } from '../../lib/catalog/listing';
-import { SEARCH_PARAM } from '../../lib/routes';
+import { LISTING_PAGE_SIZE } from '../../lib/catalog/listing';
 import { fill } from '../../lib/text';
 import ProductCard from '../ProductCard.astro';
 import Button from '../ui/Button.astro';
 
 interface Props {
   products: Product[];
-  /** The store's categories. The search reads the titles of each product's categories, as the search panel does. */
-  categories: Collection[];
-  /** The address the search form submits to: the listing page itself. */
-  searchAction: string;
+  /** The message of the empty state, shown when the page narrows the list to no product. Blank by default. */
+  emptyText?: string;
   copy: Page<'collection'>;
 }
 
-const { products, categories, searchAction, copy } = Astro.props;
+const { products, emptyText = '', copy } = Astro.props;
 const total = products.length;
 ---
 
@@ -32,18 +29,10 @@ const total = products.length;
   total === 0 ? (
     <p class="py-10 text-center text-ink-muted sm:py-16">{copy.emptyCollection}</p>
   ) : (
-    <div
-      data-listing
-      data-page-size={LISTING_PAGE_SIZE}
-      data-count-template={copy.resultCount}
-      data-query-count-one={copy.queryCount.one}
-      data-query-count-many={copy.queryCount.many}
-      data-empty-search={copy.emptySearch}
-    >
+    <div data-listing data-page-size={LISTING_PAGE_SIZE} data-count-template={copy.resultCount}>
       <noscript>
         <style is:inline>
-          [data-listing-sort-field],
-          [data-listing-search-field] {
+          [data-listing-sort-field] {
             display: none;
           }
         </style>
@@ -65,34 +54,6 @@ const total = products.length;
             </select>
           </div>
         </div>
-        <div data-listing-search-field class="invisible w-full sm:w-auto">
-          <form
-            method="get"
-            action={searchAction}
-            role="search"
-            data-listing-search-form
-            class="flex items-center gap-2"
-          >
-            <label for="listing-search" class="sr-only">{copy.searchLabel}</label>
-            <input
-              id="listing-search"
-              type="search"
-              name={SEARCH_PARAM}
-              data-listing-search
-              placeholder={copy.searchPlaceholder}
-              autocomplete="off"
-              enterkeyhint="search"
-              class="h-11 min-w-0 flex-1 rounded-md border border-border-input bg-surface-raised px-3 text-[15px] text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:shadow-focus sm:w-72 sm:flex-none [&::-webkit-search-cancel-button]:appearance-none"
-            />
-            <button
-              type="button"
-              data-listing-search-clear
-              class="hidden h-11 shrink-0 rounded-pill px-4 text-[15px] font-bold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:shadow-focus"
-            >
-              {copy.clearSearchLabel}
-            </button>
-          </form>
-        </div>
       </div>
 
       <p data-listing-count aria-live="polite" class="mt-4 text-[15px] text-ink-muted">
@@ -105,7 +66,6 @@ const total = products.length;
             data-listing-card
             data-index={index}
             data-price={product.price.amount}
-            data-search={cardSearchText(product, categories)}
           >
             <ProductCard product={product} headingLevel={2} />
           </div>
@@ -113,10 +73,7 @@ const total = products.length;
       </div>
 
       <div data-listing-empty class="hidden py-10 text-center sm:py-16">
-        <p data-listing-empty-text class="text-ink-muted"></p>
-        <div data-listing-empty-clear class="mt-4">
-          <Button variant="secondary" size="md">{copy.clearSearchLabel}</Button>
-        </div>
+        <p class="text-ink-muted">{emptyText}</p>
       </div>
 
       <div data-listing-more class="mt-10 hidden text-center">
