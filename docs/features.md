@@ -18,7 +18,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 - Format: header line, `Pedido: BF-MMDD-XXXX`, one line per item `- {qty} × {title} ({variant}) — {lineTotal} · {sku}`, the shipping line, `Total`, footer. No blank lines.
 - The reference is `BF-MMDD-XXXX`: the month and day, then 4 characters from an alphabet without 0, O, 1 and I (`orderRef` in `src/lib/checkout/order.ts`).
 - The status message ("Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.") repeats the detail under "Detalle del pedido:" after one blank line, with no shipping line, so asking about an order can never place a second one.
-- The Combos button and the product page's "Pedir por WhatsApp" use the same line format (a one-line sentence for Combos, `home.yaml` `orderTemplate`).
+- The product page's "Pedir por WhatsApp" uses the same item-line format. The Combos button sends one sentence instead of a list (`orderTemplate` in `src/content/pages/home.yaml`): "Quiero pedir el {title} por {price} ({sku})."
 
 ### 1.3 What happens on the click
 
@@ -36,11 +36,11 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 ## 2. Product page
 
 - Phone sticky bar (`ProductInfo.astro`): row one is the quantity stepper and "Agregar al carrito", row two is "Pedir por WhatsApp" at full width; the same element is moved into the bar, so its link keeps updating with the flavor and quantity. Both buttons are 48 px on phone and 56 px on desktop; the bar adds the device's bottom inset.
-- Photo zoom (`ProductGallery.astro`, `ProductPhotoZoom.astro`, `src/lib/ui/photo-zoom.ts`), behind `imageZoom` in `product.yaml` (on by default; off gives the same pages as before, with no script): a round chip at the photo's top-right (`zoomInLabel` / `zoomOutLabel`), or a click on the photo, toggles a 40% zoom. On a phone the photo area grows 1.4× in place and pushes the content down; on desktop the photo scales 1.4× inside its frame and follows the pointer, clamped to the frame. Esc or the chip closes it; a tap elsewhere does not. The photos are small (median 387 px wide), so the zoom shows size more than detail on about half of the catalog; sharper zoom needs larger source photos.
+- Photo zoom (`ProductGallery.astro`, `ProductPhotoZoom.astro`, `src/lib/ui/photo-zoom.ts`), behind `imageZoom` in `src/content/pages/product.yaml` (on by default; off gives the same pages as before, with no script): a round chip at the photo's top-right (`zoomInLabel` / `zoomOutLabel`), or a click on the photo, toggles a 40% zoom. On a phone the photo area grows 1.4× in place and pushes the content down; on desktop the photo scales 1.4× inside its frame and follows the pointer, clamped to the frame. Esc or the chip closes it; a tap elsewhere does not. The photos are small (median 387 px wide), so the zoom shows size more than detail on about half of the catalog; sharper zoom needs larger source photos.
 
 ## 3. Search
 
-- `src/lib/catalog/search.ts` ranks the matches by title prefix, then title words, brand, category and tags. A query needs 2 characters (`SEARCH_MIN_CHARS`); the header panel shows up to 6 (`SEARCH_MAX_RESULTS`) and a "toda la tienda" link; the results page is `/buscar/` (not indexed, not in the sitemap).
+- `src/lib/catalog/search.ts` ranks the matches in tiers, best first: title prefix, then title words, then the same with the brand, then with the category names, then with the tags (each tier also accepts what the earlier ones matched; descriptions are not searched). A query needs 2 characters (`SEARCH_MIN_CHARS`); the header panel shows up to 6 (`SEARCH_MAX_RESULTS`) and a "toda la tienda" link; the results page is `/buscar/` (not indexed, not in the sitemap).
 - The index is a static JSON built with the site (`src/pages/search-index.json.ts`); the CMS preview does not refresh it until the next build.
 
 ## 4. Brand metadata and SEO
@@ -61,4 +61,4 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 
 ## 7. Quality
 
-- Whole-`src` mutation score 94.6% (floors: 75 overall, 80 per file); `src/content.config.ts` is left out of the mutated files. Coverage floors are 80/80/90/80 (statements/branches/functions/lines) and the suite is well above them. How to measure and read them: [development/testing.md](development/testing.md).
+- Whole-`src` mutation score 94.62% at the last measure (CI run 50519312845, 2026-12-19; floors: 75 overall, 80 per file); `src/content.config.ts` is left out of the mutated files. Coverage floors are 80/80/90/80 (statements/branches/functions/lines) and the suite is well above them. How to measure and read them: [development/testing.md](development/testing.md).
