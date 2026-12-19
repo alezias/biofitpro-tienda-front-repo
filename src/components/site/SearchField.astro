@@ -1,0 +1,51 @@
+---
+/**
+ * The field of a search box: the label, the icon, the combobox input, the Esc hint and the clear
+ * button. Shared by the header's panel and the inline bar; src/lib/ui/search-panel.ts wires it.
+ * Every id starts with the box's prefix, so two boxes on a page do not collide.
+ */
+import { getSettings } from '../../lib/settings';
+import { searchIds } from '../../lib/ui/search-panel';
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  idPrefix: string;
+}
+
+const { idPrefix } = Astro.props;
+const search = await getSettings('search');
+const ids = searchIds(idPrefix);
+---
+
+<div class="relative">
+  <label for={ids.input} class="sr-only">{search.inputLabel}</label>
+  <Icon name="search" size={20} class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
+  <input
+    id={ids.input}
+    data-search-input
+    type="text"
+    role="combobox"
+    aria-expanded="false"
+    aria-controls={ids.listbox}
+    aria-autocomplete="list"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    inputmode="search"
+    enterkeyhint="search"
+    placeholder={search.placeholder}
+    class="box-border h-12 w-full rounded-pill border-[1.5px] border-border-input bg-surface-raised pl-11 pr-14 text-base font-medium leading-6 text-ellipsis text-ink placeholder:text-ink-muted hover:border-primary focus-visible:border-primary focus-visible:shadow-focus focus-visible:outline-none sm:pointer-fine:pr-28"
+  />
+  <div class="absolute inset-y-0 right-1 flex items-center gap-1">
+    <kbd class="hidden h-6 items-center rounded-sm border border-line px-2 font-body text-[12px] font-semibold text-ink-muted sm:pointer-fine:inline-flex">{search.escHint}</kbd>
+    <button
+      type="button"
+      data-search-clear
+      hidden
+      aria-label={search.clearLabel}
+      class="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition hover:bg-primary-soft hover:text-ink"
+    >
+      <Icon name="close" size={18} />
+    </button>
+  </div>
+</div>
