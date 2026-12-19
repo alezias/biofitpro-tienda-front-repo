@@ -437,7 +437,7 @@ Why: more room for the product list in the cart drawer (about 3 rows instead of 
   - Quantity picker 32 px tall (the height of the Vaciar pill): − and + buttons `h-8 min-w-9` (36x32 tap area), the count unchanged (`min-w-6`, 14 px). The unit price hint and line total stay on the picker's row, vertically centred.
   - Photo 60 to 76 px (`size-19`, same rounding), about the height of the text block (name, flavor, `mt-1`, picker: about 78 px), so rows with a flavor are not taller because of the photo.
   - Row padding `py-2` to `py-2.5`. Row about 98 px (about 96 without a flavor line); the gap stays 12 px. Name, flavor and font sizes unchanged.
-  - Row budget: where 4 rows fit today (rows about 84-86 px), about 3.5 fit after; at 360x640 with no past orders, at least 2.5. Do not shrink anything else to win rows back.
+  - Row budget: the owner's "3 to 3.5 rows" is on their own phone (4 rows today), not at 360x640; acceptance is their visual check on that phone. The builder reports the 360x640 numbers, expected about 2.7 rows with no past orders and about 2.2 with the collapsed history table; those are accepted. Nothing else gives (the history and footer stay as 16.3a left them). Start after #109 (18.2a) merges, on its final `cart-view.ts` strings.
   - Screenshots at 360x640 (3 products, one x2, one without a flavor), 390x844 and 1440, light and dark; the unit price hint still truncates instead of wrapping at 360.
 
 ### Wave 17: product page, sticky order buttons and photo zoom (owner, 2026-12-19; Architect mockup)
