@@ -99,6 +99,13 @@ const tiktokTiles = Array.from({ length: 6 }, (_, index) => copy.tiktok.covers[i
         <Button variant="primary" size="sm" href={store.tiktok.url}>{copy.tiktok.followLabel}</Button>
       </header>
       {/* The creator embed's frame is 390, 470 or 496 px tall, depending on the card's width. Each reserved height is the frame plus its 18 px margins, for the widths where that frame applies: the page does not shift when the embed loads, and the space under it stays small. */}
+      <noscript>
+        <style is:inline>
+          [data-tiktok-placeholder] * {
+            animation: none;
+          }
+        </style>
+      </noscript>
       <div data-tiktok-card class="group relative min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
         <blockquote
           class="tiktok-embed"
@@ -108,7 +115,7 @@ const tiktokTiles = Array.from({ length: 6 }, (_, index) => copy.tiktok.covers[i
           style="max-width: 780px; min-width: 288px;"
         >
           <section>
-            <a target="_blank" rel="noopener" tabindex="-1" class="inline-block py-3 -my-3" href={`${store.tiktok.url}?refer=creator_embed`}>
+            <a target="_blank" rel="noopener" tabindex="-1" class="invisible inline-block py-3 -my-3" href={`${store.tiktok.url}?refer=creator_embed`}>
               {store.tiktok.handle}
             </a>
           </section>
