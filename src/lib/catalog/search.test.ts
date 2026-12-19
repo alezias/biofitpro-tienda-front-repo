@@ -544,6 +544,33 @@ describe('searchEntries', () => {
     });
   });
 
+  describe('the limit argument', () => {
+    const many = () =>
+      prepareSearch(
+        Array.from({ length: 9 }, (_, i) => makeEntry(`Whey ${i + 1}`)),
+      );
+
+    it('lists SEARCH_MAX_RESULTS entries by default', () => {
+      expect(searchEntries(many(), 'whey')).toHaveLength(6);
+    });
+
+    it('lists as many entries as the limit says, in catalog order', () => {
+      const index = many();
+      expect(searchEntries(index, 'whey', 9).map((e) => e.title)).toEqual([
+        'Whey 1',
+        'Whey 2',
+        'Whey 3',
+        'Whey 4',
+        'Whey 5',
+        'Whey 6',
+        'Whey 7',
+        'Whey 8',
+        'Whey 9',
+      ]);
+      expect(searchEntries(index, 'whey', 2)).toHaveLength(2);
+    });
+  });
+
   describe('the fields', () => {
     it('finds a product by its title', () => {
       expect(found([makeEntry('Whey')], 'whe')).toEqual(['Whey']);

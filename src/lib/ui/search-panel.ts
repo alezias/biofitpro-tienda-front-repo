@@ -1,0 +1,584 @@
+/**
+ * The product search panel under the header. It is a disclosure, not a dialog: the icon button in
+ * the header opens it, focus moves to the field, and nothing traps focus. The field is an ARIA
+ * combobox over a listbox of results.
+ *
+ * The logic is in small pure functions (what to show, which option is active, where Enter goes),
+ * and `initSearchPanel` wires them to the markup of src/components/site/SearchPanel.astro. The
+ * product index is fetched once, on the first hover or focus of the icon or the first open, and
+ * the searching itself is src/lib/catalog/search.ts. Result rows are built from a template with
+ * text nodes and attributes, never from markup assembled out of the data.
+ */
+import {
+  isSearchQuery,
+  prepareSearch,
+  SEARCH_MAX_RESULTS,
+  SEARCH_MIN_CHARS,
+  type SearchableEntry,
+  type SearchEntry,
+  searchEntries,
+} from '../catalog/search';
+import { routes } from '../routes';
+import type { Settings } from '../settings/schema';
+import { fill } from '../text';
+
+/** The copy the panel script needs, written by the component into a data attribute. */
+export interface SearchPanelCopy {
+  readonly openLabel: string;
+  readonly closeLabel: string;
+  readonly emptyText: string;
+  readonly resultCount: { readonly one: string; readonly many: string };
+  readonly viewAllLabel: string;
+  readonly minCharsHint: string;
+  /** The word before a price that is the lowest of several ("Desde"). */
+  readonly fromLabel: string;
+}
+
+/** The copy payload of the panel: the search settings the script reads, and the card's "Desde". */
+export function panelCopy(
+  search: Settings<'search'>,
+  fromLabel: string,
+): SearchPanelCopy {
+  return {
+    openLabel: search.openLabel,
+    closeLabel: search.closeLabel,
+    emptyText: search.emptyText,
+    resultCount: {
+      one: search.resultCount.one,
+      many: search.resultCount.many,
+    },
+    viewAllLabel: search.viewAllLabel,
+    minCharsHint: search.minCharsHint,
+    fromLabel,
+  };
+}
+
+function isText(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** The copy from the text of its data attribute, or null when it is not JSON of the right shape. */
+export function parseCopy(raw: string | undefined): SearchPanelCopy | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw ?? '');
+  } catch {
+    return null;
+  }
+  if (!isRecord(value) || !isRecord(value.resultCount)) return null;
+  const { openLabel, closeLabel, emptyText, viewAllLabel, minCharsHint } =
+    value;
+  const { fromLabel } = value;
+  const { one, many } = value.resultCount;
+  if (
+    !isText(openLabel) ||
+    !isText(closeLabel) ||
+    !isText(emptyText) ||
+    !isText(viewAllLabel) ||
+    !isText(minCharsHint) ||
+    !isText(fromLabel) ||
+    !isText(one) ||
+    !isText(many)
+  ) {
+    return null;
+  }
+  return {
+    openLabel,
+    closeLabel,
+    emptyText,
+    resultCount: { one, many },
+    viewAllLabel,
+    minCharsHint,
+    fromLabel,
+  };
+}
+
+/** True for an address on this site ("/producto/x/"): one slash first, and not "//host". */
+function isLocalPath(url: string): boolean {
+  return url.startsWith('/') && !url.startsWith('//');
+}
+
+/** True when the value has the shape of an index entry (see SearchEntry) and its address stays on this site. */
+export function isSearchEntry(value: unknown): value is SearchEntry {
+  if (!isRecord(value)) return false;
+  const { handle, title, brand, categories, tags, price, priceIsFrom, url } =
+    value;
+  const { image } = value;
+  const textList = (list: unknown): boolean =>
+    Array.isArray(list) && list.every(isText);
+  return (
+    isText(handle) &&
+    isText(title) &&
+    (brand === null || isText(brand)) &&
+    textList(categories) &&
+    textList(tags) &&
+    isText(price) &&
+    typeof priceIsFrom === 'boolean' &&
+    isText(url) &&
+    isLocalPath(url) &&
+    (image === null || isText(image))
+  );
+}
+
+/** The entries of the index file (`{ "entries": [...] }`), leaving out any that has the wrong shape; null when the file is not an index. */
+export function parseIndex(value: unknown): SearchEntry[] | null {
+  if (!isRecord(value) || !Array.isArray(value.entries)) return null;
+  return value.entries.filter(isSearchEntry);
+}
+
+/**
+ * A function that loads the index once. The first call fetches it and the rest share that request
+ * and then its answer, so the browser (and its HTTP cache) is asked a single time. A failed load
+ * gives null and is not kept: the next call asks again.
+ */
+export function createIndexLoader(
+  url: string,
+  fetchFn: typeof fetch = fetch,
+): () => Promise<SearchableEntry[] | null> {
+  let pending: Promise<SearchableEntry[] | null> | undefined;
+  const fetchIndex = async (): Promise<SearchableEntry[] | null> => {
+    try {
+      const response = await fetchFn(url);
+      if (!response.ok) return null;
+      const entries = parseIndex(await response.json());
+      return entries === null ? null : prepareSearch(entries);
+    } catch {
+      return null;
+    }
+  };
+  return () => {
+    pending ??= fetchIndex().then((loaded) => {
+      if (loaded === null) pending = undefined;
+      return loaded;
+    });
+    return pending;
+  };
+}
+
+/**
+ * What the panel body shows. `idle`: no text, so the popular terms and the categories. `hint`: too
+ * few characters. `loading`: the index has not arrived. `empty`: no match, or the index could not
+ * be loaded. `results`: the first entries and the total that matched.
+ */
+export type PanelView =
+  | { readonly kind: 'idle' }
+  | { readonly kind: 'hint' }
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'empty' }
+  | {
+      readonly kind: 'results';
+      readonly shown: readonly SearchEntry[];
+      readonly total: number;
+    };
+
+/**
+ * The view for the text in the field. `index` is undefined while it loads and null when it could
+ * not be loaded (then a search can only say that nothing was found).
+ */
+export function panelView(
+  query: string,
+  index: readonly SearchableEntry[] | null | undefined,
+): PanelView {
+  if (query.trim() === '') return { kind: 'idle' };
+  if (!isSearchQuery(query)) return { kind: 'hint' };
+  if (index === undefined) return { kind: 'loading' };
+  if (index === null) return { kind: 'empty' };
+  const found = searchEntries(index, query, index.length);
+  if (found.length === 0) return { kind: 'empty' };
+  return {
+    kind: 'results',
+    shown: found.slice(0, SEARCH_MAX_RESULTS),
+    total: found.length,
+  };
+}
+
+/** True when the view lists more matches than it shows, so the link to the shop is worth showing. */
+export function hasMoreResults(view: PanelView): boolean {
+  return view.kind === 'results' && view.total > view.shown.length;
+}
+
+/** True when the popular terms and the categories are shown: with no text, and under the empty message, so a search that found nothing has a way on. */
+export function showsChips(view: PanelView): boolean {
+  return view.kind === 'idle' || view.kind === 'empty';
+}
+
+/** "1 resultado" or "7 resultados". */
+export function resultCountText(total: number, copy: SearchPanelCopy): string {
+  return fill(total === 1 ? copy.resultCount.one : copy.resultCount.many, {
+    n: total,
+  });
+}
+
+/** "Ver todos los resultados (7)". */
+export function viewAllText(total: number, copy: SearchPanelCopy): string {
+  return fill(copy.viewAllLabel, { n: total });
+}
+
+/** What is said when nothing matched the text, which is put in the sentence as typed (but trimmed). */
+export function emptyMessage(query: string, copy: SearchPanelCopy): string {
+  return fill(copy.emptyText, { q: query.trim() });
+}
+
+/** The reminder of how many characters a search needs. */
+export function minCharsMessage(copy: SearchPanelCopy, min: number): string {
+  return fill(copy.minCharsHint, { min });
+}
+
+/** The text for the polite live region: the count, the empty message or the hint; nothing for the other views. */
+export function announcement(
+  view: PanelView,
+  query: string,
+  copy: SearchPanelCopy,
+  min: number,
+): string {
+  if (view.kind === 'results') return resultCountText(view.total, copy);
+  if (view.kind === 'empty') return emptyMessage(query, copy);
+  if (view.kind === 'hint') return minCharsMessage(copy, min);
+  return '';
+}
+
+/**
+ * The option that is active after an arrow key. From no option (-1) Down takes the first and Up
+ * the last; past either end the list wraps. -1 when there are no options.
+ */
+export function nextActiveIndex(
+  current: number,
+  count: number,
+  direction: 'up' | 'down',
+): number {
+  if (count <= 0) return -1;
+  if (direction === 'down') return current < 0 ? 0 : (current + 1) % count;
+  return current <= 0 ? count - 1 : current - 1;
+}
+
+/** The address of the shop filtered by the text, or null when the text is too short to search. */
+export function shopSearchUrl(query: string): string | null {
+  return isSearchQuery(query) ? routes.shopSearch(query.trim()) : null;
+}
+
+/** Where Enter goes: the active result, else the shop's search page; null when there is nowhere to go. */
+export function enterTarget(
+  query: string,
+  active: SearchEntry | undefined,
+): string | null {
+  return active ? active.url : shopSearchUrl(query);
+}
+
+/** What Esc does: clear a field that has text, else close the panel. */
+export function escapeAction(query: string): 'clear' | 'close' {
+  return query === '' ? 'close' : 'clear';
+}
+
+/** True when `target` is a node outside every one of the regions. Null and non-nodes are not outside. */
+export function isOutside(
+  target: EventTarget | null,
+  regions: readonly Node[],
+): boolean {
+  return (
+    target instanceof Node && !regions.some((region) => region.contains(target))
+  );
+}
+
+/** The id of the option at `position`. The field's aria-activedescendant points at it. */
+export function optionId(position: number): string {
+  return `search-option-${position}`;
+}
+
+/** The delay in milliseconds before the live region says the result count. */
+export const ANNOUNCE_DELAY_MS = 300;
+
+/** The hooks of the panel's markup: one query per part. */
+const HOOKS = {
+  input: '[data-search-input]',
+  clear: '[data-search-clear]',
+  live: '[data-search-live]',
+  idle: '[data-search-idle]',
+  hint: '[data-search-hint]',
+  results: '[data-search-results]',
+  empty: '[data-search-empty]',
+  list: '[data-search-list]',
+  count: '[data-search-count]',
+  viewAll: '[data-search-view-all]',
+  template: '[data-search-option]',
+} as const;
+
+function part<T extends Element>(root: ParentNode, selector: string): T {
+  const found = root.querySelector<T>(selector);
+  if (found === null) throw new Error(`Search panel: missing ${selector}`);
+  return found;
+}
+
+/** Fills one result row from the template. Every value goes in as text or as an attribute value. */
+export function buildOption(
+  template: HTMLTemplateElement,
+  entry: SearchEntry,
+  position: number,
+  fromLabel: string,
+): HTMLElement {
+  const fragment = template.content.cloneNode(true) as DocumentFragment;
+  const option = part<HTMLElement>(fragment, '[role="option"]');
+  option.id = optionId(position);
+  part<HTMLAnchorElement>(option, 'a').setAttribute('href', entry.url);
+  part(option, '[data-title]').textContent = entry.title;
+  const brand = part(option, '[data-brand]');
+  brand.textContent = entry.brand ?? '';
+  brand.toggleAttribute('hidden', entry.brand === null);
+  const from = part(option, '[data-from]');
+  from.textContent = fromLabel;
+  from.toggleAttribute('hidden', !entry.priceIsFrom);
+  part(option, '[data-price]').textContent = entry.price;
+  const image = part<HTMLImageElement>(option, 'img');
+  if (entry.image === null) image.remove();
+  else image.setAttribute('src', entry.image);
+  return option;
+}
+
+export interface SearchPanelOptions {
+  /** The header's icon button. */
+  readonly button: HTMLElement;
+  /** The panel root, which holds the parts named by the data hooks. */
+  readonly panel: HTMLElement;
+  readonly copy: SearchPanelCopy;
+  /** The address of the index file; the site's own by default. */
+  readonly indexUrl?: string;
+  readonly fetchFn?: typeof fetch;
+  /** Opens an address; the page's own navigation by default. */
+  readonly navigate?: (url: string) => void;
+  /** The fewest characters a search needs, for the hint; SEARCH_MIN_CHARS by default. */
+  readonly minChars?: number;
+}
+
+export interface SearchPanel {
+  open(): void;
+  /** Closes the panel. `restoreFocus` sends focus back to the icon button. */
+  close(restoreFocus: boolean): void;
+  isOpen(): boolean;
+  /** Removes every listener the panel added. */
+  destroy(): void;
+}
+
+/** Wires the panel markup and the header button: open and close, the combobox keys, the results. */
+export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
+  const { button, panel, copy } = options;
+  const minChars = options.minChars ?? SEARCH_MIN_CHARS;
+  const navigate =
+    options.navigate ?? ((url: string): void => location.assign(url));
+  const input = part<HTMLInputElement>(panel, HOOKS.input);
+  const clear = part<HTMLElement>(panel, HOOKS.clear);
+  const live = part<HTMLElement>(panel, HOOKS.live);
+  const sections = {
+    idle: part<HTMLElement>(panel, HOOKS.idle),
+    hint: part<HTMLElement>(panel, HOOKS.hint),
+    results: part<HTMLElement>(panel, HOOKS.results),
+    empty: part<HTMLElement>(panel, HOOKS.empty),
+  };
+  const list = part<HTMLElement>(panel, HOOKS.list);
+  const count = part<HTMLElement>(panel, HOOKS.count);
+  const viewAll = part<HTMLAnchorElement>(panel, HOOKS.viewAll);
+  const template = part<HTMLTemplateElement>(panel, HOOKS.template);
+  const load = createIndexLoader(
+    options.indexUrl ?? routes.searchIndex(),
+    options.fetchFn,
+  );
+  const stop = new AbortController();
+  const { signal } = stop;
+
+  let index: SearchableEntry[] | null | undefined;
+  let view: PanelView = { kind: 'idle' };
+  let shown: readonly SearchEntry[] = [];
+  let active = -1;
+  let announceTimer: ReturnType<typeof setTimeout> | undefined;
+  let opened = false;
+
+  const setActive = (position: number): void => {
+    active = position;
+    Array.from(list.children).forEach((option, at) => {
+      option.setAttribute('aria-selected', String(at === position));
+    });
+    if (position < 0) {
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+    input.setAttribute('aria-activedescendant', optionId(position));
+    list.children[position]?.scrollIntoView({ block: 'nearest' });
+  };
+
+  const render = (): void => {
+    view = panelView(input.value, index);
+    shown = view.kind === 'results' ? view.shown : [];
+    sections.idle.hidden = !showsChips(view);
+    sections.hint.hidden = view.kind !== 'hint';
+    sections.results.hidden = view.kind !== 'results';
+    sections.empty.hidden = view.kind !== 'empty';
+    clear.hidden = input.value === '';
+    input.setAttribute('aria-expanded', String(view.kind === 'results'));
+    if (view.kind === 'hint') {
+      sections.hint.textContent = minCharsMessage(copy, minChars);
+    }
+    if (view.kind === 'empty') {
+      sections.empty.textContent = emptyMessage(input.value, copy);
+    }
+    list.replaceChildren(
+      ...shown.map((entry, position) =>
+        buildOption(template, entry, position, copy.fromLabel),
+      ),
+    );
+    if (view.kind === 'results') {
+      count.textContent = resultCountText(view.total, copy);
+      viewAll.hidden = !hasMoreResults(view);
+      viewAll.textContent = viewAllText(view.total, copy);
+      viewAll.setAttribute('href', routes.shopSearch(input.value.trim()));
+    }
+    setActive(-1);
+  };
+
+  const announceSoon = (): void => {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => {
+      live.textContent = announcement(view, input.value, copy, minChars);
+    }, ANNOUNCE_DELAY_MS);
+  };
+
+  const ensureIndex = async (): Promise<void> => {
+    if (index === null) index = undefined;
+    index = await load();
+    if (opened) render();
+  };
+
+  const setQuery = (text: string): void => {
+    input.value = text;
+    render();
+    announceSoon();
+  };
+
+  const open = (): void => {
+    if (opened) return;
+    opened = true;
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-label', copy.closeLabel);
+    void ensureIndex();
+    render();
+    input.focus();
+  };
+
+  const close = (restoreFocus: boolean): void => {
+    if (!opened) return;
+    opened = false;
+    panel.hidden = true;
+    clearTimeout(announceTimer);
+    live.textContent = '';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', copy.openLabel);
+    if (restoreFocus) button.focus();
+  };
+
+  button.addEventListener('click', () => (opened ? close(true) : open()), {
+    signal,
+  });
+  const prefetch = (): void => {
+    void ensureIndex();
+  };
+  button.addEventListener('pointerenter', prefetch, { signal });
+  button.addEventListener('focus', prefetch, { signal });
+
+  input.addEventListener(
+    'input',
+    () => {
+      render();
+      announceSoon();
+    },
+    { signal },
+  );
+
+  input.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (shown.length === 0) return;
+        event.preventDefault();
+        setActive(
+          nextActiveIndex(
+            active,
+            shown.length,
+            event.key === 'ArrowDown' ? 'down' : 'up',
+          ),
+        );
+      } else if (event.key === 'Enter') {
+        const target = enterTarget(input.value, shown[active]);
+        if (target === null) return;
+        event.preventDefault();
+        navigate(target);
+      }
+    },
+    { signal },
+  );
+
+  clear.addEventListener(
+    'click',
+    () => {
+      setQuery('');
+      input.focus();
+    },
+    { signal },
+  );
+
+  panel.addEventListener(
+    'click',
+    (event) => {
+      const chip =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>('[data-search-term]')
+          : null;
+      if (chip === null) return;
+      setQuery(chip.dataset.searchTerm ?? '');
+      input.focus();
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!opened || event.key !== 'Escape') return;
+      event.preventDefault();
+      if (escapeAction(input.value) === 'clear') {
+        setQuery('');
+        input.focus();
+      } else {
+        close(true);
+      }
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (opened && isOutside(event.target, [panel, button])) close(false);
+    },
+    { signal },
+  );
+
+  const closeWhenFocusLeaves = (event: FocusEvent): void => {
+    if (opened && isOutside(event.relatedTarget, [panel, button])) {
+      close(false);
+    }
+  };
+  panel.addEventListener('focusout', closeWhenFocusLeaves, { signal });
+  button.addEventListener('focusout', closeWhenFocusLeaves, { signal });
+
+  return {
+    open,
+    close,
+    isOpen: () => opened,
+    destroy: () => {
+      stop.abort();
+      clearTimeout(announceTimer);
+    },
+  };
+}
