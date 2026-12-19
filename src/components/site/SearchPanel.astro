@@ -63,6 +63,9 @@ const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em
       <p data-search-live role="status" aria-live="polite" class="sr-only"></p>
 
       <div class="mt-4">
+        <p data-search-hint hidden class="pb-4 pt-2 text-[15px] font-medium text-ink-muted"></p>
+        <p data-search-empty hidden class="pb-4 pt-2 text-[15px] font-medium text-ink"></p>
+
         <div data-search-idle class="grid gap-5">
           {
             search.popular.length > 0 && (
@@ -98,8 +101,6 @@ const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em
           }
         </div>
 
-        <p data-search-hint hidden class="py-2 text-[15px] font-medium text-ink-muted"></p>
-        <p data-search-empty hidden class="py-2 text-[15px] font-medium text-ink"></p>
 
         <div data-search-results hidden>
           <p data-search-count class="mb-2 text-[13px] font-semibold text-ink-muted"></p>

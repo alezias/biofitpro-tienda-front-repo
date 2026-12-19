@@ -109,6 +109,14 @@ describe('SearchPanel', () => {
     ).toHaveLength(1);
   });
 
+  it('puts the hint and the empty message above the chips', async () => {
+    const html = await render();
+    const chips = html.indexOf('data-search-idle');
+    expect(html.indexOf('data-search-hint')).toBeLessThan(chips);
+    expect(html.indexOf('data-search-empty')).toBeLessThan(chips);
+    expect(html.indexOf('data-search-hint')).toBeGreaterThan(0);
+  });
+
   it('wires the field as a combobox over the listbox, with a label', async () => {
     const html = await render();
     const input = openingTag(html, /^<input /);

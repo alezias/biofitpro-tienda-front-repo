@@ -30,6 +30,7 @@ import {
   type SearchPanel,
   type SearchPanelCopy,
   shopSearchUrl,
+  showsChips,
   viewAllText,
 } from './search-panel';
 
@@ -335,6 +336,18 @@ describe('panelView', () => {
       shown: [makeEntry('Creatina')],
       total: 1,
     });
+  });
+});
+
+describe('showsChips', () => {
+  it.each<[PanelView, boolean]>([
+    [{ kind: 'idle' }, true],
+    [{ kind: 'empty' }, true],
+    [{ kind: 'hint' }, false],
+    [{ kind: 'loading' }, false],
+    [{ kind: 'results', shown: wheys(1), total: 1 }, false],
+  ])('for %j is %s', (view, expected) => {
+    expect(showsChips(view)).toBe(expected);
   });
 });
 
@@ -831,6 +844,8 @@ describe('initSearchPanel: the index', () => {
     await settle();
     expect(m.q<HTMLElement>('[data-search-empty]').hidden).toBe(false);
     expect(m.q('[data-search-empty]').textContent).toBe('Nada para «whey».');
+    expect(m.q<HTMLElement>('[data-search-idle]').hidden).toBe(false);
+    expect(m.input.value).toBe('whey');
     expect(m.fetchFn).toHaveBeenCalledTimes(1);
     m.fetchFn.mockResolvedValue({
       ok: true,
@@ -940,6 +955,30 @@ describe('initSearchPanel: typing', () => {
     expect(m.q('[data-search-empty]').textContent).toBe('Nada para «zzz».');
     expect(m.q<HTMLElement>('[data-search-results]').hidden).toBe(true);
     expect(m.titles()).toEqual([]);
+  });
+
+  it('keeps the typed text and shows the popular terms and the categories under the empty message', async () => {
+    const m = mount([makeEntry('Proteína Vegana'), makeEntry('Creatina')]);
+    m.api.open();
+    await settle();
+    m.type('zzz');
+    expect(m.input.value).toBe('zzz');
+    expect(m.q<HTMLElement>('[data-search-idle]').hidden).toBe(false);
+    expect(m.q<HTMLElement>('[data-search-hint]').hidden).toBe(true);
+    m.q<HTMLElement>('[data-search-term="creatina"]').click();
+    expect(m.input.value).toBe('creatina');
+    expect(m.titles()).toEqual(['Creatina']);
+    expect(m.q<HTMLElement>('[data-search-empty]').hidden).toBe(true);
+  });
+
+  it('hides the popular terms and the categories under the hint and the results', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    m.type('w');
+    expect(m.q<HTMLElement>('[data-search-idle]').hidden).toBe(true);
+    m.type('whey');
+    expect(m.q<HTMLElement>('[data-search-idle]').hidden).toBe(true);
   });
 
   it('writes a hostile query into the empty message as text', async () => {

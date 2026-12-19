@@ -201,6 +201,11 @@ export function hasMoreResults(view: PanelView): boolean {
   return view.kind === 'results' && view.total > view.shown.length;
 }
 
+/** True when the popular terms and the categories are shown: with no text, and under the empty message, so a search that found nothing has a way on. */
+export function showsChips(view: PanelView): boolean {
+  return view.kind === 'idle' || view.kind === 'empty';
+}
+
 /** "1 resultado" or "7 resultados". */
 export function resultCountText(total: number, copy: SearchPanelCopy): string {
   return fill(total === 1 ? copy.resultCount.one : copy.resultCount.many, {
@@ -405,7 +410,7 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
   const render = (): void => {
     view = panelView(input.value, index);
     shown = view.kind === 'results' ? view.shown : [];
-    sections.idle.hidden = view.kind !== 'idle';
+    sections.idle.hidden = !showsChips(view);
     sections.hint.hidden = view.kind !== 'hint';
     sections.results.hidden = view.kind !== 'results';
     sections.empty.hidden = view.kind !== 'empty';
