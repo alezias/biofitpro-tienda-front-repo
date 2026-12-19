@@ -81,6 +81,22 @@ describe('readCartConfig', () => {
       readCartConfig({ whatsapp: JSON.stringify(whatsappBrowser()) }),
     ).toThrow(/^data-cart-copy is missing from <body>$/);
   });
+
+  it.each([
+    ['both', { showSubtotal: true, showPaymentNote: false }],
+    ['only the subtotal', { showSubtotal: true, showPaymentNote: true }],
+    ['only the payment note', { showSubtotal: false, showPaymentNote: false }],
+  ])(
+    'reads the switches with %s turned against the defaults',
+    (_name, switches) => {
+      const config = readCartConfig({
+        whatsapp: JSON.stringify(whatsappBrowser()),
+        cartCopy: JSON.stringify({ ...cartCopy(), ...switches }),
+      });
+      expect(config.switches).toEqual(switches);
+      expect(config.copy).toEqual(cartCopy());
+    },
+  );
 });
 
 describe('parseWhatsAppSettings', () => {
