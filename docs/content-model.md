@@ -497,6 +497,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
+| `addLabel` | text | Visible text of the quick-add pill on a card, before the plus icon, e.g. "Agregar". A sold-out card shows `badges.agotado` instead. | Texto de agregar |
+| `chooseLabel` | text | Visible text of the pill that opens a product with choices, before the arrow icon, e.g. "Ver". | Texto de elegir |
 | `ariaAdd` | text | Screen-reader name of the add button. Placeholder: `{title}`, the product name. | Accesible: agregar |
 | `ariaChoose` | text | Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: `{title}`. | Accesible: elegir opciones |
 | `ariaSoldOut` | text | Screen-reader name of a sold-out product. Placeholder: `{title}`. | Accesible: agotado |
@@ -514,7 +516,7 @@ The "Envío gratis" badge (`badges.envio`) appears on its own on products whose 
 | `openLabel` | text | Screen-reader name of the header button that opens the search. | Accesible: abrir búsqueda |
 | `closeLabel` | text | Screen-reader name of the button that closes the search. | Accesible: cerrar búsqueda |
 | `inputLabel` | text | Label of the search field, e.g. "Buscar productos". Screen readers read it; it may be hidden on screen. | Campo de búsqueda |
-| `placeholder` | text | Hint text inside the empty search field, e.g. "Buscar por producto, marca o categoría". | Texto del campo |
+| `placeholder` | text | Hint text inside the empty search field, e.g. "Buscar producto o marca". | Texto del campo |
 | `escHint` | text | Key hint on the search field that closes it, e.g. "Esc". | Atajo para cerrar |
 | `clearLabel` | text | Screen-reader name of the button that empties the field. | Accesible: borrar búsqueda |
 | `resultsLabel` | text | Screen-reader name of the list of results. | Accesible: resultados |

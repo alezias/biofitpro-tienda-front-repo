@@ -1,4 +1,6 @@
 kind: "product-card"
+addLabel: "Agregar"
+chooseLabel: "Ver"
 ariaAdd: "Agregar {title} al carrito"
 ariaChoose: "Elegir opciones de {title}"
 ariaSoldOut: "{title}: agotado"
