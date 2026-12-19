@@ -168,18 +168,20 @@ function olderOrderRowHtml(
 /**
  * Shows the recent orders under "Seguir comprando": the newest in the first row, with its reopen
  * button and, when there are older orders, the toggle that lists them below. Hidden when there are
- * no orders.
+ * no orders. `otherThanSent` is true on the sent screen, where "Último pedido" is the one in the
+ * panel, so every row, the first included, reads as an earlier order.
  */
 function renderOrders(
   doc: Document,
   orders: readonly LastOrder[],
   copy: CartCopy,
   expanded: boolean,
+  otherThanSent: boolean,
 ): void {
   const [latest, ...older] = orders;
   byId(doc, 'cart-orders').hidden = latest === undefined;
   byId(doc, 'cart-order-note-0').innerHTML = latest
-    ? orderNoteHtml(latest, copy, true)
+    ? orderNoteHtml(latest, copy, !otherThanSent)
     : '';
   const reopen = byId(doc, 'cart-orders-latest-open');
   if (latest) {
@@ -210,7 +212,7 @@ function renderOrders(
  * Shows the cart: the header count, the lines, the free-shipping bar, the totals and the checkout button.
  * Right after an order was sent (`sentRef`, empty cart, that order saved) the sent panel and its buttons take
  * the place of the bar, the lines, the totals and the checkout button. Otherwise, with or without lines, the
- * recent orders show under "Seguir comprando".
+ * recent orders show under "Seguir comprando"; on the sent screen they are the other orders, without the one just sent.
  */
 export function renderCart(
   doc: Document,
@@ -267,9 +269,10 @@ export function renderCart(
 
   renderOrders(
     doc,
-    sentView ? [] : orders,
+    sentView ? orders.filter((order) => order.ref !== options.sentRef) : orders,
     copy,
     options.ordersExpanded ?? false,
+    sentView,
   );
 }
 
