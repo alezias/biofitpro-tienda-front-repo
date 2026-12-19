@@ -13,4 +13,5 @@ resultCount:
   many: "{n} resultados para «{q}»"
 emptyText: "No encontramos resultados para «{q}». Prueba con otra palabra o mira toda la tienda."
 minCharsHint: "Escribe al menos {min} letras para buscar."
+loadErrorText: "No pudimos cargar la búsqueda. Mostramos todos los productos."
 relevanceLabel: "Relevancia"

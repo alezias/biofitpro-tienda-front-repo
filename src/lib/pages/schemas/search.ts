@@ -36,6 +36,9 @@ export const searchSchema = () =>
     minCharsHint: text(
       'Line shown instead of the result count while the text searched is too short; the page shows every product. {min} is the fewest letters, e.g. "Escribe al menos {min} letras para buscar."',
     ),
+    loadErrorText: text(
+      'Line shown instead of the result count when the search could not be loaded in time; the page lists every product, e.g. "No pudimos cargar la búsqueda. Mostramos todos los productos."',
+    ),
     relevanceLabel: text(
       'Name of the first sort option while a text is searched: the best match first, e.g. "Relevancia". With no search text the first option keeps the name it has on the Tienda page.',
     ),

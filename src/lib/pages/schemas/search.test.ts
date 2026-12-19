@@ -23,6 +23,7 @@ const makeSearch = () => ({
   },
   emptyText: 'Nada para «{q}»',
   minCharsHint: 'Escribe {min} letras',
+  loadErrorText: 'No pudimos cargar',
   relevanceLabel: 'Relevancia',
 });
 
@@ -42,6 +43,7 @@ describe('searchSchema', () => {
     'resultCount',
     'emptyText',
     'minCharsHint',
+    'loadErrorText',
     'relevanceLabel',
   ])('requires %s', (key) => {
     const file: Record<string, unknown> = { ...makeSearch() };
@@ -98,6 +100,9 @@ describe('src/content/pages/search.yaml', () => {
     expect(copy.resultCount.many).toBe('{n} resultados para «{q}»');
     expect(copy.emptyText).toContain('«{q}»');
     expect(copy.minCharsHint).toContain('{min}');
+    expect(copy.loadErrorText).toBe(
+      'No pudimos cargar la búsqueda. Mostramos todos los productos.',
+    );
   });
 
   it('names the store by placeholder in the title and the description', () => {

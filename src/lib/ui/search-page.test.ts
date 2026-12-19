@@ -73,4 +73,35 @@ describe('the search page markup', () => {
     expect(page).toContain("getPage('search')");
     expect(page).not.toMatch(/>\s*[A-ZÁÉÍÓÚ][a-záéíóúñ ]+\s*</);
   });
+
+  it('announces the count once: the summary line is the live region, the listing count is not', () => {
+    const page = read('pages/buscar.astro');
+    expect(page).toContain('announceCount={false}');
+    expect(page).toContain('<p data-search-summary aria-live="polite"');
+    const listing = read('components/shop/ProductListing.astro');
+    expect(listing).toContain(
+      "aria-live={announceCount ? 'polite' : undefined}",
+    );
+    expect(listing).toContain('announceCount = true');
+  });
+
+  it.each([
+    ['pages/buscar.astro', 'data-search-summary'],
+    [
+      'components/shop/ProductListing.astro',
+      'class="break-words text-ink-muted">{emptyText}',
+    ],
+    [
+      'components/site/SearchBody.astro',
+      'data-search-empty hidden class="break-words',
+    ],
+  ])(
+    '%s breaks a long unbroken search text instead of widening the page',
+    (file, anchor) => {
+      const source = read(file);
+      const at = source.indexOf(anchor);
+      expect(at).toBeGreaterThan(-1);
+      expect(source.slice(at, at + 160)).toContain('break-words');
+    },
+  );
 });

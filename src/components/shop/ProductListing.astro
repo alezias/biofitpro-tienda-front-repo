@@ -17,10 +17,12 @@ interface Props {
   products: Product[];
   /** The message of the empty state, shown when the page narrows the list to no product. Blank by default. */
   emptyText?: string;
+  /** Whether the count is a live region that screen readers announce when it changes. On by default; a page that announces the count in its own line turns it off. */
+  announceCount?: boolean;
   copy: Page<'collection'>;
 }
 
-const { products, emptyText = '', copy } = Astro.props;
+const { products, emptyText = '', announceCount = true, copy } = Astro.props;
 const total = products.length;
 ---
 
@@ -55,7 +57,7 @@ const total = products.length;
         </div>
       </div>
 
-      <p data-listing-count aria-live="polite" class="mt-4 text-[15px] text-ink-muted">
+      <p data-listing-count aria-live={announceCount ? 'polite' : undefined} class="mt-4 text-[15px] text-ink-muted">
         {resultCountText(copy.resultCount, { shown: total, total })}
       </p>
 
@@ -72,7 +74,7 @@ const total = products.length;
       </div>
 
       <div data-listing-empty class="hidden py-10 text-center sm:py-16">
-        <p class="text-ink-muted">{emptyText}</p>
+        <p class="break-words text-ink-muted">{emptyText}</p>
       </div>
 
       <div data-listing-more class="mt-10 hidden text-center">

@@ -28,6 +28,7 @@ const makeCopy = (): SearchResultsCopy => ({
   },
   emptyText: 'No encontramos resultados para «{q}».',
   minCharsHint: 'Escribe al menos {min} letras.',
+  loadErrorText: 'No pudimos cargar la búsqueda.',
   relevanceLabel: 'Relevancia',
 });
 
@@ -214,6 +215,10 @@ describe('parseResultsCopy', () => {
     ['no plural', JSON.stringify({ ...makeCopy(), resultCount: { one: 'x' } })],
     ['a number for allLabel', JSON.stringify({ ...makeCopy(), allLabel: 1 })],
     ['a number for emptyText', JSON.stringify({ ...makeCopy(), emptyText: 1 })],
+    [
+      'a number for loadErrorText',
+      JSON.stringify({ ...makeCopy(), loadErrorText: 1 }),
+    ],
     [
       'a number for minCharsHint',
       JSON.stringify({ ...makeCopy(), minCharsHint: 1 }),
@@ -441,7 +446,7 @@ describe('initSearchResults: a text to search', () => {
     expect(text(listing, '[data-listing-count]')).toBe('1 producto');
   });
 
-  it('shows the empty state with the text searched, and no summary, for a text that matches nothing', async () => {
+  it('shows the empty state with the text searched, and announces it from the summary line without showing it', async () => {
     const { page, listing } = mountPage();
     initListing(listing);
     await initSearchResults({
@@ -458,10 +463,29 @@ describe('initSearchResults: a text to search', () => {
         .querySelector('[data-listing-empty]')!
         .classList.contains('hidden'),
     ).toBe(false);
-    expect(
-      page.querySelector<HTMLElement>('[data-search-summary]')!.hidden,
-    ).toBe(true);
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.textContent).toBe('No encontramos resultados para «xyz».');
+    expect(summary.hidden).toBe(false);
+    expect(summary.classList.contains('sr-only')).toBe(true);
     expect(isPending()).toBe(false);
+  });
+
+  it('shows the summary again, not screen-reader only, when a later search has matches', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=xyz',
+      load: async () => index(),
+    });
+    await initSearchResults({
+      page,
+      search: '?q=omega',
+      load: async () => index(),
+    });
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.classList.contains('sr-only')).toBe(false);
+    expect(summary.textContent).toBe('1 resultado para «omega»');
   });
 
   it.each([
@@ -616,13 +640,118 @@ describe('initSearchResults: when something is missing', () => {
     });
     expect(shownHandles(listing)).toEqual(['creatina', 'omega-3', 'whey-gold']);
     expect(optionTexts(listing)[0]).toBe('Más pedidos');
-    expect(
-      page.querySelector<HTMLElement>('[data-search-summary]')!.hidden,
-    ).toBe(true);
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
+    expect(summary.hidden).toBe(false);
+    expect(summary.classList.contains('sr-only')).toBe(false);
     expect(
       page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
     ).toBe('whey');
     expect(isPending()).toBe(false);
+  });
+
+  describe('when the index does not arrive in time', () => {
+    it('lists every product with the load error line, and drops a ranking that arrives later', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page, listing } = mountPage();
+        initListing(listing);
+        let arrive: (entries: SearchableEntry[]) => void = () => {};
+        const slow = new Promise<SearchableEntry[]>((resolve) => {
+          arrive = resolve;
+        });
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: () => slow,
+          timeoutMs: 1500,
+        });
+        await vi.advanceTimersByTimeAsync(1499);
+        expect(isPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        await done;
+        expect(isPending()).toBe(false);
+        const summary = page.querySelector<HTMLElement>(
+          '[data-search-summary]',
+        )!;
+        expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
+        expect(shownHandles(listing)).toEqual([
+          'creatina',
+          'omega-3',
+          'whey-gold',
+        ]);
+        arrive(index());
+        await vi.advanceTimersByTimeAsync(10);
+        expect(shownHandles(listing)).toEqual([
+          'creatina',
+          'omega-3',
+          'whey-gold',
+        ]);
+        expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
+        expect(optionTexts(listing)[0]).toBe('Más pedidos');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('applies a ranking that arrives before the time is up, and stops the timer', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page, listing } = mountPage();
+        initListing(listing);
+        await initSearchResults({
+          page,
+          search: '?q=omega',
+          load: async () => index(),
+          timeoutMs: 1500,
+        });
+        expect(shownHandles(listing)).toEqual(['omega-3']);
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('waits three seconds by default', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page, listing } = mountPage();
+        initListing(listing);
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: () => new Promise<SearchableEntry[]>(() => {}),
+        });
+        await vi.advanceTimersByTimeAsync(2999);
+        expect(isPending()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1);
+        await done;
+        expect(isPending()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('gives up when the listing never gets wired', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page } = mountPage();
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: async () => index(),
+          timeoutMs: 1000,
+        });
+        await vi.advanceTimersByTimeAsync(1000);
+        await done;
+        expect(text(page, '[data-search-summary]')).toBe(
+          'No pudimos cargar la búsqueda.',
+        );
+        expect(isPending()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it('lifts the mark and does nothing else when the copy is missing', async () => {

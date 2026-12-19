@@ -49,6 +49,8 @@ export interface SearchResultsCopy {
   readonly resultCount: { readonly one: string; readonly many: string };
   readonly emptyText: string;
   readonly minCharsHint: string;
+  /** The line shown when the ranking could not be applied in time and every product is listed. */
+  readonly loadErrorText: string;
   /** The name of the first sort option while a text is searched. */
   readonly relevanceLabel: string;
 }
@@ -72,12 +74,14 @@ export function parseResultsCopy(
     return null;
   }
   if (!isRecord(value) || !isRecord(value.resultCount)) return null;
-  const { allLabel, emptyText, minCharsHint, relevanceLabel } = value;
+  const { allLabel, emptyText, minCharsHint, loadErrorText, relevanceLabel } =
+    value;
   const { one, many } = value.resultCount;
   if (
     !isText(allLabel) ||
     !isText(emptyText) ||
     !isText(minCharsHint) ||
+    !isText(loadErrorText) ||
     !isText(relevanceLabel) ||
     !isText(one) ||
     !isText(many)
@@ -89,6 +93,7 @@ export function parseResultsCopy(
     resultCount: { one, many },
     emptyText,
     minCharsHint,
+    loadErrorText,
     relevanceLabel,
   };
 }
@@ -189,12 +194,16 @@ export interface SearchResultsOptions {
   readonly load?: () => Promise<SearchableEntry[] | null>;
   /** The document whose <html> carries the pending attribute; the page's own by default. */
   readonly doc?: Document;
+  /** How long to wait for the index and the listing before listing every product; SEARCH_PENDING_TIMEOUT_MS by default. */
+  readonly timeoutMs?: number;
 }
 
 /**
  * Applies the search of the address to the page: fills the search field, writes the summary line,
- * and sends the ranking to the listing. Always lifts the pending state when it ends, with the
- * ranking, or with every product when there is no usable text or the index cannot be loaded.
+ * and sends the ranking to the listing. Always lifts the pending state when it ends: with the
+ * ranking; with every product when there is no usable text; or with every product and the load error
+ * line when the index cannot be loaded, or does not arrive within `timeoutMs`. A ranking that arrives
+ * after that is dropped, so the list the reader is looking at never jumps.
  */
 export async function initSearchResults(
   options: SearchResultsOptions,
@@ -213,30 +222,54 @@ export async function initSearchResults(
   const view = resultsView(search);
   const summary = page.querySelector<HTMLElement>('[data-search-summary]');
   const input = page.querySelector<HTMLInputElement>('[data-search-input]');
+  /** Writes the line above the results. A text with no match is announced but not shown: the empty state speaks. */
   const showSummary = (total: number): void => {
     if (summary === null) return;
-    const text = summaryText(view, total, copy);
+    const noMatch = view.kind === 'query' && total === 0;
+    const text = noMatch
+      ? emptyMessage(view, copy)
+      : summaryText(view, total, copy);
     summary.textContent = text;
     summary.hidden = text === '';
+    summary.classList.toggle('sr-only', noMatch);
+  };
+  const showLoadError = (): void => {
+    if (summary === null) return;
+    summary.textContent = copy.loadErrorText;
+    summary.hidden = false;
+    summary.classList.remove('sr-only');
   };
 
   if (input !== null && view.kind !== 'all')
     input.value = searchFromQuery(search);
-  showSummary(0);
   if (view.kind !== 'query') {
+    showSummary(0);
     release();
     return;
   }
 
-  const index = await (
-    options.load ?? sharedIndexLoader(routes.searchIndex())
-  )();
+  const load = options.load ?? sharedIndexLoader(routes.searchIndex());
   const listing = page.querySelector<HTMLElement>('[data-listing]');
+  const ready = (async () => {
+    const loaded = await load();
+    if (loaded === null || listing === null) return null;
+    await whenListingReady(listing);
+    return loaded;
+  })();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(
+      () => resolve(null),
+      options.timeoutMs ?? SEARCH_PENDING_TIMEOUT_MS,
+    );
+  });
+  const index = await Promise.race([ready, timeout]);
+  clearTimeout(timer);
   if (index === null || listing === null) {
+    showLoadError();
     release();
     return;
   }
-  await whenListingReady(listing);
 
   const emptyLine = listing.querySelector<HTMLElement>(
     '[data-listing-empty] p',

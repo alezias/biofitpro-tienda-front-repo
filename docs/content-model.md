@@ -370,6 +370,7 @@ The page lists the products that match `?q=` (the text of the header search and 
 | `resultCount.one`, `resultCount.many` | text | Text for exactly one result, and for any other number, e.g. "{n} resultado para «{q}»" and "{n} resultados para «{q}»". | Uno, varios |
 | `emptyText` | text | Message when no product matches. `{q}` is the text searched, e.g. "No encontramos resultados para «{q}». Prueba con otra palabra o mira toda la tienda." | Sin resultados |
 | `minCharsHint` | text | Line shown instead of the result count while the text is too short; the page shows every product. `{min}` is the fewest letters, e.g. "Escribe al menos {min} letras para buscar." | Pista: escribe más letras |
+| `loadErrorText` | text | Line shown instead of the result count when the search could not be loaded in time; the page lists every product, e.g. "No pudimos cargar la búsqueda. Mostramos todos los productos." | Error de carga |
 | `relevanceLabel` | text | Name of the first sort option while a text is searched (best match first), e.g. "Relevancia". With no text that option keeps its name on the Tienda page. | Orden: relevancia |
 
 ---
