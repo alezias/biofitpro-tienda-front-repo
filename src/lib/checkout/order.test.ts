@@ -11,6 +11,7 @@ import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
 import {
   browserRandomBytes,
+  orderLinkFor,
   orderStatusUrl,
   placedOrderUrl,
   ORDER_REF_ALPHABET,
@@ -336,4 +337,44 @@ describe('orderStatusUrl', () => {
       orderStatusUrl(order(), { ...whatsapp(), phone: ' - ' }),
     ).toThrowError('Sin número.');
   });
+});
+
+describe('orderLinkFor', () => {
+  const order = (): LastOrder => ({
+    ref: 'BF-1219-K7QX',
+    lines: [line('a', 20, 2), line('b', 5)],
+    createdAt: new Date(2026, 11, 19, 11, 5).getTime(),
+  });
+
+  it('gives the sent panel the link of the full order', () => {
+    expect(orderLinkFor('sent', order(), whatsapp())).toBe(
+      placedOrderUrl(order(), whatsapp()),
+    );
+  });
+
+  it('gives a row of the earlier orders the link of the status message', () => {
+    expect(orderLinkFor('listed', order(), whatsapp())).toBe(
+      orderStatusUrl(order(), whatsapp()),
+    );
+  });
+
+  it('sends the full order with its reference to the sent panel, and only the question to a row', () => {
+    const sent = decodeURIComponent(orderLinkFor('sent', order(), whatsapp()));
+    const listed = decodeURIComponent(
+      orderLinkFor('listed', order(), whatsapp()),
+    );
+    expect(sent).toContain('Pedido: BF-1219-K7QX');
+    expect(sent).not.toContain('No es un pedido nuevo.');
+    expect(listed).toContain('No es un pedido nuevo.');
+    expect(listed).not.toContain('Pedido: BF-1219-K7QX');
+  });
+
+  it.each(['sent', 'listed'] as const)(
+    'throws the missing-number message for %s when the store has no number',
+    (kind) => {
+      expect(() =>
+        orderLinkFor(kind, order(), { ...whatsapp(), phone: '' }),
+      ).toThrowError('Sin número.');
+    },
+  );
 });
