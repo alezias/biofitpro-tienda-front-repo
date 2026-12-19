@@ -12,6 +12,9 @@ export const COMBOS_SEGMENT = 'combos';
  */
 export const CONTACT_MAP_ANCHOR = 'mapa';
 
+/** The query parameter of the shop address that carries the search text: /tienda/?q=proteina. */
+export const SEARCH_PARAM = 'q';
+
 const CONTACT_PATH = '/contacto/';
 
 const segment = (handle: string) => encodeURIComponent(handle);
@@ -28,6 +31,9 @@ export function comboSegmentCollisions(handles: readonly string[]): string[] {
 export const routes = {
   home: () => '/',
   shop: () => '/tienda/',
+  /** The shop filtered by a search text. The text is encoded, so it cannot add parameters or end the address. */
+  shopSearch: (query: string) =>
+    `/tienda/?${SEARCH_PARAM}=${encodeURIComponent(query)}`,
   category: (handle: string) => `/tienda/${segment(handle)}/`,
   combos: () => `/tienda/${COMBOS_SEGMENT}/`,
   product: (handle: string) => `/producto/${segment(handle)}/`,
@@ -37,6 +43,8 @@ export const routes = {
   contactMap: () => `${CONTACT_PATH}#${CONTACT_MAP_ANCHOR}`,
   /** The questions section on the home page. */
   faq: () => '/#preguntas',
+  /** The JSON file of the product search. It is a file, so unlike the pages it has no trailing slash. */
+  searchIndex: () => '/search-index.json',
 };
 
 /** Addresses below a nav link's own address that the link also covers: a product page is part of the shop. */
