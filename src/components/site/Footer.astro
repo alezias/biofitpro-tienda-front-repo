@@ -66,17 +66,17 @@ const LINK = 'relative block w-fit rounded-sm text-[15px] leading-6 text-on-inve
         <h2 class="mb-4 text-[12px] font-bold uppercase leading-4 tracking-[0.16em] text-lime">{footer.contactTitle}</h2>
         <ul class="flex flex-col gap-2 text-[15px] leading-6 text-on-inverse-muted">
           <li>
-            <a href={whatsappHref} target="_blank" rel="noopener" class={LINK}>{footer.whatsappLabel}: {formatPhoneDisplay(whatsapp.phone)}</a>
+            <a href={whatsappHref} target="_blank" rel="noopener" class={LINK}>{footer.whatsappLabel}: {formatPhoneDisplay(whatsapp.phone)}<span class="sr-only"> {site.newTabHint}</span></a>
           </li>
           <li>{store.city}</li>
           <li>
             <a href={routes.contactMap()} class={LINK}>{store.address}</a>
           </li>
           <li>
-            <a href={store.instagram.url} target="_blank" rel="noopener" class={LINK}>{footer.instagramLabel}: {store.instagram.handle}</a>
+            <a href={store.instagram.url} target="_blank" rel="noopener" class={LINK}>{footer.instagramLabel}: {store.instagram.handle}<span class="sr-only"> {site.newTabHint}</span></a>
           </li>
           <li>
-            <a href={store.tiktok.url} target="_blank" rel="noopener" class={LINK}>{footer.tiktokLabel}: {store.tiktok.handle}</a>
+            <a href={store.tiktok.url} target="_blank" rel="noopener" class={LINK}>{footer.tiktokLabel}: {store.tiktok.handle}<span class="sr-only"> {site.newTabHint}</span></a>
           </li>
         </ul>
       </div>

@@ -179,3 +179,17 @@ describe('ProductCard action pill', () => {
     expect(action(html, 'button', /data-quick-add/)).toContain('@[16rem]:w-28');
   });
 });
+
+describe('ProductCard photo', () => {
+  it('is decorative next to the title link, and the cart line keeps the alt text', async () => {
+    const html = await render(
+      makeProduct({
+        images: [{ src: '/img/creatina.png', alt: 'Pote de creatina' }],
+      }),
+    );
+    const photo = /<img\b[^>]*src="\/img\/creatina\.png"[^>]*>/.exec(html)?.[0];
+    expect(photo).toContain(' alt=""');
+    expect(photo).not.toContain('Pote de creatina');
+    expect(html).toContain('&quot;alt&quot;:&quot;Pote de creatina&quot;');
+  });
+});

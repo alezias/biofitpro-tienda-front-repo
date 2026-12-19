@@ -111,6 +111,9 @@ const siteSchema = z.object({
   shareImageAlt: text(
     'Text that describes the default share image, for screen readers and link previews.',
   ),
+  newTabHint: text(
+    'Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab. It is not shown on the page.',
+  ),
 });
 
 const announcementSchema = z.object({

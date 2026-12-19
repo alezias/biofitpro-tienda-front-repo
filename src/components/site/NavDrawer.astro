@@ -38,7 +38,7 @@ const currentHref = currentNavHref(
 >
   <div class="flex items-center justify-between border-b border-line px-5 py-4">
     <a href={routes.home()} aria-label={logoLabel}>
-      <Image src={logo} alt="" width={68} height={52} class="h-[42px] w-auto" data-logo />
+      <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} class="h-[42px] w-auto" data-logo />
     </a>
     <div class="flex items-center gap-1">
       <ThemeToggle class="inline-flex -my-0.5" />

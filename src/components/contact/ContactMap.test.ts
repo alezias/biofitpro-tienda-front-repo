@@ -49,7 +49,9 @@ vi.mock('../../lib/settings', async (importOriginal) => ({
     greetingTemplate: 'Hola',
   }),
   getSettings: async (kind: string) =>
-    kind === 'footer' ? FOOTER : { kind: 'site', name: 'Marca' },
+    kind === 'footer'
+      ? FOOTER
+      : { kind: 'site', name: 'Marca', newTabHint: '(abre pestaña)' },
   getStoreValues: async () => ({
     store: 'Marca',
     threshold: '$30',
@@ -164,5 +166,46 @@ describe('the directions button', () => {
     expect(link).toContain('rel="noopener noreferrer"');
     expect(html).toContain('Cómo llegar');
     expect(html.indexOf('</iframe>')).toBeLessThan(html.indexOf('Cómo llegar'));
+  });
+
+  it('tells screen readers that it opens a new tab, with text that is not drawn', async () => {
+    const html = await render(ContactMap, { copy: MAP_COPY });
+    expect(html).toContain(
+      'Cómo llegar<span class="sr-only"> (abre pestaña)</span>',
+    );
+  });
+});
+
+describe('the new-tab hint', () => {
+  it('is on the footer links that open a tab and not on the ones that stay', async () => {
+    const footer = await render(Footer);
+    const hint = '<span class="sr-only"> (abre pestaña)</span></a>';
+    expect(footer.split(hint)).toHaveLength(4);
+    for (const label of ['WhatsApp: ', 'Instagram: @ig', 'TikTok: @tt']) {
+      expect(footer).toMatch(
+        new RegExp(
+          `${label}[^<]*<span class="sr-only"> \\(abre pestaña\\)</span></a>`,
+        ),
+      );
+    }
+  });
+
+  it('ends the label of an external contact card and leaves the others as they are', async () => {
+    const cards = await render(ContactCards, { copy: CARDS_COPY });
+    expect(openingTag(cards, /aria-label="WhatsApp: /)).toMatch(
+      /aria-label="WhatsApp: [^"]* \(abre pestaña\)"/,
+    );
+    expect(openingTag(cards, /aria-label="TikTok: /)).toContain(
+      'aria-label="TikTok: @tt (abre pestaña)"',
+    );
+    expect(openingTag(cards, /aria-label="Instagram: /)).toContain(
+      'aria-label="Instagram: @ig (abre pestaña)"',
+    );
+    expect(openingTag(cards, /aria-label="Dirección: /)).toContain(
+      `aria-label="Dirección: ${STORE.address}"`,
+    );
+    expect(openingTag(cards, /aria-label="Teléfono: /)).not.toContain(
+      'abre pestaña',
+    );
   });
 });
