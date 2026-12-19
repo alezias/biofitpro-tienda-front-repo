@@ -434,6 +434,25 @@ Why: more room for the product list in the cart drawer (about 3 rows instead of 
   - Tests: the count rule (0 to 5 orders, in the sent view and the normal view, the sent one never listed, never more than 3 rows), summary truncation, toggle only with 2+ rows, restore position and behaviour unchanged.
   - Screenshots at 360x640 (sent with 3 earlier orders, collapsed and expanded), 390x844, 1440.
 
+### Wave 17: product page, sticky order buttons and photo zoom (owner, 2026-12-19; Architect mockup)
+
+Mockup: `internal/Designs/mockups/product-zoom-2026-12-19.html` (layout and icons; the owner set the numbers below, which win over the mockup: zoom 30% on both, desktop buttons 56 px). The two tasks touch different files and can run in parallel; the owner merges both.
+
+- **17.1a Both order buttons in the phone sticky bar** · S, Haiku xhigh or Sonnet · files: `ProductInfo.astro`, `product-order.ts` (+test) only if its hooks move.
+  - Phone (below `md`): the sticky bar has two rows: quantity stepper and "Agregar al carrito" (as today), then "Pedir por WhatsApp" full width. The separate WhatsApp button below the bar is gone on phone (one element moved into the bar, not a copy, so `data-order-whatsapp` and its href updates keep working).
+  - Heights: both buttons 48 px on phone and 56 px on desktop (today the phone WhatsApp button is 56 px). The stepper matches the row it sits in.
+  - Sticky bar padding: 6 px top, 6 px between the rows, bottom `max(6px, env(safe-area-inset-bottom))`. About 114 px in all at 360 px.
+  - Desktop unchanged apart from heights: add row, then the WhatsApp button under it.
+  - No feature flag. Screenshots at 360x640, 390x844 (with the safe area if the browser shows it) and 1440; the bar never covers the last content of the page (bottom spacing of the page accounts for the taller bar).
+- **17.2a Photo zoom** · M, Sonnet high · files: `ProductGallery.astro`, a new `src/lib/ui/photo-zoom.ts` (+test), `icon-paths.ts` (+test), `product.yaml` + its schema, `docs/content-model.md`.
+  - Feature flag: `imageZoom: true` in `product.yaml` (CMS-editable). Off: no button, no script, no listeners; the page is exactly as today. Only for products with a photo (not the drawn jar).
+  - Control: a round chip in the plinth's top-right corner (the badge stays top-left), styled like the cart's close button (`bg-surface-raised/90`, `border-line`, 36-40 px visual, 44 px hit area, focus ring). It is a `button` with `aria-pressed` and a label from `product.yaml` (`zoomInLabel: "Ampliar foto"`, `zoomOutLabel: "Reducir foto"`). Two new icons `expand` and `collapse` in `icon-paths.ts`: our own, 24 px grid, 2 px round stroke like the others, no outer square; expand = arrows from the centre out to the top-right and bottom-left corners, collapse = arrows pointing in (see the mockup). A click on the photo itself toggles too.
+  - Phone (below `md`): the plinth grows in place by 30% (its height 1.3x, the photo with it); the page below moves down, nothing overlays it. Height transition about 300 ms, none with `prefers-reduced-motion`.
+  - Desktop (`md` up): the frame keeps its size; the photo scales 1.3x inside it (`overflow-hidden`) and follows the pointer (`transform-origin` from the pointer position, clamped to the frame), so the area under the cursor is the one magnified. Keyboard: the button toggles a centred 1.3x zoom.
+  - Close: the chip, a click or tap on the photo, or Esc. No close on a tap elsewhere (a tap on a flavor or the stepper must not collapse it).
+  - Same `<Image>` element and file in every state: no second image, no new widths. A product change (flavor switch, if it swaps the photo) resets to closed.
+  - Tests (happy-dom): the flag off renders no button; toggle sets `aria-pressed`, label and the open class; Esc closes; a click outside does not; transform-origin clamped to 0-100%. Browser check by hand at 360x640 and 1440 with screenshots of both states.
+
 ## 6. Watch list
 
 - **Future improvement (owner, 2026-12-19, from Codex on #94): validate the saved last order's `image`.** `isCartLine` in `src/lib/cart.ts` does not check the optional `image` field, so a corrupted or hand-edited `biofitpro-last-order` with `image: {}` would restore a broken cart line (render throws in `escapeHtml(line.image.src)`). Very low risk: the app only writes valid lines and the main cart trusts its storage the same way. Fix: accept `image` only as an object with a string `src` (about 3 lines plus a test). Do it with the round 2 mutation and coverage work on `cart.ts`. Related optionals from #94: a future `createdAt` stays fresh forever; title focus plus live region may be read twice; a drawer left open past 24 h keeps the last-order line.
