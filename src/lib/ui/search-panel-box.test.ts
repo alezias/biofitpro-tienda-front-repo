@@ -510,8 +510,41 @@ describe('an inline box', () => {
     m.box.destroy();
     m.input.focus();
     typeInto(m.input, 'whey');
+    m.input.click();
     expect(m.box.isOpen()).toBe(false);
     expect(m.fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('stops closing on a focus change after destroy', async () => {
+    const m = mountInline();
+    m.input.focus();
+    await settle();
+    m.box.destroy();
+    focusOut(m.input, el('other'));
+    expect(m.box.isOpen()).toBe(true);
+  });
+
+  it('leaves focus where it moves when focus goes outside, and does not bring it back to the field', async () => {
+    const m = mountInline();
+    m.input.focus();
+    await settle();
+    const other = el('other');
+    other.focus();
+    focusOut(m.input, other);
+    expect(m.box.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(other);
+  });
+
+  it('opens again on a click of the field after Escape gave focus back to it from a chip', async () => {
+    const m = mountInline();
+    m.input.focus();
+    await settle();
+    const chip = m.root.querySelector<HTMLElement>('[data-search-term]');
+    chip?.focus();
+    press('Escape', chip as HTMLElement);
+    expect(m.box.isOpen()).toBe(false);
+    m.input.click();
+    expect(m.box.isOpen()).toBe(true);
   });
 
   it('names the popover when it is missing', () => {
@@ -594,6 +627,15 @@ describe('a dropdown box', () => {
       { open: false, restoreFocus: true },
     ]);
     expect(document.activeElement).toBe(m.input);
+  });
+
+  it('stops telling every listener once destroyed', () => {
+    const m = mountDropdown();
+    const listener = vi.fn();
+    m.box.subscribe(listener);
+    m.box.destroy();
+    m.box.open();
+    expect(listener).not.toHaveBeenCalled();
   });
 
   it('stops telling a listener that unsubscribed', () => {
@@ -726,6 +768,7 @@ describe('attachDisclosure', () => {
     expect(m.box.isOpen()).toBe(true);
     focusOut(m.button, el('other'));
     expect(m.box.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(m.input);
     m.button.click();
     focusOut(m.input, el('other'));
     expect(m.box.isOpen()).toBe(false);
@@ -759,11 +802,14 @@ describe('attachDisclosure', () => {
     m.detach();
     m.button.click();
     m.button.dispatchEvent(new Event('pointerenter'));
+    m.button.dispatchEvent(new Event('focus'));
     expect(m.box.isOpen()).toBe(false);
     expect(m.fetchFn).not.toHaveBeenCalled();
     m.box.open();
     expect(m.button.getAttribute('aria-expanded')).toBe('false');
     pointerDown(el('other'));
+    expect(m.box.isOpen()).toBe(true);
+    focusOut(m.input, el('other'));
     expect(m.box.isOpen()).toBe(true);
   });
 });
@@ -922,6 +968,8 @@ describe('initSearchBoxes', () => {
     const started = initSearchBoxes();
     cleanup.push(...started.map((s) => s.destroy));
     expect(started).toHaveLength(2);
+    expect(el('search-panel').getAttribute('data-search-ready')).toBe('');
+    expect(el('shop-search-root').getAttribute('data-search-ready')).toBe('');
     el('search-button').click();
     expect(el('search-panel').hidden).toBe(false);
     expect(el('search-button').getAttribute('aria-expanded')).toBe('true');

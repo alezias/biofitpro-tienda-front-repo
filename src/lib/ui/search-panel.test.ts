@@ -250,6 +250,15 @@ describe('createIndexLoader', () => {
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
+  it('gives null for a failed answer even when its body is a valid index', async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue({
+      ok: false,
+      json: async () => ({ entries: wheys(1) }),
+    } as unknown as Response);
+    const load = createIndexLoader('/i.json', fetchFn);
+    expect(await load()).toBeNull();
+  });
+
   it('gives null when the request throws, and when the body is not JSON or not an index', async () => {
     const throwing = createIndexLoader('/i.json', async () => {
       throw new Error('offline');
@@ -825,6 +834,17 @@ describe('initSearchPanel: the index', () => {
     expect(m.titles()).toEqual([]);
   });
 
+  it('shows the results at once on a later open, from the index it already has', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    m.type('whey');
+    m.api.close(false);
+    m.api.open();
+    expect(m.titles()).toHaveLength(6);
+    expect(m.fetchFn).toHaveBeenCalledTimes(1);
+  });
+
   it('shows nothing while the index loads, then the results', async () => {
     const m = mount();
     m.api.open();
@@ -932,6 +952,21 @@ describe('initSearchPanel: typing', () => {
     expect(m.q<HTMLElement>('[data-search-view-all]').hidden).toBe(true);
     m.type('whey');
     expect(m.q<HTMLElement>('[data-search-view-all]').hidden).toBe(false);
+  });
+
+  it('fills the hint, the empty message and the count only in their own view', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    expect(m.q('[data-search-hint]').textContent).toBe('');
+    expect(m.q('[data-search-empty]').textContent).toBe('');
+    expect(m.q('[data-search-count]').textContent).toBe('');
+    expect(m.q('[data-search-view-all]').getAttribute('href')).toBe('/tienda/');
+    m.type('whey');
+    await settle();
+    expect(m.q('[data-search-hint]').textContent).toBe('');
+    expect(m.q('[data-search-empty]').textContent).toBe('');
+    expect(m.q('[data-search-count]').textContent).toBe('9 resultados');
   });
 
   it('shows the hint below the minimum, with the minimum filled in', async () => {
@@ -1172,6 +1207,13 @@ describe('initSearchPanel: the keys', () => {
     expect(activeId(m)).toBeNull();
   });
 
+  it('does nothing with the arrow keys before any results are listed', () => {
+    const m = mount();
+    expect(m.press('ArrowDown').defaultPrevented).toBe(false);
+    expect(m.press('ArrowUp').defaultPrevented).toBe(false);
+    expect(activeId(m)).toBeNull();
+  });
+
   it('follows the active option on Enter', async () => {
     const m = await openWithResults();
     m.press('ArrowDown');
@@ -1298,6 +1340,19 @@ describe('initSearchPanel: Escape', () => {
     expect(m.api.isOpen()).toBe(false);
   });
 
+  it('puts focus back in the field when it clears the text from a chip', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    m.type('whey');
+    const chip = m.q<HTMLElement>('[data-search-term]');
+    chip.focus();
+    m.press('Escape', chip);
+    expect(m.input.value).toBe('');
+    expect(m.api.isOpen()).toBe(true);
+    expect(document.activeElement).toBe(m.input);
+  });
+
   it('is ignored while the panel is closed', () => {
     const m = mount();
     expect(m.press('Escape', document.body).defaultPrevented).toBe(false);
@@ -1320,7 +1375,9 @@ describe('initSearchPanel: the clear button and the chips', () => {
     m.api.open();
     await settle();
     m.type('whey');
-    m.q<HTMLElement>('[data-search-clear]').click();
+    const clear = m.q<HTMLElement>('[data-search-clear]');
+    clear.focus();
+    clear.click();
     expect(m.input.value).toBe('');
     expect(document.activeElement).toBe(m.input);
     expect(m.q<HTMLElement>('[data-search-idle]').hidden).toBe(false);
@@ -1330,7 +1387,9 @@ describe('initSearchPanel: the clear button and the chips', () => {
     const m = mount([makeEntry('Proteína Vegana'), makeEntry('Creatina')]);
     m.api.open();
     await settle();
-    m.q<HTMLElement>('[data-search-term="proteína"]').click();
+    const chip = m.q<HTMLElement>('[data-search-term="proteína"]');
+    chip.focus();
+    chip.click();
     expect(m.input.value).toBe('proteína');
     expect(m.titles()).toEqual(['Proteína Vegana']);
     expect(document.activeElement).toBe(m.input);
@@ -1426,6 +1485,17 @@ describe('initSearchPanel: leaving the panel', () => {
     focusOut(m.input, document.getElementById('other'));
     expect(m.button.getAttribute('aria-label')).toBe('Abrir');
   });
+
+  it('leaves focus on the element it moved to, and does not send it back to the icon', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    const other = document.getElementById('other') as HTMLElement;
+    other.focus();
+    focusOut(m.input, other);
+    expect(m.api.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(other);
+  });
 });
 
 describe('initSearchPanel: destroy', () => {
@@ -1435,5 +1505,48 @@ describe('initSearchPanel: destroy', () => {
     m.button.click();
     expect(m.api.isOpen()).toBe(false);
     expect(m.fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('stops the icon from loading the index on hover or focus', () => {
+    const m = mount();
+    m.api.destroy();
+    m.button.dispatchEvent(new Event('focus'));
+    m.button.dispatchEvent(new Event('pointerenter'));
+    expect(m.fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('stops the field from taking keys, the clear button and the chips after destroy', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    m.type('whey');
+    m.api.destroy();
+    expect(m.press('ArrowDown').defaultPrevented).toBe(false);
+    m.q<HTMLElement>('[data-search-clear]').click();
+    expect(m.input.value).toBe('whey');
+    m.q<HTMLElement>('[data-search-term]').click();
+    expect(m.input.value).toBe('whey');
+  });
+
+  it('stops Escape from clearing the field after destroy', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    m.type('whey');
+    m.api.destroy();
+    m.press('Escape', document.body);
+    expect(m.input.value).toBe('whey');
+  });
+
+  it('stops closing on a focus change after destroy', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    m.api.destroy();
+    const other = document.getElementById('other') as HTMLElement;
+    m.input.dispatchEvent(
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: other }),
+    );
+    expect(m.api.isOpen()).toBe(true);
   });
 });
