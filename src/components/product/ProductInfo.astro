@@ -97,21 +97,22 @@ const CHIP =
     )
   }
 
-  <div class="mt-4 flex flex-wrap items-center gap-3 max-md:sticky max-md:gap-2 max-md:bottom-0 max-md:z-30 max-md:page-bleed max-md:flex-nowrap max-md:border-t max-md:border-line max-md:bg-surface-raised/95 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-md:pt-2 max-md:backdrop-blur md:mt-7">
+  <div class="mt-4 flex flex-wrap items-center gap-3 max-md:sticky max-md:gap-x-2 max-md:gap-y-1.5 max-md:bottom-0 max-md:z-30 max-md:page-bleed max-md:border-t max-md:border-line max-md:bg-surface-raised/95 max-md:pb-[max(6px,env(safe-area-inset-bottom))] max-md:pt-1.5 max-md:backdrop-blur md:mt-7">
     <div data-quantity>
       <QuantityStepper
         value={1}
         label={copy.quantityLabel}
         decreaseLabel={copy.quantityDecrease}
         increaseLabel={copy.quantityIncrease}
+        class="md:h-14"
       />
     </div>
     <div data-add-to-cart data-quick-add data-cart-line={addLineJson} class="min-w-0 flex-1 md:min-w-[180px]">
       <Button type="button" size="md" block class="max-md:px-2 md:h-14 md:text-base md:leading-6" disabled={!selected.available}>{copy.addToCart}</Button>
     </div>
-  </div>
-  <div data-order-whatsapp class="mt-3">
-    <Button variant="whatsapp" size="lg" block href={orderHref} icon="whatsapp">{copy.orderWhatsapp}</Button>
+    <div data-order-whatsapp class="w-full">
+      <Button variant="whatsapp" size="lg" block class="max-md:h-12" href={orderHref} icon="whatsapp">{copy.orderWhatsapp}</Button>
+    </div>
   </div>
 </div>
 
