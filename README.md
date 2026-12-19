@@ -2,7 +2,7 @@
 
 Tienda en línea de BioFitPro EC: nutrición deportiva y suplementos, Quito, Ecuador. Astro 7 + Tailwind CSS v4, static output, Spanish only, prices in USD. Orders go out by WhatsApp.
 
-Built from `astro-njx-store-template`, branch `main`, commit `546b0140701fd3c85167e09194cd3cb5235d2ebd` (PR #1 merge). The template's own README is kept as [docs/template-README.md](docs/template-README.md). The build plan is [docs/BUILD-BRIEF.md](docs/BUILD-BRIEF.md).
+Started from the `astro-njx-store-template` (branch `main`, commit `546b0140701fd3c85167e09194cd3cb5235d2ebd`, PR #1 merge) and now its own project. The template's own README is kept as [docs/template-README.md](docs/template-README.md). The build plan is [docs/BUILD-BRIEF.md](docs/BUILD-BRIEF.md).
 
 ## Run it
 
