@@ -18,7 +18,7 @@ Replace the file and keep its name. No code or content change is needed; Astro t
 1. Open the home page in the T3 browser or Chrome DevTools, in the light theme, with the live embed loaded.
 2. Set the viewport to the width of the layout you want: about 390 px for `widget-mobile.png`, and 1440 px for `widget-desktop.png`.
 3. Capture the embed card exactly, with no browser chrome, no page around it and no scrollbar of the page.
-4. Save it as a PNG at least twice the card's CSS width (the mobile card is about 300 to 430 px wide, the desktop card about 520 px): for example a device scale of 2.
+4. Save it as a PNG at least twice the card's CSS width (the mobile card is about 300 to 430 px wide, the desktop card about 520 px): for example a device scale of 2. Keep the shape close to the current files: the desktop picture is placed by its height (about 1.07 wide to tall), so a much wider or squarer capture gets cropped; the mobile picture is fitted whole (about 0.85 wide to tall), so a very different shape gets white bands.
 
 ## When to refresh
 
