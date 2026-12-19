@@ -37,6 +37,7 @@ export const UI_ICON_NAMES = [
   'map-pin',
   'clock',
   'phone',
+  'search',
 ] as const;
 
 /** The name of an interface icon. */
@@ -128,6 +129,12 @@ export const ICON_PATHS = {
       {
         d: 'M6 3h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2z',
       },
+    ],
+  },
+  search: {
+    paths: [
+      { d: 'M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0' },
+      { d: 'M15.1 15.1L20 20' },
     ],
   },
   dumbbell: {

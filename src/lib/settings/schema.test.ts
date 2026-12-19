@@ -1,3 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+// js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
+// @ts-expect-error -- untyped module
+import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import {
   phoneSchema,
@@ -147,6 +152,23 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
       product: { one: '{n} producto', many: '{n} productos' },
     },
   }),
+  search: () => ({
+    kind: 'search',
+    openLabel: 'Buscar productos',
+    closeLabel: 'Cerrar búsqueda',
+    inputLabel: 'Buscar productos',
+    placeholder: 'Buscar por producto, marca o categoría',
+    escHint: 'Esc',
+    clearLabel: 'Borrar búsqueda',
+    resultsLabel: 'Resultados de la búsqueda',
+    popularLabel: 'Populares',
+    categoriesLabel: 'Categorías',
+    popular: ['proteína', 'creatina'],
+    emptyText: 'No encontramos resultados para «{q}». Prueba con otra palabra.',
+    resultCount: { one: '{n} resultado', many: '{n} resultados' },
+    viewAllLabel: 'Ver todos los resultados ({n})',
+    minCharsHint: 'Escribe al menos {min} letras',
+  }),
 };
 
 const kinds = Object.keys(fixtures) as SettingsKind[];
@@ -195,6 +217,7 @@ describe('settingsSchema, one branch per group', () => {
     ['product-card', 'ariaAdd'],
     ['header', 'skipLabel'],
     ['announcement', 'text'],
+    ['search', 'emptyText'],
   ] as const)('refuses an empty %s text (%s)', (kind, key) => {
     const data = { ...fixtures[kind](), [key]: '' };
     expect(settingsSchema.safeParse(data).success).toBe(false);
@@ -300,6 +323,49 @@ describe('whatsappSchema branch', () => {
       }).success,
     ).toBe(false);
   });
+});
+
+describe('searchSchema branch', () => {
+  const searchFile = fileURLToPath(
+    new URL('../../content/settings/search.yaml', import.meta.url),
+  );
+
+  it('parses the real search.yaml file', () => {
+    const result = settingsSchema.safeParse(
+      load(readFileSync(searchFile, 'utf8')),
+    );
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.kind).toBe('search');
+  });
+
+  it.each(Array.from({ length: 9 }, (_, count) => count))(
+    'accepts a list of %i popular terms, up to the limit of 8',
+    (count) => {
+      const popular = Array.from({ length: count }, (_, i) => `término ${i}`);
+      expect(
+        settingsSchema.safeParse({ ...fixtures.search(), popular }).success,
+      ).toBe(true);
+    },
+  );
+
+  it('refuses 9 popular terms, one past the limit', () => {
+    const popular = Array.from({ length: 9 }, (_, i) => `término ${i}`);
+    expect(
+      settingsSchema.safeParse({ ...fixtures.search(), popular }).success,
+    ).toBe(false);
+  });
+
+  it.each(['', '   '])(
+    'refuses a popular term that is empty or blank (%j)',
+    (term) => {
+      expect(
+        settingsSchema.safeParse({
+          ...fixtures.search(),
+          popular: ['proteína', term],
+        }).success,
+      ).toBe(false);
+    },
+  );
 });
 
 describe('footerSchema shop-all label', () => {
