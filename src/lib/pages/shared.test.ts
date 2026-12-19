@@ -72,6 +72,12 @@ describe('undescribedFields', () => {
     );
   });
 
+  it('names a field whose description is only spaces', () => {
+    expect(
+      undescribedFields(z.object({ a: z.string().describe('   ') })),
+    ).toEqual(['a']);
+  });
+
   it('names a field without a description', () => {
     expect(undescribedFields(z.object({ a: z.string() }))).toEqual(['a']);
   });

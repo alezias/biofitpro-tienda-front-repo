@@ -47,7 +47,7 @@ function missingIn(node: Described, path: string): string[] {
   return Object.entries(node.properties ?? {}).flatMap(([key, field]) => {
     const name = path === '' ? key : `${path}.${key}`;
     const own =
-      typeof field.description === 'string' && field.description !== ''
+      typeof field.description === 'string' && field.description.trim() !== ''
         ? []
         : [name];
     return [
