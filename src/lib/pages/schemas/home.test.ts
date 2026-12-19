@@ -14,6 +14,23 @@ const image = () => z.string();
 const repeat = <T>(count: number, make: (index: number) => T): T[] =>
   Array.from({ length: count }, (_, index) => make(index));
 
+/** Paths of the blank descriptions in a JSON Schema, at any depth: list items and sections included. */
+function blankDescriptions(node: unknown, path = 'copy'): string[] {
+  if (typeof node !== 'object' || node === null) return [];
+  const blank =
+    'description' in node &&
+    typeof node.description === 'string' &&
+    node.description.trim() === ''
+      ? [path]
+      : [];
+  return [
+    ...blank,
+    ...Object.entries(node).flatMap(([key, value]) =>
+      blankDescriptions(value, `${path}.${key}`),
+    ),
+  ];
+}
+
 /** One complete section of each type, built fresh by each call so a test can change it. */
 function sectionsOfEachType() {
   const link = { label: 'Ver', href: '/tienda/' };
@@ -192,14 +209,46 @@ describe('homeSchema', () => {
     expect(faq.anchor).toBe('preguntas');
   });
 
-  it.each(['Preguntas', 'con espacio', '-borde', 'doble--guion', ''])(
-    'refuses the anchor "%s"',
+  it.each([
+    'Preguntas',
+    'con espacio',
+    '-borde',
+    'doble--guion',
+    'fin-',
+    'bajo_guion',
+    '',
+  ])('refuses the anchor "%s"', (anchor) => {
+    expect(
+      issuePaths(withSection({ ...sectionsOfEachType().faq, anchor })),
+    ).toEqual(['sections.0.anchor']);
+  });
+
+  it.each(['lista-de-precios', 'a-b', 'faq2-pagos'])(
+    'accepts the anchor "%s", with hyphens between letters, digits or single characters',
     (anchor) => {
       expect(
         issuePaths(withSection({ ...sectionsOfEachType().faq, anchor })),
-      ).toEqual(['sections.0.anchor']);
+      ).toEqual([]);
     },
   );
+
+  it('explains the anchor rule in the words the editor sees', () => {
+    const result = homeSchema(image).safeParse(
+      withSection({ ...sectionsOfEachType().faq, anchor: 'Preguntas' }),
+    );
+
+    expect(
+      result.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.message,
+      ]),
+    ).toEqual([
+      [
+        'sections.0.anchor',
+        'Use lowercase letters, digits and single hyphens.',
+      ],
+    ]);
+  });
 
   it('accepts an empty list, a repeated type and any order', () => {
     const { faq, hero } = sectionsOfEachType();
@@ -415,12 +464,82 @@ describe('homeSchema', () => {
     );
   });
 
+  it.each([1, 2])('takes the producto hero with %i packshot(s)', (count) => {
+    const { hero } = sectionsOfEachType();
+
+    expect(
+      issuePaths(
+        withSection({
+          ...hero,
+          variant: 'producto',
+          packshots: repeat(count, () => 'whey'),
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([0, 3])(
+    'refuses the producto hero with %i packshots: it takes one or two',
+    (count) => {
+      const { hero } = sectionsOfEachType();
+
+      expect(
+        issuePaths(
+          withSection({
+            ...hero,
+            variant: 'producto',
+            packshots: repeat(count, () => 'whey'),
+          }),
+        ),
+      ).toEqual(['sections.0.packshots']);
+    },
+  );
+
+  it('reports the anchor and packshot rules as custom issues', () => {
+    const { faq, goals, hero } = sectionsOfEachType();
+    const duplicate = homeSchema(image).safeParse({
+      meta: {},
+      sections: [
+        { ...faq, anchor: 'preguntas' },
+        { ...goals, anchor: 'metas' },
+        { ...hero, anchor: 'preguntas' },
+      ],
+    });
+    const noPackshots = homeSchema(image).safeParse(
+      withSection({ ...hero, variant: 'producto' }),
+    );
+
+    expect(
+      duplicate.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.code,
+      ]),
+    ).toEqual([['sections.2.anchor', 'custom']]);
+    expect(
+      noPackshots.error?.issues.map((issue) => [
+        issue.path.join('.'),
+        issue.code,
+      ]),
+    ).toEqual([['sections.0.packshots', 'custom']]);
+  });
+
+  it.each(names)('keeps every field the copy gives a %s section', (name) => {
+    const section = sectionsOfEachType()[name];
+    const [parsed] = homeSchema(image).parse(withSection(section)).sections;
+
+    expect(parsed).toMatchObject(section);
+  });
+
   it('needs a label and an address on every link', () => {
     const { hero } = sectionsOfEachType();
 
     expect(
       issuePaths(withSection({ ...hero, primaryButton: { label: 'Ver' } })),
     ).toEqual(['sections.0.primaryButton.href']);
+  });
+
+  it('gives every list item and section a non-blank explanation, not only the fields', () => {
+    expect(blankDescriptions(z.toJSONSchema(homeSchema(image)))).toEqual([]);
   });
 
   it('describes every field, so the glossary has its explanation', () => {
