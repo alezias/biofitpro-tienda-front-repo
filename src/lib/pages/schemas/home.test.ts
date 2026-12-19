@@ -255,6 +255,54 @@ describe('homeSchema', () => {
     expect(issuePaths(withCovers(7))).toEqual(['sections.0.tiktok.covers']);
   });
 
+  it('leaves the TikTok snapshots empty when the copy gives none', () => {
+    const social = parseSection('social', sectionsOfEachType().social);
+
+    expect(social.tiktok.snapshots).toEqual({});
+  });
+
+  it('takes either TikTok snapshot alone, or both', () => {
+    const withSnapshots = (snapshots: unknown) => {
+      const section = sectionsOfEachType().social;
+      return withSection({
+        ...section,
+        tiktok: { ...section.tiktok, snapshots },
+      });
+    };
+    const shot = { src: 'widget.png', alt: 'Vista previa.' };
+
+    expect(issuePaths(withSnapshots({ mobile: shot }))).toEqual([]);
+    expect(issuePaths(withSnapshots({ desktop: shot }))).toEqual([]);
+    expect(issuePaths(withSnapshots({ mobile: shot, desktop: shot }))).toEqual(
+      [],
+    );
+  });
+
+  it('needs an image file in each TikTok snapshot that is given', () => {
+    const section = sectionsOfEachType().social;
+    const copy = withSection({
+      ...section,
+      tiktok: { ...section.tiktok, snapshots: { mobile: { alt: 'Vista.' } } },
+    });
+
+    expect(issuePaths(copy)).toEqual([
+      'sections.0.tiktok.snapshots.mobile.src',
+    ]);
+  });
+
+  it('gives a TikTok snapshot an empty alt text when alt is left out', () => {
+    const section = sectionsOfEachType().social;
+    const social = parseSection('social', {
+      ...section,
+      tiktok: {
+        ...section.tiktok,
+        snapshots: { desktop: { src: 'widget.png' } },
+      },
+    } as Sections['social']);
+
+    expect(social.tiktok.snapshots.desktop?.alt).toBe('');
+  });
+
   it('gives a picture an empty alt text when alt is left out', () => {
     const hero = parseSection('hero', {
       ...sectionsOfEachType().hero,
@@ -399,6 +447,16 @@ describe('src/content/pages/home.yaml', () => {
     );
     expect(new Set(copy.sections.map((section) => section.type))).toEqual(
       new Set(names),
+    );
+  });
+
+  it('gives both TikTok widget screenshots, which sit under their fixed file names', () => {
+    const social = copy.sections.find((section) => section.type === 'social');
+    if (social?.type !== 'social') throw new Error('expected a social section');
+
+    expect(social.tiktok.snapshots.mobile?.src).toContain('widget-mobile.png');
+    expect(social.tiktok.snapshots.desktop?.src).toContain(
+      'widget-desktop.png',
     );
   });
 

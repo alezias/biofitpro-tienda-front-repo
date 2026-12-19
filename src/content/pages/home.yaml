@@ -96,6 +96,13 @@ sections:
       name: "TikTok"
       followLabel: "Seguir"
       fallbackLabel: "Ver perfil en TikTok"
+      snapshots:
+        mobile:
+          src: "../../assets/site/tiktok/widget-mobile.png"
+          alt: "Vista previa del perfil de TikTok de BioFitPro: logo, resumen del perfil y tres videos recientes"
+        desktop:
+          src: "../../assets/site/tiktok/widget-desktop.png"
+          alt: "Vista previa del perfil de TikTok de BioFitPro: logo, resumen del perfil y tres videos recientes"
   - type: "goals"
     eyebrow: "Tu objetivo"
     title: "Elige tu *meta*, nosotros el resto"

@@ -2,13 +2,16 @@
 /**
  * Redes: Instagram tiles, each linking to the profile from the settings, and TikTok's creator
  * embed. The embed script loads when the TikTok card nears the screen. Until the embed has loaded,
- * a placeholder shaped like it (handle and video covers from the copy, or empty tiles) links to the
- * profile, so the card never looks empty. The profile button under the embed stays visible whether
- * or not the script runs.
+ * a placeholder links to the profile, so the card never looks empty: a screenshot of the widget
+ * (one for narrow cards, one for wide ones, from src/assets/site/tiktok/), so the swap to the live
+ * embed is hardly noticed. A width with no screenshot shows a coded placeholder instead: the handle
+ * and video covers from the copy, or empty tiles. The profile button under the embed stays visible
+ * whether or not the script runs.
  */
 import { Image } from 'astro:assets';
 import { buildImage } from '../../lib/home/catalog';
 import type { SectionProps } from '../../lib/pages/sections';
+import { snapshotClasses } from '../../lib/home/tiktok';
 import { getStore } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -24,6 +27,15 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
 // reuses content parsed before the covers existed has no list at all, so a missing list counts as empty.
 const covers = copy.tiktok.covers ?? [];
 const tiktokTiles = Array.from({ length: 6 }, (_, index) => covers[index]);
+// The widget screenshots, one per layout of the embed. A build that reuses content parsed before they
+// existed has no object at all, and a width whose screenshot is missing shows the coded placeholder.
+const snapshots = copy.tiktok.snapshots ?? {};
+const snapshotMobile = snapshots.mobile && buildImage(snapshots.mobile.src);
+const snapshotDesktop = snapshots.desktop && buildImage(snapshots.desktop.src);
+const snapshotShown = snapshotClasses({
+  mobile: Boolean(snapshotMobile),
+  desktop: Boolean(snapshotDesktop),
+});
 ---
 
 <link rel="preconnect" href="https://www.tiktok.com" />
@@ -122,36 +134,66 @@ const tiktokTiles = Array.from({ length: 6 }, (_, index) => covers[index]);
             </a>
           </section>
         </blockquote>
-        {/* Covers the embed until its frame has loaded, then fades out; the placeholder's link takes the place of the embed's own text link for keyboard and screen reader users. */}
+        {/* Covers the embed until its frame has loaded, then fades out; the placeholder's link takes the place of the embed's own text link for keyboard and screen reader users. It stays white in the dark theme, like the embed. Each screenshot sits in its own layer that only shows in its viewport ranges; the images load lazily, so the hidden one is never downloaded. The narrow screenshot is fitted whole into the card, and the wide one keeps its size from the top left, as the embed's content does when its card is wider or narrower. */}
         <a
           data-tiktok-placeholder
           href={store.tiktok.url}
           aria-label={`${copy.tiktok.fallbackLabel} (${store.tiktok.handle})`}
-          class="absolute inset-x-0 top-[18px] bottom-[18px] flex flex-col gap-4 rounded-card bg-surface-raised motion-safe:transition-[opacity,visibility] motion-safe:duration-300 group-data-[tiktok-ready]:invisible group-data-[tiktok-ready]:opacity-0 focus-visible:outline-none focus-visible:shadow-focus"
+          class="absolute inset-x-0 top-[18px] bottom-[18px] overflow-hidden rounded-card bg-white motion-safe:transition-[opacity,visibility] motion-safe:duration-300 group-data-[tiktok-ready]:invisible group-data-[tiktok-ready]:opacity-0 focus-visible:outline-none focus-visible:shadow-focus"
         >
-          <span class="flex items-center gap-3">
-            <span class="size-14 shrink-0 rounded-pill bg-plinth"></span>
-            <span class="min-w-0 text-[16px] font-bold leading-5 text-ink">{store.tiktok.handle}</span>
-          </span>
-          <span class="grid flex-1 auto-rows-fr grid-cols-3 gap-1">
-            {
-              tiktokTiles.map((cover) => {
-                const photo = cover && buildImage(cover.src);
-                return photo && cover ? (
-                  <Image
-                    src={photo}
-                    alt=""
-                    width={240}
-                    height={320}
-                    fit="cover"
-                    sizes="(min-width: 768px) 160px, 30vw"
-                    class="size-full rounded-[4px] object-cover"
-                  />
-                ) : (
-                  <span class="rounded-[4px] bg-plinth motion-safe:animate-pulse group-data-[tiktok-stalled]:animate-none" />
-                );
-              })
-            }
+          {
+            snapshotMobile && snapshots.mobile && (
+              <span class:list={['absolute inset-0', snapshotShown.mobile]}>
+                <Image
+                  src={snapshotMobile}
+                  alt={snapshots.mobile.alt}
+                  widths={[343, 686]}
+                  sizes="(min-width: 768px) 420px, 400px"
+                  loading="lazy"
+                  class="size-full object-contain object-top"
+                />
+              </span>
+            )
+          }
+          {
+            snapshotDesktop && snapshots.desktop && (
+              <span class:list={['absolute inset-0', snapshotShown.desktop]}>
+                <Image
+                  src={snapshotDesktop}
+                  alt={snapshots.desktop.alt}
+                  widths={[520, 650]}
+                  sizes="520px"
+                  loading="lazy"
+                  class="h-full w-auto max-w-none"
+                />
+              </span>
+            )
+          }
+          <span class:list={['absolute inset-0 flex-col gap-4 bg-surface-raised', snapshotShown.fallback]}>
+            <span class="flex items-center gap-3">
+              <span class="size-14 shrink-0 rounded-pill bg-plinth"></span>
+              <span class="min-w-0 text-[16px] font-bold leading-5 text-ink">{store.tiktok.handle}</span>
+            </span>
+            <span class="grid flex-1 auto-rows-fr grid-cols-3 gap-1">
+              {
+                tiktokTiles.map((cover) => {
+                  const photo = cover && buildImage(cover.src);
+                  return photo && cover ? (
+                    <Image
+                      src={photo}
+                      alt=""
+                      width={240}
+                      height={320}
+                      fit="cover"
+                      sizes="(min-width: 768px) 160px, 30vw"
+                      class="size-full rounded-[4px] object-cover"
+                    />
+                  ) : (
+                    <span class="rounded-[4px] bg-plinth motion-safe:animate-pulse group-data-[tiktok-stalled]:animate-none" />
+                  );
+                })
+              }
+            </span>
           </span>
         </a>
       </div>

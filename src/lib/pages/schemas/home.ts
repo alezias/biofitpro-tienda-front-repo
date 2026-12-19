@@ -303,12 +303,29 @@ export function homeSchema(image: ImageFactory) {
           fallbackLabel: text(
             'Link to the TikTok profile, shown when the embed is blocked.',
           ),
+          snapshots: z
+            .object({
+              mobile: photo
+                .describe(
+                  'Screenshot of the TikTok widget in its narrow layout, for phones and for cards narrower than about 520 px. To change it, replace the file src/assets/site/tiktok/widget-mobile.png (same name, no edit here) or pick another image.',
+                )
+                .optional(),
+              desktop: photo
+                .describe(
+                  'Screenshot of the TikTok widget in its wide layout, for cards 520 px wide or more (large phones in landscape, tablets, wide screens). To change it, replace the file src/assets/site/tiktok/widget-desktop.png (same name, no edit here) or pick another image.',
+                )
+                .optional(),
+            })
+            .default({})
+            .describe(
+              'Screenshots of the TikTok widget, shown in the card until the live embed has loaded so the swap is hardly noticed. A width with no screenshot shows the video covers instead. The numbers in a screenshot go stale: the live embed shows the real ones.',
+            ),
           covers: z
             .array(photo.describe('Cover of one TikTok video.'))
             .max(6)
             .default([])
             .describe(
-              'Up to six video covers, shown in the card until the TikTok embed has loaded; empty tiles take the place of any missing.',
+              'Up to six video covers, shown in the card until the TikTok embed has loaded, for any width that has no screenshot; empty tiles take the place of any missing.',
             ),
         })
         .describe('TikTok card.'),

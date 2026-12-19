@@ -151,3 +151,53 @@ export function onEmbedLoaded(
   observer.observe(card, { childList: true, subtree: true });
   watchFrames();
 }
+
+/**
+ * Viewport ranges where each placeholder screenshot is shown. The live embed lays itself out by the
+ * width of its card, and the card is narrow in a phone column, wide in a tablet column and narrow
+ * again once the page splits in two columns at 768 px. From a card about 520 px wide the embed shows
+ * its wide layout; below that it shows the narrow one, with larger tiles as the card grows. The
+ * ranges are written out in full so Tailwind finds the classes. Each range ends one pixel before the
+ * next begins.
+ */
+const SHOWN_IN = {
+  mobile: {
+    block: 'max-[599px]:block min-[768px]:max-[1199px]:block',
+    flex: 'max-[599px]:flex min-[768px]:max-[1199px]:flex',
+  },
+  desktop: {
+    block: 'min-[600px]:max-[767px]:block min-[1200px]:block',
+    flex: 'min-[600px]:max-[767px]:flex min-[1200px]:flex',
+  },
+} as const;
+
+/** Which placeholder screenshots the copy gives. */
+export interface SnapshotPresence {
+  mobile: boolean;
+  desktop: boolean;
+}
+
+/** The classes that show each part of the placeholder in its own viewport ranges, and hide it elsewhere. */
+export interface SnapshotClasses {
+  mobile: string;
+  desktop: string;
+  /** The coded placeholder (handle and video covers), shown in every range that has no screenshot. */
+  fallback: string;
+}
+
+/**
+ * Display classes for the two screenshots and the coded placeholder. A screenshot shows in its ranges
+ * only; the coded placeholder takes the ranges of a missing screenshot, so every width shows exactly one
+ * of them. Only the browser downloads what is shown, as the images load lazily.
+ */
+export function snapshotClasses(present: SnapshotPresence): SnapshotClasses {
+  const missing: string[] = [];
+  if (!present.mobile) missing.push(SHOWN_IN.mobile.flex);
+  if (!present.desktop) missing.push(SHOWN_IN.desktop.flex);
+  return {
+    mobile: `hidden ${SHOWN_IN.mobile.block}`,
+    desktop: `hidden ${SHOWN_IN.desktop.block}`,
+    fallback:
+      missing.length === 2 ? 'flex' : `hidden ${missing.join(' ')}`.trimEnd(),
+  };
+}
