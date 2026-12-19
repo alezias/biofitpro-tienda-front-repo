@@ -276,7 +276,100 @@ describe('saved orders', () => {
     });
   });
 
+  describe('the cap of four', () => {
+    const stale = (ref: string) => order(ref, NOW - 25 * HOUR);
+
+    it('shows no more than four fresh orders, from the front of the list', () => {
+      lastOrders.set([
+        order('R1'),
+        order('R2'),
+        order('R3'),
+        order('R4'),
+        order('R5'),
+      ]);
+      expect(freshOrders(NOW).map((o) => o.ref)).toEqual([
+        'R1',
+        'R2',
+        'R3',
+        'R4',
+      ]);
+    });
+
+    it('counts the cap after the bad entries of a stored list are dropped', () => {
+      lastOrders.set(
+        parseLastOrders(
+          JSON.stringify([
+            {},
+            order('R1'),
+            order('R2'),
+            order('R3'),
+            order('R4'),
+            order('R5'),
+          ]),
+        ),
+      );
+      expect(freshOrders(NOW).map((o) => o.ref)).toEqual([
+        'R1',
+        'R2',
+        'R3',
+        'R4',
+      ]);
+    });
+
+    it('does not let four stale orders in front of a fresh one hide it', () => {
+      lastOrders.set(
+        parseLastOrders(
+          JSON.stringify([
+            stale('OLD1'),
+            stale('OLD2'),
+            stale('OLD3'),
+            stale('OLD4'),
+            order('NEW'),
+          ]),
+        ),
+      );
+      expect(freshOrders(NOW).map((o) => o.ref)).toEqual(['NEW']);
+    });
+
+    it('shows a fresh order that comes after four stale ones when the page loads', async () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify([
+          stale('OLD1'),
+          stale('OLD2'),
+          stale('OLD3'),
+          stale('OLD4'),
+          order('NEW'),
+        ]),
+      );
+      vi.resetModules();
+      const fresh = await import('./cart');
+      expect(fresh.freshOrders(NOW).map((o) => o.ref)).toEqual(['NEW']);
+    });
+
+    it('loads an older list of three orders whole', () => {
+      lastOrders.set(
+        parseLastOrders(
+          JSON.stringify([order('R1'), order('R2'), order('R3')]),
+        ),
+      );
+      expect(freshOrders(NOW).map((o) => o.ref)).toEqual(['R1', 'R2', 'R3']);
+    });
+  });
+
   describe('forgetExpiredOrders', () => {
+    it('writes back no more than four fresh orders from a hand-edited list', () => {
+      lastOrders.set([
+        order('R1'),
+        order('R2'),
+        order('R3'),
+        order('R4'),
+        order('R5'),
+      ]);
+      forgetExpiredOrders(NOW);
+      expect(storedRefs()).toEqual(['R1', 'R2', 'R3', 'R4']);
+    });
+
     it('removes the stale orders alone and keeps the fresh ones in order', () => {
       lastOrders.set([
         order('NEW', NOW),
@@ -450,7 +543,7 @@ describe('parseLastOrders', () => {
     ]);
   });
 
-  it('keeps no more than the cap, from the front of the list', () => {
+  it('keeps every well-formed entry: the cap is applied when the list is read', () => {
     expect(
       parse([
         valid('R1'),
@@ -459,20 +552,7 @@ describe('parseLastOrders', () => {
         valid('R4'),
         valid('R5'),
       ]).map((o) => o.ref),
-    ).toEqual(['R1', 'R2', 'R3', 'R4']);
-  });
-
-  it('counts the cap after the bad entries are dropped', () => {
-    expect(
-      parse([
-        {},
-        valid('R1'),
-        valid('R2'),
-        valid('R3'),
-        valid('R4'),
-        valid('R5'),
-      ]).map((o) => o.ref),
-    ).toEqual(['R1', 'R2', 'R3', 'R4']);
+    ).toEqual(['R1', 'R2', 'R3', 'R4', 'R5']);
   });
 
   it('loads saved orders when the page starts', async () => {
