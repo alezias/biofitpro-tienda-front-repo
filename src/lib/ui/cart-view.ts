@@ -83,7 +83,7 @@ function unitPriceHtml(line: CartLine, copy: CartCopy): string {
   if (line.quantity < 2) return '';
   const price = formatMoney(line.price.amount, line.price.currency);
   const label = escapeHtml(fill(copy.unitPriceLabel, { price }));
-  return `<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted">${label}</span>`;
+  return `<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">${label}</span>`;
 }
 
 /** One cart line as markup: thumbnail, title, variant, a row with the stepper, the unit price and the line total, and a remove button. */

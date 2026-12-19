@@ -958,7 +958,7 @@ describe('lineHtml', () => {
         '            <span class="min-w-6 text-center text-[14px]">2</span>',
         '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
         '          </div>',
-        '          <span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted">$19.00 c/u</span>',
+        '          <span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">$19.00 c/u</span>',
         '          <p class="ml-auto shrink-0 text-[15px] font-bold">$38.00</p>',
         '        </div>',
         '      </div>',
@@ -1260,7 +1260,7 @@ describe('unit price on a line', () => {
   it('truncates the price instead of wrapping it, and keeps the total on the row', () => {
     const html = lineHtml(line('a', 129.99, 3), copy);
     expect(html).toContain(
-      '<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted">$129.99 c/u</span>',
+      '<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">$129.99 c/u</span>',
     );
     expect(html).toContain(
       '<p class="ml-auto shrink-0 text-[15px] font-bold">$389.97</p>',
