@@ -58,6 +58,8 @@
   --color-sage: #658b49;
   --color-sage-light: #c0ceb0;
   --color-lime: #8ac125;
+  /* Ink for text and icons on the lime fill. It stays dark in both themes, because text-ink turns light in dark. */
+  --color-on-lime: #1c2419;
   --color-leaf-deep: #186f28;
   --color-whatsapp: #25d366;
   --color-on-whatsapp: #0b3d1e;
@@ -151,6 +153,7 @@
   --color-sage: #5e8244;
   --color-sage-light: #3a4d33;
   --color-lime: #9ed13a;
+  --color-on-lime: #131a12;
   --color-leaf-deep: #4f9a5b;
   --color-whatsapp: #25d366;
   --color-on-whatsapp: #0b3d1e;
