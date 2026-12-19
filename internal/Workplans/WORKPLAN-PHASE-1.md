@@ -349,6 +349,16 @@ Source: the owner's third check on the phone. Done: 8.1a docs audit fixes (#68),
 - **9.1a to 9.3a Product search** (Architect design, owner confirmed: header icon on every page plus a field on Tienda; popular terms picked by the Lead). 9.1a core (#72) and 9.1b settings (#71) merged; 9.2a header panel and 9.3a Tienda field in progress. Design in the Architect thread: static `search-index.json` (fetched once on first open), accent-insensitive prefix-AND matching with five tiers, min 2 characters, 6 rows, `?q=` on the shop page, ARIA combobox, copy in `search.yaml` and the collection page YAML.
 - **9.4a "Envío gratis" badge derived from price** (owner, 2026-12-18, option B). Finding: the badge on the cards came from a hand-set `freeShipping` flag in 5 of 108 product files (all under $30), while the offer is free shipping from `freeShippingThreshold` ($30) on every order; it looked arbitrary. Decision: drop the hand flag and show the badge on a card when one unit already reaches the threshold (the price shown, or the "Desde" price, is at or above `freeShippingThreshold` from the store settings; 11 products today). Scope: `card.ts` (badge from price and threshold), remove `freeShipping` from the product schema, types, content mapping, the import script and its test, the 5 product files, `docs/content-model.md`; tests. Done when: the badge shows on exactly the cards at or above the threshold, follows a changed threshold, and the field is gone everywhere.
 
+### Wave 9: search rework (owner, 2026-12-18; Architect design)
+
+Why: the Tienda field filtered only the category you were on while the header search is global, so the same term could show results in one and "0 resultados" in the other. Decision: one search, one scope, one ranking, two entry points, one results page. `/tienda/` stays the indexed "Todos" page; `/buscar/?q=` is a noindex results page (not in the sitemap; empty query may redirect to `/tienda/`) reached by "Ver todos los resultados" and by Enter.
+
+- **11.1a** SearchBox refactor (M, Sonnet high): split the header panel into `initSearchBox` (input, combobox, keys, render, live region) plus `attachDisclosure` (header behaviour); add an inline mode; ids from an `idPrefix`; one shared memoized index fetch. Header look and behaviour unchanged. In progress.
+- **11.2a** Remove the Tienda filter (S, Haiku xhigh): remove the field, `?q=` handling, card search text, collection copy keys and dead helpers; add `data-handle` on cards and a generic "visible handles in order" hook in `listing.ts`. In progress.
+- **11.3a** `/buscar/` page (M, Sonnet high; needs 11.1a and 11.2a): static page rendering the listing, ranks with `searchEntries` on the cached index, "Relevancia" sort while a query is on, count and empty state from a new page YAML, `routes.search(q)`, inline SearchBox pre-filled, noindex.
+- **11.4a** Inline bar on Tienda and category pages (S, Haiku xhigh; needs 11.1a): on the title row on desktop, full-width row under the breadcrumb on phone.
+- Note for 3.4a: the CMS preview shows draft products in the cards but not in the search index until the next build.
+
 ## 6. Watch list
 
 - `content-model.md` rebase conflicts between page tasks: if they repeat, split it per page.
