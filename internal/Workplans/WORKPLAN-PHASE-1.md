@@ -384,6 +384,21 @@ Why: after "Enviar pedido por WhatsApp" the cart stays as it was, with no sign t
   - Constraint: at 360x640 with one line, the free-shipping bar and the collapsed list, at least one full product row stays visible in the scrolling lines area; expanded, the lines area may shrink but the footer never covers the checkout button; with `#cart-note` showing too, nothing overlaps. Screenshots at 360x640 (collapsed and expanded), 390x844 and 1440.
   - Tests: cap and order on write, duplicate ref, per-entry expiry, future `createdAt`, migration from the old key (valid, invalid, absent), a bad entry dropped alone, `image` validation; render with lines and with an empty cart, hidden in the sent view, toggle shown only with 2+ orders, each reopen uses its own order; restore removes only the sent order.
   - Files: `cart.ts` (+test), `checkout/order.ts` (+test), `cart-view.ts` (+test), `CartDrawer.astro`, `browser-config.ts` (+test, new copy), `cart.yaml`, `src/lib/settings/schema.ts`, `docs/content-model.md`.
+  - **Amendment (owner, 2026-12-19): past orders send a status query, not the order again.** Reopening a past order pre-filled the full "Quiero hacer este pedido" text, so sending it looked like a duplicate order.
+    - Sent panel, "Abrir WhatsApp de nuevo": unchanged, the full order message with its reference (just placed, most likely unsent; if it was sent, the store sees the same reference twice).
+    - Footer rows: the link reads "Consultar pedido" and opens a status message that says it is not a new order and repeats the detail, so the store can still fulfil it if the first message never went out:
+      ```text
+      ¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del 19/12 a las 11:05. No es un pedido nuevo.
+
+      Detalle del pedido:
+      • 1 × Whey Gold 5 lb (Chocolate) — SKU WG5-CH — $64.99
+      • 2 × Creatina 300 g — SKU CR300 — $49.98
+      Total: $114.97
+      ¡Gracias!
+      ```
+      Lines use the existing `lineTemplate`/`lineTemplateNoVariant`, then `totalTemplate` and `footer`; no shipping line and no `Pedido: {ref}` line (the reference is in the first sentence). `{date}` is `dd/MM` and `{time}` is `HH:mm`, local time, from the order's `createdAt`.
+    - Copy keys. `whatsapp.yaml`: `orderStatusTemplate: "¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo."` and `orderStatusDetailHeading: "Detalle del pedido:"`. `cart.yaml`: `lastOrderReopenLabel` is renamed `orderStatusLabel: "Consultar pedido"`; new `ariaOrderStatus: "Consultar el pedido {ref} por WhatsApp"` (each row's accessible name, since the visible labels repeat). Schemas and `docs/content-model.md` follow.
+    - Code: a pure `orderStatusMessage(order, settings)` beside `whatsappOrderMessage` in `whatsapp.ts`, and its URL through `whatsappTextUrl`; the sent panel keeps the full-order URL. Tests: the status text (with and without variants, date and time from `createdAt`), no `Pedido:` line, the rows use the status URL and the sent panel the full one, the per-row accessible names.
 - **15.2a Reference on the Producto "Pedir por WhatsApp" link** · S, Haiku · proposal for later (owner, 2026-12-19: not scheduled now) · after 15.1a: the same `Pedido: {ref}` line on the direct product order, generated on click (`product-order.ts`), so every order message carries a reference. No sent state there: the cart is not involved.
 - **Owner, no code:** in WhatsApp Business, a quick reply ("Recibimos tu pedido {ref}. Te confirmamos stock, envío y pago en unos minutos.") and labels per order ("Nuevo", "Confirmado", "Pagado", "Enviado"). That is the usual "placed, then confirmed" step for WhatsApp stores, and the reference makes each chat easy to match.
 - **Parked: a real order status on the site.** A Cloudflare Worker with KV stores each order by reference on click; the store confirms with a private link; `/pedido/?ref=` shows "Enviado" or "Confirmado". L, needs storage, a private admin link and abuse limits; revisit only if the chat flow is not enough, or with Shopify checkout (which has real orders).
