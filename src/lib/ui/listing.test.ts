@@ -733,12 +733,12 @@ describe('initListing: attributes the markup leaves out', () => {
   });
 
   it('gives a card without a search text no words to match', () => {
-    window.history.replaceState(null, '', '/tienda/?q=stryker');
+    window.history.replaceState(null, '', '/tienda/?q=was');
     const root = mountListing(PRICES, undefined, TEXTS);
     root.querySelector('[data-listing-card]')!.removeAttribute('data-search');
     initListing(root);
     expect(visibleOrder(root)).toEqual([]);
-    expect(countText(root)).toBe('0 resultados para «stryker»');
+    expect(countText(root)).toBe('0 resultados para «was»');
   });
 
   it('shows the text searched without the spaces around it', () => {
