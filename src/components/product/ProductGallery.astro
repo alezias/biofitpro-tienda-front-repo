@@ -15,6 +15,8 @@ const { image, badge } = Astro.props;
 
 // On a phone the free-shipping badge covers the top 32 px of the photo area, so the stack starts 40 px down.
 // The margin moves the stack down inside the plinth, so the photo clears the badge.
+// The photo's max height is a share of the plinth: the taller phone plinth makes the photo about 15% taller.
+// The width (w-[90%]) is what makes it wider.
 const PHOTO = 'relative z-10 max-h-[70%] w-[90%] max-md:mt-10 md:w-[78%] md:max-h-[78%] object-contain';
 // The shadow sits right under the photo, so a tall plinth does not leave it far below the product.
 const SHADOW =
