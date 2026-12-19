@@ -266,7 +266,13 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden |
 | `sortOptions[].value` | text | Internal value: `popular`, `price-asc` or `price-desc`. Keep as is. | Valor (interno) |
 | `sortOptions[].label` | text | Option text. | Texto |
+| `searchLabel` | text | Accessible name of the search field, e.g. "Buscar productos". Screen readers read it; the field shows the placeholder. | Accesible: buscador |
+| `searchPlaceholder` | text | Hint text inside the empty search field, e.g. "Buscar por producto, marca o categoría". | Texto del buscador |
 | `resultCount` | text | Count above the grid. `{shown}` and `{total}` are filled in, e.g. "Mostrando {shown} de {total} productos". | Contador |
+| `queryCount` | group | Count above the grid while a search is on: the products found. Each has `one` and `many`; `{n}` becomes the number and `{q}` the text searched. | Conteo de búsqueda |
+| `queryCount.one`, `queryCount.many` | text | Text for exactly one, and for any other number, e.g. "{n} resultado para «{q}»" and "{n} resultados para «{q}»". | Uno, varios |
+| `emptySearch` | text | Message when no product matches the search. Placeholder: `{q}`, the text searched, e.g. "No encontramos productos para «{q}»." | Sin resultados de búsqueda |
+| `clearSearchLabel` | text | Button that empties the search field and shows every product again, e.g. "Borrar búsqueda". | Botón: borrar búsqueda |
 | `loadMoreLabel` | text | Button under the grid that shows the next page of products, e.g. "Ver más productos". | Ver más |
 | `emptyCollection` | text | Shown when the list has no products. | Categoría vacía |
 

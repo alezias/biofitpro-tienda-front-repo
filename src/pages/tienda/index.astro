@@ -39,6 +39,11 @@ const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge
   </section>
 
   <section class="page-container pb-12 pt-6 sm:pb-20">
-    <ProductListing products={products} copy={T} />
+    <ProductListing
+      products={products}
+      categories={categories}
+      searchAction={routes.shop()}
+      copy={T}
+    />
   </section>
 </Layout>

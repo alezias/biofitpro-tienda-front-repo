@@ -1,15 +1,54 @@
 import { describe, expect, it } from 'vitest';
+import type { Product } from '../commerce/types';
 import {
+  cardSearchText,
   comboProducts,
+  filterByQuery,
   isSortMode,
   LISTING_PAGE_SIZE,
+  passesQuery,
+  resultCountText,
   SORT_MODES,
   sortFromQuery,
   sortItems,
   visibleCount,
 } from './listing';
+import { buildSearchEntry, categoryTitles, searchText } from './search';
 
 const makeItem = (index: number, price: number) => ({ index, price });
+
+const usd = (amount: number) => ({ amount, currency: 'USD' });
+
+const makeProduct = (over: Partial<Product> = {}): Product => ({
+  id: 'p1',
+  handle: 'whey-gold',
+  title: 'Whey Gold',
+  sku: 'BFP-PRO-001',
+  description: 'A long description that the search never reads',
+  images: [],
+  price: usd(15),
+  variants: [
+    {
+      id: 'v1',
+      sku: 'BFP-PRO-001',
+      title: 'Default',
+      price: usd(15),
+      available: true,
+    },
+  ],
+  tags: [],
+  collectionHandles: [],
+  benefits: [],
+  ...over,
+});
+
+const COPY = {
+  resultCount: 'Mostrando {shown} de {total} productos',
+  queryCount: {
+    one: '{n} resultado para «{q}»',
+    many: '{n} resultados para «{q}»',
+  },
+};
 
 describe('listing constants', () => {
   it('shows 12 cards per page and offers the three sort modes in order', () => {
@@ -153,5 +192,163 @@ describe('comboProducts', () => {
 
   it('returns no products when none is a combo', () => {
     expect(comboProducts([{ isCombo: false }])).toEqual([]);
+  });
+});
+
+describe('cardSearchText', () => {
+  const collections = [
+    { handle: 'frontpage', title: 'Inicio' },
+    { handle: 'proteinas', title: 'Proteínas' },
+    { handle: 'vitaminas', title: 'Vitaminas' },
+  ];
+
+  it('joins the title, brand, category titles and tags, normalized', () => {
+    const product = makeProduct({
+      title: 'Whey Gold 2 lb',
+      brand: 'Monverd',
+      collectionHandles: ['proteinas', 'frontpage', 'vitaminas'],
+      tags: ['Sabor: Chocolate'],
+    });
+    expect(cardSearchText(product, collections)).toBe(
+      'whey gold 2 lb monverd proteinas vitaminas sabor chocolate',
+    );
+  });
+
+  it('leaves out a missing brand and a handle that names no category', () => {
+    const product = makeProduct({
+      title: 'Omega',
+      collectionHandles: ['desconocida'],
+    });
+    expect(cardSearchText(product, collections)).toBe('omega');
+  });
+
+  it('gives the text the index entry of the same product gives', () => {
+    const product = makeProduct({
+      title: 'Whey Gold 2 lb',
+      brand: 'Monverd',
+      collectionHandles: ['proteinas', 'vitaminas'],
+      tags: ['Chocolate'],
+    });
+    const entry = buildSearchEntry(
+      product,
+      categoryTitles(product, collections),
+      null,
+    );
+    expect(cardSearchText(product, collections)).toBe(searchText(entry));
+  });
+});
+
+describe('passesQuery', () => {
+  it.each([
+    ['whey gold', 'whey'],
+    ['whey gold', 'gold whey'],
+    ['whey gold', 'go'],
+    ['whey gold', 'whey go'],
+    ['proteina whey', 'proteina'],
+  ])('lets the text %j pass the query %j', (text, query) => {
+    expect(passesQuery(text, query)).toBe(true);
+  });
+
+  it.each([
+    ['whey gold', 'whey monverd'],
+    ['whey gold', 'oldd'],
+    ['whey gold', 'hey'],
+    ['whey gold', 'whey goldx'],
+    ['whey gold', 'gold whey x'],
+  ])('stops the text %j for the query %j', (text, query) => {
+    expect(passesQuery(text, query)).toBe(false);
+  });
+
+  it.each([
+    ['whey gold', 'w'],
+    ['whey gold', ''],
+    ['whey gold', '  '],
+    ['whey gold', '!!'],
+  ])(
+    'passes the text %j for the query %j, which is too short to search',
+    (text, query) => {
+      expect(passesQuery(text, query)).toBe(true);
+    },
+  );
+});
+
+describe('filterByQuery', () => {
+  const items = [
+    { text: 'whey gold', name: 'a' },
+    { text: 'creatina monohidrato', name: 'b' },
+    { text: 'whey monverd', name: 'c' },
+    { text: 'omega', name: 'd' },
+  ];
+
+  it('keeps the matching items, in their order', () => {
+    expect(filterByQuery(items, 'whey').map((item) => item.name)).toEqual([
+      'a',
+      'c',
+    ]);
+  });
+
+  it('keeps every item for a query too short to search', () => {
+    expect(filterByQuery(items, 'w').map((item) => item.name)).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+    ]);
+  });
+
+  it('keeps nothing when no item matches', () => {
+    expect(filterByQuery(items, 'xyz')).toEqual([]);
+  });
+});
+
+describe('resultCountText', () => {
+  it('shows the plain count when there is no search', () => {
+    expect(resultCountText(COPY, { shown: 12, total: 15, query: '' })).toBe(
+      'Mostrando 12 de 15 productos',
+    );
+  });
+
+  it('shows the plain count for a query too short to search', () => {
+    expect(resultCountText(COPY, { shown: 15, total: 15, query: 'w' })).toBe(
+      'Mostrando 15 de 15 productos',
+    );
+  });
+
+  it('uses the one form for exactly one product found', () => {
+    expect(
+      resultCountText(COPY, { shown: 1, total: 1, query: 'whey monverd' }),
+    ).toBe('1 resultado para «whey monverd»');
+  });
+
+  it.each([
+    [0, '0 resultados para «xyz»'],
+    [2, '2 resultados para «xyz»'],
+    [51, '51 resultados para «xyz»'],
+  ])('uses the many form for %i products found', (total, text) => {
+    expect(resultCountText(COPY, { shown: 0, total, query: 'xyz' })).toBe(text);
+  });
+
+  it('counts the products found, not the products shown', () => {
+    expect(
+      resultCountText(COPY, { shown: 12, total: 30, query: 'vitamina' }),
+    ).toBe('30 resultados para «vitamina»');
+  });
+
+  it('shows the query trimmed', () => {
+    expect(
+      resultCountText(COPY, { shown: 3, total: 3, query: '  whey  ' }),
+    ).toBe('3 resultados para «whey»');
+  });
+
+  it('shows markup in the query as typed text', () => {
+    expect(
+      resultCountText(COPY, { shown: 3, total: 3, query: '<b>&amp;</b>' }),
+    ).toBe('3 resultados para «<b>&amp;</b>»');
+  });
+
+  it('keeps placeholders and dollar signs in the query as typed', () => {
+    expect(
+      resultCountText(COPY, { shown: 2, total: 2, query: '{shown} $& whey' }),
+    ).toBe('2 resultados para «{shown} $& whey»');
   });
 });

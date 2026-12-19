@@ -41,8 +41,32 @@ export const collectionSchema = () =>
         }),
       )
       .describe('Sort menu options, in the order they show.'),
+    searchLabel: text(
+      'Accessible name of the search field, e.g. "Buscar productos". Screen readers read it; the field shows the placeholder.',
+    ),
+    searchPlaceholder: text(
+      'Hint text inside the empty search field, e.g. "Buscar por producto, marca o categoría".',
+    ),
     resultCount: text(
       'Count above the grid. {shown} and {total} are filled in, e.g. "Mostrando {shown} de {total} productos".',
+    ),
+    queryCount: z
+      .object({
+        one: text(
+          'Count for exactly one product found by a search. Placeholders: {n} (the number, 1) and {q} (the text searched), e.g. "{n} resultado para «{q}»".',
+        ),
+        many: text(
+          'Count for any other number of products found by a search. Placeholders: {n} and {q}, e.g. "{n} resultados para «{q}»".',
+        ),
+      })
+      .describe(
+        'Count above the grid while a search is on. {n} becomes the number of products found and {q} the text searched.',
+      ),
+    emptySearch: text(
+      'Message when no product matches the search. Placeholder: {q}, the text searched, e.g. "No encontramos productos para «{q}»."',
+    ),
+    clearSearchLabel: text(
+      'Button that empties the search field and shows every product again, e.g. "Borrar búsqueda".',
     ),
     loadMoreLabel: text(
       'Button under the grid that shows the next page of products, e.g. "Ver más productos".',

@@ -15,6 +15,13 @@ sortOptions:
     label: "Precio: menor a mayor"
   - value: "price-desc"
     label: "Precio: mayor a menor"
+searchLabel: "Buscar productos"
+searchPlaceholder: "Buscar por producto, marca o categoría"
 resultCount: "Mostrando {shown} de {total} productos"
+queryCount:
+  one: "{n} resultado para «{q}»"
+  many: "{n} resultados para «{q}»"
+emptySearch: "No encontramos productos para «{q}». Prueba con otra palabra."
+clearSearchLabel: "Borrar búsqueda"
 loadMoreLabel: "Ver más productos"
 emptyCollection: "Todavía no hay productos en esta categoría."
