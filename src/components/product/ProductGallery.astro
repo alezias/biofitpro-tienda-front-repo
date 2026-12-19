@@ -8,7 +8,7 @@
 import { Image } from 'astro:assets';
 import type { ProductImage } from '../../lib/commerce';
 import type { ZoomLabels } from '../../lib/ui/photo-zoom';
-import Icon from '../icons/Icon.astro';
+import ProductPhotoZoom from './ProductPhotoZoom.astro';
 
 interface Props {
   image?: ProductImage;
@@ -78,38 +78,11 @@ const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
   }
   {
     badge && (
-      <span class="absolute left-2 top-2 z-20 inline-flex h-6 items-center gap-1.5 rounded-pill border border-line bg-surface-raised px-2.5 text-[11px] md:left-4 md:top-4 md:h-7 md:px-3 md:text-xs font-bold uppercase leading-4 tracking-[0.04em] text-ink">
+      <span class="absolute left-2 top-2 inline-flex h-6 items-center gap-1.5 rounded-pill border border-line bg-surface-raised px-2.5 text-[11px] md:left-4 md:top-4 md:h-7 md:px-3 md:text-xs font-bold uppercase leading-4 tracking-[0.04em] text-ink">
         <span aria-hidden="true" class="size-1.5 rounded-pill bg-offer"></span>
         {badge}
       </span>
     )
   }
-  {
-    zoomed && (
-      <button
-        type="button"
-        data-zoom-button
-        data-label-in={zoomed.zoomIn}
-        data-label-out={zoomed.zoomOut}
-        aria-pressed="false"
-        aria-label={zoomed.zoomIn}
-        class="group/zoom absolute right-1 top-1 z-20 grid size-11 place-items-center rounded-pill text-ink md:right-3 md:top-3"
-      >
-        <span class="grid size-9 place-items-center rounded-pill border border-line bg-surface-raised/90 group-hover/zoom:border-ink">
-          <Icon name="expand" size={18} strokeWidth={2} class="group-aria-pressed/zoom:hidden" />
-          <Icon name="collapse" size={18} strokeWidth={2} class="hidden group-aria-pressed/zoom:block" />
-        </span>
-      </button>
-    )
-  }
+  {zoomed && <ProductPhotoZoom labels={zoomed} />}
 </div>
-
-{
-  zoomed && (
-    <script>
-      import { initPhotoZoom } from '../../lib/ui/photo-zoom';
-
-      document.querySelectorAll<HTMLElement>('[data-photo-zoom]').forEach((root) => initPhotoZoom(root));
-    </script>
-  )
-}
