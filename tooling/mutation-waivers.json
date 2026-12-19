@@ -1,8 +1,1 @@
-[
-  {
-    "file": "src/content.config.ts",
-    "floor": 0,
-    "reason": "Astro content-collection glue: it only registers the collections and their loaders with the Astro runtime, and Vitest cannot import it (it needs the astro:content virtual module). The schemas it uses are mutation-tested in their own files; the whole-src run scored it 0 of 50.",
-    "task": "14.3c"
-  }
-]
+[]
