@@ -29,6 +29,11 @@ The source of the BioFitPro look is `docs/handoff/design-system/biofitpro-theme.
 
 Some names in `@theme` are template names, re-pointed to the brand: `--color-paper`, `--color-tile`, `--color-muted`, `--color-pine`, `--color-pine-deep` and `--color-pine-soft`. Components use them (for example `bg-paper`, `bg-tile`, `text-muted`), so keep them and point them at the right brand values in both blocks.
 
+### Colors for one state
+
+- `--color-on-lime`: the ink on the lime fill of the header's cart button (`Header.astro`). It stays dark in both themes, because `text-ink` turns light in dark mode.
+- `--color-primary-tint-strong`: the hover fill of the category chips, the category tiles and the product card's choose button, one step deeper than `--color-primary-soft`. Primary-hover text on it stays above 4.5:1 in light, and primary-hover and ink-muted text stay above 4.5:1 in dark.
+
 ## Dark theme
 
 `.dark` re-maps the same token names, so each light token needs a dark value. A visitor picks the theme; the operating system's setting is not read. `Layout.astro` restores the choice before the page paints, and `src/lib/ui/theme.ts` does the same read for the toggle, so the two must change together. The logo is dark on a transparent background, so in dark mode `global.css` gives it a light halo: the `.dark img[data-logo]` rule dims it like other images and adds a soft drop shadow in `--color-on-inverse`. The `data-logo` attribute is on the logo in `Header.astro` and `NavDrawer.astro`.
@@ -42,8 +47,6 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 - **Prefetch.** `astro.config.mjs` turns prefetch on with `prefetchAll: false`: a link is prefetched only when it carries `data-astro-prefetch`. The category chips, the header menu and the product cards use `hover`; the links in the menu drawer use `viewport`, so they load when the drawer opens. On a screen with no hover (`src/lib/ui/touch-prefetch.ts`) the chips are prefetched as they scroll into view, the ones on screen only. WhatsApp, cart and other external links never carry the attribute, and Astro skips other origins, and data-saver and slow connections. Do not add `ClientRouter` or view transitions: they re-run the cart, menu and search scripts on every page.
 - **Fail-safes.** The head script sets the `js-reveal` flag only when scripting runs, motion is allowed and `IntersectionObserver` exists, and removes it after 3 s, so content never stays hidden. Reduced motion and print show every element.
 - **Tokens only.** Components take color, radius, shadow and type from the tokens, never a color literal; `src/lib/ui/color-literals.test.ts` enforces it.
-
-## Category accents and icons
 
 ## Category accents and icons
 
