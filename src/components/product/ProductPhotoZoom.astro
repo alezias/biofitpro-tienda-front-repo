@@ -1,0 +1,36 @@
+---
+/**
+ * The round button that enlarges the product photo, in the top-right corner of the plinth. It is
+ * drawn only when the page has the zoom on and the product has a photo, so the script below ships
+ * only with it. The state and the pointer logic are in src/lib/ui/photo-zoom.ts.
+ */
+import type { ZoomLabels } from '../../lib/ui/photo-zoom';
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  labels: ZoomLabels;
+}
+
+const { labels } = Astro.props;
+---
+
+<button
+  type="button"
+  data-zoom-button
+  data-label-in={labels.zoomIn}
+  data-label-out={labels.zoomOut}
+  aria-pressed="false"
+  aria-label={labels.zoomIn}
+  class="group/zoom absolute right-1 top-1 z-20 grid size-11 place-items-center rounded-pill text-ink md:right-3 md:top-3"
+>
+  <span class="grid size-9 place-items-center rounded-pill border border-line bg-surface-raised/90 group-hover/zoom:border-ink">
+    <Icon name="expand" size={18} strokeWidth={2} class="group-aria-pressed/zoom:hidden" />
+    <Icon name="collapse" size={18} strokeWidth={2} class="hidden group-aria-pressed/zoom:block" />
+  </span>
+</button>
+
+<script>
+  import { initPhotoZoom } from '../../lib/ui/photo-zoom';
+
+  document.querySelectorAll<HTMLElement>('[data-photo-zoom]').forEach((root) => initPhotoZoom(root));
+</script>

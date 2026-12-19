@@ -121,6 +121,27 @@ describe('icon set', () => {
     ]);
   });
 
+  it('draws the zoom pair as arrows from the centre to opposite corners, with no outer square', () => {
+    expect(ICON_PATHS.expand.paths.map((path) => path.d)).toEqual([
+      'M14 4h6v6',
+      'M20 4l-6.5 6.5',
+      'M10 20H4v-6',
+      'M4 20l6.5-6.5',
+    ]);
+    expect(ICON_PATHS.collapse.paths.map((path) => path.d)).toEqual([
+      'M20 4l-6 6',
+      'M14 4v6h6',
+      'M4 20l6-6',
+      'M10 20v-6H4',
+    ]);
+    for (const name of ['expand', 'collapse'] as const) {
+      expect('filled' in ICON_PATHS[name]).toBe(false);
+      for (const path of ICON_PATHS[name].paths) {
+        expect(path.d).not.toMatch(/z/i);
+      }
+    }
+  });
+
   it('fills only the brand glyphs, WhatsApp and TikTok', () => {
     const filled = Object.entries(ICON_PATHS)
       .filter(([, icon]) => 'filled' in icon && icon.filled === true)

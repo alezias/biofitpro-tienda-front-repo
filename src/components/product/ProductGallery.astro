@@ -1,42 +1,66 @@
 ---
 /**
  * The photo of a product on its plinth, with the free-shipping badge when the store has a threshold.
- * A product without a photo shows the drawn jar, as the product card does.
+ * A product without a photo shows the drawn jar, as the product card does. With `zoom` labels and a
+ * photo, a round button in the top-right corner and a click on the photo enlarge the same image
+ * (src/lib/ui/photo-zoom.ts keeps the state; the classes below do the growing).
  */
 import { Image } from 'astro:assets';
 import type { ProductImage } from '../../lib/commerce';
+import type { ZoomLabels } from '../../lib/ui/photo-zoom';
+import ProductPhotoZoom from './ProductPhotoZoom.astro';
 
 interface Props {
   image?: ProductImage;
   badge?: string;
+  /** The labels of the zoom button; leave it out for a page without the zoom. */
+  zoom?: ZoomLabels;
 }
 
-const { image, badge } = Astro.props;
+const { image, badge, zoom } = Astro.props;
+const zoomed = image !== undefined && zoom !== undefined ? zoom : undefined;
 
 // On a phone the free-shipping badge covers the top 32 px of the photo area, so the stack starts 40 px down.
 // The margin moves the stack down inside the plinth, so the photo clears the badge.
 // The photo's max height is a share of the plinth: the taller phone plinth makes the photo about 15% taller.
 // The width (w-[90%]) is what makes it wider.
 const PHOTO = 'relative z-10 max-h-[70%] w-[90%] max-md:mt-10 md:w-[78%] md:max-h-[78%] object-contain';
+// With the zoom, a click on the photo toggles it, so the pointer says so.
+const PHOTO_ZOOMABLE = `${PHOTO} cursor-zoom-in group-data-[zoom=open]/frame:cursor-zoom-out`;
 // The shadow sits right under the photo, so a tall plinth does not leave it far below the product.
 const SHADOW =
   '-mt-3 h-4 w-[56%] shrink-0 rounded-[50%] bg-plinth-deep opacity-70 md:-mt-4 md:h-6';
+
+// The frame as it is without the zoom, and what the zoom adds. On a phone the open frame is 1.4 times
+// as tall (the photo's height is a share of it, so the photo grows too) and the page below moves down.
+// From md up the frame keeps its size and the layer holding the photo scales 1.4 times inside it.
+// The scale and the growth are written out in full: Tailwind reads class names, not built strings.
+const FRAME = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(100%,calc(100svh-8rem))] md:max-h-[130cqw] md:min-h-[480px]';
+const FRAME_ZOOMABLE = `${FRAME} group/frame max-md:data-[zoom=open]:h-[calc(clamp(184px,30vh,230px)*1.4)] max-md:motion-safe:transition-[height] max-md:motion-safe:duration-300`;
+const STAGE = 'absolute inset-0 flex flex-col items-center justify-center';
+const STAGE_ZOOMABLE = `${STAGE} md:group-data-[zoom=open]/frame:scale-140 md:motion-safe:transition-transform md:motion-safe:duration-200`;
+const photoClass = zoomed ? PHOTO_ZOOMABLE : PHOTO;
+const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
 ---
 
-<div class="relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(100%,calc(100svh-8rem))] md:max-h-[130cqw] md:min-h-[480px]">
+<div
+  class={zoomed ? FRAME_ZOOMABLE : FRAME}
+  {...(zoomed ? { 'data-photo-zoom': '', 'data-zoom': 'closed' } : {})}
+>
   {
     image ? (
-      <div class="absolute inset-0 flex flex-col items-center justify-center">
+      <div class={zoomed ? STAGE_ZOOMABLE : STAGE} {...(zoomed ? { 'data-zoom-stage': '' } : {})}>
         {image.source ? (
           <Image
             src={image.source}
             alt={image.alt}
             widths={[480, 640, 960]}
             sizes="(min-width: 768px) 560px, 100vw"
-            class={PHOTO}
+            class={photoClass}
+            {...photoAttrs}
           />
         ) : (
-          <img src={image.src} alt={image.alt} decoding="async" class={PHOTO} />
+          <img src={image.src} alt={image.alt} decoding="async" class={photoClass} {...photoAttrs} />
         )}
         <span aria-hidden="true" class={SHADOW} />
       </div>
@@ -60,4 +84,5 @@ const SHADOW =
       </span>
     )
   }
+  {zoomed && <ProductPhotoZoom labels={zoomed} />}
 </div>

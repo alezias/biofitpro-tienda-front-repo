@@ -18,6 +18,9 @@ const makeProduct = () => ({
   addToCart: 'Agregar',
   orderWhatsapp: 'Pedir',
   freeShippingBadge: 'Envío gratis desde {threshold}',
+  imageZoom: true,
+  zoomInLabel: 'Ampliar foto',
+  zoomOutLabel: 'Reducir foto',
   assurance: [{ icon: 'truck', text: 'Envío gratis en {threshold}+' }],
   relatedEyebrow: 'También',
   relatedTitle: 'Productos *relacionados*',
@@ -41,6 +44,8 @@ const REQUIRED_TEXT = [
   'addToCart',
   'orderWhatsapp',
   'freeShippingBadge',
+  'zoomInLabel',
+  'zoomOutLabel',
   'assurance',
   'relatedEyebrow',
   'relatedTitle',
@@ -51,6 +56,24 @@ const REQUIRED_TEXT = [
 describe('productSchema', () => {
   it('parses a complete file without changing it', () => {
     expect(productSchema().parse(makeProduct())).toEqual(makeProduct());
+  });
+
+  it('turns the photo zoom on when the flag is missing', () => {
+    const file: Record<string, unknown> = { ...makeProduct() };
+    delete file.imageZoom;
+    expect(productSchema().parse(file).imageZoom).toBe(true);
+  });
+
+  it('keeps the photo zoom off when the flag is false', () => {
+    expect(
+      productSchema().parse({ ...makeProduct(), imageZoom: false }).imageZoom,
+    ).toBe(false);
+  });
+
+  it('refuses a flag that is not a yes/no', () => {
+    expect(
+      productSchema().safeParse({ ...makeProduct(), imageZoom: 'no' }).success,
+    ).toBe(false);
   });
 
   it.each(REQUIRED_TEXT)('requires %s', (key) => {

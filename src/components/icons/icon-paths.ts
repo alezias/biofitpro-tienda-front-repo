@@ -38,6 +38,8 @@ export const UI_ICON_NAMES = [
   'clock',
   'phone',
   'search',
+  'expand',
+  'collapse',
 ] as const;
 
 /** The name of an interface icon. */
@@ -135,6 +137,24 @@ export const ICON_PATHS = {
     paths: [
       { d: 'M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0' },
       { d: 'M15.1 15.1L20 20' },
+    ],
+  },
+  // The photo zoom pair: two diagonal arrows with rounded ends and no outer square, because the
+  // round chip around the icon is the frame. Expand points out to the corners, collapse points in.
+  expand: {
+    paths: [
+      { d: 'M14 4h6v6' },
+      { d: 'M20 4l-6.5 6.5' },
+      { d: 'M10 20H4v-6' },
+      { d: 'M4 20l6.5-6.5' },
+    ],
+  },
+  collapse: {
+    paths: [
+      { d: 'M20 4l-6 6' },
+      { d: 'M14 4v6h6' },
+      { d: 'M4 20l6-6' },
+      { d: 'M10 20v-6H4' },
     ],
   },
   dumbbell: {
