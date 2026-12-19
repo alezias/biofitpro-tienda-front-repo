@@ -5,6 +5,7 @@ import {
   comboSegmentCollisions,
   currentNavHref,
   routes,
+  SEARCH_PARAM,
 } from './routes';
 
 const NAV_HREFS = [
@@ -60,6 +61,29 @@ describe('routes', () => {
   it('builds a category and a product address from the handle', () => {
     expect(routes.category('apparel')).toBe('/tienda/apparel/');
     expect(routes.product('focus-cap')).toBe('/producto/focus-cap/');
+  });
+
+  it('builds the address of the search index file, with no trailing slash', () => {
+    expect(routes.searchIndex()).toBe('/search-index.json');
+  });
+
+  it('builds the shop address with the search text in the q parameter', () => {
+    expect(SEARCH_PARAM).toBe('q');
+    expect(routes.shopSearch('whey')).toBe('/tienda/?q=whey');
+    expect(routes.shopSearch('')).toBe('/tienda/?q=');
+  });
+
+  it.each([
+    ['a space', 'whey gold', 'whey%20gold'],
+    ['an accent', 'proteína', 'prote%C3%ADna'],
+    ['an ampersand and an equals sign', 'a&b=c', 'a%26b%3Dc'],
+    ['a hash', 'a#b', 'a%23b'],
+    ['a question mark', 'a?b', 'a%3Fb'],
+    ['a slash', '../x', '..%2Fx'],
+    ['a percent sign', '100%', '100%25'],
+    ['markup', '<b>', '%3Cb%3E'],
+  ])('encodes a search text with %s as one value', (_name, query, encoded) => {
+    expect(routes.shopSearch(query)).toBe(`/tienda/?q=${encoded}`);
   });
 
   it('keeps the combos page at the combos segment', () => {
