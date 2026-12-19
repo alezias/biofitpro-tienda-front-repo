@@ -355,6 +355,8 @@ Source: the owner's third check on the phone. Done: 8.1a docs audit fixes (#68),
 - Lighthouse on Inicio with the TikTok embed: if it costs more than 5 points, load `embed.js` on interaction or when the section scrolls into view.
 - Cards for 108 products on `/tienda/`: if HTML weight hurts LCP, render only the first 12 and fetch the rest from a static JSON (a new task).
 - Long WhatsApp URLs (30+ lines): watch the logged length in the message tests.
+- **Reviewer thread context overflow (2026-12-19).** After 77 runs the Reviewer thread (`c51d02e0`) failed with "Prompt is too long" in the middle of a queue of three review requests (#73, #74, #75); the requests sent during that run were lost and the thread was compacted. Handling: the Lead noticed from the missing verdicts, read the thread, and re-sent all three briefs in full (the compacted thread no longer holds earlier context). Prevention: send each review as one self-contained message; queue at most two at a time; ask the Reviewer to keep tool output small; if a Reviewer run ends without a verdict, read the thread before assuming it is still working; consider a fresh Reviewer thread (with a short handoff) before a long run of reviews.
+- **Owner's handoff file edited by a task (2026-12-19).** 9.4a removed the `freeShipping` key from `docs/handoff/catalog/products.json` (not named in its brief) because the field no longer exists. The owner chose to keep that edit. Rule stays: tasks do not edit `docs/handoff/**` unless the brief names the file or the owner approves.
 
 ## 6b. Task results
 
