@@ -5,7 +5,11 @@ import {
   type SearchableEntry,
   type SearchEntry,
 } from '../catalog/search';
-import { initListing, LISTING_READY_EVENT } from './listing';
+import {
+  initListing,
+  LISTING_HANDLES_EVENT,
+  LISTING_READY_EVENT,
+} from './listing';
 import {
   emptyMessage,
   emptyParts,
@@ -117,6 +121,12 @@ describe('summaryText', () => {
     ).toBe('Todos los productos');
   });
 
+  it('still says "all products" when the listing has no product', () => {
+    expect(
+      summaryText({ kind: 'all' }, { shown: 0, total: 0 }, makeCopy()),
+    ).toBe('Todos los productos');
+  });
+
   it('adds what is on screen to "all products" while some are not', () => {
     expect(
       summaryText({ kind: 'all' }, { shown: 12, total: 108 }, makeCopy()),
@@ -192,6 +202,25 @@ describe('emptyParts and emptyMessage', () => {
       before:
         'No encontramos resultados para «{link} {q}». Prueba con otra palabra o mira ',
       after: '.',
+    });
+  });
+
+  it('puts the text searched on both sides of the link', () => {
+    const copy = {
+      ...makeCopy(),
+      emptyText: 'Nada para «{q}», mira {link} de «{q}».',
+    };
+    expect(emptyParts({ kind: 'query', query: 'xyz' }, copy)).toEqual({
+      before: 'Nada para «xyz», mira ',
+      after: ' de «xyz».',
+    });
+  });
+
+  it('gives the whole message before the link when the message has no link', () => {
+    const copy = { ...makeCopy(), emptyText: 'Sin resultados para «{q}».' };
+    expect(emptyParts({ kind: 'query', query: 'xyz' }, copy)).toEqual({
+      before: 'Sin resultados para «xyz».',
+      after: '',
     });
   });
 
@@ -541,6 +570,25 @@ describe('initSearchResults: a text to search', () => {
     expect(isPending()).toBe(false);
   });
 
+  it('waits for the ready event only once, so no listener stays on the listing', async () => {
+    const { page, listing } = mountPage();
+    const addListener = vi.spyOn(listing, 'addEventListener');
+    const done = initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => index(),
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    initListing(listing);
+    await done;
+    expect(addListener).toHaveBeenCalledWith(
+      LISTING_READY_EVENT,
+      expect.any(Function),
+      { once: true },
+    );
+  });
+
   it('does not wait for the ready event when the listing is already wired', async () => {
     const { page, listing } = mountPage();
     initListing(listing);
@@ -624,6 +672,20 @@ describe('initSearchResults: a text to search', () => {
     expect(summary.hidden).toBe(false);
     expect(summary.classList.contains('sr-only')).toBe(true);
     expect(isPending()).toBe(false);
+  });
+
+  it('keeps the text on both sides of the link when the empty line has no link', async () => {
+    const { page, listing } = mountPage();
+    page.querySelector('[data-search-empty-link]')!.remove();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=xyz',
+      load: async () => index(),
+    });
+    expect(text(page, '[data-search-empty-text]')).toBe(
+      'No encontramos resultados para «xyz». Prueba con otra palabra o mira .',
+    );
   });
 
   it('shows the sort menu and the line again when a later search has matches', async () => {
@@ -812,6 +874,47 @@ describe('initSearchResults: no text to search', () => {
     expect(optionTexts(listing)[0]).toBe('Más pedidos');
     expect(isPending()).toBe(false);
   });
+
+  it('keeps the "all" line when the listing has no product to show', async () => {
+    const { page, listing } = mountPage();
+    listing.querySelector('[data-listing-grid]')!.replaceChildren();
+    initListing(listing);
+    await initSearchResults({ page, search: '', load: async () => index() });
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.textContent).toBe('Todos los productos');
+    expect(summary.hidden).toBe(false);
+    expect(summary.classList.contains('sr-only')).toBe(false);
+  });
+
+  it('hides the line when there is no text to show', async () => {
+    const { page, listing } = mountPage(
+      JSON.stringify({ ...makeCopy(), allLabel: '' }),
+    );
+    listing.querySelector('[data-listing-grid]')!.replaceChildren();
+    initListing(listing);
+    await initSearchResults({ page, search: '', load: async () => index() });
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.textContent).toBe('');
+    expect(summary.hidden).toBe(true);
+  });
+
+  it('sends no handles to a listing that is not wired yet', async () => {
+    const { page, listing } = mountPage();
+    const received = vi.fn();
+    listing.addEventListener(LISTING_HANDLES_EVENT, received);
+    await initSearchResults({ page, search: '', load: async () => index() });
+    expect(received).not.toHaveBeenCalled();
+  });
+
+  it('still writes the "all" line when the page has no listing', async () => {
+    const { page, listing } = mountPage();
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    summary.textContent = 'Cargando';
+    page.prepend(summary);
+    listing.remove();
+    await initSearchResults({ page, search: '', load: async () => index() });
+    expect(summary.textContent).toBe('Todos los productos');
+  });
 });
 
 describe('initSearchResults: when something is missing', () => {
@@ -833,6 +936,26 @@ describe('initSearchResults: when something is missing', () => {
       page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
     ).toBe('whey');
     expect(isPending()).toBe(false);
+  });
+
+  it('takes the screen-reader mark off the line when the index fails after a search with no match', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=xyz',
+      load: async () => index(),
+    });
+    const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
+    expect(summary.classList.contains('sr-only')).toBe(true);
+    await initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => null,
+    });
+    expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
+    expect(summary.hidden).toBe(false);
+    expect(summary.classList.contains('sr-only')).toBe(false);
   });
 
   describe('when the index does not arrive in time', () => {
@@ -874,6 +997,27 @@ describe('initSearchResults: when something is missing', () => {
         ]);
         expect(summary.textContent).toBe('No pudimos cargar la búsqueda.');
         expect(optionTexts(listing)[0]).toBe('Más pedidos');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('gives the load error at once when the index fails, even before the listing is wired', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page } = mountPage();
+        const done = initSearchResults({
+          page,
+          search: '?q=whey',
+          load: async () => null,
+          timeoutMs: 10_000,
+        });
+        await vi.advanceTimersByTimeAsync(1);
+        expect(isPending()).toBe(false);
+        expect(text(page, '[data-search-summary]')).toBe(
+          'No pudimos cargar la búsqueda.',
+        );
+        await done;
       } finally {
         vi.useRealTimers();
       }
