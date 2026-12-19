@@ -87,7 +87,7 @@ export interface SearchResultsCopy {
 }
 
 /** The place in the empty message where the link goes. */
-export const LINK_PLACEHOLDER = '{link}';
+const LINK_PLACEHOLDER = '{link}';
 
 function isText(value: unknown): value is string {
   return typeof value === 'string';
