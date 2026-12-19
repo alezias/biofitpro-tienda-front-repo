@@ -1,13 +1,15 @@
 /**
- * The product search panel under the header. It is a disclosure, not a dialog: the icon button in
- * the header opens it, focus moves to the field, and nothing traps focus. The field is an ARIA
- * combobox over a listbox of results.
+ * The product search box: an ARIA combobox over a listbox of results. It is mounted in two ways. As the panel under the header it is a disclosure, not a dialog: the icon button opens it,
+ * focus moves to the field, and nothing traps focus. Inline, on a page, the field is always there
+ * and the results open under it while it has focus.
  *
- * The logic is in small pure functions (what to show, which option is active, where Enter goes),
- * and `initSearchPanel` wires them to the markup of src/components/site/SearchPanel.astro. The
- * product index is fetched once, on the first hover or focus of the icon or the first open, and
- * the searching itself is src/lib/catalog/search.ts. Result rows are built from a template with
- * text nodes and attributes, never from markup assembled out of the data.
+ * The logic is in small pure functions (what to show, which option is active, where Enter goes).
+ * `initSearchBox` wires them to the markup of src/components/site/SearchBox.astro, and
+ * `attachDisclosure` adds the header's button on top; `initSearchPanel` is the two together. The
+ * product index is fetched once for the whole page (every box shares it), on the first hover or
+ * focus of the icon, the first focus of an inline field, or the first open, and the searching
+ * itself is src/lib/catalog/search.ts. Result rows are built from a template with text nodes and
+ * attributes, never from markup assembled out of the data.
  */
 import {
   isSearchQuery,
@@ -159,6 +161,26 @@ export function createIndexLoader(
   };
 }
 
+const sharedLoaders = new Map<
+  string,
+  { fetchFn: typeof fetch; load: () => Promise<SearchableEntry[] | null> }
+>();
+
+/**
+ * The loader that every search box on the page shares for one index address, so two boxes ask for
+ * the file once. A different `fetchFn` for the same address (a test double) gets a fresh loader.
+ */
+export function sharedIndexLoader(
+  url: string,
+  fetchFn: typeof fetch = fetch,
+): () => Promise<SearchableEntry[] | null> {
+  const known = sharedLoaders.get(url);
+  if (known?.fetchFn === fetchFn) return known.load;
+  const load = createIndexLoader(url, fetchFn);
+  sharedLoaders.set(url, { fetchFn, load });
+  return load;
+}
+
 /**
  * What the panel body shows. `idle`: no text, so the popular terms and the categories. `hint`: too
  * few characters. `loading`: the index has not arrived. `empty`: no match, or the index could not
@@ -255,9 +277,14 @@ export function nextActiveIndex(
   return current <= 0 ? count - 1 : current - 1;
 }
 
-/** The address of the shop filtered by the text, or null when the text is too short to search. */
+/** The page that lists every match for the text: where "Ver todos" and Enter without a selection go. */
+export function searchResultsUrl(query: string): string {
+  return routes.shopSearch(query.trim());
+}
+
+/** The address of the full results for the text, or null when the text is too short to search. */
 export function shopSearchUrl(query: string): string | null {
-  return isSearchQuery(query) ? routes.shopSearch(query.trim()) : null;
+  return isSearchQuery(query) ? searchResultsUrl(query) : null;
 }
 
 /** Where Enter goes: the active result, else the shop's search page; null when there is nowhere to go. */
@@ -283,9 +310,29 @@ export function isOutside(
   );
 }
 
-/** The id of the option at `position`. The field's aria-activedescendant points at it. */
+/** The id of the option at `position` in the box that starts its ids with `idPrefix`. The field's aria-activedescendant points at it. */
+export function prefixedOptionId(idPrefix: string, position: number): string {
+  return `${idPrefix}-option-${position}`;
+}
+
+/** The id of the option at `position` in the header's panel. */
 export function optionId(position: number): string {
-  return `search-option-${position}`;
+  return prefixedOptionId('search', position);
+}
+
+/** The ids a box puts on its parts, from its prefix: "search" gives "search-panel", "search-input" and so on. */
+export function searchIds(idPrefix: string): {
+  readonly panel: string;
+  readonly input: string;
+  readonly listbox: string;
+  readonly live: string;
+} {
+  return {
+    panel: `${idPrefix}-panel`,
+    input: `${idPrefix}-input`,
+    listbox: `${idPrefix}-listbox`,
+    live: `${idPrefix}-live`,
+  };
 }
 
 /** The delay in milliseconds before the live region says the result count. */
@@ -304,6 +351,7 @@ const HOOKS = {
   count: '[data-search-count]',
   viewAll: '[data-search-view-all]',
   template: '[data-search-option]',
+  popover: '[data-search-popover]',
 } as const;
 
 function part<T extends Element>(root: ParentNode, selector: string): T {
@@ -318,10 +366,11 @@ export function buildOption(
   entry: SearchEntry,
   position: number,
   fromLabel: string,
+  idPrefix = 'search',
 ): HTMLElement {
   const fragment = template.content.cloneNode(true) as DocumentFragment;
   const option = part<HTMLElement>(fragment, '[role="option"]');
-  option.id = optionId(position);
+  option.id = prefixedOptionId(idPrefix, position);
   part<HTMLAnchorElement>(option, 'a').setAttribute('href', entry.url);
   part(option, '[data-title]').textContent = entry.title;
   const brand = part(option, '[data-brand]');
@@ -337,12 +386,17 @@ export function buildOption(
   return option;
 }
 
-export interface SearchPanelOptions {
-  /** The header's icon button. */
-  readonly button: HTMLElement;
-  /** The panel root, which holds the parts named by the data hooks. */
-  readonly panel: HTMLElement;
+/** Where the results live: under the header's icon (`dropdown`), or in a bar on the page (`inline`). */
+type SearchBoxMode = 'dropdown' | 'inline';
+
+export interface SearchBoxOptions {
+  /** The box root, which holds the parts named by the data hooks (and, inline, the popover). */
+  readonly root: HTMLElement;
+  /** Starts every id of this box ("search-input", "search-option-3"), so two boxes never collide. */
+  readonly idPrefix: string;
   readonly copy: SearchPanelCopy;
+  /** `dropdown` by default. Inline, the field is always visible and the popover opens on focus or input. */
+  readonly mode?: SearchBoxMode;
   /** The address of the index file; the site's own by default. */
   readonly indexUrl?: string;
   readonly fetchFn?: typeof fetch;
@@ -352,40 +406,88 @@ export interface SearchPanelOptions {
   readonly minChars?: number;
 }
 
-export interface SearchPanel {
+/** What a box tells its listeners when the results open or close. */
+export interface SearchBoxChange {
+  readonly open: boolean;
+  /** True when the one who closed it (Esc, the toggle) wants focus back where it came from. */
+  readonly restoreFocus: boolean;
+}
+
+export interface SearchBox {
+  readonly root: HTMLElement;
   open(): void;
-  /** Closes the panel. `restoreFocus` sends focus back to the icon button. */
-  close(restoreFocus: boolean): void;
+  /** Closes the results. Inline, `restoreFocus` keeps focus in the field; a disclosure sends it to its icon. */
+  close(restoreFocus?: boolean): void;
   isOpen(): boolean;
-  /** Removes every listener the panel added. */
+  /** Puts focus in the field. */
+  focus(): void;
+  /** Starts loading the index, without opening anything. */
+  preload(): void;
+  /** Calls `listener` on every open and close; returns the function that stops it. */
+  subscribe(listener: (change: SearchBoxChange) => void): () => void;
+  /** Removes every listener the box added. */
   destroy(): void;
 }
 
-/** Wires the panel markup and the header button: open and close, the combobox keys, the results. */
-export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
-  const { button, panel, copy } = options;
+/**
+ * Closes `box` on a press outside the regions and when focus moves from a region to somewhere
+ * outside them. Without focus (a related target of null) it stays open.
+ */
+function closeOnLeave(
+  regions: readonly HTMLElement[],
+  box: Pick<SearchBox, 'isOpen' | 'close'>,
+  signal: AbortSignal,
+): void {
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (box.isOpen() && isOutside(event.target, regions)) box.close(false);
+    },
+    { signal },
+  );
+  const closeWhenFocusLeaves = (event: FocusEvent): void => {
+    if (box.isOpen() && isOutside(event.relatedTarget, regions)) {
+      box.close(false);
+    }
+  };
+  for (const region of regions) {
+    region.addEventListener('focusout', closeWhenFocusLeaves, { signal });
+  }
+}
+
+/**
+ * The search field with its results: the ARIA combobox over a listbox, the keys, the rows, the
+ * hints, the live region and the way to the full results. It does not decide where it is shown:
+ * `attachDisclosure` puts a toggle button on a `dropdown` box, and an `inline` box opens and closes
+ * itself around its field.
+ */
+export function initSearchBox(options: SearchBoxOptions): SearchBox {
+  const { root, idPrefix, copy } = options;
+  const inline = options.mode === 'inline';
   const minChars = options.minChars ?? SEARCH_MIN_CHARS;
   const navigate =
     options.navigate ?? ((url: string): void => location.assign(url));
-  const input = part<HTMLInputElement>(panel, HOOKS.input);
-  const clear = part<HTMLElement>(panel, HOOKS.clear);
-  const live = part<HTMLElement>(panel, HOOKS.live);
+  const surface = inline ? part<HTMLElement>(root, HOOKS.popover) : root;
+  const input = part<HTMLInputElement>(root, HOOKS.input);
+  const clear = part<HTMLElement>(root, HOOKS.clear);
+  const live = part<HTMLElement>(root, HOOKS.live);
   const sections = {
-    idle: part<HTMLElement>(panel, HOOKS.idle),
-    hint: part<HTMLElement>(panel, HOOKS.hint),
-    results: part<HTMLElement>(panel, HOOKS.results),
-    empty: part<HTMLElement>(panel, HOOKS.empty),
+    idle: part<HTMLElement>(root, HOOKS.idle),
+    hint: part<HTMLElement>(root, HOOKS.hint),
+    results: part<HTMLElement>(root, HOOKS.results),
+    empty: part<HTMLElement>(root, HOOKS.empty),
   };
-  const list = part<HTMLElement>(panel, HOOKS.list);
-  const count = part<HTMLElement>(panel, HOOKS.count);
-  const viewAll = part<HTMLAnchorElement>(panel, HOOKS.viewAll);
-  const template = part<HTMLTemplateElement>(panel, HOOKS.template);
-  const load = createIndexLoader(
+  const list = part<HTMLElement>(root, HOOKS.list);
+  const count = part<HTMLElement>(root, HOOKS.count);
+  const viewAll = part<HTMLAnchorElement>(root, HOOKS.viewAll);
+  const template = part<HTMLTemplateElement>(root, HOOKS.template);
+  const load = sharedIndexLoader(
     options.indexUrl ?? routes.searchIndex(),
     options.fetchFn,
   );
   const stop = new AbortController();
   const { signal } = stop;
+  const listeners = new Set<(change: SearchBoxChange) => void>();
 
   let index: SearchableEntry[] | null | undefined;
   let view: PanelView = { kind: 'idle' };
@@ -393,6 +495,11 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
   let active = -1;
   let announceTimer: ReturnType<typeof setTimeout> | undefined;
   let opened = false;
+  let refocusing = false;
+
+  const notify = (restoreFocus: boolean): void => {
+    for (const listener of listeners) listener({ open: opened, restoreFocus });
+  };
 
   const setActive = (position: number): void => {
     active = position;
@@ -403,7 +510,10 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
       input.removeAttribute('aria-activedescendant');
       return;
     }
-    input.setAttribute('aria-activedescendant', optionId(position));
+    input.setAttribute(
+      'aria-activedescendant',
+      prefixedOptionId(idPrefix, position),
+    );
     list.children[position]?.scrollIntoView({ block: 'nearest' });
   };
 
@@ -424,14 +534,14 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
     }
     list.replaceChildren(
       ...shown.map((entry, position) =>
-        buildOption(template, entry, position, copy.fromLabel),
+        buildOption(template, entry, position, copy.fromLabel, idPrefix),
       ),
     );
     if (view.kind === 'results') {
       count.textContent = resultCountText(view.total, copy);
       viewAll.hidden = !hasMoreResults(view);
       viewAll.textContent = viewAllText(view.total, copy);
-      viewAll.setAttribute('href', routes.shopSearch(input.value.trim()));
+      viewAll.setAttribute('href', searchResultsUrl(input.value));
     }
     setActive(-1);
   };
@@ -455,45 +565,50 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
     announceSoon();
   };
 
+  const focus = (): void => input.focus();
+
   const open = (): void => {
     if (opened) return;
     opened = true;
-    panel.hidden = false;
-    button.setAttribute('aria-expanded', 'true');
-    button.setAttribute('aria-label', copy.closeLabel);
+    surface.hidden = false;
+    notify(false);
     void ensureIndex();
     render();
-    input.focus();
+    focus();
   };
 
-  const close = (restoreFocus: boolean): void => {
+  const close = (restoreFocus = false): void => {
     if (!opened) return;
     opened = false;
-    panel.hidden = true;
+    surface.hidden = true;
     clearTimeout(announceTimer);
     live.textContent = '';
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-label', copy.openLabel);
-    if (restoreFocus) button.focus();
+    notify(restoreFocus);
+    if (restoreFocus && inline) {
+      refocusing = true;
+      focus();
+      refocusing = false;
+    }
   };
-
-  button.addEventListener('click', () => (opened ? close(true) : open()), {
-    signal,
-  });
-  const prefetch = (): void => {
-    void ensureIndex();
-  };
-  button.addEventListener('pointerenter', prefetch, { signal });
-  button.addEventListener('focus', prefetch, { signal });
 
   input.addEventListener(
     'input',
     () => {
+      if (inline) open();
       render();
       announceSoon();
     },
     { signal },
   );
+
+  if (inline) {
+    const openOnField = (): void => {
+      if (!refocusing) open();
+    };
+    input.addEventListener('focus', openOnField, { signal });
+    input.addEventListener('click', openOnField, { signal });
+    closeOnLeave([root], { isOpen: () => opened, close }, signal);
+  }
 
   input.addEventListener(
     'keydown',
@@ -522,12 +637,12 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
     'click',
     () => {
       setQuery('');
-      input.focus();
+      focus();
     },
     { signal },
   );
 
-  panel.addEventListener(
+  root.addEventListener(
     'click',
     (event) => {
       const chip =
@@ -536,7 +651,7 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
           : null;
       if (chip === null) return;
       setQuery(chip.dataset.searchTerm ?? '');
-      input.focus();
+      focus();
     },
     { signal },
   );
@@ -548,7 +663,7 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
       event.preventDefault();
       if (escapeAction(input.value) === 'clear') {
         setQuery('');
-        input.focus();
+        focus();
       } else {
         close(true);
       }
@@ -556,29 +671,134 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
     { signal },
   );
 
-  document.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (opened && isOutside(event.target, [panel, button])) close(false);
-    },
-    { signal },
-  );
-
-  const closeWhenFocusLeaves = (event: FocusEvent): void => {
-    if (opened && isOutside(event.relatedTarget, [panel, button])) {
-      close(false);
-    }
-  };
-  panel.addEventListener('focusout', closeWhenFocusLeaves, { signal });
-  button.addEventListener('focusout', closeWhenFocusLeaves, { signal });
-
   return {
+    root,
     open,
     close,
     isOpen: () => opened,
+    focus,
+    preload: () => {
+      void ensureIndex();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
     destroy: () => {
       stop.abort();
+      listeners.clear();
       clearTimeout(announceTimer);
     },
   };
+}
+
+/**
+ * Makes a `dropdown` box the header's disclosure: the button toggles it and names the action
+ * (`aria-expanded` and the open or close label), focus goes back to the button when Esc or the
+ * button closes it, a press or focus outside the box and the button closes it, and the index starts
+ * loading when the button is hovered or focused. Returns the function that undoes it.
+ */
+export function attachDisclosure(
+  button: HTMLElement,
+  box: SearchBox,
+  copy: Pick<SearchPanelCopy, 'openLabel' | 'closeLabel'>,
+): () => void {
+  const stop = new AbortController();
+  const { signal } = stop;
+  const unsubscribe = box.subscribe(({ open, restoreFocus }) => {
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? copy.closeLabel : copy.openLabel);
+    if (!open && restoreFocus) button.focus();
+  });
+  button.addEventListener(
+    'click',
+    () => (box.isOpen() ? box.close(true) : box.open()),
+    { signal },
+  );
+  button.addEventListener('pointerenter', box.preload, { signal });
+  button.addEventListener('focus', box.preload, { signal });
+  closeOnLeave([box.root, button], box, signal);
+  return () => {
+    stop.abort();
+    unsubscribe();
+  };
+}
+
+export interface SearchPanelOptions {
+  /** The header's icon button. */
+  readonly button: HTMLElement;
+  /** The panel root, which holds the parts named by the data hooks. */
+  readonly panel: HTMLElement;
+  readonly copy: SearchPanelCopy;
+  /** The prefix of the panel's ids; "search" by default, which gives "search-input" and so on. */
+  readonly idPrefix?: string;
+  /** The address of the index file; the site's own by default. */
+  readonly indexUrl?: string;
+  readonly fetchFn?: typeof fetch;
+  /** Opens an address; the page's own navigation by default. */
+  readonly navigate?: (url: string) => void;
+  /** The fewest characters a search needs, for the hint; SEARCH_MIN_CHARS by default. */
+  readonly minChars?: number;
+}
+
+export interface SearchPanel {
+  open(): void;
+  /** Closes the panel. `restoreFocus` sends focus back to the icon button. */
+  close(restoreFocus: boolean): void;
+  isOpen(): boolean;
+  /** Removes every listener the panel added. */
+  destroy(): void;
+}
+
+/** Wires the panel markup and the header button: a dropdown box with the button as its disclosure. */
+export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
+  const { button, panel, copy } = options;
+  const box = initSearchBox({
+    root: panel,
+    idPrefix: options.idPrefix ?? 'search',
+    copy,
+    mode: 'dropdown',
+    indexUrl: options.indexUrl,
+    fetchFn: options.fetchFn,
+    navigate: options.navigate,
+    minChars: options.minChars,
+  });
+  const detach = attachDisclosure(button, box, copy);
+  return {
+    open: box.open,
+    close: box.close,
+    isOpen: box.isOpen,
+    destroy: () => {
+      detach();
+      box.destroy();
+    },
+  };
+}
+
+/**
+ * Starts every search box in `scope`. A box is an element with `data-search-panel`, the copy in
+ * `data-copy`, its mode in `data-mode` and its id prefix in `data-id-prefix`; a dropdown box is
+ * toggled by the button whose `aria-controls` is the box's id.
+ */
+export function initSearchBoxes(scope: ParentNode = document): SearchPanel[] {
+  const started: SearchPanel[] = [];
+  for (const root of scope.querySelectorAll<HTMLElement>(
+    '[data-search-panel]',
+  )) {
+    const copy = parseCopy(root.dataset.copy);
+    if (copy === null) continue;
+    const idPrefix = root.dataset.idPrefix ?? 'search';
+    if (root.dataset.mode === 'inline') {
+      started.push(initSearchBox({ root, idPrefix, copy, mode: 'inline' }));
+      continue;
+    }
+    const button = Array.from(
+      scope.querySelectorAll<HTMLElement>('[aria-controls]'),
+    ).find((candidate) => candidate.getAttribute('aria-controls') === root.id);
+    if (button === undefined) continue;
+    started.push(initSearchPanel({ button, panel: root, copy, idPrefix }));
+  }
+  return started;
 }

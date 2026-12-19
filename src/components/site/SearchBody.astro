@@ -1,0 +1,98 @@
+---
+/**
+ * What a search box shows under its field: the hint, the empty message, the popular terms and the
+ * categories, the result list with its "see all" link, and the template the script clones for each
+ * result row. Shared by the header's panel and the inline bar.
+ */
+import { commerce } from '../../lib/commerce';
+import { routes } from '../../lib/routes';
+import { getSettings } from '../../lib/settings';
+import { searchIds } from '../../lib/ui/search-panel';
+
+interface Props {
+  idPrefix: string;
+  /** Classes for the wrapper of the sections, which the box that holds them sets. */
+  class?: string;
+}
+
+const { idPrefix, class: wrapperClass } = Astro.props;
+const search = await getSettings('search');
+const categories = (await commerce.listCollections()).filter(
+  (c) => c.handle !== 'frontpage',
+);
+const ids = searchIds(idPrefix);
+
+const CHIP =
+  'inline-flex h-10 items-center whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus';
+const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em] text-ink-muted';
+---
+
+<div class={wrapperClass}>
+  <p data-search-hint hidden class="pb-4 pt-2 text-[15px] font-medium text-ink-muted"></p>
+  <p data-search-empty hidden class="pb-4 pt-2 text-[15px] font-medium text-ink"></p>
+
+  <div data-search-idle class="grid gap-5">
+    {
+      search.popular.length > 0 && (
+        <section>
+          <h2 class={HEADING}>{search.popularLabel}</h2>
+          <ul class="flex flex-wrap gap-2">
+            {search.popular.map((term) => (
+              <li>
+                <button type="button" data-search-term={term} class={CHIP}>
+                  {term}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      categories.length > 0 && (
+        <section>
+          <h2 class={HEADING}>{search.categoriesLabel}</h2>
+          <ul class="flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <li>
+                <a href={routes.category(category.handle)} class={CHIP}>
+                  {category.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+
+
+  <div data-search-results hidden>
+    <p data-search-count class="mb-2 text-[13px] font-semibold text-ink-muted"></p>
+    <ul id={ids.listbox} role="listbox" data-search-list aria-label={search.resultsLabel} class="grid gap-1"></ul>
+    <a
+      data-search-view-all
+      href={routes.shop()}
+      hidden
+      class="mt-3 inline-flex h-11 w-full items-center justify-center rounded-pill border border-border-input bg-surface-raised px-5 text-sm font-semibold text-primary transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus"
+    ></a>
+  </div>
+</div>
+
+<template data-search-option>
+  <li role="option" aria-selected="false" class="rounded-md hover:bg-primary-soft aria-selected:bg-primary-soft">
+    <a href="/" tabindex="-1" class="flex min-h-16 items-center gap-3 rounded-md p-2 text-ink focus-visible:outline-none focus-visible:shadow-focus">
+      <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-plinth">
+        <img alt="" width="56" height="56" loading="lazy" decoding="async" class="size-full object-contain" />
+      </span>
+      <span class="min-w-0 flex-1">
+        <span data-brand class="block truncate text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"></span>
+        <span data-title class="block line-clamp-2 text-[15px] font-bold leading-5"></span>
+      </span>
+      <span class="shrink-0 text-right">
+        <span data-from class="mr-1 text-[13px] font-medium leading-4 text-ink-muted"></span>
+        <span data-price class="font-body text-[16px] font-extrabold leading-6 tabular-nums"></span>
+      </span>
+    </a>
+  </li>
+</template>
