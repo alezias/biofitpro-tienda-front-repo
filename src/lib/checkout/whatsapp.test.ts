@@ -15,6 +15,7 @@ import {
 const defaults: WhatsAppSettings = {
   phone: '593986424406',
   header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+  orderRefTemplate: 'Pedido: {ref}',
   greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
   lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
   lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
@@ -94,6 +95,95 @@ describe('whatsappOrderMessage', () => {
     expect(message.split('\n').filter((l) => l.startsWith('•'))).toHaveLength(
       40,
     );
+  });
+});
+
+describe('order reference line', () => {
+  it('puts the line right after the header, before the items', () => {
+    expect(
+      whatsappOrderMessage(lines, settings, undefined, 'BF-1219-K7QX'),
+    ).toBe(
+      [
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
+        'Pedido: BF-1219-K7QX',
+        '',
+        '• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $56.00',
+        '• 1 × Creatina — SKU BFP-CRE-001 — $19.00',
+        '',
+        'Total: $75.00',
+        '¡Gracias!',
+      ].join('\n'),
+    );
+  });
+
+  it('takes the line from the template, with {ref} filled in', () => {
+    const message = whatsappOrderMessage(
+      lines.slice(0, 1),
+      { ...settings, orderRefTemplate: 'Ref. {ref} (gracias)' },
+      undefined,
+      'BF-0101-AAAA',
+    );
+    expect(message.split('\n')[1]).toBe('Ref. BF-0101-AAAA (gracias)');
+  });
+
+  it('leaves the line out when the template is empty', () => {
+    expect(
+      whatsappOrderMessage(
+        lines.slice(0, 1),
+        { ...settings, orderRefTemplate: '' },
+        undefined,
+        'BF-1219-K7QX',
+      ),
+    ).toBe(whatsappOrderMessage(lines.slice(0, 1), settings));
+  });
+
+  it('writes no line when the order has no reference', () => {
+    const message = whatsappOrderMessage(lines, settings);
+    expect(message).not.toContain('Pedido:');
+    expect(message.split('\n')[1]).toBe('');
+  });
+
+  it('keeps the line with the shipping line and the total', () => {
+    expect(
+      whatsappOrderMessage(lines, settings, { threshold: 30 }, 'BF-1219-K7QX'),
+    ).toBe(
+      [
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
+        'Pedido: BF-1219-K7QX',
+        '',
+        '• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $56.00',
+        '• 1 × Creatina — SKU BFP-CRE-001 — $19.00',
+        '',
+        'Envío: gratis (compra desde $30.00)',
+        'Total: $75.00',
+        '¡Gracias!',
+      ].join('\n'),
+    );
+  });
+
+  it('reaches the checkout links', () => {
+    const text = (url: string) =>
+      decodeURIComponent(url.split('?text=')[1] as string);
+    expect(
+      text(whatsappCheckoutUrl(lines, settings, undefined, 'BF-1219-K7QX')),
+    ).toContain('\nPedido: BF-1219-K7QX\n');
+    expect(
+      text(
+        cartCheckoutUrl(
+          lines,
+          { ...settings, freeShippingThreshold: 30 },
+          'BF-1219-K7QX',
+        ),
+      ),
+    ).toContain('\nPedido: BF-1219-K7QX\n');
+  });
+
+  it('has no reference line in a link built without one', () => {
+    const url = cartCheckoutUrl(lines, {
+      ...settings,
+      freeShippingThreshold: 30,
+    });
+    expect(decodeURIComponent(url)).not.toContain('Pedido:');
   });
 });
 

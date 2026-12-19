@@ -57,6 +57,12 @@ const whatsappSchema = z.object({
     "The store's WhatsApp number: digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from it.",
   ),
   header: text('First line of the order message.'),
+  /** May be empty: the message then has no reference line. */
+  orderRefTemplate: z
+    .string()
+    .describe(
+      'Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line.',
+    ),
   greetingTemplate: text(
     'Opening text of the WhatsApp button on the home page. No placeholders.',
   ),
@@ -213,6 +219,24 @@ const cartSchema = z.object({
   checkoutPreparing: text('Button text while a hosted checkout loads.'),
   checkoutFailedPrefix: text('Text before the error when the checkout fails.'),
   checkoutUnavailable: text('Message when no checkout is connected.'),
+  sentTitle: text(
+    'Title shown in the cart once the order has been sent to WhatsApp.',
+  ),
+  sentBody: text(
+    'Text under the title and the order reference once the order has been sent to WhatsApp.',
+  ),
+  sentReopenLabel: text(
+    'Label of the button that opens WhatsApp again with the same order message.',
+  ),
+  sentRestoreLabel: text(
+    'Label of the small link that puts the sent order back in the cart.',
+  ),
+  lastOrderNote: text(
+    'Line shown for 24 hours in an empty cart after an order was sent. Placeholder: {ref}, the order reference.',
+  ),
+  lastOrderReopenLabel: text(
+    'Label of the link next to the last-order line that opens WhatsApp again.',
+  ),
 });
 
 /** A count in copy: the text for exactly one, and the text for any other number. */

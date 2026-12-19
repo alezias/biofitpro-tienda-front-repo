@@ -24,6 +24,7 @@ const WHATSAPP_TYPES: Record<
 > = {
   phone: 'string',
   header: 'string',
+  orderRefTemplate: 'string',
   greetingTemplate: 'string',
   lineTemplate: 'string',
   lineTemplateNoVariant: 'string',

@@ -14,6 +14,7 @@ import {
 const whatsappBrowser = () => ({
   phone: '593986424406',
   header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+  orderRefTemplate: 'Pedido: {ref}',
   greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
   lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
   lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
@@ -91,6 +92,18 @@ describe('parseWhatsAppSettings', () => {
     expect(() => parseWhatsAppSettings(text)).toThrow(
       /^data-whatsapp: "freeShippingThreshold" must be a number$/,
     );
+  });
+
+  it('requires the order reference template, which may be empty', () => {
+    const { orderRefTemplate: _gone, ...without } = whatsappBrowser();
+    expect(() => parseWhatsAppSettings(JSON.stringify(without))).toThrow(
+      /^data-whatsapp: "orderRefTemplate" must be a string$/,
+    );
+    expect(
+      parseWhatsAppSettings(
+        JSON.stringify({ ...whatsappBrowser(), orderRefTemplate: '' }),
+      ).orderRefTemplate,
+    ).toBe('');
   });
 
   it('refuses a key of the wrong type', () => {

@@ -20,6 +20,7 @@ const makeWhatsApp = (): Settings<'whatsapp'> => ({
   kind: 'whatsapp',
   phone: '593986424406',
   header: 'Hola:',
+  orderRefTemplate: 'Pedido: {ref}',
   greetingTemplate: 'Hola, quiero un pedido.',
   lineTemplate: '• {qty} × {title}',
   lineTemplateNoVariant: '• {qty} × {title}',

@@ -43,11 +43,14 @@ export function whatsappTextUrl(phone: string, text: string): string {
 /**
  * `shipping` adds the free-shipping line before the total: the free note with the threshold when the
  * subtotal reaches it, the pending note below it. Without `shipping` the message has no shipping line.
+ * `ref` is the order reference: the message gets the `orderRefTemplate` line after the header, unless
+ * there is no reference or the template is empty.
  */
 export function whatsappOrderMessage(
   lines: CartLine[],
   settings: WhatsAppSettings,
   shipping?: { threshold: number },
+  ref?: string,
 ): string {
   const currency = lines[0]?.price.currency ?? 'USD';
   const money = (m: Money | number) =>
@@ -82,8 +85,13 @@ export function whatsappOrderMessage(
           : settings.shippingPendingNote,
       ]
     : [];
+  const refLines =
+    ref !== undefined && settings.orderRefTemplate !== ''
+      ? [fill(settings.orderRefTemplate, { ref })]
+      : [];
   return [
     settings.header,
+    ...refLines,
     '',
     ...items,
     '',
@@ -104,24 +112,31 @@ export function whatsappCheckoutUrl(
   lines: CartLine[],
   settings: WhatsAppSettings,
   shipping?: { threshold: number },
+  ref?: string,
 ): string {
   if (!whatsappPhone(settings.phone))
     throw new Error(settings.missingPhoneMessage);
   return whatsappTextUrl(
     settings.phone,
-    whatsappOrderMessage(lines, settings, shipping),
+    whatsappOrderMessage(lines, settings, shipping, ref),
   );
 }
 
 /**
  * The cart drawer's order link. The shipping line always comes from the store's free-shipping
- * threshold, so a cart message cannot leave it out.
+ * threshold, so a cart message cannot leave it out. `ref` is the order reference.
  */
 export function cartCheckoutUrl(
   lines: CartLine[],
   settings: WhatsAppSettings & { freeShippingThreshold: number },
+  ref?: string,
 ): string {
-  return whatsappCheckoutUrl(lines, settings, {
-    threshold: settings.freeShippingThreshold,
-  });
+  return whatsappCheckoutUrl(
+    lines,
+    settings,
+    {
+      threshold: settings.freeShippingThreshold,
+    },
+    ref,
+  );
 }

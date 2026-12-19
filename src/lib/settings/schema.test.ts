@@ -37,6 +37,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     kind: 'whatsapp',
     phone: '593986424406',
     header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+    orderRefTemplate: 'Pedido: {ref}',
     greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
     lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
     lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
@@ -134,6 +135,13 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     checkoutPreparing: 'Preparando pedido…',
     checkoutFailedPrefix: 'No se pudo completar el pedido: ',
     checkoutUnavailable: 'El pedido no está disponible en este momento.',
+    sentTitle: '¡Pedido listo en WhatsApp!',
+    sentBody:
+      'Envía el mensaje en WhatsApp y te confirmamos stock, envío y pago por ese chat.',
+    sentReopenLabel: 'Abrir WhatsApp de nuevo',
+    sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
+    lastOrderNote: 'Último pedido {ref}',
+    lastOrderReopenLabel: 'Abrir en WhatsApp',
   }),
   'product-card': () => ({
     kind: 'product-card',
@@ -232,6 +240,22 @@ describe('settingsSchema, one branch per group', () => {
     expect(settingsSchema.safeParse(data).success).toBe(false);
   });
 
+  it.each([
+    'sentTitle',
+    'sentBody',
+    'sentReopenLabel',
+    'sentRestoreLabel',
+    'lastOrderNote',
+    'lastOrderReopenLabel',
+  ])('requires a cart %s that is not empty', (key) => {
+    expect(
+      settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
+    ).toBe(false);
+    expect(
+      settingsSchema.safeParse(without(fixtures.cart(), key)).success,
+    ).toBe(false);
+  });
+
   it.each(['clearLabel', 'ariaClear'])('refuses an empty cart %s', (key) => {
     expect(
       settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
@@ -310,6 +334,20 @@ describe('whatsappSchema branch', () => {
     expect(
       settingsSchema.safeParse({ ...fixtures.whatsapp(), footer: '' }).success,
     ).toBe(true);
+  });
+
+  it('accepts an empty order reference template, which leaves the line out', () => {
+    expect(
+      settingsSchema.safeParse({ ...fixtures.whatsapp(), orderRefTemplate: '' })
+        .success,
+    ).toBe(true);
+  });
+
+  it('requires the order reference template', () => {
+    expect(
+      settingsSchema.safeParse(without(fixtures.whatsapp(), 'orderRefTemplate'))
+        .success,
+    ).toBe(false);
   });
 
   it('refuses an empty header', () => {

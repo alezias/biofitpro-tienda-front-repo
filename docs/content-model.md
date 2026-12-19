@@ -407,6 +407,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | --- | --- | --- | --- |
 | `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The only number in the repo; every WhatsApp link is built from it. The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
 | `header` | text | First line of the order message. | Saludo |
+| `orderRefTemplate` | text | Line after the header of a cart order, with its reference (`BF-MMDD-XXXX`). Placeholder: `{ref}`. May be empty: the message then has no reference line. | Línea del pedido |
 | `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. No placeholders. | Saludo del botón de inicio |
 | `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
@@ -496,6 +497,12 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `checkoutPreparing` | text | Button text while a hosted checkout loads. | Preparando pago |
 | `checkoutFailedPrefix` | text | Text before the error when the checkout fails. | Prefijo de error |
 | `checkoutUnavailable` | text | Message when no checkout is connected. | Sin checkout |
+| `sentTitle` | text | Title shown in the cart once the order has been sent to WhatsApp. | Pedido enviado: título |
+| `sentBody` | text | Text under the title and the order reference once the order has been sent. | Pedido enviado: texto |
+| `sentReopenLabel` | text | Label of the button that opens WhatsApp again with the same order message. | Abrir WhatsApp de nuevo |
+| `sentRestoreLabel` | text | Label of the small link that puts the sent order back in the cart. | Recuperar mi carrito |
+| `lastOrderNote` | text | Line shown for 24 hours in an empty cart after an order was sent. Placeholder: `{ref}`, the order reference. | Último pedido |
+| `lastOrderReopenLabel` | text | Label of the link next to the last-order line that opens WhatsApp again. | Abrir en WhatsApp |
 
 ### `product-card.yaml` (`kind: "product-card"`): the product card
 

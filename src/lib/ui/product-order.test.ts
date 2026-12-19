@@ -7,6 +7,7 @@ import { initProductOrder } from './product-order';
 const WHATSAPP: WhatsAppSettings = {
   phone: '593986424406',
   header: 'Hola',
+  orderRefTemplate: 'Pedido: {ref}',
   greetingTemplate: 'Hola',
   lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
   lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',

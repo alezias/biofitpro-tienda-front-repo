@@ -11,6 +11,7 @@ const whatsappEntry = () => ({
     kind: 'whatsapp',
     phone: '593986424406',
     header: '¡Hola BioFitPro! Quiero hacer este pedido:',
+    orderRefTemplate: 'Pedido: {ref}',
     greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
     lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
     lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',

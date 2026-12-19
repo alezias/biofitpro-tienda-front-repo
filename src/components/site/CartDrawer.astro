@@ -47,7 +47,7 @@ const values = await getStoreValues();
     </button>
   </div>
 
-  <div class="mx-6 rounded-xl bg-success-soft px-4 py-3 text-[14px] font-semibold text-success">
+  <div id="cart-shipping" class="mx-6 rounded-xl bg-success-soft px-4 py-3 text-[14px] font-semibold text-success">
     <p id="cart-shipping-text"></p>
     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-raised">
       <div
@@ -60,18 +60,31 @@ const values = await getStoreValues();
 
   <div id="cart-lines" class="min-h-0 flex-1 overflow-y-auto px-6 pt-2"></div>
 
+  <div id="cart-sent" class="min-h-0 flex-1 overflow-y-auto px-6 pb-2 pt-6 text-center" hidden>
+    <span class="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
+      <Icon name="check" size={28} strokeWidth={2.2} />
+    </span>
+    <h3 id="cart-sent-title" tabindex="-1" class="text-[18px] font-bold text-ink focus-visible:outline-none">{cart.sentTitle}</h3>
+    <p id="cart-sent-ref" class="mt-2 inline-block rounded-md bg-tile px-2 py-0.5 font-mono text-[13px] font-bold text-ink"></p>
+    <p class="mt-2 text-[14px] leading-snug text-ink-muted">{cart.sentBody}</p>
+  </div>
+
+  <p id="cart-live" class="sr-only" role="status"></p>
+
   <div class="border-t border-line px-6 pb-6 pt-4">
-    <div class="flex items-center justify-between text-[15px]">
-      <span class="text-ink-muted">{cart.subtotalLabel}</span>
-      <span id="cart-subtotal" class="font-medium"></span>
-    </div>
-    <div class="mt-2 flex items-center justify-between text-[15px]">
-      <span class="text-ink-muted">{cart.shippingLabel}</span>
-      <span id="cart-shipping-value" class="font-medium"></span>
-    </div>
-    <div class="mt-3 flex items-center justify-between border-t border-line pt-3 text-[20px] font-bold">
-      <span>{cart.totalLabel}</span>
-      <span id="cart-total"></span>
+    <div id="cart-totals">
+      <div class="flex items-center justify-between text-[15px]">
+        <span class="text-ink-muted">{cart.subtotalLabel}</span>
+        <span id="cart-subtotal" class="font-medium"></span>
+      </div>
+      <div class="mt-2 flex items-center justify-between text-[15px]">
+        <span class="text-ink-muted">{cart.shippingLabel}</span>
+        <span id="cart-shipping-value" class="font-medium"></span>
+      </div>
+      <div class="mt-3 flex items-center justify-between border-t border-line pt-3 text-[20px] font-bold">
+        <span>{cart.totalLabel}</span>
+        <span id="cart-total"></span>
+      </div>
     </div>
     <button
       id="cart-checkout"
@@ -82,12 +95,39 @@ const values = await getStoreValues();
       <span id="cart-checkout-label">{cart.checkoutLabel}</span>
     </button>
     <button
+      id="cart-reopen"
+      type="button"
+      class="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 text-[15px] font-bold text-on-whatsapp transition hover:brightness-95"
+      hidden
+    >
+      <Icon name="whatsapp" size={22} />
+      <span>{cart.sentReopenLabel}</span>
+    </button>
+    <button
       id="cart-continue"
       type="button"
       class="mt-2 w-full rounded-full py-3 text-[15px] font-semibold text-ink hover:underline"
     >
       {cart.continueLabel}
     </button>
+    <button
+      id="cart-restore"
+      type="button"
+      class="mx-auto block min-h-6 rounded-sm px-2 py-1.5 text-[13px] text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
+      hidden
+    >
+      {cart.sentRestoreLabel}
+    </button>
+    <div id="cart-last" class="mt-2 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-line px-3 py-1 text-[13px] text-ink-muted" hidden>
+      <span id="cart-last-text"></span>
+      <button
+        id="cart-last-open"
+        type="button"
+        class="-my-1 min-h-6 shrink-0 rounded-sm px-1 py-1.5 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
+      >
+        {cart.lastOrderReopenLabel}
+      </button>
+    </div>
     <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-error"></p>
     <p class="mt-3 text-center text-[13px] text-ink-muted">
       {fillStore(cart.paymentNote, values)}
@@ -96,13 +136,23 @@ const values = await getStoreValues();
 </aside>
 
 <script>
-  import { addLine, cartLines, clearCart, setQuantity } from '../../lib/cart';
+  import {
+    addLine,
+    cartLines,
+    clearCart,
+    forgetExpiredOrder,
+    freshLastOrder,
+    lastOrder,
+    restoreLastOrder,
+    setQuantity,
+  } from '../../lib/cart';
   import { readCartConfig } from '../../lib/checkout/browser-config';
-  import { cartCheckoutUrl } from '../../lib/checkout/whatsapp';
+  import { lastOrderUrl, placeWhatsAppOrder } from '../../lib/checkout/order';
   import { shopifyCheckoutUrl } from '../../lib/checkout/shopify-cart';
   import {
     bindClear,
     byId,
+    focusSentTitle,
     lineChange,
     lineFromControl,
     popBadge,
@@ -123,6 +173,8 @@ const values = await getStoreValues();
     initialFocus: byId(document, 'cart-close'),
   });
   const note = byId(document, 'cart-note');
+  // True from the click that sent the order until the cart has lines again or the drawer is reopened.
+  let sent = false;
 
   function showNote(message: string): void {
     note.textContent = message;
@@ -130,7 +182,13 @@ const values = await getStoreValues();
   }
 
   function render(): void {
-    renderCart(document, cartLines.get(), view);
+    const lines = cartLines.get();
+    if (lines.length) sent = false;
+    renderCart(document, lines, {
+      ...view,
+      lastOrder: freshLastOrder(),
+      sent,
+    });
   }
 
   function openInNewTab(url: string): void {
@@ -183,11 +241,17 @@ const values = await getStoreValues();
     const lines = cartLines.get();
     if (!lines.length) return;
     if (checkout === 'whatsapp') {
+      let url: string;
       try {
-        openInNewTab(cartCheckoutUrl(lines, whatsapp));
+        url = placeWhatsAppOrder(lines, whatsapp).url;
       } catch (err) {
         showNote((err as Error).message);
+        return;
       }
+      openInNewTab(url);
+      sent = true;
+      render();
+      focusSentTitle(document);
       return;
     }
     if (checkout === 'shopify') {
@@ -197,6 +261,32 @@ const values = await getStoreValues();
     showNote(copy.checkoutUnavailable);
   });
 
+  // Opens WhatsApp again with the saved order's own message and reference.
+  function reopenLastOrder(): void {
+    note.classList.add('hidden');
+    const order = freshLastOrder();
+    if (!order) return;
+    try {
+      openInNewTab(lastOrderUrl(order, whatsapp));
+    } catch (err) {
+      showNote((err as Error).message);
+    }
+  }
+
+  byId(document, 'cart-reopen').addEventListener('click', reopenLastOrder);
+  byId(document, 'cart-last-open').addEventListener('click', reopenLastOrder);
+  byId(document, 'cart-restore').addEventListener('click', () => {
+    sent = false;
+    restoreLastOrder();
+    byId(document, 'cart-close').focus();
+  });
+  // Opening the drawer again shows the cart, not the sent panel; the last order then shows as one line.
+  byId(document, 'cart-button').addEventListener('click', () => {
+    sent = false;
+    render();
+  });
+
+  forgetExpiredOrder();
   cartLines.subscribe(render);
-  render();
+  lastOrder.subscribe(render);
 </script>
