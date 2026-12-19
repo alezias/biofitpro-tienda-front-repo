@@ -1,0 +1,181 @@
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { describe, expect, it, vi } from 'vitest';
+import type { Product, ProductVariant } from '../lib/commerce';
+import ProductCard from './ProductCard.astro';
+
+const CARD = {
+  kind: 'product-card',
+  addLabel: 'Agregar',
+  chooseLabel: 'Ver',
+  ariaAdd: 'Agregar {title} al carrito',
+  ariaChoose: 'Elegir opciones de {title}',
+  ariaSoldOut: '{title}: agotado',
+  fromLabel: 'Desde',
+  badges: {
+    combo: 'Combo',
+    oferta: 'Oferta',
+    envio: 'Envío gratis',
+    agotado: 'Agotado',
+  },
+  counts: {
+    flavor: { one: '{n} sabor', many: '{n} sabores' },
+    option: { one: '{n} opción', many: '{n} opciones' },
+    product: { one: '{n} producto', many: '{n} productos' },
+  },
+};
+
+vi.mock('../lib/settings', () => ({
+  getSettings: async () => CARD,
+  getStore: async () => ({ freeShippingThreshold: 1000 }),
+}));
+
+const money = (amount: number) => ({ amount, currency: 'USD' });
+
+function variant(
+  n: number,
+  over: Partial<ProductVariant> = {},
+): ProductVariant {
+  return {
+    id: `v${n}`,
+    sku: `BFP-TST-${n}`,
+    title: `Variante ${n}`,
+    price: money(15),
+    available: true,
+    ...over,
+  };
+}
+
+function makeProduct(over: Partial<Product> = {}): Product {
+  return {
+    id: 'p',
+    handle: 'creatina',
+    title: 'Creatina',
+    sku: 'BFP-TST-000',
+    description: '',
+    images: [],
+    price: money(15),
+    variants: [variant(1)],
+    tags: [],
+    collectionHandles: [],
+    ...over,
+  };
+}
+
+async function render(product: Product): Promise<string> {
+  const container = await AstroContainer.create();
+  return container.renderToString(ProductCard, { props: { product } });
+}
+
+/** The first `<button>` or the quick link to the product, as one opening tag and its content. */
+function action(html: string, tag: 'button' | 'a', labelled: RegExp): string {
+  const found = [
+    ...html.matchAll(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'g')),
+  ].find((m) => labelled.test(m[0]));
+  if (!found) throw new Error(`no ${tag} matches ${labelled}`);
+  return found[0];
+}
+
+/** The classes of the sized pill, without the colour classes that tell the two kinds apart. */
+function sizeClasses(markup: string): string[] {
+  const cls = /class="([^"]*)"/.exec(markup)?.[1] ?? '';
+  return cls
+    .split(/\s+/)
+    .filter((c) =>
+      /^(h-|w-|px-|gap-|text-\[|font-|leading-|rounded|@\[|inline-flex|items-|justify-|shrink-0|border$)/.test(
+        c,
+      ),
+    )
+    .sort();
+}
+
+describe('ProductCard action pill', () => {
+  it('adds a one-option product with the "Agregar" pill and a plus icon', async () => {
+    const html = await render(makeProduct());
+    const button = action(html, 'button', /data-quick-add/);
+    expect(button).toContain('data-cart-line=');
+    expect(button).toContain('aria-label="Agregar Creatina al carrito"');
+    expect(button).toContain('type="button"');
+    expect(button).not.toMatch(/\sdisabled[\s>=]/);
+    expect(button).toMatch(/>\s*Agregar\s*<svg/);
+    expect(button).toContain('M12 5v14');
+    expect(button).toContain('bg-primary ');
+    expect(button).toContain('text-on-primary');
+    expect(button).toContain('rounded-pill');
+    expect(button).toContain('h-11');
+    expect(button).toContain('focus-visible:shadow-focus');
+  });
+
+  it('links a product with choices with the softer "Ver" pill and an arrow icon', async () => {
+    const html = await render(
+      makeProduct({
+        handle: 'whey-protein',
+        title: 'Whey',
+        variants: [variant(1), variant(2)],
+      }),
+    );
+    expect(html).not.toContain('data-quick-add');
+    const link = action(html, 'a', /Ver\s*<svg/);
+    expect(link).toContain('href="/producto/whey-protein/"');
+    expect(link).toContain('aria-label="Elegir opciones de Whey"');
+    expect(link).toMatch(/>\s*Ver\s*<svg/);
+    expect(link).toContain('M13 6l6 6-6 6');
+    expect(link).toContain('bg-primary-soft');
+    expect(link).toContain('text-primary-hover');
+    expect(link).toContain('border-primary');
+    expect(link).toContain('hover:bg-primary-tint-strong');
+    expect(link).toContain('rounded-pill');
+    expect(link).toContain('h-11');
+    expect(link).toContain('focus-visible:shadow-focus');
+    expect(link).not.toContain('text-on-primary');
+  });
+
+  it('gives both pills the same size classes', async () => {
+    const one = await render(makeProduct());
+    const many = await render(
+      makeProduct({ variants: [variant(1), variant(2)] }),
+    );
+    const add = sizeClasses(action(one, 'button', /data-quick-add/));
+    const choose = sizeClasses(action(many, 'a', /Ver\s*<svg/));
+    expect(add.length).toBeGreaterThan(8);
+    expect(choose).toEqual(add);
+  });
+
+  it('shows a sold-out product as a disabled pill with the sold-out text and no icon', async () => {
+    const html = await render(
+      makeProduct({ variants: [variant(1, { available: false })] }),
+    );
+    const button = action(html, 'button', /data-quick-add/);
+    expect(button).toMatch(/\sdisabled[\s>=]/);
+    expect(button).toContain('aria-label="Creatina: agotado"');
+    expect(button).toMatch(/>\s*Agotado\s*<\/button>/);
+    expect(button).not.toContain('<svg');
+    expect(button).toContain('disabled:bg-line');
+    expect(button).toContain('disabled:text-ink-muted');
+  });
+
+  it('keeps a sold-out product with choices as a disabled button, not a link', async () => {
+    const html = await render(
+      makeProduct({
+        variants: [
+          variant(1, { available: false }),
+          variant(2, { available: false }),
+        ],
+      }),
+    );
+    const button = action(html, 'button', /data-quick-add/);
+    expect(button).toMatch(/\sdisabled[\s>=]/);
+    expect(button).toMatch(/>\s*Agotado\s*<\/button>/);
+    expect(html).not.toContain('Elegir opciones');
+  });
+
+  it('stacks the pill under the price on a narrow card and puts it beside the price on a wide one', async () => {
+    const html = await render(makeProduct());
+    expect(html).toMatch(/class="@container group /);
+    const row = /<div class="(mt-auto[^"]*)"/.exec(html)?.[1] ?? '';
+    expect(row).toContain('flex-col');
+    expect(row).toContain('@[16rem]:flex-row');
+    expect(row).toContain('@[16rem]:justify-between');
+    expect(action(html, 'button', /data-quick-add/)).toContain('w-full');
+    expect(action(html, 'button', /data-quick-add/)).toContain('@[16rem]:w-28');
+  });
+});

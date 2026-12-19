@@ -223,6 +223,12 @@ const plural = (description: string) =>
 
 const productCardSchema = z.object({
   kind: kind('product-card'),
+  addLabel: text(
+    'Visible text of the quick-add button on a card, before the plus icon, e.g. "Agregar". A sold-out card shows the sold-out badge text instead.',
+  ),
+  chooseLabel: text(
+    'Visible text of the link to a product with choices, before the arrow icon, e.g. "Ver".',
+  ),
   ariaAdd: text('Screen-reader name of the add button. Placeholder: {title}.'),
   ariaChoose: text(
     'Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: {title}.',

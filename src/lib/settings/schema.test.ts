@@ -136,6 +136,8 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   }),
   'product-card': () => ({
     kind: 'product-card',
+    addLabel: 'Agregar',
+    chooseLabel: 'Ver',
     ariaAdd: 'Agregar {title} al carrito',
     ariaChoose: 'Elegir opciones de {title}',
     ariaSoldOut: '{title}: agotado',
@@ -157,7 +159,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     openLabel: 'Buscar productos',
     closeLabel: 'Cerrar búsqueda',
     inputLabel: 'Buscar productos',
-    placeholder: 'Buscar por producto, marca o categoría',
+    placeholder: 'Buscar producto o marca',
     escHint: 'Esc',
     clearLabel: 'Borrar búsqueda',
     resultsLabel: 'Resultados de la búsqueda',
