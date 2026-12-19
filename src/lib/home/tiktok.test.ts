@@ -6,6 +6,7 @@ import {
   markStalled,
   observeOnce,
   onEmbedLoaded,
+  snapshotClasses,
   TIKTOK_EMBED_SRC,
   TIKTOK_MIN_FRAME_HEIGHT,
   TIKTOK_NEAR_MARGIN,
@@ -319,5 +320,68 @@ describe('markStalled', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('snapshotClasses', () => {
+  const mobileRanges = ['max-[600px]:', 'min-[768px]:max-[1200px]:'];
+  const desktopRanges = ['min-[600px]:max-[768px]:', 'min-[1200px]:'];
+
+  /** The classes of one part that start with `display` after a range, e.g. "max-[600px]:block". */
+  const shownIn = (classes: string, display: string) =>
+    classes
+      .split(' ')
+      .filter((name) => name.endsWith(`:${display}`))
+      .map((name) => name.slice(0, -display.length));
+
+  it('shows each screenshot in its own ranges only, hidden everywhere else', () => {
+    const { mobile, desktop } = snapshotClasses({
+      mobile: true,
+      desktop: true,
+    });
+
+    expect(mobile.split(' ')[0]).toBe('hidden');
+    expect(shownIn(mobile, 'block')).toEqual(mobileRanges);
+    expect(desktop.split(' ')[0]).toBe('hidden');
+    expect(shownIn(desktop, 'block')).toEqual(desktopRanges);
+  });
+
+  it('keeps the coded placeholder hidden when both screenshots are there', () => {
+    expect(snapshotClasses({ mobile: true, desktop: true }).fallback).toBe(
+      'hidden',
+    );
+  });
+
+  it('shows the coded placeholder in the ranges of the screenshot that is missing', () => {
+    const noMobile = snapshotClasses({ mobile: false, desktop: true }).fallback;
+    const noDesktop = snapshotClasses({
+      mobile: true,
+      desktop: false,
+    }).fallback;
+
+    expect(noMobile.split(' ')[0]).toBe('hidden');
+    expect(shownIn(noMobile, 'flex')).toEqual(mobileRanges);
+    expect(noDesktop.split(' ')[0]).toBe('hidden');
+    expect(shownIn(noDesktop, 'flex')).toEqual(desktopRanges);
+  });
+
+  it('shows the coded placeholder at every width when no screenshot is there', () => {
+    expect(snapshotClasses({ mobile: false, desktop: false }).fallback).toBe(
+      'flex',
+    );
+  });
+
+  it('leaves no width without a screenshot range: each range ends where the next begins', () => {
+    const { mobile, desktop } = snapshotClasses({
+      mobile: true,
+      desktop: true,
+    });
+    const all = [mobile, desktop].join(' ');
+
+    // 0-599 mobile, 600-767 desktop, 768-1199 mobile, 1200 and up desktop.
+    expect(all).toContain('max-[600px]:block');
+    expect(all).toContain('min-[600px]:max-[768px]:block');
+    expect(all).toContain('min-[768px]:max-[1200px]:block');
+    expect(all).toContain('min-[1200px]:block');
   });
 });

@@ -249,7 +249,14 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `social.tiktok.name` | text | Name of the network on the card, e.g. "TikTok". | Nombre de la red |
 | `social.tiktok.followLabel` | text | Text of the follow button. | Botón seguir |
 | `social.tiktok.fallbackLabel` | text | Link to the TikTok profile, shown when the embed is blocked. | Enlace de respaldo |
-| `social.tiktok.covers` | list of image (0 to 6, optional) | Up to six video covers, shown in the card until the TikTok embed has loaded; empty tiles take the place of any missing. | Portadas de videos |
+| `social.tiktok.snapshots` | group (optional) | Screenshots of the TikTok widget, shown in the card until the live embed has loaded so the swap is hardly noticed. A width with no screenshot shows the video covers instead. The numbers in a screenshot go stale: the live embed shows the real ones. | Capturas del widget |
+| `social.tiktok.snapshots.mobile` | image (optional) | Screenshot of the TikTok widget in its narrow layout, for phones and for cards narrower than about 520 px. To change it, replace the file `src/assets/site/tiktok/widget-mobile.png` (same name, no edit here) or pick another image. | Captura estrecha |
+| `social.tiktok.snapshots.mobile.src` | image | An image file under `src/assets/`. | Imagen |
+| `social.tiktok.snapshots.mobile.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
+| `social.tiktok.snapshots.desktop` | image (optional) | Screenshot of the TikTok widget in its wide layout, for cards 520 px wide or more (large phones in landscape, tablets, wide screens). To change it, replace the file `src/assets/site/tiktok/widget-desktop.png` (same name, no edit here) or pick another image. | Captura ancha |
+| `social.tiktok.snapshots.desktop.src` | image | An image file under `src/assets/`. | Imagen |
+| `social.tiktok.snapshots.desktop.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
+| `social.tiktok.covers` | list of image (0 to 6, optional) | Up to six video covers, shown in the card until the TikTok embed has loaded, for any width that has no screenshot; empty tiles take the place of any missing. | Portadas de videos |
 | `social.tiktok.covers[].src` | image | An image file under `src/assets/`. | Imagen |
 | `social.tiktok.covers[].alt` | text | Text that describes the image; the placeholder shows the covers as decoration. | Texto alternativo |
 
