@@ -13,6 +13,7 @@ import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
 import { productJsonLd, serializeJsonLd } from '../../lib/seo/product-jsonld';
 import { fillStore, getStore, getStoreValues } from '../../lib/settings';
+import { resolveZoom } from '../../lib/ui/photo-zoom';
 
 const T = await getPage('product');
 const values = await getStoreValues();
@@ -32,6 +33,10 @@ const store = await getStore();
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 const related = relatedProducts(await commerce.listProducts(), product, T.relatedCount);
 const crumbs = productCrumbs(product, category, T.breadcrumbHome);
+const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
+  zoomIn: T.zoomInLabel,
+  zoomOut: T.zoomOutLabel,
+});
 ---
 
 <Layout
@@ -52,7 +57,7 @@ const crumbs = productCrumbs(product, category, T.breadcrumbHome);
 
   <section data-reveal-group class="page-container grid items-start gap-4 pb-6 pt-2.5 md:grid-cols-2 md:gap-14 md:pt-8">
     <div class="@container md:self-stretch">
-      <ProductGallery image={product.images[0]} badge={badge} />
+      <ProductGallery image={product.images[0]} badge={badge} zoom={zoom} />
     </div>
     <div>
       <ProductInfo product={product} copy={T} />

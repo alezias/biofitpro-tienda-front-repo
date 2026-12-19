@@ -48,6 +48,18 @@ export const productSchema = () =>
     freeShippingBadge: text(
       'Badge on the photo. {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
     ),
+    imageZoom: z
+      .boolean()
+      .default(true)
+      .describe(
+        'Show the zoom button on the product photo. Off: no button and no zoom script; the photo stays as it is. Products without a photo never get it.',
+      ),
+    zoomInLabel: text(
+      'Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto".',
+    ),
+    zoomOutLabel: text(
+      'Accessible name of the zoom button while the photo is enlarged, e.g. "Reducir foto".',
+    ),
     assurance: z
       .array(
         z.object({
