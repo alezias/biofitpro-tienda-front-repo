@@ -51,6 +51,7 @@ const makeSite = (): Settings<'site'> => ({
   name: 'BioFitPro',
   defaultTitle: 'BioFitPro EC',
   defaultDescription: 'Tienda en línea.',
+  shareImageAlt: 'Logotipo de BioFitPro',
 });
 
 describe('getSettings', () => {
@@ -120,11 +121,13 @@ describe('valuesOf', () => {
       name: 'BioFitPro',
       defaultTitle: 'BioFitPro EC',
       defaultDescription: 'Tienda en línea.',
+      shareImageAlt: 'Logotipo de BioFitPro',
     });
     expect(Object.keys(valuesOf(makeSite()))).toEqual([
       'name',
       'defaultTitle',
       'defaultDescription',
+      'shareImageAlt',
     ]);
   });
 });

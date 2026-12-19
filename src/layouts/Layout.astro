@@ -19,7 +19,8 @@ import {
 } from '../lib/settings';
 import { REVEAL_PREHIDE_SCRIPT } from '../lib/ui/reveal';
 import { getImage } from 'astro:assets';
-import shareImage from '../assets/pages/hero.jpg';
+import shareImage from '../assets/site/share-image.jpg';
+import { SHARE_IMAGE_SIZE, THEME_COLOR } from '../lib/seo/brand';
 
 interface Props {
   /** The page's title, already filled with its copy. Omitted: the store's default title. */
@@ -28,6 +29,8 @@ interface Props {
   description?: string;
   /** Address (a path or a full URL) of the image shown when the page is shared. Omitted: the default image. */
   ogImage?: string;
+  /** Text describing the `ogImage` override, for screen readers and link previews. Omitted: no alt text. The default image uses the store's `shareImageAlt`. */
+  ogImageAlt?: string;
   /** How far and how slowly the page's reveals move: rich for copy pages, calm (the default) for shop and product pages. */
   motion?: 'rich' | 'calm' | 'quick';
   /** Ask search engines not to index the page. The page also stays out of the sitemap. */
@@ -47,12 +50,15 @@ const description = Astro.props.description || fillStore(site.defaultDescription
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const defaultShareImage = await getImage({
   src: shareImage,
-  width: 1200,
-  height: 630,
+  width: SHARE_IMAGE_SIZE.width,
+  height: SHARE_IMAGE_SIZE.height,
   fit: 'cover',
   format: 'jpg',
 });
+// A page's own image has no known size, so the size tags describe the default image only.
+const customShare = Boolean(Astro.props.ogImage);
 const shareImageUrl = new URL(Astro.props.ogImage || defaultShareImage.src, Astro.site).href;
+const shareImageAlt = customShare ? Astro.props.ogImageAlt || '' : site.shareImageAlt;
 // The cart script reads these from <body> instead of importing the settings (D4).
 const whatsappData = JSON.stringify(
   whatsappForBrowser(await getWhatsApp(), await getStore()),
@@ -65,7 +71,12 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content={THEME_COLOR.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={THEME_COLOR.dark} media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -78,7 +89,14 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={shareImageUrl} />
+    {!customShare && <meta property="og:image:width" content={String(SHARE_IMAGE_SIZE.width)} />}
+    {!customShare && <meta property="og:image:height" content={String(SHARE_IMAGE_SIZE.height)} />}
+    {shareImageAlt && <meta property="og:image:alt" content={shareImageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImageUrl} />
+    {shareImageAlt && <meta name="twitter:image:alt" content={shareImageAlt} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" href="/fonts/Fraunces-MediumItalic.woff2" as="font" type="font/woff2" crossorigin />

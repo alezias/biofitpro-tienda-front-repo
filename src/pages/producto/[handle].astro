@@ -38,6 +38,7 @@ const crumbs = productCrumbs(product, category, T.breadcrumbHome);
   title={`${product.title}${fillStore(T.metaSuffix, values)}`}
   description={product.description}
   ogImage={product.images[0]?.src}
+  ogImageAlt={product.images[0]?.alt}
 >
   <script
     slot="head"
