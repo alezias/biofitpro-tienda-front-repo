@@ -40,24 +40,19 @@ export function whatsappTextUrl(phone: string, text: string): string {
   return `https://wa.me/${whatsappPhone(phone)}?text=${encodeURIComponent(text)}`;
 }
 
-/**
- * `shipping` adds the free-shipping line before the total: the free note with the threshold when the
- * subtotal reaches it, the pending note below it. Without `shipping` the message has no shipping line.
- * `ref` is the order reference: the message gets the `orderRefTemplate` line after the header, unless
- * there is no reference. An empty template gives a blank line, which the blank-line filter below drops.
- */
-export function whatsappOrderMessage(
-  lines: CartLine[],
-  settings: WhatsAppSettings,
-  shipping?: { threshold: number },
-  ref?: string,
-): string {
-  const currency = lines[0]?.price.currency ?? 'USD';
-  const money = (m: Money | number) =>
+/** Formats an amount in the currency, or a money value in its own. */
+function moneyIn(currency: string) {
+  return (m: Money | number): string =>
     typeof m === 'number'
       ? formatMoney(m, currency)
       : formatMoney(m.amount, m.currency);
-  const items = lines.map((l) => {
+}
+
+/** One item line per cart line, from the line templates (the no-variant one for the Default variant). */
+function itemLines(lines: CartLine[], settings: WhatsAppSettings): string[] {
+  const currency = lines[0]?.price.currency ?? 'USD';
+  const money = moneyIn(currency);
+  return lines.map((l) => {
     const noVariant = isDefaultVariant(l.variantTitle);
     return fill(
       noVariant ? settings.lineTemplateNoVariant : settings.lineTemplate,
@@ -75,6 +70,34 @@ export function whatsappOrderMessage(
       },
     );
   });
+}
+
+/** Joins message lines with line breaks, dropping a blank line that is last or followed by another blank line. */
+function joinMessage(parts: string[]): string {
+  return parts
+    .filter(
+      (line, i, all) =>
+        !(line === '' && (i === all.length - 1 || all[i + 1] === '')),
+    )
+    .join('\n')
+    .trim();
+}
+
+/**
+ * `shipping` adds the free-shipping line before the total: the free note with the threshold when the
+ * subtotal reaches it, the pending note below it. Without `shipping` the message has no shipping line.
+ * `ref` is the order reference: the message gets the `orderRefTemplate` line after the header, unless
+ * there is no reference. An empty template gives a blank line, which the blank-line filter below drops.
+ */
+export function whatsappOrderMessage(
+  lines: CartLine[],
+  settings: WhatsAppSettings,
+  shipping?: { threshold: number },
+  ref?: string,
+): string {
+  const currency = lines[0]?.price.currency ?? 'USD';
+  const money = moneyIn(currency);
+  const items = itemLines(lines, settings);
   const total = lines.reduce((sum, l) => sum + l.price.amount * l.quantity, 0);
   const shippingLines = shipping
     ? [
@@ -87,7 +110,7 @@ export function whatsappOrderMessage(
     : [];
   const refLines =
     ref !== undefined ? [fill(settings.orderRefTemplate, { ref })] : [];
-  return [
+  return joinMessage([
     settings.header,
     ...refLines,
     '',
@@ -96,13 +119,46 @@ export function whatsappOrderMessage(
     ...shippingLines,
     fill(settings.totalTemplate, { total: money(total) }),
     settings.footer,
-  ]
-    .filter(
-      (line, i, all) =>
-        !(line === '' && (i === all.length - 1 || all[i + 1] === '')),
-    )
-    .join('\n')
-    .trim();
+  ]);
+}
+
+const twoDigits = (n: number): string => String(n).padStart(2, '0');
+
+/** An order as the status message needs it: its reference, its lines and when it was sent (ms). */
+export interface StatusOrder {
+  ref: string;
+  lines: CartLine[];
+  createdAt: number;
+}
+
+/**
+ * The message that asks the store about an order sent earlier. It names the order (reference, day and
+ * hour in local time) and says it is not a new one, then repeats the detail so the store can still
+ * fulfil it if the first message never went out. It has no shipping line and no reference line. An
+ * empty detail heading leaves that line out.
+ */
+export function orderStatusMessage(
+  order: StatusOrder,
+  settings: WhatsAppSettings,
+): string {
+  const sent = new Date(order.createdAt);
+  const currency = order.lines[0]?.price.currency ?? 'USD';
+  const total = order.lines.reduce(
+    (sum, l) => sum + l.price.amount * l.quantity,
+    0,
+  );
+  return joinMessage([
+    fill(settings.orderStatusTemplate, {
+      ref: order.ref,
+      date: `${twoDigits(sent.getDate())}/${twoDigits(sent.getMonth() + 1)}`,
+      time: `${twoDigits(sent.getHours())}:${twoDigits(sent.getMinutes())}`,
+    }),
+    '',
+    settings.orderStatusDetailHeading,
+    ...itemLines(order.lines, settings),
+    fill(settings.totalTemplate, { total: moneyIn(currency)(total) }),
+    settings.footer,
+  ]);
 }
 
 /** The wa.me link that opens a chat with the store, message prefilled. Throws when no phone is set. */

@@ -38,6 +38,9 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     phone: '593986424406',
     header: '¡Hola BioFitPro! Quiero hacer este pedido:',
     orderRefTemplate: 'Pedido: {ref}',
+    orderStatusTemplate:
+      '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
+    orderStatusDetailHeading: 'Detalle del pedido:',
     greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
     lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
     lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
@@ -140,8 +143,12 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
       'Envía el mensaje en WhatsApp y te confirmamos stock, envío y pago por ese chat.',
     sentReopenLabel: 'Abrir WhatsApp de nuevo',
     sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
-    lastOrderNote: 'Último pedido {ref}',
-    lastOrderReopenLabel: 'Abrir en WhatsApp',
+    lastOrderNote: 'Último pedido {ref} · {time}',
+    earlierOrderNote: 'Pedido {ref} · {time}',
+    orderStatusLabel: 'Consultar pedido',
+    ariaOrderStatus: 'Consultar pedido {ref} por WhatsApp',
+    moreOrdersLabel: 'Ver {count} más',
+    fewerOrdersLabel: 'Ver menos',
   }),
   'product-card': () => ({
     kind: 'product-card',
@@ -246,7 +253,11 @@ describe('settingsSchema, one branch per group', () => {
     'sentReopenLabel',
     'sentRestoreLabel',
     'lastOrderNote',
-    'lastOrderReopenLabel',
+    'earlierOrderNote',
+    'orderStatusLabel',
+    'ariaOrderStatus',
+    'moreOrdersLabel',
+    'fewerOrdersLabel',
   ])('requires a cart %s that is not empty', (key) => {
     expect(
       settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
@@ -341,6 +352,34 @@ describe('whatsappSchema branch', () => {
       settingsSchema.safeParse({ ...fixtures.whatsapp(), orderRefTemplate: '' })
         .success,
     ).toBe(true);
+  });
+
+  it('requires a status template that is not empty', () => {
+    expect(
+      settingsSchema.safeParse({
+        ...fixtures.whatsapp(),
+        orderStatusTemplate: '',
+      }).success,
+    ).toBe(false);
+    expect(
+      settingsSchema.safeParse(
+        without(fixtures.whatsapp(), 'orderStatusTemplate'),
+      ).success,
+    ).toBe(false);
+  });
+
+  it('accepts an empty status detail heading, which leaves the line out, but requires the key', () => {
+    expect(
+      settingsSchema.safeParse({
+        ...fixtures.whatsapp(),
+        orderStatusDetailHeading: '',
+      }).success,
+    ).toBe(true);
+    expect(
+      settingsSchema.safeParse(
+        without(fixtures.whatsapp(), 'orderStatusDetailHeading'),
+      ).success,
+    ).toBe(false);
   });
 
   it('requires the order reference template', () => {

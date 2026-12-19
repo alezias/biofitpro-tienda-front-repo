@@ -6,7 +6,12 @@
 import { type LastOrder, placeOrder } from '../cart';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
-import { cartCheckoutUrl } from './whatsapp';
+import {
+  cartCheckoutUrl,
+  orderStatusMessage,
+  whatsappPhone,
+  whatsappTextUrl,
+} from './whatsapp';
 
 /**
  * The characters of the reference suffix: capital letters and digits without 0, O, 1 and I, which
@@ -55,10 +60,26 @@ export function placeWhatsAppOrder(
   return { ref, url };
 }
 
-/** The link that reopens WhatsApp with a saved order's own message and reference. */
-export function lastOrderUrl(
+/**
+ * The link of the sent panel: WhatsApp with a saved order's own full message and reference, to send
+ * the order that was just placed.
+ */
+export function placedOrderUrl(
   order: LastOrder,
   whatsapp: WhatsAppBrowserSettings,
 ): string {
   return cartCheckoutUrl(order.lines, whatsapp, order.ref);
+}
+
+/**
+ * The link of an order in the footer list: WhatsApp with a message that asks about that order and says
+ * it is not a new one. Throws the missing-number message when the store has no number.
+ */
+export function orderStatusUrl(
+  order: LastOrder,
+  whatsapp: WhatsAppBrowserSettings,
+): string {
+  if (!whatsappPhone(whatsapp.phone))
+    throw new Error(whatsapp.missingPhoneMessage);
+  return whatsappTextUrl(whatsapp.phone, orderStatusMessage(order, whatsapp));
 }

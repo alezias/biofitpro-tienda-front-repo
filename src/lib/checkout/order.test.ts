@@ -1,11 +1,18 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addLine, cartLines, clearCart, lastOrder } from '../cart';
+import {
+  addLine,
+  cartLines,
+  clearCart,
+  type LastOrder,
+  lastOrders,
+} from '../cart';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
 import {
   browserRandomBytes,
-  lastOrderUrl,
+  orderStatusUrl,
+  placedOrderUrl,
   ORDER_REF_ALPHABET,
   orderRef,
   placeWhatsAppOrder,
@@ -27,6 +34,9 @@ const whatsapp = (): WhatsAppBrowserSettings => ({
   phone: '593986424406',
   header: 'Hola:',
   orderRefTemplate: 'Pedido: {ref}',
+  orderStatusTemplate:
+    '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
+  orderStatusDetailHeading: 'Detalle del pedido:',
   greetingTemplate: 'Hola',
   lineTemplate: '• {qty} × {title} ({variant}) — {lineTotal}',
   lineTemplateNoVariant: '• {qty} × {title} — {lineTotal}',
@@ -131,7 +141,7 @@ describe('placeWhatsAppOrder', () => {
 
   beforeEach(() => {
     clearCart();
-    lastOrder.set(null);
+    lastOrders.set([]);
   });
 
   it('builds the link with the reference, saves the order and empties the cart', () => {
@@ -162,11 +172,13 @@ describe('placeWhatsAppOrder', () => {
       ),
     );
     expect(cartLines.get()).toEqual([]);
-    expect(lastOrder.get()).toEqual({
-      ref: 'BF-1219-ABCD',
-      lines: [line('a', 20, 2), line('b', 5)],
-      createdAt: NOW,
-    });
+    expect(lastOrders.get()).toEqual([
+      {
+        ref: 'BF-1219-ABCD',
+        lines: [line('a', 20, 2), line('b', 5)],
+        createdAt: NOW,
+      },
+    ]);
   });
 
   it('leaves the cart and the saved order untouched when the link cannot be built', () => {
@@ -176,24 +188,31 @@ describe('placeWhatsAppOrder', () => {
       placeWhatsAppOrder(cartLines.get(), settings, NOW, bytes(0, 0, 0, 0)),
     ).toThrowError(new Error('Sin número.'));
     expect(cartLines.get()).toEqual([line('a', 20)]);
-    expect(lastOrder.get()).toBeNull();
+    expect(lastOrders.get()).toEqual([]);
   });
 
   it('keeps an earlier saved order when the new link fails', () => {
-    lastOrder.set({ ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: 1 });
+    lastOrders.set([
+      { ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: Date.now() },
+    ]);
     addLine(line('a', 20));
     expect(() =>
       placeWhatsAppOrder(cartLines.get(), { ...whatsapp(), phone: ' - ' }),
     ).toThrowError('Sin número.');
-    expect(lastOrder.get()?.ref).toBe('BF-0101-OLD2');
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['BF-0101-OLD2']);
     expect(cartLines.get()).toEqual([line('a', 20)]);
   });
 
-  it('replaces an earlier saved order', () => {
-    lastOrder.set({ ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: 1 });
+  it('puts the new order in front of an earlier saved order', () => {
+    lastOrders.set([
+      { ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: NOW - 1000 },
+    ]);
     addLine(line('a', 20));
     placeWhatsAppOrder(cartLines.get(), whatsapp(), NOW, bytes(0, 0, 0, 0));
-    expect(lastOrder.get()?.ref).toBe('BF-1219-AAAA');
+    expect(lastOrders.get().map((o) => o.ref)).toEqual([
+      'BF-1219-AAAA',
+      'BF-0101-OLD2',
+    ]);
   });
 
   it('leaves the reference line out when the template is empty', () => {
@@ -205,7 +224,7 @@ describe('placeWhatsAppOrder', () => {
       bytes(0, 0, 0, 0),
     );
     expect(decodeURIComponent(url)).not.toContain(ref);
-    expect(lastOrder.get()?.ref).toBe(ref);
+    expect(lastOrders.get()[0]?.ref).toBe(ref);
   });
 
   it('uses the current time and the real random source by default', () => {
@@ -213,15 +232,16 @@ describe('placeWhatsAppOrder', () => {
     const before = Date.now();
     const { ref } = placeWhatsAppOrder(cartLines.get(), whatsapp());
     expect(ref).toMatch(/^BF-\d{4}-[A-Z2-9]{4}$/);
-    expect(lastOrder.get()?.createdAt).toBeGreaterThanOrEqual(before);
-    expect(lastOrder.get()?.createdAt).toBeLessThanOrEqual(Date.now());
+    const stamp = lastOrders.get()[0]?.createdAt ?? 0;
+    expect(stamp).toBeGreaterThanOrEqual(before);
+    expect(stamp).toBeLessThanOrEqual(Date.now());
   });
 });
 
-describe('lastOrderUrl', () => {
+describe('placedOrderUrl', () => {
   beforeEach(() => {
     clearCart();
-    lastOrder.set(null);
+    lastOrders.set([]);
   });
 
   it('rebuilds the same link as the click, with the same message and reference', () => {
@@ -232,15 +252,90 @@ describe('lastOrderUrl', () => {
       Date.now(),
       bytes(7, 8, 9, 10),
     );
-    const order = lastOrder.get();
+    const order = lastOrders.get()[0];
     if (!order) throw new Error('the order was not saved');
-    expect(lastOrderUrl(order, whatsapp())).toBe(placed.url);
+    expect(placedOrderUrl(order, whatsapp())).toBe(placed.url);
+  });
+
+  it('rebuilds each saved order with its own lines and reference, never another order', () => {
+    addLine(line('a', 20, 2));
+    const first = placeWhatsAppOrder(
+      cartLines.get(),
+      whatsapp(),
+      Date.now(),
+      bytes(0, 0, 0, 0),
+    );
+    addLine(line('b', 7));
+    const second = placeWhatsAppOrder(
+      cartLines.get(),
+      whatsapp(),
+      Date.now(),
+      bytes(1, 1, 1, 1),
+    );
+    addLine(line('c', 3));
+    const [newest, oldest] = lastOrders.get();
+    if (!newest || !oldest) throw new Error('two orders were not saved');
+    expect(placedOrderUrl(newest, whatsapp())).toBe(second.url);
+    expect(placedOrderUrl(oldest, whatsapp())).toBe(first.url);
+    expect(first.url).not.toBe(second.url);
   });
 
   it('throws the missing-number message when the store has no number', () => {
     const order = { ref: 'BF-1219-ABCD', lines: [line('a', 20)], createdAt: 1 };
     expect(() =>
-      lastOrderUrl(order, { ...whatsapp(), phone: '' }),
+      placedOrderUrl(order, { ...whatsapp(), phone: '' }),
+    ).toThrowError('Sin número.');
+  });
+});
+
+describe('orderStatusUrl', () => {
+  const order = (): LastOrder => ({
+    ref: 'BF-1219-K7QX',
+    lines: [line('a', 20, 2), line('b', 5)],
+    createdAt: new Date(2026, 11, 19, 11, 5).getTime(),
+  });
+
+  it('opens the store chat with the status message of that order', () => {
+    expect(orderStatusUrl(order(), whatsapp())).toBe(
+      whatsappTextUrl(
+        '593986424406',
+        [
+          '¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del 19/12 a las 11:05. No es un pedido nuevo.',
+          '',
+          'Detalle del pedido:',
+          '• 2 × Producto a — $40.00',
+          '• 1 × Producto b — $5.00',
+          'Total: $45.00',
+          '¡Gracias!',
+        ].join('\n'),
+      ),
+    );
+  });
+
+  it('is not the link of the sent panel, which carries the full order', () => {
+    const status = decodeURIComponent(orderStatusUrl(order(), whatsapp()));
+    const full = decodeURIComponent(placedOrderUrl(order(), whatsapp()));
+    expect(status).not.toBe(full);
+    expect(full).toContain('Pedido: BF-1219-K7QX');
+    expect(status).not.toContain('Pedido: BF-1219-K7QX');
+    expect(status).toContain('No es un pedido nuevo.');
+    expect(full).not.toContain('No es un pedido nuevo.');
+  });
+
+  it("uses each order's own lines and reference", () => {
+    const other = { ...order(), ref: 'BF-1218-Q2HW', lines: [line('z', 9)] };
+    const text = decodeURIComponent(orderStatusUrl(other, whatsapp()));
+    expect(text).toContain('BF-1218-Q2HW');
+    expect(text).toContain('Producto z');
+    expect(text).not.toContain('Producto a');
+  });
+
+  it('throws the missing-number message when the store has no number', () => {
+    expect(() =>
+      orderStatusUrl(order(), { ...whatsapp(), phone: '' }),
+    ).toThrowError('Sin número.');
+    expect(() =>
+      orderStatusUrl(order(), { ...whatsapp(), phone: ' - ' }),
     ).toThrowError('Sin número.');
   });
 });

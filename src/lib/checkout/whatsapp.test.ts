@@ -5,6 +5,7 @@ import {
   cartCheckoutUrl,
   formatMoney,
   formatPhoneDisplay,
+  orderStatusMessage,
   whatsappCheckoutUrl,
   whatsappOrderMessage,
   whatsappPhone,
@@ -16,6 +17,9 @@ const defaults: WhatsAppSettings = {
   phone: '593986424406',
   header: '¡Hola BioFitPro! Quiero hacer este pedido:',
   orderRefTemplate: 'Pedido: {ref}',
+  orderStatusTemplate:
+    '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
+  orderStatusDetailHeading: 'Detalle del pedido:',
   greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
   lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
   lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
@@ -357,5 +361,144 @@ describe('helpers', () => {
   it('formatMoney falls back for an unknown currency code', () => {
     expect(formatMoney(5, 'USD')).toBe('$5.00');
     expect(formatMoney(5, 'not-a-code')).toBe('5.00 not-a-code');
+  });
+});
+
+describe('orderStatusMessage', () => {
+  const at = (day: number, month: number, hour: number, minute: number) =>
+    new Date(2026, month - 1, day, hour, minute).getTime();
+  const order = (createdAt = at(19, 12, 11, 5)) => ({
+    ref: 'BF-1219-K7QX',
+    lines,
+    createdAt,
+  });
+
+  it('names the order, says it is not a new one and repeats the detail', () => {
+    expect(orderStatusMessage(order(), settings)).toBe(
+      [
+        '¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del 19/12 a las 11:05. No es un pedido nuevo.',
+        '',
+        'Detalle del pedido:',
+        '• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $56.00',
+        '• 1 × Creatina — SKU BFP-CRE-001 — $19.00',
+        'Total: $75.00',
+        '¡Gracias!',
+      ].join('\n'),
+    );
+  });
+
+  it('has no shipping line and no reference line', () => {
+    const text = orderStatusMessage(order(), settings);
+    expect(text).not.toContain('Envío');
+    expect(text).not.toContain('Pedido: ');
+    expect(text).not.toContain('hacer este pedido');
+  });
+
+  it('uses the item line with the variant for a named variant and the one without for Default', () => {
+    const text = orderStatusMessage(order(), settings).split('\n');
+    expect(text).toContain(
+      '• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $56.00',
+    );
+    expect(text).toContain('• 1 × Creatina — SKU BFP-CRE-001 — $19.00');
+  });
+
+  it('takes the item lines from the templates, and the SKU falls back to the variant id', () => {
+    const noSku = [{ ...(lines[0] as CartLine), sku: undefined }];
+    const text = orderStatusMessage(
+      { ref: 'R1', lines: noSku, createdAt: at(1, 1, 0, 0) },
+      { ...settings, lineTemplate: '- {qty}x {title} [{sku}] {unitPrice}' },
+    );
+    expect(text).toContain('- 2x Whey Protein [p1v2] $28.00');
+  });
+
+  it.each([
+    [at(5, 3, 9, 7), '05/03', '09:07'],
+    [at(1, 1, 0, 5), '01/01', '00:05'],
+    [at(31, 12, 23, 59), '31/12', '23:59'],
+    [at(9, 10, 12, 0), '09/10', '12:00'],
+    [at(10, 9, 1, 10), '10/09', '01:10'],
+  ])(
+    'writes the day and month, then the hour, of %i as %s at %s',
+    (createdAt, date, time) => {
+      expect(
+        orderStatusMessage(order(createdAt), settings).split('\n')[0],
+      ).toBe(
+        `¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del ${date} a las ${time}. No es un pedido nuevo.`,
+      );
+    },
+  );
+
+  it('takes the first line from the template with every placeholder filled, and leaves others alone', () => {
+    const text = orderStatusMessage(order(at(2, 4, 8, 3)), {
+      ...settings,
+      orderStatusTemplate: '{ref}|{date}|{time}|{ref}|{other}',
+    });
+    expect(text.split('\n')[0]).toBe(
+      'BF-1219-K7QX|02/04|08:03|BF-1219-K7QX|{other}',
+    );
+  });
+
+  it('keeps the blank line after the first line and none before the total', () => {
+    const rows = orderStatusMessage(order(), settings).split('\n');
+    expect(rows[1]).toBe('');
+    expect(rows.slice(2).filter((l) => l === '')).toEqual([]);
+  });
+
+  it('leaves the heading out when it is empty, and still separates the first line from the items', () => {
+    const rows = orderStatusMessage(order(), {
+      ...settings,
+      orderStatusDetailHeading: '',
+    }).split('\n');
+    expect(rows).toEqual([
+      '¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del 19/12 a las 11:05. No es un pedido nuevo.',
+      '',
+      '• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $56.00',
+      '• 1 × Creatina — SKU BFP-CRE-001 — $19.00',
+      'Total: $75.00',
+      '¡Gracias!',
+    ]);
+  });
+
+  it('ends with the total when the footer is empty', () => {
+    const text = orderStatusMessage(order(), { ...settings, footer: '' });
+    expect(text.endsWith('Total: $75.00')).toBe(true);
+  });
+
+  it('formats the total in the currency of the first line', () => {
+    const euro = [
+      { ...(lines[1] as CartLine), price: { amount: 10, currency: 'EUR' } },
+    ];
+    const text = orderStatusMessage(
+      { ref: 'R1', lines: euro, createdAt: at(1, 1, 1, 1) },
+      settings,
+    );
+    expect(text).toContain('Total: €10.00');
+  });
+
+  it('writes no items and a zero total for an order with no lines', () => {
+    const text = orderStatusMessage(
+      { ref: 'R1', lines: [], createdAt: at(1, 1, 1, 1) },
+      settings,
+    );
+    expect(text.split('\n').slice(2)).toEqual([
+      'Detalle del pedido:',
+      'Total: $0.00',
+      '¡Gracias!',
+    ]);
+  });
+
+  it('keeps the existing order message unchanged', () => {
+    expect(whatsappOrderMessage(lines, settings, undefined, 'R1')).toBe(
+      [
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
+        'Pedido: R1',
+        '',
+        '• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $56.00',
+        '• 1 × Creatina — SKU BFP-CRE-001 — $19.00',
+        '',
+        'Total: $75.00',
+        '¡Gracias!',
+      ].join('\n'),
+    );
   });
 });

@@ -8,6 +8,9 @@ const WHATSAPP: WhatsAppSettings = {
   phone: '593986424406',
   header: 'Hola',
   orderRefTemplate: 'Pedido: {ref}',
+  orderStatusTemplate:
+    '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
+  orderStatusDetailHeading: 'Detalle del pedido:',
   greetingTemplate: 'Hola',
   lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
   lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',

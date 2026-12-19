@@ -63,6 +63,15 @@ const whatsappSchema = z.object({
     .describe(
       'Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line.',
     ),
+  orderStatusTemplate: text(
+    'First line of the message that asks about a past order, which says it is not a new one. Placeholders: {ref}, the order reference, {date} (dd/MM) and {time} (HH:mm), when the order was sent.',
+  ),
+  /** May be empty: the message then goes straight from the first line to the items. */
+  orderStatusDetailHeading: z
+    .string()
+    .describe(
+      'Line above the items in the message that asks about a past order. May be empty.',
+    ),
   greetingTemplate: text(
     'Opening text of the WhatsApp button on the home page. No placeholders.',
   ),
@@ -232,11 +241,21 @@ const cartSchema = z.object({
     'Label of the small link that puts the sent order back in the cart.',
   ),
   lastOrderNote: text(
-    'Line shown for 24 hours in an empty cart after an order was sent. Placeholder: {ref}, the order reference.',
+    'Row of the newest order sent, shown for 24 hours under the cart buttons. Placeholders: {ref}, the order reference, and {time}, the local hour it was sent.',
   ),
-  lastOrderReopenLabel: text(
-    'Label of the link next to the last-order line that opens WhatsApp again.',
+  earlierOrderNote: text(
+    'Row of an older order in the expanded list (up to two more, 24 hours each). Placeholders: {ref} and {time}, as in the last-order row.',
   ),
+  orderStatusLabel: text(
+    'Label of the link on each order row that opens WhatsApp with a message asking about that order.',
+  ),
+  ariaOrderStatus: text(
+    'Accessible name of each order-row link. Placeholder: {ref}, the order reference.',
+  ),
+  moreOrdersLabel: text(
+    'Button that lists the older orders. Placeholder: {count}, how many there are.',
+  ),
+  fewerOrdersLabel: text('Button that hides the older orders again.'),
 });
 
 /** A count in copy: the text for exactly one, and the text for any other number. */

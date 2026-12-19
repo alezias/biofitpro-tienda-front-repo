@@ -21,6 +21,9 @@ const makeWhatsApp = (): Settings<'whatsapp'> => ({
   phone: '593986424406',
   header: 'Hola:',
   orderRefTemplate: 'Pedido: {ref}',
+  orderStatusTemplate:
+    '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
+  orderStatusDetailHeading: 'Detalle del pedido:',
   greetingTemplate: 'Hola, quiero un pedido.',
   lineTemplate: '• {qty} × {title}',
   lineTemplateNoVariant: '• {qty} × {title}',
