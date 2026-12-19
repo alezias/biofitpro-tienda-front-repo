@@ -25,7 +25,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 variantKind: "flavor"
 reviewNote: "Check: flavors, size. Confidence medium. Notes: Packaging: 'Gomitas Colágeno Hidrolizado + células madre, biotina, vitamina E'. Flavor inferred from cherry image; count on jar unclear."
 catalogPage: 55

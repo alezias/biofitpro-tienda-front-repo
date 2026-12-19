@@ -22,7 +22,6 @@ includes:
   - "Drenaje Linfático"
 isCombo: true
 featured: false
-freeShipping: false
 reviewNote: "Check: photo. Photo check: Choice bottles shown small beside the combo are not in the crop. Confidence high. Notes: Combo. 'Escoge Adelgazante Verde, Dorado o Blanco en el mismo valor'."
 catalogPage: 16
 ---

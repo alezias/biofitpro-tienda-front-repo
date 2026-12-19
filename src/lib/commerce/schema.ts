@@ -193,10 +193,6 @@ export function catalogSchemas({
       .boolean()
       .default(false)
       .describe('Shown in the "Destacados" section of the home page.'),
-    freeShipping: z
-      .boolean()
-      .default(false)
-      .describe('Shows the "Envío gratis" badge, whatever the cart total.'),
     variantKind: z
       .enum(['flavor', 'option'])
       .default('flavor')

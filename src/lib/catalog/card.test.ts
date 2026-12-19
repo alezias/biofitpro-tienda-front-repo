@@ -191,26 +191,64 @@ describe('cardMeta', () => {
 });
 
 describe('cardBadges', () => {
+  const threshold = 30;
+
   it('shows no badge for a plain available product', () => {
-    expect(cardBadges(makeProduct())).toEqual([]);
+    expect(cardBadges(makeProduct(), threshold)).toEqual([]);
   });
 
   it('shows the combo badge for a combo', () => {
-    expect(cardBadges(makeProduct({ isCombo: true }))).toEqual(['combo']);
+    expect(cardBadges(makeProduct({ isCombo: true }), threshold)).toEqual([
+      'combo',
+    ]);
   });
 
   it('shows the offer badge for a promo or for a compare-at price', () => {
-    expect(cardBadges(makeProduct({ promo: '3 x $50.00' }))).toEqual([
-      'oferta',
-    ]);
-    expect(cardBadges(makeProduct({ compareAtPrice: money(20) }))).toEqual([
-      'oferta',
+    expect(cardBadges(makeProduct({ promo: '3 x $50.00' }), threshold)).toEqual(
+      ['oferta'],
+    );
+    expect(
+      cardBadges(makeProduct({ compareAtPrice: money(20) }), threshold),
+    ).toEqual(['oferta']);
+  });
+
+  it('shows the free shipping badge at exactly the threshold', () => {
+    expect(cardBadges(makeProduct({ price: money(30) }), 30)).toEqual([
+      'envio',
     ]);
   });
 
-  it('shows the free shipping badge only when the flag is set', () => {
-    expect(cardBadges(makeProduct({ freeShipping: true }))).toEqual(['envio']);
-    expect(cardBadges(makeProduct({ freeShipping: false }))).toEqual([]);
+  it('shows no free shipping badge one cent below the threshold', () => {
+    expect(cardBadges(makeProduct({ price: money(29.99) }), 30)).toEqual([]);
+  });
+
+  it('follows the threshold the store sets, not a fixed amount', () => {
+    const p = makeProduct({ price: money(35) });
+    expect(cardBadges(p, 30)).toEqual(['envio']);
+    expect(cardBadges(p, 40)).toEqual([]);
+    expect(cardBadges(makeProduct({ price: money(40) }), 40)).toEqual([
+      'envio',
+    ]);
+    expect(cardBadges(makeProduct({ price: money(39.99) }), 40)).toEqual([]);
+  });
+
+  it('judges a "Desde" product by its lowest price, not by its highest', () => {
+    const below = makeProduct({
+      price: money(29.99),
+      variants: [
+        variant(1, { price: money(29.99) }),
+        variant(2, { price: money(45) }),
+      ],
+    });
+    const at = makeProduct({
+      price: money(30),
+      variants: [
+        variant(1, { price: money(30) }),
+        variant(2, { price: money(45) }),
+      ],
+    });
+    expect(cardBadges(below, threshold)).toEqual([]);
+    expect(cardBadges(at, threshold)).toEqual(['envio']);
   });
 
   it('shows sold out when no variant is available, and not when one is', () => {
@@ -223,18 +261,32 @@ describe('cardBadges', () => {
     const partly = makeProduct({
       variants: [variant(1, { available: false }), variant(2)],
     });
-    expect(cardBadges(soldOut)).toEqual(['agotado']);
-    expect(cardBadges(partly)).toEqual([]);
+    expect(cardBadges(soldOut, threshold)).toEqual(['agotado']);
+    expect(cardBadges(partly, threshold)).toEqual([]);
   });
 
   it('stacks the badges in the order combo, offer, free shipping, sold out', () => {
     const p = makeProduct({
       isCombo: true,
       promo: '2 x $20.00',
-      freeShipping: true,
+      price: money(30),
       variants: [variant(1, { available: false })],
     });
-    expect(cardBadges(p)).toEqual(['combo', 'oferta', 'envio', 'agotado']);
+    expect(cardBadges(p, threshold)).toEqual([
+      'combo',
+      'oferta',
+      'envio',
+      'agotado',
+    ]);
+  });
+
+  it('stacks the free shipping badge after the offer and before sold out', () => {
+    const p = makeProduct({
+      promo: '2 x $20.00',
+      price: money(45),
+      variants: [variant(1, { available: false })],
+    });
+    expect(cardBadges(p, threshold)).toEqual(['oferta', 'envio', 'agotado']);
   });
 });
 

@@ -24,7 +24,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand, photo. Photo poor: Source photo is small and low quality. Confidence medium. Notes: Liquid bottle; label mostly illegible (mentions maca negra, palmetto). Photo is low quality."
 catalogPage: 62
 ---

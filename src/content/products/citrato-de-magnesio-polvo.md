@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 variantKind: "flavor"
 reviewNote: "Check: size. Confidence medium. Notes: Size read from small label (300 g) — check."
 catalogPage: 28

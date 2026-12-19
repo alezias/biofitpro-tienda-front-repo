@@ -27,7 +27,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Renamed duplicate: catalog p50 (Jarabes) is titled 'Vitamina C', the same title as the tablets on p26 (vitamina-c)."
 catalogPage: 50
 ---

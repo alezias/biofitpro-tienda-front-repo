@@ -21,6 +21,5 @@ includes:
   - "Cápsulas Chupapanza"
 isCombo: true
 featured: false
-freeShipping: true
 catalogPage: 16
 ---

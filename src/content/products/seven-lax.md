@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: size. Confidence medium. Notes: Price $1,00 as printed — confirm (single sachet?). Size inferred from photo (sachet)."
 catalogPage: 14
 ---

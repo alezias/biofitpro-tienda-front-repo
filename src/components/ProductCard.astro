@@ -6,7 +6,7 @@
  */
 import { Image } from 'astro:assets';
 import type { Product } from '../lib/commerce';
-import { getSettings } from '../lib/settings';
+import { getSettings, getStore } from '../lib/settings';
 import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
 import { cardBadges, cardMeta, hasChoices, priceIsFrom, usd } from '../lib/catalog/card';
@@ -23,8 +23,9 @@ interface Props {
 const { product, headingLevel = 3 } = Astro.props;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const T = await getSettings('product-card');
+const store = await getStore();
 const img = product.images[0];
-const badges = cardBadges(product);
+const badges = cardBadges(product, store.freeShippingThreshold);
 const soldOut = badges.includes('agotado');
 const meta = cardMeta(product, T.counts);
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];

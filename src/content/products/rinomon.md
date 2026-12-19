@@ -24,7 +24,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand. Confidence medium. Notes: Size from small label (1 litro / 1.000 ml). Brand not legible."
 catalogPage: 47
 ---

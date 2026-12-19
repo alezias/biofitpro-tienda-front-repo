@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 variantKind: "flavor"
 reviewNote: "Check: brand. Confidence medium. Notes: Last catalog bullet 'Sabor fresa' moved to flavors. Brand assumed same as Uro Cápsulas (not legible on this bottle). $10 is low next to capsules ($20) — confirm."
 catalogPage: 56

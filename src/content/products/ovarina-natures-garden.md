@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Renamed duplicate: catalog p59 is titled 'OVARINA' (Nature's Garden box, $14), the same title as p61 (ovarina, Natural Medix bottle, $9)."
 catalogPage: 59
 ---

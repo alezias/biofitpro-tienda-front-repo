@@ -25,7 +25,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand. Confidence medium. Notes: '7 años en adelante' (age line, kept out of benefits). Packaging: 'L'Arginina Kids + Hierro', 2000 mg L-arginina + 7.5 mg hierro, 300 g. Brand not legible."
 catalogPage: 52
 ---

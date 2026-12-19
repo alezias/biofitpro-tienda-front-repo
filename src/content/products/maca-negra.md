@@ -26,7 +26,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand. Confidence medium. Notes: Brand read as 'Natura Mix' (check). 'Maca Negra Premium – suplemento nutricional'."
 catalogPage: 63
 ---

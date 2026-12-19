@@ -24,7 +24,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand. Confidence medium. Notes: Brand logo not legible. 60 tabletas de 550 mg."
 catalogPage: 37
 ---

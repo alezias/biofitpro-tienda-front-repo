@@ -70,7 +70,6 @@ describe('catalogSchemas', () => {
       isCombo: p.isCombo,
       promo: p.promo,
       featured: p.featured,
-      freeShipping: p.freeShipping,
       variantKind: p.variantKind,
     }).toEqual({
       brand: undefined,
@@ -81,7 +80,6 @@ describe('catalogSchemas', () => {
       isCombo: false,
       promo: undefined,
       featured: false,
-      freeShipping: false,
       variantKind: 'flavor',
     });
   });
@@ -97,7 +95,6 @@ describe('catalogSchemas', () => {
       isCombo: true,
       promo: '3 x $50.00',
       featured: true,
-      freeShipping: true,
       variantKind: 'option',
     });
     expect({
@@ -109,7 +106,6 @@ describe('catalogSchemas', () => {
       isCombo: p.isCombo,
       promo: p.promo,
       featured: p.featured,
-      freeShipping: p.freeShipping,
       variantKind: p.variantKind,
     }).toEqual({
       brand: 'Monverd',
@@ -120,9 +116,17 @@ describe('catalogSchemas', () => {
       isCombo: true,
       promo: '3 x $50.00',
       featured: true,
-      freeShipping: true,
       variantKind: 'option',
     });
+  });
+
+  it('accepts a product file with a leftover freeShipping line and drops the line', () => {
+    const p = catalogSchemas(base).product.parse({
+      ...product,
+      freeShipping: true,
+    });
+    expect(p.title).toBe('Whey');
+    expect(p).not.toHaveProperty('freeShipping');
   });
 
   it('accepts only the two variant kinds', () => {

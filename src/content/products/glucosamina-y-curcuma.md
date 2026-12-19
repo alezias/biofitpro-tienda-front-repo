@@ -24,7 +24,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand, size. Confidence medium. Notes: Brand and size not legible."
 catalogPage: 48
 ---

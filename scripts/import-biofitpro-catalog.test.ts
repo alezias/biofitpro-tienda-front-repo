@@ -68,7 +68,6 @@ function makeProduct(overrides: Partial<CatalogProduct> = {}): CatalogProduct {
     price: 15,
     currency: 'USD',
     promo: null,
-    freeShipping: false,
     extraCopy: null,
     sourcePage: 9,
     photo: { image: 'images/omega-3.webp', quality: 'ok', note: null },
@@ -165,7 +164,6 @@ describe('mapProduct', () => {
       includes: [],
       isCombo: false,
       featured: true,
-      freeShipping: false,
       variantKind: 'flavor',
       catalogPage: 2,
     });
@@ -265,11 +263,10 @@ describe('mapProduct', () => {
       expect(data).not.toHaveProperty(key);
   });
 
-  it('keeps the promo label and the free shipping flag', () => {
-    const data = map(makeProduct({ promo: '3 x $50.00', freeShipping: true }));
+  it('keeps the promo label', () => {
+    const data = map(makeProduct({ promo: '3 x $50.00' }));
 
     expect(data.promo).toBe('3 x $50.00');
-    expect(data.freeShipping).toBe(true);
   });
 
   it.each([
@@ -636,7 +633,6 @@ benefits:
 includes: []
 isCombo: false
 featured: true
-freeShipping: false
 variantKind: "flavor"
 catalogPage: 2
 ---

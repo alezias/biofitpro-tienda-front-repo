@@ -24,7 +24,6 @@ benefits:
 includes: []
 isCombo: false
 featured: false
-freeShipping: false
 reviewNote: "Check: brand, photo. Photo check: Jar shows licensed cartoon characters (The Smurfs). Confidence medium. Notes: '3 años en adelante'. Packaging shows 'The Smurfs Kids Gummy / Real Fruit Juice' with zinc, L-arginina, vitaminas C y D — licensed cartoon characters on the jar, consider before using the photo."
 catalogPage: 53
 ---

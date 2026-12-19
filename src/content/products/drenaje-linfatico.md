@@ -26,6 +26,5 @@ includes: []
 isCombo: false
 promo: "3 x $50.00"
 featured: false
-freeShipping: true
 catalogPage: 13
 ---
