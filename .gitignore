@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.wrangler/
 .astro/
 
 # Stryker temp files and every generated report (coverage, mutation, graph)

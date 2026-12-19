@@ -1,0 +1,16 @@
+// Cloudflare Workers settings for the static store. The Worker serves the built site in `dist` and nothing else.
+// Build variables (SITE_URL, COMMERCE_PROVIDER, CHECKOUT_PROVIDER) are set in the Worker's build settings, not here:
+// the site reads them while `npm run build` runs.
+{
+  // Must match the Worker's name in the Cloudflare dashboard, or the build fails.
+  "name": "biofitpro-store",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // A missing address gets the store's own 404 page (dist/404.html) with a 404 status.
+    "not_found_handling": "404-page",
+    // Astro writes each page as <path>/index.html; /tienda and /tienda/ both reach it.
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [{ "pattern": "biofitproec.alezias.com", "custom_domain": true }]
+}

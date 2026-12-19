@@ -25,7 +25,7 @@ The pre-commit hook needs Gitleaks: `winget install Gitleaks.Gitleaks`. More in 
 
 ## Environment variables
 
-Set them in your shell, or in the build settings of the host (Cloudflare Pages). The table below lists the variables you set.
+Set them in your shell, or in the build variables of the host (the Cloudflare Worker's build settings). The table below lists the variables you set.
 
 | Variable | Values | Default | What it does |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Set them in your shell, or in the build settings of the host (Cloudflare Pages).
 | `PUBLIC_SHOPIFY_STOREFRONT_TOKEN` | The Storefront API token (a public token) | empty | Needed with `COMMERCE_PROVIDER=shopify`. |
 | `BIOFITPRO_PHOTOS` | A folder of product photos | none | Photos folder for the catalog import, instead of `--photos`. |
 
-Cloudflare Pages build settings: build command `npm run build`, output directory `dist`, Node 26 (`.node-version`).
+The store runs as a Cloudflare Worker that serves the static site, at `https://biofitproec.alezias.com`. `wrangler.jsonc` holds the Worker's name, the `dist` folder, the custom domain and the 404 page. Build settings in the Cloudflare dashboard: build command `npm run build`, deploy command `npx wrangler deploy`, preview command `npx wrangler versions upload`, Node 26 (`.node-version`). The Worker's name in the dashboard must match `name` in `wrangler.jsonc`.
 
 ## Content layout
 
