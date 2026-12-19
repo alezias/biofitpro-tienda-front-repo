@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
+import { undescribedFields } from '../pages/shared';
 import {
   phoneSchema,
   type Settings,
@@ -478,6 +479,15 @@ describe('searchSchema branch', () => {
       ).toBe(false);
     },
   );
+});
+
+describe('every field has a description', () => {
+  it('describes each field of each group, in the generated JSON Schema, so the CMS shows its help', () => {
+    const missing = settingsSchema.options
+      .map((group) => [group.shape.kind.value, undescribedFields(group)])
+      .filter(([, paths]) => paths.length > 0);
+    expect(missing).toEqual([]);
+  });
 });
 
 describe('footerSchema shop-all label', () => {
