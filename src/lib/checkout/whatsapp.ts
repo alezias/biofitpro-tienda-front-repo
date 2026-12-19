@@ -72,13 +72,13 @@ function itemLines(lines: CartLine[], settings: WhatsAppSettings): string[] {
   });
 }
 
-/** Joins message lines with line breaks, dropping a blank line that is last or followed by another blank line. */
+/**
+ * Joins message lines with line breaks. A line that is empty or only spaces (an empty template, heading
+ * or footer) is left out, so a message never has a blank line, before or after the item list.
+ */
 function joinMessage(parts: string[]): string {
   return parts
-    .filter(
-      (line, i, all) =>
-        !(line === '' && (i === all.length - 1 || all[i + 1] === '')),
-    )
+    .filter((line) => line.trim() !== '')
     .join('\n')
     .trim();
 }
@@ -87,7 +87,7 @@ function joinMessage(parts: string[]): string {
  * `shipping` adds the free-shipping line before the total: the free note with the threshold when the
  * subtotal reaches it, the pending note below it. Without `shipping` the message has no shipping line.
  * `ref` is the order reference: the message gets the `orderRefTemplate` line after the header, unless
- * there is no reference. An empty template gives a blank line, which the blank-line filter below drops.
+ * there is no reference. An empty template writes no line.
  */
 export function whatsappOrderMessage(
   lines: CartLine[],
@@ -113,9 +113,7 @@ export function whatsappOrderMessage(
   return joinMessage([
     settings.header,
     ...refLines,
-    '',
     ...items,
-    '',
     ...shippingLines,
     fill(settings.totalTemplate, { total: money(total) }),
     settings.footer,
@@ -135,7 +133,7 @@ export interface StatusOrder {
  * The message that asks the store about an order sent earlier. It names the order (reference, day and
  * hour in local time) and says it is not a new one, then repeats the detail so the store can still
  * fulfil it if the first message never went out. It has no shipping line and no reference line. An
- * empty detail heading leaves that line out.
+ * empty detail heading leaves that line out. Like the order message, it has no blank line.
  */
 export function orderStatusMessage(
   order: StatusOrder,
@@ -153,7 +151,6 @@ export function orderStatusMessage(
       date: `${twoDigits(sent.getDate())}/${twoDigits(sent.getMonth() + 1)}`,
       time: `${twoDigits(sent.getHours())}:${twoDigits(sent.getMinutes())}`,
     }),
-    '',
     settings.orderStatusDetailHeading,
     ...itemLines(order.lines, settings),
     fill(settings.totalTemplate, { total: moneyIn(currency)(total) }),

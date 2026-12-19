@@ -76,7 +76,7 @@ const whatsappSchema = z.object({
     'Opening text of the WhatsApp button on the home page. No placeholders.',
   ),
   lineTemplate: text(
-    'One line per item of the order. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}.',
+    'One line per item of the order. Starts with "- " (a list item in WhatsApp) and ends with the code. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}.',
   ),
   lineTemplateNoVariant: text(
     'Same as the item line, for products without variants (no {variant}).',

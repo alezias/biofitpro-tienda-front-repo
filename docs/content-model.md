@@ -418,8 +418,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |
 | `orderStatusDetailHeading` | text | Line above the items in that message. May be empty. | Encabezado del detalle |
 | `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. No placeholders. | Saludo del botón de inicio |
-| `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
-| `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
+| `lineTemplate` | text | One line per item. Starts with `- ` (a list item in WhatsApp) and ends with the code. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
+| `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). Starts with `- ` and ends with the code. | Línea de producto sin variante |
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
 | `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
 | `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
