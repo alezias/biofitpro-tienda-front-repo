@@ -146,8 +146,9 @@ const REOPEN_CLASS =
   'min-h-6 shrink-0 rounded-sm px-1 py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus';
 
 /**
- * An older order as a compact row: its note and a button that reopens WhatsApp with that order. The
- * button is described by its row's note, so a screen reader can tell the rows apart.
+ * An older order as a compact row: its note and a button that opens WhatsApp with a message asking
+ * about that order. The button's accessible name carries the reference, so a screen reader can tell
+ * the rows apart.
  */
 function olderOrderRowHtml(
   order: LastOrder,
@@ -156,10 +157,11 @@ function olderOrderRowHtml(
 ): string {
   const noteId = `cart-order-note-${index}`;
   const ref = escapeHtml(order.ref);
+  const name = escapeHtml(fill(copy.ariaOrderStatus, { ref: order.ref }));
   return `
     <div class="flex flex-wrap items-center justify-between gap-x-2 border-t border-line" data-order="${ref}">
       <span id="${noteId}" class="py-1">${orderNoteHtml(order, copy, false)}</span>
-      <button type="button" class="${REOPEN_CLASS}" data-reopen="${ref}" aria-describedby="${noteId}">${escapeHtml(copy.lastOrderReopenLabel)}</button>
+      <button type="button" class="${REOPEN_CLASS}" data-reopen="${ref}" aria-label="${name}">${escapeHtml(copy.orderStatusLabel)}</button>
     </div>`;
 }
 
@@ -180,8 +182,16 @@ function renderOrders(
     ? orderNoteHtml(latest, copy, true)
     : '';
   const reopen = byId(doc, 'cart-orders-latest-open');
-  if (latest) reopen.dataset.reopen = latest.ref;
-  else delete reopen.dataset.reopen;
+  if (latest) {
+    reopen.dataset.reopen = latest.ref;
+    reopen.setAttribute(
+      'aria-label',
+      fill(copy.ariaOrderStatus, { ref: latest.ref }),
+    );
+  } else {
+    delete reopen.dataset.reopen;
+    reopen.removeAttribute('aria-label');
+  }
   const open = expanded && older.length > 0;
   const more = byId(doc, 'cart-orders-more');
   more.innerHTML = older

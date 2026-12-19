@@ -415,6 +415,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The only number in the repo; every WhatsApp link is built from it. The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
 | `header` | text | First line of the order message. | Saludo |
 | `orderRefTemplate` | text | Line after the header of a cart order, with its reference (`BF-MMDD-XXXX`). Placeholder: `{ref}`. May be empty: the message then has no reference line. | Línea del pedido |
+| `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |
+| `orderStatusDetailHeading` | text | Line above the items in that message. May be empty. | Encabezado del detalle |
 | `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. No placeholders. | Saludo del botón de inicio |
 | `lineTemplate` | text | One line per item. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). | Línea de producto sin variante |
@@ -510,7 +512,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `sentRestoreLabel` | text | Label of the small link that puts the sent order back in the cart. | Recuperar mi carrito |
 | `lastOrderNote` | text | Row of the newest order sent, shown for 24 hours under the cart buttons, with or without lines in the cart. Placeholders: `{ref}`, the order reference, and `{time}`, the local hour it was sent. | Último pedido |
 | `earlierOrderNote` | text | Row of an older order in the expanded list (up to two more, each kept 24 hours). Placeholders: `{ref}` and `{time}`, as in the last-order row. | Pedido anterior |
-| `lastOrderReopenLabel` | text | Label of the link on each order row that opens WhatsApp again with that order. | Abrir en WhatsApp |
+| `orderStatusLabel` | text | Label of the link on each order row; it opens WhatsApp with a message that asks about that order and says it is not a new one. | Consultar pedido |
+| `ariaOrderStatus` | text | Accessible name of each order-row link. Placeholder: `{ref}`, the order reference. | Consultar el pedido por WhatsApp |
 | `moreOrdersLabel` | text | Button that lists the older orders. Placeholder: `{count}`, how many there are. | Ver más pedidos |
 | `fewerOrdersLabel` | text | Button that hides the older orders again. | Ver menos pedidos |
 

@@ -126,9 +126,8 @@ const values = await getStoreValues();
             id="cart-orders-latest-open"
             type="button"
             class="min-h-6 shrink-0 rounded-sm px-1 py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
-            aria-describedby="cart-order-note-0"
           >
-            {cart.lastOrderReopenLabel}
+            {cart.orderStatusLabel}
           </button>
           <button
             id="cart-orders-toggle"
@@ -163,7 +162,11 @@ const values = await getStoreValues();
     setQuantity,
   } from '../../lib/cart';
   import { readCartConfig } from '../../lib/checkout/browser-config';
-  import { lastOrderUrl, placeWhatsAppOrder } from '../../lib/checkout/order';
+  import {
+    orderStatusUrl,
+    placedOrderUrl,
+    placeWhatsAppOrder,
+  } from '../../lib/checkout/order';
   import { shopifyCheckoutUrl } from '../../lib/checkout/shopify-cart';
   import {
     bindClear,
@@ -289,26 +292,31 @@ const values = await getStoreValues();
     showNote(copy.checkoutUnavailable);
   });
 
-  // Opens WhatsApp again with the message and reference of the saved order with this reference.
-  function reopenOrder(ref: string): void {
+  // Opens WhatsApp with the link that `urlFor` builds for the saved order with this reference.
+  function openOrder(
+    ref: string,
+    urlFor: typeof placedOrderUrl | typeof orderStatusUrl,
+  ): void {
     note.classList.add('hidden');
     const order = freshOrderByRef(ref);
     if (!order) return;
     try {
-      openInNewTab(lastOrderUrl(order, whatsapp));
+      openInNewTab(urlFor(order, whatsapp));
     } catch (err) {
       showNote((err as Error).message);
     }
   }
 
+  // The sent panel sends the order just placed again, in full. A row of the list only asks about its order.
   byId(document, 'cart-reopen').addEventListener('click', () => {
-    if (sentRef !== undefined) reopenOrder(sentRef);
+    if (sentRef !== undefined) openOrder(sentRef, placedOrderUrl);
   });
   byId(document, 'cart-orders').addEventListener('click', (event) => {
-    const reopen = (event.target as HTMLElement).closest<HTMLElement>(
+    const status = (event.target as HTMLElement).closest<HTMLElement>(
       '[data-reopen]',
     );
-    if (reopen?.dataset.reopen !== undefined) reopenOrder(reopen.dataset.reopen);
+    if (status?.dataset.reopen !== undefined)
+      openOrder(status.dataset.reopen, orderStatusUrl);
   });
   byId(document, 'cart-orders-toggle').addEventListener('click', () => {
     ordersExpanded = !ordersExpanded;

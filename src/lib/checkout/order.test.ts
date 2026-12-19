@@ -1,11 +1,18 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addLine, cartLines, clearCart, lastOrders } from '../cart';
+import {
+  addLine,
+  cartLines,
+  clearCart,
+  type LastOrder,
+  lastOrders,
+} from '../cart';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
 import {
   browserRandomBytes,
-  lastOrderUrl,
+  orderStatusUrl,
+  placedOrderUrl,
   ORDER_REF_ALPHABET,
   orderRef,
   placeWhatsAppOrder,
@@ -27,6 +34,9 @@ const whatsapp = (): WhatsAppBrowserSettings => ({
   phone: '593986424406',
   header: 'Hola:',
   orderRefTemplate: 'Pedido: {ref}',
+  orderStatusTemplate:
+    '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
+  orderStatusDetailHeading: 'Detalle del pedido:',
   greetingTemplate: 'Hola',
   lineTemplate: '• {qty} × {title} ({variant}) — {lineTotal}',
   lineTemplateNoVariant: '• {qty} × {title} — {lineTotal}',
@@ -228,7 +238,7 @@ describe('placeWhatsAppOrder', () => {
   });
 });
 
-describe('lastOrderUrl', () => {
+describe('placedOrderUrl', () => {
   beforeEach(() => {
     clearCart();
     lastOrders.set([]);
@@ -244,7 +254,7 @@ describe('lastOrderUrl', () => {
     );
     const order = lastOrders.get()[0];
     if (!order) throw new Error('the order was not saved');
-    expect(lastOrderUrl(order, whatsapp())).toBe(placed.url);
+    expect(placedOrderUrl(order, whatsapp())).toBe(placed.url);
   });
 
   it('rebuilds each saved order with its own lines and reference, never another order', () => {
@@ -265,15 +275,67 @@ describe('lastOrderUrl', () => {
     addLine(line('c', 3));
     const [newest, oldest] = lastOrders.get();
     if (!newest || !oldest) throw new Error('two orders were not saved');
-    expect(lastOrderUrl(newest, whatsapp())).toBe(second.url);
-    expect(lastOrderUrl(oldest, whatsapp())).toBe(first.url);
+    expect(placedOrderUrl(newest, whatsapp())).toBe(second.url);
+    expect(placedOrderUrl(oldest, whatsapp())).toBe(first.url);
     expect(first.url).not.toBe(second.url);
   });
 
   it('throws the missing-number message when the store has no number', () => {
     const order = { ref: 'BF-1219-ABCD', lines: [line('a', 20)], createdAt: 1 };
     expect(() =>
-      lastOrderUrl(order, { ...whatsapp(), phone: '' }),
+      placedOrderUrl(order, { ...whatsapp(), phone: '' }),
+    ).toThrowError('Sin número.');
+  });
+});
+
+describe('orderStatusUrl', () => {
+  const order = (): LastOrder => ({
+    ref: 'BF-1219-K7QX',
+    lines: [line('a', 20, 2), line('b', 5)],
+    createdAt: new Date(2026, 11, 19, 11, 5).getTime(),
+  });
+
+  it('opens the store chat with the status message of that order', () => {
+    expect(orderStatusUrl(order(), whatsapp())).toBe(
+      whatsappTextUrl(
+        '593986424406',
+        [
+          '¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del 19/12 a las 11:05. No es un pedido nuevo.',
+          '',
+          'Detalle del pedido:',
+          '• 2 × Producto a — $40.00',
+          '• 1 × Producto b — $5.00',
+          'Total: $45.00',
+          '¡Gracias!',
+        ].join('\n'),
+      ),
+    );
+  });
+
+  it('is not the link of the sent panel, which carries the full order', () => {
+    const status = decodeURIComponent(orderStatusUrl(order(), whatsapp()));
+    const full = decodeURIComponent(placedOrderUrl(order(), whatsapp()));
+    expect(status).not.toBe(full);
+    expect(full).toContain('Pedido: BF-1219-K7QX');
+    expect(status).not.toContain('Pedido: BF-1219-K7QX');
+    expect(status).toContain('No es un pedido nuevo.');
+    expect(full).not.toContain('No es un pedido nuevo.');
+  });
+
+  it("uses each order's own lines and reference", () => {
+    const other = { ...order(), ref: 'BF-1218-Q2HW', lines: [line('z', 9)] };
+    const text = decodeURIComponent(orderStatusUrl(other, whatsapp()));
+    expect(text).toContain('BF-1218-Q2HW');
+    expect(text).toContain('Producto z');
+    expect(text).not.toContain('Producto a');
+  });
+
+  it('throws the missing-number message when the store has no number', () => {
+    expect(() =>
+      orderStatusUrl(order(), { ...whatsapp(), phone: '' }),
+    ).toThrowError('Sin número.');
+    expect(() =>
+      orderStatusUrl(order(), { ...whatsapp(), phone: ' - ' }),
     ).toThrowError('Sin número.');
   });
 });

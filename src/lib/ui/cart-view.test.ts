@@ -55,7 +55,8 @@ const copy: CartCopy = {
   sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
   lastOrderNote: 'Último pedido {ref} · {time}',
   earlierOrderNote: 'Pedido {ref} · {time}',
-  lastOrderReopenLabel: 'Abrir en WhatsApp',
+  orderStatusLabel: 'Consultar pedido',
+  ariaOrderStatus: 'Consultar el pedido {ref} por WhatsApp',
   moreOrdersLabel: 'Ver {count} más',
   fewerOrdersLabel: 'Ver menos',
 };
@@ -81,7 +82,7 @@ const MARKUP = `
   <div id="cart-orders" hidden>
     <div id="cart-orders-latest">
       <span id="cart-order-note-0"></span>
-      <button id="cart-orders-latest-open" type="button">Abrir en WhatsApp</button>
+      <button id="cart-orders-latest-open" type="button">Consultar pedido</button>
       <button id="cart-orders-toggle" type="button" aria-expanded="false" aria-controls="cart-orders-more" hidden></button>
     </div>
     <div id="cart-orders-more" hidden></div>
@@ -458,6 +459,31 @@ describe('cart drawer view with recent orders', () => {
       'Último pedido <strong class="font-bold text-ink">BF-1219-K7QX</strong> · 10:42',
     );
     expect(latestRef()).toBe('BF-1219-K7QX');
+    expect(
+      byId(document, 'cart-orders-latest-open').getAttribute('aria-label'),
+    ).toBe('Consultar el pedido BF-1219-K7QX por WhatsApp');
+  });
+
+  it('gives each row its own accessible name, escaped, and drops the name when the order goes', () => {
+    renderCart(document, [], {
+      ...view,
+      lastOrders: [order('R"1'), order('R"2" x=y')],
+      ordersExpanded: true,
+    });
+    expect(
+      byId(document, 'cart-orders-latest-open').getAttribute('aria-label'),
+    ).toBe('Consultar el pedido R"1 por WhatsApp');
+    const older = byId(document, 'cart-orders-more').querySelector('button');
+    expect(older?.getAttribute('aria-label')).toBe(
+      'Consultar el pedido R"2" x=y por WhatsApp',
+    );
+    expect(older?.outerHTML).toContain(
+      'aria-label="Consultar el pedido R&quot;2&quot; x=y por WhatsApp"',
+    );
+    renderCart(document, [], view);
+    expect(
+      byId(document, 'cart-orders-latest-open').hasAttribute('aria-label'),
+    ).toBe(false);
   });
 
   it('shows it with lines in the cart, next to the lines and totals', () => {
@@ -566,9 +592,17 @@ describe('cart drawer view with recent orders', () => {
       'BF-1219-M4TR',
       'BF-1218-Q2HW',
     ]);
-    expect(opens.map((b) => b.getAttribute('aria-describedby'))).toEqual([
-      'cart-order-note-1',
-      'cart-order-note-2',
+    expect(opens.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Consultar el pedido BF-1219-M4TR por WhatsApp',
+      'Consultar el pedido BF-1218-Q2HW por WhatsApp',
+    ]);
+    expect(opens.map((b) => b.textContent)).toEqual([
+      'Consultar pedido',
+      'Consultar pedido',
+    ]);
+    expect(opens.map((b) => b.hasAttribute('aria-describedby'))).toEqual([
+      false,
+      false,
     ]);
     const toggle = byId(document, 'cart-orders-toggle');
     expect(toggle.textContent).toBe('Ver menos');
