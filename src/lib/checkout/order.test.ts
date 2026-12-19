@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addLine, cartLines, clearCart, lastOrder } from '../cart';
+import { addLine, cartLines, clearCart, lastOrders } from '../cart';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
 import {
@@ -131,7 +131,7 @@ describe('placeWhatsAppOrder', () => {
 
   beforeEach(() => {
     clearCart();
-    lastOrder.set(null);
+    lastOrders.set([]);
   });
 
   it('builds the link with the reference, saves the order and empties the cart', () => {
@@ -162,11 +162,13 @@ describe('placeWhatsAppOrder', () => {
       ),
     );
     expect(cartLines.get()).toEqual([]);
-    expect(lastOrder.get()).toEqual({
-      ref: 'BF-1219-ABCD',
-      lines: [line('a', 20, 2), line('b', 5)],
-      createdAt: NOW,
-    });
+    expect(lastOrders.get()).toEqual([
+      {
+        ref: 'BF-1219-ABCD',
+        lines: [line('a', 20, 2), line('b', 5)],
+        createdAt: NOW,
+      },
+    ]);
   });
 
   it('leaves the cart and the saved order untouched when the link cannot be built', () => {
@@ -176,24 +178,31 @@ describe('placeWhatsAppOrder', () => {
       placeWhatsAppOrder(cartLines.get(), settings, NOW, bytes(0, 0, 0, 0)),
     ).toThrowError(new Error('Sin número.'));
     expect(cartLines.get()).toEqual([line('a', 20)]);
-    expect(lastOrder.get()).toBeNull();
+    expect(lastOrders.get()).toEqual([]);
   });
 
   it('keeps an earlier saved order when the new link fails', () => {
-    lastOrder.set({ ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: 1 });
+    lastOrders.set([
+      { ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: Date.now() },
+    ]);
     addLine(line('a', 20));
     expect(() =>
       placeWhatsAppOrder(cartLines.get(), { ...whatsapp(), phone: ' - ' }),
     ).toThrowError('Sin número.');
-    expect(lastOrder.get()?.ref).toBe('BF-0101-OLD2');
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['BF-0101-OLD2']);
     expect(cartLines.get()).toEqual([line('a', 20)]);
   });
 
-  it('replaces an earlier saved order', () => {
-    lastOrder.set({ ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: 1 });
+  it('puts the new order in front of an earlier saved order', () => {
+    lastOrders.set([
+      { ref: 'BF-0101-OLD2', lines: [line('o', 1)], createdAt: NOW - 1000 },
+    ]);
     addLine(line('a', 20));
     placeWhatsAppOrder(cartLines.get(), whatsapp(), NOW, bytes(0, 0, 0, 0));
-    expect(lastOrder.get()?.ref).toBe('BF-1219-AAAA');
+    expect(lastOrders.get().map((o) => o.ref)).toEqual([
+      'BF-1219-AAAA',
+      'BF-0101-OLD2',
+    ]);
   });
 
   it('leaves the reference line out when the template is empty', () => {
@@ -205,7 +214,7 @@ describe('placeWhatsAppOrder', () => {
       bytes(0, 0, 0, 0),
     );
     expect(decodeURIComponent(url)).not.toContain(ref);
-    expect(lastOrder.get()?.ref).toBe(ref);
+    expect(lastOrders.get()[0]?.ref).toBe(ref);
   });
 
   it('uses the current time and the real random source by default', () => {
@@ -213,15 +222,16 @@ describe('placeWhatsAppOrder', () => {
     const before = Date.now();
     const { ref } = placeWhatsAppOrder(cartLines.get(), whatsapp());
     expect(ref).toMatch(/^BF-\d{4}-[A-Z2-9]{4}$/);
-    expect(lastOrder.get()?.createdAt).toBeGreaterThanOrEqual(before);
-    expect(lastOrder.get()?.createdAt).toBeLessThanOrEqual(Date.now());
+    const stamp = lastOrders.get()[0]?.createdAt ?? 0;
+    expect(stamp).toBeGreaterThanOrEqual(before);
+    expect(stamp).toBeLessThanOrEqual(Date.now());
   });
 });
 
 describe('lastOrderUrl', () => {
   beforeEach(() => {
     clearCart();
-    lastOrder.set(null);
+    lastOrders.set([]);
   });
 
   it('rebuilds the same link as the click, with the same message and reference', () => {
@@ -232,9 +242,32 @@ describe('lastOrderUrl', () => {
       Date.now(),
       bytes(7, 8, 9, 10),
     );
-    const order = lastOrder.get();
+    const order = lastOrders.get()[0];
     if (!order) throw new Error('the order was not saved');
     expect(lastOrderUrl(order, whatsapp())).toBe(placed.url);
+  });
+
+  it('rebuilds each saved order with its own lines and reference, never another order', () => {
+    addLine(line('a', 20, 2));
+    const first = placeWhatsAppOrder(
+      cartLines.get(),
+      whatsapp(),
+      Date.now(),
+      bytes(0, 0, 0, 0),
+    );
+    addLine(line('b', 7));
+    const second = placeWhatsAppOrder(
+      cartLines.get(),
+      whatsapp(),
+      Date.now(),
+      bytes(1, 1, 1, 1),
+    );
+    addLine(line('c', 3));
+    const [newest, oldest] = lastOrders.get();
+    if (!newest || !oldest) throw new Error('two orders were not saved');
+    expect(lastOrderUrl(newest, whatsapp())).toBe(second.url);
+    expect(lastOrderUrl(oldest, whatsapp())).toBe(first.url);
+    expect(first.url).not.toBe(second.url);
   });
 
   it('throws the missing-number message when the store has no number', () => {

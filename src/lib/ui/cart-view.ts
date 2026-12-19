@@ -17,10 +17,15 @@ export interface CartViewOptions {
   copy: CartCopy;
   /** The subtotal in dollars from which shipping is free. */
   threshold: number;
-  /** The last order sent to WhatsApp while it is still fresh. */
-  lastOrder?: LastOrder;
-  /** True from the click that sent the order until the cart changes or reopens: the sent panel replaces the lines. */
-  sent?: boolean;
+  /** The orders sent to WhatsApp that are still fresh, newest first. */
+  lastOrders?: readonly LastOrder[];
+  /**
+   * The reference of the order just sent, from the click until the cart has lines again or the drawer
+   * is reopened: the sent panel for that order replaces the lines.
+   */
+  sentRef?: string;
+  /** True while the older orders are listed. It is not saved: the drawer starts collapsed. */
+  ordersExpanded?: boolean;
 }
 
 /** What the cart shows in its header, bar and totals, computed from the lines. */
@@ -88,7 +93,7 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
     </div>`;
 }
 
-/** The empty-cart message. `compact` trims its padding, so the last-order line fits under it on a short screen. */
+/** The empty-cart message. `compact` trims its padding, so the recent orders fit under it on a short screen. */
 function emptyHtml(
   copy: CartCopy,
   threshold: number,
@@ -114,18 +119,88 @@ export function bindClear(doc: Document, clear: () => void): void {
   });
 }
 
-/** The last-order line as markup: the note with the reference in bold. The reference comes from storage, so it is escaped. */
-function lastOrderNoteHtml(copy: CartCopy, ref: string): string {
-  return fill(escapeHtml(copy.lastOrderNote), {
-    ref: `<strong class="font-bold text-ink">${escapeHtml(ref)}</strong>`,
+/** The local time of day of an order, such as 10:42, in Ecuadorian Spanish and 24 hours. `timeZone` is for tests; the browser's own is used by default. */
+export function orderTime(createdAt: number, timeZone?: string): string {
+  return new Date(createdAt).toLocaleTimeString('es-EC', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
   });
+}
+
+/** The note of one saved order: the copy with the reference in bold and the time. The reference comes from storage, so it is escaped. */
+function orderNoteHtml(
+  order: LastOrder,
+  copy: CartCopy,
+  latest: boolean,
+): string {
+  return fill(escapeHtml(latest ? copy.lastOrderNote : copy.earlierOrderNote), {
+    ref: `<strong class="font-bold text-ink">${escapeHtml(order.ref)}</strong>`,
+    time: escapeHtml(orderTime(order.createdAt)),
+  });
+}
+
+/** The look of a reopen button; the drawer markup uses the same classes for the newest order's button. */
+const REOPEN_CLASS =
+  'min-h-6 shrink-0 rounded-sm px-1 py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus';
+
+/**
+ * An older order as a compact row: its note and a button that reopens WhatsApp with that order. The
+ * button is described by its row's note, so a screen reader can tell the rows apart.
+ */
+function olderOrderRowHtml(
+  order: LastOrder,
+  index: number,
+  copy: CartCopy,
+): string {
+  const noteId = `cart-order-note-${index}`;
+  const ref = escapeHtml(order.ref);
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-x-2 border-t border-line" data-order="${ref}">
+      <span id="${noteId}" class="py-1">${orderNoteHtml(order, copy, false)}</span>
+      <button type="button" class="${REOPEN_CLASS}" data-reopen="${ref}" aria-describedby="${noteId}">${escapeHtml(copy.lastOrderReopenLabel)}</button>
+    </div>`;
+}
+
+/**
+ * Shows the recent orders under "Seguir comprando": the newest in the first row, with its reopen
+ * button and, when there are older orders, the toggle that lists them below. Hidden when there are
+ * no orders.
+ */
+function renderOrders(
+  doc: Document,
+  orders: readonly LastOrder[],
+  copy: CartCopy,
+  expanded: boolean,
+): void {
+  const [latest, ...older] = orders;
+  byId(doc, 'cart-orders').hidden = latest === undefined;
+  byId(doc, 'cart-order-note-0').innerHTML = latest
+    ? orderNoteHtml(latest, copy, true)
+    : '';
+  const reopen = byId(doc, 'cart-orders-latest-open');
+  if (latest) reopen.dataset.reopen = latest.ref;
+  else delete reopen.dataset.reopen;
+  const open = expanded && older.length > 0;
+  const more = byId(doc, 'cart-orders-more');
+  more.innerHTML = older
+    .map((order, i) => olderOrderRowHtml(order, i + 1, copy))
+    .join('');
+  more.hidden = !open;
+  const toggle = byId(doc, 'cart-orders-toggle');
+  toggle.hidden = older.length === 0;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open
+    ? copy.fewerOrdersLabel
+    : fill(copy.moreOrdersLabel, { count: older.length });
 }
 
 /**
  * Shows the cart: the header count, the lines, the free-shipping bar, the totals and the checkout button.
- * Right after an order was sent (`sent`, empty cart, a last order) the sent panel and its buttons take the
- * place of the bar, the lines, the totals and the checkout button. Later, while the cart is empty and the
- * last order is fresh, one line under "Seguir comprando" offers to reopen it.
+ * Right after an order was sent (`sentRef`, empty cart, that order saved) the sent panel and its buttons take
+ * the place of the bar, the lines, the totals and the checkout button. Otherwise, with or without lines, the
+ * recent orders show under "Seguir comprando".
  */
 export function renderCart(
   doc: Document,
@@ -133,10 +208,14 @@ export function renderCart(
   options: CartViewOptions,
 ): void {
   const { copy, threshold } = options;
+  const orders = options.lastOrders ?? [];
   const totals = cartTotals(lines, threshold);
   const empty = lines.length === 0;
-  const sentOrder = empty && options.sent ? options.lastOrder : undefined;
-  const earlierOrder = empty && !sentOrder ? options.lastOrder : undefined;
+  const sentOrder =
+    empty && options.sentRef !== undefined
+      ? orders.find((order) => order.ref === options.sentRef)
+      : undefined;
+  const sentView = sentOrder !== undefined;
 
   const count = byId(doc, 'cart-count');
   count.textContent = String(totals.count);
@@ -145,7 +224,7 @@ export function renderCart(
 
   byId(doc, 'cart-lines').innerHTML = lines.length
     ? lines.map((line) => lineHtml(line, copy)).join('')
-    : emptyHtml(copy, threshold, earlierOrder !== undefined);
+    : emptyHtml(copy, threshold, orders.length > 0 && !sentView);
 
   byId(doc, 'cart-shipping-text').textContent = shippingBarText(totals, copy);
   byId(doc, 'cart-shipping-fill').style.width =
@@ -160,7 +239,6 @@ export function renderCart(
 
   (byId(doc, 'cart-checkout') as HTMLButtonElement).disabled = empty;
 
-  const sentView = sentOrder !== undefined;
   for (const id of [
     'cart-shipping',
     'cart-lines',
@@ -177,10 +255,12 @@ export function renderCart(
     ? `${copy.sentTitle} ${sentOrder.ref}`
     : '';
 
-  byId(doc, 'cart-last').hidden = earlierOrder === undefined;
-  byId(doc, 'cart-last-text').innerHTML = earlierOrder
-    ? lastOrderNoteHtml(copy, earlierOrder.ref)
-    : '';
+  renderOrders(
+    doc,
+    sentView ? [] : orders,
+    copy,
+    options.ordersExpanded ?? false,
+  );
 }
 
 /** Moves focus to the sent panel's title, so a screen reader reads it where the lines were. */

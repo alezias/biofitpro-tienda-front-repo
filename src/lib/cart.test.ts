@@ -6,11 +6,19 @@ import {
   cartLines,
   cartTotal,
   clearCart,
-  forgetExpiredOrder,
-  freshLastOrder,
+  forgetExpiredOrders,
+  freshOrderByRef,
+  freshOrders,
+  isFreshOrder,
   LAST_ORDER_TTL_MS,
-  lastOrder,
+  LEGACY_ORDER_KEY,
+  type LastOrder,
+  lastOrders,
+  MAX_SAVED_ORDERS,
+  migrateLegacyOrder,
+  ORDER_FUTURE_SKEW_MS,
   parseLastOrder,
+  parseLastOrders,
   placeOrder,
   restoreLastOrder,
   setQuantity,
@@ -61,18 +69,31 @@ describe('cart', () => {
   });
 });
 
-const HOUR = 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 const NOW = 1_800_000_000_000;
-const STORAGE_KEY = 'biofitpro-last-order';
+const STORAGE_KEY = 'biofitpro-orders';
 
-describe('last order', () => {
+const order = (ref: string, createdAt: number = NOW): LastOrder => ({
+  ref,
+  lines: [line('a', 10)],
+  createdAt,
+});
+const storedRefs = (): string[] =>
+  (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as LastOrder[]).map(
+    (o) => o.ref,
+  );
+
+describe('saved orders', () => {
   beforeEach(() => {
     clearCart();
-    lastOrder.set(null);
+    lastOrders.set([]);
   });
 
-  it('lasts 24 hours', () => {
+  it('keeps each order 24 hours, accepts a clock up to 5 minutes behind, and holds three', () => {
     expect(LAST_ORDER_TTL_MS).toBe(24 * HOUR);
+    expect(ORDER_FUTURE_SKEW_MS).toBe(5 * MINUTE);
+    expect(MAX_SAVED_ORDERS).toBe(3);
   });
 
   it('saves the order and empties the cart', () => {
@@ -81,21 +102,21 @@ describe('last order', () => {
     placeOrder(cartLines.get(), 'BF-1219-K7QX', NOW);
     expect(cartLines.get()).toEqual([]);
     expect(cartCount()).toBe(0);
-    expect(lastOrder.get()).toEqual({
-      ref: 'BF-1219-K7QX',
-      lines: [line('a', 10, 2), line('b', 5)],
-      createdAt: NOW,
-    });
+    expect(lastOrders.get()).toEqual([
+      {
+        ref: 'BF-1219-K7QX',
+        lines: [line('a', 10, 2), line('b', 5)],
+        createdAt: NOW,
+      },
+    ]);
   });
 
-  it('keeps the order in localStorage, next to the cart, and the cart key empty', () => {
+  it('keeps the orders in localStorage under biofitpro-orders, next to the cart, and the cart key empty', () => {
     addLine(line('a', 10));
     placeOrder(cartLines.get(), 'BF-0101-AAAA', NOW);
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')).toEqual({
-      ref: 'BF-0101-AAAA',
-      lines: [line('a', 10)],
-      createdAt: NOW,
-    });
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')).toEqual([
+      { ref: 'BF-0101-AAAA', lines: [line('a', 10)], createdAt: NOW },
+    ]);
     expect(
       JSON.parse(localStorage.getItem('biofitpro-cart') ?? 'null'),
     ).toEqual([]);
@@ -105,7 +126,7 @@ describe('last order', () => {
     addLine(line('a', 10));
     const lines = cartLines.get();
     placeOrder(lines, 'BF-0101-AAAA', NOW);
-    const saved = lastOrder.get()?.lines[0];
+    const saved = lastOrders.get()[0]?.lines[0];
     expect(saved).toEqual(line('a', 10));
     expect(saved).not.toBe(lines[0]);
   });
@@ -114,103 +135,306 @@ describe('last order', () => {
     addLine(line('a', 10));
     const before = Date.now();
     placeOrder(cartLines.get(), 'BF-0101-AAAA');
-    const stamp = lastOrder.get()?.createdAt ?? 0;
+    const stamp = lastOrders.get()[0]?.createdAt ?? 0;
     expect(stamp).toBeGreaterThanOrEqual(before);
     expect(stamp).toBeLessThanOrEqual(Date.now());
   });
 
-  it('puts the lines back into an empty cart and forgets the order', () => {
-    placeOrder([line('a', 10, 2), line('b', 5)], 'BF-0101-AAAA', NOW);
-    restoreLastOrder(NOW + HOUR);
-    expect(cartLines.get()).toEqual([line('a', 10, 2), line('b', 5)]);
-    expect(lastOrder.get()).toBeNull();
-    expect(localStorage.getItem(STORAGE_KEY)).toBe('null');
+  it('puts the newest order first and keeps only the newest three', () => {
+    placeOrder([line('a', 1)], 'R1', NOW);
+    placeOrder([line('a', 1)], 'R2', NOW + MINUTE);
+    placeOrder([line('a', 1)], 'R3', NOW + 2 * MINUTE);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['R3', 'R2', 'R1']);
+    placeOrder([line('a', 1)], 'R4', NOW + 3 * MINUTE);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['R4', 'R3', 'R2']);
+    expect(storedRefs()).toEqual(['R4', 'R3', 'R2']);
   });
 
-  it('adds the lines to a cart that is not empty, merging the same variant', () => {
-    placeOrder([line('a', 10, 2), line('b', 5)], 'BF-0101-AAAA', NOW);
-    addLine(line('a', 10, 1));
-    addLine(line('c', 7));
-    restoreLastOrder(NOW + HOUR);
-    expect(cartLines.get()).toEqual([
-      line('a', 10, 3),
-      line('c', 7),
-      line('b', 5),
+  it('replaces an older order that has the same reference, without using a slot twice', () => {
+    placeOrder([line('a', 1)], 'R1', NOW);
+    placeOrder([line('a', 1)], 'R2', NOW + MINUTE);
+    placeOrder([line('b', 2)], 'R1', NOW + 2 * MINUTE);
+    expect(lastOrders.get()).toEqual([
+      { ref: 'R1', lines: [line('b', 2)], createdAt: NOW + 2 * MINUTE },
+      { ref: 'R2', lines: [line('a', 1)], createdAt: NOW + MINUTE },
     ]);
-    expect(lastOrder.get()).toBeNull();
   });
 
-  it('restores lines that do not alias the saved order', () => {
-    placeOrder([line('a', 10, 2)], 'BF-0101-AAAA', NOW);
-    const saved = lastOrder.get()?.lines[0];
-    restoreLastOrder(NOW);
-    addLine(line('a', 10, 5));
-    expect(saved?.quantity).toBe(2);
+  it('drops stale orders when it saves a new one', () => {
+    placeOrder([line('a', 1)], 'OLD', NOW);
+    placeOrder([line('a', 1)], 'NEW', NOW + 24 * HOUR + 1);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['NEW']);
   });
 
-  it('keeps the order fresh through exactly 24 hours and drops it one millisecond later', () => {
-    placeOrder([line('a', 10)], 'BF-0101-AAAA', NOW);
-    expect(freshLastOrder(NOW)?.ref).toBe('BF-0101-AAAA');
-    expect(freshLastOrder(NOW + 24 * HOUR - 1)?.ref).toBe('BF-0101-AAAA');
-    expect(freshLastOrder(NOW + 24 * HOUR)?.ref).toBe('BF-0101-AAAA');
-    expect(freshLastOrder(NOW + 24 * HOUR + 1)).toBeUndefined();
+  it('keeps an order that is exactly 24 hours old when it saves a new one', () => {
+    placeOrder([line('a', 1)], 'EDGE', NOW);
+    placeOrder([line('a', 1)], 'NEW', NOW + 24 * HOUR);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['NEW', 'EDGE']);
   });
 
-  it('reads the order with the current time when none is given', () => {
-    placeOrder([line('a', 10)], 'BF-0101-AAAA', Date.now());
-    expect(freshLastOrder()?.ref).toBe('BF-0101-AAAA');
-    lastOrder.set({
-      ref: 'BF-0101-OLD2',
-      lines: [line('a', 10)],
-      createdAt: Date.now() - 25 * HOUR,
+  describe('freshness', () => {
+    it('is fresh through exactly 24 hours and stale one millisecond later', () => {
+      const o = order('R1');
+      expect(isFreshOrder(o, NOW)).toBe(true);
+      expect(isFreshOrder(o, NOW + 24 * HOUR - 1)).toBe(true);
+      expect(isFreshOrder(o, NOW + 24 * HOUR)).toBe(true);
+      expect(isFreshOrder(o, NOW + 24 * HOUR + 1)).toBe(false);
     });
-    expect(freshLastOrder()).toBeUndefined();
-  });
 
-  it('has no fresh order when none was saved', () => {
-    expect(freshLastOrder(NOW)).toBeUndefined();
-  });
-
-  it('forgets an expired order without restoring it', () => {
-    addLine(line('z', 1));
-    lastOrder.set({
-      ref: 'BF-0101-AAAA',
-      lines: [line('a', 10)],
-      createdAt: NOW,
+    it('accepts a createdAt up to 5 minutes ahead of the clock, and refuses one millisecond more', () => {
+      const ahead = (ms: number) => order('R1', NOW + ms);
+      expect(isFreshOrder(ahead(MINUTE), NOW)).toBe(true);
+      expect(isFreshOrder(ahead(5 * MINUTE - 1), NOW)).toBe(true);
+      expect(isFreshOrder(ahead(5 * MINUTE), NOW)).toBe(true);
+      expect(isFreshOrder(ahead(5 * MINUTE + 1), NOW)).toBe(false);
+      expect(isFreshOrder(ahead(HOUR), NOW)).toBe(false);
     });
-    restoreLastOrder(NOW + 24 * HOUR + 1);
-    expect(cartLines.get()).toEqual([line('z', 1)]);
-    expect(lastOrder.get()).toBeNull();
-  });
 
-  it('restores nothing, and changes nothing, when there is no order', () => {
-    addLine(line('z', 1));
-    restoreLastOrder(NOW);
-    expect(cartLines.get()).toEqual([line('z', 1)]);
-  });
-
-  it('removes a stored order that expired and keeps a fresh one', () => {
-    lastOrder.set({ ref: 'BF-0101-AAAA', lines: [], createdAt: NOW });
-    forgetExpiredOrder(NOW + 24 * HOUR);
-    expect(lastOrder.get()?.ref).toBe('BF-0101-AAAA');
-    forgetExpiredOrder(NOW + 24 * HOUR + 1);
-    expect(lastOrder.get()).toBeNull();
-    expect(localStorage.getItem(STORAGE_KEY)).toBe('null');
-  });
-
-  it('does nothing about an expired order when none is saved', () => {
-    forgetExpiredOrder(NOW);
-    expect(lastOrder.get()).toBeNull();
-  });
-
-  it('forgets an expired order with the current time when none is given', () => {
-    lastOrder.set({
-      ref: 'BF-0101-AAAA',
-      lines: [],
-      createdAt: Date.now() - 25 * HOUR,
+    it('judges every order on its own', () => {
+      lastOrders.set([
+        order('NEW', NOW),
+        order('MID', NOW - 23 * HOUR),
+        order('OLD', NOW - 24 * HOUR - 1),
+        order('FUTURE', NOW + HOUR),
+      ]);
+      expect(freshOrders(NOW).map((o) => o.ref)).toEqual(['NEW', 'MID']);
+      expect(freshOrders(NOW + HOUR).map((o) => o.ref)).toEqual([
+        'NEW',
+        'MID',
+        'FUTURE',
+      ]);
     });
-    forgetExpiredOrder();
-    expect(lastOrder.get()).toBeNull();
+
+    it('reads with the current time when none is given', () => {
+      lastOrders.set([
+        order('NOW', Date.now()),
+        order('OLD', Date.now() - 25 * HOUR),
+      ]);
+      expect(freshOrders().map((o) => o.ref)).toEqual(['NOW']);
+    });
+
+    it('has no fresh order when none was saved', () => {
+      expect(freshOrders(NOW)).toEqual([]);
+    });
+
+    it('finds a fresh order by its reference, and nothing for a stale or unknown one', () => {
+      lastOrders.set([order('R1', NOW), order('R2', NOW - 25 * HOUR)]);
+      expect(freshOrderByRef('R1', NOW)?.ref).toBe('R1');
+      expect(freshOrderByRef('R2', NOW)).toBeUndefined();
+      expect(freshOrderByRef('R3', NOW)).toBeUndefined();
+    });
+
+    it('finds an order by reference with the current time when none is given', () => {
+      lastOrders.set([order('R1', Date.now())]);
+      expect(freshOrderByRef('R1')?.ref).toBe('R1');
+    });
+  });
+
+  describe('forgetExpiredOrders', () => {
+    it('removes the stale orders alone and keeps the fresh ones in order', () => {
+      lastOrders.set([
+        order('NEW', NOW),
+        order('OLD', NOW - 24 * HOUR - 1),
+        order('EDGE', NOW - 24 * HOUR),
+      ]);
+      forgetExpiredOrders(NOW);
+      expect(lastOrders.get().map((o) => o.ref)).toEqual(['NEW', 'EDGE']);
+      expect(storedRefs()).toEqual(['NEW', 'EDGE']);
+    });
+
+    it('removes an order dated more than 5 minutes ahead', () => {
+      lastOrders.set([
+        order('A', NOW + 5 * MINUTE),
+        order('B', NOW + 5 * MINUTE + 1),
+      ]);
+      forgetExpiredOrders(NOW);
+      expect(lastOrders.get().map((o) => o.ref)).toEqual(['A']);
+    });
+
+    it('writes nothing when every order is fresh', () => {
+      lastOrders.set([order('NEW', NOW)]);
+      const listener = vi.fn();
+      const stop = lastOrders.listen(listener);
+      forgetExpiredOrders(NOW);
+      stop();
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when none is saved', () => {
+      forgetExpiredOrders(NOW);
+      expect(lastOrders.get()).toEqual([]);
+    });
+
+    it('forgets with the current time when none is given', () => {
+      lastOrders.set([order('OLD', Date.now() - 25 * HOUR)]);
+      forgetExpiredOrders();
+      expect(lastOrders.get()).toEqual([]);
+      expect(localStorage.getItem(STORAGE_KEY)).toBe('[]');
+    });
+  });
+
+  describe('restoreLastOrder', () => {
+    it('puts the lines of that order back into an empty cart and forgets only that order', () => {
+      placeOrder([line('a', 10, 2), line('b', 5)], 'R1', NOW);
+      placeOrder([line('c', 7)], 'R2', NOW + MINUTE);
+      restoreLastOrder('R2', NOW + HOUR);
+      expect(cartLines.get()).toEqual([line('c', 7)]);
+      expect(lastOrders.get().map((o) => o.ref)).toEqual(['R1']);
+      expect(storedRefs()).toEqual(['R1']);
+    });
+
+    it('restores an order that is not the newest, by its reference', () => {
+      placeOrder([line('a', 10, 2)], 'R1', NOW);
+      placeOrder([line('c', 7)], 'R2', NOW + MINUTE);
+      restoreLastOrder('R1', NOW + HOUR);
+      expect(cartLines.get()).toEqual([line('a', 10, 2)]);
+      expect(lastOrders.get().map((o) => o.ref)).toEqual(['R2']);
+    });
+
+    it('adds the lines to a cart that is not empty, merging the same variant', () => {
+      placeOrder([line('a', 10, 2), line('b', 5)], 'R1', NOW);
+      addLine(line('a', 10, 1));
+      addLine(line('c', 7));
+      restoreLastOrder('R1', NOW + HOUR);
+      expect(cartLines.get()).toEqual([
+        line('a', 10, 3),
+        line('c', 7),
+        line('b', 5),
+      ]);
+      expect(lastOrders.get()).toEqual([]);
+    });
+
+    it('restores lines that do not alias the saved order', () => {
+      placeOrder([line('a', 10, 2)], 'R1', NOW);
+      const saved = lastOrders.get()[0]?.lines[0];
+      restoreLastOrder('R1', NOW);
+      addLine(line('a', 10, 5));
+      expect(saved?.quantity).toBe(2);
+    });
+
+    it('forgets an expired order without restoring it, and keeps the others', () => {
+      addLine(line('z', 1));
+      lastOrders.set([order('NEW', NOW + 24 * HOUR), order('OLD', NOW)]);
+      restoreLastOrder('OLD', NOW + 24 * HOUR + 1);
+      expect(cartLines.get()).toEqual([line('z', 1)]);
+      expect(lastOrders.get().map((o) => o.ref)).toEqual(['NEW']);
+    });
+
+    it('restores an order that is exactly 24 hours old', () => {
+      placeOrder([line('a', 10)], 'R1', NOW);
+      restoreLastOrder('R1', NOW + 24 * HOUR);
+      expect(cartLines.get()).toEqual([line('a', 10)]);
+    });
+
+    it('restores nothing, and keeps every other order, for an unknown reference', () => {
+      addLine(line('z', 1));
+      lastOrders.set([order('R1', NOW)]);
+      restoreLastOrder('NOPE', NOW);
+      expect(cartLines.get()).toEqual([line('z', 1)]);
+      expect(lastOrders.get().map((o) => o.ref)).toEqual(['R1']);
+    });
+
+    it('also drops stale orders from the list', () => {
+      lastOrders.set([order('R1', NOW), order('OLD', NOW - 25 * HOUR)]);
+      restoreLastOrder('R1', NOW);
+      expect(lastOrders.get()).toEqual([]);
+    });
+
+    it('restores with the current time when none is given', () => {
+      placeOrder([line('a', 10)], 'R1', Date.now());
+      restoreLastOrder('R1');
+      expect(cartLines.get()).toEqual([line('a', 10)]);
+    });
+  });
+});
+
+describe('parseLastOrders', () => {
+  const valid = (ref = 'BF-0101-AAAA'): LastOrder => ({
+    ref,
+    lines: [line('a', 10)],
+    createdAt: NOW,
+  });
+  const parse = (value: unknown) => parseLastOrders(JSON.stringify(value));
+
+  it('reads a list of well-formed orders in their stored order', () => {
+    expect(parse([valid('R1'), valid('R2')])).toEqual([
+      valid('R1'),
+      valid('R2'),
+    ]);
+  });
+
+  it('reads an order with no lines', () => {
+    expect(parse([{ ...valid(), lines: [] }])).toEqual([
+      { ...valid(), lines: [] },
+    ]);
+  });
+
+  it('reads an empty list', () => {
+    expect(parse([])).toEqual([]);
+  });
+
+  it('refuses text that is not JSON', () => {
+    expect(parseLastOrders('{not json')).toEqual([]);
+    expect(parseLastOrders('')).toEqual([]);
+  });
+
+  it.each([
+    ['null', null],
+    ['a number', 7],
+    ['a string', 'BF-0101-AAAA'],
+    ['a single order, not a list', valid()],
+  ])('gives an empty list for %s', (_name, value) => {
+    expect(parse(value)).toEqual([]);
+  });
+
+  it('drops a malformed entry alone and keeps the rest in order', () => {
+    expect(
+      parse([valid('R1'), { ref: 7 }, null, 'x', valid('R2'), [valid('R3')]]),
+    ).toEqual([valid('R1'), valid('R2')]);
+  });
+
+  it('drops an entry with a bad line, and keeps the good ones', () => {
+    const bad = {
+      ...valid('BAD'),
+      lines: [{ ...line('a', 10), quantity: '2' }],
+    };
+    expect(parse([valid('R1'), bad, valid('R2')])).toEqual([
+      valid('R1'),
+      valid('R2'),
+    ]);
+  });
+
+  it('keeps no more than the cap, from the front of the list', () => {
+    expect(
+      parse([valid('R1'), valid('R2'), valid('R3'), valid('R4')]).map(
+        (o) => o.ref,
+      ),
+    ).toEqual(['R1', 'R2', 'R3']);
+  });
+
+  it('counts the cap after the bad entries are dropped', () => {
+    expect(
+      parse([{}, valid('R1'), valid('R2'), valid('R3'), valid('R4')]).map(
+        (o) => o.ref,
+      ),
+    ).toEqual(['R1', 'R2', 'R3']);
+  });
+
+  it('loads saved orders when the page starts', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([valid('R1'), valid('R2')]),
+    );
+    vi.resetModules();
+    const fresh = await import('./cart');
+    expect(fresh.lastOrders.get()).toEqual([valid('R1'), valid('R2')]);
+  });
+
+  it('starts with no orders when the stored text is damaged', async () => {
+    localStorage.setItem(STORAGE_KEY, '[{"ref": 7}');
+    vi.resetModules();
+    const fresh = await import('./cart');
+    expect(fresh.lastOrders.get()).toEqual([]);
   });
 });
 
@@ -286,17 +510,170 @@ describe('parseLastOrder', () => {
     expect(parse({ ...valid(), lines: [[]] })).toBeNull();
   });
 
-  it('loads a saved order when the page starts', async () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(valid()));
-    vi.resetModules();
-    const fresh = await import('./cart');
-    expect(fresh.lastOrder.get()).toEqual(valid());
+  describe('the optional image of a line', () => {
+    const withImage = (image: unknown) =>
+      parse({ ...valid(), lines: [{ ...line('a', 10), image }] });
+
+    it('accepts a line without an image and a line with an image that has a text src', () => {
+      expect(withImage(undefined)).not.toBeNull();
+      const image = { src: '/img/whey.webp', alt: 'Whey' };
+      expect(withImage(image)?.lines[0]?.image).toEqual(image);
+      expect(withImage({ src: '/img/whey.webp' })).not.toBeNull();
+    });
+
+    it.each([
+      ['an empty object', {}],
+      ['a src that is a number', { src: 5 }],
+      ['a src that is null', { src: null }],
+      ['null', null],
+      ['a string', '/img/whey.webp'],
+      ['a number', 7],
+      ['a list', ['/img/whey.webp']],
+    ])('refuses an image that is %s', (_name, image) => {
+      expect(withImage(image)).toBeNull();
+    });
+  });
+});
+
+describe('migrateLegacyOrder', () => {
+  const legacy = (ref: string, createdAt: number = NOW): LastOrder =>
+    order(ref, createdAt);
+
+  /** A storage that holds the old key as the old store wrote it, and records writes. */
+  function legacyStorage(initial: string | null) {
+    const values = new Map<string, string>();
+    if (initial !== null) values.set(LEGACY_ORDER_KEY, initial);
+    const setItem = vi.fn((key: string, value: string) => {
+      values.set(key, value);
+    });
+    return {
+      values,
+      setItem,
+      getItem: (key: string) => values.get(key) ?? null,
+    };
+  }
+
+  beforeEach(() => {
+    clearCart();
+    lastOrders.set([]);
+    localStorage.removeItem(LEGACY_ORDER_KEY);
   });
 
-  it('starts with no order when the stored text is damaged', async () => {
-    localStorage.setItem(STORAGE_KEY, '{"ref": 7}');
-    vi.resetModules();
-    const fresh = await import('./cart');
-    expect(fresh.lastOrder.get()).toBeNull();
+  it('names the old key', () => {
+    expect(LEGACY_ORDER_KEY).toBe('biofitpro-last-order');
+  });
+
+  it('moves a valid order from the old key into the list and sets the old key to null', () => {
+    const storage = legacyStorage(JSON.stringify(legacy('OLD1', NOW - HOUR)));
+    migrateLegacyOrder(NOW, storage);
+    expect(lastOrders.get()).toEqual([legacy('OLD1', NOW - HOUR)]);
+    expect(storage.values.get(LEGACY_ORDER_KEY)).toBe('null');
+    expect(storedRefs()).toEqual(['OLD1']);
+  });
+
+  it('puts the old order after the orders already in the list', () => {
+    lastOrders.set([legacy('A', NOW), legacy('B', NOW - MINUTE)]);
+    migrateLegacyOrder(
+      NOW,
+      legacyStorage(JSON.stringify(legacy('OLD1', NOW - HOUR))),
+    );
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['A', 'B', 'OLD1']);
+  });
+
+  it('keeps the cap: a full list leaves the old order out', () => {
+    lastOrders.set([legacy('A', NOW), legacy('B', NOW), legacy('C', NOW)]);
+    migrateLegacyOrder(
+      NOW,
+      legacyStorage(JSON.stringify(legacy('OLD1', NOW - HOUR))),
+    );
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('does not add the old order twice when the list already has its reference', () => {
+    lastOrders.set([legacy('SAME', NOW)]);
+    migrateLegacyOrder(
+      NOW,
+      legacyStorage(JSON.stringify(legacy('SAME', NOW - HOUR))),
+    );
+    expect(lastOrders.get()).toEqual([legacy('SAME', NOW - HOUR)]);
+  });
+
+  it('drops a stale old order but still sets the old key to null', () => {
+    const storage = legacyStorage(
+      JSON.stringify(legacy('OLD1', NOW - 24 * HOUR - 1)),
+    );
+    migrateLegacyOrder(NOW, storage);
+    expect(lastOrders.get()).toEqual([]);
+    expect(storage.values.get(LEGACY_ORDER_KEY)).toBe('null');
+  });
+
+  it('keeps an old order that is exactly 24 hours old', () => {
+    migrateLegacyOrder(
+      NOW,
+      legacyStorage(JSON.stringify(legacy('OLD1', NOW - 24 * HOUR))),
+    );
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['OLD1']);
+  });
+
+  it.each([
+    ['text that is not JSON', '{not json'],
+    [
+      'an order with no reference',
+      JSON.stringify({ lines: [], createdAt: NOW }),
+    ],
+    ['a list', JSON.stringify([legacy('OLD1')])],
+    [
+      'an order with a bad line',
+      JSON.stringify({ ...legacy('OLD1'), lines: [{}] }),
+    ],
+  ])('ignores a malformed old value (%s) and clears it', (_name, text) => {
+    lastOrders.set([legacy('A', NOW)]);
+    const storage = legacyStorage(text);
+    migrateLegacyOrder(NOW, storage);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['A']);
+    expect(storage.values.get(LEGACY_ORDER_KEY)).toBe('null');
+  });
+
+  it('does nothing, and writes nothing, when the old key is absent', () => {
+    const storage = legacyStorage(null);
+    migrateLegacyOrder(NOW, storage);
+    expect(lastOrders.get()).toEqual([]);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('does nothing, and writes nothing, when the old key already holds null', () => {
+    const storage = legacyStorage('null');
+    lastOrders.set([legacy('A', NOW)]);
+    migrateLegacyOrder(NOW, storage);
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['A']);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('migrates once: a second call finds the old key at null', () => {
+    const storage = legacyStorage(JSON.stringify(legacy('OLD1', NOW)));
+    migrateLegacyOrder(NOW, storage);
+    lastOrders.set([]);
+    migrateLegacyOrder(NOW, storage);
+    expect(lastOrders.get()).toEqual([]);
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the real localStorage and the current time by default', () => {
+    localStorage.setItem(
+      LEGACY_ORDER_KEY,
+      JSON.stringify(legacy('OLD1', Date.now())),
+    );
+    migrateLegacyOrder();
+    expect(lastOrders.get().map((o) => o.ref)).toEqual(['OLD1']);
+    expect(localStorage.getItem(LEGACY_ORDER_KEY)).toBe('null');
+  });
+
+  it('drops a stale order with the current time by default', () => {
+    localStorage.setItem(
+      LEGACY_ORDER_KEY,
+      JSON.stringify(legacy('OLD1', Date.now() - 25 * HOUR)),
+    );
+    migrateLegacyOrder();
+    expect(lastOrders.get()).toEqual([]);
   });
 });

@@ -140,8 +140,11 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
       'Envía el mensaje en WhatsApp y te confirmamos stock, envío y pago por ese chat.',
     sentReopenLabel: 'Abrir WhatsApp de nuevo',
     sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
-    lastOrderNote: 'Último pedido {ref}',
+    lastOrderNote: 'Último pedido {ref} · {time}',
+    earlierOrderNote: 'Pedido {ref} · {time}',
     lastOrderReopenLabel: 'Abrir en WhatsApp',
+    moreOrdersLabel: 'Ver {count} más',
+    fewerOrdersLabel: 'Ver menos',
   }),
   'product-card': () => ({
     kind: 'product-card',
@@ -246,7 +249,10 @@ describe('settingsSchema, one branch per group', () => {
     'sentReopenLabel',
     'sentRestoreLabel',
     'lastOrderNote',
+    'earlierOrderNote',
     'lastOrderReopenLabel',
+    'moreOrdersLabel',
+    'fewerOrdersLabel',
   ])('requires a cart %s that is not empty', (key) => {
     expect(
       settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,

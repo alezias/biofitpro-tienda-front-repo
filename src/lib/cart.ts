@@ -1,5 +1,5 @@
 /**
- * Client-side cart on nanostores (persisted to localStorage), and the last order sent to WhatsApp.
+ * Client-side cart on nanostores (persisted to localStorage), and the recent orders sent to WhatsApp.
  * Pages render server-side; the cart drawer hydrates on the client.
  */
 import { persistentAtom } from '@nanostores/persistent';
@@ -45,8 +45,14 @@ export interface LastOrder {
   createdAt: number;
 }
 
-/** How long the last order stays available to reopen or restore, in milliseconds (24 hours). */
+/** How long each saved order stays available to reopen or restore, in milliseconds (24 hours). */
 export const LAST_ORDER_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** How far ahead of the clock a saved order may be dated before it counts as invalid (5 minutes). */
+export const ORDER_FUTURE_SKEW_MS = 5 * 60 * 1000;
+
+/** How many orders are kept: a newer one pushes the oldest out. */
+export const MAX_SAVED_ORDERS = 3;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -54,6 +60,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isCartLine(value: unknown): value is CartLine {
   if (!isRecord(value) || !isRecord(value.price)) return false;
+  if (
+    value.image !== undefined &&
+    !(isRecord(value.image) && typeof value.image.src === 'string')
+  ) {
+    return false;
+  }
   return (
     typeof value.variantId === 'string' &&
     typeof value.productHandle === 'string' &&
@@ -65,14 +77,8 @@ function isCartLine(value: unknown): value is CartLine {
   );
 }
 
-/** The last order held by a storage string, or null when the text is not a well-formed order (or holds null). */
-export function parseLastOrder(text: string): LastOrder | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return null;
-  }
+/** The order a parsed value holds, or null when it is not a well-formed order. */
+function toOrder(value: unknown): LastOrder | null {
   if (
     !isRecord(value) ||
     typeof value.ref !== 'string' ||
@@ -85,48 +91,115 @@ export function parseLastOrder(text: string): LastOrder | null {
   return { ref: value.ref, lines: value.lines, createdAt: value.createdAt };
 }
 
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/** One saved order held by a storage string, or null when the text is not a well-formed order. */
+export function parseLastOrder(text: string): LastOrder | null {
+  return toOrder(parseJson(text));
+}
+
 /**
- * The saved order, or null when there is none. It is cleared by saving null, never undefined: the
+ * The saved orders held by a storage string: the well-formed entries in their stored order, no more
+ * than the cap. A bad entry is dropped alone; text that is not a list gives an empty list.
+ */
+export function parseLastOrders(text: string): LastOrder[] {
+  const value = parseJson(text);
+  if (!Array.isArray(value)) return [];
+  return value
+    .map(toOrder)
+    .filter((order): order is LastOrder => order !== null)
+    .slice(0, MAX_SAVED_ORDERS);
+}
+
+/**
+ * The saved orders, newest first. They are cleared by saving an empty list, never undefined: the
  * persistence library deletes the storage key for undefined, and deleting a missing key throws in
  * happy-dom, where every first read of an empty key does it.
  */
-export const lastOrder = persistentAtom<LastOrder | null>(
-  'biofitpro-last-order',
-  null,
-  { encode: JSON.stringify, decode: parseLastOrder },
-);
+export const lastOrders = persistentAtom<LastOrder[]>('biofitpro-orders', [], {
+  encode: JSON.stringify,
+  decode: parseLastOrders,
+});
 
-/** The last order while it is still fresh: sent no more than 24 hours before `now`. */
-export function freshLastOrder(
+/** True while the order is no more than 24 hours old at `now` and not dated more than 5 minutes ahead of it. */
+export function isFreshOrder(order: LastOrder, now: number): boolean {
+  const age = now - order.createdAt;
+  return age <= LAST_ORDER_TTL_MS && age >= -ORDER_FUTURE_SKEW_MS;
+}
+
+/** The saved orders that are still fresh, newest first. */
+export function freshOrders(now: number = Date.now()): LastOrder[] {
+  return lastOrders.get().filter((order) => isFreshOrder(order, now));
+}
+
+/** The saved order with this reference while it is still fresh. */
+export function freshOrderByRef(
+  ref: string,
   now: number = Date.now(),
 ): LastOrder | undefined {
-  const order = lastOrder.get();
-  return order && now - order.createdAt <= LAST_ORDER_TTL_MS
-    ? order
-    : undefined;
+  return freshOrders(now).find((order) => order.ref === ref);
 }
 
-/** Drops a stored last order that is older than 24 hours. */
-export function forgetExpiredOrder(now: number = Date.now()): void {
-  if (lastOrder.get() && !freshLastOrder(now)) lastOrder.set(null);
+/** Drops the saved orders that are stale (or dated in the future). */
+export function forgetExpiredOrders(now: number = Date.now()): void {
+  const fresh = freshOrders(now);
+  if (fresh.length !== lastOrders.get().length) lastOrders.set(fresh);
 }
 
-/** Saves the lines as the last order under `ref`, then empties the cart. */
+/**
+ * Saves the lines as the newest order under `ref`, then empties the cart. The list keeps the newest
+ * three fresh orders; an older order with the same reference is replaced.
+ */
 export function placeOrder(
   lines: readonly CartLine[],
   ref: string,
   now: number = Date.now(),
 ): void {
-  lastOrder.set({ ref, lines: lines.map((l) => ({ ...l })), createdAt: now });
+  const order: LastOrder = {
+    ref,
+    lines: lines.map((l) => ({ ...l })),
+    createdAt: now,
+  };
+  const others = freshOrders(now).filter((o) => o.ref !== ref);
+  lastOrders.set([order, ...others].slice(0, MAX_SAVED_ORDERS));
   clearCart();
 }
 
 /**
- * Puts the last order's lines back in the cart (added to what is there, merging the same variant),
- * then forgets the order. An expired order is forgotten without being restored.
+ * Puts the lines of the order with this reference back in the cart (added to what is there, merging
+ * the same variant), then forgets that order and any stale one. Other fresh orders stay. An expired
+ * or unknown reference restores nothing.
  */
-export function restoreLastOrder(now: number = Date.now()): void {
-  const order = freshLastOrder(now);
+export function restoreLastOrder(ref: string, now: number = Date.now()): void {
+  const order = freshOrderByRef(ref, now);
   if (order) for (const line of order.lines) addLine({ ...line });
-  lastOrder.set(null);
+  lastOrders.set(freshOrders(now).filter((o) => o.ref !== ref));
+}
+
+/** The storage key that held the single last order before the list existed. */
+export const LEGACY_ORDER_KEY = 'biofitpro-last-order';
+
+/**
+ * Moves an order saved under the old single-order key into the list, once: a fresh well-formed one
+ * joins after the newer orders, and the old key is then set to null, so orders placed before the
+ * list existed still show. A malformed old value is cleared and ignored. The old key holds the text
+ * "null" afterwards, never nothing, as the old store wrote it.
+ */
+export function migrateLegacyOrder(
+  now: number = Date.now(),
+  storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage,
+): void {
+  const text = storage.getItem(LEGACY_ORDER_KEY);
+  if (text === null || text === 'null') return;
+  storage.setItem(LEGACY_ORDER_KEY, 'null');
+  const old = parseLastOrder(text);
+  if (!old || !isFreshOrder(old, now)) return;
+  const others = freshOrders(now).filter((o) => o.ref !== old.ref);
+  lastOrders.set([...others, old].slice(0, MAX_SAVED_ORDERS));
 }

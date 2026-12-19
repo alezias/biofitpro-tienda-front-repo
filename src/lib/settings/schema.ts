@@ -232,11 +232,18 @@ const cartSchema = z.object({
     'Label of the small link that puts the sent order back in the cart.',
   ),
   lastOrderNote: text(
-    'Line shown for 24 hours in an empty cart after an order was sent. Placeholder: {ref}, the order reference.',
+    'Row of the newest order sent, shown for 24 hours under the cart buttons. Placeholders: {ref}, the order reference, and {time}, the local hour it was sent.',
+  ),
+  earlierOrderNote: text(
+    'Row of an older order in the expanded list (up to two more, 24 hours each). Placeholders: {ref} and {time}, as in the last-order row.',
   ),
   lastOrderReopenLabel: text(
-    'Label of the link next to the last-order line that opens WhatsApp again.',
+    'Label of the link on each order row that opens WhatsApp again with that order.',
   ),
+  moreOrdersLabel: text(
+    'Button that lists the older orders. Placeholder: {count}, how many there are.',
+  ),
+  fewerOrdersLabel: text('Button that hides the older orders again.'),
 });
 
 /** A count in copy: the text for exactly one, and the text for any other number. */

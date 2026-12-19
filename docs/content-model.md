@@ -508,8 +508,11 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `sentBody` | text | Text under the title and the order reference once the order has been sent. | Pedido enviado: texto |
 | `sentReopenLabel` | text | Label of the button that opens WhatsApp again with the same order message. | Abrir WhatsApp de nuevo |
 | `sentRestoreLabel` | text | Label of the small link that puts the sent order back in the cart. | Recuperar mi carrito |
-| `lastOrderNote` | text | Line shown for 24 hours in an empty cart after an order was sent. Placeholder: `{ref}`, the order reference. | Último pedido |
-| `lastOrderReopenLabel` | text | Label of the link next to the last-order line that opens WhatsApp again. | Abrir en WhatsApp |
+| `lastOrderNote` | text | Row of the newest order sent, shown for 24 hours under the cart buttons, with or without lines in the cart. Placeholders: `{ref}`, the order reference, and `{time}`, the local hour it was sent. | Último pedido |
+| `earlierOrderNote` | text | Row of an older order in the expanded list (up to two more, each kept 24 hours). Placeholders: `{ref}` and `{time}`, as in the last-order row. | Pedido anterior |
+| `lastOrderReopenLabel` | text | Label of the link on each order row that opens WhatsApp again with that order. | Abrir en WhatsApp |
+| `moreOrdersLabel` | text | Button that lists the older orders. Placeholder: `{count}`, how many there are. | Ver más pedidos |
+| `fewerOrdersLabel` | text | Button that hides the older orders again. | Ver menos pedidos |
 
 ### `product-card.yaml` (`kind: "product-card"`): the product card
 
