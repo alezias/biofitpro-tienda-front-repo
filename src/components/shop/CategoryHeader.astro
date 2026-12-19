@@ -4,10 +4,10 @@
  * description and the free-shipping badge. `headingLevel` sets the heading tag (1 on a page); the
  * block is a band of the primary color, with its text in the theme's on-primary color.
  *
- * The `search` slot takes the page's inline search bar. Below the `lg` width the bar is a row of its
- * own above the band. From `lg` it sits in the band's title row, on the right, so the band keeps its
- * height. The band comes first in the markup, so the title is read first and Tab reaches the bar
- * before the chips.
+ * The `search` slot takes the page's inline search bar. Below the `xl` width the bar is a row of its
+ * own above the band. From `xl` it sits in the band's title row, on the right, 320 px wide, so the
+ * band keeps its height and the longest titles still fit beside the badge. The band comes first in
+ * the markup, so the title is read first and Tab reaches the bar before the chips.
  */
 interface Props {
   title: string;
@@ -23,11 +23,11 @@ const Heading = `h${headingLevel}` as 'h1' | 'h2' | 'h3';
 const hasSearch = Astro.slots.has('search');
 ---
 
-<div class:list={['grid grid-cols-1 gap-5', className]}>
+<div class:list={['grid grid-cols-1 gap-3', className]}>
   <header
     class:list={[
       'flex flex-col gap-5 rounded-card bg-primary px-6 py-7 text-on-primary sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-10',
-      hasSearch && 'col-start-1 row-start-2 lg:row-start-1 lg:pr-[26rem]',
+      hasSearch && 'col-start-1 row-start-2 xl:row-start-1 xl:pr-94',
     ]}
   >
     <div class="min-w-0">
@@ -47,7 +47,7 @@ const hasSearch = Astro.slots.has('search');
   </header>
   {
     hasSearch && (
-      <div class="col-start-1 row-start-1 lg:mb-10 lg:mr-10 lg:w-90 lg:justify-self-end lg:self-end">
+      <div class="col-start-1 row-start-1 xl:mb-10 xl:mr-10 xl:w-80 xl:justify-self-end xl:self-end">
         <slot name="search" />
       </div>
     )

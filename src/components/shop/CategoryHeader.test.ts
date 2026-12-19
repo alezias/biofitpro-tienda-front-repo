@@ -69,7 +69,7 @@ describe('CategoryHeader without a search bar', () => {
   it('is the band in a one-column grid, with no row placement', async () => {
     const html = await renderHeader(false, 'mt-5');
     expect(openingTag(html, /^<div/)).toBe(
-      '<div class="grid grid-cols-1 gap-5 mt-5">',
+      '<div class="grid grid-cols-1 gap-3 mt-5">',
     );
     expect(openingTag(html, /^<header/)).toBe(
       '<header class="flex flex-col gap-5 rounded-card bg-primary px-6 py-7 text-on-primary sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-10">',
@@ -82,10 +82,10 @@ describe('CategoryHeader with the search bar in its slot', () => {
   it('puts the band in the second row on a phone and the bar in the first', async () => {
     const html = await renderHeader(true, 'mt-5');
     expect(openingTag(html, /^<header/)).toBe(
-      '<header class="flex flex-col gap-5 rounded-card bg-primary px-6 py-7 text-on-primary sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-10 col-start-1 row-start-2 lg:row-start-1 lg:pr-[26rem]">',
+      '<header class="flex flex-col gap-5 rounded-card bg-primary px-6 py-7 text-on-primary sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-10 col-start-1 row-start-2 xl:row-start-1 xl:pr-94">',
     );
     expect(openingTag(html, /col-start-1 row-start-1/)).toBe(
-      '<div class="col-start-1 row-start-1 lg:mb-10 lg:mr-10 lg:w-90 lg:justify-self-end lg:self-end">',
+      '<div class="col-start-1 row-start-1 xl:mb-10 xl:mr-10 xl:w-80 xl:justify-self-end xl:self-end">',
     );
   });
 

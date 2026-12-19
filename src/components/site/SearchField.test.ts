@@ -78,4 +78,16 @@ describe('SearchField', () => {
     expect(clear).toMatch(/ hidden[ >]/);
     expect(html.match(/data-search-input/g)).toHaveLength(1);
   });
+
+  it('has no Esc hint in the inline bar, and its input pads for the clear button only once it has text', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SearchField, {
+      props: { idPrefix: 'shop-search', inline: true },
+    });
+    expect(html).not.toContain('<kbd');
+    const input = openingTag(html, /^<input /);
+    expect(input).toContain('pr-4 [&amp;:not(:placeholder-shown)]:pr-14">');
+    expect(input).not.toContain('pointer-fine');
+    expect(openingTag(html, /data-search-clear/)).toMatch(/ hidden[ >]/);
+  });
 });
