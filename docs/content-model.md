@@ -439,6 +439,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `defaultTitle` | text | Browser-tab title of pages that set none. Placeholder: `{store}`. | Título por defecto |
 | `defaultDescription` | text | Search and share text of pages that set none. | Descripción por defecto |
 | `shareImageAlt` | text | Text that describes the default share image (`src/assets/site/share-image.jpg`), for screen readers and link previews. | Texto alternativo de la imagen para compartir |
+| `newTabHint` | text | Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab (the Button with `external`, the footer's WhatsApp, Instagram and TikTok links, and the contact cards). It is not shown on the page. | Aviso de pestaña nueva |
 
 ### `announcement.yaml` (`kind: "announcement"`): the bar above the header
 

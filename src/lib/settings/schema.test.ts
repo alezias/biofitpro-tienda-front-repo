@@ -61,6 +61,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     defaultDescription:
       'Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde Quito, Ecuador.',
     shareImageAlt: 'Logotipo de BioFitPro en Quito',
+    newTabHint: '(se abre en una pestaña nueva)',
   }),
   announcement: () => ({
     kind: 'announcement',
@@ -233,6 +234,7 @@ describe('settingsSchema, one branch per group', () => {
 
   it.each([
     ['site', 'name'],
+    ['site', 'newTabHint'],
     ['cart', 'checkoutLabel'],
     ['product-card', 'ariaAdd'],
     ['header', 'skipLabel'],
