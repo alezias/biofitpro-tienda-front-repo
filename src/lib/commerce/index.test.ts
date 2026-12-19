@@ -16,8 +16,8 @@ const whatsappEntry = () => ({
       '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
     orderStatusDetailHeading: 'Detalle del pedido:',
     greetingTemplate: '¡Hola BioFitPro! Quiero hacer un pedido.',
-    lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
-    lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
+    lineTemplate: '- {qty} × {title} ({variant}) — {lineTotal} · {sku}',
+    lineTemplateNoVariant: '- {qty} × {title} — {lineTotal} · {sku}',
     totalTemplate: 'Total: {total}',
     shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
     shippingPendingNote: 'Envío: se confirma por WhatsApp',
@@ -65,7 +65,6 @@ describe('commerce provider', () => {
     expect(decodeURIComponent(url.split('?text=')[1] as string)).toBe(
       [
         '¡Hola BioFitPro! Quiero hacer este pedido:',
-        '',
         'Total: $0.00',
         '¡Gracias!',
       ].join('\n'),

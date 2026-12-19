@@ -222,7 +222,7 @@ export function homeSchema(image: ImageFactory) {
         'Button of each combo card; it opens WhatsApp with an order for that combo.',
       ),
       orderTemplate: text(
-        'One-line order that opens in WhatsApp. {title}, {sku} and {price} are filled in with the combo.',
+        'One-line order that opens in WhatsApp. {title}, {price} and {sku} are filled in with the combo. The code goes last, in brackets, without the word SKU.',
       ),
     })
     .describe('Combos: the products flagged as combos.');

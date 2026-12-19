@@ -92,7 +92,7 @@ like the shell copy:
   are used). While it is empty, Checkout shows `missingPhoneMessage` instead of opening WhatsApp.
 - `header`, `footer`: first and last lines of the message.
 - `lineTemplate`: one line per cart item, with `{qty}` `{title}` `{variant}` `{sku}`
-  `{unitPrice}` `{lineTotal}`. `lineTemplateNoVariant` replaces it for single-variant
+  `{unitPrice}` `{lineTotal}`. Each line starts with `- ` and ends with the code, without the word SKU. `lineTemplateNoVariant` replaces it for single-variant
   products (variant "Default").
 - `totalTemplate`: the order total, `{total}`.
 
@@ -100,10 +100,8 @@ With the defaults, a cart of two M tees and one cable set gives:
 
 ```
 Hi! I'd like to order:
-
-• 2 × Ship It Tee (M) — SKU NJX-APP-001-M — $64.00
-• 1 × Cable Taco Set — SKU NJX-DSK-003 — $19.00
-
+- 2 × Ship It Tee (M) — $64.00 · NJX-APP-001-M
+- 1 × Cable Taco Set — $19.00 · NJX-DSK-003
 Total: $83.00
 Thanks!
 ```

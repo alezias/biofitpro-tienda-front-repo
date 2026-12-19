@@ -70,13 +70,13 @@ const whatsappSchema = z.object({
   orderStatusDetailHeading: z
     .string()
     .describe(
-      'Line above the items in the message that asks about a past order. May be empty.',
+      'Line above the items in the message that asks about a past order, with one blank line above it. May be empty: the items then follow the first line.',
     ),
   greetingTemplate: text(
     'Opening text of the WhatsApp button on the home page. No placeholders.',
   ),
   lineTemplate: text(
-    'One line per item of the order. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}.',
+    'One line per item of the order. Starts with "- " (a list item in WhatsApp) and ends with the code. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}.',
   ),
   lineTemplateNoVariant: text(
     'Same as the item line, for products without variants (no {variant}).',

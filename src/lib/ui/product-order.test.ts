@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { OrderProduct } from '../catalog/variant';
+import { whatsappTextUrl } from '../checkout/whatsapp';
 import type { WhatsAppSettings } from '../settings/schema';
 import { initProductOrder } from './product-order';
 
@@ -12,8 +13,8 @@ const WHATSAPP: WhatsAppSettings = {
     '¡Hola BioFitPro! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.',
   orderStatusDetailHeading: 'Detalle del pedido:',
   greetingTemplate: 'Hola',
-  lineTemplate: '• {qty} × {title} ({variant}) — SKU {sku} — {lineTotal}',
-  lineTemplateNoVariant: '• {qty} × {title} — SKU {sku} — {lineTotal}',
+  lineTemplate: '- {qty} × {title} ({variant}) — {lineTotal} · {sku}',
+  lineTemplateNoVariant: '- {qty} × {title} — {lineTotal} · {sku}',
   totalTemplate: 'Total: {total}',
   shippingFreeNote: 'Envío gratis',
   shippingPendingNote: 'Envío por confirmar',
@@ -116,7 +117,7 @@ describe('initProductOrder', () => {
     expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
     expect(el(root, '[data-quantity] output').textContent).toBe('1');
     expect(messageOf(root)).toBe(
-      'Hola\n\n• 1 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $45.00\n\nTotal: $45.00\nGracias',
+      'Hola\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nTotal: $45.00\nGracias',
     );
     expect(cartLineOf(root)).toEqual({
       variantId: 'v-choc',
@@ -128,6 +129,21 @@ describe('initProductOrder', () => {
       price: { amount: 45, currency: 'USD' },
       quantity: 1,
     });
+  });
+
+  it('links to WhatsApp with the exact order message, built by the checkout link builder', () => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP);
+    expect(
+      el<HTMLAnchorElement>(root, '[data-order-whatsapp] a').getAttribute(
+        'href',
+      ),
+    ).toBe(
+      whatsappTextUrl(
+        '593986424406',
+        'Hola\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nTotal: $45.00\nGracias',
+      ),
+    );
   });
 
   it('moves the choice, the price, the pressed chip and the message to the picked variant', () => {
@@ -143,7 +159,7 @@ describe('initProductOrder', () => {
       el(root, '[data-variant-id="v-choc"]').getAttribute('aria-pressed'),
     ).toBe('false');
     expect(messageOf(root)).toBe(
-      'Hola\n\n• 1 × Whey Protein (Vainilla) — SKU BFP-PRO-001-VAIN — $38.00\n\nTotal: $38.00\nGracias',
+      'Hola\n- 1 × Whey Protein (Vainilla) — $38.00 · BFP-PRO-001-VAIN\nTotal: $38.00\nGracias',
     );
   });
 
@@ -162,7 +178,7 @@ describe('initProductOrder', () => {
     el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
     expect(el(root, '[data-quantity] output').textContent).toBe('3');
     expect(messageOf(root)).toBe(
-      'Hola\n\n• 3 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $135.00\n\nTotal: $135.00\nGracias',
+      'Hola\n- 3 × Whey Protein (Chocolate) — $135.00 · BFP-PRO-001-CHOC\nTotal: $135.00\nGracias',
     );
     expect(cartLineOf(root)).toMatchObject({
       variantId: 'v-choc',
@@ -217,7 +233,7 @@ describe('initProductOrder', () => {
     const root = mountOrderBox();
     initProductOrder(root);
     expect(messageOf(root)).toBe(
-      'Hola\n\n• 1 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $45.00\n\nTotal: $45.00\nGracias',
+      'Hola\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nTotal: $45.00\nGracias',
     );
   });
 
@@ -297,7 +313,7 @@ describe('initProductOrder', () => {
       el(root, '[data-variant-id="v-oreo"]').getAttribute('aria-pressed'),
     ).toBe('false');
     expect(messageOf(root)).toBe(
-      'Hola\n\n• 1 × Whey Protein (Vainilla) — SKU BFP-PRO-001-VAIN — $38.00\n\nTotal: $38.00\nGracias',
+      'Hola\n- 1 × Whey Protein (Vainilla) — $38.00 · BFP-PRO-001-VAIN\nTotal: $38.00\nGracias',
     );
   });
 
@@ -321,7 +337,7 @@ describe('initProductOrder', () => {
     expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
     expect(el(root, '[data-quantity] output').textContent).toBe('2');
     expect(messageOf(root)).toBe(
-      'Hola\n\n• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $90.00\n\nTotal: $90.00\nGracias',
+      'Hola\n- 2 × Whey Protein (Chocolate) — $90.00 · BFP-PRO-001-CHOC\nTotal: $90.00\nGracias',
     );
   });
 
@@ -356,7 +372,7 @@ describe('initProductOrder', () => {
     el<HTMLButtonElement>(root, '[data-quantity] button:first-of-type').click();
     expect(el(root, '[data-quantity] output').textContent).toBe('2');
     expect(messageOf(root)).toBe(
-      'Hola\n\n• 2 × Whey Protein (Chocolate) — SKU BFP-PRO-001-CHOC — $90.00\n\nTotal: $90.00\nGracias',
+      'Hola\n- 2 × Whey Protein (Chocolate) — $90.00 · BFP-PRO-001-CHOC\nTotal: $90.00\nGracias',
     );
     expect(cartLineOf(root)).toMatchObject({ quantity: 2 });
   });
