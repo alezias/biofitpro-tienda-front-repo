@@ -184,6 +184,22 @@ describe('syncThemeToggle', () => {
     syncThemeToggle(button, 'light');
     expect(button.getAttribute('aria-label')).toBe('Activar modo oscuro');
   });
+
+  it.each([
+    ['only the sun', '<svg data-icon-sun></svg>'],
+    ['only the moon', '<svg data-icon-moon></svg>'],
+    ['no icon', ''],
+  ])(
+    'does not need both icons: a button with %s still gets its label',
+    (_name, icons) => {
+      const button = document.createElement('button');
+      button.innerHTML = icons;
+      button.dataset.labelLight = 'Activar modo claro';
+      button.dataset.labelDark = 'Activar modo oscuro';
+      expect(() => syncThemeToggle(button, 'dark')).not.toThrow();
+      expect(button.getAttribute('aria-label')).toBe('Activar modo claro');
+    },
+  );
 });
 
 describe('bindThemeToggles', () => {

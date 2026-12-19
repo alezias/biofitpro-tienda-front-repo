@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  initTouchPrefetch,
   type IntersectionObserverFactory,
+  initTouchPrefetch,
   NO_HOVER_QUERY,
   TOUCH_PREFETCH_SELECTOR,
 } from './touch-prefetch';
@@ -99,6 +99,25 @@ describe('initTouchPrefetch', () => {
     expect(() =>
       initTouchPrefetch(prefetch, { Observer: null, noHover: true }),
     ).not.toThrow();
+    expect(prefetch).not.toHaveBeenCalled();
+  });
+
+  it('uses the browser IntersectionObserver when no Observer is given', () => {
+    document.body.innerHTML = MARKUP;
+    const { Observer, state } = fakeObserver();
+    vi.stubGlobal('IntersectionObserver', Observer);
+    const prefetch = vi.fn();
+    initTouchPrefetch(prefetch, { noHover: true });
+    expect(state.observed.map((el) => el.id)).toEqual(['c1', 'c2']);
+    state.callback?.([entry(state.observed[0]!, true)]);
+    expect(prefetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing without an Observer option when the browser has none', () => {
+    document.body.innerHTML = MARKUP;
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const prefetch = vi.fn();
+    expect(() => initTouchPrefetch(prefetch, { noHover: true })).not.toThrow();
     expect(prefetch).not.toHaveBeenCalled();
   });
 

@@ -38,6 +38,22 @@ describe('currentNavHref', () => {
   ])('marks no link for %s', (path) => {
     expect(currentNavHref(path, NAV_HREFS)).toBeUndefined();
   });
+
+  it('keeps the longer of two covering links, whichever is listed first', () => {
+    expect(
+      currentNavHref('/tienda/combos/', [routes.combos(), routes.shop()]),
+    ).toBe('/tienda/combos/');
+    expect(
+      currentNavHref('/tienda/combos/', [routes.shop(), routes.combos()]),
+    ).toBe('/tienda/combos/');
+  });
+
+  it('keeps the first of two equally long links that both cover the page', () => {
+    // Same length, both cover: "/product" is the start of "/producto/", which the shop section covers.
+    expect(currentNavHref('/producto/x/', ['/tienda/', '/product'])).toBe(
+      '/tienda/',
+    );
+  });
 });
 
 describe('routes', () => {
