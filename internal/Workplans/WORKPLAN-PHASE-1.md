@@ -433,6 +433,12 @@ Why: more room for the product list in the cart drawer (about 3 rows instead of 
   - One count rule for every screen: the table lists the newest 3 fresh orders that are not the one on the sent panel. Storage keeps 4 (`MAX_SAVED_ORDERS` 3 to 4: the one just sent plus 3 earlier); a shown-rows constant of 3. Each order still expires 24 h after it was sent. Restore removes only the sent order.
   - Tests: the count rule (0 to 5 orders, in the sent view and the normal view, the sent one never listed, never more than 3 rows), summary truncation, toggle only with 2+ rows, restore position and behaviour unchanged.
   - Screenshots at 360x640 (sent with 3 earlier orders, collapsed and expanded), 390x844, 1440.
+- **16.4a Roomier cart rows** · S, Haiku xhigh or Sonnet, owner merges (cart) · after 16.3a (merged) · files: `cart-view.ts` (+test: the `lineHtml` snapshot strings pin the photo and button classes). Owner, 2026-12-19, after a visual check: 4 rows show now and the 24 px picker feels cramped; 3 to 3.5 rows is fine. These sizes replace 16.2a's row numbers.
+  - Quantity picker 32 px tall (the height of the Vaciar pill): − and + buttons `h-8 min-w-9` (36x32 tap area), the count unchanged (`min-w-6`, 14 px). The unit price hint and line total stay on the picker's row, vertically centred.
+  - Photo 60 to 76 px (`size-19`, same rounding), about the height of the text block (name, flavor, `mt-1`, picker: about 78 px), so rows with a flavor are not taller because of the photo.
+  - Row padding `py-2` to `py-2.5`. Row about 98 px (about 96 without a flavor line); the gap stays 12 px. Name, flavor and font sizes unchanged.
+  - Row budget: where 4 rows fit today (rows about 84-86 px), about 3.5 fit after; at 360x640 with no past orders, at least 2.5. Do not shrink anything else to win rows back.
+  - Screenshots at 360x640 (3 products, one x2, one without a flavor), 390x844 and 1440, light and dark; the unit price hint still truncates instead of wrapping at 360.
 
 ### Wave 17: product page, sticky order buttons and photo zoom (owner, 2026-12-19; Architect mockup)
 
