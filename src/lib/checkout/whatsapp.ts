@@ -44,7 +44,7 @@ export function whatsappTextUrl(phone: string, text: string): string {
  * `shipping` adds the free-shipping line before the total: the free note with the threshold when the
  * subtotal reaches it, the pending note below it. Without `shipping` the message has no shipping line.
  * `ref` is the order reference: the message gets the `orderRefTemplate` line after the header, unless
- * there is no reference or the template is empty.
+ * there is no reference. An empty template gives a blank line, which the blank-line filter below drops.
  */
 export function whatsappOrderMessage(
   lines: CartLine[],
@@ -86,9 +86,7 @@ export function whatsappOrderMessage(
       ]
     : [];
   const refLines =
-    ref !== undefined && settings.orderRefTemplate !== ''
-      ? [fill(settings.orderRefTemplate, { ref })]
-      : [];
+    ref !== undefined ? [fill(settings.orderRefTemplate, { ref })] : [];
   return [
     settings.header,
     ...refLines,
