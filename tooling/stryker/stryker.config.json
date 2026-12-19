@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-  "_comment": "Docs: https://stryker-mutator.io/docs/stryker-js/configuration/. The exclusions mirror coverage.exclude in vitest.config.ts. Run through scripts/stryker-changed.ts, never npx stryker run.",
+  "_comment": "Docs: https://stryker-mutator.io/docs/stryker-js/configuration/. The exclusions name the same files as coverage.exclude in vitest.config.ts (tests, declaration files and src/content.config.ts), but each list is written by hand, so change both together. Run through scripts/stryker-changed.ts, never npx stryker run.",
   "packageManager": "npm",
   "mutate": [
     "src/**/*.ts",

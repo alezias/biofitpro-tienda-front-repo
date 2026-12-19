@@ -88,6 +88,8 @@ const currentHref = currentNavHref(
     backdrop: document.getElementById('nav-backdrop'),
     trigger: document.getElementById('nav-button'),
     openClass: 'nav-open',
+    // Focus starts on the close button, as the cart drawer's does. Without it, focus would go to the logo link.
+    initialFocus: document.getElementById('nav-close'),
   });
   document.getElementById('nav-close')?.addEventListener('click', nav.close);
 

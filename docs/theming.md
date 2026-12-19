@@ -29,6 +29,11 @@ The source of the BioFitPro look is `docs/handoff/design-system/biofitpro-theme.
 
 Some names in `@theme` are template names, re-pointed to the brand: `--color-paper`, `--color-tile`, `--color-muted`, `--color-pine`, `--color-pine-deep` and `--color-pine-soft`. Components use them (for example `bg-paper`, `bg-tile`, `text-muted`), so keep them and point them at the right brand values in both blocks.
 
+### Colors for one state
+
+- `--color-on-lime`: the ink on the lime fill of the header's cart button (`Header.astro`). It stays dark in both themes, because `text-ink` turns light in dark mode.
+- `--color-primary-tint-strong`: the hover fill of the category chips, the category tiles and the product card's choose button, one step deeper than `--color-primary-soft`. Primary-hover text on it stays above 4.5:1 in light, and primary-hover and ink-muted text stay above 4.5:1 in dark.
+
 ## Dark theme
 
 `.dark` re-maps the same token names, so each light token needs a dark value. A visitor picks the theme; the operating system's setting is not read. `Layout.astro` restores the choice before the page paints, and `src/lib/ui/theme.ts` does the same read for the toggle, so the two must change together. The logo is dark on a transparent background, so in dark mode `global.css` gives it a light halo: the `.dark img[data-logo]` rule dims it like other images and adds a soft drop shadow in `--color-on-inverse`. The `data-logo` attribute is on the logo in `Header.astro` and `NavDrawer.astro`.
@@ -45,9 +50,7 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 
 ## Category accents and icons
 
-## Category accents and icons
-
-- The accent is a content field. Its values are fixed by the schema (`src/lib/commerce/schema.ts`): `default`, `kids`, `fem`, `masc`. Each accent has a color token pair: `--color-cat-kids` and `-soft`, and so on. `CategoryChip.astro` and `CategoryTiles.astro` map the accent to the tokens.
+- The accent is a content field. Its values are fixed by the schema (`src/lib/commerce/schema.ts`): `default`, `kids`, `fem`, `masc`. Each accent has a color token pair: `--color-cat-kids` and `-soft`, and so on. `CategoryTiles.astro` maps the accent to the tokens.
 - The icon is a content field too. Its values are the names in `ICON_NAMES` (`src/lib/commerce/icons.ts`): dumbbell, bolt, flame, curves, capsule, heart, shield, smile and leaf. `leaf` is the default. Each name has a drawing in `src/components/icons/icon-paths.ts`; `icon-paths.test.ts` fails when a name has none.
 
 ## Rebrand for another client

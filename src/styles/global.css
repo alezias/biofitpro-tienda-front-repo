@@ -76,7 +76,7 @@
   --color-cat-masc: #364292;
   --color-cat-masc-soft: #b7c2ef;
 
-  /* njX template names, re-pointed so existing components pick up the brand */
+  /* Names from the starter template's palette, kept for the components that use them and pointed at the brand */
   --color-paper: #f7f8f2;
   --color-tile: #eef2e6;
   --color-muted: #5b6656;
