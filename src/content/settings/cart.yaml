@@ -10,7 +10,10 @@ ariaIncrease: "Aumentar cantidad"
 emptyLine1: "Tu carrito está vacío."
 emptyLine2: "Envío gratis desde {threshold}."
 freeShippingDone: "¡Genial! Tu envío es gratis"
-freeShippingRemaining: "Te faltan {remaining} para envío gratis"
+freeShippingRemaining: "Faltan {remaining} para envío gratis"
+unitPriceLabel: "{price} c/u"
+showSubtotal: false
+showPaymentNote: true
 subtotalLabel: "Subtotal"
 shippingLabel: "Envío"
 shippingFreeValue: "Gratis"

@@ -26,6 +26,10 @@ export interface CartViewOptions {
   sentRef?: string;
   /** True while the older orders are listed. It is not saved: the drawer starts collapsed. */
   ordersExpanded?: boolean;
+  /** Whether the Subtotal row shows above Shipping and Total (a cart setting). */
+  showSubtotal: boolean;
+  /** Whether the payment note shows under the Total (a cart setting). */
+  showPaymentNote: boolean;
 }
 
 /** What the cart shows in its header, bar and totals, computed from the lines. */
@@ -63,6 +67,25 @@ function shippingBarText(totals: CartTotals, copy: CartCopy): string {
       });
 }
 
+/** The photo of a line: 60 px, or a plain tile of the same size when the line has no image. */
+function lineImageHtml(line: CartLine): string {
+  return line.image
+    ? `<img src="${escapeHtml(line.image.src)}" alt="" class="size-15 shrink-0 rounded-lg bg-tile object-cover" />`
+    : '<span class="size-15 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>';
+}
+
+/**
+ * The price of one unit, lighter and smaller, right after the name: only for two or more units, where
+ * the line total alone does not say it. It starts with a space so it can wrap to its own line; the
+ * drawer hides it when it would (see `hideUnitPricesThatDoNotFit`).
+ */
+function unitPriceHtml(line: CartLine, copy: CartCopy): string {
+  if (line.quantity < 2) return '';
+  const price = formatMoney(line.price.amount, line.price.currency);
+  const label = escapeHtml(fill(copy.unitPriceLabel, { price }));
+  return ` <span data-unit-price class="whitespace-nowrap text-[12px] font-normal text-ink-muted">${label}</span>`;
+}
+
 /** One cart line as markup: thumbnail, title, variant, stepper, line total and a remove button. */
 export function lineHtml(line: CartLine, copy: CartCopy): string {
   const title = escapeHtml(line.title);
@@ -70,27 +93,53 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
   const money = escapeHtml(
     formatMoney(line.price.amount * line.quantity, line.price.currency),
   );
-  const image = line.image
-    ? `<img src="${escapeHtml(line.image.src)}" alt="" class="size-20 shrink-0 rounded-xl bg-tile object-cover" />`
-    : '<span class="size-20 shrink-0 rounded-xl bg-tile" aria-hidden="true"></span>';
   const remove = escapeHtml(fill(copy.ariaRemove, { title: line.title }));
   return `
-    <div class="relative flex gap-4 border-b border-line py-4" data-line="${escapeHtml(line.variantId)}">
-      ${image}
+    <div class="relative flex gap-3 border-b border-line py-2" data-line="${escapeHtml(line.variantId)}">
+      ${lineImageHtml(line)}
       <div class="min-w-0 flex-1 pr-8">
-        <p class="text-[15px] font-semibold">${title}</p>
+        <p class="text-[15px] font-semibold"><span data-line-name>${title}</span>${unitPriceHtml(line, copy)}</p>
         ${variant ? `<p class="text-[13px] text-ink-muted">${variant}</p>` : ''}
-        <div class="mt-2 flex w-fit items-center rounded-full border border-line">
-          <button type="button" class="px-3 py-1 text-ink-muted hover:text-ink" data-qty="-1" aria-label="${escapeHtml(copy.ariaDecrease)}">−</button>
+        <div class="mt-1 flex w-fit items-center rounded-full border border-line">
+          <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="${escapeHtml(copy.ariaDecrease)}">−</button>
           <span class="min-w-6 text-center text-[14px]">${line.quantity}</span>
-          <button type="button" class="px-3 py-1 text-ink-muted hover:text-ink" data-qty="1" aria-label="${escapeHtml(copy.ariaIncrease)}">+</button>
+          <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="${escapeHtml(copy.ariaIncrease)}">+</button>
         </div>
       </div>
       <p class="self-end text-[15px] font-bold">${money}</p>
-      <button type="button" class="absolute right-0 top-3 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="${remove}">
+      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="${remove}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>`;
+}
+
+/** True when a unit price that starts at `hintTop` sits on the line where the name ends (`nameLastLineBottom`), not on a line below it. */
+export function unitPriceFitsNameLine(
+  hintTop: number,
+  nameLastLineBottom: number,
+): boolean {
+  return hintTop < nameLastLineBottom;
+}
+
+/**
+ * Hides each unit price that wrapped to a line of its own, so a row never gets taller for it. It
+ * shows them all first and measures the laid-out boxes, so it also works again after a resize. It
+ * only toggles `hidden` on the hint, never changes the text, so it cannot trigger itself.
+ */
+export function hideUnitPricesThatDoNotFit(root: ParentNode): void {
+  for (const hint of root.querySelectorAll<HTMLElement>('[data-unit-price]')) {
+    hint.hidden = false;
+    const boxes = hint.parentElement
+      ?.querySelector('[data-line-name]')
+      ?.getClientRects();
+    const last = boxes?.[boxes.length - 1];
+    if (last) {
+      hint.hidden = !unitPriceFitsNameLine(
+        hint.getBoundingClientRect().top,
+        last.bottom,
+      );
+    }
+  }
 }
 
 /** The empty-cart message. `compact` trims its padding, so the recent orders fit under it on a short screen. */
@@ -248,6 +297,8 @@ export function renderCart(
     ? copy.shippingFreeValue
     : copy.shippingPendingValue;
   byId(doc, 'cart-total').textContent = money;
+  byId(doc, 'cart-subtotal-row').hidden = !options.showSubtotal;
+  byId(doc, 'cart-payment-note').hidden = !options.showPaymentNote;
 
   (byId(doc, 'cart-checkout') as HTMLButtonElement).disabled = empty;
 
@@ -266,6 +317,7 @@ export function renderCart(
   byId(doc, 'cart-live').textContent = sentOrder
     ? `${copy.sentTitle} ${sentOrder.ref}`
     : '';
+  if (!sentView) hideUnitPricesThatDoNotFit(byId(doc, 'cart-lines'));
 
   renderOrders(
     doc,

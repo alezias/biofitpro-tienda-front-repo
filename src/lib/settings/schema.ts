@@ -211,8 +211,21 @@ const cartSchema = z.object({
     'Free-shipping bar once the subtotal reaches the threshold.',
   ),
   freeShippingRemaining: text(
-    'Free-shipping bar below the threshold. Placeholder: {remaining}, the money still missing.',
+    'Free-shipping bar below the threshold, short enough to share one line with the bar on a phone. Placeholder: {remaining}, the money still missing.',
   ),
+  unitPriceLabel: text(
+    "Price of one unit, shown after the name of a line with two or more units, and only when it fits on the name's last line. Placeholder: {price}, for example $24.99.",
+  ),
+  showSubtotal: z
+    .boolean()
+    .describe(
+      'Show the Subtotal row above Shipping and Total. Off by default: shipping is not added, so the Total is the same amount.',
+    ),
+  showPaymentNote: z
+    .boolean()
+    .describe(
+      'Show the payment note right under the Total (not on the sent screen).',
+    ),
   subtotalLabel: text('Label of the subtotal.'),
   shippingLabel: text('Label of the shipping row.'),
   shippingFreeValue: text('Shipping value from the threshold on.'),
@@ -223,7 +236,7 @@ const cartSchema = z.object({
     'Label of the button that closes the cart and keeps shopping.',
   ),
   paymentNote: text(
-    'Payment note under the buttons. Placeholder: {surcharge}, the card surcharge in percent.',
+    'Payment note under the Total, in small print. Shown when showPaymentNote is on. Placeholder: {surcharge}, the card surcharge in percent.',
   ),
   checkoutPreparing: text('Button text while a hosted checkout loads.'),
   checkoutFailedPrefix: text('Text before the error when the checkout fails.'),
