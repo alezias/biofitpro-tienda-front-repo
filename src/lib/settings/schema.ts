@@ -70,7 +70,7 @@ const whatsappSchema = z.object({
   orderStatusDetailHeading: z
     .string()
     .describe(
-      'Line above the items in the message that asks about a past order. May be empty.',
+      'Line above the items in the message that asks about a past order, with one blank line above it. May be empty: the items then follow the first line.',
     ),
   greetingTemplate: text(
     'Opening text of the WhatsApp button on the home page. No placeholders.',

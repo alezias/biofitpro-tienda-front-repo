@@ -381,6 +381,7 @@ describe('orderStatusMessage', () => {
     expect(orderStatusMessage(order(), settings)).toBe(
       [
         '¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del 19/12 a las 11:05. No es un pedido nuevo.',
+        '',
         'Detalle del pedido:',
         '- 2 × Whey Protein (Chocolate) — $56.00 · BFP-PRO-001-CHOC',
         '- 1 × Creatina — $19.00 · BFP-CRE-001',
@@ -441,10 +442,12 @@ describe('orderStatusMessage', () => {
     );
   });
 
-  it('writes no blank line, with the heading right after the first line', () => {
+  it('writes exactly one blank line, between the question and the detail heading', () => {
     const rows = orderStatusMessage(order(), settings).split('\n');
-    expect(rows[1]).toBe('Detalle del pedido:');
-    expect(rows.filter((l) => l.trim() === '')).toEqual([]);
+    expect(rows[0]).toContain('No es un pedido nuevo.');
+    expect(rows[1]).toBe('');
+    expect(rows[2]).toBe('Detalle del pedido:');
+    expect(rows.filter((l) => l.trim() === '')).toEqual(['']);
   });
 
   it('leaves the heading out when it is empty, and the items follow the first line directly', () => {
@@ -492,7 +495,7 @@ describe('orderStatusMessage', () => {
       { ref: 'R1', lines: [], createdAt: at(1, 1, 1, 1) },
       settings,
     );
-    expect(text.split('\n').slice(1)).toEqual([
+    expect(text.split('\n').slice(2)).toEqual([
       'Detalle del pedido:',
       'Total: $0.00',
       '¡Gracias!',
@@ -520,6 +523,8 @@ describe('message layout', () => {
       { ref: 'BF-1219-K7QX', lines, createdAt: at },
       { ...settings, orderStatusDetailHeading: heading, footer },
     );
+  const blanks = (text: string) =>
+    text.split('\n').filter((l) => l.trim() === '');
 
   it('writes the order message with the first item and the last total on the first and last line', () => {
     expect(
@@ -550,14 +555,22 @@ describe('message layout', () => {
     );
   });
 
-  it('never writes a blank line in either message', () => {
-    const texts = [
-      whatsappOrderMessage(lines, settings, { threshold: 30 }, 'BF-1219-K7QX'),
-      status('Detalle del pedido:', '¡Gracias!'),
-    ];
-    for (const text of texts) {
-      expect(text.split('\n').filter((l) => l.trim() === '')).toEqual([]);
-    }
+  it('writes no blank line in the order message, and exactly one in the status message', () => {
+    expect(
+      blanks(
+        whatsappOrderMessage(
+          lines,
+          settings,
+          { threshold: 30 },
+          'BF-1219-K7QX',
+        ),
+      ),
+    ).toEqual([]);
+    expect(blanks(status('Detalle del pedido:', '¡Gracias!'))).toEqual(['']);
+  });
+
+  it('writes no blank line in the status message when the heading is empty', () => {
+    expect(blanks(status('', '¡Gracias!'))).toEqual([]);
   });
 
   it('never writes the old bullet or the word SKU in either message', () => {

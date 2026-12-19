@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { OrderProduct } from '../catalog/variant';
+import { whatsappTextUrl } from '../checkout/whatsapp';
 import type { WhatsAppSettings } from '../settings/schema';
 import { initProductOrder } from './product-order';
 
@@ -128,6 +129,21 @@ describe('initProductOrder', () => {
       price: { amount: 45, currency: 'USD' },
       quantity: 1,
     });
+  });
+
+  it('links to WhatsApp with the exact order message, built by the checkout link builder', () => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP);
+    expect(
+      el<HTMLAnchorElement>(root, '[data-order-whatsapp] a').getAttribute(
+        'href',
+      ),
+    ).toBe(
+      whatsappTextUrl(
+        '593986424406',
+        'Hola\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nTotal: $45.00\nGracias',
+      ),
+    );
   });
 
   it('moves the choice, the price, the pressed chip and the message to the picked variant', () => {

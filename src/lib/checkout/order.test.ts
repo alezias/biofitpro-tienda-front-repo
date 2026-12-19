@@ -299,6 +299,7 @@ describe('orderStatusUrl', () => {
         '593986424406',
         [
           '¡Hola BioFitPro! Quiero consultar mi pedido BF-1219-K7QX del 19/12 a las 11:05. No es un pedido nuevo.',
+          '',
           'Detalle del pedido:',
           '- 2 × Producto a — $40.00 · SKU-a',
           '- 1 × Producto b — $5.00 · SKU-b',

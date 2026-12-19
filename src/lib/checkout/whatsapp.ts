@@ -133,7 +133,7 @@ export interface StatusOrder {
  * The message that asks the store about an order sent earlier. It names the order (reference, day and
  * hour in local time) and says it is not a new one, then repeats the detail so the store can still
  * fulfil it if the first message never went out. It has no shipping line and no reference line. An
- * empty detail heading leaves that line out. Like the order message, it has no blank line.
+ * detail follows the first line after one blank line, and an empty heading leaves that line and the blank out.
  */
 export function orderStatusMessage(
   order: StatusOrder,
@@ -145,17 +145,23 @@ export function orderStatusMessage(
     (sum, l) => sum + l.price.amount * l.quantity,
     0,
   );
-  return joinMessage([
+  const question = joinMessage([
     fill(settings.orderStatusTemplate, {
       ref: order.ref,
       date: `${twoDigits(sent.getDate())}/${twoDigits(sent.getMonth() + 1)}`,
       time: `${twoDigits(sent.getHours())}:${twoDigits(sent.getMinutes())}`,
     }),
+  ]);
+  const detail = joinMessage([
     settings.orderStatusDetailHeading,
     ...itemLines(order.lines, settings),
     fill(settings.totalTemplate, { total: moneyIn(currency)(total) }),
     settings.footer,
   ]);
+  // The one blank line is added here, not by joinMessage, which removes blank lines. A heading of
+  // spaces counts as empty: then the items follow the question on the next line.
+  const gap = settings.orderStatusDetailHeading.trim() === '' ? '\n' : '\n\n';
+  return [question, detail].filter((part) => part !== '').join(gap);
 }
 
 /** The wa.me link that opens a chat with the store, message prefilled. Throws when no phone is set. */
