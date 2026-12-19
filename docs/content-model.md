@@ -422,6 +422,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `name` | text | Store name, written once here. Other copy names it with the placeholder `{store}`; the footer shows it as the logo text. | Nombre de la tienda |
 | `defaultTitle` | text | Browser-tab title of pages that set none. Placeholder: `{store}`. | Título por defecto |
 | `defaultDescription` | text | Search and share text of pages that set none. | Descripción por defecto |
+| `shareImageAlt` | text | Text that describes the default share image (`src/assets/site/share-image.jpg`), for screen readers and link previews. | Texto alternativo de la imagen para compartir |
 
 ### `announcement.yaml` (`kind: "announcement"`): the bar above the header
 

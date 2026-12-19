@@ -56,6 +56,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     defaultTitle: 'BioFitPro EC — Tienda en línea',
     defaultDescription:
       'Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde Quito, Ecuador.',
+    shareImageAlt: 'Logotipo de BioFitPro en Quito',
   }),
   announcement: () => ({
     kind: 'announcement',

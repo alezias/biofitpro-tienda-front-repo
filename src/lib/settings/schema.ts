@@ -93,6 +93,9 @@ const siteSchema = z.object({
     'Browser-tab title of pages that set none. Placeholder: {store}.',
   ),
   defaultDescription: text('Search and share text of pages that set none.'),
+  shareImageAlt: text(
+    'Text that describes the default share image, for screen readers and link previews.',
+  ),
 });
 
 const announcementSchema = z.object({
