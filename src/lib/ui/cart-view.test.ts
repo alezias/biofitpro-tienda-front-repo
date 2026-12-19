@@ -56,7 +56,7 @@ const copy: CartCopy = {
   lastOrderNote: 'Último pedido {ref} · {time}',
   earlierOrderNote: 'Pedido {ref} · {time}',
   orderStatusLabel: 'Consultar pedido',
-  ariaOrderStatus: 'Consultar el pedido {ref} por WhatsApp',
+  ariaOrderStatus: 'Consultar pedido {ref} por WhatsApp',
   moreOrdersLabel: 'Ver {count} más',
   fewerOrdersLabel: 'Ver menos',
 };
@@ -461,7 +461,7 @@ describe('cart drawer view with recent orders', () => {
     expect(latestRef()).toBe('BF-1219-K7QX');
     expect(
       byId(document, 'cart-orders-latest-open').getAttribute('aria-label'),
-    ).toBe('Consultar el pedido BF-1219-K7QX por WhatsApp');
+    ).toBe('Consultar pedido BF-1219-K7QX por WhatsApp');
   });
 
   it('gives each row its own accessible name, escaped, and drops the name when the order goes', () => {
@@ -472,13 +472,13 @@ describe('cart drawer view with recent orders', () => {
     });
     expect(
       byId(document, 'cart-orders-latest-open').getAttribute('aria-label'),
-    ).toBe('Consultar el pedido R"1 por WhatsApp');
+    ).toBe('Consultar pedido R"1 por WhatsApp');
     const older = byId(document, 'cart-orders-more').querySelector('button');
     expect(older?.getAttribute('aria-label')).toBe(
-      'Consultar el pedido R"2" x=y por WhatsApp',
+      'Consultar pedido R"2" x=y por WhatsApp',
     );
     expect(older?.outerHTML).toContain(
-      'aria-label="Consultar el pedido R&quot;2&quot; x=y por WhatsApp"',
+      'aria-label="Consultar pedido R&quot;2&quot; x=y por WhatsApp"',
     );
     renderCart(document, [], view);
     expect(
@@ -593,8 +593,8 @@ describe('cart drawer view with recent orders', () => {
       'BF-1218-Q2HW',
     ]);
     expect(opens.map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Consultar el pedido BF-1219-M4TR por WhatsApp',
-      'Consultar el pedido BF-1218-Q2HW por WhatsApp',
+      'Consultar pedido BF-1219-M4TR por WhatsApp',
+      'Consultar pedido BF-1218-Q2HW por WhatsApp',
     ]);
     expect(opens.map((b) => b.textContent)).toEqual([
       'Consultar pedido',

@@ -146,7 +146,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     lastOrderNote: 'Último pedido {ref} · {time}',
     earlierOrderNote: 'Pedido {ref} · {time}',
     orderStatusLabel: 'Consultar pedido',
-    ariaOrderStatus: 'Consultar el pedido {ref} por WhatsApp',
+    ariaOrderStatus: 'Consultar pedido {ref} por WhatsApp',
     moreOrdersLabel: 'Ver {count} más',
     fewerOrdersLabel: 'Ver menos',
   }),

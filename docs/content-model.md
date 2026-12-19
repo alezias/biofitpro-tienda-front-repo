@@ -513,7 +513,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `lastOrderNote` | text | Row of the newest order sent, shown for 24 hours under the cart buttons, with or without lines in the cart. Placeholders: `{ref}`, the order reference, and `{time}`, the local hour it was sent. | Último pedido |
 | `earlierOrderNote` | text | Row of an older order in the expanded list (up to two more, each kept 24 hours). Placeholders: `{ref}` and `{time}`, as in the last-order row. | Pedido anterior |
 | `orderStatusLabel` | text | Label of the link on each order row; it opens WhatsApp with a message that asks about that order and says it is not a new one. | Consultar pedido |
-| `ariaOrderStatus` | text | Accessible name of each order-row link. Placeholder: `{ref}`, the order reference. | Consultar el pedido por WhatsApp |
+| `ariaOrderStatus` | text | Accessible name of each order-row link. Placeholder: `{ref}`, the order reference. | Consultar pedido por WhatsApp |
 | `moreOrdersLabel` | text | Button that lists the older orders. Placeholder: `{count}`, how many there are. | Ver más pedidos |
 | `fewerOrdersLabel` | text | Button that hides the older orders again. | Ver menos pedidos |
 
