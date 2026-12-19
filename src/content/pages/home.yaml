@@ -59,6 +59,43 @@ sections:
         text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde {threshold}."
     button:
       label: "Empezar mi pedido"
+  - type: "social"
+    eyebrow: "Redes"
+    title: "Síguenos en *redes*"
+    lead: "Novedades, combos y consejos en Instagram y TikTok."
+    instagram:
+      name: "Instagram"
+      followLabel: "Seguir"
+      profileLabel: "Ver perfil en Instagram"
+      posts:
+        - image:
+            src: "../../assets/instagram/insta-1.png"
+            alt: "Video 1 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-2.png"
+            alt: "Video 2 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-3.png"
+            alt: "Video 3 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-4.png"
+            alt: "Video 4 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-5.png"
+            alt: "Video 5 de BioFitPro en Instagram"
+          video: true
+        - image:
+            src: "../../assets/instagram/insta-6.png"
+            alt: "Video 6 de BioFitPro en Instagram"
+          video: true
+    tiktok:
+      name: "TikTok"
+      followLabel: "Seguir"
+      fallbackLabel: "Ver perfil en TikTok"
   - type: "goals"
     eyebrow: "Tu objetivo"
     title: "Elige tu *meta*, nosotros el resto"
@@ -123,40 +160,3 @@ sections:
     buttonLabel: "Quiero recibir ofertas"
     helper: "Puedes dejar de recibir mensajes cuando quieras."
     invalidMessage: "Escribe tu número de WhatsApp."
-  - type: "social"
-    eyebrow: "Redes"
-    title: "Síguenos en *redes*"
-    lead: "Novedades, combos y consejos en Instagram y TikTok."
-    instagram:
-      name: "Instagram"
-      followLabel: "Seguir"
-      profileLabel: "Ver perfil en Instagram"
-      posts:
-        - image:
-            src: "../../assets/instagram/insta-1.png"
-            alt: "Video 1 de BioFitPro en Instagram"
-          video: true
-        - image:
-            src: "../../assets/instagram/insta-2.png"
-            alt: "Video 2 de BioFitPro en Instagram"
-          video: true
-        - image:
-            src: "../../assets/instagram/insta-3.png"
-            alt: "Video 3 de BioFitPro en Instagram"
-          video: true
-        - image:
-            src: "../../assets/instagram/insta-4.png"
-            alt: "Video 4 de BioFitPro en Instagram"
-          video: true
-        - image:
-            src: "../../assets/instagram/insta-5.png"
-            alt: "Video 5 de BioFitPro en Instagram"
-          video: true
-        - image:
-            src: "../../assets/instagram/insta-6.png"
-            alt: "Video 6 de BioFitPro en Instagram"
-          video: true
-    tiktok:
-      name: "TikTok"
-      followLabel: "Seguir"
-      fallbackLabel: "Ver perfil en TikTok"

@@ -35,11 +35,11 @@ Artboard files: `Main` (Inicio 1440), `Inicio-mobile`, `Tienda-*`, `Producto-*`,
 | 2 | Category tiles (compact, ~76 px: icon, name, count, arrow; 4 columns, 2 on mobile) | heading, linkLabel; tiles = 8 chosen categories (icon, accent kind: default/kids/fem/masc). Option for later: packshot tiles once product photos exist | categories + count |
 | 3 | Destacados | heading, linkLabel; products[8] flagged `featured` | products |
 | 4 | Cómo pedir (merged: old "Por qué" + "3 pasos") | eyebrow, heading; steps[4] {number, title, text}: elegir, enviar por WhatsApp, pagar y recibir, entrega rápida (includes free shipping); buttonLabel "Empezar mi pedido" → **Tienda** (not WhatsApp) | static + settings (freeShippingThreshold, cardSurchargePct) |
-| 5 | Tu objetivo (3 goals) | heading, lead; goals[3] {number, title, text, image/product, linkLabel, linkHref (category)} | products or categories |
-| 6 | Combos ("Arma tu combo") | heading, lead, linkLabel; combos[3] = products where isCombo (photo, title, includes[] list, price, buttonLabel → WhatsApp) | products (isCombo) |
-| 7 | FAQ teaser | heading, lead, buttonLabel; items[3] {question, answer}, first one open | faq |
-| 8 | Ofertas por WhatsApp | heading, lead, fieldLabel, placeholder, buttonLabel, helper text | settings |
-| 9 | Redes sociales | eyebrow, heading, lead; **Instagram card**: logo badge, handle, followLabel + link, images[6] (latest posts, 3×2 grid; CMS images or a feed), profileButtonLabel; **TikTok card**: logo badge, handle, followLabel + link, official TikTok creator embed (see below), fallback profile button | settings (instagram, tiktok) |
+| 5 | Redes sociales | eyebrow, heading, lead; **Instagram card**: logo badge, handle, followLabel + link, images[6] (latest posts, 3×2 grid; CMS images or a feed), profileButtonLabel; **TikTok card**: logo badge, handle, followLabel + link, official TikTok creator embed (see below), fallback profile button | settings (instagram, tiktok) |
+| 6 | Tu objetivo (3 goals) | heading, lead; goals[3] {number, title, text, image/product, linkLabel, linkHref (category)} | products or categories |
+| 7 | Combos ("Arma tu combo") | heading, lead, linkLabel; combos[3] = products where isCombo (photo, title, includes[] list, price, buttonLabel → WhatsApp) | products (isCombo) |
+| 8 | FAQ teaser | heading, lead, buttonLabel; items[3] {question, answer}, first one open | faq |
+| 9 | Ofertas por WhatsApp | heading, lead, fieldLabel, placeholder, buttonLabel, helper text | settings |
 
 ### Redes: TikTok embed
 The TikTok card is a mockup of the official creator embed. At build time replace `.tt-embed` with TikTok's code, driven by `settings.tiktok` (handle `biofitpro.ec`):

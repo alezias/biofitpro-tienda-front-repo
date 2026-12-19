@@ -92,8 +92,8 @@ const tiktokId = store.tiktok.handle.replace(/^@/, '');
         </div>
         <Button variant="primary" size="sm" href={store.tiktok.url}>{copy.tiktok.followLabel}</Button>
       </header>
-      {/* The creator embed renders a frame of 470 px (496 px in the wider desktop card) with 18 px margins: reserving it keeps the page from shifting when it loads. */}
-      <div data-tiktok-card class="min-h-[506px] md:min-h-[532px]">
+      {/* The creator embed's frame is 390, 470 or 496 px tall, depending on the card's width. Each reserved height is the frame plus its 18 px margins, for the widths where that frame applies: the page does not shift when the embed loads, and the space under it stays small. */}
+      <div data-tiktok-card class="min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
         <blockquote
           class="tiktok-embed"
           cite={store.tiktok.url}
