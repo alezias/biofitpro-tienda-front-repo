@@ -49,6 +49,7 @@ const currentHref = currentNavHref(
         return (
           <a
             href={link.href}
+            data-astro-prefetch="hover"
             aria-current={current ? 'page' : undefined}
             class:list={[
               'border-b-2 px-0.5 py-2 text-ink hover:text-primary',

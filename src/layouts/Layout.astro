@@ -29,7 +29,7 @@ interface Props {
   /** Address (a path or a full URL) of the image shown when the page is shared. Omitted: the default image. */
   ogImage?: string;
   /** How far and how slowly the page's reveals move: rich for copy pages, calm (the default) for shop and product pages. */
-  motion?: 'rich' | 'calm';
+  motion?: 'rich' | 'calm' | 'quick';
 }
 
 const { motion = 'calm' } = Astro.props;
@@ -117,9 +117,12 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
     <CartDrawer />
     <NavDrawer />
     <script>
+      import { prefetch } from 'astro:prefetch';
       import { initReveal } from '../lib/ui/reveal';
+      import { initTouchPrefetch } from '../lib/ui/touch-prefetch';
 
       initReveal();
+      initTouchPrefetch(prefetch);
     </script>
   </body>
 </html>
