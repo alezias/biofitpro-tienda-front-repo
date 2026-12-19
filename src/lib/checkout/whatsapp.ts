@@ -132,7 +132,7 @@ export interface StatusOrder {
 /**
  * The message that asks the store about an order sent earlier. It names the order (reference, day and
  * hour in local time) and says it is not a new one, then repeats the detail so the store can still
- * fulfil it if the first message never went out. It has no shipping line and no reference line. An
+ * fulfil it if the first message never went out. It has no shipping line and no reference line. The
  * detail follows the first line after one blank line, and an empty heading leaves that line and the blank out.
  */
 export function orderStatusMessage(

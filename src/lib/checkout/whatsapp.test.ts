@@ -133,6 +133,19 @@ describe('order reference line', () => {
     expect(message.split('\n')[1]).toBe('Ref. BF-0101-AAAA (gracias)');
   });
 
+  it('leaves the line out when the template is only spaces, with no blank line in its place', () => {
+    const withSpaces = whatsappOrderMessage(
+      lines.slice(0, 1),
+      { ...settings, orderRefTemplate: '   ' },
+      undefined,
+      'BF-1219-K7QX',
+    );
+    expect(withSpaces).toBe(whatsappOrderMessage(lines.slice(0, 1), settings));
+    expect(withSpaces.split('\n').every((line) => line.trim() !== '')).toBe(
+      true,
+    );
+  });
+
   it('leaves the line out when the template is empty', () => {
     expect(
       whatsappOrderMessage(
