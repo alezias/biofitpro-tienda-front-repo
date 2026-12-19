@@ -2,7 +2,8 @@
 /**
  * The field of a search box: the label, the icon, the combobox input, the Esc hint and the clear
  * button. Shared by the header's panel and the inline bar; src/lib/ui/search-panel.ts wires it.
- * Every id starts with the box's prefix, so two boxes on a page do not collide.
+ * Every id starts with the box's prefix, so two boxes on a page do not collide. The inline bar
+ * has no Esc hint: it is narrow, and the hint would cut the placeholder short.
  */
 import { SEARCH_PARAM } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
@@ -11,11 +12,19 @@ import Icon from '../icons/Icon.astro';
 
 interface Props {
   idPrefix: string;
+  /** The inline bar: no Esc hint, and room for the clear button only once there is text. */
+  inline?: boolean;
 }
 
-const { idPrefix } = Astro.props;
+const { idPrefix, inline = false } = Astro.props;
 const search = await getSettings('search');
 const ids = searchIds(idPrefix);
+
+const INPUT =
+  'box-border h-12 w-full rounded-pill border-[1.5px] border-border-input bg-surface-raised pl-11 text-base font-medium leading-6 text-ellipsis text-ink placeholder:text-ink-muted hover:border-primary focus-visible:border-primary focus-visible:shadow-focus focus-visible:outline-none';
+/** The dropdown keeps room for the Esc hint on a fine pointer. */
+const DROPDOWN_PADDING = 'pr-14 sm:pointer-fine:pr-28';
+const INLINE_PADDING = 'pr-4 [&:not(:placeholder-shown)]:pr-14';
 ---
 
 <div class="relative">
@@ -36,10 +45,10 @@ const ids = searchIds(idPrefix);
     inputmode="search"
     enterkeyhint="search"
     placeholder={search.placeholder}
-    class="box-border h-12 w-full rounded-pill border-[1.5px] border-border-input bg-surface-raised pl-11 pr-14 text-base font-medium leading-6 text-ellipsis text-ink placeholder:text-ink-muted hover:border-primary focus-visible:border-primary focus-visible:shadow-focus focus-visible:outline-none sm:pointer-fine:pr-28"
+    class:list={[INPUT, inline ? INLINE_PADDING : DROPDOWN_PADDING]}
   />
   <div class="absolute inset-y-0 right-1 flex items-center gap-1">
-    <kbd class="hidden h-6 items-center rounded-sm border border-line px-2 font-body text-[12px] font-semibold text-ink-muted sm:pointer-fine:inline-flex">{search.escHint}</kbd>
+    {!inline && <kbd class="hidden h-6 items-center rounded-sm border border-line px-2 font-body text-[12px] font-semibold text-ink-muted sm:pointer-fine:inline-flex">{search.escHint}</kbd>}
     <button
       type="button"
       data-search-clear

@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/ui/Breadcrumb.astro';
 import CategoryChips from '../../components/shop/CategoryChips.astro';
 import CategoryHeader from '../../components/shop/CategoryHeader.astro';
 import ProductListing from '../../components/shop/ProductListing.astro';
+import SearchBox from '../../components/site/SearchBox.astro';
 import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
@@ -27,7 +28,9 @@ const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge
       ariaLabel={T.breadcrumbLabel}
       items={[{ label: T.homeLabel, href: routes.home() }, { label: T.shopLabel }]}
     />
-    <CategoryHeader class="mt-5" title={T.shopLabel} badge={badge} />
+    <CategoryHeader class="mt-5" title={T.shopLabel} badge={badge}>
+      <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
+    </CategoryHeader>
     <div class="mt-6">
       <CategoryChips
         categories={categories}

@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/ui/Breadcrumb.astro';
 import CategoryChips from '../../components/shop/CategoryChips.astro';
 import CategoryHeader from '../../components/shop/CategoryHeader.astro';
 import ProductListing from '../../components/shop/ProductListing.astro';
+import SearchBox from '../../components/site/SearchBox.astro';
 import { comboProducts } from '../../lib/catalog/listing';
 import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
@@ -59,7 +60,9 @@ const active = combos
       title={collection.title}
       description={collection.description}
       badge={badge}
-    />
+    >
+      <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
+    </CategoryHeader>
     <div class="mt-6">
       <CategoryChips
         categories={categories}
