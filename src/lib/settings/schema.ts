@@ -244,8 +244,11 @@ const cartSchema = z.object({
   sentTitle: text(
     'Title shown in the cart once the order has been sent to WhatsApp.',
   ),
+  sentSummaryMore: text(
+    'Line under the first three lines of the sent order summary when the order has more lines. Placeholder: {count}, how many lines are not listed.',
+  ),
   sentBody: text(
-    'Text under the title and the order reference once the order has been sent to WhatsApp.',
+    'Text under the order summary once the order has been sent to WhatsApp.',
   ),
   sentReopenLabel: text(
     'Label of the button that opens WhatsApp again with the same order message.',
@@ -253,22 +256,19 @@ const cartSchema = z.object({
   sentRestoreLabel: text(
     'Label of the small link that puts the sent order back in the cart.',
   ),
-  lastOrderNote: text(
-    'Row of the newest order sent, shown for 24 hours under the cart buttons. Placeholders: {ref}, the order reference, and {time}, the local hour it was sent.',
-  ),
-  earlierOrderNote: text(
-    'Row of an older order in the expanded list (up to two more, 24 hours each). Placeholders: {ref} and {time}, as in the last-order row.',
+  ordersHeading: text(
+    'Small heading above the table of earlier orders under the cart buttons (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed).',
   ),
   orderStatusLabel: text(
-    'Label of the link on each order row that opens WhatsApp with a message asking about that order.',
+    'Label of the link on each row of the earlier orders that opens WhatsApp with a message asking about that order.',
   ),
   ariaOrderStatus: text(
     'Accessible name of each order-row link. Placeholder: {ref}, the order reference.',
   ),
   moreOrdersLabel: text(
-    'Button that lists the older orders. Placeholder: {count}, how many there are.',
+    'Button that lists the rows of the earlier orders that are hidden. Placeholder: {count}, how many there are.',
   ),
-  fewerOrdersLabel: text('Button that hides the older orders again.'),
+  fewerOrdersLabel: text('Button that hides those rows again.'),
 });
 
 /** A count in copy: the text for exactly one, and the text for any other number. */

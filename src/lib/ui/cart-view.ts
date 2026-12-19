@@ -17,14 +17,14 @@ export interface CartViewOptions {
   copy: CartCopy;
   /** The subtotal in dollars from which shipping is free. */
   threshold: number;
-  /** The orders sent to WhatsApp that are still fresh, newest first. */
+  /** The orders sent to WhatsApp that are still fresh, newest first (the sent one included). */
   lastOrders?: readonly LastOrder[];
   /**
    * The reference of the order just sent, from the click until the cart has lines again or the drawer
    * is reopened: the sent panel for that order replaces the lines.
    */
   sentRef?: string;
-  /** True while the older orders are listed. It is not saved: the drawer starts collapsed. */
+  /** True while every row of the order table is listed, not only the first. It is not saved: the drawer starts collapsed. */
   ordersExpanded?: boolean;
   /** Whether the Subtotal row shows above Shipping and Total (a cart setting). */
   showSubtotal: boolean;
@@ -152,90 +152,104 @@ export function orderTime(createdAt: number, timeZone?: string): string {
   });
 }
 
-/** The note of one saved order: the copy with the reference in bold and the time. The reference comes from storage, so it is escaped. */
-function orderNoteHtml(
-  order: LastOrder,
-  copy: CartCopy,
-  latest: boolean,
-): string {
-  return fill(escapeHtml(latest ? copy.lastOrderNote : copy.earlierOrderNote), {
-    ref: `<strong class="font-bold text-ink">${escapeHtml(order.ref)}</strong>`,
-    time: escapeHtml(orderTime(order.createdAt)),
-  });
+/** The most rows the order table lists, on the sent screen and on the normal one. */
+const SHOWN_ORDER_ROWS = 3;
+
+/** The most lines the sent panel's summary lists before it says how many more there are. */
+const SUMMARY_LINES = 3;
+
+/**
+ * The orders the table lists: the newest ones as stored, without the one on the sent panel (`sentRef`,
+ * undefined on the normal screen), no more than three.
+ */
+function tableOrders(
+  orders: readonly LastOrder[],
+  sentRef: string | undefined,
+): LastOrder[] {
+  return orders
+    .filter((order) => order.ref !== sentRef)
+    .slice(0, SHOWN_ORDER_ROWS);
 }
 
-/** The look of a reopen button; the drawer markup uses the same classes for the newest order's button. */
+/** The look of a reopen button: a link in the primary colour. */
 const REOPEN_CLASS =
   'min-h-6 shrink-0 rounded-sm px-1 py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus';
 
 /**
- * An older order as a compact row: its note and a button that opens WhatsApp with a message asking
- * about that order. The button's accessible name carries the reference, so a screen reader can tell
- * the rows apart.
+ * One order as a table row: the reference in monospace, the time, and a button that opens WhatsApp
+ * with a message asking about that order. The button's accessible name carries the reference, so a
+ * screen reader can tell the rows apart. The reference comes from storage, so it is escaped.
  */
-function olderOrderRowHtml(
-  order: LastOrder,
-  index: number,
-  copy: CartCopy,
-): string {
-  const noteId = `cart-order-note-${index}`;
+function orderRowHtml(order: LastOrder, copy: CartCopy): string {
   const ref = escapeHtml(order.ref);
   const name = escapeHtml(fill(copy.ariaOrderStatus, { ref: order.ref }));
   return `
-    <div class="flex flex-wrap items-center justify-between gap-x-2 border-t border-line" data-order="${ref}">
-      <span id="${noteId}" class="py-1">${orderNoteHtml(order, copy, false)}</span>
+    <li class="flex items-center justify-between gap-x-2 py-0.5" data-order="${ref}">
+      <span class="min-w-0"><span class="font-mono text-[11.5px] font-bold text-ink">${ref}</span> <span class="ml-1 text-ink-muted">${escapeHtml(orderTime(order.createdAt))}</span></span>
       <button type="button" class="${REOPEN_CLASS}" data-reopen="${ref}" aria-label="${name}">${escapeHtml(copy.orderStatusLabel)}</button>
-    </div>`;
+    </li>`;
 }
 
 /**
- * Shows the recent orders under "Seguir comprando": the newest in the first row, with its reopen
- * button and, when there are older orders, the toggle that lists them below. Hidden when there are
- * no orders. `otherThanSent` is true on the sent screen, where "Último pedido" is the one in the
- * panel, so every row, the first included, reads as an earlier order.
+ * Shows the order table under "Seguir comprando": a row for each order in `rows`, the first one when
+ * collapsed, and the toggle that lists the rest (only with two or more rows). Hidden when there are no rows.
  */
 function renderOrders(
   doc: Document,
-  orders: readonly LastOrder[],
+  rows: readonly LastOrder[],
   copy: CartCopy,
   expanded: boolean,
-  otherThanSent: boolean,
 ): void {
-  const [latest, ...older] = orders;
-  byId(doc, 'cart-orders').hidden = latest === undefined;
-  byId(doc, 'cart-order-note-0').innerHTML = latest
-    ? orderNoteHtml(latest, copy, !otherThanSent)
-    : '';
-  const reopen = byId(doc, 'cart-orders-latest-open');
-  if (latest) {
-    reopen.dataset.reopen = latest.ref;
-    reopen.setAttribute(
-      'aria-label',
-      fill(copy.ariaOrderStatus, { ref: latest.ref }),
-    );
-  } else {
-    delete reopen.dataset.reopen;
-    reopen.removeAttribute('aria-label');
-  }
-  const open = expanded && older.length > 0;
-  const more = byId(doc, 'cart-orders-more');
-  more.innerHTML = older
-    .map((order, i) => olderOrderRowHtml(order, i + 1, copy))
+  byId(doc, 'cart-orders').hidden = rows.length === 0;
+  const open = expanded && rows.length > 1;
+  byId(doc, 'cart-orders-list').innerHTML = rows
+    .slice(0, open ? rows.length : 1)
+    .map((order) => orderRowHtml(order, copy))
     .join('');
-  more.hidden = !open;
   const toggle = byId(doc, 'cart-orders-toggle');
-  toggle.hidden = older.length === 0;
+  toggle.hidden = rows.length < 2;
   toggle.setAttribute('aria-expanded', String(open));
   toggle.textContent = open
     ? copy.fewerOrdersLabel
-    : fill(copy.moreOrdersLabel, { count: older.length });
+    : fill(copy.moreOrdersLabel, { count: rows.length - 1 });
+}
+
+/** One line of the sent summary, such as "2 × Creatina (Oreo)"; the variant is left out for the default one. */
+function summaryLineHtml(line: CartLine): string {
+  const variant = variantLabel(line.variantTitle);
+  const text = `${line.quantity} × ${line.title}${variant ? ` (${variant})` : ''}`;
+  return `<li class="truncate">${escapeHtml(text)}</li>`;
+}
+
+/** Fills the sent panel's summary: up to three lines, "y N más" for the rest, and the order total. */
+function renderSummary(
+  doc: Document,
+  order: LastOrder | undefined,
+  copy: CartCopy,
+  threshold: number,
+): void {
+  const lines = order?.lines ?? [];
+  byId(doc, 'cart-sent-lines').innerHTML = lines
+    .slice(0, SUMMARY_LINES)
+    .map(summaryLineHtml)
+    .join('');
+  const more = byId(doc, 'cart-sent-more');
+  more.hidden = lines.length <= SUMMARY_LINES;
+  more.textContent = fill(copy.sentSummaryMore, {
+    count: lines.length - SUMMARY_LINES,
+  });
+  const totals = cartTotals(lines, threshold);
+  byId(doc, 'cart-sent-total').textContent = formatMoney(
+    totals.subtotal,
+    totals.currency,
+  );
 }
 
 /**
  * Shows the cart: the header count, the lines, the free-shipping bar, the totals and the checkout button.
- * Right after an order was sent (`sentRef`, empty cart, that order saved) the sent panel and its buttons take
- * the place of the bar, the lines, the totals and the checkout button. Otherwise, with or without lines, the
- * recent orders show under "Seguir comprando"; on the sent screen they are the other orders, without the one just sent.
+ * Right after an order was sent (`sentRef`, empty cart, that order saved) the sent panel and its button take
+ * the place of the bar, the lines, the totals and the checkout button. The order table shows under
+ * "Seguir comprando" on both screens: the newest three orders, without the one on the sent panel.
  */
 export function renderCart(
   doc: Document,
@@ -251,6 +265,7 @@ export function renderCart(
       ? orders.find((order) => order.ref === options.sentRef)
       : undefined;
   const sentView = sentOrder !== undefined;
+  const rows = tableOrders(orders, sentView ? options.sentRef : undefined);
 
   const count = byId(doc, 'cart-count');
   count.textContent = String(totals.count);
@@ -259,7 +274,7 @@ export function renderCart(
 
   byId(doc, 'cart-lines').innerHTML = lines.length
     ? lines.map((line) => lineHtml(line, copy)).join('')
-    : emptyHtml(copy, threshold, orders.length > 0 && !sentView);
+    : emptyHtml(copy, threshold, rows.length > 0);
 
   byId(doc, 'cart-shipping-text').textContent = shippingBarText(totals, copy);
   byId(doc, 'cart-shipping-fill').style.width =
@@ -284,21 +299,16 @@ export function renderCart(
   ]) {
     byId(doc, id).hidden = sentView;
   }
-  for (const id of ['cart-sent', 'cart-reopen', 'cart-restore']) {
+  for (const id of ['cart-sent', 'cart-reopen']) {
     byId(doc, id).hidden = !sentView;
   }
   byId(doc, 'cart-sent-ref').textContent = sentOrder?.ref ?? '';
+  renderSummary(doc, sentOrder, copy, threshold);
   byId(doc, 'cart-live').textContent = sentOrder
     ? `${copy.sentTitle} ${sentOrder.ref}`
     : '';
 
-  renderOrders(
-    doc,
-    sentView ? orders.filter((order) => order.ref !== options.sentRef) : orders,
-    copy,
-    options.ordersExpanded ?? false,
-    sentView,
-  );
+  renderOrders(doc, rows, copy, options.ordersExpanded ?? false);
 }
 
 /** Moves focus to the sent panel's title, so a screen reader reads it where the lines were. */
