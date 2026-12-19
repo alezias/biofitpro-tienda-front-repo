@@ -193,13 +193,20 @@ export const LEGACY_ORDER_KEY = 'biofitpro-last-order';
  */
 export function migrateLegacyOrder(
   now: number = Date.now(),
-  storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage,
+  storage?: Pick<Storage, 'getItem' | 'setItem'>,
 ): void {
-  const text = storage.getItem(LEGACY_ORDER_KEY);
-  if (text === null || text === 'null') return;
-  storage.setItem(LEGACY_ORDER_KEY, 'null');
-  const old = parseLastOrder(text);
-  if (!old || !isFreshOrder(old, now)) return;
-  const others = freshOrders(now).filter((o) => o.ref !== old.ref);
-  lastOrders.set([...others, old].slice(0, MAX_SAVED_ORDERS));
+  // Browsers that deny storage throw on the `localStorage` getter itself, so it is read inside the
+  // try: an optional migration must never stop the cart from starting.
+  try {
+    const store = storage ?? localStorage;
+    const text = store.getItem(LEGACY_ORDER_KEY);
+    if (text === null || text === 'null') return;
+    store.setItem(LEGACY_ORDER_KEY, 'null');
+    const old = parseLastOrder(text);
+    if (!old || !isFreshOrder(old, now)) return;
+    const others = freshOrders(now).filter((o) => o.ref !== old.ref);
+    lastOrders.set([...others, old].slice(0, MAX_SAVED_ORDERS));
+  } catch {
+    // Storage is unavailable: there is nothing to migrate.
+  }
 }
