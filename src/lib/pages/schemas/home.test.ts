@@ -377,6 +377,12 @@ describe('src/content/pages/home.yaml', () => {
     );
   });
 
+  it('lists the social section before the goals section', () => {
+    const types = copy.sections.map((section) => section.type);
+
+    expect(types.indexOf('social')).toBeLessThan(types.indexOf('goals'));
+  });
+
   it('has the section the footer links to: anchor "preguntas"', () => {
     const footerAnchor = routes.faq().split('#')[1];
 
