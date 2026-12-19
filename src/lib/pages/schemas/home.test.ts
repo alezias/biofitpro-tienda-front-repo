@@ -44,6 +44,7 @@ function sectionsOfEachType() {
       primaryButton: link,
       whatsappButtonLabel: 'Pedir por WhatsApp',
       chips: repeat(2, (index) => `Etiqueta ${index + 1}`),
+      featuredProduct: 'whey-protein',
     },
     categories: {
       type: 'categories' as const,
