@@ -5,7 +5,8 @@
  * src/lib/ui/listing.ts shows the first page and wires the controls. The sort menu is rendered in place,
  * so it never pops in. Without JavaScript the page shows every product and a rule in a noscript block
  * hides the sort menu. A page can narrow the grid to some products with the listing's handles event
- * (see src/lib/ui/listing.ts), and `emptyText` is the message for a list with no product.
+ * (see src/lib/ui/listing.ts), and `emptyText` is the message for a list with no product. A page can put
+ * its own line in the sort row (the `summary` slot) and its own empty state (the `empty` slot).
  */
 import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
@@ -15,14 +16,14 @@ import Button from '../ui/Button.astro';
 
 interface Props {
   products: Product[];
-  /** The message of the empty state, shown when the page narrows the list to no product. Blank by default. */
+  /** The message of the empty state, shown when the page narrows the list to no product and gives no `empty` slot. Blank by default. */
   emptyText?: string;
-  /** Whether the count is a live region that screen readers announce when it changes. On by default; a page that announces the count in its own line turns it off. */
-  announceCount?: boolean;
+  /** Whether the listing shows its own count line. On by default; a page that shows the count in its own line turns it off. */
+  showCount?: boolean;
   copy: Page<'collection'>;
 }
 
-const { products, emptyText = '', announceCount = true, copy } = Astro.props;
+const { products, emptyText = '', showCount = true, copy } = Astro.props;
 const total = products.length;
 ---
 
@@ -39,6 +40,7 @@ const total = products.length;
         </style>
       </noscript>
       <div class="flex flex-wrap items-center gap-3">
+        <slot name="summary" />
         <div data-listing-sort-field>
           <div class="flex flex-wrap items-center gap-3">
             <label for="listing-sort" class="text-[15px] font-medium text-ink">
@@ -57,9 +59,13 @@ const total = products.length;
         </div>
       </div>
 
-      <p data-listing-count aria-live={announceCount ? 'polite' : undefined} class="mt-4 text-[15px] text-ink-muted">
-        {resultCountText(copy.resultCount, { shown: total, total })}
-      </p>
+      {
+        showCount && (
+          <p data-listing-count aria-live="polite" class="mt-4 text-[15px] text-ink-muted">
+            {resultCountText(copy.resultCount, { shown: total, total })}
+          </p>
+        )
+      }
 
       <div data-listing-grid data-reveal class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
         {products.map((product, index) => (
@@ -73,8 +79,10 @@ const total = products.length;
         ))}
       </div>
 
-      <div data-listing-empty class="hidden py-10 text-center sm:py-16">
-        <p class="break-words text-ink-muted">{emptyText}</p>
+      <div data-listing-empty class="hidden py-10 sm:py-16">
+        <slot name="empty">
+          <p class="break-words text-center text-ink-muted">{emptyText}</p>
+        </slot>
       </div>
 
       <div data-listing-more class="mt-10 hidden text-center">

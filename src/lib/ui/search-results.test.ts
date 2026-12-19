@@ -5,9 +5,10 @@ import {
   type SearchableEntry,
   type SearchEntry,
 } from '../catalog/search';
-import { initListing } from './listing';
+import { initListing, LISTING_READY_EVENT } from './listing';
 import {
   emptyMessage,
+  emptyParts,
   initSearchResults,
   parseResultsCopy,
   pendingRemainingMs,
@@ -28,7 +29,10 @@ const makeCopy = (): SearchResultsCopy => ({
     one: '{n} resultado para «{q}»',
     many: '{n} resultados para «{q}»',
   },
-  emptyText: 'No encontramos resultados para «{q}».',
+  shownLabel: 'mostrando {shown}',
+  emptyText:
+    'No encontramos resultados para «{q}». Prueba con otra palabra o mira {link}.',
+  emptyLinkLabel: 'toda la tienda',
   minCharsHint: 'Escribe al menos {min} letras.',
   loadErrorText: 'No pudimos cargar la búsqueda.',
   relevanceLabel: 'Relevancia',
@@ -107,49 +111,94 @@ describe('rankedHandles', () => {
 });
 
 describe('summaryText', () => {
-  it('says "all products" with no text, whatever the total', () => {
-    expect(summaryText({ kind: 'all' }, 108, makeCopy())).toBe(
-      'Todos los productos',
-    );
+  it('says "all products" with no text when every product is on screen', () => {
+    expect(
+      summaryText({ kind: 'all' }, { shown: 108, total: 108 }, makeCopy()),
+    ).toBe('Todos los productos');
   });
 
-  it('gives the reminder with the fewest letters when the text is too short', () => {
-    expect(summaryText({ kind: 'hint' }, 108, makeCopy())).toBe(
-      'Escribe al menos 2 letras.',
-    );
+  it('adds what is on screen to "all products" while some are not', () => {
+    expect(
+      summaryText({ kind: 'all' }, { shown: 12, total: 108 }, makeCopy()),
+    ).toBe('Todos los productos · mostrando 12');
+  });
+
+  it('gives the reminder with the fewest letters when the text is too short, whatever is shown', () => {
+    expect(
+      summaryText({ kind: 'hint' }, { shown: 12, total: 108 }, makeCopy()),
+    ).toBe('Escribe al menos 2 letras.');
   });
 
   it('counts one result with the singular and any other number with the plural', () => {
     const view = { kind: 'query', query: 'whey' } as const;
-    expect(summaryText(view, 1, makeCopy())).toBe('1 resultado para «whey»');
-    expect(summaryText(view, 2, makeCopy())).toBe('2 resultados para «whey»');
-    expect(summaryText(view, 51, makeCopy())).toBe('51 resultados para «whey»');
+    expect(summaryText(view, { shown: 1, total: 1 }, makeCopy())).toBe(
+      '1 resultado para «whey»',
+    );
+    expect(summaryText(view, { shown: 2, total: 2 }, makeCopy())).toBe(
+      '2 resultados para «whey»',
+    );
+    expect(summaryText(view, { shown: 51, total: 51 }, makeCopy())).toBe(
+      '51 resultados para «whey»',
+    );
+  });
+
+  it('gives the count and what is on screen in one line while some results are not shown', () => {
+    expect(
+      summaryText(
+        { kind: 'query', query: 'vitamina' },
+        { shown: 12, total: 51 },
+        makeCopy(),
+      ),
+    ).toBe('51 resultados para «vitamina» · mostrando 12');
   });
 
   it('says nothing for a text that matched nothing', () => {
-    expect(summaryText({ kind: 'query', query: 'xyz' }, 0, makeCopy())).toBe(
-      '',
-    );
+    expect(
+      summaryText(
+        { kind: 'query', query: 'xyz' },
+        { shown: 0, total: 0 },
+        makeCopy(),
+      ),
+    ).toBe('');
   });
 
   it('puts the text in the line as it is, never reading it as a placeholder', () => {
     const view = { kind: 'query', query: '{n} $& <b>' } as const;
-    expect(summaryText(view, 3, makeCopy())).toBe(
+    expect(summaryText(view, { shown: 3, total: 3 }, makeCopy())).toBe(
       '3 resultados para «{n} $& <b>»',
     );
   });
 });
 
-describe('emptyMessage', () => {
-  it('names the text searched', () => {
+describe('emptyParts and emptyMessage', () => {
+  it('cuts the message at the link, with the text searched on both sides', () => {
+    expect(emptyParts({ kind: 'query', query: 'xyz' }, makeCopy())).toEqual({
+      before:
+        'No encontramos resultados para «xyz». Prueba con otra palabra o mira ',
+      after: '.',
+    });
+  });
+
+  it('gives the message as one text, with the words of the link in its place', () => {
     expect(emptyMessage({ kind: 'query', query: 'xyz' }, makeCopy())).toBe(
-      'No encontramos resultados para «xyz».',
+      'No encontramos resultados para «xyz». Prueba con otra palabra o mira toda la tienda.',
     );
+  });
+
+  it('never reads the text searched as the link or as a placeholder', () => {
+    expect(
+      emptyParts({ kind: 'query', query: '{link} {q}' }, makeCopy()),
+    ).toEqual({
+      before:
+        'No encontramos resultados para «{link} {q}». Prueba con otra palabra o mira ',
+      after: '.',
+    });
   });
 
   it.each([{ kind: 'all' }, { kind: 'hint' }] as const)(
     'is empty for the view %j',
     (view) => {
+      expect(emptyParts(view, makeCopy())).toEqual({ before: '', after: '' });
       expect(emptyMessage(view, makeCopy())).toBe('');
     },
   );
@@ -217,6 +266,19 @@ describe('parseResultsCopy', () => {
     ['no plural', JSON.stringify({ ...makeCopy(), resultCount: { one: 'x' } })],
     ['a number for allLabel', JSON.stringify({ ...makeCopy(), allLabel: 1 })],
     ['a number for emptyText', JSON.stringify({ ...makeCopy(), emptyText: 1 })],
+    ['no shownLabel', JSON.stringify({ ...makeCopy(), shownLabel: undefined })],
+    [
+      'a number for shownLabel',
+      JSON.stringify({ ...makeCopy(), shownLabel: 1 }),
+    ],
+    [
+      'no emptyLinkLabel',
+      JSON.stringify({ ...makeCopy(), emptyLinkLabel: undefined }),
+    ],
+    [
+      'a number for emptyLinkLabel',
+      JSON.stringify({ ...makeCopy(), emptyLinkLabel: 1 }),
+    ],
     [
       'a number for loadErrorText',
       JSON.stringify({ ...makeCopy(), loadErrorText: 1 }),
@@ -356,7 +418,10 @@ describe('the head script', () => {
   });
 });
 
-/** The markup of the page: the search box field, the summary line and a listing of five products. */
+/**
+ * The markup of the page: the search box field, and a listing of five products whose sort row holds the
+ * summary line, as the results page has it. The empty state holds the message with its link.
+ */
 function mountPage(copy: string | null = JSON.stringify(makeCopy())): {
   page: HTMLElement;
   listing: HTMLElement;
@@ -368,16 +433,19 @@ function mountPage(copy: string | null = JSON.stringify(makeCopy())): {
   document.body.innerHTML = `
   <div data-search-page${copy === null ? '' : ` data-copy='${copy.replaceAll("'", '&#39;')}'`}>
     <input data-search-input value="">
-    <p data-search-summary>Todos los productos</p>
     <div data-listing data-page-size="3" data-count-one="{total} producto" data-count-many="Mostrando {shown} de {total} productos">
-      <select data-listing-sort>
-        <option value="popular">Más pedidos</option>
-        <option value="price-asc">Precio: menor a mayor</option>
-        <option value="price-desc">Precio: mayor a menor</option>
-      </select>
-      <p data-listing-count></p>
+      <div class="flex flex-wrap items-center gap-3">
+        <p data-search-summary aria-live="polite">Todos los productos</p>
+        <div data-listing-sort-field>
+          <select data-listing-sort>
+            <option value="popular">Más pedidos</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+          </select>
+        </div>
+      </div>
       <div data-listing-grid>${cards}</div>
-      <div data-listing-empty class="hidden"><p>vacío</p></div>
+      <div data-listing-empty class="hidden"><div><p data-search-empty-text><a data-search-empty-link href="/tienda/">toda la tienda</a></p></div></div>
       <div data-listing-more class="hidden"><button type="button">más</button></div>
     </div>
   </div>`;
@@ -423,11 +491,8 @@ describe('initSearchResults: a text to search', () => {
       load: async () => index(),
     });
     expect(shownHandles(listing)).toEqual(['whey-gold', 'whey-vegano', 'bcaa']);
-    expect(text(listing, '[data-listing-count]')).toBe(
-      'Mostrando 3 de 4 productos',
-    );
     expect(text(page, '[data-search-summary]')).toBe(
-      '4 resultados para «whey»',
+      '4 resultados para «whey» · mostrando 3',
     );
     expect(
       page.querySelector<HTMLElement>('[data-search-summary]')!.hidden,
@@ -476,7 +541,7 @@ describe('initSearchResults: a text to search', () => {
     expect(isPending()).toBe(false);
   });
 
-  it('does not wait when the listing is already wired', async () => {
+  it('does not wait for the ready event when the listing is already wired', async () => {
     const { page, listing } = mountPage();
     initListing(listing);
     const addListener = vi.spyOn(listing, 'addEventListener');
@@ -485,11 +550,13 @@ describe('initSearchResults: a text to search', () => {
       search: '?q=omega',
       load: async () => index(),
     });
-    expect(addListener).not.toHaveBeenCalled();
+    expect(addListener.mock.calls.map(([type]) => type)).not.toContain(
+      LISTING_READY_EVENT,
+    );
     expect(shownHandles(listing)).toEqual(['omega-3']);
   });
 
-  it('counts one result with the singular text', async () => {
+  it('counts one result with the singular text, and no "mostrando" when it is the only one', async () => {
     const { page, listing } = mountPage();
     initListing(listing);
     await initSearchResults({
@@ -500,10 +567,28 @@ describe('initSearchResults: a text to search', () => {
     expect(text(page, '[data-search-summary]')).toBe(
       '1 resultado para «omega»',
     );
-    expect(text(listing, '[data-listing-count]')).toBe('1 producto');
   });
 
-  it('shows the empty state with the text searched, and announces it from the summary line without showing it', async () => {
+  it('follows the listing when "Ver más productos" shows more, in the same line', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=whey',
+      load: async () => index(),
+    });
+    expect(text(page, '[data-search-summary]')).toBe(
+      '4 resultados para «whey» · mostrando 3',
+    );
+    listing
+      .querySelector<HTMLButtonElement>('[data-listing-more] button')!
+      .click();
+    expect(text(page, '[data-search-summary]')).toBe(
+      '4 resultados para «whey»',
+    );
+  });
+
+  it('shows the empty state with the text searched and its link, and announces it from the summary line without showing it', async () => {
     const { page, listing } = mountPage();
     initListing(listing);
     await initSearchResults({
@@ -512,19 +597,53 @@ describe('initSearchResults: a text to search', () => {
       load: async () => index(),
     });
     expect(shownHandles(listing)).toEqual([]);
-    expect(text(listing, '[data-listing-empty] p')).toBe(
-      'No encontramos resultados para «xyz».',
+    expect(text(page, '[data-search-empty-text]')).toBe(
+      'No encontramos resultados para «xyz». Prueba con otra palabra o mira toda la tienda.',
+    );
+    const link = page.querySelector<HTMLAnchorElement>(
+      '[data-search-empty-link]',
+    )!;
+    expect(link.getAttribute('href')).toBe('/tienda/');
+    expect(link.parentElement).toBe(
+      page.querySelector('[data-search-empty-text]'),
     );
     expect(
       listing
         .querySelector('[data-listing-empty]')!
         .classList.contains('hidden'),
     ).toBe(false);
+    expect(
+      listing
+        .querySelector('[data-listing-sort-field]')!
+        .classList.contains('hidden'),
+    ).toBe(true);
     const summary = page.querySelector<HTMLElement>('[data-search-summary]')!;
-    expect(summary.textContent).toBe('No encontramos resultados para «xyz».');
+    expect(summary.textContent).toBe(
+      'No encontramos resultados para «xyz». Prueba con otra palabra o mira toda la tienda.',
+    );
     expect(summary.hidden).toBe(false);
     expect(summary.classList.contains('sr-only')).toBe(true);
     expect(isPending()).toBe(false);
+  });
+
+  it('shows the sort menu and the line again when a later search has matches', async () => {
+    const { page, listing } = mountPage();
+    initListing(listing);
+    await initSearchResults({
+      page,
+      search: '?q=xyz',
+      load: async () => index(),
+    });
+    await initSearchResults({
+      page,
+      search: '?q=omega',
+      load: async () => index(),
+    });
+    expect(
+      listing
+        .querySelector('[data-listing-sort-field]')!
+        .classList.contains('hidden'),
+    ).toBe(false);
   });
 
   it('shows the summary again, not screen-reader only, when a later search has matches', async () => {
@@ -562,8 +681,8 @@ describe('initSearchResults: a text to search', () => {
         load: async () => index(),
       });
       expect(page.querySelector('script, b')).toBeNull();
-      expect(text(listing, '[data-listing-empty] p')).toBe(
-        `No encontramos resultados para «${hostile.trim()}».`,
+      expect(text(page, '[data-search-empty-text]')).toBe(
+        `No encontramos resultados para «${hostile.trim()}». Prueba con otra palabra o mira toda la tienda.`,
       );
       expect(
         page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
@@ -644,15 +763,24 @@ describe('initSearchResults: no text to search', () => {
     await initSearchResults({ page, search: '', load });
     expect(load).not.toHaveBeenCalled();
     expect(shownHandles(listing)).toEqual(['creatina', 'omega-3', 'whey-gold']);
-    expect(text(listing, '[data-listing-count]')).toBe(
-      'Mostrando 3 de 5 productos',
+    expect(text(page, '[data-search-summary]')).toBe(
+      'Todos los productos · mostrando 3',
     );
-    expect(text(page, '[data-search-summary]')).toBe('Todos los productos');
     expect(optionTexts(listing)[0]).toBe('Más pedidos');
     expect(
       page.querySelector<HTMLInputElement>('[data-search-input]')!.value,
     ).toBe('');
     expect(isPending()).toBe(false);
+  });
+
+  it('says the count once the listing is wired, when its script runs later than this one', async () => {
+    const { page, listing } = mountPage();
+    await initSearchResults({ page, search: '', load: async () => index() });
+    expect(text(page, '[data-search-summary]')).toBe('Todos los productos');
+    initListing(listing);
+    expect(text(page, '[data-search-summary]')).toBe(
+      'Todos los productos · mostrando 3',
+    );
   });
 
   it('leaves the field empty for a text of spaces', async () => {

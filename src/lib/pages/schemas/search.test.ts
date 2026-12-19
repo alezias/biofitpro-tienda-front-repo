@@ -21,7 +21,9 @@ const makeSearch = () => ({
     one: '{n} resultado para «{q}»',
     many: '{n} resultados para «{q}»',
   },
-  emptyText: 'Nada para «{q}»',
+  shownLabel: 'mostrando {shown}',
+  emptyText: 'Nada para «{q}». Mira {link}.',
+  emptyLinkLabel: 'toda la tienda',
   minCharsHint: 'Escribe {min} letras',
   loadErrorText: 'No pudimos cargar',
   relevanceLabel: 'Relevancia',
@@ -41,7 +43,9 @@ describe('searchSchema', () => {
     'title',
     'allLabel',
     'resultCount',
+    'shownLabel',
     'emptyText',
+    'emptyLinkLabel',
     'minCharsHint',
     'loadErrorText',
     'relevanceLabel',
@@ -98,7 +102,10 @@ describe('src/content/pages/search.yaml', () => {
   it('keeps the placeholders the page script fills in', () => {
     expect(copy.resultCount.one).toBe('{n} resultado para «{q}»');
     expect(copy.resultCount.many).toBe('{n} resultados para «{q}»');
+    expect(copy.shownLabel).toBe('mostrando {shown}');
     expect(copy.emptyText).toContain('«{q}»');
+    expect(copy.emptyText.split('{link}')).toHaveLength(2);
+    expect(copy.emptyLinkLabel).toBe('toda la tienda');
     expect(copy.minCharsHint).toContain('{min}');
     expect(copy.loadErrorText).toBe(
       'No pudimos cargar la búsqueda. Mostramos todos los productos.',

@@ -2,9 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initListing,
+  LISTING_COUNT_EVENT,
   LISTING_HANDLES_EVENT,
   LISTING_READY_ATTRIBUTE,
   LISTING_READY_EVENT,
+  type ListingCount,
 } from './listing';
 
 const OPTIONS = [
@@ -540,6 +542,80 @@ describe('initListing: markup without a grid', () => {
     expect(
       root.querySelector<HTMLSelectElement>('[data-listing-sort]')!.value,
     ).toBe('popular');
+  });
+});
+
+describe('initListing: the count it reports and the sort menu', () => {
+  /** The counts the root reports, from the listener added before the listing is wired. */
+  function countsOf(root: HTMLElement): ListingCount[] {
+    const seen: ListingCount[] = [];
+    root.addEventListener(LISTING_COUNT_EVENT, (event) => {
+      seen.push((event as CustomEvent<ListingCount>).detail);
+    });
+    return seen;
+  }
+
+  it('reports what it shows at the first render, with the first page', () => {
+    const root = mountListing(PRICES);
+    const seen = countsOf(root);
+    initListing(root);
+    expect(seen).toEqual([{ shown: 12, total: 15 }]);
+  });
+
+  it('reports the listed products after a list of handles, and again after "Ver más productos"', () => {
+    const root = mountListing(PRICES, '2');
+    initListing(root);
+    const seen = countsOf(root);
+    setHandles(root, [
+      'bcaa',
+      'whey-gold',
+      'omega-3',
+      'creatina-monohidrato',
+      'colageno',
+    ]);
+    expect(seen).toEqual([{ shown: 2, total: 5 }]);
+    clickMore(root);
+    expect(seen).toEqual([
+      { shown: 2, total: 5 },
+      { shown: 4, total: 5 },
+    ]);
+  });
+
+  it('reports nothing shown and nothing listed for a list of no product', () => {
+    const root = mountListing(PRICES);
+    initListing(root);
+    const seen = countsOf(root);
+    setHandles(root, []);
+    expect(seen).toEqual([{ shown: 0, total: 0 }]);
+  });
+
+  it('hides the sort menu when no product is listed, and shows it again with a listed product', () => {
+    const root = mountListing(PRICES);
+    initListing(root);
+    setHandles(root, []);
+    expect(isHidden(root, '[data-listing-sort-field]')).toBe(true);
+    setHandles(root, ['bcaa']);
+    expect(isHidden(root, '[data-listing-sort-field]')).toBe(false);
+  });
+
+  it('keeps the sort menu when the list is given back as every product', () => {
+    const root = mountListing(PRICES);
+    initListing(root);
+    setHandles(root, []);
+    setHandles(root, null);
+    expect(isHidden(root, '[data-listing-sort-field]')).toBe(false);
+  });
+
+  it('reports the count without a count line in the markup, and with no error', () => {
+    const root = mountListing(PRICES);
+    root.querySelector('[data-listing-count]')!.remove();
+    const seen = countsOf(root);
+    expect(errorsOf(() => initListing(root))).toEqual([]);
+    expect(errorsOf(() => setHandles(root, ['bcaa']))).toEqual([]);
+    expect(seen).toEqual([
+      { shown: 12, total: 15 },
+      { shown: 1, total: 1 },
+    ]);
   });
 });
 
