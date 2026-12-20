@@ -37,7 +37,7 @@ sections:
       - "vitaminas-para-ninos"
   - type: "featured"
     eyebrow: "Destacados"
-    title: "Lo más pedido de la *semana*"
+    title: "TEST Lo más pedido de la *semana*"
     link:
       label: "Ver todos"
       href: "/tienda/"
