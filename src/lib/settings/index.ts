@@ -5,6 +5,7 @@
  */
 import { getEntry } from 'astro:content';
 import type { Settings, SettingsKind, WhatsAppSettings } from './schema';
+import { fill } from '../text';
 import { type StoreValues, storeValues } from './values';
 
 export { fillStore, type StoreValues } from './values';
@@ -37,7 +38,23 @@ export async function getAnalytics(): Promise<Settings<'analytics'>> {
     ? data
     : { kind: 'analytics', consentRequired: false };
 }
-export const getWhatsApp = () => getSettings('whatsapp');
+
+/**
+ * The WhatsApp settings with the store name filled into every text: the messages write `{store}`,
+ * so a rebrand changes `name` in the site settings and nothing else. Only `{store}` is filled here;
+ * the other placeholders ({ref}, {qty}, {threshold}...) stay for the module that builds each message,
+ * which knows their values. Every reader of the messages gets the filled text.
+ */
+export async function getWhatsApp(): Promise<Settings<'whatsapp'>> {
+  const whatsapp = await getSettings('whatsapp');
+  const { name } = await getSettings('site');
+  return Object.fromEntries(
+    Object.entries(whatsapp).map(([key, value]) => [
+      key,
+      typeof value === 'string' ? fill(value, { store: name }) : value,
+    ]),
+  ) as Settings<'whatsapp'>;
+}
 
 /** The values copy names by placeholder ({store}, {threshold}, {surcharge}), read for this render. */
 export async function getStoreValues(): Promise<StoreValues> {

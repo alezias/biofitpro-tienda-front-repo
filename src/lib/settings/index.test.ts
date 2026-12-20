@@ -112,15 +112,95 @@ describe('getSettings', () => {
 });
 
 describe('the shorthands', () => {
-  it('read the store and the WhatsApp files', async () => {
+  it('read the store file', async () => {
     getEntry.mockResolvedValueOnce({ data: makeStore() });
-    getEntry.mockResolvedValueOnce({ data: makeWhatsApp() });
     expect(await getStore()).toEqual(makeStore());
+    expect(getEntry.mock.calls).toEqual([['settings', 'store']]);
+  });
+});
+
+describe('getWhatsApp', () => {
+  const mockFiles = (whatsapp: Settings<'whatsapp'>, name = 'BioFitPro') => {
+    getEntry.mockImplementation(async (_collection: string, id: string) =>
+      id === 'whatsapp'
+        ? { data: whatsapp }
+        : { data: { ...makeSite(), name } },
+    );
+  };
+
+  it('returns the file as it is when no text names the store', async () => {
+    mockFiles(makeWhatsApp());
     expect(await getWhatsApp()).toEqual(makeWhatsApp());
     expect(getEntry.mock.calls).toEqual([
-      ['settings', 'store'],
       ['settings', 'whatsapp'],
+      ['settings', 'site'],
     ]);
+  });
+
+  it('fills {store} with the store name in every text that holds it', async () => {
+    mockFiles(
+      {
+        ...makeWhatsApp(),
+        header: '¡Hola {store}! Quiero hacer este pedido:',
+        greetingTemplate: '¡Hola {store}! Quiero hacer un pedido.',
+        contactTemplate: '¡Hola {store}! Soy {name}. {message}',
+        offersTemplate: '¡Hola {store}! Ofertas: {phone}',
+        orderStatusTemplate: '¡Hola {store}! Mi pedido {ref} del {date}.',
+      },
+      'Otra Tienda',
+    );
+    const whatsapp = await getWhatsApp();
+    expect(whatsapp.header).toBe(
+      '¡Hola Otra Tienda! Quiero hacer este pedido:',
+    );
+    expect(whatsapp.greetingTemplate).toBe(
+      '¡Hola Otra Tienda! Quiero hacer un pedido.',
+    );
+    expect(whatsapp.contactTemplate).toBe(
+      '¡Hola Otra Tienda! Soy {name}. {message}',
+    );
+    expect(whatsapp.offersTemplate).toBe('¡Hola Otra Tienda! Ofertas: {phone}');
+    expect(whatsapp.orderStatusTemplate).toBe(
+      '¡Hola Otra Tienda! Mi pedido {ref} del {date}.',
+    );
+  });
+
+  it('leaves the other placeholders for the module that builds each message', async () => {
+    mockFiles({
+      ...makeWhatsApp(),
+      lineTemplate: '- {qty} × {title} ({variant}) — {lineTotal} · {sku}',
+      shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
+      totalTemplate: '{store}: {total}',
+    });
+    const whatsapp = await getWhatsApp();
+    expect(whatsapp.lineTemplate).toBe(
+      '- {qty} × {title} ({variant}) — {lineTotal} · {sku}',
+    );
+    expect(whatsapp.shippingFreeNote).toBe(
+      'Envío: gratis (compra desde {threshold})',
+    );
+    expect(whatsapp.totalTemplate).toBe('BioFitPro: {total}');
+  });
+
+  it('keeps the kind and the phone, which are not messages', async () => {
+    mockFiles(makeWhatsApp());
+    const whatsapp = await getWhatsApp();
+    expect(whatsapp.kind).toBe('whatsapp');
+    expect(whatsapp.phone).toBe('593986424406');
+  });
+
+  it('feeds the browser payload the filled texts', async () => {
+    mockFiles({ ...makeWhatsApp(), header: '¡Hola {store}!' });
+    expect(whatsappForBrowser(await getWhatsApp(), makeStore()).header).toBe(
+      '¡Hola BioFitPro!',
+    );
+  });
+
+  it('names the missing file when the WhatsApp settings are absent', async () => {
+    getEntry.mockResolvedValue(undefined);
+    await expect(getWhatsApp()).rejects.toThrow(
+      'Missing settings: src/content/settings/whatsapp.yaml',
+    );
   });
 });
 

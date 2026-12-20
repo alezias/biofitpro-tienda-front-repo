@@ -222,10 +222,12 @@ export function homeSchema(image: ImageFactory) {
         'Button of each combo card; it opens WhatsApp with an order for that combo.',
       ),
       orderTemplate: text(
-        'One-line order that opens in WhatsApp. {title}, {price} and {sku} are filled in with the combo. The code goes last, in brackets, without the word SKU.',
+        'One-line order that opens in WhatsApp. {title}, {price} and {sku} are filled in with the combo, and {store} with the store name. The code goes last, in brackets, without the word SKU.',
       ),
     })
-    .describe('Combos: the products flagged as combos.');
+    .describe(
+      'Combos: the products flagged as combos. The section shows at most 3, in catalog order; the rest are only in the shop.',
+    );
 
   const faq = section('faq')
     .extend(heading.shape)
@@ -235,7 +237,7 @@ export function homeSchema(image: ImageFactory) {
       ),
       askLabel: text('Button under the questions; it opens WhatsApp.'),
       askMessage: text(
-        'Text of the message that opens in WhatsApp with the question button.',
+        'Text of the message that opens in WhatsApp with the question button. Placeholder: {store}.',
       ),
       items: z
         .array(

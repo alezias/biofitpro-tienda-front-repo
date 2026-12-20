@@ -16,7 +16,7 @@ const { copy } = Astro.props;
 const whatsapp = await getWhatsApp();
 const values = await getStoreValues();
 const askHref = whatsappPhone(whatsapp.phone)
-  ? whatsappTextUrl(whatsapp.phone, copy.askMessage)
+  ? whatsappTextUrl(whatsapp.phone, fillStore(copy.askMessage, values))
   : undefined;
 ---
 

@@ -129,7 +129,7 @@ its page's fields. Pages read them with `getPage('<file name>')`. All fields are
   - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
 - **HTML fields:** fields ending in `Html` may contain HTML links.
 - **Placeholders:** `{n}` and `{title}` are filled in by the page; keep them.
-- **Business values:** copy names the store, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files.
+- **Business values:** copy names the store, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `orderTemplate`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
 
 **Shared fields** (wherever they appear):
 
@@ -209,19 +209,19 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `goals.items[].image.src` | image | An image file under `src/assets/`. | Imagen |
 | `goals.items[].image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
 | `goals.items[].link` | link | Link to a category or to the shop. | Enlace del objetivo |
-| `combos` | group | Combos: the products flagged as combos. | Combos |
+| `combos` | group | Combos: the products flagged as combos. The section shows at most 3, in catalog order; the rest are only in the shop. | Combos |
 | `combos.eyebrow` | text | Small line above the title. | Antetítulo |
 | `combos.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `combos.lead` | text | Paragraph under the title. | Texto |
 | `combos.link` | link | Link beside the title, to all the combos. | Enlace de la sección |
 | `combos.buttonLabel` | text | Button of each combo card; it opens WhatsApp with an order for that combo. | Botón de pedido |
-| `combos.orderTemplate` | text | One-line order that opens in WhatsApp. `{title}`, `{price}` and `{sku}` are filled in with the combo. The code goes last, in brackets, without the word SKU. | Texto del pedido de combo |
+| `combos.orderTemplate` | text | One-line order that opens in WhatsApp. `{title}`, `{price}` and `{sku}` are filled in with the combo, and `{store}` with the store name. The code goes last, in brackets, without the word SKU. | Texto del pedido de combo |
 | `faq` | group | Frequently asked questions. | Preguntas frecuentes |
 | `faq.eyebrow` | text | Small line above the title. | Antetítulo |
 | `faq.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `faq.lead` | text | Paragraph under the title. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Texto |
 | `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
-| `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. | Mensaje de la pregunta |
+| `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. Placeholder: `{store}`. | Mensaje de la pregunta |
 | `faq.items` | list of group (1 to 12) | One to twelve questions, in order. The first one is open. | Preguntas |
 | `faq.items[].question` | text | Question. | Pregunta |
 | `faq.items[].answer` | text | Answer. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Respuesta |
@@ -342,7 +342,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `eyebrow` | text | Small label above the heading. | Etiqueta superior |
 | `headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
 | `lead` | text | Paragraph under the heading. | Texto |
-| `cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with. | WhatsApp: etiqueta, texto, mensaje inicial |
+| `cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with (placeholder `{store}`). | WhatsApp: etiqueta, texto, mensaje inicial |
 | `cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
 | `cards.address.label` | text | Address card label. The address and city come from the settings. | Dirección: etiqueta |
 | `cards.hours.label`, `.helper` | text | Hours card: label, small line. The hours come from the settings. | Horario: etiqueta, texto |
@@ -422,18 +422,18 @@ The home and contact pages also describe the store to search engines and maps as
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The only number in the repo; every WhatsApp link is built from it. The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
-| `header` | text | First line of the order message. | Saludo |
+| `header` | text | First line of the order message. Placeholder: `{store}`, the store name. | Saludo |
 | `orderRefTemplate` | text | Line after the header of a cart order, with its reference (`BF-MMDD-XXXX`). Placeholder: `{ref}`. May be empty: the message then has no reference line. | Línea del pedido |
-| `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |
+| `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{store}`, the store name, `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |
 | `orderStatusDetailHeading` | text | Line above the items in that message, with one blank line above it. May be empty: the items then follow the first line directly. | Encabezado del detalle |
-| `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. No placeholders. | Saludo del botón de inicio |
+| `greetingTemplate` | text | Opening text of the WhatsApp button on the home page. Placeholder: `{store}`, the store name. | Saludo del botón de inicio |
 | `lineTemplate` | text | One line per item. Starts with `- ` (a list item in WhatsApp) and ends with the code. Placeholders: `{qty}` `{title}` `{variant}` `{sku}` `{unitPrice}` `{lineTotal}`. | Línea de producto |
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). Starts with `- ` and ends with the code. | Línea de producto sin variante |
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
 | `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
 | `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
-| `contactTemplate` | text | Message from the contact form. Placeholders: `{name}` `{phone}` `{message}`. | Mensaje de contacto |
-| `offersTemplate` | text | Message to receive offers. Placeholder: `{phone}`, the number the buyer typed. | Mensaje de ofertas |
+| `contactTemplate` | text | Message from the contact form. Placeholders: `{store}` `{name}` `{phone}` `{message}`. | Mensaje de contacto |
+| `offersTemplate` | text | Message to receive offers. Placeholders: `{store}`, the store name, and `{phone}`, the number the buyer typed. | Mensaje de ofertas |
 | `footer` | text | Last line of the order message; may be empty. | Despedida |
 | `missingPhoneMessage` | text | Error shown in place of the checkout link when no number is set. | Aviso sin número |
 

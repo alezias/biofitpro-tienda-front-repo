@@ -5,6 +5,7 @@ import { z } from 'astro/zod';
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
+import { comboProducts } from '../../home/catalog';
 import { routes } from '../../routes';
 import { undescribedFields } from '../shared';
 import { homeSchema } from './home';
@@ -552,6 +553,26 @@ describe('homeSchema', () => {
     for (const branch of branches) {
       expect(undescribedFields(branch)).toEqual([]);
     }
+  });
+});
+
+describe('the combos section description', () => {
+  it('states the cap the section applies, and the cap is the one the catalog applies', () => {
+    const combos = homeSchema(image).shape.sections.element.options.find(
+      (branch) => branch.shape.type.value === 'combos',
+    );
+    expect(combos?.description).toContain('shows at most 3');
+    const products = Array.from({ length: 4 }, (_, index) => ({
+      handle: `c${index}`,
+      isCombo: true,
+    }));
+    expect(comboProducts(products as never)).toHaveLength(3);
+  });
+
+  it('names {store} in the order message and the question message', () => {
+    const json = JSON.stringify(z.toJSONSchema(homeSchema(image)));
+    expect(json).toContain('and {store} with the store name');
+    expect(json).toContain('with the question button. Placeholder: {store}.');
   });
 });
 

@@ -71,7 +71,9 @@ const whatsappSchema = z.object({
   phone: phoneSchema.describe(
     "The store's WhatsApp number: digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from it.",
   ),
-  header: text('First line of the order message.'),
+  header: text(
+    'First line of the order message. Placeholder: {store}, the store name.',
+  ),
   /** May be empty: the message then has no reference line. */
   orderRefTemplate: z
     .string()
@@ -79,7 +81,7 @@ const whatsappSchema = z.object({
       'Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line.',
     ),
   orderStatusTemplate: text(
-    'First line of the message that asks about a past order, which says it is not a new one. Placeholders: {ref}, the order reference, {date} (dd/MM) and {time} (HH:mm), when the order was sent.',
+    'First line of the message that asks about a past order, which says it is not a new one. Placeholders: {store}, the store name, {ref}, the order reference, {date} (dd/MM) and {time} (HH:mm), when the order was sent.',
   ),
   /** May be empty: the message then goes straight from the first line to the items. */
   orderStatusDetailHeading: z
@@ -88,7 +90,7 @@ const whatsappSchema = z.object({
       'Line above the items in the message that asks about a past order, with one blank line above it. May be empty: the items then follow the first line.',
     ),
   greetingTemplate: text(
-    'Opening text of the WhatsApp button on the home page. No placeholders.',
+    'Opening text of the WhatsApp button on the home page. Placeholder: {store}, the store name.',
   ),
   lineTemplate: text(
     'One line per item of the order. Starts with "- " (a list item in WhatsApp) and ends with the code. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}.',
@@ -102,10 +104,10 @@ const whatsappSchema = z.object({
   ),
   shippingPendingNote: text('Shipping line below the threshold.'),
   contactTemplate: text(
-    'Message from the contact form. Placeholders: {name} {phone} {message}.',
+    'Message from the contact form. Placeholders: {store} {name} {phone} {message}.',
   ),
   offersTemplate: text(
-    'Message to receive offers. Placeholder: {phone} (the number the buyer typed).',
+    'Message to receive offers. Placeholders: {store}, the store name, and {phone} (the number the buyer typed).',
   ),
   /** May be empty: the message then ends with the total. */
   footer: z.string().describe('Last line of the order message. May be empty.'),
