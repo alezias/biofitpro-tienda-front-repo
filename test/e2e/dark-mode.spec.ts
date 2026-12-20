@@ -21,6 +21,10 @@ test('a saved dark theme is on <html> before the first paint', async ({
   );
   await page.addInitScript(WATCH_DARK);
   await page.goto('/');
+  // The paint entry exists only once the browser has painted.
+  await page.waitForFunction(
+    () => performance.getEntriesByName('first-paint').length > 0,
+  );
 
   const { darkAt, firstPaint } = await page.evaluate(() => ({
     darkAt: (window as unknown as { __darkAt: number | null }).__darkAt,
