@@ -13,13 +13,15 @@ on:
     branches: [main]
     # A push that changes only notes (internal/, or docs/ except what a check reads) runs nothing. The patterns
     # apply in order: everything, minus the notes, plus the docs files that checks read (decisions.md for the
-    # comment-id check, handoff/ for the catalog import tests). A pull request always runs in full.
+    # comment-id check, handoff/catalog/ for the catalog import tests); dot-paths such as .github/ are listed so they always count. A pull request always runs in full.
     paths:
       - '**'
+      - '.*'
+      - '.*/**'
       - '!internal/**'
       - '!docs/**'
       - 'docs/decisions.md'
-      - 'docs/handoff/**'
+      - 'docs/handoff/catalog/**'
   pull_request:
   workflow_dispatch:
 
