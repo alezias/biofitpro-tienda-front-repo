@@ -1,3 +1,5 @@
+import { LANGUAGE } from '../locale';
+
 /**
  * The brands of the catalog, for the brand chips on the Nosotros page. Each name is trimmed and
  * put in Unicode NFC form, and empty names are dropped. Names that differ only in letter case
@@ -14,8 +16,8 @@ export function distinctBrands(
     .sort();
   const byKey = new Map<string, string>();
   for (const name of names) {
-    const key = name.toLocaleLowerCase('es');
+    const key = name.toLocaleLowerCase(LANGUAGE);
     if (!byKey.has(key)) byKey.set(key, name);
   }
-  return [...byKey.values()].sort((a, b) => a.localeCompare(b, 'es'));
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b, LANGUAGE));
 }

@@ -30,14 +30,6 @@ export function clearCart() {
   cartLines.set([]);
 }
 
-export function cartCount(): number {
-  return cartLines.get().reduce((n, l) => n + l.quantity, 0);
-}
-
-export function cartTotal(): number {
-  return cartLines.get().reduce((n, l) => n + l.price.amount * l.quantity, 0);
-}
-
 /** An order handed to WhatsApp: its reference, a copy of the cart lines and when it was sent (ms). */
 export interface LastOrder {
   ref: string;

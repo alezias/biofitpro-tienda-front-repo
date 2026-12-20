@@ -8,9 +8,10 @@
 import type { LastOrder } from '../cart';
 import { variantLabel } from '../catalog/variant';
 import type { CartCopy } from '../checkout/browser-config';
-import { shippingStatus, thresholdText } from '../checkout/shipping';
-import { formatMoney } from '../checkout/whatsapp';
+import { type CartTotals, cartTotals, lineTotal } from '../checkout/totals';
 import type { CartLine } from '../commerce/types';
+import { TIME_LOCALE } from '../locale';
+import { formatMoney, thresholdText } from '../money';
 import { escapeHtml, fill } from '../text';
 
 export interface CartViewOptions {
@@ -30,32 +31,6 @@ export interface CartViewOptions {
   showSubtotal: boolean;
   /** Whether the payment note shows under the Total (a cart setting). */
   showPaymentNote: boolean;
-}
-
-/** What the cart shows in its header, bar and totals, computed from the lines. */
-export interface CartTotals {
-  count: number;
-  subtotal: number;
-  currency: string;
-  free: boolean;
-  remaining: number;
-  progress: number;
-}
-
-export function cartTotals(
-  lines: readonly CartLine[],
-  threshold: number,
-): CartTotals {
-  const subtotal = lines.reduce(
-    (sum, line) => sum + line.price.amount * line.quantity,
-    0,
-  );
-  return {
-    count: lines.reduce((n, line) => n + line.quantity, 0),
-    subtotal,
-    currency: lines[0]?.price.currency ?? 'USD',
-    ...shippingStatus(subtotal, threshold),
-  };
 }
 
 /** The free-shipping bar: the "done" text from the threshold on, otherwise the amount still missing. */
@@ -90,9 +65,7 @@ function unitPriceHtml(line: CartLine, copy: CartCopy): string {
 export function lineHtml(line: CartLine, copy: CartCopy): string {
   const title = escapeHtml(line.title);
   const variant = escapeHtml(variantLabel(line.variantTitle));
-  const money = escapeHtml(
-    formatMoney(line.price.amount * line.quantity, line.price.currency),
-  );
+  const money = escapeHtml(formatMoney(lineTotal(line), line.price.currency));
   const remove = escapeHtml(fill(copy.ariaRemove, { title: line.title }));
   return `
     <div class="relative flex gap-3 border-b border-line py-2.5" data-line="${escapeHtml(line.variantId)}">
@@ -144,7 +117,7 @@ export function bindClear(doc: Document, clear: () => void): void {
 
 /** The local time of day of an order, such as 10:42, in Ecuadorian Spanish and 24 hours. `timeZone` is for tests; the browser's own is used by default. */
 export function orderTime(createdAt: number, timeZone?: string): string {
-  return new Date(createdAt).toLocaleTimeString('es-EC', {
+  return new Date(createdAt).toLocaleTimeString(TIME_LOCALE, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

@@ -1,3 +1,4 @@
+import { thresholdText } from '../money';
 import { fill } from '../text';
 
 /** How far a cart is from free shipping. Pure: the cart and the WhatsApp message both use it. */
@@ -10,11 +11,8 @@ export interface ShippingStatus {
   progress: number;
 }
 
-/** A dollar amount for copy: "$30" for whole dollars, "$30.50" otherwise. Works in whole cents, as shippingStatus does. */
-export function thresholdText(amount: number): string {
-  const cents = Math.round(amount * 100);
-  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
-}
+/** Where the threshold's text lives now; kept here for the modules that still import it from this one. */
+export { thresholdText };
 
 /** The free-shipping badge of a listing header: the copy with the threshold filled in, or nothing when the store has no threshold. */
 export function freeShippingBadge(

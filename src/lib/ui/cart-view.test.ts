@@ -8,11 +8,11 @@ import {
   setQuantity,
 } from '../cart';
 import type { CartCopy } from '../checkout/browser-config';
+import { cartTotals } from '../checkout/totals';
 import type { CartLine } from '../commerce/types';
 import {
   bindClear,
   byId,
-  cartTotals,
   focusSentTitle,
   lineChange,
   lineFromControl,

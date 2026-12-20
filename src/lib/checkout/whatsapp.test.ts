@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { CartLine } from '../commerce/types';
+import { formatMoney } from '../money';
 import type { WhatsAppSettings } from '../settings/schema';
 import {
   cartCheckoutUrl,
-  formatMoney,
   formatPhoneDisplay,
   orderStatusMessage,
   whatsappCheckoutUrl,
