@@ -75,19 +75,25 @@ The field-by-field reference, with the Spanish CMS labels, is [docs/content-mode
 
 Notes:
 
-- Each variant has its own `price`, with `amount` and `currency: "USD"`. A local product must not have a product-level `price`: the build fails on one.
+- Each variant has its own `price`, with `amount` and `currency: "USD"`. A local product must not have a product-level `price`: the CMS form shows no such field, and the build fails on one in a file.
 - A variant `id` must be unique. Do not change it once there are orders.
 - In the CMS, the same fields are in the `products` collection.
 
-## Catalog import (one-time seed)
+## Catalog import and the CMS
 
-`npm run import:catalog -- --photos <folder>` builds the products and categories from `docs/handoff/catalog/products.json`. Pass `--catalog <file>` to use another file. Run it once, to seed the catalog.
+`npm run import:catalog -- --photos <folder>` builds the products and categories from `docs/handoff/catalog/products.json`. Pass `--catalog <file>` to use another file.
 
-Do not run it again once the CMS owns the content:
+**Who owns the catalog is set in `scripts/import-catalog.config.json`**, in `catalogSource`. It is a committed file, not a CMS setting, so editors cannot change it. A missing file, or any value but `"cms"` or `"import"`, is an error.
 
-- It deletes every `.md`, `.yaml` and `.webp` file in those folders that it did not write. That includes products and categories added in the CMS.
-- It rewrites the files it writes, so it overwrites CMS edits to them.
-- It refuses to run when git has uncommitted changes, unless you pass `--force`.
+- **`"cms"` (the value now).** The products and categories are edited in the CMS. The import stops before it writes or deletes anything, and says so. Without the stop it would delete every `.md`, `.yaml` and `.webp` file in the product, category and photo folders that it did not write (including products and categories added in the CMS), and rewrite the files it does write (overwriting CMS edits).
+- **`"import"`.** The import runs as before, to seed or reset the catalog from the handoff file.
+
+To switch the source, change `catalogSource` in that file and commit it.
+
+To replace the CMS content once while the source is `"cms"`, pass `--overwrite-cms-edits`. It first prints the files it will write, copy and delete, then runs. Pass `--dry-run` as well to see that list and write nothing.
+
+- `--dry-run` works in both modes: it prints the list and writes nothing (and needs no clean git tree).
+- A run that writes refuses to start when git has uncommitted changes, unless you pass `--force`.
 
 ## Switch the providers
 
