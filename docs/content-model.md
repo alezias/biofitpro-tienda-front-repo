@@ -393,7 +393,7 @@ The page lists the products that match `?q=` (the text of the header search and 
 
 ## Settings
 
-The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional).
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `reviewUrl` of `store` and the two verification tokens of `site`, as their rows say).
 
 In the CMS each file is a document of the `settings` collection, so its form has a field per key, with validation before save. Components read a group with `getSettings(kind)`, or `getStore()` and `getWhatsApp()`.
 
@@ -413,6 +413,9 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
 | `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
 | `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). | Enlace del mapa |
+| `reviewUrl` | text, optional | Link where customers leave a Google review (https only). The QR code and the follow-up message that use it are offline, so nothing on the site shows it yet. Empty or missing: not set. | Enlace para dejar una reseña |
+
+The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (the WhatsApp number of `whatsapp.yaml`, written `+593…`), the address (`address` and `city`), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
 
 ### `whatsapp.yaml`: WhatsApp checkout (`kind: "whatsapp"`; the default checkout, `CHECKOUT_PROVIDER=whatsapp`)
 
@@ -443,6 +446,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `defaultDescription` | text | Search and share text of pages that set none. | Descripción por defecto |
 | `shareImageAlt` | text | Text that describes the default share image (`src/assets/site/share-image.jpg`), for screen readers and link previews. | Texto alternativo de la imagen para compartir |
 | `newTabHint` | text | Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab (the Button with `external`, the footer's WhatsApp, Instagram and TikTok links, and the contact cards). It is not shown on the page. | Aviso de pestaña nueva |
+| `googleSiteVerification` | text, optional | Google Search Console verification: only the token (the `content` of the `google-site-verification` tag), with no spaces, quotes or angle brackets. When set, every page carries the tag. Empty or missing: no tag (verifying through DNS needs none). | Verificación de Google Search Console |
+| `bingSiteVerification` | text, optional | Bing Webmaster Tools verification: only the token (the `content` of the `msvalidate.01` tag), same format. When set, every page carries the tag. Empty or missing: no tag. | Verificación de Bing Webmaster Tools |
 
 ### `announcement.yaml` (`kind: "announcement"`): the bar above the header
 

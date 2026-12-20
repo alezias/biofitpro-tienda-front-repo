@@ -4,8 +4,11 @@ import { THEME_COLOR } from '../lib/seo/brand';
 import { getSettings } from '../lib/settings';
 import Layout from './Layout.astro';
 
-/** The analytics file a test wants the layout to read; undefined reads the real file. */
+/** The analytics and site files a test wants the layout to read; undefined reads the real file. */
 const analyticsFile = vi.hoisted(() => ({
+  data: undefined as object | undefined,
+}));
+const siteFile = vi.hoisted(() => ({
   data: undefined as object | undefined,
 }));
 
@@ -22,14 +25,16 @@ vi.mock('astro:content', async () => {
       data:
         id === 'analytics' && analyticsFile.data
           ? analyticsFile.data
-          : load(
-              readFileSync(
-                fileURLToPath(
-                  new URL(`../content/settings/${id}.yaml`, import.meta.url),
+          : id === 'site' && siteFile.data
+            ? siteFile.data
+            : load(
+                readFileSync(
+                  fileURLToPath(
+                    new URL(`../content/settings/${id}.yaml`, import.meta.url),
+                  ),
+                  'utf8',
                 ),
-                'utf8',
               ),
-            ),
     }),
     getCollection: async () => [],
   };
@@ -38,7 +43,9 @@ vi.mock('astro:content', async () => {
 const SITE = 'https://tienda.example';
 
 /** The whole page the layout renders, as HTML. */
-async function renderPage(props: Record<string, string> = {}): Promise<string> {
+async function renderPage(
+  props: Record<string, string | boolean> = {},
+): Promise<string> {
   const container = await AstroContainer.create({
     astroConfig: { site: SITE },
   });
@@ -53,7 +60,9 @@ async function renderPage(props: Record<string, string> = {}): Promise<string> {
 }
 
 /** The head of the page the layout renders, as HTML. */
-async function renderHead(props: Record<string, string> = {}): Promise<string> {
+async function renderHead(
+  props: Record<string, string | boolean> = {},
+): Promise<string> {
   const html = await renderPage(props);
   return html.slice(html.indexOf('<head>'), html.indexOf('</head>'));
 }
@@ -214,5 +223,86 @@ describe('Layout analytics', () => {
     expect(head).not.toContain('googletagmanager');
     expect(head).not.toContain('fbevents');
     expect(head).not.toContain('analytics.tiktok');
+  });
+});
+
+describe('Layout search-engine verification', () => {
+  afterEach(() => {
+    siteFile.data = undefined;
+  });
+
+  /** The real site file with the given keys added. */
+  async function withSite(extra: object): Promise<void> {
+    siteFile.data = { ...(await getSettings('site')), ...extra };
+  }
+
+  it('writes neither tag when the site settings have no token, as the shipped file has none', async () => {
+    const head = await renderHead();
+    expect(head).not.toContain('google-site-verification');
+    expect(head).not.toContain('msvalidate.01');
+  });
+
+  it('writes each tag with its token when set', async () => {
+    await withSite({
+      googleSiteVerification: 'g-token_123',
+      bingSiteVerification: 'B1NG0ABC',
+    });
+    const head = await renderHead();
+    expect(
+      tagWith(head, 'name="google-site-verification"').get('content'),
+    ).toBe('g-token_123');
+    expect(tagWith(head, 'name="msvalidate.01"').get('content')).toBe(
+      'B1NG0ABC',
+    );
+  });
+
+  it.each([
+    ['googleSiteVerification', 'google-site-verification'],
+    ['bingSiteVerification', 'msvalidate.01'],
+  ])('writes no tag for an empty %s', async (key, name) => {
+    await withSite({ [key]: '' });
+    expect(await renderHead()).not.toContain(name);
+  });
+
+  it('writes one tag when only one token is set', async () => {
+    await withSite({ bingSiteVerification: 'B1NG0ABC' });
+    const head = await renderHead();
+    expect(head).not.toContain('google-site-verification');
+    expect(head).toContain('name="msvalidate.01"');
+  });
+});
+
+describe('Layout store JSON-LD', () => {
+  /** The JSON-LD blocks of the page, parsed. */
+  function blocks(html: string): unknown[] {
+    return [
+      ...html.matchAll(
+        /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
+      ),
+    ].map((m) => JSON.parse(m[1] ?? ''));
+  }
+
+  it('writes no JSON-LD on a page that does not ask for it', async () => {
+    expect(blocks(await renderPage())).toEqual([]);
+  });
+
+  it('writes one Store block from the settings on a page that asks for it', async () => {
+    const [store] = blocks(await renderPage({ localBusiness: true })) as Array<
+      Record<string, unknown>
+    >;
+    expect(store).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'Store',
+      name: 'BioFitPro',
+      url: `${SITE}/`,
+      telephone: '+593986424406',
+      openingHours: 'Mo-Fr 09:00-17:00',
+    });
+    expect(String(store?.logo)).toMatch(new RegExp(`^${SITE}/.*logo`));
+    expect(store?.sameAs).toEqual([
+      'https://www.instagram.com/biofitproec/',
+      'https://www.tiktok.com/@biofitpro.ec',
+    ]);
+    expect(blocks(await renderPage({ localBusiness: true }))).toHaveLength(1);
   });
 });

@@ -23,7 +23,10 @@ import {
 import { REVEAL_PREHIDE_SCRIPT } from '../lib/ui/reveal';
 import { getImage } from 'astro:assets';
 import shareImage from '../assets/site/share-image.jpg';
+import logoImage from '../assets/site/logo.png';
 import { SHARE_IMAGE_SIZE, THEME_COLOR } from '../lib/seo/brand';
+import { localBusinessJsonLd } from '../lib/seo/local-business';
+import { serializeJsonLd } from '../lib/seo/product-jsonld';
 
 interface Props {
   /** The page's title, already filled with its copy. Omitted: the store's default title. */
@@ -38,9 +41,11 @@ interface Props {
   motion?: 'rich' | 'calm' | 'quick';
   /** Ask search engines not to index the page. The page also stays out of the sitemap. */
   noindex?: boolean;
+  /** Describe the store (name, address, phone, hours, profiles) for search engines and maps. Set on the home and contact pages. */
+  localBusiness?: boolean;
 }
 
-const { motion = 'calm', noindex = false } = Astro.props;
+const { motion = 'calm', noindex = false, localBusiness = false } = Astro.props;
 const site = await getSettings('site');
 const cart = await getSettings('cart');
 const header = await getSettings('header');
@@ -62,6 +67,18 @@ const defaultShareImage = await getImage({
 const customShare = Boolean(Astro.props.ogImage);
 const shareImageUrl = new URL(Astro.props.ogImage || defaultShareImage.src, Astro.site).href;
 const shareImageAlt = customShare ? Astro.props.ogImageAlt || '' : site.shareImageAlt;
+// The store's JSON-LD, only on the pages that ask for it. The phone is the WhatsApp number, as on every wa.me link.
+const businessJsonLd = localBusiness
+  ? serializeJsonLd(
+      localBusinessJsonLd({
+        name: site.name,
+        store: await getStore(),
+        phone: (await getWhatsApp()).phone,
+        siteUrl: new URL('/', Astro.site),
+        logoUrl: new URL((await getImage({ src: logoImage, format: 'png' })).src, Astro.site).href,
+      }),
+    )
+  : undefined;
 // The cart script reads these from <body> instead of importing the settings (D4).
 const whatsappData = JSON.stringify(
   whatsappForBrowser(await getWhatsApp(), await getStore()),
@@ -87,6 +104,9 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
+    {site.bingSiteVerification && <meta name="msvalidate.01" content={site.bingSiteVerification} />}
+    {businessJsonLd && <script is:inline type="application/ld+json" set:html={businessJsonLd} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_EC" />

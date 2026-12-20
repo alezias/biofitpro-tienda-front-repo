@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { localBusinessJsonLd, openingHoursText } from './local-business';
+import { serializeJsonLd } from './product-jsonld';
+
+const SITE = new URL('https://tienda.example');
+
+const STORE = {
+  city: 'Quito, Ecuador',
+  address: 'Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina',
+  hours: 'Lunes a viernes, 9:00 a 17:00',
+  instagram: {
+    handle: '@biofitproec',
+    url: 'https://www.instagram.com/biofitproec/',
+  },
+  tiktok: {
+    handle: '@biofitpro.ec',
+    url: 'https://www.tiktok.com/@biofitpro.ec',
+  },
+};
+
+describe('localBusinessJsonLd', () => {
+  it('parses and matches the settings', () => {
+    const text = serializeJsonLd(
+      localBusinessJsonLd({
+        name: 'BioFitPro',
+        store: STORE,
+        phone: '593986424406',
+        siteUrl: SITE,
+        logoUrl: 'https://tienda.example/_astro/logo.abc.png',
+      }),
+    );
+    expect(JSON.parse(text)).toStrictEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Store',
+      name: 'BioFitPro',
+      url: 'https://tienda.example/',
+      logo: 'https://tienda.example/_astro/logo.abc.png',
+      telephone: '+593986424406',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: STORE.address,
+        addressLocality: 'Quito, Ecuador',
+      },
+      openingHours: 'Mo-Fr 09:00-17:00',
+      sameAs: [
+        'https://www.instagram.com/biofitproec/',
+        'https://www.tiktok.com/@biofitpro.ec',
+      ],
+    });
+  });
+
+  it('omits every field the settings do not have', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: {
+        city: '',
+        address: '',
+        hours: 'Atendemos cuando podemos',
+        instagram: { handle: '', url: '' },
+        tiktok: { handle: '', url: '' },
+      },
+      siteUrl: SITE,
+    });
+    expect(JSON.parse(serializeJsonLd(data))).toStrictEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Store',
+      name: 'BioFitPro',
+      url: 'https://tienda.example/',
+    });
+  });
+
+  it('keeps the address parts that are set and the one social profile that is set', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: {
+        ...STORE,
+        address: '',
+        tiktok: { handle: '', url: '' },
+      },
+      phone: '',
+      siteUrl: SITE,
+    });
+    expect(data.address).toStrictEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Quito, Ecuador',
+    });
+    expect(data.sameAs).toStrictEqual([
+      'https://www.instagram.com/biofitproec/',
+    ]);
+    expect(data).not.toHaveProperty('telephone');
+    expect(data).not.toHaveProperty('logo');
+  });
+
+  it('cannot close the script element through a store field', () => {
+    const text = serializeJsonLd(
+      localBusinessJsonLd({
+        name: '</script><b>',
+        store: STORE,
+        siteUrl: SITE,
+      }),
+    );
+    expect(text).not.toContain('</script>');
+    expect(JSON.parse(text).name).toBe('</script><b>');
+  });
+});
+
+describe('openingHoursText', () => {
+  it.each([
+    ['Lunes a viernes, 9:00 a 17:00', 'Mo-Fr 09:00-17:00'],
+    ['  lunes a sábado, 08:30 a 18:45 ', 'Mo-Sa 08:30-18:45'],
+    ['Sábado, 10:00 a 14:00', 'Sa 10:00-14:00'],
+    ['Miércoles a domingo, 0:00 a 23:59', 'We-Su 00:00-23:59'],
+    ['Martes a martes, 9:00 a 17:00', 'Tu 09:00-17:00'],
+  ])('maps %j to %j', (line, expected) => {
+    expect(openingHoursText(line)).toBe(expected);
+  });
+
+  it.each([
+    'Lunes a viernes de 9 a 17',
+    'Lunes a viernes, 9:00 a 17:00 y sábados con cita',
+    'Lunes a viernes, 9:00 a 17:00, sábado, 9:00 a 12:00',
+    'Viernes a lunes, 9:00 a 17:00',
+    'Lunesdía a viernes, 9:00 a 17:00',
+    'Lunes a viernes, 17:00 a 9:00',
+    'Lunes a viernes, 9:00 a 9:00',
+    'Lunes a viernes, 9:00 a 24:00',
+    'Lunes a viernes, 9:60 a 17:00',
+    'Lunes a viernes, 25:00 a 26:00',
+    '',
+  ])('does not map %j', (line) => {
+    expect(openingHoursText(line)).toBeUndefined();
+  });
+});

@@ -4,6 +4,12 @@
  */
 import type { Product } from '../commerce/types';
 
+/** What every JSON-LD document of the site has: the schema.org context and a type. */
+export interface JsonLdDocument {
+  '@context': 'https://schema.org';
+  '@type': string;
+}
+
 const IN_STOCK = 'https://schema.org/InStock';
 const OUT_OF_STOCK = 'https://schema.org/OutOfStock';
 
@@ -72,7 +78,7 @@ const SCRIPT_ESCAPES = new Map([
  * The text of a `<script type="application/ld+json">`. In JSON, `<`, `>` and `&` occur only inside string
  * values, so their \u escapes keep the same values and stop a product name from closing the script early.
  */
-export function serializeJsonLd(data: ProductJsonLd): string {
+export function serializeJsonLd(data: JsonLdDocument): string {
   return JSON.stringify(data).replace(
     /[<>&]/g,
     (ch) => SCRIPT_ESCAPES.get(ch) ?? ch,
