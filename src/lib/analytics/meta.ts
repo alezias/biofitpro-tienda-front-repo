@@ -13,6 +13,8 @@ export const META_EVENTS: Readonly<Record<EventName, string>> = {
 interface Fbq {
   (...args: unknown[]): void;
   queue: unknown[];
+  /** Set by fbevents.js when it loads: from then on calls go to it instead of the queue. */
+  callMethod?: (...args: unknown[]) => void;
   loaded: boolean;
   version: string;
   push: unknown;
@@ -48,7 +50,8 @@ export function metaAdapter(id: string, { win, doc }: Page): Adapter {
     if (w.fbq === undefined) {
       const queue: unknown[] = [];
       const stub = ((...args: unknown[]) => {
-        queue.push(args);
+        if (stub.callMethod) stub.callMethod(...args);
+        else queue.push(args);
       }) as Fbq;
       stub.queue = queue;
       stub.loaded = true;

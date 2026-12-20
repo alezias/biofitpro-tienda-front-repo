@@ -112,6 +112,28 @@ describe('metaAdapter', () => {
     expect(page.global._fbq).toBe(fbq);
   });
 
+  it('hands calls to fbevents.js once it has installed its own method', () => {
+    const page = fakePage();
+    const adapter = metaAdapter('123456789012345', page);
+    adapter.load(false);
+    const fbq = page.global.fbq as unknown as {
+      queue: unknown[][];
+      callMethod?: (...args: unknown[]) => void;
+    };
+    const handed: unknown[][] = [];
+    fbq.callMethod = (...args) => {
+      handed.push(args);
+    };
+    fbq.queue.length = 0;
+    adapter.send({ name: 'add_to_cart', data: ITEMS });
+    adapter.setConsent(false);
+    expect(handed).toEqual([
+      ['track', 'AddToCart', PARAMS],
+      ['consent', 'revoke'],
+    ]);
+    expect(fbq.queue).toEqual([]);
+  });
+
   it('keeps the fbq of the page when it already has one', () => {
     const page = fakePage();
     const existing = Object.assign(() => undefined, { queue: [] });
