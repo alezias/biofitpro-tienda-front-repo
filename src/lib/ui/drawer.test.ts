@@ -138,7 +138,7 @@ describe('createDrawer', () => {
   });
 
   describe('the page behind the panel', () => {
-    function page(f: Fixture): {
+    function page(): {
       header: HTMLElement;
       main: HTMLElement;
       script: HTMLElement;
@@ -152,7 +152,7 @@ describe('createDrawer', () => {
 
     it('makes the rest of the page inert while open, but not the panel, the backdrop or scripts', () => {
       const f = setup();
-      const behind = page(f);
+      const behind = page();
       const drawer = createDrawer({
         panel: f.panel,
         backdrop: f.backdrop,
@@ -170,7 +170,7 @@ describe('createDrawer', () => {
 
     it('gives the page back on close, and focus returns to the trigger', () => {
       const f = setup();
-      const behind = page(f);
+      const behind = page();
       const drawer = createDrawer({
         panel: f.panel,
         backdrop: f.backdrop,
@@ -187,7 +187,7 @@ describe('createDrawer', () => {
 
     it('closes on a click of the backdrop while the page is inert', () => {
       const f = setup();
-      const behind = page(f);
+      const behind = page();
       const drawer = createDrawer({
         panel: f.panel,
         backdrop: f.backdrop,
@@ -202,7 +202,7 @@ describe('createDrawer', () => {
 
     it('leaves alone a part that was inert before, and gives back only what it made inert', () => {
       const f = setup();
-      const behind = page(f);
+      const behind = page();
       behind.main.setAttribute('inert', '');
       const drawer = createDrawer({
         panel: f.panel,
@@ -234,7 +234,7 @@ describe('createDrawer', () => {
 
     it('gives back only what each opening made inert', () => {
       const f = setup();
-      const behind = page(f);
+      const behind = page();
       const drawer = createDrawer({ panel: f.panel, openClass: f.openClass });
       drawer.open();
       drawer.close();
@@ -246,7 +246,7 @@ describe('createDrawer', () => {
 
     it('does nothing to the page when opened twice, and closing twice gives nothing extra back', () => {
       const f = setup();
-      const behind = page(f);
+      const behind = page();
       const drawer = createDrawer({ panel: f.panel, openClass: f.openClass });
       drawer.open();
       drawer.open();
