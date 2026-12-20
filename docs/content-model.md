@@ -426,6 +426,8 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `city` | text | City line of the footer and the contact block. | Ciudad |
+| `locality` | text, optional | The city alone (for example `Quito`), for the structured data that Google and maps read; empty uses `city`. Nothing on the site shows it. | Localidad para buscadores |
+| `countryCode` | text, optional | Two-letter country code in capitals (`EC`), for the same structured data. Nothing on the site shows it. | Código de país |
 | `address` | text | Street address, in the footer and the contact block. | Dirección |
 | `hours` | text | Opening hours line, in the contact block. | Horario |
 | `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
@@ -439,7 +441,7 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). | Enlace del mapa |
 | `reviewUrl` | text, optional | Link where customers leave a Google review (https only). The QR code and the follow-up message that use it are offline, so nothing on the site shows it yet. Empty or missing: not set. | Enlace para dejar una reseña |
 
-The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (the WhatsApp number of `whatsapp.yaml`, written `+593…`), the address (`address` and `city`), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
+The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (the WhatsApp number of `whatsapp.yaml`, written `+593…`), the address (`address`, and `locality` or else `city`, and `countryCode`), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
 
 ### `whatsapp.yaml`: WhatsApp checkout (`kind: "whatsapp"`; the default checkout, `CHECKOUT_PROVIDER=whatsapp`)
 

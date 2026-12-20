@@ -16,6 +16,7 @@ interface LocalBusinessJsonLd extends JsonLdDocument {
     '@type': 'PostalAddress';
     streetAddress?: string;
     addressLocality?: string;
+    addressCountry?: string;
   };
   openingHours?: string;
   sameAs?: string[];
@@ -28,7 +29,8 @@ interface LocalBusinessInput {
   store: Pick<
     Settings<'store'>,
     'address' | 'city' | 'hours' | 'instagram' | 'tiktok'
-  >;
+  > &
+    Partial<Pick<Settings<'store'>, 'locality' | 'countryCode'>>;
   /** The store's phone: the WhatsApp number, digits only, country code first. Empty or omitted: no phone. */
   phone?: string;
   /** The site's address: the business URL. */
@@ -104,10 +106,13 @@ export function localBusinessJsonLd(
   };
   if (input.logoUrl) data.logo = input.logoUrl;
   if (input.phone) data.telephone = `+${input.phone}`;
-  if (store.address || store.city) {
+  // The locality is the city alone when the settings give it; otherwise the city line is used as it is.
+  const locality = store.locality || store.city;
+  if (store.address || locality || store.countryCode) {
     data.address = { '@type': 'PostalAddress' };
     if (store.address) data.address.streetAddress = store.address;
-    if (store.city) data.address.addressLocality = store.city;
+    if (locality) data.address.addressLocality = locality;
+    if (store.countryCode) data.address.addressCountry = store.countryCode;
   }
   const hours = openingHoursText(store.hours);
   if (hours) data.openingHours = hours;

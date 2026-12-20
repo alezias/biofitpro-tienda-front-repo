@@ -39,6 +39,23 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'City line of the footer and the contact block.',
     }),
+    locality: t(z.string().optional(), {
+      es: [
+        'Localidad para buscadores',
+        'Solo la ciudad, sin país (por ejemplo, Quito), para el dato estructurado que leen Google y los mapas. Opcional: vacío, se usa la línea de ciudad. No cambia lo que se ve en el sitio.',
+      ],
+      en: 'The city alone, without the country, for the structured data that Google and maps read. Optional: empty uses the city line. It does not change what the site shows.',
+    }),
+    countryCode: t(
+      z.union([z.literal(''), z.string().regex(/^[A-Z]{2}$/)]).optional(),
+      {
+        es: [
+          'Código de país',
+          'Código de país de dos letras en mayúsculas (EC para Ecuador), para el dato estructurado que leen Google y los mapas. Opcional. No cambia lo que se ve en el sitio.',
+        ],
+        en: 'Two-letter country code in capitals (EC for Ecuador), for the structured data that Google and maps read. Optional. It does not change what the site shows.',
+      },
+    ),
     address: text({
       es: [
         'Dirección',

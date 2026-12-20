@@ -49,6 +49,64 @@ describe('localBusinessJsonLd', () => {
     });
   });
 
+  it('gives the locality and the country code as their own address parts', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, locality: 'Quito', countryCode: 'EC' },
+      siteUrl: SITE,
+    });
+    expect(data.address).toStrictEqual({
+      '@type': 'PostalAddress',
+      streetAddress: STORE.address,
+      addressLocality: 'Quito',
+      addressCountry: 'EC',
+    });
+    const other = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, locality: 'Bogotá', countryCode: 'CO' },
+      siteUrl: SITE,
+    });
+    expect(other.address?.addressCountry).toBe('CO');
+    expect(other.address?.addressLocality).toBe('Bogotá');
+  });
+
+  it('writes an address from the street address alone', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, city: '' },
+      siteUrl: SITE,
+    });
+    expect(data.address).toStrictEqual({
+      '@type': 'PostalAddress',
+      streetAddress: STORE.address,
+    });
+  });
+
+  it('falls back to the city line when the locality is empty, and leaves out an empty country code', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, locality: '', countryCode: '' },
+      siteUrl: SITE,
+    });
+    expect(data.address).toStrictEqual({
+      '@type': 'PostalAddress',
+      streetAddress: STORE.address,
+      addressLocality: 'Quito, Ecuador',
+    });
+  });
+
+  it('writes an address from the country code alone', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, address: '', city: '', countryCode: 'EC' },
+      siteUrl: SITE,
+    });
+    expect(data.address).toStrictEqual({
+      '@type': 'PostalAddress',
+      addressCountry: 'EC',
+    });
+  });
+
   it('omits every field the settings do not have', () => {
     const data = localBusinessJsonLd({
       name: 'BioFitPro',

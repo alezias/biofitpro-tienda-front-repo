@@ -39,6 +39,28 @@ describe('storeSchema', () => {
     expect(accepted).toEqual([]);
   });
 
+  it('takes the locality and the country code, and both may be left out or empty', () => {
+    const schema = storeSchema();
+    expect(
+      schema.safeParse({ ...makeStore(), locality: 'Quito', countryCode: 'EC' })
+        .success,
+    ).toBe(true);
+    expect(
+      schema.safeParse({ ...makeStore(), locality: '', countryCode: '' })
+        .success,
+    ).toBe(true);
+    expect(schema.safeParse(makeStore()).success).toBe(true);
+  });
+
+  it.each(['ec', 'ECU', 'E', 'E1', ' EC'])(
+    'refuses the country code %j',
+    (countryCode) => {
+      expect(
+        storeSchema().safeParse({ ...makeStore(), countryCode }).success,
+      ).toBe(false);
+    },
+  );
+
   it('refuses a threshold written as text', () => {
     expect(
       storeSchema().safeParse({ ...makeStore(), freeShippingThreshold: '30' })
