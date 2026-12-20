@@ -8,7 +8,10 @@ export const notFoundSchema = (language: Language = DEFAULT_LANGUAGE) => {
   return z.object({
     meta,
     title: text({
-      es: ['Título', 'Título principal de la página de error 404.'],
+      es: [
+        'Título',
+        'Encabezado grande de la página de error, lo primero que se lee.',
+      ],
       en: 'Main heading.',
     }),
     text: text({

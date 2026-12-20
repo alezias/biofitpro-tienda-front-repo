@@ -1,8 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { contentLanguage } from './content-language';
+import { contentLanguage, rawValue } from './content-language';
 
 afterEach(() => {
   vi.unstubAllEnvs();
+});
+
+describe('rawValue', () => {
+  it('reads process.env before import.meta.env', () => {
+    expect(rawValue({ CMS_LANGUAGE: 'en' }, { CMS_LANGUAGE: 'es' })).toBe('en');
+  });
+
+  it('reads import.meta.env when process.env has none', () => {
+    expect(rawValue({}, { CMS_LANGUAGE: 'en' })).toBe('en');
+  });
 });
 
 describe('contentLanguage', () => {

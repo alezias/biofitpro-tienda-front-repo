@@ -8,12 +8,15 @@
  */
 import { DEFAULT_LANGUAGE, LANGUAGES, type Language } from './content-text';
 
-function rawValue(): string | undefined {
+/** The raw CMS_LANGUAGE, from process.env first and then from import.meta.env. The two sources are parameters so a test can give each one alone. */
+export function rawValue(
   // Through globalThis: the template has no Node type definitions, and browsers have no process.
-  const env = (
+  processEnv: Record<string, string | undefined> | undefined = (
     globalThis as { process?: { env: Record<string, string | undefined> } }
-  ).process?.env;
-  return env?.CMS_LANGUAGE || import.meta.env?.CMS_LANGUAGE;
+  ).process?.env,
+  metaEnv: Partial<ImportMetaEnv> | undefined = import.meta.env,
+): string | undefined {
+  return processEnv?.CMS_LANGUAGE || metaEnv?.CMS_LANGUAGE;
 }
 
 /**

@@ -262,4 +262,23 @@ describe('undescribedFields', () => {
     });
     expect(undescribedFields(schema)).toEqual(['sections[]<a>.name']);
   });
+
+  it('reads both objects of a plain union, which the JSON schema writes as anyOf', () => {
+    const schema = z.union([
+      z.object({ title: field('es'), text: field('es') }),
+      z.object({
+        title: field('es'),
+        note: z.string().meta({ title: 'Nota' }),
+      }),
+    ]);
+    expect(undescribedFields(schema)).toEqual(['note']);
+  });
+
+  it('is empty for a plain union whose objects are all labelled and described', () => {
+    const schema = z.union([
+      z.object({ title: field('es'), text: field('es') }),
+      z.object({ title: field('es'), note: field('es') }),
+    ]);
+    expect(undescribedFields(schema)).toEqual([]);
+  });
 });

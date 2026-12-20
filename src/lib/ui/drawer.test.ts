@@ -232,6 +232,30 @@ describe('createDrawer', () => {
       expect(shell.hasAttribute('inert')).toBe(false);
     });
 
+    it('leaves alone a part of the body that is not an HTML element, such as an SVG sprite', () => {
+      const f = setup();
+      const behind = page();
+      const sprite = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'svg',
+      );
+      document.body.append(sprite);
+      const drawer = createDrawer({
+        panel: f.panel,
+        backdrop: f.backdrop,
+        trigger: f.trigger,
+        openClass: f.openClass,
+      });
+      drawer.open();
+      expect(drawer.isOpen()).toBe(true);
+      expect(sprite.hasAttribute('inert')).toBe(false);
+      expect(behind.main.hasAttribute('inert')).toBe(true);
+      drawer.close();
+      expect(drawer.isOpen()).toBe(false);
+      expect(sprite.hasAttribute('inert')).toBe(false);
+      expect(behind.main.hasAttribute('inert')).toBe(false);
+    });
+
     it('gives back only what each opening made inert', () => {
       const f = setup();
       const behind = page();

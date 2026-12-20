@@ -84,7 +84,10 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
             en: 'Internal value: popular, price-asc or price-desc. Keep as is.',
           }),
           label: text({
-            es: ['Texto', 'Texto de la opción.'],
+            es: [
+              'Texto',
+              'Lo que se lee en esa opción del menú de orden. Ej.: "Precio: menor a mayor".',
+            ],
             en: 'Option text.',
           }),
         }),

@@ -125,11 +125,17 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
     form: t(
       z.object({
         title: text({
-          es: ['Formulario: título', 'Título sobre el formulario.'],
+          es: [
+            'Formulario: título',
+            'Frase que se ve arriba de los campos del formulario.',
+          ],
           en: 'Heading above the form.',
         }),
         nameLabel: text({
-          es: ['Formulario: nombre', 'Etiqueta del campo de nombre.'],
+          es: [
+            'Formulario: nombre',
+            'Texto sobre el campo donde la persona escribe su nombre.',
+          ],
           en: 'Name field label.',
         }),
         namePlaceholder: text({
@@ -142,7 +148,7 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
         phoneLabel: text({
           es: [
             'Formulario: WhatsApp',
-            'Etiqueta del campo del número de WhatsApp.',
+            'Texto sobre el campo donde la persona escribe su número de WhatsApp.',
           ],
           en: 'WhatsApp number field label.',
         }),
@@ -154,7 +160,10 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
           en: 'WhatsApp number field example text.',
         }),
         messageLabel: text({
-          es: ['Formulario: mensaje', 'Etiqueta del campo de mensaje.'],
+          es: [
+            'Formulario: mensaje',
+            'Texto sobre el cuadro donde la persona escribe su mensaje.',
+          ],
           en: 'Message field label.',
         }),
         messagePlaceholder: text({
@@ -209,7 +218,10 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
         ),
       }),
       {
-        es: ['Formulario de contacto', 'El formulario de contacto.'],
+        es: [
+          'Formulario de contacto',
+          'Los campos, sus avisos de error y el botón que abre WhatsApp.',
+        ],
         en: 'Contact form.',
       },
     ),
@@ -238,7 +250,10 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
         }),
       }),
       {
-        es: ['Mapa', 'Mapa de la tienda.'],
+        es: [
+          'Mapa',
+          'El nombre del mapa para lectores de pantalla, el texto de espera y el botón de cómo llegar.',
+        ],
         en: 'Map of the store.',
       },
     ),
