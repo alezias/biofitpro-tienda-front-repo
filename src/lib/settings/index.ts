@@ -25,6 +25,18 @@ export async function getSettings<K extends SettingsKind>(
 }
 
 export const getStore = () => getSettings('store');
+
+/**
+ * The analytics settings. Every field is optional and the file itself may be missing (a content
+ * repository from before the layer): the layer is then off, so this never throws.
+ */
+export async function getAnalytics(): Promise<Settings<'analytics'>> {
+  const entry = await getEntry('settings', 'analytics');
+  const data = entry?.data;
+  return data?.kind === 'analytics'
+    ? data
+    : { kind: 'analytics', consentRequired: false };
+}
 export const getWhatsApp = () => getSettings('whatsapp');
 
 /** The values copy names by placeholder ({store}, {threshold}, {surcharge}), read for this render. */

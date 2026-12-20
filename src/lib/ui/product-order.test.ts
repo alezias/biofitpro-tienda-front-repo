@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrderProduct } from '../catalog/variant';
 import { whatsappTextUrl } from '../checkout/whatsapp';
 import type { WhatsAppSettings } from '../settings/schema';
@@ -387,5 +387,87 @@ describe('initProductOrder', () => {
     for (let i = 0; i < 120; i += 1) plus.click();
     expect(el(root, '[data-quantity] output').textContent).toBe('99');
     expect(cartLineOf(root)).toMatchObject({ quantity: 99 });
+  });
+});
+
+describe('initProductOrder: analytics', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    delete document.body.dataset.whatsapp;
+  });
+
+  it('reports the view of the product with its first available variant, once', () => {
+    const root = mountOrderBox();
+    const report = vi.fn();
+    initProductOrder(root, WHATSAPP, report);
+    expect(report.mock.calls).toEqual([
+      [
+        'view_item',
+        {
+          items: [
+            {
+              id: 'BFP-PRO-001-CHOC',
+              name: 'Whey Protein',
+              variant: 'Chocolate',
+              price: 45,
+              quantity: 1,
+            },
+          ],
+          value: 45,
+          currency: 'USD',
+        },
+      ],
+    ]);
+  });
+
+  it('reports the order of the WhatsApp link with the variant and quantity chosen then', () => {
+    const root = mountOrderBox();
+    const report = vi.fn();
+    initProductOrder(root, WHATSAPP, report);
+    el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+    el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
+    report.mockClear();
+    el<HTMLAnchorElement>(root, '[data-order-whatsapp] a').click();
+    expect(report.mock.calls).toEqual([
+      [
+        'order_sent',
+        {
+          items: [
+            {
+              id: 'BFP-PRO-001-VAIN',
+              name: 'Whey Protein',
+              variant: 'Vainilla',
+              price: 38,
+              quantity: 2,
+            },
+          ],
+          value: 76,
+          currency: 'USD',
+        },
+      ],
+    ]);
+  });
+
+  it('reports nothing for a click on the other controls', () => {
+    const root = mountOrderBox();
+    const report = vi.fn();
+    initProductOrder(root, WHATSAPP, report);
+    report.mockClear();
+    el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+    el<HTMLButtonElement>(root, '[data-add-to-cart] button').click();
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('reports nothing when the box has no product data', () => {
+    const root = mountOrderBox();
+    delete root.dataset.product;
+    const report = vi.fn();
+    initProductOrder(root, WHATSAPP, report);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('reports to the analytics layer by default, which is a no-op while it is off', () => {
+    const root = mountOrderBox();
+    expect(() => initProductOrder(root, WHATSAPP)).not.toThrow();
   });
 });

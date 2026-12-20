@@ -1,0 +1,7 @@
+kind: "analytics"
+# Service IDs: leave out or empty to keep a service off. Nothing is measured until the production
+# build has ANALYTICS=on and at least one ID is set here.
+# ga4Id: "G-ABC123XYZ9"
+# metaPixelId: "123456789012345"
+# tiktokPixelId: "ABCDEFGHIJ1234567890"
+consentRequired: false

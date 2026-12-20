@@ -11,6 +11,7 @@
  * itself is src/lib/catalog/search.ts. Result rows are built from a template with text nodes and
  * attributes, never from markup assembled out of the data.
  */
+import { track } from '../analytics';
 import {
   isSearchQuery,
   prepareSearch,
@@ -338,6 +339,54 @@ export function searchIds(idPrefix: string): {
 /** The delay in milliseconds before the live region says the result count. */
 export const ANNOUNCE_DELAY_MS = 300;
 
+/** How long a text must stay unchanged before it counts as a search, in milliseconds. */
+export const SEARCH_REPORT_DELAY_MS = 1000;
+
+export interface SearchReporter {
+  /** The field's text changed: a searchable text is reported once it has stayed the same for the delay. */
+  change(text: string): void;
+  /** Reports the waiting text now (Enter and the link to all results leave the page), if there is one. */
+  flush(): void;
+  /** Forgets the waiting text. */
+  cancel(): void;
+}
+
+/**
+ * Tells `report` which texts the visitor searched for: one that is long enough to search and has
+ * stopped changing, or is flushed. The same text twice in a row is reported once, so Enter right
+ * after the delay does not count it again.
+ */
+export function createSearchReporter(
+  report: (query: string) => void,
+  delayMs: number = SEARCH_REPORT_DELAY_MS,
+): SearchReporter {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let waiting: string | undefined;
+  let last: string | undefined;
+  const cancel = (): void => {
+    clearTimeout(timer);
+    waiting = undefined;
+  };
+  const flush = (): void => {
+    clearTimeout(timer);
+    const query = waiting;
+    waiting = undefined;
+    if (query === undefined || query === last) return;
+    last = query;
+    report(query);
+  };
+  return {
+    change(text) {
+      cancel();
+      if (!isSearchQuery(text)) return;
+      waiting = text.trim();
+      timer = setTimeout(flush, delayMs);
+    },
+    flush,
+    cancel,
+  };
+}
+
 /** The hooks of the panel's markup: one query per part. */
 const HOOKS = {
   input: '[data-search-input]',
@@ -404,6 +453,8 @@ export interface SearchBoxOptions {
   readonly navigate?: (url: string) => void;
   /** The fewest characters a search needs, for the hint; SEARCH_MIN_CHARS by default. */
   readonly minChars?: number;
+  /** Told each text the visitor searched for; the analytics layer by default. */
+  readonly report?: (query: string) => void;
 }
 
 /** What a box tells its listeners when the results open or close. */
@@ -485,6 +536,9 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     options.indexUrl ?? routes.searchIndex(),
     options.fetchFn,
   );
+  const reporter = createSearchReporter(
+    options.report ?? ((query) => track('search', { query })),
+  );
   const stop = new AbortController();
   const { signal } = stop;
   const listeners = new Set<(change: SearchBoxChange) => void>();
@@ -563,6 +617,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     input.value = text;
     render();
     announceSoon();
+    reporter.change(text);
   };
 
   const focus = (): void => input.focus();
@@ -597,6 +652,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
       if (inline) open();
       render();
       announceSoon();
+      reporter.change(input.value);
     },
     { signal },
   );
@@ -627,11 +683,14 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
         const target = enterTarget(input.value, shown[active]);
         if (target === null) return;
         event.preventDefault();
+        reporter.flush();
         navigate(target);
       }
     },
     { signal },
   );
+
+  viewAll.addEventListener('click', reporter.flush, { signal });
 
   clear.addEventListener(
     'click',
@@ -690,6 +749,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
       stop.abort();
       listeners.clear();
       clearTimeout(announceTimer);
+      reporter.cancel();
     },
   };
 }

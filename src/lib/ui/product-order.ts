@@ -3,9 +3,12 @@
  * drawn with the first variant that can be bought and a quantity of 1. This script moves the choice
  * and the quantity, and keeps the price, the WhatsApp link and the add button in step with them. The
  * add button carries the current line as data-cart-line with data-quick-add; the cart's click handler
- * adds that line and opens the drawer. Lines and messages both come from productCartLine.
+ * adds that line and opens the drawer. Lines and messages both come from productCartLine. The box also
+ * reports the page view of the product and the WhatsApp order of the order link to the analytics layer.
  */
 
+import { track } from '../analytics';
+import { itemsData } from '../analytics/items';
 import {
   clampQuantity,
   defaultVariant,
@@ -36,6 +39,7 @@ export function initProductOrder(
   whatsapp: WhatsAppSettings = parseWhatsAppSettings(
     document.body.dataset.whatsapp,
   ),
+  report: typeof track = track,
 ): void {
   const product = readJson<OrderProduct>(root.dataset.product);
   if (!product || !Array.isArray(product.variants)) return;
@@ -66,8 +70,10 @@ export function initProductOrder(
   let selected: OrderVariant = start;
   let quantity = 1;
 
+  const currentLine = () => productCartLine(product, selected, quantity);
+
   const render = (): void => {
-    const line = productCartLine(product, selected, quantity);
+    const line = currentLine();
     for (const chip of chips) {
       chip.setAttribute(
         'aria-pressed',
@@ -103,5 +109,10 @@ export function initProductOrder(
     render();
   });
 
+  orderLink?.addEventListener('click', () => {
+    report('order_sent', itemsData([currentLine()]));
+  });
+
   render();
+  report('view_item', itemsData([currentLine()]));
 }

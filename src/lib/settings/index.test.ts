@@ -6,6 +6,7 @@ vi.mock('astro:content', () => ({ getEntry }));
 
 const {
   fillStore,
+  getAnalytics,
   getSettings,
   getStore,
   getStoreValues,
@@ -57,6 +58,35 @@ const makeSite = (): Settings<'site'> => ({
   defaultDescription: 'Tienda en línea.',
   shareImageAlt: 'Logotipo de BioFitPro',
   newTabHint: '(se abre en una pestaña nueva)',
+});
+
+describe('getAnalytics', () => {
+  it('returns the file when there is one', async () => {
+    const data = {
+      kind: 'analytics',
+      ga4Id: 'G-ABC123XYZ9',
+      consentRequired: true,
+    };
+    getEntry.mockResolvedValue({ data });
+    expect(await getAnalytics()).toEqual(data);
+    expect(getEntry).toHaveBeenCalledWith('settings', 'analytics');
+  });
+
+  it('gives the layer-off defaults when the file is missing, instead of throwing', async () => {
+    getEntry.mockResolvedValue(undefined);
+    expect(await getAnalytics()).toEqual({
+      kind: 'analytics',
+      consentRequired: false,
+    });
+  });
+
+  it('gives the defaults for an entry of another group', async () => {
+    getEntry.mockResolvedValue({ data: { ...makeSite() } });
+    expect(await getAnalytics()).toEqual({
+      kind: 'analytics',
+      consentRequired: false,
+    });
+  });
 });
 
 describe('getSettings', () => {
