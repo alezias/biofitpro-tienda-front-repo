@@ -82,6 +82,4 @@ export interface CommerceProvider {
   getProduct(handle: string): Promise<Product | null>;
   listCollections(): Promise<Collection[]>;
   getCollection(handle: string): Promise<Collection | null>;
-  /** Returns the URL to send the buyer to for checkout. */
-  checkoutUrl(lines: CartLine[]): Promise<string>;
 }

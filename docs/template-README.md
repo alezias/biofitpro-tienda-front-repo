@@ -64,7 +64,7 @@ That's it — the store runs on the demo catalog in `src/content/`. Edit a produ
 ## Data providers
 
 The pages never talk to a backend directly: they call `commerce.*` from `src/lib/commerce/`
-(`listProducts`, `getProduct`, `listCollections`, `getCollection`, `checkoutUrl`). The catalog
+(`listProducts`, `getProduct`, `listCollections`, `getCollection`). The catalog
 always comes from two Astro content collections, `products` and `categories`, with one shared
 schema (`src/lib/commerce/schema.ts`). `COMMERCE_PROVIDER` decides what fills them:
 
@@ -81,7 +81,7 @@ Checkout is runtime code, never content, and is chosen separately with `CHECKOUT
 
 | `CHECKOUT_PROVIDER` | What the cart's Checkout button does |
 | --- | --- |
-| `shopify` (default with `COMMERCE_PROVIDER=shopify`) | creates a Shopify cart and opens the hosted checkout (`src/lib/commerce/shopify.ts`). Needs the Shopify catalog: the build fails with the content catalog, whose variant ids Shopify doesn't know. |
+| `shopify` (default with `COMMERCE_PROVIDER=shopify`) | creates a Shopify cart and opens the hosted checkout (`src/lib/checkout/shopify-cart.ts`). Needs the Shopify catalog: the build fails with the content catalog, whose variant ids Shopify doesn't know. |
 | `whatsapp` | opens WhatsApp (`wa.me`) in a new tab with the order prefilled (`src/lib/checkout/whatsapp.ts`). Works with either catalog. |
 | `none` (default with `COMMERCE_PROVIDER=content`) | shows the demo "thanks" modal |
 

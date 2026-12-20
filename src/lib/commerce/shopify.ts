@@ -4,14 +4,12 @@
  *   PUBLIC_SHOPIFY_DOMAIN=your-store.myshopify.com
  *   PUBLIC_SHOPIFY_STOREFRONT_TOKEN=xxxx   (Storefront API access token)
  *
- * Two uses:
- * - Build time: `fetchShopifyProducts` / `fetchShopifyCollections` feed the Shopify
- *   content loader (./shopify-loader.ts), which fills the same `products` and
- *   `categories` collections that local files fill in content mode.
- * - Runtime: `shopifyCheckoutUrl` creates a cart and returns Shopify's hosted
- *   checkout URL. Cart and checkout never become content.
+ * Build time only: `fetchShopifyProducts` / `fetchShopifyCollections` feed the Shopify
+ * content loader (./shopify-loader.ts), which fills the same `products` and
+ * `categories` collections that local files fill in content mode. The runtime checkout
+ * (cart and hosted checkout URL) lives in ../checkout/shopify-cart.ts.
  */
-import type { CartLine, Money } from './types';
+import type { Money } from './types';
 import { shopifyEnv } from './env';
 
 const API_VERSION = '2025-07';
@@ -222,37 +220,4 @@ export function categoryEntryData(
       : {}),
     order,
   };
-}
-
-// ── Runtime checkout ─────────────────────────────────────────────────────────
-
-export async function shopifyCheckoutUrl(
-  lines: CartLine[],
-  options: ShopifyClientOptions = {},
-): Promise<string> {
-  const data = await shopifyGql<{
-    cartCreate: {
-      cart: { checkoutUrl: string } | null;
-      userErrors: { message: string }[];
-    };
-  }>(
-    `mutation ($lines: [CartLineInput!]!) {
-       cartCreate(input: { lines: $lines }) {
-         cart { checkoutUrl }
-         userErrors { message }
-       }
-     }`,
-    {
-      lines: lines.map((l) => ({
-        merchandiseId: l.variantId,
-        quantity: l.quantity,
-      })),
-    },
-    options,
-  );
-  const err = data.cartCreate.userErrors?.[0];
-  if (err) throw new Error(`Shopify cartCreate: ${err.message}`);
-  if (!data.cartCreate.cart)
-    throw new Error('Shopify cartCreate: no cart returned');
-  return data.cartCreate.cart.checkoutUrl;
 }

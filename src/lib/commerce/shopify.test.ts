@@ -8,10 +8,8 @@ import {
   type ShopifyCollection,
   type ShopifyProduct,
   productEntryData,
-  shopifyCheckoutUrl,
   shopifyGql,
 } from './shopify';
-import type { CartLine } from './types';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -240,43 +238,5 @@ describe('mapping', () => {
       icon: 'leaf',
       order: 1,
     });
-  });
-});
-
-describe('shopifyCheckoutUrl', () => {
-  const lines = [{ variantId: 'v1', quantity: 2 }] as unknown as CartLine[];
-
-  it('creates a cart and returns its checkout URL', async () => {
-    const f = fetchOf(
-      ok({
-        cartCreate: { cart: { checkoutUrl: 'https://pay' }, userErrors: [] },
-      }),
-    );
-    expect(await shopifyCheckoutUrl(lines, client(f))).toBe('https://pay');
-    const body = bodyOf(f, 0);
-    expect(body.variables.lines).toEqual([
-      { merchandiseId: 'v1', quantity: 2 },
-    ]);
-  });
-
-  it('throws on user errors and on a missing cart', async () => {
-    await expect(
-      shopifyCheckoutUrl(
-        lines,
-        client(
-          fetchOf(
-            ok({
-              cartCreate: { cart: null, userErrors: [{ message: 'nope' }] },
-            }),
-          ),
-        ),
-      ),
-    ).rejects.toThrow('cartCreate: nope');
-    await expect(
-      shopifyCheckoutUrl(
-        lines,
-        client(fetchOf(ok({ cartCreate: { cart: null, userErrors: [] } }))),
-      ),
-    ).rejects.toThrow('no cart returned');
   });
 });
