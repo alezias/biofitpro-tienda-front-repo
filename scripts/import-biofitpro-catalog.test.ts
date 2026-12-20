@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -30,6 +30,7 @@ import {
   readCatalogSource,
   renderCategory,
   renderProduct,
+  runCli,
   runImport,
 } from './import-biofitpro-catalog.ts';
 
@@ -110,6 +111,9 @@ function errorMessage(run: () => unknown): string {
   }
   throw new Error('expected the call to throw');
 }
+
+const CMS_REFUSAL =
+  'The catalog source is "cms": the products and categories are edited in the CMS, and this import would overwrite those edits and delete what the CMS added. Nothing was changed. To replace the CMS content once, run it again with --overwrite-cms-edits (add --dry-run to see the files first). To hand the catalog back to the import, set "catalogSource" to "import" in scripts/import-catalog.config.json.';
 
 const map = (p: CatalogProduct, featured = false) =>
   mapProduct(p, { order: 1, featured }).data;
@@ -854,8 +858,15 @@ describe('applyCatalog', () => {
     const first = applyCatalog(root, oneProductPlan(), photos);
     const second = applyCatalog(root, oneProductPlan(), photos);
 
-    expect(first).toEqual({ written: 3, copied: 1, removed: 2 });
-    expect(second).toEqual({ written: 0, copied: 0, removed: 0 });
+    expect(first).toEqual({
+      written: 3,
+      copied: 1,
+      removed: [
+        'src/content/products/focus-cap.md',
+        'src/content/categories/apparel.yaml',
+      ],
+    });
+    expect(second).toEqual({ written: 0, copied: 0, removed: [] });
     expect(
       readFileSync(path.join(root, 'src/assets/products/omega-3.webp'), 'utf8'),
     ).toBe('photo omega');
@@ -891,7 +902,7 @@ describe('applyCatalog', () => {
 
     const result = applyCatalog(root, oneProductPlan(), photos);
 
-    expect(result.removed).toBe(removed.length);
+    expect(result.removed).toEqual(removed);
     expect(removed.filter((file) => existsSync(path.join(root, file)))).toEqual(
       [],
     );
@@ -1242,9 +1253,7 @@ describe('runImport', () => {
 
       const message = errorMessage(() => run(root, [...args, ...extra]));
 
-      expect(message).toBe(
-        'The catalog source is "cms": the products and categories are edited in the CMS, and this import would overwrite those edits and delete what the CMS added. Nothing was changed. To replace the CMS content once, run it again with --overwrite-cms-edits (add --dry-run to see the files first). To hand the catalog back to the import, set "catalogSource" to "import" in scripts/import-catalog.config.json.',
-      );
+      expect(message).toBe(CMS_REFUSAL);
       expect(snapshot(root)).toEqual(before);
     },
   );
@@ -1293,7 +1302,7 @@ describe('runImport', () => {
       '121 files to write, 108 photos to copy, 2 files to delete.',
     );
     expect(lines.at(-1)).toBe(
-      '108 products, 13 categories: 121 files written, 108 photos copied, 2 demo files removed.',
+      '108 products, 13 categories: 121 files written, 108 photos copied, 2 files removed (not in the catalog): src/content/products/new-in-cms.md, src/assets/products/new-in-cms.webp.',
     );
     // The whole list came out before the first file was touched; the summary came after.
     expect(listedWhileCmsFileExisted).toEqual([
@@ -1358,7 +1367,7 @@ describe('runImport', () => {
     const lines = run(root, [...args, '--force']);
 
     expect(lines).toEqual([
-      '108 products, 13 categories: 121 files written, 108 photos copied, 2 demo files removed.',
+      '108 products, 13 categories: 121 files written, 108 photos copied, 2 files removed (not in the catalog): src/content/products/new-in-cms.md, src/assets/products/new-in-cms.webp.',
     ]);
     expect(
       existsSync(path.join(root, 'src/content/products/new-in-cms.md')),
@@ -1366,6 +1375,29 @@ describe('runImport', () => {
     expect(existsSync(path.join(root, 'src/content/products/omega-3.md'))).toBe(
       true,
     );
+  });
+
+  it('names one removed file in the singular', () => {
+    const { root, args } = setup('import');
+    rmSync(path.join(root, 'src/assets/products/new-in-cms.webp'));
+
+    const lines = run(root, [...args, '--force']);
+
+    expect(lines).toEqual([
+      '108 products, 13 categories: 121 files written, 108 photos copied, 1 file removed (not in the catalog): src/content/products/new-in-cms.md.',
+    ]);
+  });
+
+  it('says 0 files removed when the folders hold only catalog files', () => {
+    const { root, args } = setup('import');
+    rmSync(path.join(root, 'src/content/products/new-in-cms.md'));
+    rmSync(path.join(root, 'src/assets/products/new-in-cms.webp'));
+
+    const lines = run(root, [...args, '--force']);
+
+    expect(lines).toEqual([
+      '108 products, 13 categories: 121 files written, 108 photos copied, 0 files removed.',
+    ]);
   });
 
   it('in import mode still refuses a git working tree it cannot read, unless --force', () => {
@@ -1412,6 +1444,98 @@ describe('runImport', () => {
     expect(errorMessage(() => run(root, [...args, '--nope']))).toBe(
       'Unknown or incomplete argument "--nope"',
     );
+  });
+});
+
+describe('runCli', () => {
+  const catalogFile = path.join(repoRoot, 'docs/handoff/catalog/products.json');
+
+  function configIn(root: string, source: string): void {
+    writeFile(root, 'scripts/import-catalog.config.json', source);
+  }
+
+  it('prints the summary and returns 0 when the import runs', () => {
+    const root = tempDir();
+    const photos = tempDir();
+    configIn(root, '{ "catalogSource": "import" }\n');
+    const handles = catalogSchema
+      .parse(JSON.parse(readFileSync(catalogFile, 'utf8')))
+      .products.map((p) => p.handle);
+    for (const handle of handles)
+      writeFile(photos, `${handle}.webp`, `photo ${handle}`);
+    const logged: string[] = [];
+    const failed: string[] = [];
+
+    const code = runCli(
+      ['--photos', photos, '--catalog', catalogFile, '--force'],
+      {},
+      root,
+      (line) => logged.push(line),
+      (line) => failed.push(line),
+    );
+
+    expect(code).toBe(0);
+    expect(failed).toEqual([]);
+    expect(logged).toEqual([
+      '108 products, 13 categories: 121 files written, 108 photos copied, 0 files removed.',
+    ]);
+  });
+
+  it('prints one line and returns 1 for a refusal, and writes nothing', () => {
+    const root = tempDir();
+    configIn(root, '{ "catalogSource": "cms" }\n');
+    const logged: string[] = [];
+    const failed: string[] = [];
+
+    const code = runCli(
+      ['--photos', tempDir()],
+      {},
+      root,
+      (line) => logged.push(line),
+      (line) => failed.push(line),
+    );
+
+    expect(code).toBe(1);
+    expect(logged).toEqual([]);
+    expect(failed).toEqual([`import:catalog: ${CMS_REFUSAL}`]);
+    expect(existsSync(path.join(root, 'src'))).toBe(false);
+  });
+
+  it('prints one line and returns 1 for a bad config', () => {
+    const root = tempDir();
+    configIn(root, '{ "catalogSource": "both" }\n');
+    const failed: string[] = [];
+
+    const code = runCli(
+      ['--photos', tempDir()],
+      {},
+      root,
+      () => {},
+      (line) => failed.push(line),
+    );
+
+    expect(code).toBe(1);
+    expect(failed).toEqual([
+      `import:catalog: ${path.join(root, 'scripts/import-catalog.config.json')}: "catalogSource" must be "cms" or "import"`,
+    ]);
+  });
+
+  it('exits 1 from the command line with one line of error and no stack trace', () => {
+    const result = spawnSync(
+      process.execPath,
+      [path.join(repoRoot, 'scripts/import-biofitpro-catalog.ts')],
+      {
+        cwd: repoRoot,
+        encoding: 'utf8',
+        env: { ...process.env, BIOFITPRO_PHOTOS: '' },
+      },
+    );
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    const lines = result.stderr.trimEnd().split('\n');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^import:catalog: /);
   });
 });
 

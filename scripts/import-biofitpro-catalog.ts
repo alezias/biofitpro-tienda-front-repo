@@ -215,7 +215,8 @@ export interface CatalogPlan {
 export interface ApplyResult {
   written: number;
   copied: number;
-  removed: number;
+  /** Paths from the repo root of the files that were deleted. */
+  removed: string[];
 }
 
 /** What an import would do to the managed folders, computed without touching the disk. */
@@ -609,7 +610,7 @@ export function applyCatalog(
   return {
     written: changes.write.length,
     copied: changes.copy.length,
-    removed: changes.remove.length,
+    removed: changes.remove,
   };
 }
 
@@ -739,10 +740,41 @@ export function runImport(
 
   const result = applyCatalog(repoRoot, plan, photosDir);
   log(
-    `${catalog.products.length} products, ${catalog.categories.length} categories: ${result.written} files written, ${result.copied} photos copied, ${result.removed} demo files removed.`,
+    `${catalog.products.length} products, ${catalog.categories.length} categories: ${result.written} files written, ${result.copied} photos copied, ${removedSummary(result.removed)}.`,
   );
+}
+
+/**
+ * The removed files, by path. The catalog does not name them: they may be the template's demo content or files
+ * the CMS added, so the summary does not call them demo files.
+ */
+function removedSummary(paths: readonly string[]): string {
+  if (paths.length === 0) return '0 files removed';
+  const noun = paths.length === 1 ? 'file' : 'files';
+  return `${paths.length} ${noun} removed (not in the catalog): ${paths.join(', ')}`;
+}
+
+/**
+ * Runs the import for the command line: the summary goes to `log`; a refusal or any other error goes to `fail` as
+ * one line, with no stack trace. Returns the process exit code.
+ */
+export function runCli(
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+  repoRoot: string,
+  log: (line: string) => void = console.log,
+  fail: (line: string) => void = console.error,
+): number {
+  try {
+    runImport(argv, env, repoRoot, log);
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    fail(`import:catalog: ${message}`);
+    return 1;
+  }
 }
 
 // Runs only when this file is the entry point, so the tests can import the mapping without importing the catalog.
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
-  runImport(process.argv.slice(2), process.env, root);
+  process.exitCode = runCli(process.argv.slice(2), process.env, root);

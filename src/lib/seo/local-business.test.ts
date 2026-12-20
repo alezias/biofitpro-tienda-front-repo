@@ -111,6 +111,8 @@ describe('openingHoursText', () => {
     ['Sábado, 10:00 a 14:00', 'Sa 10:00-14:00'],
     ['Miércoles a domingo, 0:00 a 23:59', 'We-Su 00:00-23:59'],
     ['Martes a martes, 9:00 a 17:00', 'Tu 09:00-17:00'],
+    ['Jueves a sábado, 9:00 a 17:00', 'Th-Sa 09:00-17:00'],
+    ['Lunes a viernes, 9:00 a 9:30', 'Mo-Fr 09:00-09:30'],
   ])('maps %j to %j', (line, expected) => {
     expect(openingHoursText(line)).toBe(expected);
   });
@@ -125,6 +127,8 @@ describe('openingHoursText', () => {
     'Lunes a viernes, 9:00 a 9:00',
     'Lunes a viernes, 9:00 a 24:00',
     'Lunes a viernes, 9:60 a 17:00',
+    'Lunes a viernes, 9:00 a 17:60',
+    'Lunes a viernes, 9:45 a 9:30',
     'Lunes a viernes, 25:00 a 26:00',
     '',
   ])('does not map %j', (line) => {

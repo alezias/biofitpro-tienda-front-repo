@@ -12,6 +12,7 @@ const config: ProjectConfig = {
     // Add a step when its tool has something to check (DevTemplate PLAYBOOK, stage 2).
     fast: [
       { name: 'tsc', command: 'npm run typecheck' },
+      { name: 'astro check', command: 'npm run check:astro' },
       { name: 'biome lint', command: 'npm run lint' },
       { name: 'biome format', command: 'npm run format:check' },
       { name: 'unit tests + coverage', command: 'npm run coverage' },
