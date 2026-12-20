@@ -1481,6 +1481,31 @@ describe('runCli', () => {
     ]);
   });
 
+  it('prints one line and returns 1 when something other than an Error is thrown', () => {
+    const root = tempDir();
+    const photos = tempDir();
+    configIn(root, '{ "catalogSource": "import" }\n');
+    const handles = catalogSchema
+      .parse(JSON.parse(readFileSync(catalogFile, 'utf8')))
+      .products.map((p) => p.handle);
+    for (const handle of handles)
+      writeFile(photos, `${handle}.webp`, `photo ${handle}`);
+    const failed: string[] = [];
+
+    const code = runCli(
+      ['--photos', photos, '--catalog', catalogFile, '--force'],
+      {},
+      root,
+      () => {
+        throw 'sin conexión';
+      },
+      (line) => failed.push(line),
+    );
+
+    expect(code).toBe(1);
+    expect(failed).toEqual(['import:catalog: sin conexión']);
+  });
+
   it('prints one line and returns 1 for a refusal, and writes nothing', () => {
     const root = tempDir();
     configIn(root, '{ "catalogSource": "cms" }\n');
