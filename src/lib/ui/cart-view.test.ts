@@ -947,16 +947,16 @@ describe('lineHtml', () => {
     );
     expect(html.trimStart()).toBe(
       [
-        '<div class="relative flex gap-3 border-b border-line py-2" data-line="a">',
-        '      <img src="/img/whey.webp" alt="" class="size-15 shrink-0 rounded-lg bg-tile object-cover" />',
+        '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
+        '      <img src="/img/whey.webp" alt="" class="size-19 shrink-0 rounded-lg bg-tile object-cover" />',
         '      <div class="min-w-0 flex-1">',
         '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
         '        <p class="text-[13px] text-ink-muted">Chocolate</p>',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-full border border-line">',
-        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
         '            <span class="min-w-6 text-center text-[14px]">2</span>',
-        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
         '          </div>',
         '          <span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">$19.00 c/u</span>',
         '          <p class="ml-auto shrink-0 text-[15px] font-bold">$38.00</p>',
@@ -974,16 +974,16 @@ describe('lineHtml', () => {
     const html = lineHtml({ ...line('a', 19), variantTitle: 'Default' }, copy);
     expect(html.trimStart()).toBe(
       [
-        '<div class="relative flex gap-3 border-b border-line py-2" data-line="a">',
-        '      <span class="size-15 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>',
+        '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
+        '      <span class="size-19 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>',
         '      <div class="min-w-0 flex-1">',
         '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
         '        ',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-full border border-line">',
-        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
         '            <span class="min-w-6 text-center text-[14px]">1</span>',
-        '            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
         '          </div>',
         '          ',
         '          <p class="ml-auto shrink-0 text-[15px] font-bold">$19.00</p>',
@@ -1004,6 +1004,62 @@ describe('lineHtml', () => {
     );
     expect(html).toContain('data-line="x&quot;y"');
     expect(html).toContain('<img src="/a&quot;b.webp" alt=""');
+  });
+});
+
+describe('lineHtml sizes', () => {
+  /** The row of a line's markup as a DOM node, so a test reads its class tokens. */
+  const rowOf = (html: string): HTMLElement => {
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    return box.firstElementChild as HTMLElement;
+  };
+  const tokens = (el: Element | null | undefined): string[] =>
+    el?.className.split(' ') ?? [];
+
+  it.each([
+    ['minus', '-1'],
+    ['plus', '1'],
+  ])(
+    'gives the %s button a 32 px height and a 36 px minimum width',
+    (_, step) => {
+      const row = rowOf(lineHtml(line('a', 19, 2), copy));
+      const button = row.querySelector(`[data-qty="${step}"]`);
+      expect(tokens(button)).toContain('h-8');
+      expect(tokens(button)).toContain('min-w-9');
+    },
+  );
+
+  it('keeps the count between the buttons at its minimum width', () => {
+    const row = rowOf(lineHtml(line('a', 19, 2), copy));
+    const count = row.querySelector('[data-qty="-1"]')?.nextElementSibling;
+    expect(count?.textContent).toBe('2');
+    expect(tokens(count)).toContain('min-w-6');
+  });
+
+  it('gives the photo a 76 px box', () => {
+    const photo = rowOf(
+      lineHtml(
+        { ...line('a', 19), image: { src: '/img/whey.webp', alt: 'Whey' } },
+        copy,
+      ),
+    ).firstElementChild;
+    expect(photo?.tagName).toBe('IMG');
+    expect(tokens(photo)).toContain('size-19');
+    expect(tokens(photo)).not.toContain('size-15');
+  });
+
+  it('gives the placeholder tile of a line without an image the same 76 px box', () => {
+    const tile = rowOf(lineHtml(line('a', 19), copy)).firstElementChild;
+    expect(tile?.tagName).toBe('SPAN');
+    expect(tokens(tile)).toContain('size-19');
+    expect(tokens(tile)).not.toContain('size-15');
+  });
+
+  it('pads each row 10 px at the top and the bottom', () => {
+    const row = rowOf(lineHtml(line('a', 19), copy));
+    expect(tokens(row)).toContain('py-2.5');
+    expect(tokens(row)).not.toContain('py-2');
   });
 });
 
