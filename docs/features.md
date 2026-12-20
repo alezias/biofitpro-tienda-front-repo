@@ -10,7 +10,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 
 - The cart lives in the browser: `cartLines` in `src/lib/cart.ts`, stored under `biofitpro-cart` in `localStorage`. Pages are server-rendered; the drawer (`src/components/site/CartDrawer.astro`, markup in `src/lib/ui/cart-view.ts`) hydrates on the client.
 - Copy and switches come from `src/content/settings/cart.yaml` and reach the script through `<body data-*>` (decision 4). `showSubtotal` (default off) and `showPaymentNote` (default on) are editable switches.
-- Rows: a 76 px photo, the title, the flavor line, a quantity picker (buttons 36×32 px) with a "{price} c/u" hint beside it, and the line total; about 100 px per row. At 360 px the hint reads "$45.0…", from 390 px it shows in full, and at 320 px it is hidden (accepted). A "Vaciar" pill empties the cart.
+- Rows: a 76 px photo, the title, the flavor line, a quantity picker (buttons 36×32 px) with a "{price} c/u" hint beside it, and the line total; about 100 px per row. At 360 px the hint can be cut with an ellipsis, from 390 px it shows in full, and at 320 px it is hidden (accepted). A "Vaciar" pill empties the cart.
 - Free shipping: the threshold and the card surcharge are in `store.yaml`; the shipping bar shows "Faltan {remaining} para envío gratis" until the threshold is reached.
 
 ### 1.2 The order message
@@ -40,7 +40,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 - Phone sticky bar (`ProductInfo.astro`): row one is the quantity stepper and "Agregar al carrito", row two is "Pedir por WhatsApp" at full width; the same element is moved into the bar, so its link keeps updating with the flavor and quantity. Both buttons are 48 px on phone and 56 px on desktop; the bar adds the device's bottom inset.
 - Photo zoom (`ProductGallery.astro`, `ProductPhotoZoom.astro`, `src/lib/ui/photo-zoom.ts`), behind `imageZoom` in `src/content/pages/product.yaml` (on by default; off gives the same pages as before, with no script): a round chip at the photo's top-right (`zoomInLabel` / `zoomOutLabel`), or a click on the photo, toggles a 40% zoom. On a phone the photo area grows 1.4× in place and pushes the content down; on desktop the photo scales 1.4× inside its frame and follows the pointer, clamped to the frame. Esc or the chip closes it; a tap elsewhere does not. The photos are small (median 387 px wide), so the zoom shows size more than detail on about half of the catalog; sharper zoom needs larger source photos.
 
-- Breadcrumb (`Breadcrumb.astro`, `productCrumbs` and `phoneTrail` in `src/lib/catalog/product-page.ts`): the route is Inicio / Tienda / Categoría / Producto on every size; the "Tienda" label is `breadcrumbShop` in `product.yaml`. On phones a larger trail replaces the full route: "‹ Tienda / Proteínas" on a product page and "‹ Tienda" on a category page (15 px semibold, 44 px links, one line; the category truncates at 320 px, Tienda never). The search page keeps its plain breadcrumb.
+- Breadcrumb (`Breadcrumb.astro`, `productCrumbs` and `phoneTrail` in `src/lib/catalog/product-page.ts`): the route is Inicio / Tienda / Categoría / Producto on every size; the "Tienda" label is `breadcrumbShop` in `product.yaml`. On phones a larger trail replaces the full route: "‹ Tienda / Proteínas" on a product page and "‹ Tienda" on a category page (15 px semibold, 44 px links, one line; a very long category name is cut with an ellipsis, Tienda never; the longest real one, "Suplementos y Vitaminas", fits at 320 px). The search page keeps its plain breadcrumb.
 
 ## 3. Search
 
@@ -59,7 +59,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 
 ## 6. Deploy
 
-- Cloudflare Worker `biofitpro-store` at https://biofitproec.alezias.com. `wrangler.jsonc` sets the assets folder, the store's own 404 page and the custom domain. Every push to `main` builds and deploys; other branches get preview builds. Preview links (`*-biofitpro-store.<account>.workers.dev`) are off by default: turn on "Preview URLs" in the Worker's Domains tab when a customer needs to see a branch before it merges (the link appears in Cloudflare's comment on the PR; the links are public). `[skip ci]` in a commit message skips its build.
+- Cloudflare Worker `biofitpro-store` at https://biofitproec.alezias.com. `wrangler.jsonc` sets the assets folder, the store's own 404 page and the custom domain. Every push to `main` builds and deploys; other branches get preview builds. Preview links (`*-biofitpro-store.<account>.workers.dev`) are off by default: turn on "Preview URLs" in the Worker's Domains tab when a customer needs to see a branch before it merges (the link appears in Cloudflare's comment on the PR; the links are public). `[skip ci]` in a commit message should skip its Cloudflare build (not tested here; GitHub Actions also reads it, so the repo's CI would be skipped too).
 - The deploy and version commands in the dashboard must stay flag-free (`npx wrangler deploy`, `npx wrangler versions upload`): flags override `wrangler.jsonc`.
 - Variables: `CHECKOUT_PROVIDER=whatsapp`, `COMMERCE_PROVIDER=content`, `NODE_VERSION=26`, `SITE_URL`. Cloudflare restores a build cache, so a content-schema change needs tolerant reads of new fields (`?? []`).
 
