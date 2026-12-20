@@ -117,6 +117,8 @@ which page it is, and picks that page's fields (a Zod discriminated union, `page
 `src/lib/pages/schema.ts`). In the CMS the documents are `pages/<file name>`, and each shows only
 its page's fields. Pages read them with `getPage('<file name>')`. All fields are required unless marked.
 
+The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`, `search` and `not-found`. Do not create or rename a page document. A file with any other name fails every full build (`src/lib/fixed-set-loader.ts`, which runs once when the collection loads), with a message in Spanish and English that names the file; delete it. A missing page also fails the build.
+
 - **`template`:** set it to the file name (`home.yaml` has `template: "home"`). `getPage` fails the
   build when they differ. When a page file is created in the CMS, the CMS asks for the type first;
   pick the one matching the file name. The CMS does not show the field afterwards.
@@ -394,6 +396,8 @@ The page lists the products that match `?q=` (the text of the header search and 
 ## Settings
 
 The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `reviewUrl` of `store` and the two verification tokens of `site`, as their rows say).
+
+The set of groups is fixed too: the eleven below, each named after its file, with `analytics` the only one that may be absent. A settings file with any other name fails every full build, with a message in Spanish and English that names the file; delete it. A missing required group also fails the build.
 
 In the CMS each file is a document of the `settings` collection, so its form has a field per key, with validation before save. Components read a group with `getSettings(kind)`, or `getStore()` and `getWhatsApp()`.
 
