@@ -128,6 +128,8 @@ describe('openingHoursText', () => {
     'Lunes a viernes, 9:00 a 24:00',
     'Lunes a viernes, 9:60 a 17:00',
     'Lunes a viernes, 9:00 a 17:60',
+    'Lunes a viernes, 9:5 a 17:00',
+    'Lunes a viernes, 9:00 a 17:5',
     'Lunes a viernes, 9:45 a 9:30',
     'Lunes a viernes, 25:00 a 26:00',
     '',
