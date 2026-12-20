@@ -6,7 +6,7 @@ whether it is required, what it does, and its **Spanish label** for the CMS form
 - **Keys stay in English** (they are code). The values a store fills in, and the labels editors
   see, are in Spanish.
 - **Source of truth:** `src/content.config.ts`. The schemas it uses live in `src/lib/commerce/schema.ts`
-  (catalog), `src/lib/pages/schema.ts` (page copy) and `src/lib/settings/schema.ts` (settings). Every field there carries a label
+  (catalog), `src/lib/pages/schema.ts` (page copy) and `src/lib/settings/schema.ts` (settings, one module per group in `src/lib/settings/schemas/`). Every field there carries a label
   (the Spanish one is the **Etiqueta (ES)** column below) and a help text, each in Spanish and in English, so the text
   sits beside the schema (see "Labels and help in the CMS"). The English help is the **Explanation** column. If the
   schema and this file disagree, the schema wins; fix this file.
@@ -50,8 +50,8 @@ it; without a title it shows its own default (the key, with camelCase split: "Gr
 - `data:` documents (the JSON files) have no schema, so they can get labels only through hints.
 
 **To add a field,** write its text beside it, in the helper of its schema file: `text` (and `link`, `meta`,
-`picture`) from `sharedFields(language)` in `src/lib/pages/shared.ts`, `text`, `httpsUrl` and the other kit helpers in
-`src/lib/settings/schema.ts`, or `t(schema, text)` (the `labeler` of `src/lib/content-text.ts`) for a number, a switch or a list:
+`picture`) from `sharedFields(language)` in `src/lib/pages/shared.ts`, `text`, `httpsUrl` and the other helpers of `fieldKit(language)` in
+`src/lib/settings/shared.ts`, or `t(schema, text)` (the `labeler` of `src/lib/content-text.ts`) for a number, a switch or a list:
 
 ```ts
 city: text({
@@ -415,7 +415,7 @@ The page lists the products that match `?q=` (the text of the header search and 
 
 ## Settings
 
-The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `reviewUrl` of `store` and the two verification tokens of `site`, as their rows say).
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `reviewUrl` of `store` and the two verification tokens of `site`, as their rows say).
 
 The set of groups is fixed too: the eleven below, each named after its file, with `analytics` the only one that may be absent. A settings file with any other name fails every full build, with a message in Spanish and English that names the file; delete it. A missing required group also fails the build.
 

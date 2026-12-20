@@ -1,0 +1,109 @@
+/** The `search` settings group: src/content/settings/search.yaml. */
+import { z } from 'astro/zod';
+import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { fieldKit } from '../shared';
+
+export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
+  const { t, kind, text, plural } = fieldKit(language);
+  return z.object({
+    kind: kind('search'),
+    openLabel: text({
+      es: [
+        'Accesible: abrir búsqueda',
+        'Nombre del botón del encabezado que abre la búsqueda, para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the header button that opens the search.',
+    }),
+    closeLabel: text({
+      es: [
+        'Accesible: cerrar búsqueda',
+        'Nombre del botón que cierra la búsqueda, para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the button that closes the search.',
+    }),
+    inputLabel: text({
+      es: [
+        'Campo de búsqueda',
+        'Etiqueta del campo de búsqueda. La leen los lectores de pantalla; puede estar oculta a la vista.',
+      ],
+      en: 'Label of the search field. Screen readers read it; it may be hidden on screen.',
+    }),
+    placeholder: text({
+      es: [
+        'Texto del campo',
+        'Texto de ayuda dentro del campo de búsqueda vacío.',
+      ],
+      en: 'Hint text inside the empty search field.',
+    }),
+    escHint: text({
+      es: [
+        'Atajo para cerrar',
+        'Pista de la tecla que cierra la búsqueda, en el campo. Ej.: "Esc".',
+      ],
+      en: 'Key hint on the search field that closes it, e.g. "Esc".',
+    }),
+    clearLabel: text({
+      es: [
+        'Accesible: borrar búsqueda',
+        'Nombre del botón que vacía el campo, para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the button that empties the field.',
+    }),
+    resultsLabel: text({
+      es: [
+        'Accesible: resultados',
+        'Nombre de la lista de resultados para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the list of results.',
+    }),
+    popularLabel: text({
+      es: [
+        'Título: populares',
+        'Título de los términos populares, visible mientras el campo está vacío.',
+      ],
+      en: 'Heading of the popular terms, shown while the field is empty.',
+    }),
+    categoriesLabel: text({
+      es: [
+        'Título: categorías',
+        'Título de los enlaces a categorías, visible mientras el campo está vacío.',
+      ],
+      en: 'Heading of the category links, shown while the field is empty.',
+    }),
+    popular: t(z.array(z.string().trim().min(1)).min(0).max(8), {
+      es: [
+        'Términos populares',
+        'Términos de búsqueda populares, que se muestran como botones mientras el campo está vacío: de 0 a 8, cada uno un texto no vacío, p. ej. "proteína".',
+      ],
+      en: 'Popular search terms, shown as buttons while the field is empty: 0 to 8, each a non-empty text, e.g. "proteína".',
+    }),
+    emptyText: text({
+      es: [
+        'Sin resultados',
+        'Mensaje cuando ningún producto coincide. Conserva {q}: el sitio lo reemplaza por lo que escribió el cliente.',
+      ],
+      en: 'Message when no product matches. Placeholder: {q}, the text the buyer typed.',
+    }),
+    resultCount: plural({
+      es: [
+        'Conteo de resultados',
+        'Conteo de resultados en el título de los resultados. Ej.: "{n} resultados".',
+      ],
+      en: 'Result count in the heading of the results, e.g. "{n} resultados".',
+    }),
+    viewAllLabel: text({
+      es: [
+        'Enlace: ver todos',
+        'Enlace bajo los resultados hacia la lista completa. Conserva {n}: el sitio lo reemplaza por la cantidad de resultados.',
+      ],
+      en: 'Link under the results to the full list. Placeholder: {n}, the number of results.',
+    }),
+    minCharsHint: text({
+      es: [
+        'Pista: escribe más letras',
+        'Pista que se muestra mientras hay menos letras que el mínimo. Conserva {min}: el sitio lo reemplaza por el mínimo.',
+      ],
+      en: 'Hint shown while fewer letters than the minimum are typed. Placeholder: {min}, the minimum.',
+    }),
+  });
+};
