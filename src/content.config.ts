@@ -6,6 +6,12 @@ import { commerceProviderName } from './lib/commerce/env';
 import { catalogSchemas } from './lib/commerce/schema';
 import { shopifyLoader } from './lib/commerce/shopify-loader';
 import { withSkuCheck } from './lib/commerce/sku-check-loader';
+import {
+  OPTIONAL_SETTINGS_DOCUMENTS,
+  PAGE_DOCUMENTS,
+  REQUIRED_SETTINGS_DOCUMENTS,
+  withFixedSet,
+} from './lib/fixed-set-loader';
 import { pagesSchema } from './lib/pages/schema';
 import { settingsSchema } from './lib/settings/schema';
 
@@ -64,14 +70,30 @@ const categories = defineCollection({
 // One file per page in src/content/pages/, one collection: its schema is a discriminated union
 // on `template`, so a CMS shows each file the form of its page.
 const pages = defineCollection({
-  loader: glob({ pattern: '*.{yaml,yml,json}', base: './src/content/pages' }),
+  // The set of pages is fixed: a file outside it fails the build.
+  loader: withFixedSet(
+    glob({ pattern: '*.{yaml,yml,json}', base: './src/content/pages' }),
+    {
+      collection: 'pages',
+      folder: 'src/content/pages',
+      allowed: PAGE_DOCUMENTS,
+    },
+  ),
   schema: ({ image }) => pagesSchema(image),
 });
 
 // Settings and shell copy: one file per group in src/content/settings/, read per render through
 // src/lib/settings. The schema is a discriminated union on `kind` (see ./lib/settings/schema.ts).
 const settings = defineCollection({
-  loader: glob({ pattern: '*.{yaml,yml}', base: './src/content/settings' }),
+  // The set of groups is fixed: a file outside it fails the build.
+  loader: withFixedSet(
+    glob({ pattern: '*.{yaml,yml}', base: './src/content/settings' }),
+    {
+      collection: 'settings',
+      folder: 'src/content/settings',
+      allowed: [...REQUIRED_SETTINGS_DOCUMENTS, ...OPTIONAL_SETTINGS_DOCUMENTS],
+    },
+  ),
   schema: settingsSchema,
 });
 
