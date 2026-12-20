@@ -58,7 +58,7 @@ export default {
 export default {
   site: 'biofitpro',
   remote: 'git@github.com:alezias/biofitpro-tienda-front-repo.git',
-  branch: 'cms-trial', // first run only; then 'main' (see below)
+  branch: 'main', // the owner's decision: publish straight to production
   previewSiteConfig: 'preview-render-server/sites/biofitpro.config.ts',
   origins: {
     cms: 'http://cms.localhost:4400',
@@ -75,7 +75,7 @@ export default {
 };
 ```
 
-- **`branch`:** the first run publishes to a `cms-trial` branch made from `main`, so test publishes get a Cloudflare preview deploy and never reach production. Switch to `main` once section 6 passes and the owner says so.
+- **`branch`:** `main` from the first run (owner, 2026-12-20). Every publish goes live, so run checks 1 to 6 of section 6 in the preview before the first publish, and make the first publish a small, harmless edit.
 - **`buildCheck: 'always'`:** every publish to `main` goes live, and the storefront's schemas refuse bad content at build (for example a product with a stray `price`, a duplicate section anchor, a placeholder in the wrong field). The build must fail before the push, not on Cloudflare.
 - **Permalinks:** a product id is its file name (the handle), so `/producto/{id}/` and `/tienda/{id}/` are right; trailing slash included. The combos category is `/tienda/combos/`, which the same pattern gives. The pages have one fixed route each (`home` is `/`, `about` is `/nosotros/`, `contacts` is `/contacto/`, `search` is `/buscar/`); they cannot share one permalink pattern, so leave it out.
 - **`media.folder`:** keep the default `src/assets/uploads`. Product photos today are in `src/assets/products/` and a product's frontmatter lists them as `images: - src: "../../assets/products/<handle>.webp"` (Astro `image()`). Check that a photo uploaded on a product form writes a relative path that `image()` accepts, and the build passes.
@@ -87,7 +87,7 @@ export default {
 - **Never set `ANALYTICS=on`** in the CMS build (from the storefront's analytics task): the preview must never send data to Google, Meta or TikTok.
 - **WhatsApp:** the repo holds only the test number. Never send an order or contact message from the preview while testing; opening `wa.me` links is fine, sending is not.
 
-## 6. Checks before switching to `main`
+## 6. Checks before the first publish
 
 1. First build passes; `npm run doctor` passes.
 2. Products: edit a title, a price of a variant and the description of one product; the preview patches the product page. Upload a photo (section 4). Create a product, then delete it.
@@ -95,7 +95,7 @@ export default {
 4. Pages: in `home`, add, hide and reorder a section; edit a FAQ entry. Edit `about` copy.
 5. Settings: edit a header label (patched), a cart label (shown after "Reload preview", because the cart drawer builds its rows in a script: tell editors so), a WhatsApp template keeping its placeholders.
 6. Pages with scripts after a patch: `/buscar/?q=proteina` (reload mode); `/tienda/` and a category page (the listing shows 12 cards and pages the rest in the browser: after a patch all cards may show until a reload; if so, add both to `reload`); Inicio (sections with the fade-up reveal must stay visible after a patch; the TikTok card must not break).
-7. Publish to `cms-trial`: one commit, the Cloudflare preview deploy builds, and the storefront's CI passes on that branch.
+7. First publish to `main`: one small edit, one commit; the build check passes, the storefront's CI passes, and the Cloudflare production deploy shows the edit. If the deploy fails, revert that commit on `main`.
 
 Report the results to the storefront Lead; failures in 6 may need a storefront change, which the Lead schedules.
 
