@@ -11,6 +11,7 @@
     "import:catalog": "node scripts/import-biofitpro-catalog.ts",
     "sku:next": "node scripts/sku-next.mjs",
     "test": "vitest run",
+    "test:e2e": "playwright test -c tooling/playwright.config.ts",
     "format": "biome format --write",
     "check": "node scripts/check.ts",
     "coverage": "vitest run --coverage",
@@ -46,6 +47,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "2.6.9",
+    "@playwright/test": "^1.66.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@swc/core": "1.16.22",

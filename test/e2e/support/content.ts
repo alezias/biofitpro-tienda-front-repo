@@ -1,0 +1,225 @@
+// What the specs expect, read from the same content and settings files the build reads, so a CMS edit of a
+// price, a label or the phone number does not break a spec. Node only: the specs run in Playwright's Node
+// process, never in the page.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+// js-yaml (a dev dependency) ships no type declarations; load() returns the parsed value.
+// @ts-expect-error -- untyped module
+import { load } from 'js-yaml';
+
+const CONTENT = join(import.meta.dirname, '..', '..', '..', 'src', 'content');
+
+const readText = (path: string): string =>
+  readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
+
+function readYaml<T>(path: string): T {
+  return load(readText(path)) as T;
+}
+
+/** The front matter of a Markdown content file. */
+function readFrontMatter<T>(path: string): T {
+  const match = /^---\n([\s\S]*?)\n---/.exec(readText(path));
+  if (!match?.[1]) throw new Error(`${path} has no front matter`);
+  return load(match[1]) as T;
+}
+
+export interface WhatsAppSettings {
+  phone: string;
+  header: string;
+  orderRefTemplate: string;
+  orderStatusTemplate: string;
+  orderStatusDetailHeading: string;
+  lineTemplate: string;
+  lineTemplateNoVariant: string;
+  totalTemplate: string;
+  shippingFreeNote: string;
+  shippingPendingNote: string;
+  footer: string;
+}
+
+export interface CartCopy {
+  title: string;
+  ariaDrawer: string;
+  clearLabel: string;
+  ariaClear: string;
+  ariaClose: string;
+  emptyLine1: string;
+  checkoutLabel: string;
+  continueLabel: string;
+  sentTitle: string;
+  sentRestoreLabel: string;
+  ordersHeading: string;
+  orderStatusLabel: string;
+  ariaOrderStatus: string;
+}
+
+export interface HeaderCopy {
+  nav: { shop: string; contact: string };
+  aria: { cart: string; menu: string };
+  theme: { toLight: string; toDark: string };
+}
+
+export interface SearchCopy {
+  openLabel: string;
+  inputLabel: string;
+}
+
+export interface NavDrawerCopy {
+  ariaDrawer: string;
+  ariaClose: string;
+}
+
+export interface ProductPageCopy {
+  quantityIncrease: string;
+  addToCart: string;
+  orderWhatsapp: string;
+}
+
+export interface CollectionCopy {
+  categoriesLabel: string;
+  resultCount: { one: string; many: string };
+  loadMoreLabel: string;
+}
+
+export interface SearchPageCopy {
+  resultCount: { one: string; many: string };
+}
+
+export interface Variant {
+  id: string;
+  sku: string;
+  title: string;
+  price: { amount: number; currency: string };
+  available: boolean;
+}
+
+export interface Product {
+  handle: string;
+  title: string;
+  brand: string;
+  tags: string[];
+  /** The handles of the product's categories. */
+  categories: string[];
+  isCombo: boolean;
+  variants: Variant[];
+}
+
+export interface Category {
+  handle: string;
+  title: string;
+  order: number;
+}
+
+export const whatsapp = (): WhatsAppSettings =>
+  readYaml(join(CONTENT, 'settings', 'whatsapp.yaml'));
+export const cartCopy = (): CartCopy =>
+  readYaml(join(CONTENT, 'settings', 'cart.yaml'));
+export const headerCopy = (): HeaderCopy =>
+  readYaml(join(CONTENT, 'settings', 'header.yaml'));
+export const searchCopy = (): SearchCopy =>
+  readYaml(join(CONTENT, 'settings', 'search.yaml'));
+export const navDrawerCopy = (): NavDrawerCopy =>
+  readYaml(join(CONTENT, 'settings', 'nav-drawer.yaml'));
+export const productPageCopy = (): ProductPageCopy =>
+  readYaml(join(CONTENT, 'pages', 'product.yaml'));
+export const collectionCopy = (): CollectionCopy =>
+  readYaml(join(CONTENT, 'pages', 'collection.yaml'));
+export const searchPageCopy = (): SearchPageCopy =>
+  readYaml(join(CONTENT, 'pages', 'search.yaml'));
+
+/** The store's name and its free-shipping threshold in dollars. */
+export function storeValues(): { name: string; threshold: number } {
+  const site = readYaml<{ name: string }>(
+    join(CONTENT, 'settings', 'site.yaml'),
+  );
+  const store = readYaml<{ freeShippingThreshold: number }>(
+    join(CONTENT, 'settings', 'store.yaml'),
+  );
+  return { name: site.name, threshold: store.freeShippingThreshold };
+}
+
+interface ProductFile {
+  title: string;
+  brand?: string;
+  tags?: string[];
+  categories: string[];
+  isCombo?: boolean;
+  variants: (Omit<Variant, 'available'> & { available?: boolean })[];
+}
+
+/** Every product, in file order. The handle is the file name. */
+export function products(): Product[] {
+  const folder = join(CONTENT, 'products');
+  return readdirSync(folder)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => {
+      const data = readFrontMatter<ProductFile>(join(folder, name));
+      return {
+        handle: name.slice(0, -'.md'.length),
+        title: data.title,
+        brand: data.brand ?? '',
+        tags: data.tags ?? [],
+        categories: data.categories,
+        isCombo: data.isCombo ?? false,
+        variants: data.variants.map((v) => ({
+          ...v,
+          available: v.available ?? true,
+        })),
+      };
+    });
+}
+
+/** Every category, in the shop's order. The handle is the file name. */
+export function categories(): Category[] {
+  const folder = join(CONTENT, 'categories');
+  return readdirSync(folder)
+    .filter((name) => name.endsWith('.yaml'))
+    .map((name) => ({
+      handle: name.slice(0, -'.yaml'.length),
+      ...readYaml<{ title: string; order: number }>(join(folder, name)),
+    }))
+    .sort((a, b) => a.order - b.order);
+}
+
+/** A product with two or more flavours, all of them in stock: one to pick a flavour on. */
+export function productWithFlavours(): Product {
+  const found = products().find(
+    (p) =>
+      !p.isCombo &&
+      p.variants.length > 1 &&
+      p.variants.every((v) => v.available),
+  );
+  if (!found) throw new Error('The catalog has no product with two flavours');
+  return found;
+}
+
+/** Fills `{name}` placeholders, as the site's own copy does. */
+export function fill(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    Object.hasOwn(values, key) ? String(values[key]) : match,
+  );
+}
+
+/** A price as the cart and the message write it: "$90.00". */
+export function money(amount: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(amount);
+}
+
+/** Letters without accents, in lower case: how the search compares text. */
+export function plain(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/** Joins message lines with line breaks and leaves out the blank ones, as the site's message builder does. */
+export function joinMessage(parts: string[]): string {
+  return parts
+    .filter((line) => line.trim() !== '')
+    .join('\n')
+    .trim();
+}
