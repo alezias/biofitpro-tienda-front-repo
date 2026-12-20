@@ -3,7 +3,8 @@
  * focus into the panel, Tab stays inside it, Escape or a click on the backdrop closes it, and
  * focus goes back to the button that opened it. The open state is a class on the body, which the
  * stylesheet uses to show the panel. A closed panel is inert, so its links cannot be reached by
- * Tab or read by a screen reader.
+ * Tab or read by a screen reader. While the drawer is open the rest of the page is inert too, so
+ * a screen reader cannot read past the panel and a tap cannot reach the page behind it.
  */
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
@@ -70,8 +71,27 @@ export function createDrawer(options: DrawerOptions): Drawer {
     initialFocus = null,
   } = options;
   let returnFocus: HTMLElement | null = null;
+  // The parts of the page this drawer made inert, so closing gives back exactly those.
+  const silenced: HTMLElement[] = [];
 
   const isOpen = (): boolean => document.body.classList.contains(openClass);
+
+  /** Makes inert every part of the page that holds neither the panel nor its backdrop, and is not inert already. */
+  function silenceRest(): void {
+    for (const part of Array.from(document.body.children)) {
+      if (!(part instanceof HTMLElement) || part.tagName === 'SCRIPT') continue;
+      if (part.contains(panel) || (backdrop && part.contains(backdrop)))
+        continue;
+      if (part.hasAttribute('inert')) continue;
+      part.setAttribute('inert', '');
+      silenced.push(part);
+    }
+  }
+
+  function restoreRest(): void {
+    for (const part of silenced) part.removeAttribute('inert');
+    silenced.length = 0;
+  }
 
   function open(): void {
     if (isOpen()) return;
@@ -81,6 +101,7 @@ export function createDrawer(options: DrawerOptions): Drawer {
         : null;
     document.body.classList.add(openClass);
     panel.removeAttribute('inert');
+    silenceRest();
     trigger?.setAttribute('aria-expanded', 'true');
     const [first] = focusableWithin(panel);
     (initialFocus ?? first ?? panel).focus();
@@ -90,6 +111,7 @@ export function createDrawer(options: DrawerOptions): Drawer {
     if (!isOpen()) return;
     document.body.classList.remove(openClass);
     panel.setAttribute('inert', '');
+    restoreRest();
     trigger?.setAttribute('aria-expanded', 'false');
     (trigger ?? returnFocus)?.focus();
   }

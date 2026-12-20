@@ -4,6 +4,13 @@ import { cartButton, cartDrawer, expectCartOpen } from './support/cart';
 import { headerCopy, navDrawerCopy } from './support/content';
 import { expect, test } from './support/fixtures';
 
+// The page's own regions, as direct children of <body> (the header, the main area and the footer).
+const REGION = {
+  banner: 'header',
+  main: 'main',
+  contentinfo: 'footer',
+} as const;
+
 test('the cart drawer: Escape closes it, focus returns to the cart button, the closed drawer is inert', async ({
   page,
 }) => {
@@ -15,6 +22,13 @@ test('the cart drawer: Escape closes it, focus returns to the cart button, the c
   await expectCartOpen(page);
   await expect(drawer).not.toHaveAttribute('inert');
   await expect(cartButton(page)).toHaveAttribute('aria-expanded', 'true');
+  // The page behind the open drawer is inert; the drawer and its backdrop are not.
+  for (const region of ['banner', 'main', 'contentinfo'] as const) {
+    await expect(
+      page.locator(`body > :is(${REGION[region]})`).first(),
+    ).toHaveAttribute('inert', '');
+  }
+  await expect(page.locator('#cart-backdrop')).not.toHaveAttribute('inert');
 
   // Shift+Tab from the first control wraps inside the drawer; focus never leaves it.
   await page.keyboard.press('Shift+Tab');
@@ -23,6 +37,11 @@ test('the cart drawer: Escape closes it, focus returns to the cart button, the c
   await page.keyboard.press('Escape');
   await expect(drawer).toHaveAttribute('inert', '');
   await expect(drawer).not.toBeInViewport();
+  for (const region of ['banner', 'main', 'contentinfo'] as const) {
+    await expect(
+      page.locator(`body > :is(${REGION[region]})`).first(),
+    ).not.toHaveAttribute('inert');
+  }
   await expect(cartButton(page)).toBeFocused();
   await expect(cartButton(page)).toHaveAttribute('aria-expanded', 'false');
 });
@@ -45,10 +64,13 @@ test.describe('on a phone', () => {
     await expect(drawer).not.toHaveAttribute('inert');
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(drawer.locator(':focus')).toHaveCount(1);
+    await expect(page.locator('body > main')).toHaveAttribute('inert', '');
+    await expect(page.locator('#nav-backdrop')).not.toHaveAttribute('inert');
 
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveAttribute('inert', '');
     await expect(drawer).not.toBeInViewport();
+    await expect(page.locator('body > main')).not.toHaveAttribute('inert');
     await expect(menu).toBeFocused();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   });
