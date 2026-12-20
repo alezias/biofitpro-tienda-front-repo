@@ -4,13 +4,24 @@
 #   e2e            `node scripts/check.ts --e2e-only`: the steps of check.e2e. Required once the project has e2e tests;
 #                  until then it finds nothing to run and passes.
 #   mutation-diff  Stryker on the source files the branch changed (mutation.level diff or full). Advisory: read it
-#                  before hand-over. With level off it passes at once.
+#                  before hand-over. With level off it passes at once. Pull requests and manual runs only, not pushes to main.
 # Read-only token, no secret. docs/development/ci-pipeline.md explains each job and how to read it.
 name: CI
 
 on:
   push:
     branches: [main]
+    # A push that changes only notes (internal/, or docs/ except what a check reads) runs nothing. The patterns
+    # apply in order: everything, minus the notes, plus the docs files that checks read (decisions.md for the
+    # comment-id check, handoff/catalog/ for the catalog import tests); dot-paths such as .github/ are listed so they always count. A pull request always runs in full.
+    paths:
+      - '**'
+      - '.*'
+      - '.*/**'
+      - '!internal/**'
+      - '!docs/**'
+      - 'docs/decisions.md'
+      - 'docs/handoff/catalog/**'
   pull_request:
   workflow_dispatch:
 
@@ -126,7 +137,9 @@ jobs:
     # or a file under 80 unless tooling/mutation-waivers.json lowers its floor. Advisory, not a required check: read it
     # before hand-over. The `no-mutation` label skips it (docs/development/ci-pipeline.md says when that is allowed).
     name: mutation on changed files
-    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'no-mutation')
+    # Not on a push to main: the pull request already scored the same files. Start it by hand (this workflow,
+    # or mutation-branch.yml) when you want a run on main.
+    if: github.event_name != 'push' && (github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'no-mutation'))
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:

@@ -8,13 +8,14 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | --- | --- | --- | --- | --- |
 | `ci.yml` | push to `main`, pull request, by hand | `fast` | actionlint, gitleaks, then `npm run check -- --fast` (check.fast in `tooling/project.config.ts`) | 25 min |
 | | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e): the build, then the Playwright browser suite (details in section 6 and [testing.md](testing.md) section 7) | 40 min |
-| | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement (section 3); ends at once when `mutation.level` is `off` | 240 min |
+| | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement (section 3); pull requests and manual starts only, not a push to `main`; ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
 | `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet; runs even when `mutation.level` is `off` (someone asked for it) | 240 min |
 | `security.yml` | weekly, by hand | `audit` | the audit as a gate, so an advisory published between pushes fails it. No CodeQL: a private repo on the free plan has no code scanning | 10 min |
 | `windows.yml`, `macos.yml` | weekly, by hand | `unit` | `npm run coverage` on that system (not a gate) | 40 min |
 | `astro-canary.yml` (Astro only) | weekly, by hand | `canary`, `report` | the fast and e2e checks on `astro@latest` and the pre-release tag; a failure comments on one open `astro-canary` issue (not a gate) | 40 min |
 
+- **What a push to `main` runs.** A push that changes only notes (`internal/`, or `docs/` except `docs/decisions.md` and `docs/handoff/catalog/`, which checks read) starts no run: it is a record, not code. Any other push runs `fast` and `e2e`, so a merge that breaks the build or a browser path shows at once. `mutation-diff` does not run on a push to `main`: the pull request already scored the same files. To score a branch or `main` by hand, run `gh workflow run mutation-branch.yml -f ref=<branch or main> -f base=<base>` (`gh workflow run ci.yml --ref <branch>` also runs `mutation-diff`, against origin/main); `mutation-full` also runs on its schedule. A pull request always runs all three jobs. This saves about a third of the Actions minutes of a busy week (record commits ran the full set; `mutation-diff` was about 1 billed minute of about 5 per run).
 - **The three jobs of `ci.yml` run side by side**, so a push is green after the slowest one, not after `fast` plus the slowest.
 - Every workflow has `permissions: contents: read` (plus what one job needs, such as `security-events: write`), uses no secret and runs on `pull_request`, never `pull_request_target`.
 - A pull-request run cancels the one it supersedes. Runs on `main` are not cancelled.
@@ -27,7 +28,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | --- | --- |
 | `fast` | yes |
 | `e2e` | yes |
-| `mutation-diff` | no for the merge button; read it before you ask for review (rules below) |
+| `mutation-diff` (pull requests and manual runs) | no for the merge button; read it before you ask for review (rules below) |
 | `mutation-full` | no. It runs after the merge; a release is tagged only when it is green |
 
 GitHub enforces nothing here: a private repo on the free plan has no rulesets and no branch protection. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`), and every change goes through a pull request the Lead opens. The Lead merges after the Reviewer clears the PR and the required checks are green, once GitHub's head SHA equals the last pushed commit; the user merges PRs that touch the cart or checkout (the paths are in `internal/Roles/Lead.md`, step 7). A red check does not disable the merge button, so read the checks before you merge.
@@ -55,7 +56,7 @@ The pre-commit hook (`.githooks/pre-commit`, a few seconds) is the fast tier in 
 
 ### How often to push a pull request branch
 
-Each push starts `fast`, `e2e` and `mutation-diff` again.
+Each push to a pull request branch starts `fast`, `e2e` and `mutation-diff` again.
 
 1. **Check before you push.** Run the targeted tests of the files you changed, and let the pre-commit hook run. Do not use CI to find out whether a test passes.
 2. **Commit as often as you like; push when the change is reviewable.** After that, push only to fix a red check, to answer a review, or when the change itself changed.
