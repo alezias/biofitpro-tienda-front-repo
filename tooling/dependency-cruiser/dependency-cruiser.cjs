@@ -87,6 +87,16 @@ module.exports = {
       },
     },
     {
+      name: 'content-language-server-only',
+      comment:
+        'The content language (CMS_LANGUAGE) is read once, at build or sync, by the content config, and handed to the schemas. No other module may import the reader, so the setting never reaches a browser bundle.',
+      severity: 'error',
+      from: {
+        pathNot: ['^src/content\\.config\\.ts$', TESTS],
+      },
+      to: { path: '^src/lib/content-language\\.ts$' },
+    },
+    {
       name: 'settings-access',
       comment:
         'Only build-time config, commerce modules and scripts read data settings (sku.json); everything else reads the settings collection through src/lib/settings during render.',

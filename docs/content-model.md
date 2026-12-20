@@ -6,9 +6,10 @@ whether it is required, what it does, and its **Spanish label** for the CMS form
 - **Keys stay in English** (they are code). The values a store fills in, and the labels editors
   see, are in Spanish.
 - **Source of truth:** `src/content.config.ts`. The schemas it uses live in `src/lib/commerce/schema.ts`
-  (catalog), `src/lib/pages/schema.ts` (page copy) and `src/lib/settings/schema.ts` (settings). Every field there has a Zod `.describe()`
-  with the explanation below, so the text sits beside the schema. If the two disagree, the schema wins;
-  fix this file.
+  (catalog), `src/lib/pages/schema.ts` (page copy) and `src/lib/settings/schema.ts` (settings). Every field there carries a label
+  (the Spanish one is the **Etiqueta (ES)** column below) and a help text, each in Spanish and in English, so the text
+  sits beside the schema (see "Labels and help in the CMS"). The English help is the **Explanation** column. If the
+  schema and this file disagree, the schema wins; fix this file.
 - **Settings and shell copy** are the `settings` collection (`src/content/settings/*.yaml`), with a schema
   like the other collections. `src/data/settings/sku.json` is the one settings file that stays a plain data file.
 - **INTERNAL** marks a field that editors see in the CMS but that is never shown on the site.
@@ -20,30 +21,49 @@ whether it is required, what it does, and its **Spanish label** for the CMS form
   (`variants[].sku`).
 - **Req.:** ✓ required; – optional; "default X" is optional, and X when left out.
 
-## Labels in AnangkeCMS
+## Labels and help in the CMS
 
-AnangkeCMS does not read labels or help text from the template:
+Every editor-visible field has a **label** (the schema `title`) and a **help** text (the schema description),
+in Spanish and in English. AnangkeCMS shows the title as the field's name and the description as help under
+it; without a title it shows its own default (the key, with camelCase split: "Greeting template").
 
-- **Labels:** the CMS shows each field's **key** as its label, unless the CMS repo says otherwise. Per-store
-  labels (and widgets, hidden fields) are **UI hints** in the CMS repository, in
-  `preview-render-server/sites/<site>.config.ts` under `uiHints`, keyed `<collection>.<path>`:
-
-  ```ts
-  uiHints: {
-    'products.title': { label: 'Nombre' },
-    'products.variants[].sku': { label: 'SKU de la variante' },
-    'products.reviewNote': { label: 'Nota de revisión (interna)', widget: 'textarea' },
-  },
-  ```
-
-- **This file is the master.** When the CMS is set up for a store, the hints are copied from the
-  "Etiqueta (ES)" column below. A label change is made here first, then copied.
-- **Help text:** `.describe()` text is *not* shown in the CMS form today. I checked AnangkeCMS read-only:
-  the form takes labels from `ui.label` or the key (`cms-contract/src/field-tree.ts`). It renders a
-  hint line under a field only for its own messages, such as a missing image file
-  (`cms-editor/src/ui/fields/field-frame.tsx`). The JSON schema carries the `description`, but nothing
-  reads it. So the descriptions serve developers and this glossary until the CMS shows them.
+- **Spanish is complete.** A field's Spanish label and Spanish help are both required (the type and a test
+  enforce it). The label is the **Etiqueta (ES)** column in the tables below (a row that covers several keys, such as `nav.home`, `nav.shop`, gives each key its own label in the schema). The help is short, plain, says
+  what the field changes on the site, and, for a field that holds placeholders, names each one and says it
+  must stay ("Conserva `{store}`: el sitio lo reemplaza por el nombre de la tienda").
+- **English** is the help alone (the **Explanation** column): an English label is optional, and none is written
+  today, so with English on the CMS shows its default labels.
+- **The switch:** `CMS_LANGUAGE` is `es` (the default) or `en`; anything else stops the build with a message.
+  `src/content.config.ts` reads it once, through `src/lib/content-language.ts`, and hands the language to the
+  three schema builders. Nothing else may import that module (a dependency-cruiser rule), so it never reaches a
+  browser bundle. The CMS team sets it in the environment of their preview build; to switch, change it and
+  rebuild their bundle. It changes only what the schemas carry: the built site is byte-identical with either
+  value (labels never reach the pages), and with `en` the generated `.astro/collections/*.schema.json` is the
+  same as before labels existed. Add the line to `.env.example`: `CMS_LANGUAGE=es`.
+- **Messages** an editor sees when a check refuses a value (a repeated anchor, a `producto` hero without
+  packshots, a stray `price`, the SKU and `skuCode` formats) live in `src/lib/content-messages.ts`, each in
+  both languages, and follow the same switch. Messages Zod writes itself (a wrong URL, a missing required field)
+  stay in English.
+- **UI hints** (`uiHints` in the CMS repository, keyed `<collection>.<path>`) still win over the schema title,
+  and apply to every union branch that has the path. So keep **one meaning per field name inside a collection**,
+  or give the field another name when it needs another label.
 - `data:` documents (the JSON files) have no schema, so they can get labels only through hints.
+
+**To add a field,** write its text beside it, in the helper of its schema file: `text` (and `link`, `meta`,
+`picture`) from `sharedFields(language)` in `src/lib/pages/shared.ts`, `text`, `httpsUrl` and the other kit helpers in
+`src/lib/settings/schema.ts`, or `t(schema, text)` (the `labeler` of `src/lib/content-text.ts`) for a number, a switch or a list:
+
+```ts
+city: text({
+  es: ['Ciudad', 'Línea de ciudad del pie de página y del bloque de contacto.'],
+  en: 'City line of the footer and the contact block.',
+}),
+```
+
+`es` is `[label, help]`. `en` is the help, or `[label, help]`. The walker `undescribedFields` (`src/lib/pages/shared.ts`)
+fails the schema tests when a field, at any depth and in any union branch, has no Spanish label or no help.
+Then add the row to the table below. To add a message, add it to `messages` with both languages and raise it
+with `message(name, language, values)`.
 
 ---
 
@@ -123,7 +143,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
   build when they differ. When a page file is created in the CMS, the CMS asks for the type first;
   pick the one matching the file name. The CMS does not show the field afterwards.
 - **UI hints** for page fields are keyed `pages.<path>`, e.g. `'pages.hero.title': { label: 'Título' }`.
-  A hint applies to every page type that has that path.
+  A hint applies to every page type that has that path, and wins over the schema label.
 
 - **Shared shapes:**
   - `meta` is `{ title?, description? }` for search engines.
@@ -330,7 +350,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `valuesEyebrow` | text | Small line above the values heading. | Antetítulo de valores |
 | `valuesTitle` | text | Heading of the values. A phrase in single asterisks is shown in the accent color. | Título de valores |
 | `values` | list of group (2 to 6) | Two to six values, one card each. | Valores |
-| `values[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Icono |
+| `values[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Ícono |
 | `values[].title` | text | Name of the value. | Nombre |
 | `values[].text` | text | One or two sentences about the value. | Texto |
 | `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |

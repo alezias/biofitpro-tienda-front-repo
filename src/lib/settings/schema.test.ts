@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { z } from 'astro/zod';
 // js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
@@ -209,13 +210,13 @@ function without(data: object, key: string): object {
 
 describe('settingsSchema, one branch per group', () => {
   it.each(kinds)('accepts a valid %s file', (kind) => {
-    expect(settingsSchema.safeParse(fixtures[kind]()).success).toBe(true);
+    expect(settingsSchema().safeParse(fixtures[kind]()).success).toBe(true);
   });
 
   it.each(kinds)('refuses a %s file that lacks any one of its keys', (kind) => {
     const data = fixtures[kind]();
     const accepted = Object.keys(data).filter(
-      (key) => settingsSchema.safeParse(without(data, key)).success,
+      (key) => settingsSchema().safeParse(without(data, key)).success,
     );
     const optional: Partial<Record<SettingsKind, string[]>> = {
       announcement: ['phoneText'],
@@ -229,18 +230,18 @@ describe('settingsSchema, one branch per group', () => {
     ['empty', ''],
   ])('accepts an announcement whose phone text is %s', (_, phoneText) => {
     const data = { ...fixtures.announcement(), phoneText };
-    expect(settingsSchema.safeParse(data).success).toBe(true);
+    expect(settingsSchema().safeParse(data).success).toBe(true);
   });
 
   it('refuses a file whose kind is not a settings group', () => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.site(), kind: 'sitio' }).success,
+      settingsSchema().safeParse({ ...fixtures.site(), kind: 'sitio' }).success,
     ).toBe(false);
   });
 
   it('refuses a file without a kind', () => {
     expect(
-      settingsSchema.safeParse(without(fixtures.cart(), 'kind')).success,
+      settingsSchema().safeParse(without(fixtures.cart(), 'kind')).success,
     ).toBe(false);
   });
 
@@ -254,13 +255,13 @@ describe('settingsSchema, one branch per group', () => {
     ['search', 'emptyText'],
   ] as const)('refuses an empty %s text (%s)', (kind, key) => {
     const data = { ...fixtures[kind](), [key]: '' };
-    expect(settingsSchema.safeParse(data).success).toBe(false);
+    expect(settingsSchema().safeParse(data).success).toBe(false);
   });
 
   it('refuses an empty label of the header menu', () => {
     const header = fixtures.header();
     const data = { ...header, nav: { ...header.nav, shop: '' } };
-    expect(settingsSchema.safeParse(data).success).toBe(false);
+    expect(settingsSchema().safeParse(data).success).toBe(false);
   });
 
   it.each([
@@ -277,16 +278,16 @@ describe('settingsSchema, one branch per group', () => {
     'unitPriceLabel',
   ])('requires a cart %s that is not empty', (key) => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
+      settingsSchema().safeParse({ ...fixtures.cart(), [key]: '' }).success,
     ).toBe(false);
     expect(
-      settingsSchema.safeParse(without(fixtures.cart(), key)).success,
+      settingsSchema().safeParse(without(fixtures.cart(), key)).success,
     ).toBe(false);
   });
 
   it.each(['clearLabel', 'ariaClear'])('refuses an empty cart %s', (key) => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.cart(), [key]: '' }).success,
+      settingsSchema().safeParse({ ...fixtures.cart(), [key]: '' }).success,
     ).toBe(false);
   });
 });
@@ -297,7 +298,7 @@ describe('cart switches', () => {
     (key) => {
       for (const value of [true, false]) {
         expect(
-          settingsSchema.safeParse({ ...fixtures.cart(), [key]: value })
+          settingsSchema().safeParse({ ...fixtures.cart(), [key]: value })
             .success,
         ).toBe(true);
       }
@@ -308,11 +309,11 @@ describe('cart switches', () => {
     'requires %s, as a yes/no value',
     (key) => {
       expect(
-        settingsSchema.safeParse(without(fixtures.cart(), key)).success,
+        settingsSchema().safeParse(without(fixtures.cart(), key)).success,
       ).toBe(false);
       for (const value of ['true', 'sí', 1, null, '']) {
         expect(
-          settingsSchema.safeParse({ ...fixtures.cart(), [key]: value })
+          settingsSchema().safeParse({ ...fixtures.cart(), [key]: value })
             .success,
         ).toBe(false);
       }
@@ -323,7 +324,7 @@ describe('cart switches', () => {
 describe('storeSettingsSchema branch', () => {
   it('refuses a threshold written as text', () => {
     expect(
-      settingsSchema.safeParse({
+      settingsSchema().safeParse({
         ...fixtures.store(),
         freeShippingThreshold: '30',
       }).success,
@@ -338,7 +339,7 @@ describe('storeSettingsSchema branch', () => {
     ['tiktok', { ...fixtures.store().tiktok, url: 'javascript:alert(1)' }],
   ])('refuses a %s link that is not https', (key, value) => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.store(), [key]: value }).success,
+      settingsSchema().safeParse({ ...fixtures.store(), [key]: value }).success,
     ).toBe(false);
   });
 
@@ -347,7 +348,8 @@ describe('storeSettingsSchema branch', () => {
     (key) => {
       for (const bad of ['http://example.com/', 'javascript:alert(1)']) {
         expect(
-          settingsSchema.safeParse({ ...fixtures.store(), [key]: bad }).success,
+          settingsSchema().safeParse({ ...fixtures.store(), [key]: bad })
+            .success,
         ).toBe(false);
       }
     },
@@ -355,7 +357,7 @@ describe('storeSettingsSchema branch', () => {
 
   it('refuses a link that is not a URL', () => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.store(), linktree: 'linktr.ee' })
+      settingsSchema().safeParse({ ...fixtures.store(), linktree: 'linktr.ee' })
         .success,
     ).toBe(false);
   });
@@ -363,11 +365,13 @@ describe('storeSettingsSchema branch', () => {
 
 describe('analyticsSchema branch', () => {
   it('accepts a file with only its kind: every service is off', () => {
-    expect(settingsSchema.safeParse({ kind: 'analytics' }).success).toBe(true);
+    expect(settingsSchema().safeParse({ kind: 'analytics' }).success).toBe(
+      true,
+    );
   });
 
   it('turns consent off when the file does not say', () => {
-    expect(settingsSchema.parse({ kind: 'analytics' })).toEqual({
+    expect(settingsSchema().parse({ kind: 'analytics' })).toEqual({
       kind: 'analytics',
       consentRequired: false,
     });
@@ -377,7 +381,7 @@ describe('analyticsSchema branch', () => {
     'accepts an empty %s, as a cleared form field leaves',
     (key) => {
       expect(
-        settingsSchema.safeParse({ kind: 'analytics', [key]: '' }).success,
+        settingsSchema().safeParse({ kind: 'analytics', [key]: '' }).success,
       ).toBe(true);
     },
   );
@@ -399,13 +403,13 @@ describe('analyticsSchema branch', () => {
     ['tiktokPixelId', 'ABCDEFGHIJ12345678"x', false],
   ])('checks the format of %s %j: accepted %s', (key, value, accepted) => {
     expect(
-      settingsSchema.safeParse({ kind: 'analytics', [key]: value }).success,
+      settingsSchema().safeParse({ kind: 'analytics', [key]: value }).success,
     ).toBe(accepted);
   });
 
   it.each(['true', 1, null])('refuses consentRequired %j', (value) => {
     expect(
-      settingsSchema.safeParse({ kind: 'analytics', consentRequired: value })
+      settingsSchema().safeParse({ kind: 'analytics', consentRequired: value })
         .success,
     ).toBe(false);
   });
@@ -417,12 +421,12 @@ describe('search-engine verification tokens of the site group', () => {
   it.each(['googleSiteVerification', 'bingSiteVerification'])(
     'accepts %s missing, empty, or a plain token',
     (key) => {
-      expect(settingsSchema.safeParse(site()).success).toBe(true);
-      expect(settingsSchema.safeParse({ ...site(), [key]: '' }).success).toBe(
+      expect(settingsSchema().safeParse(site()).success).toBe(true);
+      expect(settingsSchema().safeParse({ ...site(), [key]: '' }).success).toBe(
         true,
       );
       expect(
-        settingsSchema.safeParse({ ...site(), [key]: 'aB-3_x.9=' }).success,
+        settingsSchema().safeParse({ ...site(), [key]: 'aB-3_x.9=' }).success,
       ).toBe(true);
     },
   );
@@ -441,7 +445,7 @@ describe('search-engine verification tokens of the site group', () => {
         42,
       ])
         expect(
-          settingsSchema.safeParse({ ...site(), [key]: value }).success,
+          settingsSchema().safeParse({ ...site(), [key]: value }).success,
         ).toBe(false);
     },
   );
@@ -453,9 +457,9 @@ describe('reviewUrl of the store group', () => {
   it.each([undefined, '', 'https://g.page/r/abc/review'])(
     'accepts %j',
     (reviewUrl) => {
-      expect(settingsSchema.safeParse({ ...store(), reviewUrl }).success).toBe(
-        true,
-      );
+      expect(
+        settingsSchema().safeParse({ ...store(), reviewUrl }).success,
+      ).toBe(true);
     },
   );
 
@@ -464,7 +468,7 @@ describe('reviewUrl of the store group', () => {
     'g.page/r/abc',
     'javascript:alert(1)',
   ])('refuses %j', (reviewUrl) => {
-    expect(settingsSchema.safeParse({ ...store(), reviewUrl }).success).toBe(
+    expect(settingsSchema().safeParse({ ...store(), reviewUrl }).success).toBe(
       false,
     );
   });
@@ -498,26 +502,29 @@ describe('phoneSchema', () => {
 describe('whatsappSchema branch', () => {
   it('accepts an empty footer, the one text that may be empty', () => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.whatsapp(), footer: '' }).success,
+      settingsSchema().safeParse({ ...fixtures.whatsapp(), footer: '' })
+        .success,
     ).toBe(true);
   });
 
   it('accepts an empty order reference template, which leaves the line out', () => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.whatsapp(), orderRefTemplate: '' })
-        .success,
+      settingsSchema().safeParse({
+        ...fixtures.whatsapp(),
+        orderRefTemplate: '',
+      }).success,
     ).toBe(true);
   });
 
   it('requires a status template that is not empty', () => {
     expect(
-      settingsSchema.safeParse({
+      settingsSchema().safeParse({
         ...fixtures.whatsapp(),
         orderStatusTemplate: '',
       }).success,
     ).toBe(false);
     expect(
-      settingsSchema.safeParse(
+      settingsSchema().safeParse(
         without(fixtures.whatsapp(), 'orderStatusTemplate'),
       ).success,
     ).toBe(false);
@@ -525,13 +532,13 @@ describe('whatsappSchema branch', () => {
 
   it('accepts an empty status detail heading, which leaves the line out, but requires the key', () => {
     expect(
-      settingsSchema.safeParse({
+      settingsSchema().safeParse({
         ...fixtures.whatsapp(),
         orderStatusDetailHeading: '',
       }).success,
     ).toBe(true);
     expect(
-      settingsSchema.safeParse(
+      settingsSchema().safeParse(
         without(fixtures.whatsapp(), 'orderStatusDetailHeading'),
       ).success,
     ).toBe(false);
@@ -539,20 +546,22 @@ describe('whatsappSchema branch', () => {
 
   it('requires the order reference template', () => {
     expect(
-      settingsSchema.safeParse(without(fixtures.whatsapp(), 'orderRefTemplate'))
-        .success,
+      settingsSchema().safeParse(
+        without(fixtures.whatsapp(), 'orderRefTemplate'),
+      ).success,
     ).toBe(false);
   });
 
   it('refuses an empty header', () => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.whatsapp(), header: '' }).success,
+      settingsSchema().safeParse({ ...fixtures.whatsapp(), header: '' })
+        .success,
     ).toBe(false);
   });
 
   it('refuses a phone with a plus sign', () => {
     expect(
-      settingsSchema.safeParse({
+      settingsSchema().safeParse({
         ...fixtures.whatsapp(),
         phone: '+593986424406',
       }).success,
@@ -566,7 +575,7 @@ describe('searchSchema branch', () => {
   );
 
   it('parses the real search.yaml file', () => {
-    const result = settingsSchema.safeParse(
+    const result = settingsSchema().safeParse(
       load(readFileSync(searchFile, 'utf8')),
     );
     expect(result.success).toBe(true);
@@ -578,7 +587,7 @@ describe('searchSchema branch', () => {
     (count) => {
       const popular = Array.from({ length: count }, (_, i) => `término ${i}`);
       expect(
-        settingsSchema.safeParse({ ...fixtures.search(), popular }).success,
+        settingsSchema().safeParse({ ...fixtures.search(), popular }).success,
       ).toBe(true);
     },
   );
@@ -586,7 +595,7 @@ describe('searchSchema branch', () => {
   it('refuses 9 popular terms, one past the limit', () => {
     const popular = Array.from({ length: 9 }, (_, i) => `término ${i}`);
     expect(
-      settingsSchema.safeParse({ ...fixtures.search(), popular }).success,
+      settingsSchema().safeParse({ ...fixtures.search(), popular }).success,
     ).toBe(false);
   });
 
@@ -594,7 +603,7 @@ describe('searchSchema branch', () => {
     'refuses a popular term that is empty or blank (%j)',
     (term) => {
       expect(
-        settingsSchema.safeParse({
+        settingsSchema().safeParse({
           ...fixtures.search(),
           popular: ['proteína', term],
         }).success,
@@ -603,12 +612,118 @@ describe('searchSchema branch', () => {
   );
 });
 
-describe('every field has a description', () => {
-  it('describes each field of each group, in the generated JSON Schema, so the CMS shows its help', () => {
-    const missing = settingsSchema.options
-      .map((group) => [group.shape.kind.value, undescribedFields(group)])
-      .filter(([, paths]) => paths.length > 0);
-    expect(missing).toEqual([]);
+/** Every help text of a JSON Schema, in document order. */
+function helpTexts(node: unknown): string[] {
+  if (typeof node !== 'object' || node === null) return [];
+  return Object.entries(node).flatMap(([key, value]) =>
+    key === 'description' && typeof value === 'string'
+      ? [value]
+      : helpTexts(value),
+  );
+}
+
+describe('every field has a label and help', () => {
+  it.each([
+    ['es', true],
+    ['en', false],
+  ] as const)(
+    'gives each field of each group its %s help, and a label when one is required',
+    (language, requireTitle) => {
+      const missing = settingsSchema(language)
+        .options.map((group) => [
+          group.shape.kind.value,
+          undescribedFields(group, requireTitle),
+        ])
+        .filter(([, paths]) => paths.length > 0);
+      expect(missing).toEqual([]);
+    },
+  );
+
+  it('reads the whole union at once, branch by branch', () => {
+    expect(undescribedFields(settingsSchema())).toEqual([]);
+    expect(undescribedFields(settingsSchema('en'), false)).toEqual([]);
+  });
+
+  it('is Spanish when no language is given', () => {
+    expect(z.toJSONSchema(settingsSchema())).toEqual(
+      z.toJSONSchema(settingsSchema('es')),
+    );
+  });
+
+  it('carries the Spanish label and help of a field in the generated JSON Schema by default', () => {
+    const json = z.toJSONSchema(settingsSchema()) as {
+      oneOf: {
+        properties: Record<string, { title?: string; description?: string }>;
+      }[];
+    };
+    const whatsapp = json.oneOf.find(
+      (group) => 'greetingTemplate' in group.properties,
+    );
+    expect(whatsapp?.properties.greetingTemplate).toMatchObject({
+      title: 'Saludo del botón de inicio',
+      description:
+        'Texto con el que abre el botón de WhatsApp de la página de inicio. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+    });
+  });
+
+  it('carries the English help, and no label, with the English switch', () => {
+    const json = z.toJSONSchema(settingsSchema('en')) as {
+      oneOf: { properties: Record<string, object> }[];
+    };
+    const whatsapp = json.oneOf.find(
+      (group) => 'greetingTemplate' in group.properties,
+    );
+    expect(whatsapp?.properties.greetingTemplate).toEqual({
+      type: 'string',
+      minLength: 1,
+      description:
+        'Opening text of the WhatsApp button on the home page. Placeholder: {store}, the store name.',
+    });
+  });
+
+  it('gives different help in each language, field by field', () => {
+    const [es, en] = ['es', 'en'].map((language) =>
+      helpTexts(z.toJSONSchema(settingsSchema(language as 'es' | 'en'))),
+    );
+    expect(es?.length).toBeGreaterThan(100);
+    expect(es?.length).toBe(en?.length);
+    es?.forEach((help, index) => {
+      expect(help, `help ${index + 1}`).not.toBe(en?.[index]);
+    });
+  });
+
+  it('names every placeholder of the WhatsApp templates in the Spanish help and says it stays', () => {
+    const [, whatsapp] = settingsSchema().options;
+    expect(whatsapp.shape.kind.value).toBe('whatsapp');
+    const help = {
+      lineTemplate: whatsapp.shape.lineTemplate.meta()?.description ?? '',
+      contactTemplate: whatsapp.shape.contactTemplate.meta()?.description ?? '',
+      header: whatsapp.shape.header.meta()?.description ?? '',
+      orderRefTemplate:
+        whatsapp.shape.orderRefTemplate.meta()?.description ?? '',
+      orderStatusTemplate:
+        whatsapp.shape.orderStatusTemplate.meta()?.description ?? '',
+    };
+
+    for (const placeholder of [
+      '{qty}',
+      '{title}',
+      '{variant}',
+      '{sku}',
+      '{unitPrice}',
+      '{lineTotal}',
+    ]) {
+      expect(help.lineTemplate).toContain(placeholder);
+    }
+    expect(help.lineTemplate).toContain('Conserva');
+    for (const placeholder of ['{store}', '{name}', '{phone}', '{message}']) {
+      expect(help.contactTemplate).toContain(placeholder);
+    }
+    expect(help.header).toContain('Conserva {store}');
+    expect(help.orderRefTemplate).toContain('Conserva {ref}');
+    for (const placeholder of ['{store}', '{ref}', '{date}', '{time}']) {
+      expect(help.orderStatusTemplate).toContain(placeholder);
+    }
   });
 });
 
@@ -616,12 +731,12 @@ describe('footerSchema shop-all label', () => {
   it('refuses a footer without the shop-all label', () => {
     const footer: Record<string, unknown> = { ...fixtures.footer() };
     delete footer.shopAllLabel;
-    expect(settingsSchema.safeParse(footer).success).toBe(false);
+    expect(settingsSchema().safeParse(footer).success).toBe(false);
   });
 
   it('refuses an empty shop-all label', () => {
     expect(
-      settingsSchema.safeParse({ ...fixtures.footer(), shopAllLabel: '' })
+      settingsSchema().safeParse({ ...fixtures.footer(), shopAllLabel: '' })
         .success,
     ).toBe(false);
   });

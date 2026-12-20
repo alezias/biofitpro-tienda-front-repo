@@ -31,7 +31,7 @@ describe('the fixed lists', () => {
   });
 
   it('name every settings group the settings schema has', () => {
-    const kinds = settingsSchema.options.map((o) => o.shape.kind.value);
+    const kinds = settingsSchema().options.map((o) => o.shape.kind.value);
     expect([...allSettings].sort()).toEqual([...kinds].sort());
   });
 

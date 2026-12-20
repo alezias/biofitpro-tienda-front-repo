@@ -1,10 +1,17 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
+import type { Language } from '../content-text';
 import { undescribedFields } from '../pages/shared';
 import { ICON_NAMES } from './icons';
 import { catalogSchemas } from './schema';
 
 const base = { imageSrc: z.string(), categoryRef: z.string() };
+
+/** What an editor reads when a local product carries a stored price, in each language. */
+const strayPriceMessage: Record<Language, string> = {
+  en: 'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
+  es: 'Quita la línea "price": un producto local no tiene precio propio, su precio es el de la variante más barata.',
+};
 const product = {
   title: 'Whey',
   sku: 'BFP-PRO-001',
@@ -185,24 +192,33 @@ describe('catalogSchemas', () => {
     });
   });
 
-  it('refuses a stored price in a local product, with the reason', () => {
+  it.each(['es', 'en'] as const)(
+    'refuses a stored price in a local product, with the reason in %s',
+    (language) => {
+      const { product: local } = catalogSchemas({
+        ...base,
+        priceSource: 'variants',
+        language,
+      });
+      const result = local.safeParse(product);
+      expect(result.success).toBe(false);
+      expect(
+        result.error?.issues.map((issue) => [
+          issue.path.join('.'),
+          issue.message,
+        ]),
+      ).toEqual([['price', strayPriceMessage[language]]]);
+    },
+  );
+
+  it('gives the reason in Spanish when no language is given', () => {
     const { product: local } = catalogSchemas({
       ...base,
       priceSource: 'variants',
     });
-    const result = local.safeParse(product);
-    expect(result.success).toBe(false);
-    expect(
-      result.error?.issues.map((issue) => [
-        issue.path.join('.'),
-        issue.message,
-      ]),
-    ).toEqual([
-      [
-        'price',
-        'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
-      ],
-    ]);
+    expect(local.safeParse(product).error?.issues[0]?.message).toBe(
+      strayPriceMessage.es,
+    );
   });
 
   it('accepts a local product without a price', () => {
@@ -243,6 +259,7 @@ describe('catalogSchemas', () => {
       const { product: local } = catalogSchemas({
         ...base,
         priceSource: 'variants',
+        language: 'en',
       });
       const result = local.safeParse({ ...product, price });
       expect(
@@ -250,12 +267,7 @@ describe('catalogSchemas', () => {
           issue.path.join('.'),
           issue.message,
         ]),
-      ).toEqual([
-        [
-          'price',
-          'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
-        ],
-      ]);
+      ).toEqual([['price', strayPriceMessage.en]]);
     },
   );
 
@@ -388,23 +400,44 @@ describe('catalogSchemas', () => {
     ).toBe(valid);
   });
 
-  it('explains the store SKU format when a SKU breaks it', () => {
+  it.each([
+    [
+      'en',
+      'SKU format: BFP-<CATEGORY CODE>-<001>, variants optionally with -<SUFFIX>',
+    ],
+    [
+      'es',
+      'Formato de SKU: BFP-<CÓDIGO DE CATEGORÍA>-<001>; las variantes pueden añadir -<SUFIJO>.',
+    ],
+  ] as const)(
+    'explains the store SKU format in %s when a SKU breaks it',
+    (language, expected) => {
+      const { product: schema } = catalogSchemas({
+        ...base,
+        sku: { prefix: 'BFP', minDigits: 3 },
+        language,
+      });
+      const result = schema.safeParse({ ...product, sku: 'whey' });
+      expect(
+        result.error?.issues.map((issue) => [
+          issue.path.join('.'),
+          issue.message,
+        ]),
+      ).toEqual([['sku', expected]]);
+    },
+  );
+
+  it('writes the example number with as many digits as the format asks', () => {
     const { product: schema } = catalogSchemas({
       ...base,
-      sku: { prefix: 'BFP', minDigits: 3 },
+      sku: { prefix: 'ZZ', minDigits: 5 },
+      language: 'en',
     });
-    const result = schema.safeParse({ ...product, sku: 'whey' });
     expect(
-      result.error?.issues.map((issue) => [
-        issue.path.join('.'),
-        issue.message,
-      ]),
-    ).toEqual([
-      [
-        'sku',
-        'SKU format: BFP-<CATEGORY CODE>-<001>, variants optionally with -<SUFFIX>',
-      ],
-    ]);
+      schema.safeParse({ ...product, sku: 'whey' }).error?.issues[0]?.message,
+    ).toBe(
+      'SKU format: ZZ-<CATEGORY CODE>-<00001>, variants optionally with -<SUFFIX>',
+    );
   });
 
   it('requires an image source, and keeps the source and alt text', () => {
@@ -486,15 +519,21 @@ describe('catalogSchemas', () => {
     ).toBe(valid);
   });
 
-  it('explains the skuCode rule in its error message', () => {
-    const result = catalogSchemas(base).category.safeParse({
-      title: 'P',
-      skuCode: 'pro',
-    });
-    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
-      'skuCode: 2–5 capital letters or digits',
-    ]);
-  });
+  it.each([
+    ['en', 'skuCode: 2–5 capital letters or digits'],
+    ['es', 'Código para SKU: de 2 a 5 letras mayúsculas o números.'],
+  ] as const)(
+    'explains the skuCode rule in %s in its error message',
+    (language, expected) => {
+      const result = catalogSchemas({ ...base, language }).category.safeParse({
+        title: 'P',
+        skuCode: 'pro',
+      });
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+        expected,
+      ]);
+    },
+  );
 
   it('requires a category title, and checks its image', () => {
     const { category: schema } = catalogSchemas(base);
@@ -507,11 +546,54 @@ describe('catalogSchemas', () => {
     );
   });
 
-  it.each(['product', 'category'] as const)(
-    'gives every field of the %s schema a description, the hint the CMS shows',
-    (name) => {
-      const missing = undescribedFields(catalogSchemas(base)[name]);
-      expect(missing, 'fields without a description').toEqual([]);
+  it.each([
+    ['product', undefined],
+    ['product', 'variants'],
+    ['category', undefined],
+  ] as const)(
+    'gives every field of the %s schema (price source %s) a Spanish label and help, the hint the CMS shows',
+    (name, priceSource) => {
+      const missing = undescribedFields(
+        catalogSchemas({ ...base, priceSource })[name],
+      );
+      expect(missing, 'fields without a label or help').toEqual([]);
     },
   );
+
+  it.each([
+    ['product', undefined],
+    ['product', 'variants'],
+    ['category', undefined],
+  ] as const)(
+    'gives every field of the English %s schema (price source %s) its help',
+    (name, priceSource) => {
+      const missing = undescribedFields(
+        catalogSchemas({ ...base, priceSource, language: 'en' })[name],
+        false,
+      );
+      expect(missing, 'fields without help').toEqual([]);
+    },
+  );
+
+  const titleOf = (language?: Language) =>
+    (
+      z.toJSONSchema(catalogSchemas({ ...base, language }).product, {
+        io: 'input',
+      }) as unknown as {
+        properties: { title: { title?: string; description: string } };
+      }
+    ).properties.title;
+
+  it('carries the Spanish label and help in the JSON Schema by default', () => {
+    expect(titleOf()).toMatchObject({
+      title: 'Nombre',
+      description: 'Nombre del producto, como se ve en el sitio.',
+    });
+  });
+
+  it('carries the English help, and no label, with the English switch', () => {
+    const english = titleOf('en');
+    expect(english.description).toBe('Product name, as shown on the site.');
+    expect(Object.hasOwn(english, 'title')).toBe(false);
+  });
 });

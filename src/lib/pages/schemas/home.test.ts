@@ -234,21 +234,32 @@ describe('homeSchema', () => {
     },
   );
 
-  it('explains the anchor rule in the words the editor sees', () => {
+  it.each([
+    ['es', 'Usa solo letras minúsculas sin tilde, números y guiones simples.'],
+    ['en', 'Use lowercase letters, digits and single hyphens.'],
+  ] as const)(
+    'explains the anchor rule in the words the editor sees (%s)',
+    (language, expected) => {
+      const result = homeSchema(image, language).safeParse(
+        withSection({ ...sectionsOfEachType().faq, anchor: 'Preguntas' }),
+      );
+
+      expect(
+        result.error?.issues.map((issue) => [
+          issue.path.join('.'),
+          issue.message,
+        ]),
+      ).toEqual([['sections.0.anchor', expected]]);
+    },
+  );
+
+  it('explains the anchor rule in Spanish when no language is given', () => {
     const result = homeSchema(image).safeParse(
       withSection({ ...sectionsOfEachType().faq, anchor: 'Preguntas' }),
     );
 
-    expect(
-      result.error?.issues.map((issue) => [
-        issue.path.join('.'),
-        issue.message,
-      ]),
-    ).toEqual([
-      [
-        'sections.0.anchor',
-        'Use lowercase letters, digits and single hyphens.',
-      ],
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'Usa solo letras minúsculas sin tilde, números y guiones simples.',
     ]);
   });
 
@@ -392,31 +403,38 @@ describe('homeSchema', () => {
     },
   );
 
-  it('refuses an anchor used by an earlier section, and names the second one', () => {
-    const { faq, goals, hero } = sectionsOfEachType();
-    const copy = {
-      meta: {},
-      sections: [
-        { ...faq, anchor: 'preguntas' },
-        { ...goals, anchor: 'metas' },
-        { ...hero, anchor: 'preguntas' },
-      ],
-    };
-    const result = homeSchema(image).safeParse(copy);
+  it.each([
+    [
+      'es',
+      'El ancla "preguntas" ya la usa otra sección. Cada ancla se usa una sola vez: elige otra.',
+    ],
+    [
+      'en',
+      'The anchor "preguntas" is already used by another section; each anchor is used once.',
+    ],
+  ] as const)(
+    'refuses an anchor used by an earlier section, and names the second one (%s)',
+    (language, expected) => {
+      const { faq, goals, hero } = sectionsOfEachType();
+      const copy = {
+        meta: {},
+        sections: [
+          { ...faq, anchor: 'preguntas' },
+          { ...goals, anchor: 'metas' },
+          { ...hero, anchor: 'preguntas' },
+        ],
+      };
+      const result = homeSchema(image, language).safeParse(copy);
 
-    expect(result.success).toBe(false);
-    expect(
-      result.error?.issues.map((issue) => [
-        issue.path.join('.'),
-        issue.message,
-      ]),
-    ).toEqual([
-      [
-        'sections.2.anchor',
-        'The anchor "preguntas" is already used by another section; each anchor is used once.',
-      ],
-    ]);
-  });
+      expect(result.success).toBe(false);
+      expect(
+        result.error?.issues.map((issue) => [
+          issue.path.join('.'),
+          issue.message,
+        ]),
+      ).toEqual([['sections.2.anchor', expected]]);
+    },
+  );
 
   it('accepts different anchors and several sections without one', () => {
     const { faq, goals, hero } = sectionsOfEachType();
@@ -434,23 +452,43 @@ describe('homeSchema', () => {
     ).toEqual([]);
   });
 
-  it('refuses the producto hero without packshots, and names the field', () => {
-    const { hero } = sectionsOfEachType();
-    const result = homeSchema(image).safeParse(
-      withSection({ ...hero, variant: 'producto' }),
+  it.each([
+    [
+      'es',
+      'La portada de tipo "producto" necesita uno o dos productos: agrégalos en "Productos de portada".',
+    ],
+    [
+      'en',
+      'The producto hero needs one or two packshots: add product handles under packshots.',
+    ],
+  ] as const)(
+    'refuses the producto hero without packshots, and names the field (%s)',
+    (language, expected) => {
+      const { hero } = sectionsOfEachType();
+      const result = homeSchema(image, language).safeParse(
+        withSection({ ...hero, variant: 'producto' }),
+      );
+
+      expect(
+        result.error?.issues.map((issue) => [
+          issue.path.join('.'),
+          issue.message,
+        ]),
+      ).toEqual([['sections.0.packshots', expected]]);
+    },
+  );
+
+  it('names the field the message points at by the Spanish label the form shows', () => {
+    const json = z.toJSONSchema(homeSchema(image), {
+      io: 'input',
+    }) as unknown as {
+      properties: { sections: { items: { oneOf: Branch[] } } };
+    };
+    const hero = json.properties.sections.items.oneOf.find(
+      (branch) => branch.properties.type.const === 'hero',
     );
 
-    expect(
-      result.error?.issues.map((issue) => [
-        issue.path.join('.'),
-        issue.message,
-      ]),
-    ).toEqual([
-      [
-        'sections.0.packshots',
-        'The producto hero needs one or two packshots: add product handles under packshots.',
-      ],
-    ]);
+    expect(hero?.properties.packshots?.title).toBe('Productos de portada');
   });
 
   it('takes the producto hero with packshots, and the lifestyle hero without them', () => {
@@ -544,24 +582,40 @@ describe('homeSchema', () => {
     expect(blankDescriptions(z.toJSONSchema(homeSchema(image)))).toEqual([]);
   });
 
-  it('describes every field, so the glossary has its explanation', () => {
-    const schema = homeSchema(image);
-    const branches = schema.shape.sections.element.options;
+  it.each([
+    ['es', true],
+    ['en', false],
+  ] as const)(
+    'labels and describes every field in %s, so the CMS and the glossary have them',
+    (language, requireTitle) => {
+      const schema = homeSchema(image, language);
+      const branches = schema.shape.sections.element.options;
 
-    expect(undescribedFields(schema)).toEqual([]);
-    expect(branches).toHaveLength(names.length);
+      expect(undescribedFields(schema, requireTitle)).toEqual([]);
+      expect(branches).toHaveLength(names.length);
+      for (const branch of branches) {
+        expect(undescribedFields(branch, requireTitle)).toEqual([]);
+      }
+    },
+  );
+
+  it('gives the section kind, hidden and anchor a Spanish label in every branch, as plain fields', () => {
+    const branches = homeSchema(image).shape.sections.element.options;
+
     for (const branch of branches) {
-      expect(undescribedFields(branch)).toEqual([]);
+      expect(branch.shape.type.meta()?.title).toBe('Tipo de sección');
+      expect(branch.shape.hidden.meta()?.title).toBe('Oculta');
+      expect(branch.shape.anchor.meta()?.title).toBe('Ancla');
     }
   });
 });
 
 describe('the combos section description', () => {
   it('states the cap the section applies, and the cap is the one the catalog applies', () => {
-    const combos = homeSchema(image).shape.sections.element.options.find(
+    const combos = homeSchema(image, 'en').shape.sections.element.options.find(
       (branch) => branch.shape.type.value === 'combos',
     );
-    expect(combos?.description).toContain('shows at most 3');
+    expect(combos?.meta()?.description).toContain('shows at most 3');
     const products = Array.from({ length: 4 }, (_, index) => ({
       handle: `c${index}`,
       isCombo: true,
@@ -570,11 +624,25 @@ describe('the combos section description', () => {
   });
 
   it('names {store} in the order message and the question message', () => {
-    const json = JSON.stringify(z.toJSONSchema(homeSchema(image)));
+    const json = JSON.stringify(z.toJSONSchema(homeSchema(image, 'en')));
     expect(json).toContain('and {store} with the store name');
     expect(json).toContain('with the question button. Placeholder: {store}.');
   });
+
+  it('names {store} in the Spanish order message and question message', () => {
+    const json = JSON.stringify(z.toJSONSchema(homeSchema(image)));
+    expect(json).toContain('Conserva {title}, {price}, {sku} y {store}');
+    expect(json).toContain('Conserva {store}: el sitio lo reemplaza');
+  });
 });
+
+/** The parts of a section branch of the JSON Schema the tests read. */
+interface Branch {
+  properties: Record<
+    string,
+    { title?: string; description?: string; const?: string }
+  >;
+}
 
 describe('src/content/pages/home.yaml', () => {
   const file = fileURLToPath(

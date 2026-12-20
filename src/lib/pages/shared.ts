@@ -1,9 +1,11 @@
 /**
  * Shapes that more than one page schema uses: a text field, a link, the search-engine block,
- * a heading with a paragraph, and an image. The page modules in ./schemas/ build on them.
- * Each field's .describe() text is its explanation in docs/content-model.md (the master glossary).
+ * and an image. The page modules in ./schemas/ build on them, each for the language its schema is
+ * made for (see ../content-text.ts: every field carries its label and help in Spanish and English).
+ * The English help of each field is its explanation in docs/content-model.md (the master glossary).
  */
 import { z } from 'astro/zod';
+import { type FieldText, type Language, labeler } from '../content-text';
 
 /** An image field: the image's path (or Astro's image metadata) in the site, a string in tests. */
 type ImageField = z.ZodType<{ src: string } | string>;
@@ -11,66 +13,140 @@ type ImageField = z.ZodType<{ src: string } | string>;
 /** Builds an image field. The site passes Astro's `image()`, which turns a file under src/assets/ into metadata. */
 export type ImageFactory = () => ImageField;
 
-/** A text field with its explanation. */
-export const text = (description: string) => z.string().describe(description);
+/** The shapes the page schemas share, labelled in one language. */
+export function sharedFields(language: Language) {
+  const t = labeler(language);
 
-export const link = z
-  .object({
-    label: text('Text of the link or button.'),
-    href: text('Where it goes: a path on the site (/nosotros/) or a full URL.'),
-  })
-  .describe('A link or button.');
+  /** A text field with its label and help. */
+  const text = (field: FieldText) => t(z.string(), field);
 
-export const meta = z
-  .object({
-    title: text(
-      'Browser tab and search-result title. Empty: the site default. Placeholder: {store}, the store name.',
-    ).optional(),
-    description: text(
-      'Search-result and link-preview text. Empty: the site default. Placeholder: {store}.',
-    ).optional(),
-  })
-  .describe('Search engines and link previews.');
+  const link = (field: FieldText) =>
+    t(
+      z.object({
+        label: text({
+          es: ['Texto', 'Texto del enlace o botón.'],
+          en: 'Text of the link or button.',
+        }),
+        href: text({
+          es: [
+            'Enlace',
+            'Adónde lleva: una ruta del sitio (/nosotros/) o un enlace completo.',
+          ],
+          en: 'Where it goes: a path on the site (/nosotros/) or a full URL.',
+        }),
+      }),
+      field,
+    );
 
-export const textBlock = z.object({
-  title: text('Heading.'),
-  text: text('Paragraph.'),
-});
+  const meta = t(
+    z.object({
+      title: text({
+        es: [
+          'Título SEO',
+          'Título de la pestaña del navegador y de los resultados de búsqueda. Vacío: se usa el del sitio. Puedes usar {store} (el nombre de la tienda) y debe quedar tal cual.',
+        ],
+        en: 'Browser tab and search-result title. Empty: the site default. Placeholder: {store}, the store name.',
+      }).optional(),
+      description: text({
+        es: [
+          'Descripción SEO',
+          'Texto de los resultados de búsqueda y de la vista previa al compartir el enlace. Vacío: se usa el del sitio. Puedes usar {store} y debe quedar tal cual.',
+        ],
+        en: 'Search-result and link-preview text. Empty: the site default. Placeholder: {store}.',
+      }).optional(),
+    }),
+    {
+      es: [
+        'SEO',
+        'Cómo se ve la página en los buscadores y al compartir su enlace.',
+      ],
+      en: 'Search engines and link previews.',
+    },
+  );
+
+  /** An image with its alt text; the alt text defaults to empty. */
+  const picture = (image: ImageFactory, field: FieldText) =>
+    t(
+      z.object({
+        src: t(image(), {
+          es: ['Imagen', 'El archivo de imagen, de la carpeta src/assets/.'],
+          en: 'An image file under src/assets/.',
+        }),
+        alt: t(z.string().default(''), {
+          es: [
+            'Texto alternativo',
+            'Describe la imagen para quien usa un lector de pantalla.',
+          ],
+          en: 'Text that describes the image for screen readers.',
+        }),
+      }),
+      field,
+    );
+
+  return { t, text, link, meta, picture };
+}
 
 type Described = {
+  title?: unknown;
   description?: unknown;
   properties?: Record<string, Described>;
   items?: Described;
+  oneOf?: Described[];
+  anyOf?: Described[];
+  const?: unknown;
 };
 
-function missingIn(node: Described, path: string): string[] {
-  return Object.entries(node.properties ?? {}).flatMap(([key, field]) => {
-    const name = path === '' ? key : `${path}.${key}`;
-    const own =
-      typeof field.description === 'string' && field.description.trim() !== ''
-        ? []
-        : [name];
-    return [
-      ...own,
-      ...missingIn(field, name),
-      ...(field.items ? missingIn(field.items, `${name}[]`) : []),
-    ];
+const isFilled = (value: unknown): boolean =>
+  typeof value === 'string' && value.trim() !== '';
+
+/** The value of the field that tells a union branch apart (`kind`, `type`, `template`), if it has one. */
+function branchName(branch: Described): string | undefined {
+  return Object.values(branch.properties ?? {})
+    .map((field) => field.const)
+    .find((value): value is string => typeof value === 'string');
+}
+
+function missingIn(
+  node: Described,
+  path: string,
+  requireTitle: boolean,
+): string[] {
+  const branches = (node.oneOf ?? node.anyOf ?? []).flatMap((branch) => {
+    const name = branchName(branch);
+    return missingIn(
+      branch,
+      name === undefined ? path : `${path}<${name}>`,
+      requireTitle,
+    );
   });
+  const fields = Object.entries(node.properties ?? {}).flatMap(
+    ([key, field]) => {
+      const name = path === '' ? key : `${path}.${key}`;
+      const own =
+        isFilled(field.description) && (!requireTitle || isFilled(field.title))
+          ? []
+          : [name];
+      return [
+        ...own,
+        ...missingIn(field, name, requireTitle),
+        ...(field.items
+          ? missingIn(field.items, `${name}[]`, requireTitle)
+          : []),
+      ];
+    },
+  );
+  return [...branches, ...fields];
 }
 
-/** Paths of the fields, at any depth, that have no .describe() text. Every field needs one for the glossary. */
-export function undescribedFields(schema: z.ZodType): string[] {
-  return missingIn(z.toJSONSchema(schema) as Described, '');
+/**
+ * Paths of the fields, at any depth, that have no help text (the description) or, unless `requireTitle`
+ * is false, no label (the title). A union is read branch by branch, the branch named by its `kind`, `type`
+ * or `template` value: `<store>.city`. Every field needs both for the CMS form and the glossary; the
+ * English schema may leave labels out, so a test of it passes `false`.
+ */
+export function undescribedFields(
+  schema: z.ZodType,
+  requireTitle = true,
+): string[] {
+  return missingIn(z.toJSONSchema(schema) as Described, '', requireTitle);
 }
-
-/** An image with its alt text; the alt text defaults to empty. */
-export const picture = (image: ImageFactory) =>
-  z
-    .object({
-      src: image().describe('An image file under src/assets/.'),
-      alt: z
-        .string()
-        .default('')
-        .describe('Text that describes the image for screen readers.'),
-    })
-    .describe('An image.');

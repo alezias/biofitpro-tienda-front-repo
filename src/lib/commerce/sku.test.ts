@@ -5,6 +5,7 @@ import {
   nextSku,
   parseSku,
   skuFormat,
+  skuNumberExample,
   skuPatterns,
 } from './sku';
 
@@ -48,6 +49,17 @@ describe('format', () => {
       'BFP-<CATEGORY CODE>-<001>, variants optionally with -<SUFFIX>',
     );
   });
+
+  it.each([
+    [1, '1'],
+    [3, '001'],
+    [5, '00001'],
+  ])(
+    'writes the smallest number for %i digits as %s',
+    (minDigits, expected) => {
+      expect(skuNumberExample({ prefix: 'BFP', minDigits })).toBe(expected);
+    },
+  );
 
   it('category codes are 2 to 5 capitals or digits', () => {
     expect(CATEGORY_CODE.test('PRO')).toBe(true);
