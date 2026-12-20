@@ -1608,4 +1608,38 @@ describe('createSearchReporter', () => {
     vi.advanceTimersByTime(100);
     expect(report).not.toHaveBeenCalled();
   });
+
+  it('does not report a text that looks personal, when the delay ends or on flush', () => {
+    const report = vi.fn();
+    const reporter = createSearchReporter(report, 50);
+    reporter.change('0986424406');
+    vi.advanceTimersByTime(50);
+    expect(report).not.toHaveBeenCalled();
+    reporter.change('juan@correo.ec');
+    reporter.flush();
+    vi.advanceTimersByTime(50);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('forgets the waiting search when the text becomes personal before the delay ends', () => {
+    const report = vi.fn();
+    const reporter = createSearchReporter(report, 50);
+    reporter.change('whey');
+    reporter.change('whey 098 642 4406');
+    reporter.flush();
+    vi.advanceTimersByTime(50);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('reports the searches around a personal text, each once', () => {
+    const report = vi.fn();
+    const reporter = createSearchReporter(report, 50);
+    reporter.change('whey');
+    reporter.flush();
+    reporter.change('0986424406');
+    reporter.flush();
+    reporter.change('creatina');
+    reporter.flush();
+    expect(report.mock.calls).toEqual([['whey'], ['creatina']]);
+  });
 });

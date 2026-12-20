@@ -77,7 +77,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
   | `page_view` | each page load (the path, no query string) | `page_view` | `PageView` | `page` (`ttq.page()`) |
   | `view_item` | the product page opens | `view_item` | `ViewContent` | `ViewContent` |
   | `add_to_cart` | an add button is pressed, on a card, a search result or the product page | `add_to_cart` | `AddToCart` | `AddToCart` |
-  | `search` | a search text of 2 or more letters stays unchanged for 1 s, or Enter or "Ver todos" is used | `search` | `Search` | `Search` |
+  | `search` | a search text of 2 or more letters stays unchanged for 1 s, or Enter or "Ver todos" is used; a text with an `@` or with 7 or more digits is not reported | `search` | `Search` | `Search` |
   | `order_sent` | the WhatsApp order is opened from a real placement: "Enviar pedido por WhatsApp" in the cart, or "Pedir por WhatsApp" on a product page. Not when an order is reopened from "Pedidos anteriores" or the sent screen | `generate_lead` | `Lead` | `Contact` |
 
   TikTok has no standard event called Lead (it is only a campaign objective); the standard event for a visitor who gets in touch is `Contact`. Values are in dollars with `currency: USD`; an item is the SKU, name, variant, unit price and quantity. `order_sent` is the "how many orders go out by WhatsApp" number: it counts the opening of WhatsApp, not a message that was sent.
