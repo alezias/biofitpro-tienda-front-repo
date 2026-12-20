@@ -43,7 +43,7 @@ export const aboutSchema = (
           z
             .array(
               link({
-                es: ['Botón', 'Un botón de la historia.'],
+                es: ['Botón', 'Texto y destino de un botón de la historia.'],
                 en: 'A link or button.',
               }),
             )
@@ -96,7 +96,10 @@ export const aboutSchema = (
               en: 'The drawing on the card.',
             }),
             title: text({
-              es: ['Nombre', 'Nombre del valor.'],
+              es: [
+                'Nombre',
+                'Título corto de la tarjeta de valor. Ej.: "Entrega".',
+              ],
               en: 'Name of the value.',
             }),
             text: text({

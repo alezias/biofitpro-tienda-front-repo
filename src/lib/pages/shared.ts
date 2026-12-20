@@ -24,7 +24,10 @@ export function sharedFields(language: Language) {
     t(
       z.object({
         label: text({
-          es: ['Texto', 'Texto del enlace o botón.'],
+          es: [
+            'Texto',
+            'Lo que se lee dentro del botón o del enlace. Ej.: "Ver productos".',
+          ],
           en: 'Text of the link or button.',
         }),
         href: text({

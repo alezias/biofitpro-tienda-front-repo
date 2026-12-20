@@ -137,7 +137,10 @@ export function homeSchema(
         en: 'Paragraph under the headline.',
       }),
       primaryButton: link({
-        es: ['Botón principal', 'Botón principal de la portada.'],
+        es: [
+          'Botón principal',
+          'Texto y destino del botón principal de la portada. El botón de WhatsApp se configura aparte.',
+        ],
         en: 'Main button.',
       }),
       whatsappButtonLabel: text({
@@ -279,7 +282,10 @@ export function homeSchema(
                     en: 'Number on the step, e.g. "01".',
                   }),
                   title: text({
-                    es: ['Título del paso', 'Título del paso.'],
+                    es: [
+                      'Título del paso',
+                      'Título del paso, en negrita bajo el número. Ej.: "Elige tus productos".',
+                    ],
                     en: 'Heading of the step.',
                   }),
                   text: text({
@@ -290,7 +296,13 @@ export function homeSchema(
                     en: 'Paragraph of the step. Placeholders: {threshold}, {surcharge}, {store}.',
                   }),
                 }),
-                { es: ['Paso', 'Un paso.'], en: 'One step.' },
+                {
+                  es: [
+                    'Paso',
+                    'Número, título y texto de un paso, en el orden de la lista.',
+                  ],
+                  en: 'One step.',
+                },
               ),
             )
             .min(3)
@@ -340,7 +352,10 @@ export function homeSchema(
                     en: 'Number on the card, e.g. "01".',
                   }),
                   title: text({
-                    es: ['Título del objetivo', 'Título del objetivo.'],
+                    es: [
+                      'Título del objetivo',
+                      'Título de la tarjeta de objetivo, en letra grande bajo la foto. Ej.: "Ganar masa".',
+                    ],
                     en: 'Heading of the goal.',
                   }),
                   text: text({
@@ -348,7 +363,10 @@ export function homeSchema(
                     en: 'Paragraph of the goal.',
                   }),
                   image: photo({
-                    es: ['Imagen del objetivo', 'Imagen del objetivo.'],
+                    es: [
+                      'Imagen del objetivo',
+                      'Foto de la parte superior de la tarjeta. Sin foto, ese espacio queda vacío.',
+                    ],
                     en: 'Picture of the goal.',
                   }).optional(),
                   link: link({
@@ -360,7 +378,10 @@ export function homeSchema(
                   }),
                 }),
                 {
-                  es: ['Objetivo', 'Una tarjeta de objetivo.'],
+                  es: [
+                    'Objetivo',
+                    'Foto, título, texto y enlace de una tarjeta de objetivo.',
+                  ],
                   en: 'One goal card.',
                 },
               ),
@@ -449,7 +470,10 @@ export function homeSchema(
               t(
                 z.object({
                   question: text({
-                    es: ['Pregunta', 'La pregunta.'],
+                    es: [
+                      'Pregunta',
+                      'La pregunta: se ve siempre, y al tocarla se abre la respuesta.',
+                    ],
                     en: 'Question.',
                   }),
                   answer: text({
@@ -463,7 +487,7 @@ export function homeSchema(
                 {
                   es: [
                     'Pregunta y respuesta',
-                    'Una pregunta con su respuesta.',
+                    'Cada bloque es una pregunta con su respuesta, en el orden de la lista.',
                   ],
                   en: 'One question and its answer.',
                 },
@@ -481,7 +505,10 @@ export function homeSchema(
         ),
       }),
     {
-      es: ['Preguntas frecuentes', 'Preguntas frecuentes.'],
+      es: [
+        'Preguntas frecuentes',
+        'Título, texto, botón de WhatsApp y la lista de preguntas de esta sección.',
+      ],
       en: 'Frequently asked questions.',
     },
   );
@@ -497,7 +524,7 @@ export function homeSchema(
         fieldLabel: text({
           es: [
             'Etiqueta del campo',
-            'Etiqueta del campo del número de teléfono.',
+            'Texto sobre el campo donde la persona escribe su número de teléfono.',
           ],
           en: 'Label of the phone number field.',
         }),
@@ -551,7 +578,10 @@ export function homeSchema(
               en: 'Name of the network on the card, e.g. "Instagram".',
             }),
             followLabel: text({
-              es: ['Botón seguir', 'Texto del botón de seguir.'],
+              es: [
+                'Botón seguir',
+                'Texto del botón que lleva al perfil de Instagram para seguir la cuenta.',
+              ],
               en: 'Text of the follow button.',
             }),
             profileLabel: text({
@@ -566,7 +596,7 @@ export function homeSchema(
                       image: photo({
                         es: [
                           'Imagen de la publicación',
-                          'Imagen de la publicación.',
+                          'Foto del cuadro de la publicación. Cada cuadro enlaza a Instagram; sin foto, queda vacío.',
                         ],
                         en: 'Picture of the post.',
                       }).optional(),
@@ -579,7 +609,10 @@ export function homeSchema(
                       }),
                     }),
                     {
-                      es: ['Publicación', 'Un cuadro de publicación.'],
+                      es: [
+                        'Publicación',
+                        'Foto y marca de video de un cuadro de la cuadrícula.',
+                      ],
                       en: 'One post tile.',
                     },
                   ),
@@ -596,7 +629,10 @@ export function homeSchema(
             ),
           }),
           {
-            es: ['Instagram', 'Tarjeta de Instagram.'],
+            es: [
+              'Instagram',
+              'Bloque de Instagram: nombre, botón de seguir y publicaciones. El usuario y el enlace salen de los ajustes.',
+            ],
             en: 'Instagram card.',
           },
         ),
@@ -610,7 +646,10 @@ export function homeSchema(
               en: 'Name of the network on the card, e.g. "TikTok".',
             }),
             followLabel: text({
-              es: ['Botón seguir', 'Texto del botón de seguir.'],
+              es: [
+                'Botón seguir',
+                'Texto del botón que lleva al perfil de TikTok para seguir la cuenta.',
+              ],
               en: 'Text of the follow button.',
             }),
             fallbackLabel: text({
@@ -666,7 +705,13 @@ export function homeSchema(
               },
             ),
           }),
-          { es: ['TikTok', 'Tarjeta de TikTok.'], en: 'TikTok card.' },
+          {
+            es: [
+              'TikTok',
+              'Bloque de TikTok: nombre, botón de seguir, respaldo y capturas. El usuario y el enlace salen de los ajustes.',
+            ],
+            en: 'TikTok card.',
+          },
         ),
       }),
     {
@@ -708,7 +753,10 @@ export function homeSchema(
       ),
     }),
     {
-      es: ['Página de inicio', 'Texto de la página de inicio.'],
+      es: [
+        'Página de inicio',
+        'Todo el contenido de la página de inicio: su SEO y la lista de secciones.',
+      ],
       en: 'Copy of the home page.',
     },
   );
