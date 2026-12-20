@@ -32,7 +32,7 @@ const category = categoryHandle ? await commerce.getCollection(categoryHandle) :
 const store = await getStore();
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 const related = relatedProducts(await commerce.listProducts(), product, T.relatedCount);
-const crumbs = productCrumbs(product, category, T.breadcrumbHome);
+const crumbs = productCrumbs(product, category, T.breadcrumbHome, T.breadcrumbShop);
 const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
   zoomIn: T.zoomInLabel,
   zoomOut: T.zoomOutLabel,
@@ -52,7 +52,7 @@ const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
     set:html={serializeJsonLd(productJsonLd(product, new URL(routes.product(product.handle), Astro.site)))}
   />
   <section class="page-container pt-3 md:pt-6">
-    <Breadcrumb ariaLabel={T.breadcrumbLabel} items={crumbs} backOnPhone />
+    <Breadcrumb ariaLabel={T.breadcrumbLabel} items={crumbs} phoneTrail />
   </section>
 
   <section data-reveal-group class="page-container grid items-start gap-4 pb-6 pt-2.5 md:grid-cols-2 md:gap-14 md:pt-8">

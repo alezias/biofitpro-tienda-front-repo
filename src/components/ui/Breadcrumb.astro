@@ -1,32 +1,47 @@
 ---
 /**
  * The route of a page as links, from the home page down to this page. The last item is the page
- * itself: it has no link and is marked as the current page. With `backOnPhone`, phones show only a
- * "← parent" link to the nearest linked item before the page, and the full route shows from md up.
+ * itself: it has no link and is marked as the current page. With `phoneTrail`, phones show a short,
+ * larger trail of the linked items between home and the page ("‹ Tienda / Proteínas") and the full
+ * route shows from md up.
  */
+import { phoneTrail as phoneTrailOf } from '../../lib/catalog/product-page';
+import Icon from '../icons/Icon.astro';
+
 interface Props {
   items: { label: string; href?: string }[];
   ariaLabel: string;
-  /** Show a single back link instead of the full route below md. */
-  backOnPhone?: boolean;
+  /** Show a short trail of the parent pages instead of the full route below md. */
+  phoneTrail?: boolean;
   class?: string;
 }
 
-const { items, ariaLabel, backOnPhone = false, class: className } = Astro.props;
+const { items, ariaLabel, phoneTrail = false, class: className } = Astro.props;
 const LINK = 'rounded-sm hover:text-ink hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-focus';
-const parent = backOnPhone ? items.findLast((item, index) => item.href && index < items.length - 1) : undefined;
+const trail = phoneTrail ? phoneTrailOf(items) : [];
 ---
 
 <nav aria-label={ariaLabel} class:list={['text-[14px] leading-5 text-ink-muted', className]}>
   {
-    parent?.href && (
-      <a href={parent.href} class:list={[LINK, '-my-1.5 inline-flex min-h-10 items-center gap-1.5 md:hidden']}>
-        <span aria-hidden="true">←</span>
-        {parent.label}
-      </a>
+    trail.length > 0 && (
+      <ol class="-my-3 -ml-2 flex items-center whitespace-nowrap text-[15px] font-semibold text-ink md:hidden">
+        {trail.map((item, index) => (
+          <li class:list={['flex items-center', index === 0 ? 'shrink-0' : 'min-w-0']}>
+            {index > 0 && (
+              <span aria-hidden="true" class="font-normal text-border-input">
+                /
+              </span>
+            )}
+            <a href={item.href} class:list={[LINK, 'inline-flex min-h-11 min-w-0 items-center gap-1 px-2']}>
+              {index === 0 && <Icon name="chevron" size={16} strokeWidth={2} class="rotate-90" />}
+              <span class="truncate">{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
     )
   }
-  <ol class:list={['flex-wrap items-center gap-x-2 gap-y-1', parent ? 'hidden md:flex' : 'flex']}>
+  <ol class:list={['flex-wrap items-center gap-x-2 gap-y-1', trail.length > 0 ? 'hidden md:flex' : 'flex']}>
     {
       items.map((item, index) => (
         <li class="flex items-center gap-2">
