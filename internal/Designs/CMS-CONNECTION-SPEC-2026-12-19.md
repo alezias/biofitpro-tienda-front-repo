@@ -85,6 +85,7 @@ export default {
 
 - No `.env` is needed: the defaults give the content catalog (`COMMERCE_PROVIDER` unset), WhatsApp checkout and the placeholder site address. Keep it that way.
 - **Never set `ANALYTICS=on`** in the CMS build (from the storefront's analytics task): the preview must never send data to Google, Meta or TikTok.
+- **`CMS_LANGUAGE`** (after storefront task 21.1a): `es` (default) gives Spanish field labels and help, `en` gives English help and the CMS's default labels. Set it in the preview build's environment; change it and rebuild the bundle to switch.
 - **WhatsApp:** the repo holds only the test number. Never send an order or contact message from the preview while testing; opening `wa.me` links is fine, sending is not.
 
 ## 6. Checks before the first publish
@@ -109,6 +110,8 @@ All of these are schema changes, so the CMS forms follow them with no CMS code c
 | 20.1a Analytics | A new settings document, `analytics`: tag IDs and a `consentRequired` switch. |
 | 20.1b Search Console and listing data | New optional fields in `site` (verification tags) and `store` (review link). |
 | 20.2e Store name in messages | WhatsApp templates gain the `{store}` placeholder. |
+| 21.1a Labels and help | Every field gets a label (`title`) and help (`description`) in the language `CMS_LANGUAGE` picks. |
+| 21.1b Fixed pages and settings | The build refuses an extra page or settings document, so a publish that creates one stops at the build check. |
 
 ## 8. Open questions for the CMS team
 
