@@ -508,6 +508,36 @@ Reference repos (read-only; never edit them, never commit there): the base templ
   - `LocalBusiness` JSON-LD (`Store`) on Inicio and Contacto from the store settings: name, address, phone, opening hours, URL, logo, and `sameAs` for Instagram and TikTok, so Google, Bing and Apple Maps read the same name, address and phone as the site. The phone is the store setting, which is the test number until launch, like every `wa.me` link (D11). One test: the JSON-LD parses and matches the settings; a Rich Results check after deploy is for the owner.
   - `reviewUrl` (optional) in the store settings for the Google review link (the QR code and the follow-up message are offline). Field only, no UI until the owner asks.
 
+#### 20.2: refactors from the audit (owner, 2026-12-19)
+
+From `internal/Designs/REFACTOR-AUDIT-2026-12-19.md` (finding ids in brackets; each task's details and evidence are there). Owner decisions: 20.2a, 20.2b, 20.2c, 20.2e approved; 20.2d deferred (do it with the next change to search; the file is stable and well tested); `@astrojs/check` approved as a CI check; `scripts/split-catalog.mjs` removed (a template one-off for the old single-file `mock-catalog.json` shape, which this repo never had; it stays in git history and in the template); the catalog import and the CMS coexist behind a toggle (20.2f). The AnangkeCMS connection is on 2026-12-20, so 20.2f goes first. Order with the 3-builder cap: 20.2f, then 20.2a, 20.2b, 20.2g (all can start now, no shared files); 20.2c after 20.1a; 20.2e after 20.1b, 20.2b and 20.2c.
+
+- **20.2f CMS readiness: catalog source toggle, no price field in the CMS form** · S, Sonnet high · now, first · files: `scripts/import-biofitpro-catalog.ts` (+test), new `scripts/import-catalog.config.json`, `src/lib/commerce/schema.ts` (+test), `README.md`, `docs/content-model.md`. [M3, M2]
+  - Toggle: `scripts/import-catalog.config.json` holds `{ "catalogSource": "cms" }` (committed; not a settings file, so editors cannot flip it in the CMS). `"cms"` (the value now): the import stops before writing or deleting anything and says the catalog is edited in the CMS, with the way to override. `"import"`: today's behaviour. A missing file or another value is an error.
+  - Override, for when the owner decides to replace the CMS content once: `--overwrite-cms-edits`. It first prints the files it will change and delete, then runs (the dirty-tree check and `--force` stay as they are). New `--dry-run` in both modes: prints the same list and writes nothing.
+  - Tests: `cms` mode with no flag writes and deletes nothing (check the folders before and after); the flag runs; `--dry-run` writes nothing; `import` mode unchanged (the existing tests pass); a bad config value fails.
+  - Price: in content mode the product schema the CMS reads has no `price` field (check the generated `.astro/collections/products.schema.json` after `astro sync`), and a stray `price` in a product file still fails the build with today's message. Shopify mode unchanged.
+  - `README.md`: which source is set, how to switch it, and what the override does.
+
+- **20.2a Dead checkout path** · S, Sonnet high · now · files: `src/lib/commerce/index.ts` (+test), `src/lib/commerce/types.ts`, `src/lib/commerce/shopify.ts` (+test). [C1] Delete `commerce.checkoutUrl`, its type and the second Shopify `cartCreate` with their tests; fix the provider module's header comment. Keep `providerName` and `checkoutProvider`. The live Shopify checkout (`src/lib/checkout/shopify-cart.ts`) is unchanged.
+
+- **20.2b Type tokens, first renames, 404** · S, Sonnet high · now · files: `src/components/ui/SectionHeading.astro` (+test), `src/components/ui/Price.astro`, `src/components/shop/CategoryHeader.astro` (+test), `src/components/home/Goals.astro`, `src/components/site/NavDrawer.astro` (+test), `src/components/site/ThemeToggle.astro`, `src/pages/404.astro`. [T1 except `CartDrawer.astro`, T3 first stage, T4]
+  - Use the existing `text-h1/h2/h3/price/price-lg` tokens where the literal twins are. Accept: computed font size and line height unchanged at 390 and 1440 for every swapped heading and price (mind the `--tw-leading` pitfall in the audit). Phone sizes with no token stay literal.
+  - Rename `text-muted` in `NavDrawer`, `ThemeToggle`, `404` to the brand name (pixel-identical).
+  - 404: `Button` (primary and secondary), brand tokens, `<Layout noindex>`. Its look changes: screenshots at 390 and 1440, light and dark, for the owner.
+
+- **20.2g `@astrojs/check` in CI, remove `split-catalog`** · S, Sonnet high · now · own-install worktree (the install is blocked in a linked one, 18.3a) · files: `package.json`, lockfile, `.github/workflows/ci.yml` (the fast gates job), `docs/development/quality-tooling.md`, `scripts/split-catalog.mjs` (delete), `docs/template-README.md` (its two mentions). [D7, D2 part]
+  - `@astrojs/check` as a dev dependency and an `npm run check:astro` script in the CI fast gates, not in the pre-commit hook (too slow there; say so in the doc). Fix what it reports when the fix is small and obvious; list anything larger in the PR for the Lead to turn into a task.
+  - Remove `split-catalog` (the file and its `package.json` script line).
+
+- **20.2c Money, totals, locale source** · S to M, Sonnet high · after 20.1a · files as in the audit's section 8, with one change: money formatting goes to `src/lib/money.ts` (beside `text.ts`, added to the depcruise browser-safe list), not under `src/lib/checkout/`, because the catalog cards use it too; `totals.ts` stays under `src/lib/checkout/`; `src/lib/locale.ts` at the same level. [C2, C3, M6, L1 except `Layout.astro`, D10, T3 in `cart-view.ts`, D2 `cartCount`/`cartTotal`] Accept: every formatted price and WhatsApp message unchanged (the existing message tests pass untouched); knip and depcruise clean. Touches the cart, so the owner merges.
+
+- **20.2e Store name in messages, shell follow-ups** · S to M, Sonnet high · after 20.1b, 20.2b, 20.2c · files as in the audit's section 8. [M1, D8, L1 `Layout.astro` part, D2 `data-provider`, D3, T1 and T3 last stage, D6] Accept: built pages and WhatsApp messages show the same text; the color guard passes; no alias left in `global.css`. Touches the cart drawer, so the owner merges.
+
+- **20.2d Search index module** · deferred (owner, 2026-12-19): do it with the next change to search. [D1]
+
+The rest of the audit waits for its trigger (C4 a second checkout, T2 a theme that changes type sizes, D4 and D5 conflicts, T7 the next cart-row restyle). M7 (`reload: ['/buscar/']`) is on the CMS side: see `internal/Designs/CMS-CONNECTION-SPEC-2026-12-19.md`.
+
 ## 6. Watch list
 
 - **Reviewer working copies must live outside the repo (2026-12-19).** Scratch copies like `.rv93`, `.rv97`, `.rv106*` inside the main checkout each hold a `biome.json`; Biome rejects nested root configs, so the pre-commit hook fails for every commit in the main checkout while they exist (hit the Lead and the Architect). Rule: the Reviewer puts every working copy in its scratchpad or `%TEMP%`, never under the repo root, and deletes it before reporting. Also in `internal/Roles/Reviewer.md`.
