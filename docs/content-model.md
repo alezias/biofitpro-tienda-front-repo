@@ -288,6 +288,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `metaSuffix` | text | Added after the product name in the browser tab, e.g. " — {store}". `{store}` becomes the store name. | Sufijo del título |
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb. | Nombre de la ruta |
 | `breadcrumbHome` | text | First item of the breadcrumb, e.g. "Inicio". | Migas: inicio |
+| `breadcrumbShop` | text | Second item of the breadcrumb, a link to the store, e.g. "Tienda". | Migas: tienda |
 | `flavorLegend` | text | Label above the flavor chips, e.g. "Sabor". | Título de sabores |
 | `optionLegend` | text | Label above the option chips (presentations and other choices), e.g. "Presentación". | Título de presentaciones |
 | `unavailableLabel` | text | Read by screen readers after the name of an option that is sold out, e.g. "Agotado". | Texto de agotado |

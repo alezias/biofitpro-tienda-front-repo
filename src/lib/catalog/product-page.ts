@@ -13,22 +13,32 @@ export interface Crumb {
 }
 
 /**
- * The breadcrumb of a product page: home, the product's category when it has one that exists, and
- * the product. A product with no category (or whose category file is gone) skips that step instead
- * of showing an empty link.
+ * The breadcrumb of a product page: home, the shop, the product's category when it has one that
+ * exists, and the product. A product with no category (or whose category file is gone) skips that
+ * step instead of showing an empty link.
  */
 export function productCrumbs(
   product: Pick<Product, 'title'>,
   category: Pick<Collection, 'title' | 'handle'> | null,
   homeLabel: string,
+  shopLabel: string,
 ): Crumb[] {
   return [
     { label: homeLabel, href: routes.home() },
+    { label: shopLabel, href: routes.shop() },
     ...(category
       ? [{ label: category.title, href: routes.category(category.handle) }]
       : []),
     { label: product.title },
   ];
+}
+
+/**
+ * The short trail phones show instead of the full route: the linked items between the home page
+ * (the logo goes home) and the page itself (the title sits below the trail).
+ */
+export function phoneTrail(items: readonly Crumb[]): Crumb[] {
+  return items.slice(1, -1).filter((item) => item.href !== undefined);
 }
 
 /**

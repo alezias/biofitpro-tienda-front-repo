@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Product } from '../commerce/types';
-import { productCrumbs, productFacts, relatedProducts } from './product-page';
+import {
+  phoneTrail,
+  productCrumbs,
+  productFacts,
+  relatedProducts,
+} from './product-page';
 
 const makeProduct = (handle: string, collectionHandles: string[]): Product =>
   ({
@@ -17,25 +22,85 @@ const makeProduct = (handle: string, collectionHandles: string[]): Product =>
   }) as Product;
 
 describe('productCrumbs', () => {
-  it('goes from home through the category to the product', () => {
+  it('goes from home through the shop and the category to the product', () => {
     expect(
       productCrumbs(
         { title: 'Whey Protein' },
         { title: 'Proteínas', handle: 'proteinas' },
         'Inicio',
+        'Tienda',
       ),
     ).toEqual([
       { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda/' },
       { label: 'Proteínas', href: '/tienda/proteinas/' },
       { label: 'Whey Protein' },
     ]);
   });
 
-  it('skips the category step when the product has none', () => {
-    expect(productCrumbs({ title: 'Whey Protein' }, null, 'Inicio')).toEqual([
+  it('skips the category step but keeps the shop when the product has none', () => {
+    expect(
+      productCrumbs({ title: 'Whey Protein' }, null, 'Inicio', 'Tienda'),
+    ).toEqual([
       { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda/' },
       { label: 'Whey Protein' },
     ]);
+  });
+});
+
+describe('phoneTrail', () => {
+  it('keeps the shop and the category of a product page', () => {
+    expect(
+      phoneTrail([
+        { label: 'Inicio', href: '/' },
+        { label: 'Tienda', href: '/tienda/' },
+        { label: 'Proteínas', href: '/tienda/proteinas/' },
+        { label: 'Whey Protein' },
+      ]),
+    ).toEqual([
+      { label: 'Tienda', href: '/tienda/' },
+      { label: 'Proteínas', href: '/tienda/proteinas/' },
+    ]);
+  });
+
+  it('keeps only the shop of a product with no category', () => {
+    expect(
+      phoneTrail([
+        { label: 'Inicio', href: '/' },
+        { label: 'Tienda', href: '/tienda/' },
+        { label: 'Whey Protein' },
+      ]),
+    ).toEqual([{ label: 'Tienda', href: '/tienda/' }]);
+  });
+
+  it('keeps only the shop of a category page', () => {
+    expect(
+      phoneTrail([
+        { label: 'Inicio', href: '/' },
+        { label: 'Tienda', href: '/tienda/' },
+        { label: 'Proteínas' },
+      ]),
+    ).toEqual([{ label: 'Tienda', href: '/tienda/' }]);
+  });
+
+  it('leaves out an item without a link', () => {
+    expect(
+      phoneTrail([
+        { label: 'Inicio', href: '/' },
+        { label: 'Sin enlace' },
+        { label: 'Tienda', href: '/tienda/' },
+        { label: 'Página' },
+      ]),
+    ).toEqual([{ label: 'Tienda', href: '/tienda/' }]);
+  });
+
+  it.each([
+    [[]],
+    [[{ label: 'Inicio' }]],
+    [[{ label: 'Inicio', href: '/' }, { label: 'Buscar' }]],
+  ])('is empty when no page sits between home and the page: %j', (items) => {
+    expect(phoneTrail(items)).toEqual([]);
   });
 });
 

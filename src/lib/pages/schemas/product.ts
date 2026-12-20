@@ -14,6 +14,9 @@ export const productSchema = () =>
       'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
     ),
     breadcrumbHome: text('First item of the breadcrumb, e.g. "Inicio".'),
+    breadcrumbShop: text(
+      'Second item of the breadcrumb, a link to the store, e.g. "Tienda".',
+    ),
     flavorLegend: text(
       'Label above the flavor chips, e.g. "Sabor". Used when the product\'s variants are flavors.',
     ),
