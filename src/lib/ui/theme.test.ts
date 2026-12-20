@@ -9,6 +9,7 @@ import {
   saveTheme,
   syncThemeToggle,
   THEME_KEY,
+  THEME_RESTORE_SCRIPT,
   type Theme,
   type ThemeStorage,
 } from './theme';
@@ -254,5 +255,45 @@ describe('bindThemeToggles', () => {
     button.click();
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem(THEME_KEY)).toBe('dark');
+  });
+});
+
+describe('THEME_RESTORE_SCRIPT', () => {
+  const run = (): void => {
+    new Function(THEME_RESTORE_SCRIPT)();
+  };
+
+  it('puts the dark class on the document when the stored theme is dark', () => {
+    localStorage.setItem(THEME_KEY, 'dark');
+    run();
+    expect(document.documentElement.className).toBe('dark');
+  });
+
+  it.each(['light', 'DARK', ' dark', ''])(
+    'leaves the document light for the stored value %j',
+    (stored) => {
+      localStorage.setItem(THEME_KEY, stored);
+      run();
+      expect(document.documentElement.className).toBe('');
+    },
+  );
+
+  it('leaves the document light when nothing is stored', () => {
+    run();
+    expect(document.documentElement.className).toBe('');
+  });
+
+  it('reads the key readTheme() reads, so a stored dark theme in another key does nothing', () => {
+    localStorage.setItem('another-theme', 'dark');
+    run();
+    expect(document.documentElement.className).toBe('');
+  });
+
+  it('does not throw when the storage refuses the read', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(run).not.toThrow();
+    expect(document.documentElement.className).toBe('');
   });
 });

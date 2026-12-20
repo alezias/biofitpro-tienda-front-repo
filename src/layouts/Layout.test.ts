@@ -1,7 +1,9 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_COLOR } from '../lib/seo/brand';
+import { LANGUAGE, OG_LOCALE } from '../lib/locale';
 import { getSettings } from '../lib/settings';
+import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import Layout from './Layout.astro';
 
 /** The analytics and site files a test wants the layout to read; undefined reads the real file. */
@@ -304,5 +306,56 @@ describe('Layout store JSON-LD', () => {
       'https://www.tiktok.com/@biofitpro.ec',
     ]);
     expect(blocks(await renderPage({ localBusiness: true }))).toHaveLength(1);
+  });
+});
+
+describe('Layout locale and shell', () => {
+  afterEach(() => {
+    siteFile.data = undefined;
+  });
+
+  it('writes the site language on the document and the Open Graph locale from the locale source', async () => {
+    const html = await renderPage();
+    expect(html).toContain(`<html lang="${LANGUAGE}">`);
+    expect(html).toContain('<html lang="es">');
+    expect(
+      tagWith(
+        html.slice(html.indexOf('<head>'), html.indexOf('</head>')),
+        'property="og:locale"',
+      ).get('content'),
+    ).toBe(OG_LOCALE);
+    expect(html).toContain('<meta property="og:locale" content="es_EC">');
+  });
+
+  it('restores the stored theme with the script from the theme module', async () => {
+    const html = await renderPage();
+    expect(html).toContain(`<script>${THEME_RESTORE_SCRIPT}</script>`);
+    expect(html).toContain("localStorage.getItem('biofitpro-theme')");
+  });
+
+  it('paints the body with the surface token and carries no provider attribute', async () => {
+    const html = await renderPage();
+    const body = html.slice(
+      html.indexOf('<body'),
+      html.indexOf('>', html.indexOf('<body')),
+    );
+    expect(body).toContain('class="bg-surface font-sans text-ink antialiased"');
+    expect(body).not.toContain('data-provider');
+    expect(body).toContain('data-checkout="');
+  });
+
+  it('gives the cart script the messages with the store name filled in, and follows a rename', async () => {
+    const site = await getSettings('site');
+    const read = (html: string): { header: string } => {
+      const raw = /data-whatsapp="([^"]*)"/.exec(html)?.[1] ?? '';
+      return JSON.parse(raw.replaceAll('&#34;', '"').replaceAll('&quot;', '"'));
+    };
+    expect(read(await renderPage()).header).toBe(
+      '¡Hola BioFitPro! Quiero hacer este pedido:',
+    );
+    siteFile.data = { ...site, name: 'Otra Tienda' };
+    expect(read(await renderPage()).header).toBe(
+      '¡Hola Otra Tienda! Quiero hacer este pedido:',
+    );
   });
 });

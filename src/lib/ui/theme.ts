@@ -1,11 +1,18 @@
 /**
  * The site theme: light by default, dark only after the visitor picks it. The choice is kept in
  * localStorage under THEME_KEY. The operating system's color scheme is never read. The inline
- * script in the head of Layout.astro restores the choice before first paint and does the same
- * read as readTheme(), so the two must change together.
+ * script in the head of Layout.astro (THEME_RESTORE_SCRIPT) restores the choice before first paint
+ * and does the same read as readTheme(), so the two must change together.
  */
 
 export const THEME_KEY = 'biofitpro-theme';
+
+/**
+ * The inline script in the head of the page. It puts the stored theme on the document before the
+ * first paint, so a visitor who chose dark never sees a light flash. It makes the same read as
+ * readTheme(): only the exact value "dark" selects dark, and a storage that throws leaves light.
+ */
+export const THEME_RESTORE_SCRIPT = `try{if(localStorage.getItem('${THEME_KEY}')==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
 
 export type Theme = 'light' | 'dark';
 

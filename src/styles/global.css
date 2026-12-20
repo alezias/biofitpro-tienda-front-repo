@@ -76,14 +76,6 @@
   --color-cat-masc: #364292;
   --color-cat-masc-soft: #b7c2ef;
 
-  /* Names from the starter template's palette, kept for the components that use them and pointed at the brand */
-  --color-paper: #f7f8f2;
-  --color-tile: #eef2e6;
-  --color-muted: #5b6656;
-  --color-pine: #477029;
-  --color-pine-deep: #3d6323;
-  --color-pine-soft: #dce6cf;
-
   --font-heading: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-heading);
@@ -169,12 +161,6 @@
   --color-cat-fem-soft: #3a1f35;
   --color-cat-masc: #4553b0;
   --color-cat-masc-soft: #1f2547;
-  --color-paper: #131a12;
-  --color-tile: #263323;
-  --color-muted: #a9b5a2;
-  --color-pine: #8db86a;
-  --color-pine-deep: #a3c985;
-  --color-pine-soft: #26361f;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.45);
   --shadow-packshot: 0 24px 24px -16px rgba(0, 0, 0, 0.6);

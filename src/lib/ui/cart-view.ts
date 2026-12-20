@@ -45,8 +45,8 @@ function shippingBarText(totals: CartTotals, copy: CartCopy): string {
 /** The photo of a line: 76 px, or a plain tile of the same size when the line has no image. */
 function lineImageHtml(line: CartLine): string {
   return line.image
-    ? `<img src="${escapeHtml(line.image.src)}" alt="" class="size-19 shrink-0 rounded-lg bg-tile object-cover" />`
-    : '<span class="size-19 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>';
+    ? `<img src="${escapeHtml(line.image.src)}" alt="" class="size-19 shrink-0 rounded-lg bg-plinth object-cover" />`
+    : '<span class="size-19 shrink-0 rounded-lg bg-plinth" aria-hidden="true"></span>';
 }
 
 /**
@@ -83,7 +83,7 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
           <p class="ml-auto shrink-0 text-[15px] font-bold">${money}</p>
         </div>
       </div>
-      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="${remove}">
+      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-remove aria-label="${remove}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>`;

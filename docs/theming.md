@@ -25,10 +25,6 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 
 The source of the BioFitPro look is `docs/handoff/design-system/biofitpro-theme.css`. The `@theme` and `.dark` blocks of `global.css` hold the same values in a different format, plus one rule: `.dark img` dims images slightly.
 
-### Names that the components use
-
-Some names in `@theme` are template names, re-pointed to the brand: `--color-paper`, `--color-tile`, `--color-muted`, `--color-pine`, `--color-pine-deep` and `--color-pine-soft`. Components use them (for example `bg-paper`, `bg-tile`, `text-muted`), so keep them and point them at the right brand values in both blocks.
-
 ### Colors for one state
 
 - `--color-on-lime`: the ink on the lime fill of the header's cart button (`Header.astro`). It stays dark in both themes, because `text-ink` turns light in dark mode.
@@ -36,7 +32,7 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 
 ## Dark theme
 
-`.dark` re-maps the same token names, so each light token needs a dark value. A visitor picks the theme; the operating system's setting is not read. `Layout.astro` restores the choice before the page paints, and `src/lib/ui/theme.ts` does the same read for the toggle, so the two must change together. The logo is dark on a transparent background, so in dark mode `global.css` gives it a light halo: the `.dark img[data-logo]` rule dims it like other images and adds a soft drop shadow in `--color-on-inverse`. The `data-logo` attribute is on the logo in `Header.astro` and `NavDrawer.astro`.
+`.dark` re-maps the same token names, so each light token needs a dark value. A visitor picks the theme; the operating system's setting is not read. `Layout.astro` restores the choice before the page paints with the script `THEME_RESTORE_SCRIPT`, and `src/lib/ui/theme.ts` does the same read for the toggle, so the two live in that one module and change together. The logo is dark on a transparent background, so in dark mode `global.css` gives it a light halo: the `.dark img[data-logo]` rule dims it like other images and adds a soft drop shadow in `--color-on-inverse`. The `data-logo` attribute is on the logo in `Header.astro` and `NavDrawer.astro`.
 
 ## Layout and motion
 
@@ -46,7 +42,8 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 - **Tienda pages: only the grid reveals.** `/tienda/`, `/tienda/<categoria>/` and `/tienda/combos/` use `motion="quick"` and mark nothing but the product grid (`data-listing-grid`) with `data-reveal`. The breadcrumb, the header row, the chips, the sort row and the result count are in the markup at first paint, so hopping between categories does not replay an entrance. Keep it so: a new block above the grid takes no `data-reveal` or `data-reveal-group`. The sort menu is rendered in place, so it does not move the page when the script wires it; a `<noscript>` rule in `ProductListing.astro` hides it when scripts are off. `src/lib/ui/tienda-motion.test.ts` checks these rules.
 - **Prefetch.** `astro.config.mjs` turns prefetch on with `prefetchAll: false`: a link is prefetched only when it carries `data-astro-prefetch`. The category chips, the header menu and the product cards use `hover`; the links in the menu drawer use `viewport`, so they load when the drawer opens. On a screen with no hover (`src/lib/ui/touch-prefetch.ts`) the chips are prefetched as they scroll into view, the ones on screen only. WhatsApp, cart and other external links never carry the attribute, and Astro skips other origins, and data-saver and slow connections. Do not add `ClientRouter` or view transitions: they re-run the cart, menu and search scripts on every page.
 - **Fail-safes.** The head script sets the `js-reveal` flag only when scripting runs, motion is allowed and `IntersectionObserver` exists, and removes it after 3 s, so content never stays hidden. Reduced motion and print show every element.
-- **Tokens only.** Components take color, radius, shadow and type from the tokens, never a color literal; `src/lib/ui/color-literals.test.ts` enforces it.
+- **Tokens only.** Components take color, radius and shadow from the tokens, never a color literal; `src/lib/ui/color-literals.test.ts` enforces it.
+- **Type: tokens for headings and prices, literals for the interface.** The headings and the prices take their size and line height from `--text-h1`, `--text-h2`, `--text-h3`, `--text-price`, `--text-price-lg` and `--text-eyebrow` (the `text-h1` family of classes). The phone sizes of the headings (30 and 34 px) and every size with no token (labels, buttons, rows, notes, card titles) are written as literals in each component, so a theme that changes those sizes edits those components. The display size (64 px) is defined in `global.css` and no component uses it yet.
 
 ## Category accents and icons
 
@@ -55,12 +52,12 @@ Some names in `@theme` are template names, re-pointed to the brand: `--color-pap
 
 ## Rebrand for another client
 
-1. **Palette.** In `src/styles/global.css`, change the values of the `--color-*` tokens in the `@theme` block and in the `.dark` block. Keep the names: components use them. Also update the template-name aliases listed above. `--shadow-focus` holds no literal colors: it is a 2 px gap of `--color-focus-gap` and a 4 px ring of `--color-primary`, so it follows the primary. Set `--color-focus-gap` in each block to the color the ring sits on (white in light, the page color in dark). A new color needs a token here first, then its utility.
+1. **Palette.** In `src/styles/global.css`, change the values of the `--color-*` tokens in the `@theme` block and in the `.dark` block. Keep the names: components use them. `--shadow-focus` holds no literal colors: it is a 2 px gap of `--color-focus-gap` and a 4 px ring of `--color-primary`, so it follows the primary. Set `--color-focus-gap` in each block to the color the ring sits on (white in light, the page color in dark). A new color needs a token here first, then its utility.
 2. **Fonts.** Put the new font files in `public/fonts/`. Update the `@font-face` rules and `--font-heading` / `--font-body`. If the body font comes from Google Fonts, change the family in the `<link>` in `src/layouts/Layout.astro`, and the preload there if the heading font changes.
 3. **Logo and favicon.** Replace `src/assets/site/logo.png`, or change the two `Image` imports (`Header.astro`, `NavDrawer.astro`). Keep the shown size (68 by 52, and a file at least 204 by 156 for 3x screens) or change the `width` and `height` in those two components. Keep `data-logo` on the image so the dark-mode halo applies, and adjust `.dark img[data-logo]` in `global.css` if the new logo needs a different one. The icons in `public/` are the leaf-and-person mark, white on the primary tile. They are not generated by a repo script: redraw them, and keep `THEME_COLOR` and `BRAND_COLOR` in `src/lib/seo/brand.ts` equal to the tokens in `global.css` (`npx vitest run src/lib/seo`). The default share image is `src/assets/site/share-image.jpg`, 1200 by 630: the full logo on the page color, with the alt text in `shareImageAlt`.
-4. **Name and titles.** Change `name`, `defaultTitle`, `defaultDescription` and `shareImageAlt` in `src/content/settings/site.yaml`. The footer's brand line shows `name`. Page titles, `metaSuffix` (`product.yaml`, `collection.yaml`), the footer's `legalLine` and the header's `aria.logo` name the store with `{store}`, so they follow. The name is still written out in prose and messages, so change them too:
-   - `src/content/settings/whatsapp.yaml`: the message templates ("¡Hola BioFitPro!").
-   - `src/content/pages`: the `about.yaml` paragraphs, the `contacts.yaml` WhatsApp prefill and map title, and the WhatsApp messages in `home.yaml` (`askMessage`, `orderTemplate`). See [content-model.md](content-model.md).
+4. **Name and titles.** Change `name`, `defaultTitle`, `defaultDescription` and `shareImageAlt` in `src/content/settings/site.yaml`. The footer's brand line shows `name`. Page titles, `metaSuffix` (`product.yaml`, `collection.yaml`), the footer's `legalLine` and the header's `aria.logo` name the store with `{store}`, so they follow. The name is still written out in prose and picture texts, so change them too:
+   - `src/content/pages`: the `about.yaml` paragraphs, the `contacts.yaml` map title and the alt texts of the Inicio pictures in `home.yaml`. See [content-model.md](content-model.md).
+   - The WhatsApp messages (`whatsapp.yaml`, `home.yaml` `askMessage` and `orderTemplate`, `contacts.yaml` `prefill`) write `{store}`, so they follow `name` with nothing to edit.
 5. **Category accents and icons.** Set the `--color-cat-*` values in both blocks. To rename an accent or an icon, change the enum in `src/lib/commerce/schema.ts` and the type or list it comes from, then the content files that use it. Keep the names where you can.
 6. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts` (no color literal outside the theme), then `npm run build`. Look at the home page and one product page at 390 and 1440 pixels, in light and dark.
 

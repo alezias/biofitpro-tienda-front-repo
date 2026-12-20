@@ -9,7 +9,7 @@ import CartDrawer from '../components/site/CartDrawer.astro';
 import Footer from '../components/site/Footer.astro';
 import { analyticsConfigFor } from '../lib/analytics/config';
 import { analyticsSwitch } from '../lib/analytics/env';
-import { providerName, checkoutProvider } from '../lib/commerce';
+import { checkoutProvider } from '../lib/commerce';
 import {
   fillStore,
   getAnalytics,
@@ -20,7 +20,9 @@ import {
   valuesOf,
   whatsappForBrowser,
 } from '../lib/settings';
+import { LANGUAGE, OG_LOCALE } from '../lib/locale';
 import { REVEAL_PREHIDE_SCRIPT } from '../lib/ui/reveal';
+import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import { getImage } from 'astro:assets';
 import shareImage from '../assets/site/share-image.jpg';
 import logoImage from '../assets/site/logo.png';
@@ -90,7 +92,7 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={LANGUAGE}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -109,7 +111,7 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     {businessJsonLd && <script is:inline type="application/ld+json" set:html={businessJsonLd} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_EC" />
+    <meta property="og:locale" content={OG_LOCALE} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -129,19 +131,14 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script is:inline>
-      // Restores the stored theme before the first paint. Mirrors readTheme() in src/lib/ui/theme.ts.
-      try {
-        if (localStorage.getItem('biofitpro-theme') === 'dark') document.documentElement.classList.add('dark');
-      } catch {}
-    </script>
+    {/* Restores the stored theme before the first paint; see src/lib/ui/theme.ts. */}
+    <script is:inline set:html={THEME_RESTORE_SCRIPT} />
     {/* Hides the reveal targets from the first paint and gives up after 3 s; see src/lib/ui/reveal.ts. */}
     <script is:inline set:html={REVEAL_PREHIDE_SCRIPT} />
     <slot name="head" />
   </head>
   <body
-    class="bg-paper font-sans text-ink antialiased"
-    data-provider={providerName}
+    class="bg-surface font-sans text-ink antialiased"
     data-checkout={checkoutProvider}
     data-whatsapp={whatsappData}
     data-cart-copy={cartCopyData}
