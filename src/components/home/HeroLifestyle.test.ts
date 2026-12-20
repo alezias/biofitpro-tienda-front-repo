@@ -46,12 +46,16 @@ describe('HeroLifestyle phone band', () => {
     expect(overlay).toContain('h-[calc(var(--hero-band)+3px)]');
     expect(overlay).toContain('from-[calc(var(--hero-band)*0.7)]');
     expect(overlay).toContain('to-[length:var(--hero-band)]');
+    expect(overlay).toContain('to-surface-inverse');
+    expect(overlay).toContain('md:hidden');
   });
 
-  it('keeps the photo band at the band height, on the dark ground', async () => {
+  it('keeps the photo band at the band height on phones and full size from md', async () => {
     const html = await render();
     const band = classesWith(html, 'h-[var(--hero-band)] overflow-hidden');
     expect(band).toContain('h-[var(--hero-band)]');
-    expect(band).toContain('bg-surface-inverse');
+    expect(band).toContain('md:inset-0');
+    expect(band).toContain('md:h-auto');
+    expect(band).not.toContain('bg-surface-inverse');
   });
 });

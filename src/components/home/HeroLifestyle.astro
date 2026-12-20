@@ -34,7 +34,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
   <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
     {
       photo && copy.image && (
-        <div class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] overflow-hidden bg-surface-inverse md:inset-0 md:h-auto">
+        <div class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] overflow-hidden md:inset-0 md:h-auto">
           <Image
             src={photo}
             alt={copy.image.alt}
