@@ -11,7 +11,8 @@
  */
 import type { Collection, Product } from '../commerce/types';
 import { routes, SEARCH_PARAM } from '../routes';
-import { priceIsFrom, usd } from './card';
+import { usd } from '../money';
+import { priceIsFrom } from './card';
 
 /** The fewest characters a query needs, after `normalize`. A shorter query finds nothing. */
 export const SEARCH_MIN_CHARS = 2;
