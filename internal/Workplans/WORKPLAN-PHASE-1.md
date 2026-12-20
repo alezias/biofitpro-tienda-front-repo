@@ -744,6 +744,16 @@ Content questions do not block merges and are not builder tasks. The Lead adds e
 | Footer "Medios de pago" and "Envíos" both link to `#preguntas`; "Ver bienestar" links to all of `/tienda/` | 3.3a | link targets |
 | "Envío gratis desde $30" wraps to 2 lines on Producto at 1440 | 3.3a | wording or layout |
 
+## 6d. Restore points
+
+| Tag | Commit | Date | What it is |
+| --- | --- | --- | --- |
+| `v0.1.0` (annotated; GitHub release `v0.1.0 — stable before the CMS connection`) | `1292c347fa45d1c9f612695583dbe2e83a6c7fd5` (tip of `main` after #139 and its record) | 2026-12-20 | Stable restore point before the CMS connection. Tagged with no PR open and none merging. The last code commit before it is `0e77c60` (merge of #139); CI on it passed (fast gates, e2e and browser, mutation, Workers Builds). `1292c34` only adds notes under `internal/`, so CI skipped it by design; its code is identical to `0e77c60`. `package.json` version stays `0.1.0`. |
+
+Cloudflare, production Worker `biofitpro-store`: the Workers Build for `1292c34` is `17d9efdf-b9d6-4fbc-85ef-1e1a7f8a315c` (success; for `0e77c60`: `ee0d4c17-0274-42d2-a918-eb70f2af809b`). That is the Workers Build id, not the deployment (version) id: the Lead has no Cloudflare API token, so the deployment id is read in the dashboard (Workers & Pages, biofitpro-store, Deployments) and noted here by the owner. Live check at tagging: `/`, `/contacto/`, `/robots.txt` and `/sitemap.xml` answer 200 on `https://biofitproec.zirqi.com`, and the home page carries `addressCountry: EC`.
+
+**Rollback rule.** Never `git reset --hard` and force-push `main` back to a tag: the CMS publishes to `main`, so that would erase the editors' changes. Undo a change with reverts through pull requests (a CMS commit that breaks a deploy is reverted on `main`, see the CMS spec). For the live site, use Cloudflare's Rollback to a previous deployment (the one that was live at the tag). To inspect the restore point: `git checkout v0.1.0` or compare with `git diff v0.1.0 main`.
+
 ## 7. Close checklist
 
 - [ ] Every task has a Result.
