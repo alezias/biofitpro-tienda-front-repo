@@ -558,6 +558,23 @@ Why: the AnangkeCMS team's risk list (`C:\Users\aleja\DesignWork\CMSProject\Anan
   - Message in Spanish and English in one text (it is not tied to 21.1a's switch, so the two tasks stay independent).
   - Tests: an extra page file, an extra settings file, a missing optional `analytics`, the normal set.
 
+- **21.2a Browser suite with Playwright** · M, Sonnet high · owner approved the dev dependency (2026-12-20) · own-install worktree (installs are blocked in a linked one, 18.3a) · files: `package.json`, lockfile, a Playwright config (for example `tooling/playwright.config.ts`), the specs in `test/e2e/` (the path `AGENTS.md` already names), `tooling/project.config.ts` (`check.e2e`), `.gitignore` (report and results folders), `knip.json`/`tsconfig*.json`/`biome.json` only as needed to include the new files, `docs/development/testing.md` (section 7), `docs/development/ci-pipeline.md`. No `src/` change; if a spec finds a real bug, report it to the Lead as its own task, do not fix it here.
+  - Why: the worst past bugs were real-browser only (the "Vaciar" button shown on an empty cart because `inline-flex` beat `hidden`, focus blocked in a closed drawer, the Meta stub, sideways scroll at 320), several 6b items are "pinned by browser runs only", and the CMS now publishes straight to `main`. Vitest browser mode was considered and not chosen: what breaks here is the built site as a whole (layout data in `<body>`, bundled scripts, pages, storage, the WhatsApp link), Playwright can watch and block requests, and these specs stay out of the mutation runs.
+  - Setup: `@playwright/test`, Chromium only. Specs run against the built site (`astro build` with the default environment, then `astro preview` or a static server on `dist/`, started by the config's `webServer`). Wire it into `check.e2e`; the CI `e2e and browser` job already installs Chromium when Playwright resolves and runs `check.e2e`. Works on Windows locally (`npx playwright install chromium` once; say so in `testing.md`).
+  - Specs (about 9 files, few tests each):
+    1. Cart to WhatsApp: on a product page pick a flavour and a quantity, add, the drawer opens with focus inside, the line and totals are right; the WhatsApp button builds `https://wa.me/593986424406?text=...` with the expected message. Intercept the navigation or popup and abort it: nothing is ever sent (D11). Then the sent summary and the past-orders row.
+    2. Cart state: the cart survives a page change and a reload; "Vaciar" is not displayed with an empty cart and is with lines (computed visibility, not the class).
+    3. Drawers (cart and nav): Escape closes, focus returns to the opener, the page behind is `inert`.
+    4. Search: typing in the header box shows results; `/buscar/?q=proteina` shows results; Enter goes to the results page.
+    5. Shop: "Ver más" adds cards and moves focus as built; a category chip goes to its page.
+    6. No sideways scroll (`scrollWidth <= clientWidth`) on Inicio, Tienda, a category, a product, `/buscar/?q=proteina`, Contacto, Nosotros and the 404, at 320, 360, 390, 768 and 1440, with the cart open on one product page at 320.
+    7. Without JavaScript: every revealed section's content is visible on Inicio and a product page.
+    8. Analytics off: across a full cart flow on the default build, no request to Google, Meta or TikTok hosts.
+    9. Dark mode: with the saved theme set to dark before load, `<html>` has the dark class on the first paint (no light flash).
+  - Rules: testing.md section 7 (few and stable; a flaky test is a bug, no retries or longer timeouts to hide one). Locators by role and label, not by classes. Read expected values (prices, the phone number, labels) from the settings and catalog files, not literals, so a CMS edit does not break a spec. No screenshot comparisons. Total run time on CI under 5 minutes; give the number.
+  - Proof: the suite passes locally and on CI; break three things on a scratch branch (show "Vaciar" on an empty cart, a 400 px wide element on a page, a stray tag request) and show the matching spec fails each time; then drop the scratch branch.
+  - Not in this task: `@axe-core/playwright` accessibility checks (propose them as a follow-up if useful), Firefox and WebKit, visual snapshots.
+
 ## 6. Watch list
 
 - **Reviewer working copies must live outside the repo (2026-12-19).** Scratch copies like `.rv93`, `.rv97`, `.rv106*` inside the main checkout each hold a `biome.json`; Biome rejects nested root configs, so the pre-commit hook fails for every commit in the main checkout while they exist (hit the Lead and the Architect). Rule: the Reviewer puts every working copy in its scratchpad or `%TEMP%`, never under the repo root, and deletes it before reporting. Also in `internal/Roles/Reviewer.md`.
