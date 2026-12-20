@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+:root{--s:#f7f8f2;--ink:#1c2419;--mu:#5b6656;--ln:#d8dfcd;--bi:#b9c2ad;--pr:#477029;--pl:#e7ecdf}
+*{box-sizing:border-box}
+body{margin:0;font-family:Manrope,system-ui,Segoe UI,sans-serif}
+h2{font-size:15px;margin:0 0 4px}.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 16px}
+.grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.cap{font-size:13px;line-height:1.4;margin:0 0 8px;width:360px;min-height:36px}
+.cap b{display:inline-block;background:var(--primary);color:var(--primary-foreground);border-radius:999px;padding:0 8px;font-size:12px;margin-right:6px}
+.phone{width:360px;height:220px;border:1px solid #c9cfc0;border-radius:22px;overflow:hidden;background:var(--s);color:var(--ink)}
+.nav{background:#fff;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--ln)}
+.logo{font-weight:800;font-style:italic;color:var(--pr);font-size:18px}.burger{width:22px;height:14px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);position:relative}.burger::after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid var(--ink)}
+.pg{padding:14px 16px}
+.plinth{margin-top:14px;height:150px;background:var(--pl);border-radius:18px}
+.h1{font-family:Georgia,serif;font-size:26px;margin-top:14px}
+/* before */
+.old{font-size:14px;line-height:20px;color:var(--mu);display:flex;align-items:center;min-height:40px;margin:-6px 0}
+.old .tr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.old .sep{color:var(--bi)}.old .cur{color:var(--ink);font-weight:500}
+/* after */
+.bc{display:flex;align-items:center;font-size:15px;line-height:20px;font-weight:600;color:var(--ink);margin:-12px 0 -12px -8px;white-space:nowrap}
+.bc a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;border-radius:8px;color:inherit;text-decoration:none}
+.bc svg{flex:none}.bc .sep{color:var(--bi);font-weight:400}
+.show a{outline:2px dashed #e8a317;outline-offset:-2px}
+.desk{width:100%;max-width:720px;border:1px solid #c9cfc0;border-radius:14px;background:var(--s);color:var(--ink);padding:18px 24px;font-size:14px}
+.desk .tr{display:flex;gap:8px;color:var(--mu)}.desk .sep{color:var(--bi)}.desk .cur{color:var(--ink);font-weight:500}
+.new{background:#fff3cf;border-radius:4px;padding:0 3px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="chl" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<h2>Breadcrumb on phones: a quick way back to Tienda</h2>
+<p class="sub">Phone frames at real size (360 px wide). Dashed boxes in frame 3 show the 44 px touch areas; they are not visible on the site.</p>
+
+<div class="grid">
+ <div><p class="cap"><b>1</b>Product page today: one small grey back link with a tiny arrow.</p>
+  <div class="phone"><div class="nav"><span class="logo">BioFitPro</span><span class="burger"></span></div>
+   <div class="pg"><div class="old"><span>← Proteínas</span></div><div class="plinth"></div></div></div></div>
+
+ <div><p class="cap"><b>2</b>Proposed: Tienda and the category, 15 px semibold, a back chevron, the usual "/" separator.</p>
+  <div class="phone"><div class="nav"><span class="logo">BioFitPro</span><span class="burger"></span></div>
+   <div class="pg"><nav class="bc"><a href="#"><svg width="16" height="16"><use href="#chl"/></svg>Tienda</a><span class="sep" aria-hidden="true">/</span><a href="#">Proteínas</a></nav><div class="plinth"></div></div></div></div>
+
+ <div><p class="cap"><b>3</b>Longest category, "Suplementos y Vitaminas": still one line. Touch areas shown.</p>
+  <div class="phone"><div class="nav"><span class="logo">BioFitPro</span><span class="burger"></span></div>
+   <div class="pg"><nav class="bc show"><a href="#"><svg width="16" height="16"><use href="#chl"/></svg>Tienda</a><span class="sep" aria-hidden="true">/</span><a href="#">Suplementos y Vitaminas</a></nav><div class="plinth"></div></div></div></div>
+
+ <div><p class="cap"><b>4</b>Category page today: the full trail at 14 px, small taps.</p>
+  <div class="phone"><div class="nav"><span class="logo">BioFitPro</span><span class="burger"></span></div>
+   <div class="pg"><div class="old"><div class="tr"><span>Inicio</span><span class="sep">/</span><span>Tienda</span><span class="sep">/</span><span class="cur">Proteínas</span></div></div><div class="h1">Proteínas</div></div></div></div>
+
+ <div><p class="cap"><b>5</b>Category page proposed: one back link to Tienda, same style.</p>
+  <div class="phone"><div class="nav"><span class="logo">BioFitPro</span><span class="burger"></span></div>
+   <div class="pg"><nav class="bc"><a href="#"><svg width="16" height="16"><use href="#chl"/></svg>Tienda</a></nav><div class="h1">Proteínas</div></div></div></div>
+
+ <div><p class="cap"><b>6</b>Product with no category: only the Tienda link.</p>
+  <div class="phone"><div class="nav"><span class="logo">BioFitPro</span><span class="burger"></span></div>
+   <div class="pg"><nav class="bc"><a href="#"><svg width="16" height="16"><use href="#chl"/></svg>Tienda</a></nav><div class="plinth"></div></div></div></div>
+
+ <div><p class="cap" style="width:auto"><b>7</b>Desktop product page: same look as today, with Tienda added (highlighted).</p>
+  <div class="desk"><div class="tr"><span>Inicio</span><span class="sep">/</span><span class="new">Tienda</span><span class="sep">/</span><span>Proteínas</span><span class="sep">/</span><span class="cur">Whey Protein</span></div></div></div>
+</div>
+</body></html>
