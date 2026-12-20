@@ -12,5 +12,5 @@
     // Astro writes each page as <path>/index.html; /tienda and /tienda/ both reach it.
     "html_handling": "auto-trailing-slash"
   },
-  "routes": [{ "pattern": "biofitproec.alezias.com", "custom_domain": true }]
+  "routes": [{ "pattern": "biofitproec.zirqi.com", "custom_domain": true }]
 }
