@@ -160,13 +160,6 @@ Next free: NJX-APP-004.` `npm run sku:next -- APP` prints the next free SKU of a
 one uses its id; the product takes its first variant's) and only duplicates are checked.
 Cart lines carry the variant SKU (`CartLine.sku`) for the WhatsApp order message.
 
-**Migrating a single-file catalog.** `npm run split-catalog -- path/to/catalog.json` splits a
-`{ collections: [...], products: [...] }` file (the shape of the old `mock-catalog.json`) into
-one file per product and per category, and copies their images from `public/` to
-`src/assets/products/`. Existing files are kept unless you pass `--force`. SKUs are copied
-from the source; where it has none, they are derived from the ids and will not pass the format
-check: add each category's `skuCode` and assign SKUs with `npm run sku:next`.
-
 ## Edit content with AnangkeCMS
 
 [AnangkeCMS](https://github.com/alezias/AnangkeCMS) is a local, git-based visual editor for
@@ -297,7 +290,6 @@ src/
 │   └── favorites.ts            # persistent favorites
 └── pages/                      # index, collections/, products/, about, faq, …
 scripts/
-├── split-catalog.mjs           # one-off: single JSON catalog → content files
 ├── sku-next.mjs                # npm run sku:next -- <CODE>: next free SKU of a category
 ├── test-sku.mjs                # SKU rule tests
 ├── test-shopify-fixture.mjs    # shopify-mode build against a local fixture API

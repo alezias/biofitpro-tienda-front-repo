@@ -37,7 +37,10 @@ const COMPONENTS = {
 <div class="flex flex-col gap-16">
   {
     sections.map((section) => {
-      const Component = COMPONENTS[section.type];
+      // The type of the section picks its component, and each component takes that type's props.
+      const Component = COMPONENTS[section.type] as (
+        props: ShownSection,
+      ) => unknown;
       return <Component {...section} />;
     })
   }

@@ -1,5 +1,6 @@
 # CI. The three jobs run side by side, so a push is green after the slowest one.
-#   fast           `npm run check -- --fast`: the steps of check.fast in tooling/project.config.ts. Required.
+#   fast           `npm run check:astro` (the .astro files), then `npm run check -- --fast`: the steps of check.fast in
+#                  tooling/project.config.ts. Required.
 #   e2e            `node scripts/check.ts --e2e-only`: the steps of check.e2e. Required once the project has e2e tests;
 #                  until then it finds nothing to run and passes.
 #   mutation-diff  Stryker on the source files the branch changed (mutation.level diff or full). Advisory: read it
@@ -73,6 +74,8 @@ jobs:
           git config --global user.email "ci@users.noreply.github.com"
       - name: Install dependencies
         run: npm ci
+      - name: Type-check the .astro files (astro check; too slow for the pre-commit hook)
+        run: npm run check:astro
       - name: Fast gates
         run: npm run check -- --fast
       - name: Upload coverage report
