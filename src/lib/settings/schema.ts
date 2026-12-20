@@ -4,6 +4,11 @@
  * file the form of its group. Every field has a `.describe()`, which the CMS reads as its help.
  */
 import { z } from 'astro/zod';
+import {
+  GA4_ID_PATTERN,
+  META_PIXEL_ID_PATTERN,
+  TIKTOK_PIXEL_ID_PATTERN,
+} from '../analytics/ids';
 
 const kind = <K extends string>(name: K) =>
   z
@@ -362,6 +367,35 @@ const searchSchema = z.object({
   ),
 });
 
+/** An optional service ID: left out or empty means the service is off; anything else must match its pattern. */
+const serviceId = (pattern: RegExp, description: string) =>
+  z
+    .union([z.literal(''), z.string().regex(pattern)])
+    .optional()
+    .describe(description);
+
+const analyticsSchema = z.object({
+  kind: kind('analytics'),
+  ga4Id: serviceId(
+    GA4_ID_PATTERN,
+    'Google Analytics 4 measurement ID, like G-ABC123XYZ9. Leave empty to keep Google Analytics off.',
+  ),
+  metaPixelId: serviceId(
+    META_PIXEL_ID_PATTERN,
+    'Meta Pixel ID: digits only. Leave empty to keep the Meta Pixel off.',
+  ),
+  tiktokPixelId: serviceId(
+    TIKTOK_PIXEL_ID_PATTERN,
+    'TikTok Pixel ID: capital letters and digits. Leave empty to keep the TikTok Pixel off.',
+  ),
+  consentRequired: z
+    .boolean()
+    .default(false)
+    .describe(
+      'When on, no service loads and no event is sent until the visitor gives consent. There is no consent banner yet, so leave it off until one exists. Measuring only happens in a production build that has ANALYTICS=on, whatever is set here.',
+    ),
+});
+
 /** Every settings group. A file whose `kind` is not one of these is refused. */
 export const settingsSchema = z.discriminatedUnion('kind', [
   storeSchema,
@@ -374,6 +408,7 @@ export const settingsSchema = z.discriminatedUnion('kind', [
   cartSchema,
   productCardSchema,
   searchSchema,
+  analyticsSchema,
 ]);
 
 /** One settings file, as the collection holds it: any of the groups above. */

@@ -393,7 +393,7 @@ The page lists the products that match `?q=` (the text of the header search and 
 
 ## Settings
 
-The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise.
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional).
 
 In the CMS each file is a document of the `settings` collection, so its form has a field per key, with validation before save. Components read a group with `getSettings(kind)`, or `getStore()` and `getWhatsApp()`.
 
@@ -562,6 +562,17 @@ The "Envío gratis" badge (`badges.envio`) appears on its own on products whose 
 | `resultCount.one`, `resultCount.many` | text | Text for exactly one, and for any other number, e.g. "{n} resultado" and "{n} resultados". | Uno, varios |
 | `viewAllLabel` | text | Link under the results to the full list. Placeholder: `{n}`, the number of results, e.g. "Ver todos los resultados ({n})". | Enlace: ver todos |
 | `minCharsHint` | text | Hint shown while fewer letters than the minimum are typed. Placeholder: `{min}`, the minimum, e.g. "Escribe al menos {min} letras". | Pista: escribe más letras |
+
+### `analytics.yaml` (`kind: "analytics"`): measurement, off until set
+
+Every key is optional, and the file itself may be missing (the layer is then off). Nothing is measured unless the production build also has `ANALYTICS=on` (see [features.md](features.md), section 8). An empty value is the same as a missing one. IDs are checked against their format (the schema refuses a wrong one, and a wrong one that slips in switches its service off); an ID is public, as it is in every page that uses the service.
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `ga4Id` | text, optional | Google Analytics 4 measurement ID: `G-` and 6 to 14 capital letters or digits, e.g. `G-ABC123XYZ9`. Empty: Google Analytics stays off. | ID de Google Analytics 4 |
+| `metaPixelId` | text, optional | Meta Pixel ID: 10 to 20 digits, e.g. `123456789012345`. Empty: the Meta Pixel stays off. | ID del Pixel de Meta |
+| `tiktokPixelId` | text, optional | TikTok Pixel ID: 10 to 30 capital letters or digits, e.g. `ABCDEFGHIJ1234567890`. Empty: the TikTok Pixel stays off. | ID del Pixel de TikTok |
+| `consentRequired` | yes/no, default `false` | When on, no service loads and no event is sent until the visitor consents. There is no banner yet, so leave it off until one exists. | Pedir consentimiento |
 
 ### `sku.json`: SKU format (a data file, not in the collection)
 

@@ -66,3 +66,22 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 ## 7. Quality
 
 - Whole-`src` mutation score 97.45% at the last measure (CI run 50568375634, 2026-12-20, after Waves 16 to 19: 3742 mutants killed, 94 survived, 4 timed out; every file is above 80, the lowest are `env.ts` 83% and `variant.ts` 84%, mostly equivalent mutants; floors: 75 overall, 80 per file); `src/content.config.ts` is left out of the mutated files. Coverage floors are 80/80/90/80 (statements/branches/functions/lines) and the suite is well above them (2026-12-20: 99.88% statements, 98.76% branches, 100% functions, 2661 tests in 98 files). How to measure and read them: [development/testing.md](development/testing.md).
+
+## 8. Analytics (GA4, Meta Pixel, TikTok Pixel)
+
+- **Off until set, twice.** A service loads only when its ID is in `src/content/settings/analytics.yaml` (`ga4Id`, `metaPixelId`, `tiktokPixelId`; edited in the CMS or the file), and the whole layer only when the build has `ANALYTICS=on`. Set that variable only in the Cloudflare **production** environment, so preview and branch builds never send data. Without the switch or without any ID the built pages carry no analytics attribute or tag script and the page carries no analytics script and the browser makes no request to the tag hosts (googletagmanager.com, connect.facebook.net, analytics.tiktok.com). The page still loads Google Fonts and, on Inicio, the TikTok card's embed, as before. An `ANALYTICS=on` build with IDs adds `data-analytics` to `<body>`; a script then adds each service's own tag once the page has loaded and the browser is idle, so it costs no LCP or CLS.
+- **What is measured.** Page code calls only `track(event, data)` from `src/lib/analytics`; each adapter (`ga4.ts`, `meta.ts`, `tiktok.ts`) holds one table from our events to its service's names:
+
+  | Our event | When | GA4 | Meta Pixel | TikTok Pixel |
+  | --- | --- | --- | --- | --- |
+  | `page_view` | each page load (the path, no query string) | `page_view` | `PageView` | `page` (`ttq.page()`) |
+  | `view_item` | the product page opens | `view_item` | `ViewContent` | `ViewContent` |
+  | `add_to_cart` | an add button is pressed, on a card, a search result or the product page | `add_to_cart` | `AddToCart` | `AddToCart` |
+  | `search` | a search text of 2 or more letters stays unchanged for 1 s, or Enter or "Ver todos" is used | `search` | `Search` | `Search` |
+  | `order_sent` | the WhatsApp order is opened from a real placement: "Enviar pedido por WhatsApp" in the cart, or "Pedir por WhatsApp" on a product page. Not when an order is reopened from "Pedidos anteriores" or the sent screen | `generate_lead` | `Lead` | `Contact` |
+
+  TikTok has no standard event called Lead (it is only a campaign objective); the standard event for a visitor who gets in touch is `Contact`. Values are in dollars with `currency: USD`; an item is the SKU, name, variant, unit price and quantity. `order_sent` is the "how many orders go out by WhatsApp" number: it counts the opening of WhatsApp, not a message that was sent.
+- **No personal data.** No event holds a phone number, a name, an address, contact-form text or the number typed in the offers form. The search text is the only free text sent. The contact form, the offers form and the hero WhatsApp buttons send no event.
+- **Consent, ready but without a banner.** `consentRequired: true` in the settings: nothing loads and no event is sent until `grantConsent()` (from `src/lib/analytics`) is called; events before it are dropped, not queued; GA4 then starts with Consent Mode denied and is updated to granted, Meta and TikTok start with consent held and are then granted. `denyConsent()` stops events and tells the services that already loaded. A future banner calls them; remembering the visitor's choice across pages is that banner's job.
+- **Turn it on.** 1. Put the real IDs in the analytics settings and merge. 2. Add `ANALYTICS=on` to the Cloudflare Worker's production build variables (Settings, Variables and Secrets, Build) and redeploy. 3. Check the services' own tools (GA4 DebugView or Realtime, Meta Events Manager test events, TikTok Events Manager) on the live site.
+

@@ -13,6 +13,7 @@ import {
   type SearchBoxChange,
   type SearchPanel,
   type SearchPanelCopy,
+  SEARCH_REPORT_DELAY_MS,
   searchIds,
   searchPageUrl,
   searchResultsUrl,
@@ -1078,5 +1079,116 @@ describe('initSearchBoxes', () => {
     panel.destroy();
     el('search-button').click();
     expect(panel.isOpen()).toBe(false);
+  });
+});
+
+describe('reporting the searches', () => {
+  function mountReporting(): {
+    input: HTMLInputElement;
+    box: SearchBox;
+    reported: string[];
+    navigate: ReturnType<typeof vi.fn<(url: string) => void>>;
+  } {
+    document.body.innerHTML = inlineHtml('shop-search') + OTHER;
+    const reported: string[] = [];
+    const navigate = vi.fn<(url: string) => void>();
+    const box = initSearchBox({
+      root: el('shop-search-root'),
+      idPrefix: 'shop-search',
+      copy: makeCopy(),
+      mode: 'inline',
+      fetchFn: fakeFetch(),
+      navigate,
+      report: (query) => reported.push(query),
+    });
+    cleanup.push(box.destroy);
+    return {
+      input: el<HTMLInputElement>('shop-search-input'),
+      box,
+      reported,
+      navigate,
+    };
+  }
+
+  it('reports a text once it has stayed the same for the delay', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'whey');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS - 1);
+    expect(m.reported).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(m.reported).toEqual(['whey']);
+  });
+
+  it('reports only the text the visitor stopped on, not each keystroke', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'wh');
+    vi.advanceTimersByTime(500);
+    typeInto(m.input, 'whey');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual(['whey']);
+  });
+
+  it('does not report a text that is too short, or one that was cleared', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'w');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    typeInto(m.input, 'whey');
+    typeInto(m.input, '');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual([]);
+  });
+
+  it('reports the text of a popular-term chip', () => {
+    const m = mountReporting();
+    m.box.open();
+    const chip = document.querySelector<HTMLElement>('[data-search-term]');
+    chip?.click();
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual([chip?.dataset.searchTerm]);
+  });
+
+  it('reports at once on Enter, before the page is left, and not again after the delay', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'whey');
+    press('Enter', m.input);
+    expect(m.reported).toEqual(['whey']);
+    expect(m.navigate).toHaveBeenCalledWith('/buscar/?q=whey');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual(['whey']);
+  });
+
+  it('reports at once on the link to all the results', async () => {
+    const m = mountReporting();
+    m.box.open();
+    await settle();
+    typeInto(m.input, 'whey');
+    await settle();
+    document
+      .querySelector<HTMLElement>('[data-search-view-all]')
+      ?.addEventListener('click', (e) => e.preventDefault());
+    document.querySelector<HTMLElement>('[data-search-view-all]')?.click();
+    expect(m.reported).toEqual(['whey']);
+  });
+
+  it('does not report after the box is destroyed', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'whey');
+    m.box.destroy();
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual([]);
+  });
+
+  it('sends the search to the analytics layer by default, which is a no-op while it is off', () => {
+    document.body.innerHTML = inlineHtml('shop-search') + OTHER;
+    const box = initSearchBox({
+      root: el('shop-search-root'),
+      idPrefix: 'shop-search',
+      copy: makeCopy(),
+      mode: 'inline',
+      fetchFn: fakeFetch(),
+    });
+    cleanup.push(box.destroy);
+    typeInto(el<HTMLInputElement>('shop-search-input'), 'whey');
+    expect(() => vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS)).not.toThrow();
   });
 });

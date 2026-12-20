@@ -11,6 +11,7 @@ import {
   announcement,
   buildOption,
   createIndexLoader,
+  createSearchReporter,
   emptyMessage,
   enterTarget,
   escapeAction,
@@ -29,6 +30,7 @@ import {
   resultCountText,
   type SearchPanel,
   type SearchPanelCopy,
+  SEARCH_REPORT_DELAY_MS,
   searchPageUrl,
   showsChips,
   viewAllText,
@@ -1548,5 +1550,62 @@ describe('initSearchPanel: destroy', () => {
       new FocusEvent('focusout', { bubbles: true, relatedTarget: other }),
     );
     expect(m.api.isOpen()).toBe(true);
+  });
+});
+
+describe('createSearchReporter', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('has a one second delay', () => {
+    expect(SEARCH_REPORT_DELAY_MS).toBe(1000);
+  });
+
+  it('reports the trimmed text after the given delay', () => {
+    const report = vi.fn();
+    const reporter = createSearchReporter(report, 50);
+    reporter.change('  whey ');
+    vi.advanceTimersByTime(49);
+    expect(report).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(report).toHaveBeenCalledExactlyOnceWith('whey');
+  });
+
+  it('reports the same text twice in a row once, and a different text after it', () => {
+    const report = vi.fn();
+    const reporter = createSearchReporter(report, 50);
+    reporter.change('whey');
+    reporter.flush();
+    reporter.change('whey');
+    reporter.flush();
+    reporter.change('creatina');
+    reporter.flush();
+    expect(report.mock.calls).toEqual([['whey'], ['creatina']]);
+  });
+
+  it('flushes nothing when nothing waits, and cancel forgets the waiting text', () => {
+    const report = vi.fn();
+    const reporter = createSearchReporter(report, 50);
+    reporter.flush();
+    reporter.change('whey');
+    reporter.cancel();
+    reporter.flush();
+    vi.advanceTimersByTime(100);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('forgets a waiting text when the next one is too short', () => {
+    const report = vi.fn();
+    const reporter = createSearchReporter(report, 50);
+    reporter.change('whey');
+    reporter.change('w');
+    reporter.flush();
+    vi.advanceTimersByTime(100);
+    expect(report).not.toHaveBeenCalled();
   });
 });

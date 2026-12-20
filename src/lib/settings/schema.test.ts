@@ -191,6 +191,13 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     viewAllLabel: 'Ver todos los resultados ({n})',
     minCharsHint: 'Escribe al menos {min} letras',
   }),
+  analytics: () => ({
+    kind: 'analytics',
+    ga4Id: 'G-ABC123XYZ9',
+    metaPixelId: '123456789012345',
+    tiktokPixelId: 'ABCDEFGHIJ1234567890',
+    consentRequired: false,
+  }),
 };
 
 const kinds = Object.keys(fixtures) as SettingsKind[];
@@ -210,7 +217,11 @@ describe('settingsSchema, one branch per group', () => {
     const accepted = Object.keys(data).filter(
       (key) => settingsSchema.safeParse(without(data, key)).success,
     );
-    expect(accepted).toEqual(kind === 'announcement' ? ['phoneText'] : []);
+    const optional: Partial<Record<SettingsKind, string[]>> = {
+      announcement: ['phoneText'],
+      analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
+    };
+    expect(accepted).toEqual(optional[kind] ?? []);
   });
 
   it.each([
@@ -345,6 +356,56 @@ describe('storeSettingsSchema branch', () => {
   it('refuses a link that is not a URL', () => {
     expect(
       settingsSchema.safeParse({ ...fixtures.store(), linktree: 'linktr.ee' })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe('analyticsSchema branch', () => {
+  it('accepts a file with only its kind: every service is off', () => {
+    expect(settingsSchema.safeParse({ kind: 'analytics' }).success).toBe(true);
+  });
+
+  it('turns consent off when the file does not say', () => {
+    expect(settingsSchema.parse({ kind: 'analytics' })).toEqual({
+      kind: 'analytics',
+      consentRequired: false,
+    });
+  });
+
+  it.each(['ga4Id', 'metaPixelId', 'tiktokPixelId'])(
+    'accepts an empty %s, as a cleared form field leaves',
+    (key) => {
+      expect(
+        settingsSchema.safeParse({ kind: 'analytics', [key]: '' }).success,
+      ).toBe(true);
+    },
+  );
+
+  it.each([
+    ['ga4Id', 'G-ABC123XYZ9', true],
+    ['ga4Id', 'G-ABC12', false],
+    ['ga4Id', 'g-abc123xyz9', false],
+    ['ga4Id', 'UA-12345-1', false],
+    ['ga4Id', 'G-ABC123XYZ9\n', false],
+    ['ga4Id', "G-ABC123XYZ9'+alert(1)+'", false],
+    ['metaPixelId', '123456789012345', true],
+    ['metaPixelId', '123456789', false],
+    ['metaPixelId', '123456789012345678901', false],
+    ['metaPixelId', '12345678901234a', false],
+    ['tiktokPixelId', 'ABCDEFGHIJ1234567890', true],
+    ['tiktokPixelId', 'ABCDEFGHI', false],
+    ['tiktokPixelId', 'abcdefghij1234567890', false],
+    ['tiktokPixelId', 'ABCDEFGHIJ12345678"x', false],
+  ])('checks the format of %s %j: accepted %s', (key, value, accepted) => {
+    expect(
+      settingsSchema.safeParse({ kind: 'analytics', [key]: value }).success,
+    ).toBe(accepted);
+  });
+
+  it.each(['true', 1, null])('refuses consentRequired %j', (value) => {
+    expect(
+      settingsSchema.safeParse({ kind: 'analytics', consentRequired: value })
         .success,
     ).toBe(false);
   });

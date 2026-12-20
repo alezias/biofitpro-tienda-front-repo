@@ -154,6 +154,8 @@ const values = await getStoreValues();
 </aside>
 
 <script>
+  import { track } from '../../lib/analytics';
+  import { itemsData } from '../../lib/analytics/items';
   import {
     addLine,
     cartLines,
@@ -258,7 +260,9 @@ const values = await getStoreValues();
     );
     if (!control) return;
     startOpening();
-    addLine(lineFromControl(control));
+    const line = lineFromControl(control);
+    addLine(line);
+    track('add_to_cart', itemsData([line]));
     popBadge(byId(document, 'cart-count'));
     drawer.open();
   });
@@ -285,6 +289,8 @@ const values = await getStoreValues();
         return;
       }
       openInNewTab(placed.url);
+      // Counted here and not in openOrder: a reopen of a saved order is not a new order.
+      track('order_sent', itemsData(lines));
       sentRef = placed.ref;
       render();
       focusSentTitle(document);

@@ -7,9 +7,12 @@ import Header from '../components/site/Header.astro';
 import NavDrawer from '../components/site/NavDrawer.astro';
 import CartDrawer from '../components/site/CartDrawer.astro';
 import Footer from '../components/site/Footer.astro';
+import { analyticsConfigFor } from '../lib/analytics/config';
+import { analyticsSwitch } from '../lib/analytics/env';
 import { providerName, checkoutProvider } from '../lib/commerce';
 import {
   fillStore,
+  getAnalytics,
   getSettings,
   getStore,
   getStoreValues,
@@ -64,6 +67,9 @@ const whatsappData = JSON.stringify(
   whatsappForBrowser(await getWhatsApp(), await getStore()),
 );
 const cartCopyData = JSON.stringify(valuesOf(cart));
+// Written only when the build has ANALYTICS=on and a service has an ID: without it the page carries no trace of the layer.
+const analyticsConfig = analyticsConfigFor(await getAnalytics(), analyticsSwitch());
+const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
 ---
 
 <!doctype html>
@@ -119,6 +125,7 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
     data-checkout={checkoutProvider}
     data-whatsapp={whatsappData}
     data-cart-copy={cartCopyData}
+    data-analytics={analyticsData}
   >
     <a
       href="#main"
@@ -140,9 +147,12 @@ const cartCopyData = JSON.stringify(valuesOf(cart));
       import { prefetch } from 'astro:prefetch';
       import { initReveal } from '../lib/ui/reveal';
       import { initTouchPrefetch } from '../lib/ui/touch-prefetch';
+      import { track } from '../lib/analytics';
 
       initReveal();
       initTouchPrefetch(prefetch);
+      // Off unless <body> carries data-analytics. The path has no query string: a search address holds what was typed.
+      track('page_view', { path: location.pathname, title: document.title });
     </script>
   </body>
 </html>
