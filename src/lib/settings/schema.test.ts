@@ -411,6 +411,65 @@ describe('analyticsSchema branch', () => {
   });
 });
 
+describe('search-engine verification tokens of the site group', () => {
+  const site = () => fixtures.site();
+
+  it.each(['googleSiteVerification', 'bingSiteVerification'])(
+    'accepts %s missing, empty, or a plain token',
+    (key) => {
+      expect(settingsSchema.safeParse(site()).success).toBe(true);
+      expect(settingsSchema.safeParse({ ...site(), [key]: '' }).success).toBe(
+        true,
+      );
+      expect(
+        settingsSchema.safeParse({ ...site(), [key]: 'aB-3_x.9=' }).success,
+      ).toBe(true);
+    },
+  );
+
+  it.each(['googleSiteVerification', 'bingSiteVerification'])(
+    'refuses %s with spaces, quotes, angle brackets or a line break',
+    (key) => {
+      for (const value of [
+        'two words',
+        'a"b',
+        "a'b",
+        '<meta name="x" content="y">',
+        'a>b',
+        'abc\n',
+        ' abc',
+        42,
+      ])
+        expect(
+          settingsSchema.safeParse({ ...site(), [key]: value }).success,
+        ).toBe(false);
+    },
+  );
+});
+
+describe('reviewUrl of the store group', () => {
+  const store = () => fixtures.store();
+
+  it.each([undefined, '', 'https://g.page/r/abc/review'])(
+    'accepts %j',
+    (reviewUrl) => {
+      expect(settingsSchema.safeParse({ ...store(), reviewUrl }).success).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([
+    'http://g.page/r/abc/review',
+    'g.page/r/abc',
+    'javascript:alert(1)',
+  ])('refuses %j', (reviewUrl) => {
+    expect(settingsSchema.safeParse({ ...store(), reviewUrl }).success).toBe(
+      false,
+    );
+  });
+});
+
 describe('phoneSchema', () => {
   it('accepts a number of digits only, country code first', () => {
     expect(phoneSchema.safeParse('593986424406').success).toBe(true);

@@ -23,6 +23,13 @@ const text = (description: string) => z.string().min(1).describe(description);
 const httpsUrl = (description: string) =>
   z.url({ protocol: /^https$/ }).describe(description);
 
+/** A link that may also be left empty, as a cleared form field leaves it: empty means "not set". */
+const optionalHttpsUrl = (description: string) =>
+  z
+    .union([z.literal(''), z.url({ protocol: /^https$/ })])
+    .optional()
+    .describe(description);
+
 const social = (network: string) =>
   z
     .object({
@@ -54,6 +61,9 @@ const storeSchema = z.object({
     .describe('Card surcharge in percent, 0 or more.'),
   healthDisclaimer: text('Health notice shown with the products.'),
   mapEmbedUrl: httpsUrl('Map embed link: the src of the map iframe.'),
+  reviewUrl: optionalHttpsUrl(
+    'Link where customers leave a Google review (the one the QR code and the follow-up message point to). Optional: nothing on the site shows it yet. Leave empty if unknown.',
+  ),
 });
 
 const whatsappSchema = z.object({
@@ -104,6 +114,13 @@ const whatsappSchema = z.object({
   ),
 });
 
+/** A search-engine verification token: one word, with no spaces, quotes or angle brackets. Empty or missing means off. */
+const verificationToken = (description: string) =>
+  z
+    .union([z.literal(''), z.string().regex(/^[^\s"'<>]+$/)])
+    .optional()
+    .describe(description);
+
 const siteSchema = z.object({
   kind: kind('site'),
   name: text(
@@ -118,6 +135,12 @@ const siteSchema = z.object({
   ),
   newTabHint: text(
     'Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab. It is not shown on the page.',
+  ),
+  googleSiteVerification: verificationToken(
+    'Google Search Console verification: only the token (the content of the google-site-verification tag), not the whole tag. Optional: leave empty if the site is verified through DNS.',
+  ),
+  bingSiteVerification: verificationToken(
+    'Bing Webmaster Tools verification: only the token (the content of the msvalidate.01 tag), not the whole tag. Optional: leave empty if the site is verified another way.',
   ),
 });
 
