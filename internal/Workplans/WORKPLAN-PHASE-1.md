@@ -438,7 +438,7 @@ Why: more room for the product list in the cart drawer (about 3 rows instead of 
   - Photo 60 to 76 px (`size-19`, same rounding), about the height of the text block (name, flavor, `mt-1`, picker: about 78 px), so rows with a flavor are not taller because of the photo.
   - Row padding `py-2` to `py-2.5`. Row about 98 px (about 96 without a flavor line); the gap stays 12 px. Name, flavor and font sizes unchanged.
   - Row budget: the owner's "3 to 3.5 rows" is on their own phone (4 rows today), not at 360x640; acceptance is their visual check on that phone. The builder reports the 360x640 numbers, expected about 2.7 rows with no past orders and about 2.2 with the collapsed history table; those are accepted. Nothing else gives (the history and footer stay as 16.3a left them). Start after #109 (18.2a) merges, on its final `cart-view.ts` strings.
-  - Screenshots at 360x640 (3 products, one x2, one without a flavor), 390x844 and 1440, light and dark; the unit price hint still truncates instead of wrapping at 360.
+  - Screenshots at 360x640 (3 products, one x2, one without a flavor), 390x844 and 1440, light and dark; the unit price hint still truncates instead of wrapping at 360. Owner, 2026-12-19, on #111: accept that the hint is cut at 360 ("$45.0…"; it fits from 390 up, about 0 at 320); no change to its format, gaps, photo or picker.
 
 ### Wave 17: product page, sticky order buttons and photo zoom (owner, 2026-12-19; Architect mockup)
 
