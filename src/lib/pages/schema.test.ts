@@ -1,6 +1,18 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
+import { LANGUAGES } from '../content-text';
 import { pageSchemas, pagesSchema } from './schema';
+import { undescribedFields } from './shared';
+
+/** Every help text of a JSON Schema, in document order. */
+function helpTexts(node: unknown): string[] {
+  if (typeof node !== 'object' || node === null) return [];
+  return Object.entries(node).flatMap(([key, value]) =>
+    key === 'description' && typeof value === 'string'
+      ? [value]
+      : helpTexts(value),
+  );
+}
 
 const image = () => z.string();
 const link = { label: 'Go', href: '/' };
@@ -65,4 +77,60 @@ describe('pageSchemas', () => {
     );
     expect([...names].sort()).toEqual([...union].sort());
   });
+});
+
+describe('labels and help in two languages', () => {
+  it.each([
+    ['es', true],
+    ['en', false],
+  ] as const)(
+    'gives every field of every page its %s help, and a label when one is required',
+    (language, requireTitle) => {
+      expect(
+        undescribedFields(pagesSchema(image, language), requireTitle),
+      ).toEqual([]);
+    },
+  );
+
+  it('is Spanish when no language is given', () => {
+    expect(z.toJSONSchema(pagesSchema(image))).toEqual(
+      z.toJSONSchema(pagesSchema(image, 'es')),
+    );
+  });
+
+  it('carries the Spanish label and help of the template field by default', () => {
+    const json = JSON.stringify(z.toJSONSchema(pagesSchema(image)));
+    expect(json).toContain('"title":"Tipo de página"');
+    expect(json).toContain(
+      'Página de la que este archivo es el texto. Se fija al crear el archivo; no lo cambies.',
+    );
+  });
+
+  it('carries the English help of the template field, with no label, in en', () => {
+    const json = JSON.stringify(z.toJSONSchema(pagesSchema(image, 'en')));
+    expect(json).not.toContain('Tipo de página');
+    expect(json).toContain(
+      'Which page this file is the copy of. Set when the file is created; do not change it.',
+    );
+  });
+
+  it.each(Object.keys(pageSchemas(image)))(
+    'gives the %s page different help in each language, field by field',
+    (name) => {
+      const [es, en] = LANGUAGES.map((language) =>
+        helpTexts(
+          z.toJSONSchema(
+            pageSchemas(image, language)[
+              name as keyof ReturnType<typeof pageSchemas>
+            ],
+          ),
+        ),
+      );
+      expect(es?.length).toBeGreaterThan(0);
+      expect(es?.length).toBe(en?.length);
+      es?.forEach((help, index) => {
+        expect(help, `field ${index + 1} of ${name}`).not.toBe(en?.[index]);
+      });
+    },
+  );
 });
