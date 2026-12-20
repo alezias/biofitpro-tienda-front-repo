@@ -17,7 +17,8 @@ import {
   productCartLine,
 } from '../catalog/variant';
 import { parseWhatsAppSettings } from '../checkout/browser-config';
-import { formatMoney, whatsappCheckoutUrl } from '../checkout/whatsapp';
+import { whatsappCheckoutUrl } from '../checkout/whatsapp';
+import { formatMoney } from '../money';
 import type { WhatsAppSettings } from '../settings/schema';
 
 /** Reads a JSON attribute the page wrote; undefined when the attribute is missing or is not JSON. */

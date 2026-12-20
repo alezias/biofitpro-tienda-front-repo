@@ -7,20 +7,11 @@
 
 import { isDefaultVariant } from '../catalog/variant';
 import type { CartLine, Money } from '../commerce/types';
+import { formatMoney } from '../money';
 import type { WhatsAppSettings } from '../settings/schema';
 import { fill } from '../text';
 import { shippingStatus } from './shipping';
-
-export function formatMoney(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
-}
+import { cartCurrency, cartSubtotal, lineTotal } from './totals';
 
 /** The digits of a phone number, as wa.me wants them. */
 export function whatsappPhone(phone: string): string {
@@ -50,8 +41,7 @@ function moneyIn(currency: string) {
 
 /** One item line per cart line, from the line templates (the no-variant one for the Default variant). */
 function itemLines(lines: CartLine[], settings: WhatsAppSettings): string[] {
-  const currency = lines[0]?.price.currency ?? 'USD';
-  const money = moneyIn(currency);
+  const money = moneyIn(cartCurrency(lines));
   return lines.map((l) => {
     const noVariant = isDefaultVariant(l.variantTitle);
     return fill(
@@ -64,7 +54,7 @@ function itemLines(lines: CartLine[], settings: WhatsAppSettings): string[] {
         sku: l.sku || l.variantId,
         unitPrice: money(l.price),
         lineTotal: money({
-          amount: l.price.amount * l.quantity,
+          amount: lineTotal(l),
           currency: l.price.currency,
         }),
       },
@@ -95,10 +85,9 @@ export function whatsappOrderMessage(
   shipping?: { threshold: number },
   ref?: string,
 ): string {
-  const currency = lines[0]?.price.currency ?? 'USD';
-  const money = moneyIn(currency);
+  const money = moneyIn(cartCurrency(lines));
   const items = itemLines(lines, settings);
-  const total = lines.reduce((sum, l) => sum + l.price.amount * l.quantity, 0);
+  const total = cartSubtotal(lines);
   const shippingLines = shipping
     ? [
         shippingStatus(total, shipping.threshold).free
@@ -140,11 +129,8 @@ export function orderStatusMessage(
   settings: WhatsAppSettings,
 ): string {
   const sent = new Date(order.createdAt);
-  const currency = order.lines[0]?.price.currency ?? 'USD';
-  const total = order.lines.reduce(
-    (sum, l) => sum + l.price.amount * l.quantity,
-    0,
-  );
+  const currency = cartCurrency(order.lines);
+  const total = cartSubtotal(order.lines);
   const question = joinMessage([
     fill(settings.orderStatusTemplate, {
       ref: order.ref,

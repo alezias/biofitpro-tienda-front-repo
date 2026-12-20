@@ -2,9 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addLine,
-  cartCount,
   cartLines,
-  cartTotal,
   clearCart,
   forgetExpiredOrders,
   freshOrderByRef,
@@ -23,6 +21,7 @@ import {
   restoreLastOrder,
   setQuantity,
 } from './cart';
+import { cartSubtotal, cartUnits } from './checkout/totals';
 import type { CartLine } from './commerce/types';
 
 const line = (variantId: string, price: number, quantity = 1): CartLine => ({
@@ -42,15 +41,15 @@ describe('cart', () => {
     addLine(line('a', 10, 2));
     addLine(line('b', 5));
     expect(cartLines.get()).toHaveLength(2);
-    expect(cartCount()).toBe(4);
-    expect(cartTotal()).toBe(35);
+    expect(cartUnits(cartLines.get())).toBe(4);
+    expect(cartSubtotal(cartLines.get())).toBe(35);
   });
 
   it('sets a quantity and drops a line set to zero', () => {
     addLine(line('a', 10));
     addLine(line('b', 5));
     setQuantity('a', 3);
-    expect(cartCount()).toBe(4);
+    expect(cartUnits(cartLines.get())).toBe(4);
     setQuantity('b', 0);
     expect(cartLines.get().map((l) => l.variantId)).toEqual(['a']);
   });
@@ -58,7 +57,7 @@ describe('cart', () => {
   it('clears', () => {
     addLine(line('a', 10));
     clearCart();
-    expect(cartCount()).toBe(0);
+    expect(cartUnits(cartLines.get())).toBe(0);
   });
 
   it('keeps the lines in localStorage under the biofitpro-cart key', () => {
@@ -101,7 +100,7 @@ describe('saved orders', () => {
     addLine(line('b', 5));
     placeOrder(cartLines.get(), 'BF-1219-K7QX', NOW);
     expect(cartLines.get()).toEqual([]);
-    expect(cartCount()).toBe(0);
+    expect(cartUnits(cartLines.get())).toBe(0);
     expect(lastOrders.get()).toEqual([
       {
         ref: 'BF-1219-K7QX',

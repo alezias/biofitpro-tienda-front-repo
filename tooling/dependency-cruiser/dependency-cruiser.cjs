@@ -78,7 +78,7 @@ module.exports = {
         'Modules that ship to the browser must not import astro:*, data files, settings readers or server-only commerce modules. Type-only imports are allowed: they are erased at build and add nothing to the bundle.',
       severity: 'error',
       from: {
-        path: '^src/lib/(analytics/|cart\\.ts$|checkout/|catalog/|text\\.ts$|ui/)',
+        path: '^src/lib/(analytics/|cart\\.ts$|checkout/|catalog/|contact/|home/|locale\\.ts$|money\\.ts$|text\\.ts$|ui/)',
         pathNot: TESTS,
       },
       to: {
