@@ -354,7 +354,7 @@ export function homeSchema(
                   title: text({
                     es: [
                       'Título del objetivo',
-                      'Título de la tarjeta de objetivo, en letra grande bajo la foto. Ej.: "Ganar masa".',
+                      'Título de la tarjeta de objetivo, en cursiva y letra grande bajo la foto. Ej.: "Ganar masa".',
                     ],
                     en: 'Heading of the goal.',
                   }),
@@ -380,7 +380,7 @@ export function homeSchema(
                 {
                   es: [
                     'Objetivo',
-                    'Foto, título, texto y enlace de una tarjeta de objetivo.',
+                    'Número, foto, título, texto y enlace de una tarjeta de objetivo.',
                   ],
                   en: 'One goal card.',
                 },
@@ -631,7 +631,7 @@ export function homeSchema(
           {
             es: [
               'Instagram',
-              'Bloque de Instagram: nombre, botón de seguir y publicaciones. El usuario y el enlace salen de los ajustes.',
+              'Bloque de Instagram: nombre, botón de seguir, publicaciones y botón del perfil. El usuario y el enlace salen de los ajustes.',
             ],
             en: 'Instagram card.',
           },

@@ -252,7 +252,7 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Mapa',
-          'El título, el texto de espera y el botón de cómo llegar del mapa.',
+          'El nombre del mapa para lectores de pantalla, el texto de espera y el botón de cómo llegar.',
         ],
         en: 'Map of the store.',
       },
