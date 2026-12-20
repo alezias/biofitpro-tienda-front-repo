@@ -34,7 +34,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
   <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
     {
       photo && copy.image && (
-        <div class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] overflow-hidden md:inset-0 md:h-auto">
+        <div class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] overflow-hidden bg-surface-inverse md:inset-0 md:h-auto">
           <Image
             src={photo}
             alt={copy.image.alt}
@@ -51,9 +51,10 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       aria-hidden="true"
       class="absolute inset-0 -z-10 bg-gradient-to-r from-surface-inverse via-surface-inverse/80 to-surface-inverse/15 max-md:hidden"
     />
+    {/* 3px past the band, so its solid end covers the band's bottom edge at fractional pixels. The stops stay at the band's own size, so the fade is unchanged. */}
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] bg-gradient-to-b from-transparent from-70% to-surface-inverse md:hidden"
+      class="absolute inset-x-0 top-0 -z-10 h-[calc(var(--hero-band)+3px)] bg-gradient-to-b from-transparent from-[calc(var(--hero-band)*0.7)] to-surface-inverse to-[length:var(--hero-band)] md:hidden"
     />
 
     <div data-reveal-group class="relative flex flex-col justify-end gap-3 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
