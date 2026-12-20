@@ -5,15 +5,20 @@
  * enough to catch a broken attribute.
  */
 import type { WhatsAppBrowserSettings } from '../settings';
-
-/** The cart copy by key. Some values hold `{name}` placeholders, which the script fills. */
-export type CartCopy = Record<string, string>;
+import type { Settings } from '../settings/schema';
 
 /** The yes/no settings of the cart file that change what the drawer shows. */
 export interface CartSwitches {
   showSubtotal: boolean;
   showPaymentNote: boolean;
 }
+
+/**
+ * The cart copy by key, taken from the cart settings: every field except the `kind` tag and the two
+ * switches. Some values hold `{name}` placeholders, which the script fills. A key renamed in the
+ * schema is a compile error where the copy is read.
+ */
+export type CartCopy = Omit<Settings<'cart'>, 'kind' | keyof CartSwitches>;
 
 export interface CartConfig {
   whatsapp: WhatsAppBrowserSettings;
@@ -106,7 +111,9 @@ export function parseCartSettings(text: string | undefined): {
     }
     entries.push([key, value]);
   }
-  return { copy: Object.fromEntries(entries), switches };
+  // The layout writes every key of the cart file, so the type of each value is checked here and the
+  // set of keys is not: the typed copy makes a renamed key a compile error where it is read.
+  return { copy: Object.fromEntries(entries) as CartCopy, switches };
 }
 
 /** Everything the cart script needs, from the dataset of <body>. */
