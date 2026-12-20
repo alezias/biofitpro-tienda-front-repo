@@ -59,7 +59,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 
 ## 6. Deploy
 
-- Cloudflare Worker `biofitpro-store` at https://biofitproec.alezias.com. `wrangler.jsonc` sets the assets folder, the store's own 404 page and the custom domain. Every push to `main` builds and deploys; other branches get preview builds. Preview links (`*-biofitpro-store.<account>.workers.dev`) are off by default: turn on "Preview URLs" in the Worker's Domains tab when a customer needs to see a branch before it merges (the link appears in Cloudflare's comment on the PR; the links are public). `[skip ci]` in a commit message should skip its Cloudflare build (not tested here; GitHub Actions also reads it, so the repo's CI would be skipped too).
+- Cloudflare Worker `biofitpro-store` at https://biofitproec.zirqi.com. `wrangler.jsonc` sets the assets folder, the store's own 404 page and the custom domain. Every push to `main` builds and deploys; other branches get preview builds. Preview links (`*-biofitpro-store.<account>.workers.dev`) are off by default: turn on "Preview URLs" in the Worker's Domains tab when a customer needs to see a branch before it merges (the link appears in Cloudflare's comment on the PR; the links are public). `[skip ci]` in a commit message should skip its Cloudflare build (not tested here; GitHub Actions also reads it, so the repo's CI would be skipped too).
 - The deploy and version commands in the dashboard must stay flag-free (`npx wrangler deploy`, `npx wrangler versions upload`): flags override `wrangler.jsonc`.
 - Variables: `CHECKOUT_PROVIDER=whatsapp`, `COMMERCE_PROVIDER=content`, `NODE_VERSION=26`, `SITE_URL`. Cloudflare restores a build cache, so a content-schema change needs tolerant reads of new fields (`?? []`).
 
