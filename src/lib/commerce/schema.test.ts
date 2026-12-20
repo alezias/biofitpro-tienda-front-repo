@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
+import { undescribedFields } from '../pages/shared';
 import { ICON_NAMES } from './icons';
 import { catalogSchemas } from './schema';
 
@@ -17,35 +18,6 @@ const product = {
     },
   ],
 };
-
-/** The schema without its optional and default wrappers. */
-function unwrapped(schema: z.core.$ZodType): z.core.$ZodType {
-  if (schema instanceof z.ZodOptional || schema instanceof z.ZodDefault) {
-    return unwrapped(schema.unwrap());
-  }
-  return schema;
-}
-
-/**
- * The paths, at any depth, of the fields with no description. A description is the hint the CMS
- * shows for its field, so a blank one leaves an editor without it.
- */
-function undescribedFields(schema: z.core.$ZodType, prefix: string): string[] {
-  const inner = unwrapped(schema);
-  if (inner instanceof z.ZodArray) {
-    return undescribedFields(inner.element, prefix);
-  }
-  if (!(inner instanceof z.ZodObject)) return [];
-  return Object.entries(inner.shape).flatMap(([key, field]) => {
-    const path = `${prefix}${key}`;
-    const description = z.globalRegistry.get(field)?.description;
-    const described = (description ?? '').trim() !== '';
-    return [
-      ...(described ? [] : [path]),
-      ...undescribedFields(field, `${path}.`),
-    ];
-  });
-}
 
 describe('catalogSchemas', () => {
   it('fills defaults on a minimal product', () => {
@@ -494,7 +466,7 @@ describe('catalogSchemas', () => {
   it.each(['product', 'category'] as const)(
     'gives every field of the %s schema a description, the hint the CMS shows',
     (name) => {
-      const missing = undescribedFields(catalogSchemas(base)[name], `${name}.`);
+      const missing = undescribedFields(catalogSchemas(base)[name]);
       expect(missing, 'fields without a description').toEqual([]);
     },
   );

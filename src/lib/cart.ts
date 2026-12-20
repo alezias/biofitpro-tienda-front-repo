@@ -105,16 +105,16 @@ export function parseLastOrder(text: string): LastOrder | null {
 }
 
 /**
- * The saved orders held by a storage string: the well-formed entries in their stored order, no more
- * than the cap. A bad entry is dropped alone; text that is not a list gives an empty list.
+ * The saved orders held by a storage string: the well-formed entries in their stored order. A bad
+ * entry is dropped alone; text that is not a list gives an empty list. The cap is not applied here,
+ * because it must count only the fresh orders (see freshOrders).
  */
 export function parseLastOrders(text: string): LastOrder[] {
   const value = parseJson(text);
   if (!Array.isArray(value)) return [];
   return value
     .map(toOrder)
-    .filter((order): order is LastOrder => order !== null)
-    .slice(0, MAX_SAVED_ORDERS);
+    .filter((order): order is LastOrder => order !== null);
 }
 
 /**
@@ -133,9 +133,15 @@ export function isFreshOrder(order: LastOrder, now: number): boolean {
   return age <= LAST_ORDER_TTL_MS && age >= -ORDER_FUTURE_SKEW_MS;
 }
 
-/** The saved orders that are still fresh, newest first. */
+/**
+ * The saved orders that are still fresh, newest first, no more than the cap. The cap counts after the
+ * stale ones are dropped, so stale entries in front of a fresh one cannot hide it.
+ */
 export function freshOrders(now: number = Date.now()): LastOrder[] {
-  return lastOrders.get().filter((order) => isFreshOrder(order, now));
+  return lastOrders
+    .get()
+    .filter((order) => isFreshOrder(order, now))
+    .slice(0, MAX_SAVED_ORDERS);
 }
 
 /** The saved order with this reference while it is still fresh. */

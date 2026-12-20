@@ -168,8 +168,8 @@ const values = await getStoreValues();
   } from '../../lib/cart';
   import { readCartConfig } from '../../lib/checkout/browser-config';
   import {
-    orderStatusUrl,
-    placedOrderUrl,
+    type OrderLinkKind,
+    orderLinkFor,
     placeWhatsAppOrder,
   } from '../../lib/checkout/order';
   import { shopifyCheckoutUrl } from '../../lib/checkout/shopify-cart';
@@ -297,16 +297,13 @@ const values = await getStoreValues();
     showNote(copy.checkoutUnavailable);
   });
 
-  // Opens WhatsApp with the link that `urlFor` builds for the saved order with this reference.
-  function openOrder(
-    ref: string,
-    urlFor: typeof placedOrderUrl | typeof orderStatusUrl,
-  ): void {
+  // Opens WhatsApp with the link of the saved order with this reference, for the given kind.
+  function openOrder(ref: string, kind: OrderLinkKind): void {
     note.classList.add('hidden');
     const order = freshOrderByRef(ref);
     if (!order) return;
     try {
-      openInNewTab(urlFor(order, whatsapp));
+      openInNewTab(orderLinkFor(kind, order, whatsapp));
     } catch (err) {
       showNote((err as Error).message);
     }
@@ -314,14 +311,14 @@ const values = await getStoreValues();
 
   // The sent panel sends the order just placed again, in full. A row of the list only asks about its order.
   byId(document, 'cart-reopen').addEventListener('click', () => {
-    if (sentRef !== undefined) openOrder(sentRef, placedOrderUrl);
+    if (sentRef !== undefined) openOrder(sentRef, 'sent');
   });
   byId(document, 'cart-orders').addEventListener('click', (event) => {
     const status = (event.target as HTMLElement).closest<HTMLElement>(
       '[data-reopen]',
     );
     if (status?.dataset.reopen !== undefined)
-      openOrder(status.dataset.reopen, orderStatusUrl);
+      openOrder(status.dataset.reopen, 'listed');
   });
   byId(document, 'cart-orders-toggle').addEventListener('click', () => {
     ordersExpanded = !ordersExpanded;

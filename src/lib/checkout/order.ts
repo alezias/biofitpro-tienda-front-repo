@@ -83,3 +83,20 @@ export function orderStatusUrl(
     throw new Error(whatsapp.missingPhoneMessage);
   return whatsappTextUrl(whatsapp.phone, orderStatusMessage(order, whatsapp));
 }
+
+/**
+ * Which saved-order link the cart opens: `sent` is the sent panel, which sends the order again in
+ * full; `listed` is a row of the earlier orders, which only asks about its order.
+ */
+export type OrderLinkKind = 'sent' | 'listed';
+
+/** The link of a saved order for the given kind: the full message, or the status message. */
+export function orderLinkFor(
+  kind: OrderLinkKind,
+  order: LastOrder,
+  whatsapp: WhatsAppBrowserSettings,
+): string {
+  return kind === 'sent'
+    ? placedOrderUrl(order, whatsapp)
+    : orderStatusUrl(order, whatsapp);
+}
