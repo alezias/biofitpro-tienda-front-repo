@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { freeShippingBadge, shippingStatus, thresholdText } from './shipping';
+import { thresholdText } from '../money';
+import { freeShippingBadge, shippingStatus } from './shipping';
 
 describe('freeShippingBadge', () => {
   it('fills the threshold into the copy', () => {

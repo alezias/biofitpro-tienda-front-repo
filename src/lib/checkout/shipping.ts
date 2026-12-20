@@ -11,9 +11,6 @@ export interface ShippingStatus {
   progress: number;
 }
 
-/** Where the threshold's text lives now; kept here for the modules that still import it from this one. */
-export { thresholdText };
-
 /** The free-shipping badge of a listing header: the copy with the threshold filled in, or nothing when the store has no threshold. */
 export function freeShippingBadge(
   threshold: number,

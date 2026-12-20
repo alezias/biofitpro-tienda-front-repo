@@ -10,9 +10,6 @@ type Plural = CountWords['product'];
 /** A badge a product card can show. Each one is a kind of the Badge component. */
 export type CardBadge = 'combo' | 'oferta' | 'envio' | 'agotado';
 
-/** Where the card price format lives now; kept here for the modules that still import it from this one. */
-export { usd } from '../money';
-
 /** True when some variant costs more than the product's price, the lowest one. */
 export function priceIsFrom(product: Product): boolean {
   return product.variants.some((v) => v.price.amount !== product.price.amount);

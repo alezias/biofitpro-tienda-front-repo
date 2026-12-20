@@ -3,7 +3,7 @@
  * in `site`, the free-shipping threshold and the card surcharge in `store`. Copy writes `{store}`,
  * `{threshold}` or `{surcharge}`, and fillStore() puts the values in when the page renders.
  */
-import { thresholdText } from '../checkout/shipping';
+import { thresholdText } from '../money';
 import { fill } from '../text';
 import type { Settings } from './schema';
 

@@ -150,3 +150,46 @@ describe('the page and settings copy', () => {
     },
   );
 });
+
+describe('the message copy', () => {
+  const read = (file: string) =>
+    readFileSync(
+      fileURLToPath(new URL(`../../content/${file}`, import.meta.url)),
+      'utf8',
+    );
+  const name = (load(read('settings/site.yaml')) as { name: string }).name;
+  /** The lines of a file that set one of these keys. */
+  const linesOf = (file: string, keys: string[]) =>
+    read(file)
+      .split('\n')
+      .filter((line) =>
+        keys.some((key) => line.trimStart().startsWith(`${key}:`)),
+      );
+
+  const messages: Array<[string, string[]]> = [
+    [
+      'settings/whatsapp.yaml',
+      [
+        'header',
+        'orderStatusTemplate',
+        'greetingTemplate',
+        'contactTemplate',
+        'offersTemplate',
+      ],
+    ],
+    ['pages/home.yaml', ['orderTemplate', 'askMessage']],
+    ['pages/contacts.yaml', ['prefill']],
+  ];
+
+  it.each(messages)(
+    '%s greets with {store} and never with the store name typed out',
+    (file, keys) => {
+      const lines = linesOf(file, keys);
+      expect(lines).toHaveLength(keys.length);
+      for (const line of lines) {
+        expect(line).toContain('{store}');
+        expect(line).not.toContain(name);
+      }
+    },
+  );
+});

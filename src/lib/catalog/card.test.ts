@@ -7,8 +7,8 @@ import {
   countLabel,
   hasChoices,
   priceIsFrom,
-  usd,
 } from './card';
+import { usd } from '../money';
 
 const makeWords = (): CountWords => ({
   flavor: { one: '{n} sabor', many: '{n} sabores' },

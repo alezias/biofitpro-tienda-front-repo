@@ -948,7 +948,7 @@ describe('lineHtml', () => {
     expect(html.trimStart()).toBe(
       [
         '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
-        '      <img src="/img/whey.webp" alt="" class="size-19 shrink-0 rounded-lg bg-tile object-cover" />',
+        '      <img src="/img/whey.webp" alt="" class="size-19 shrink-0 rounded-lg bg-plinth object-cover" />',
         '      <div class="min-w-0 flex-1">',
         '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
         '        <p class="text-[13px] text-ink-muted">Chocolate</p>',
@@ -962,7 +962,7 @@ describe('lineHtml', () => {
         '          <p class="ml-auto shrink-0 text-[15px] font-bold">$38.00</p>',
         '        </div>',
         '      </div>',
-        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
+        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
         '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
         '      </button>',
         '    </div>',
@@ -975,7 +975,7 @@ describe('lineHtml', () => {
     expect(html.trimStart()).toBe(
       [
         '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
-        '      <span class="size-19 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>',
+        '      <span class="size-19 shrink-0 rounded-lg bg-plinth" aria-hidden="true"></span>',
         '      <div class="min-w-0 flex-1">',
         '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
         '        ',
@@ -989,7 +989,7 @@ describe('lineHtml', () => {
         '          <p class="ml-auto shrink-0 text-[15px] font-bold">$19.00</p>',
         '        </div>',
         '      </div>',
-        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-tile hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
+        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
         '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
         '      </button>',
         '    </div>',

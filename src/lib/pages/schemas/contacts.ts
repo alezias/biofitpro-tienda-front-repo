@@ -24,7 +24,9 @@ export const contactsSchema = () =>
           .object({
             label: text('Card label, shown in small capitals.'),
             helper: text('Small line under the value.'),
-            prefill: text('Text the WhatsApp link opens with.'),
+            prefill: text(
+              'Text the WhatsApp link opens with. Placeholder: {store}, the store name.',
+            ),
           })
           .describe(
             'WhatsApp card, highlighted. The number and link come from the settings.',
