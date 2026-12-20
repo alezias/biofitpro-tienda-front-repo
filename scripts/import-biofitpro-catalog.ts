@@ -9,7 +9,13 @@
  * demo content) are removed. Other files stay. A second run writes the same files, so it changes nothing.
  * The import refuses to run when the git working tree has changes, unless --force is passed.
  *
+ * Who owns the catalog is set in scripts/import-catalog.config.json (`catalogSource`). With "cms" the products
+ * and categories are edited in the CMS, and the import stops before it writes or deletes anything, unless
+ * --overwrite-cms-edits is passed (it lists the files it will change or delete, then runs). With "import" the
+ * import runs as before. --dry-run lists the files and writes nothing, in both modes.
+ *
  * Usage: npm run import:catalog -- --photos <folder with <handle>.webp files> [--catalog <products.json>] [--force]
+ *        [--overwrite-cms-edits] [--dry-run]
  *        The photos folder can also come from the BIOFITPRO_PHOTOS environment variable.
  */
 import { execFileSync } from 'node:child_process';
@@ -20,6 +26,7 @@ import { z } from 'astro/zod';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_CATALOG = 'docs/handoff/catalog/products.json';
+const CONFIG_PATH = 'scripts/import-catalog.config.json';
 const MANAGED_DIRS = [
   'src/content/products',
   'src/content/categories',
@@ -211,11 +218,44 @@ export interface ApplyResult {
   removed: number;
 }
 
+/** What an import would do to the managed folders, computed without touching the disk. */
+export interface CatalogChanges {
+  /** The files whose content is new or different. */
+  write: PlannedFile[];
+  /** The handles of the photos that are new or different. */
+  copy: string[];
+  /** Paths from the repo root of the files the plan does not name. */
+  remove: string[];
+}
+
+export type CatalogSource = 'cms' | 'import';
+
 export interface ImportPaths {
   catalogPath: string;
   photosDir: string;
   /** True when `--force` lets the import run on a git working tree with changes. */
   force: boolean;
+}
+
+const configSchema = z.object({ catalogSource: z.enum(['cms', 'import']) });
+
+/** The catalog source of the config file. A missing file, text that is not JSON or any other value is an error. */
+export function readCatalogSource(configFile: string): CatalogSource {
+  const text = readIfExists(configFile);
+  if (text === undefined)
+    throw new Error(
+      `Cannot read ${configFile}: create it with { "catalogSource": "cms" } or { "catalogSource": "import" }`,
+    );
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(`${configFile} is not valid JSON`);
+  }
+  const config = configSchema.safeParse(json);
+  if (!config.success)
+    throw new Error(`${configFile}: "catalogSource" must be "cms" or "import"`);
+  return config.data.catalogSource;
 }
 
 /** The catalog text as the site shows it: Unicode NFC, and the brand without the umlaut (the site never uses it). */
@@ -481,14 +521,14 @@ function sameBytes(a: string, b: string): boolean {
 }
 
 /**
- * Writes the plan under `root`, copies the photos, and removes the files of the managed folders that the
- * plan does not name. Files that are already equal are left alone, so a second run changes nothing.
+ * What writing the plan under `root` would change: the files whose content differs, the photos whose bytes
+ * differ, and the files of the managed folders that the plan does not name. Throws when a photo is missing.
  */
-export function applyCatalog(
+export function planChanges(
   root: string,
   plan: CatalogPlan,
   photosDir: string,
-): ApplyResult {
+): CatalogChanges {
   const missing = plan.photos.filter(
     (handle) => !fs.existsSync(path.join(photosDir, `${handle}.webp`)),
   );
@@ -501,27 +541,7 @@ export function applyCatalog(
     ...plan.files.map((f) => f.path),
     ...plan.photos.map(photoPath),
   ]);
-  let written = 0;
-  let copied = 0;
-  let removed = 0;
-
-  for (const file of plan.files) {
-    const target = path.join(root, file.path);
-    if (readIfExists(target) === file.content) continue;
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, file.content);
-    written++;
-  }
-
-  for (const handle of plan.photos) {
-    const from = path.join(photosDir, `${handle}.webp`);
-    const to = path.join(root, photoPath(handle));
-    if (sameBytes(from, to)) continue;
-    fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.copyFileSync(from, to);
-    copied++;
-  }
-
+  const remove: string[] = [];
   for (const dir of MANAGED_DIRS) {
     const full = path.join(root, dir);
     if (!fs.existsSync(full)) continue;
@@ -532,12 +552,65 @@ export function applyCatalog(
         !REMOVABLE_EXTENSIONS.has(path.extname(entry.name))
       )
         continue;
-      fs.rmSync(path.join(full, entry.name));
-      removed++;
+      remove.push(`${dir}/${entry.name}`);
     }
   }
 
-  return { written, copied, removed };
+  return {
+    write: plan.files.filter(
+      (file) => readIfExists(path.join(root, file.path)) !== file.content,
+    ),
+    copy: plan.photos.filter(
+      (handle) =>
+        !sameBytes(
+          path.join(photosDir, `${handle}.webp`),
+          path.join(root, photoPath(handle)),
+        ),
+    ),
+    remove,
+  };
+}
+
+/** One line per change, for the list that comes before an overwrite and for a dry run. */
+export function describeChanges(changes: CatalogChanges): string[] {
+  return [
+    ...changes.write.map((file) => `write ${file.path}`),
+    ...changes.copy.map((handle) => `copy ${photoPath(handle)}`),
+    ...changes.remove.map((file) => `delete ${file}`),
+    `${changes.write.length} files to write, ${changes.copy.length} photos to copy, ${changes.remove.length} files to delete.`,
+  ];
+}
+
+/**
+ * Writes the plan under `root`, copies the photos, and removes the files of the managed folders that the
+ * plan does not name. Files that are already equal are left alone, so a second run changes nothing.
+ */
+export function applyCatalog(
+  root: string,
+  plan: CatalogPlan,
+  photosDir: string,
+): ApplyResult {
+  const changes = planChanges(root, plan, photosDir);
+
+  for (const file of changes.write) {
+    const target = path.join(root, file.path);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, file.content);
+  }
+
+  for (const handle of changes.copy) {
+    const to = path.join(root, photoPath(handle));
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(path.join(photosDir, `${handle}.webp`), to);
+  }
+
+  for (const file of changes.remove) fs.rmSync(path.join(root, file));
+
+  return {
+    written: changes.write.length,
+    copied: changes.copy.length,
+    removed: changes.remove.length,
+  };
 }
 
 /**
@@ -563,18 +636,28 @@ export function assertCleanWorkingTree(cwd: string): void {
     );
 }
 
-/** The command-line flags and the environment: `--photos <dir>` (or BIOFITPRO_PHOTOS), optional `--catalog <file>` and `--force`. */
-export function parseArgs(
-  argv: readonly string[],
-  env: Readonly<Record<string, string | undefined>>,
-  repoRoot: string,
-): ImportPaths {
+export interface ImportOptions {
+  /** The value of `--photos`, when given. */
+  photos: string | undefined;
+  /** The value of `--catalog`, when given. */
+  catalog: string | undefined;
+  force: boolean;
+  overwriteCmsEdits: boolean;
+  dryRun: boolean;
+}
+
+/** The command-line flags alone: `--photos <dir>`, `--catalog <file>`, `--force`, `--overwrite-cms-edits` and `--dry-run`. */
+export function parseOptions(argv: readonly string[]): ImportOptions {
   const flags = new Map<string, string>();
-  let force = false;
+  const switches = new Set<string>();
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
-    if (flag === '--force') {
-      force = true;
+    if (
+      flag === '--force' ||
+      flag === '--overwrite-cms-edits' ||
+      flag === '--dry-run'
+    ) {
+      switches.add(flag);
       continue;
     }
     const value = argv[i + 1];
@@ -587,37 +670,79 @@ export function parseArgs(
     flags.set(flag, value);
     i++;
   }
-  const photos = flags.get('--photos') ?? env.BIOFITPRO_PHOTOS;
+  return {
+    photos: flags.get('--photos'),
+    catalog: flags.get('--catalog'),
+    force: switches.has('--force'),
+    overwriteCmsEdits: switches.has('--overwrite-cms-edits'),
+    dryRun: switches.has('--dry-run'),
+  };
+}
+
+/** The paths and `--force`, with the photos folder from `--photos` or BIOFITPRO_PHOTOS. */
+export function parseArgs(
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+  repoRoot: string,
+): ImportPaths {
+  const options = parseOptions(argv);
+  const photos = options.photos ?? env.BIOFITPRO_PHOTOS;
   if (!photos)
     throw new Error(
       'Give the photos folder: npm run import:catalog -- --photos <folder>, or set BIOFITPRO_PHOTOS',
     );
   return {
-    catalogPath: path.resolve(
-      repoRoot,
-      flags.get('--catalog') ?? DEFAULT_CATALOG,
-    ),
+    catalogPath: path.resolve(repoRoot, options.catalog ?? DEFAULT_CATALOG),
     photosDir: path.resolve(photos),
-    force,
+    force: options.force,
   };
 }
 
-function main(): void {
-  const { catalogPath, photosDir, force } = parseArgs(
-    process.argv.slice(2),
-    process.env,
-    root,
-  );
-  if (!force) assertCleanWorkingTree(root);
+/**
+ * Runs the import for the repo at `repoRoot` and reports through `log`. While the catalog source is "cms" it
+ * throws before it reads the catalog or touches a file, unless `--overwrite-cms-edits` or `--dry-run` is given.
+ */
+export function runImport(
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+  repoRoot: string,
+  log: (line: string) => void = console.log,
+): void {
+  const source = readCatalogSource(path.join(repoRoot, CONFIG_PATH));
+  const { overwriteCmsEdits, dryRun } = parseOptions(argv);
+  if (source === 'cms' && !overwriteCmsEdits && !dryRun)
+    throw new Error(
+      `The catalog source is "cms": the products and categories are edited in the CMS, and this import would overwrite those edits and delete what the CMS added. Nothing was changed. ` +
+        `To replace the CMS content once, run it again with --overwrite-cms-edits (add --dry-run to see the files first). ` +
+        `To hand the catalog back to the import, set "catalogSource" to "import" in ${CONFIG_PATH}.`,
+    );
+
+  const { catalogPath, photosDir, force } = parseArgs(argv, env, repoRoot);
+  if (!dryRun && !force) assertCleanWorkingTree(repoRoot);
   const catalog = catalogSchema.parse(
     JSON.parse(fs.readFileSync(catalogPath, 'utf8')),
   );
   const plan = planCatalog(catalog);
-  const result = applyCatalog(root, plan, photosDir);
-  console.log(
+
+  if (dryRun || source === 'cms') {
+    for (const line of describeChanges(planChanges(repoRoot, plan, photosDir)))
+      log(line);
+    if (dryRun) {
+      log(
+        source === 'cms'
+          ? 'Dry run: nothing was changed. The catalog source is "cms", so a real run needs --overwrite-cms-edits.'
+          : 'Dry run: nothing was changed.',
+      );
+      return;
+    }
+  }
+
+  const result = applyCatalog(repoRoot, plan, photosDir);
+  log(
     `${catalog.products.length} products, ${catalog.categories.length} categories: ${result.written} files written, ${result.copied} photos copied, ${result.removed} demo files removed.`,
   );
 }
 
 // Runs only when this file is the entry point, so the tests can import the mapping without importing the catalog.
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
+  runImport(process.argv.slice(2), process.env, root);

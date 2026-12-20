@@ -215,6 +215,50 @@ describe('catalogSchemas', () => {
     );
   });
 
+  // The same call Astro makes to write .astro/collections/products.schema.json, the file a CMS reads.
+  const jsonProperties = (priceSource?: 'variants'): string[] =>
+    Object.keys(
+      (
+        z.toJSONSchema(catalogSchemas({ ...base, priceSource }).product, {
+          unrepresentable: 'any',
+          io: 'input',
+        }) as { properties: Record<string, unknown> }
+      ).properties,
+    );
+
+  it('leaves the price out of the JSON schema of a local product, so a CMS form has no price field', () => {
+    const local = jsonProperties('variants');
+    expect(local).not.toContain('price');
+    expect(local).toContain('compareAtPrice');
+    expect(local).toContain('variants');
+  });
+
+  it('keeps the price in the JSON schema of a Shopify product', () => {
+    expect(jsonProperties()).toContain('price');
+  });
+
+  it.each([{ amount: 10 }, { amount: 10, currency: 'USD' }, null, 0, ''])(
+    'refuses a stray price %j in a local product with the same message',
+    (price) => {
+      const { product: local } = catalogSchemas({
+        ...base,
+        priceSource: 'variants',
+      });
+      const result = local.safeParse({ ...product, price });
+      expect(
+        result.error?.issues.map((issue) => [
+          issue.path.join('.'),
+          issue.message,
+        ]),
+      ).toEqual([
+        [
+          'price',
+          'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
+        ],
+      ]);
+    },
+  );
+
   it.each(ICON_NAMES)('accepts the icon "%s"', (icon) => {
     expect(
       catalogSchemas(base).category.safeParse({ title: 'P', icon }).success,

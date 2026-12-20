@@ -33,8 +33,9 @@ const money = z.object({
 /**
  * `sku`: when given, SKUs must follow the store's format (./sku.ts). Local catalogs pass it; a remote
  * catalog (Shopify) keeps its own SKUs, so only their uniqueness is checked (in ./content.ts).
- * `priceSource`: "variants" (local catalog) refuses a stored product price, since the price is the lowest
- * variant price (./content.ts). "stored" (Shopify) keeps the price its catalog sends.
+ * `priceSource`: "variants" (local catalog) has no price field, so the CMS form shows none, and refuses a
+ * stored product price, since the price is the lowest variant price (./content.ts). "stored" (Shopify) keeps
+ * the price its catalog sends.
  */
 export function catalogSchemas({
   imageSrc,
@@ -216,13 +217,19 @@ export function catalogSchemas({
   });
 
   // A stored price in a local file would drift from the variant prices, so it is refused, not ignored.
-  const product =
+  // The local schema leaves `price` out of its fields, so the JSON schema a CMS reads has no price input,
+  // and it keeps unknown keys so that a stray `price` reaches the check below instead of being dropped.
+  // The type stays that of the full schema: the content provider reads `price` from either source.
+  const product: typeof productFields =
     priceSource === 'variants'
-      ? productFields.refine((p) => p.price === undefined, {
-          message:
-            'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
-          path: ['price'],
-        })
+      ? (productFields
+          .omit({ price: true })
+          .loose()
+          .refine((p) => p.price === undefined, {
+            message:
+              'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
+            path: ['price'],
+          }) as unknown as typeof productFields)
       : productFields;
 
   const category = z.object({
