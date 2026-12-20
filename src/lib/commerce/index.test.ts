@@ -15,9 +15,8 @@ async function load(env: Record<string, string>) {
 }
 
 describe('commerce provider', () => {
-  it('exposes the content provider with WhatsApp checkout by default', async () => {
+  it('uses WhatsApp checkout by default', async () => {
     const m = await load({});
-    expect(m.providerName).toBe('content');
     expect(m.checkoutProvider).toBe('whatsapp');
   });
 
@@ -26,12 +25,11 @@ describe('commerce provider', () => {
     expect(m.checkoutProvider).toBe('none');
   });
 
-  it('reports the shopify provider and checkout when they are set', async () => {
+  it('reports shopify checkout when it is set', async () => {
     const m = await load({
       COMMERCE_PROVIDER: 'shopify',
       CHECKOUT_PROVIDER: 'shopify',
     });
-    expect(m.providerName).toBe('shopify');
     expect(m.checkoutProvider).toBe('shopify');
   });
 

@@ -12,10 +12,9 @@
  */
 
 import * as content from './content';
-import { checkoutProviderName, commerceProviderName } from './env';
+import { checkoutProviderName } from './env';
 import type { CommerceProvider } from './types';
 
-export const providerName = commerceProviderName();
 export const checkoutProvider = checkoutProviderName();
 
 export const commerce: CommerceProvider = {
