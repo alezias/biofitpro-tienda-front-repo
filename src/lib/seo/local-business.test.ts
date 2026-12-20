@@ -61,6 +61,25 @@ describe('localBusinessJsonLd', () => {
       addressLocality: 'Quito',
       addressCountry: 'EC',
     });
+    const other = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, locality: 'Bogotá', countryCode: 'CO' },
+      siteUrl: SITE,
+    });
+    expect(other.address?.addressCountry).toBe('CO');
+    expect(other.address?.addressLocality).toBe('Bogotá');
+  });
+
+  it('writes an address from the street address alone', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, city: '' },
+      siteUrl: SITE,
+    });
+    expect(data.address).toStrictEqual({
+      '@type': 'PostalAddress',
+      streetAddress: STORE.address,
+    });
   });
 
   it('falls back to the city line when the locality is empty, and leaves out an empty country code', () => {
