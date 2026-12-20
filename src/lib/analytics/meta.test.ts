@@ -121,7 +121,8 @@ describe('metaAdapter', () => {
       callMethod?: (...args: unknown[]) => void;
     };
     const handed: unknown[][] = [];
-    fbq.callMethod = (...args) => {
+    fbq.callMethod = function (this: unknown, ...args: unknown[]) {
+      expect(this).toBe(fbq);
       handed.push(args);
     };
     fbq.queue.length = 0;

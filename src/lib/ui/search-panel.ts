@@ -12,6 +12,7 @@
  * attributes, never from markup assembled out of the data.
  */
 import { track } from '../analytics';
+import { looksPersonal } from '../analytics/personal';
 import {
   isSearchQuery,
   prepareSearch,
@@ -343,7 +344,7 @@ export const ANNOUNCE_DELAY_MS = 300;
 export const SEARCH_REPORT_DELAY_MS = 1000;
 
 export interface SearchReporter {
-  /** The field's text changed: a searchable text is reported once it has stayed the same for the delay. */
+  /** The field's text changed: a searchable text that does not look personal is reported once it has stayed the same for the delay. */
   change(text: string): void;
   /** Reports the waiting text now (Enter and the link to all results leave the page), if there is one. */
   flush(): void;
@@ -354,7 +355,8 @@ export interface SearchReporter {
 /**
  * Tells `report` which texts the visitor searched for: one that is long enough to search and has
  * stopped changing, or is flushed. The same text twice in a row is reported once, so Enter right
- * after the delay does not count it again.
+ * after the delay does not count it again. A text that looks personal (see `looksPersonal`) is
+ * never reported, and it is not remembered as the last text either.
  */
 export function createSearchReporter(
   report: (query: string) => void,
@@ -378,7 +380,7 @@ export function createSearchReporter(
   return {
     change(text) {
       cancel();
-      if (!isSearchQuery(text)) return;
+      if (!isSearchQuery(text) || looksPersonal(text)) return;
       waiting = text.trim();
       timer = setTimeout(flush, delayMs);
     },

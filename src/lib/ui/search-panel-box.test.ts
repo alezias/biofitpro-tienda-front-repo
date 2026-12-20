@@ -1191,4 +1191,44 @@ describe('reporting the searches', () => {
     typeInto(el<HTMLInputElement>('shop-search-input'), 'whey');
     expect(() => vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS)).not.toThrow();
   });
+
+  it('does not report a text that looks personal, after the delay', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'juan@correo.ec');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    typeInto(m.input, '0986424406');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual([]);
+  });
+
+  it('does not report a text that looks personal on Enter, and still leaves for the results page', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'whey 098-642-4406');
+    press('Enter', m.input);
+    expect(m.reported).toEqual([]);
+    expect(m.navigate).toHaveBeenCalledWith('/buscar/?q=whey%20098-642-4406');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual([]);
+  });
+
+  it('searches a text that looks personal as before: the empty message and the announcement', async () => {
+    const m = mountReporting();
+    typeInto(m.input, '0986424406');
+    await settle();
+    vi.advanceTimersByTime(ANNOUNCE_DELAY_MS);
+    expect(document.querySelector('[data-search-empty]')?.textContent).toBe(
+      'Nada para «0986424406».',
+    );
+    expect(el('shop-search-live').textContent).toBe('Nada para «0986424406».');
+    expect(m.reported).toEqual([]);
+  });
+
+  it('reports a valid search typed after one that looks personal', () => {
+    const m = mountReporting();
+    typeInto(m.input, 'juan@correo.ec');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    typeInto(m.input, 'whey');
+    vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
+    expect(m.reported).toEqual(['whey']);
+  });
 });

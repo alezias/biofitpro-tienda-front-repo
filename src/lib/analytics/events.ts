@@ -30,7 +30,7 @@ export interface EventMap {
   view_item: ItemsData;
   /** A line was added to the cart, from a card or from the product page. */
   add_to_cart: ItemsData;
-  /** A search settled on a text the shop can search. */
+  /** A search settled on a text the shop can search, unless the text looks personal (see `looksPersonal`). */
   search: { query: string };
   /** The WhatsApp order was opened from a real placement (not from a reopen of a saved order). */
   order_sent: ItemsData;
