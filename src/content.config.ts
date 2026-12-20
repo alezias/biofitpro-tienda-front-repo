@@ -6,6 +6,7 @@ import { commerceProviderName } from './lib/commerce/env';
 import { catalogSchemas } from './lib/commerce/schema';
 import { shopifyLoader } from './lib/commerce/shopify-loader';
 import { withSkuCheck } from './lib/commerce/sku-check-loader';
+import { contentLanguage } from './lib/content-language';
 import {
   OPTIONAL_SETTINGS_DOCUMENTS,
   PAGE_DOCUMENTS,
@@ -16,6 +17,8 @@ import { pagesSchema } from './lib/pages/schema';
 import { settingsSchema } from './lib/settings/schema';
 
 const provider = commerceProviderName();
+// The language of the field labels, help and messages a CMS shows (CMS_LANGUAGE), read once here.
+const language = contentLanguage();
 
 const products = defineCollection({
   // The SKU checks need the whole catalog, so they run once the collection has loaded.
@@ -36,12 +39,13 @@ const products = defineCollection({
   schema: ({ image }) =>
     catalogSchemas(
       provider === 'shopify'
-        ? { imageSrc: z.string(), categoryRef: z.string() }
+        ? { imageSrc: z.string(), categoryRef: z.string(), language }
         : {
             imageSrc: image(),
             categoryRef: reference('categories'),
             sku: skuSettings,
             priceSource: 'variants',
+            language,
           },
     ).product,
 });
@@ -57,11 +61,12 @@ const categories = defineCollection({
   schema: ({ image }) =>
     catalogSchemas(
       provider === 'shopify'
-        ? { imageSrc: z.string(), categoryRef: z.string() }
+        ? { imageSrc: z.string(), categoryRef: z.string(), language }
         : {
             imageSrc: image(),
             categoryRef: reference('categories'),
             sku: skuSettings,
+            language,
           },
     ).category,
 });
@@ -79,7 +84,7 @@ const pages = defineCollection({
       allowed: PAGE_DOCUMENTS,
     },
   ),
-  schema: ({ image }) => pagesSchema(image),
+  schema: ({ image }) => pagesSchema(image, language),
 });
 
 // Settings and shell copy: one file per group in src/content/settings/, read per render through
@@ -94,7 +99,7 @@ const settings = defineCollection({
       allowed: [...REQUIRED_SETTINGS_DOCUMENTS, ...OPTIONAL_SETTINGS_DOCUMENTS],
     },
   ),
-  schema: settingsSchema,
+  schema: settingsSchema(language),
 });
 
 export const collections = {

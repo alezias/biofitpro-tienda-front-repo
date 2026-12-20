@@ -41,7 +41,7 @@ const { listCollections, listProducts } = await import('../commerce/content');
 
 describe('the popular search terms', () => {
   const searchSettings = () => {
-    const parsed = settingsSchema.parse(
+    const parsed = settingsSchema().parse(
       load(readFileSync(`${CONTENT}settings/search.yaml`, 'utf8')),
     );
     if (parsed.kind !== 'search') throw new Error('search.yaml is not search');

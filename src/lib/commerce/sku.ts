@@ -39,9 +39,14 @@ export function skuPatterns(settings: SkuSettings): {
   };
 }
 
+/** The smallest SKU number the format allows, as the examples write it: 001 for three digits. */
+export function skuNumberExample(settings: SkuSettings): string {
+  return `${'0'.repeat(settings.minDigits - 1)}1`;
+}
+
 /** A human description of the format, for error messages. */
 export function skuFormat(settings: SkuSettings): string {
-  return `${settings.prefix}-<CATEGORY CODE>-<${'0'.repeat(settings.minDigits - 1)}1>, variants optionally with -<SUFFIX>`;
+  return `${settings.prefix}-<CATEGORY CODE>-<${skuNumberExample(settings)}>, variants optionally with -<SUFFIX>`;
 }
 
 export function parseSku(sku: string, settings: SkuSettings): ParsedSku | null {
