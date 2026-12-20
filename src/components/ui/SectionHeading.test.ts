@@ -39,7 +39,7 @@ describe('SectionHeading', () => {
   it('draws the phrase between asterisks as an emphasis in the primary color', async () => {
     const html = await render({ eyebrow: 'Tienda', title: 'Un *punto* final' });
     expect(html).toContain(
-      '<h2 class="mt-3 font-heading font-medium italic tracking-[-0.01em] text-[30px] leading-9 md:text-[38px] md:leading-[44px] text-ink">Un <em class="not-italic text-primary">punto</em> final</h2>',
+      '<h2 class="mt-3 font-heading font-medium italic tracking-[-0.01em] text-[30px] leading-9 md:text-h2 md:leading-(--text-h2--line-height) text-ink">Un <em class="not-italic text-primary">punto</em> final</h2>',
     );
   });
 
@@ -54,12 +54,12 @@ describe('SectionHeading', () => {
   it('uses an h2 unless the level is h1', async () => {
     const h2 = await render({ eyebrow: 'E', title: 'T' });
     expect(openingTag(h2, /^<h2/)).toBe(
-      '<h2 class="mt-3 font-heading font-medium italic tracking-[-0.01em] text-[30px] leading-9 md:text-[38px] md:leading-[44px] text-ink">',
+      '<h2 class="mt-3 font-heading font-medium italic tracking-[-0.01em] text-[30px] leading-9 md:text-h2 md:leading-(--text-h2--line-height) text-ink">',
     );
     const h1 = await render({ eyebrow: 'E', title: 'T', level: 'h1' });
     expect(h1).not.toContain('<h2');
     expect(openingTag(h1, /^<h1/)).toBe(
-      '<h1 class="mt-3 font-heading font-medium italic tracking-[-0.01em] text-[34px] leading-10 md:text-[48px] md:leading-[54px] text-ink">',
+      '<h1 class="mt-3 font-heading font-medium italic tracking-[-0.01em] text-[34px] leading-10 md:text-h1 md:leading-(--text-h1--line-height) text-ink">',
     );
   });
 

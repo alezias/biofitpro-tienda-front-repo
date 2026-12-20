@@ -38,8 +38,8 @@ const Heading = level;
 const parts = parseEmphasis(title);
 
 const HEADING_SIZE: Record<'h1' | 'h2', string> = {
-  h1: 'text-[34px] leading-10 md:text-[48px] md:leading-[54px]',
-  h2: 'text-[30px] leading-9 md:text-[38px] md:leading-[44px]',
+  h1: 'text-[34px] leading-10 md:text-h1 md:leading-(--text-h1--line-height)',
+  h2: 'text-[30px] leading-9 md:text-h2 md:leading-(--text-h2--line-height)',
 };
 const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
 // The link pads itself to a 44 px target, and its margins take the padding back out of the layout so the
