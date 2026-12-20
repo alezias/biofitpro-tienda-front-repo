@@ -7,7 +7,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | Workflow | Trigger | Job | What it runs | Limit |
 | --- | --- | --- | --- | --- |
 | `ci.yml` | push to `main`, pull request, by hand | `fast` | actionlint, gitleaks, then `npm run check -- --fast` (check.fast in `tooling/project.config.ts`) | 25 min |
-| | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e); passes at once while the list is empty | 40 min |
+| | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e): the build, then the Playwright browser suite (details in section 6 and [testing.md](testing.md) section 7) | 40 min |
 | | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement (section 3); ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
 | `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet; runs even when `mutation.level` is `off` (someone asked for it) | 240 min |
@@ -83,5 +83,6 @@ A new mutation group is one entry in `mutation.groups` (before any group whose p
 - **Fails on Linux, passes on Windows:** path separators, case-sensitive paths, file modes, `.bin` shims. Fix the code or the test; do not add a skip.
 - **A timing test failed once:** re-run the job once. A second failure is real.
 - **"skipped" turned into a failure:** a tool is missing on the runner. Install it in the workflow at a pinned version, checksum checked.
+- **`e2e` fails and the cause is not clear:** the whole output of the run is in the `e2e-output` artifact (`e2e.log`). The job installs Chromium by itself once `playwright` resolves, so no workflow change is needed for it. Reproduce locally with `npm run build`, then `npm run test:e2e` (`npx playwright install chromium` once). The suite takes about 25 s locally, plus a 15 s build; keep the whole job (install, Chromium download, build, suite) under 5 minutes.
 - **`mutation-diff` says "no report for group" or "mutated nothing":** the Stryker run broke. Read the group's log lines before the table.
 - **`no Stryker group for <file>`:** add a prefix to `mutation.groups`.

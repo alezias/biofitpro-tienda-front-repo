@@ -19,7 +19,7 @@ Run everything from the repo root. Agents working on a feature run only the targ
 | dependency-cruiser | import rules: cycles, tests kept out of production code, the project's layer rules | `tooling/dependency-cruiser/dependency-cruiser.cjs` | gate | pre-commit, local, CI `fast` |
 | Comment ids | no task ids or internal document names in code comments | `scripts/check-comment-ids.ts`, `comments` in `tooling/project.config.ts` | gate | local, CI `fast` |
 | Module graph | nothing: diagrams for people, an edge list for agents | `tooling/dependency-cruiser/dependency-cruiser-graph.cjs`, `scripts/graph.ts` | neither (a view) | local |
-| End-to-end and browser suites | what only a real build and browser show | `check.e2e` in `tooling/project.config.ts` | gate once they exist | local `--e2e`, CI `e2e` |
+| End-to-end and browser suites | what only a real build and browser show | `check.e2e` in `tooling/project.config.ts` | gate (Playwright, Chromium; see [testing.md](testing.md) section 7) | local `--e2e`, CI `e2e` |
 | Stryker | whether the tests catch changes to the code | `tooling/stryker/stryker.config.json`, `mutation` in `tooling/project.config.ts`, `tooling/mutation-waivers.json` | gate (75 changed set, 80 per changed file) | CI `mutation-diff`, `mutation-full`, `mutation-branch`; local only as an exception |
 
 "Gate" means a failure stops a change from landing. "Report" means the output needs a person to read it.
