@@ -8,7 +8,6 @@
     "build": "astro build",
     "preview": "astro preview",
     "test:shopify": "node scripts/test-shopify-fixture.mjs",
-    "split-catalog": "node scripts/split-catalog.mjs",
     "import:catalog": "node scripts/import-biofitpro-catalog.ts",
     "sku:next": "node scripts/sku-next.mjs",
     "test": "vitest run",
@@ -24,6 +23,7 @@
     "graph": "node scripts/graph.ts",
     "worktree": "node scripts/worktree.ts",
     "preinstall": "node scripts/worktree.ts guard",
+    "check:astro": "astro check",
     "typecheck:scripts": "tsc -p tooling/tsconfig.scripts.json",
     "typecheck": "astro sync && tsc --noEmit && tsc -p tooling/tsconfig.scripts.json"
   },
@@ -44,6 +44,7 @@
     "node": ">=26"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "2.6.9",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",

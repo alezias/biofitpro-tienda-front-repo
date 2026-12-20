@@ -9,6 +9,7 @@ Run everything from the repo root. Agents working on a feature run only the targ
 | Tool | What it guards | Config | Gate? | Where it runs |
 | --- | --- | --- | --- | --- |
 | Strict `tsc` | type holes | `tsconfig.json`; `tooling/tsconfig.scripts.json` for the scripts | gate | pre-commit, local, CI `fast` |
+| `astro check` | type errors in the `.astro` files (frontmatter, template expressions, component props), which `tsc` skips | `@astrojs/check`; `tsconfig.json` | gate (errors only; hints print but pass) | local (`npm run check:astro`), CI `fast`; not in pre-commit |
 | gitleaks | no secret in a commit | `tooling/security/gitleaks.toml` | gate | pre-commit, CI `fast` |
 | Biome | style and common mistakes | `biome.json` | gate | pre-commit, local, CI `fast` |
 | Unit tests and coverage floors | the unit tests pass, and coverage stays at 80 lines, 90 functions, 80 branches, 80 statements | `vitest.config.ts`, `vitest.projects.ts`, `vitest.app.config.ts` | gate | local, CI `fast` |
@@ -26,6 +27,7 @@ Run everything from the repo root. Agents working on a feature run only the targ
 ## How each tool is applied
 
 - **Strict `tsc`.** On top of `strict`, turn on `noUncheckedIndexedAccess` and `noImplicitOverride` where the framework allows. When one fails, fix the code rather than relaxing the flag.
+- **`astro check`** (`npm run check:astro`) type-checks the `.astro` files, which `tsc --noEmit` does not read. It takes about 30 seconds (it runs `astro sync` first), so it is not in the pre-commit hook; CI runs it as its own step of the `fast` job, before the fast gates. Run it locally after changing an `.astro` file or a type its components use. Only errors fail it; warnings and hints (an unused import, a deprecated call) print and pass.
 - **Biome** lints and formats the `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.json`, `.jsonc` and `.css` files that `.gitignore` does not exclude, except `dist`, `node_modules`, `.astro`, `reports`, `internal/`, `docs/handoff/` and `**/test/fixtures`. Astro, Markdown and YAML files are not checked. Rules are the recommended set plus three stricter ones: unused imports, floating promises and `any` are errors. Tests may use `any` and non-null assertions. Style: 2-space indent, single quotes, LF.
 - **Unit tests and coverage floors.** One Vitest run (`npm run coverage`) runs every unit project of `vitest.projects.ts`, which Stryker shares. A file that cannot reasonably meet the floors may be excluded, only after the user approves it, with its reason in `vitest.config.ts`. The Stryker `mutate` list does not follow that exclusion by itself: add it there by hand if the file should not be mutated either. The two already differ: `src/content.config.ts` is excluded from coverage but still mutated.
 - **Schemas** (Zod or the like) parse everything that crosses a trust boundary instead of casting it. The parsed type is what the rest of the code sees.
