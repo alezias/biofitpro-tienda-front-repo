@@ -137,6 +137,125 @@ describe('createDrawer', () => {
     expect(f.panel.getAttribute('tabindex')).toBe('-1');
   });
 
+  describe('the page behind the panel', () => {
+    function page(): {
+      header: HTMLElement;
+      main: HTMLElement;
+      script: HTMLElement;
+    } {
+      const header = document.createElement('header');
+      const main = document.createElement('main');
+      const script = document.createElement('script');
+      document.body.prepend(header, main, script);
+      return { header, main, script };
+    }
+
+    it('makes the rest of the page inert while open, but not the panel, the backdrop or scripts', () => {
+      const f = setup();
+      const behind = page();
+      const drawer = createDrawer({
+        panel: f.panel,
+        backdrop: f.backdrop,
+        trigger: f.trigger,
+        openClass: f.openClass,
+      });
+      drawer.open();
+      expect(behind.header.hasAttribute('inert')).toBe(true);
+      expect(behind.main.hasAttribute('inert')).toBe(true);
+      expect(f.trigger.hasAttribute('inert')).toBe(true);
+      expect(behind.script.hasAttribute('inert')).toBe(false);
+      expect(f.panel.hasAttribute('inert')).toBe(false);
+      expect(f.backdrop.hasAttribute('inert')).toBe(false);
+    });
+
+    it('gives the page back on close, and focus returns to the trigger', () => {
+      const f = setup();
+      const behind = page();
+      const drawer = createDrawer({
+        panel: f.panel,
+        backdrop: f.backdrop,
+        trigger: f.trigger,
+        openClass: f.openClass,
+      });
+      drawer.open();
+      drawer.close();
+      expect(behind.header.hasAttribute('inert')).toBe(false);
+      expect(behind.main.hasAttribute('inert')).toBe(false);
+      expect(f.trigger.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(f.trigger);
+    });
+
+    it('closes on a click of the backdrop while the page is inert', () => {
+      const f = setup();
+      const behind = page();
+      const drawer = createDrawer({
+        panel: f.panel,
+        backdrop: f.backdrop,
+        trigger: f.trigger,
+        openClass: f.openClass,
+      });
+      drawer.open();
+      f.backdrop.click();
+      expect(drawer.isOpen()).toBe(false);
+      expect(behind.main.hasAttribute('inert')).toBe(false);
+    });
+
+    it('leaves alone a part that was inert before, and gives back only what it made inert', () => {
+      const f = setup();
+      const behind = page();
+      behind.main.setAttribute('inert', '');
+      const drawer = createDrawer({
+        panel: f.panel,
+        trigger: f.trigger,
+        openClass: f.openClass,
+      });
+      drawer.open();
+      drawer.close();
+      expect(behind.main.hasAttribute('inert')).toBe(true);
+      expect(behind.header.hasAttribute('inert')).toBe(false);
+    });
+
+    it('does not make inert a part that holds the panel or the backdrop', () => {
+      const f = setup();
+      const wrapper = document.createElement('div');
+      wrapper.append(f.panel);
+      const shell = document.createElement('div');
+      shell.append(f.backdrop);
+      document.body.append(wrapper, shell);
+      const drawer = createDrawer({
+        panel: f.panel,
+        backdrop: f.backdrop,
+        openClass: f.openClass,
+      });
+      drawer.open();
+      expect(wrapper.hasAttribute('inert')).toBe(false);
+      expect(shell.hasAttribute('inert')).toBe(false);
+    });
+
+    it('gives back only what each opening made inert', () => {
+      const f = setup();
+      const behind = page();
+      const drawer = createDrawer({ panel: f.panel, openClass: f.openClass });
+      drawer.open();
+      drawer.close();
+      behind.main.setAttribute('inert', '');
+      drawer.open();
+      drawer.close();
+      expect(behind.main.hasAttribute('inert')).toBe(true);
+    });
+
+    it('does nothing to the page when opened twice, and closing twice gives nothing extra back', () => {
+      const f = setup();
+      const behind = page();
+      const drawer = createDrawer({ panel: f.panel, openClass: f.openClass });
+      drawer.open();
+      drawer.open();
+      drawer.close();
+      drawer.close();
+      expect(behind.main.hasAttribute('inert')).toBe(false);
+    });
+  });
+
   it('keeps a tabindex the panel already has', () => {
     const f = setup();
     f.panel.setAttribute('tabindex', '0');
@@ -335,6 +454,8 @@ describe('createDrawer', () => {
       trigger: f.trigger,
       openClass: f.openClass,
     }).open();
+    // A browser without inert support leaves the page focusable: the key handler still holds Tab in the panel.
+    f.trigger.removeAttribute('inert');
     f.trigger.focus();
     expect(press(f.trigger, 'Tab')).toBe(false);
     expect(document.activeElement).toBe(f.first);
