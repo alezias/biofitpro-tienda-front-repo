@@ -185,7 +185,7 @@ describe('placeWhatsAppOrder', () => {
     const settings = { ...whatsapp(), phone: '' };
     expect(() =>
       placeWhatsAppOrder(cartLines.get(), settings, NOW, bytes(0, 0, 0, 0)),
-    ).toThrowError(new Error('Sin número.'));
+    ).toThrow(new Error('Sin número.'));
     expect(cartLines.get()).toEqual([line('a', 20)]);
     expect(lastOrders.get()).toEqual([]);
   });
@@ -197,7 +197,7 @@ describe('placeWhatsAppOrder', () => {
     addLine(line('a', 20));
     expect(() =>
       placeWhatsAppOrder(cartLines.get(), { ...whatsapp(), phone: ' - ' }),
-    ).toThrowError('Sin número.');
+    ).toThrow('Sin número.');
     expect(lastOrders.get().map((o) => o.ref)).toEqual(['BF-0101-OLD2']);
     expect(cartLines.get()).toEqual([line('a', 20)]);
   });
@@ -281,9 +281,9 @@ describe('placedOrderUrl', () => {
 
   it('throws the missing-number message when the store has no number', () => {
     const order = { ref: 'BF-1219-ABCD', lines: [line('a', 20)], createdAt: 1 };
-    expect(() =>
-      placedOrderUrl(order, { ...whatsapp(), phone: '' }),
-    ).toThrowError('Sin número.');
+    expect(() => placedOrderUrl(order, { ...whatsapp(), phone: '' })).toThrow(
+      'Sin número.',
+    );
   });
 });
 
@@ -330,12 +330,12 @@ describe('orderStatusUrl', () => {
   });
 
   it('throws the missing-number message when the store has no number', () => {
-    expect(() =>
-      orderStatusUrl(order(), { ...whatsapp(), phone: '' }),
-    ).toThrowError('Sin número.');
+    expect(() => orderStatusUrl(order(), { ...whatsapp(), phone: '' })).toThrow(
+      'Sin número.',
+    );
     expect(() =>
       orderStatusUrl(order(), { ...whatsapp(), phone: ' - ' }),
-    ).toThrowError('Sin número.');
+    ).toThrow('Sin número.');
   });
 });
 
@@ -374,7 +374,7 @@ describe('orderLinkFor', () => {
     (kind) => {
       expect(() =>
         orderLinkFor(kind, order(), { ...whatsapp(), phone: '' }),
-      ).toThrowError('Sin número.');
+      ).toThrow('Sin número.');
     },
   );
 });

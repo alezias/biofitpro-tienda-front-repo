@@ -155,6 +155,7 @@ const values = await getStoreValues();
 
 <script>
   import { track } from '../../lib/analytics';
+  import { trackOrderSent } from '../../lib/analytics/calls';
   import { itemsData } from '../../lib/analytics/items';
   import {
     addLine,
@@ -290,7 +291,7 @@ const values = await getStoreValues();
       }
       openInNewTab(placed.url);
       // Counted here and not in openOrder: a reopen of a saved order is not a new order.
-      track('order_sent', itemsData(lines));
+      trackOrderSent(lines);
       sentRef = placed.ref;
       render();
       focusSentTitle(document);

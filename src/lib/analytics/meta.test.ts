@@ -135,6 +135,25 @@ describe('metaAdapter', () => {
     expect(fbq.queue).toEqual([]);
   });
 
+  it('calls the method of fbevents.js with the stub as `this`, as the real one reads its state from it', () => {
+    const page = fakePage();
+    const adapter = metaAdapter('123456789012345', page);
+    adapter.load(false);
+    const fbq = page.global.fbq as unknown as {
+      callMethod?: (...args: unknown[]) => void;
+    };
+    const receivers: unknown[] = [];
+    fbq.callMethod = function (this: unknown) {
+      receivers.push(this);
+    };
+    adapter.send({ name: 'page_view', data: { path: '/', title: 'Inicio' } });
+    adapter.setConsent(true);
+    // Calls made through the stub itself, as fbevents.js's own queue replay does.
+    (fbq as unknown as (...args: unknown[]) => void)('track', 'Search', {});
+    expect(receivers).toHaveLength(3);
+    for (const receiver of receivers) expect(receiver).toBe(fbq);
+  });
+
   it('keeps the fbq of the page when it already has one', () => {
     const page = fakePage();
     const existing = Object.assign(() => undefined, { queue: [] });

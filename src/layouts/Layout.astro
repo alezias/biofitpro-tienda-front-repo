@@ -164,12 +164,12 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
       import { prefetch } from 'astro:prefetch';
       import { initReveal } from '../lib/ui/reveal';
       import { initTouchPrefetch } from '../lib/ui/touch-prefetch';
-      import { track } from '../lib/analytics';
+      import { trackPageView } from '../lib/analytics/calls';
 
       initReveal();
       initTouchPrefetch(prefetch);
-      // Off unless <body> carries data-analytics. The path has no query string: a search address holds what was typed.
-      track('page_view', { path: location.pathname, title: document.title });
+      // Off unless <body> carries data-analytics.
+      trackPageView();
     </script>
   </body>
 </html>
