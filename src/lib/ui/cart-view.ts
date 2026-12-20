@@ -67,11 +67,11 @@ function shippingBarText(totals: CartTotals, copy: CartCopy): string {
       });
 }
 
-/** The photo of a line: 60 px, or a plain tile of the same size when the line has no image. */
+/** The photo of a line: 76 px, or a plain tile of the same size when the line has no image. */
 function lineImageHtml(line: CartLine): string {
   return line.image
-    ? `<img src="${escapeHtml(line.image.src)}" alt="" class="size-15 shrink-0 rounded-lg bg-tile object-cover" />`
-    : '<span class="size-15 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>';
+    ? `<img src="${escapeHtml(line.image.src)}" alt="" class="size-19 shrink-0 rounded-lg bg-tile object-cover" />`
+    : '<span class="size-19 shrink-0 rounded-lg bg-tile" aria-hidden="true"></span>';
 }
 
 /**
@@ -95,16 +95,16 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
   );
   const remove = escapeHtml(fill(copy.ariaRemove, { title: line.title }));
   return `
-    <div class="relative flex gap-3 border-b border-line py-2" data-line="${escapeHtml(line.variantId)}">
+    <div class="relative flex gap-3 border-b border-line py-2.5" data-line="${escapeHtml(line.variantId)}">
       ${lineImageHtml(line)}
       <div class="min-w-0 flex-1">
         <p class="pr-8 text-[15px] font-semibold">${title}</p>
         ${variant ? `<p class="text-[13px] text-ink-muted">${variant}</p>` : ''}
         <div class="mt-1 flex items-center gap-2">
           <div class="flex shrink-0 items-center rounded-full border border-line">
-            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="${escapeHtml(copy.ariaDecrease)}">−</button>
+            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="${escapeHtml(copy.ariaDecrease)}">−</button>
             <span class="min-w-6 text-center text-[14px]">${line.quantity}</span>
-            <button type="button" class="px-3 py-0.5 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="${escapeHtml(copy.ariaIncrease)}">+</button>
+            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="${escapeHtml(copy.ariaIncrease)}">+</button>
           </div>
           ${unitPriceHtml(line, copy)}
           <p class="ml-auto shrink-0 text-[15px] font-bold">${money}</p>
