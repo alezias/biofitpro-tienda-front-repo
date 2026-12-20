@@ -1,0 +1,122 @@
+/** The `whatsapp` settings group: src/content/settings/whatsapp.yaml. */
+import { z } from 'astro/zod';
+import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { fieldKit } from '../shared';
+
+/** Digits only, country code first. 8 to 15 digits is the E.164 range, so 15 is the top. */
+export const phoneSchema = z.string().regex(/^\d{8,15}$/);
+
+export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
+  const { t, kind, text } = fieldKit(language);
+  return z.object({
+    kind: kind('whatsapp'),
+    phone: t(phoneSchema, {
+      es: [
+        'Número de WhatsApp (solo dígitos, con código de país)',
+        'El número de WhatsApp de la tienda: solo dígitos, con el código de país primero, de 8 a 15 dígitos. Todos los enlaces de WhatsApp se arman con él.',
+      ],
+      en: "The store's WhatsApp number: digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from it.",
+    }),
+    header: text({
+      es: [
+        'Saludo',
+        'Primera línea del mensaje del pedido. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+      ],
+      en: 'First line of the order message. Placeholder: {store}, the store name.',
+    }),
+    /** May be empty: the message then has no reference line. */
+    orderRefTemplate: t(z.string(), {
+      es: [
+        'Línea del pedido',
+        'Línea tras el saludo en un pedido del carrito, con su referencia. Conserva {ref}: el sitio lo reemplaza por la referencia del pedido. Puede quedar vacía: el mensaje no lleva línea de referencia.',
+      ],
+      en: 'Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line.',
+    }),
+    orderStatusTemplate: text({
+      es: [
+        'Mensaje de consulta de pedido',
+        'Primera línea del mensaje que pregunta por un pedido anterior; dice que no es un pedido nuevo. Conserva {store} (el nombre de la tienda), {ref} (la referencia del pedido), {date} (dd/MM) y {time} (HH:mm): el día y la hora en que se envió.',
+      ],
+      en: 'First line of the message that asks about a past order, which says it is not a new one. Placeholders: {store}, the store name, {ref}, the order reference, {date} (dd/MM) and {time} (HH:mm), when the order was sent.',
+    }),
+    /** May be empty: the message then goes straight from the first line to the items. */
+    orderStatusDetailHeading: t(z.string(), {
+      es: [
+        'Encabezado del detalle',
+        'Línea sobre los productos en el mensaje que pregunta por un pedido anterior, con una línea en blanco arriba. Puede quedar vacía: los productos siguen a la primera línea.',
+      ],
+      en: 'Line above the items in the message that asks about a past order, with one blank line above it. May be empty: the items then follow the first line.',
+    }),
+    greetingTemplate: text({
+      es: [
+        'Saludo del botón de inicio',
+        'Texto con el que abre el botón de WhatsApp de la página de inicio. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+      ],
+      en: 'Opening text of the WhatsApp button on the home page. Placeholder: {store}, the store name.',
+    }),
+    lineTemplate: text({
+      es: [
+        'Línea de producto',
+        'Una línea por producto del pedido. Empieza con "- " (un elemento de lista en WhatsApp) y termina con el código. Conserva {qty}, {title}, {variant}, {sku}, {unitPrice} y {lineTotal}: el sitio los rellena.',
+      ],
+      en: 'One line per item of the order. Starts with "- " (a list item in WhatsApp) and ends with the code. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}.',
+    }),
+    lineTemplateNoVariant: text({
+      es: [
+        'Línea de producto sin variante',
+        'Igual que la línea de producto, para productos sin variantes (sin {variant}). Conserva {qty}, {title}, {sku}, {unitPrice} y {lineTotal}.',
+      ],
+      en: 'Same as the item line, for products without variants (no {variant}).',
+    }),
+    totalTemplate: text({
+      es: [
+        'Línea del total',
+        'Línea del total del pedido. Conserva {total}: el sitio lo reemplaza por el total.',
+      ],
+      en: 'Total line of the order. Placeholder: {total}.',
+    }),
+    shippingFreeNote: text({
+      es: [
+        'Envío gratis',
+        'Línea de envío cuando el subtotal llega al mínimo de envío gratis. Conserva {threshold}: el sitio lo reemplaza por ese monto.',
+      ],
+      en: 'Shipping line when the subtotal reaches the free-shipping threshold. Placeholder: {threshold}.',
+    }),
+    shippingPendingNote: text({
+      es: [
+        'Envío pendiente',
+        'Línea de envío cuando el subtotal no llega al mínimo de envío gratis.',
+      ],
+      en: 'Shipping line below the threshold.',
+    }),
+    contactTemplate: text({
+      es: [
+        'Mensaje de contacto',
+        'Mensaje del formulario de contacto. Conserva {store}, {name}, {phone} y {message}: el sitio los rellena.',
+      ],
+      en: 'Message from the contact form. Placeholders: {store} {name} {phone} {message}.',
+    }),
+    offersTemplate: text({
+      es: [
+        'Mensaje de ofertas',
+        'Mensaje para recibir ofertas. Conserva {store} (el nombre de la tienda) y {phone} (el número que escribió el cliente).',
+      ],
+      en: 'Message to receive offers. Placeholders: {store}, the store name, and {phone} (the number the buyer typed).',
+    }),
+    /** May be empty: the message then ends with the total. */
+    footer: t(z.string(), {
+      es: [
+        'Despedida',
+        'Última línea del mensaje del pedido. Puede quedar vacía.',
+      ],
+      en: 'Last line of the order message. May be empty.',
+    }),
+    missingPhoneMessage: text({
+      es: [
+        'Aviso sin número',
+        'Error que se muestra en lugar del enlace de pago cuando no hay número de WhatsApp.',
+      ],
+      en: 'Error shown in place of the checkout link when no number is set.',
+    }),
+  });
+};

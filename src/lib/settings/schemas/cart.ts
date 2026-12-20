@@ -1,0 +1,239 @@
+/** The `cart` settings group: src/content/settings/cart.yaml. */
+import { z } from 'astro/zod';
+import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { fieldKit } from '../shared';
+
+export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
+  const { t, kind, text } = fieldKit(language);
+  return z.object({
+    kind: kind('cart'),
+    title: text({
+      es: ['Título del carrito', 'Título del panel del carrito.'],
+      en: 'Heading of the cart drawer.',
+    }),
+    ariaDrawer: text({
+      es: [
+        'Accesible: carrito',
+        'Nombre del panel del carrito para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the cart drawer.',
+    }),
+    clearLabel: text({
+      es: ['Vaciar', 'Texto del botón que vacía el carrito.'],
+      en: 'Label of the button that empties the cart.',
+    }),
+    ariaClear: text({
+      es: [
+        'Accesible: vaciar',
+        'Nombre del botón de vaciar el carrito para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the empty-cart button.',
+    }),
+    ariaClose: text({
+      es: [
+        'Accesible: cerrar el carrito',
+        'Nombre del botón de cerrar el carrito para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the close button.',
+    }),
+    ariaRemove: text({
+      es: [
+        'Accesible: quitar',
+        'Nombre del botón de quitar una línea, para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
+      ],
+      en: 'Screen-reader name of the remove button of a line. Placeholder: {title}.',
+    }),
+    ariaDecrease: text({
+      es: [
+        'Accesible: restar',
+        'Nombre del botón menos de una línea, para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the minus button of a line.',
+    }),
+    ariaIncrease: text({
+      es: [
+        'Accesible: sumar',
+        'Nombre del botón más de una línea, para lectores de pantalla.',
+      ],
+      en: 'Screen-reader name of the plus button of a line.',
+    }),
+    emptyLine1: text({
+      es: ['Carrito vacío (línea 1)', 'Primera línea del carrito vacío.'],
+      en: 'First line of an empty cart.',
+    }),
+    emptyLine2: text({
+      es: [
+        'Carrito vacío (línea 2)',
+        'Segunda línea del carrito vacío. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis.',
+      ],
+      en: 'Second line of an empty cart. Placeholder: {threshold}.',
+    }),
+    freeShippingDone: text({
+      es: [
+        'Envío gratis (barra)',
+        'Barra de envío gratis cuando el subtotal llega al mínimo.',
+      ],
+      en: 'Free-shipping bar once the subtotal reaches the threshold.',
+    }),
+    freeShippingRemaining: text({
+      es: [
+        'Faltan para envío gratis',
+        'Barra de envío gratis cuando el subtotal no llega al mínimo; debe ser corta, porque en el teléfono comparte una línea con la barra. Conserva {remaining}: el sitio lo reemplaza por el dinero que falta.',
+      ],
+      en: 'Free-shipping bar below the threshold, short enough to share one line with the bar on a phone. Placeholder: {remaining}, the money still missing.',
+    }),
+    unitPriceLabel: text({
+      es: [
+        'Precio por unidad',
+        'Precio de una unidad, que se muestra tras el nombre de una línea con dos o más unidades, y solo cuando cabe en la última línea del nombre. Conserva {price}: el sitio lo reemplaza por el precio, p. ej. $24.99.',
+      ],
+      en: "Price of one unit, shown after the name of a line with two or more units, and only when it fits on the name's last line. Placeholder: {price}, for example $24.99.",
+    }),
+    showSubtotal: t(z.boolean(), {
+      es: [
+        'Mostrar subtotal',
+        'Muestra la fila Subtotal sobre Envío y Total. Apagado por defecto: el envío no se suma, así que el Total es el mismo monto.',
+      ],
+      en: 'Show the Subtotal row above Shipping and Total. Off by default: shipping is not added, so the Total is the same amount.',
+    }),
+    showPaymentNote: t(z.boolean(), {
+      es: [
+        'Mostrar nota de pago',
+        'Muestra la nota de pago justo bajo el Total (no en la pantalla de pedido enviado).',
+      ],
+      en: 'Show the payment note right under the Total (not on the sent screen).',
+    }),
+    subtotalLabel: text({
+      es: ['Subtotal', 'Texto de la fila del subtotal.'],
+      en: 'Label of the subtotal.',
+    }),
+    shippingLabel: text({
+      es: ['Envío', 'Texto de la fila del envío.'],
+      en: 'Label of the shipping row.',
+    }),
+    shippingFreeValue: text({
+      es: [
+        'Envío: gratis',
+        'Valor de la fila del envío cuando el subtotal llega al mínimo.',
+      ],
+      en: 'Shipping value from the threshold on.',
+    }),
+    shippingPendingValue: text({
+      es: [
+        'Envío: pendiente',
+        'Valor de la fila del envío cuando el subtotal no llega al mínimo.',
+      ],
+      en: 'Shipping value below the threshold.',
+    }),
+    totalLabel: text({
+      es: ['Total', 'Texto de la fila del total.'],
+      en: 'Label of the total.',
+    }),
+    checkoutLabel: text({
+      es: [
+        'Botón finalizar compra',
+        'Texto del botón de finalizar la compra (WhatsApp).',
+      ],
+      en: 'Label of the checkout button (WhatsApp).',
+    }),
+    continueLabel: text({
+      es: [
+        'Seguir comprando',
+        'Texto del botón que cierra el carrito para seguir comprando.',
+      ],
+      en: 'Label of the button that closes the cart and keeps shopping.',
+    }),
+    paymentNote: text({
+      es: [
+        'Nota de pago',
+        'Nota de pago bajo el Total, en letra pequeña. Se muestra cuando "Mostrar nota de pago" está encendido. Conserva {surcharge}: el sitio lo reemplaza por el recargo con tarjeta, en porcentaje.',
+      ],
+      en: 'Payment note under the Total, in small print. Shown when showPaymentNote is on. Placeholder: {surcharge}, the card surcharge in percent.',
+    }),
+    checkoutPreparing: text({
+      es: [
+        'Preparando pago',
+        'Texto del botón mientras carga un pago externo.',
+      ],
+      en: 'Button text while a hosted checkout loads.',
+    }),
+    checkoutFailedPrefix: text({
+      es: [
+        'Prefijo de error',
+        'Texto que va antes del error cuando falla el pago.',
+      ],
+      en: 'Text before the error when the checkout fails.',
+    }),
+    checkoutUnavailable: text({
+      es: ['Sin checkout', 'Mensaje cuando no hay un pago conectado.'],
+      en: 'Message when no checkout is connected.',
+    }),
+    sentTitle: text({
+      es: [
+        'Pedido enviado: título',
+        'Título del carrito una vez que el pedido se envió por WhatsApp.',
+      ],
+      en: 'Title shown in the cart once the order has been sent to WhatsApp.',
+    }),
+    sentSummaryMore: text({
+      es: [
+        'Pedido enviado: y N más',
+        'Línea bajo las tres primeras del resumen del pedido enviado, cuando el pedido tiene más líneas. Conserva {count}: el sitio lo reemplaza por cuántas líneas no se listan.',
+      ],
+      en: 'Line under the first three lines of the sent order summary when the order has more lines. Placeholder: {count}, how many lines are not listed.',
+    }),
+    sentBody: text({
+      es: [
+        'Pedido enviado: texto',
+        'Texto bajo el resumen del pedido, una vez enviado por WhatsApp.',
+      ],
+      en: 'Text under the order summary once the order has been sent to WhatsApp.',
+    }),
+    sentReopenLabel: text({
+      es: [
+        'Abrir WhatsApp de nuevo',
+        'Texto del botón que abre WhatsApp otra vez con el mismo mensaje del pedido.',
+      ],
+      en: 'Label of the button that opens WhatsApp again with the same order message.',
+    }),
+    sentRestoreLabel: text({
+      es: [
+        'Recuperar mi carrito',
+        'Texto del enlace pequeño que devuelve el pedido enviado al carrito.',
+      ],
+      en: 'Label of the small link that puts the sent order back in the cart.',
+    }),
+    ordersHeading: text({
+      es: [
+        'Pedidos anteriores',
+        'Título pequeño sobre la tabla de pedidos anteriores bajo los botones del carrito (los tres más nuevos, cada uno 24 horas; en la pantalla de enviado no aparece el pedido que se acaba de enviar).',
+      ],
+      en: 'Small heading above the table of earlier orders under the cart buttons (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed).',
+    }),
+    orderStatusLabel: text({
+      es: [
+        'Consultar pedido',
+        'Texto del enlace de cada fila de pedidos anteriores: abre WhatsApp con un mensaje que pregunta por ese pedido.',
+      ],
+      en: 'Label of the link on each row of the earlier orders that opens WhatsApp with a message asking about that order.',
+    }),
+    ariaOrderStatus: text({
+      es: [
+        'Consultar pedido por WhatsApp',
+        'Nombre del enlace de cada fila de pedido para lectores de pantalla. Conserva {ref}: el sitio lo reemplaza por la referencia del pedido.',
+      ],
+      en: 'Accessible name of each order-row link. Placeholder: {ref}, the order reference.',
+    }),
+    moreOrdersLabel: text({
+      es: [
+        'Ver más pedidos',
+        'Botón que lista las filas ocultas de pedidos anteriores. Conserva {count}: el sitio lo reemplaza por cuántas hay.',
+      ],
+      en: 'Button that lists the rows of the earlier orders that are hidden. Placeholder: {count}, how many there are.',
+    }),
+    fewerOrdersLabel: text({
+      es: ['Ver menos pedidos', 'Botón que vuelve a ocultar esas filas.'],
+      en: 'Button that hides those rows again.',
+    }),
+  });
+};

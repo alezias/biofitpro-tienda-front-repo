@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { undescribedFields } from '../../pages/shared';
+import type { Settings } from '../schema';
+import { announcementSchema } from './announcement';
+
+const makeAnnouncement = (): Settings<'announcement'> => ({
+  kind: 'announcement',
+  text: 'Envío *GRATIS* en compras desde {threshold} · Entrega el mismo día en Quito',
+  phoneText: 'Envío *GRATIS* desde {threshold} · Mismo día en Quito',
+});
+
+describe('announcementSchema', () => {
+  it('parses a complete file without changing it', () => {
+    expect(announcementSchema().parse(makeAnnouncement())).toEqual(
+      makeAnnouncement(),
+    );
+  });
+
+  it('refuses a file that lacks any one of its keys, except the phone text', () => {
+    const data = makeAnnouncement();
+    const accepted = Object.keys(data).filter((key) => {
+      const file: Record<string, unknown> = { ...data };
+      delete file[key];
+      return announcementSchema().safeParse(file).success;
+    });
+    expect(accepted).toEqual(['phoneText']);
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+  ])('accepts an announcement whose phone text is %s', (_, phoneText) => {
+    expect(
+      announcementSchema().safeParse({ ...makeAnnouncement(), phoneText })
+        .success,
+    ).toBe(true);
+  });
+
+  it('refuses an empty text', () => {
+    expect(
+      announcementSchema().safeParse({ ...makeAnnouncement(), text: '' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('describes every field', () => {
+    expect(undescribedFields(announcementSchema())).toEqual([]);
+    expect(undescribedFields(announcementSchema('en'), false)).toEqual([]);
+  });
+
+  it('labels a field in the language it is built for', () => {
+    expect(announcementSchema().shape.text.meta()).toEqual({
+      title: 'Anuncio',
+      description:
+        'Texto de la barra sobre el encabezado. *palabra* se pinta con el color de acento. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis.',
+    });
+    expect(announcementSchema('en').shape.text.meta()).toEqual({
+      description:
+        'Text of the bar above the header. *word* is drawn in the accent color. Placeholder: {threshold}.',
+    });
+  });
+});
