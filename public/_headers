@@ -1,0 +1,18 @@
+# Cache rules for the store's static files. Every rule whose pattern matches a path applies, and two rules that set
+# the same header on one path are joined, so the patterns below are written not to overlap: each file matches one rule.
+
+# Build output. Astro puts a hash in each file name, so a name changes whenever its content does.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Font files keep their names, so they are cached for 30 days but can still be revalidated (not immutable).
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+# HTML must stay revalidating: editors' publishes go live at once, so a cached page would show the old copy. The
+# pattern is "/" and "/*/" (every page path ends in a slash), not "/*": "/*" would also match the files above and
+# join its Cache-Control to theirs.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/*/
+  Cache-Control: public, max-age=0, must-revalidate

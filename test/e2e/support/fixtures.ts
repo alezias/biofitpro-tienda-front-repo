@@ -14,7 +14,7 @@ export interface Traffic {
   appSchemes: string[];
 }
 
-const WHATSAPP_HOSTS = ['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'];
+export const WHATSAPP_HOSTS = ['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'];
 /** The schemes a page uses on its own; any other can open an app or leave the machine. */
 const PAGE_SCHEMES = ['http:', 'https:', 'data:', 'blob:', 'about:'];
 
