@@ -10,7 +10,7 @@
 | Business phone | `store.yaml` `phone` (required) | the Teléfono card (`tel:` link and displayed number), the footer if it shows a phone, the structured data `telephone` |
 | WhatsApp order number | `whatsapp.yaml` `phone` (optional); empty or missing means the store's phone | the WhatsApp card, `wa.me` links, the cart, the order messages |
 | Address, city, locality, country code, hours, social links, map | `store.yaml` | contact cards, "Cómo llegar", structured data, social cards |
-| City in prose | placeholder `{city}` (`store.locality`, else `store.city`) | `site.yaml` description and share-image alt, `contacts.yaml` description and map fallback |
+| City in prose | placeholder `{city}` (`store.city`, the city line as the site shows it, "Quito, Ecuador"; built this way because `locality` does not change what the site shows and would drop ", Ecuador" from the copy) | `site.yaml` description and share-image alt, `contacts.yaml` description and map fallback |
 | Web app manifest | generated from `site` and `store` settings | the browser's install prompt |
 
 The delivery promises ("Mismo día en Quito") stay as prose: they are a delivery policy, not the address.
