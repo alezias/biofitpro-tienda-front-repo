@@ -188,28 +188,28 @@
     },
     "internal/Roles/Architect.md": {
       "source": "internal/Roles/Architect.md",
-      "owner": "seed",
-      "sha256": "8f266e521553e4011e77418f82fbf2edfbd94611c6abb9ebad22d9c8421e5472"
+      "owner": "template",
+      "sha256": "941f7a2fa911e7a224683af4cacdd7ad062902520f98f1d3ab9d7d7361540fb9"
     },
     "internal/Roles/Builder.md": {
       "source": "internal/Roles/Builder.md",
-      "owner": "seed",
-      "sha256": "56483e0efcdc6896e3f6e619576ce21eeda487232c959ed0771eaeb8e0b0406e"
+      "owner": "template",
+      "sha256": "df63c25c523da42b9e29ad8a392a668046646940240f458b267e27e7bc52dcb4"
     },
     "internal/Roles/Foundation.md": {
       "source": "internal/Roles/Foundation.md",
-      "owner": "seed",
-      "sha256": "0a6f6f84bc518e0c2550f6ff8aa0d251e4a2101f78ee716a38bf917cb40fdad4"
+      "owner": "template",
+      "sha256": "bc8c23ff2b3638fc50350616e6dff638d7f02b7e8f29449da015f32c276934b7"
     },
     "internal/Roles/Lead.md": {
       "source": "internal/Roles/Lead.md",
-      "owner": "seed",
-      "sha256": "b627ac05ec1f374b106db291ec5d7ed5fcb544715fdc7e2060e8688c0aea88dc"
+      "owner": "template",
+      "sha256": "5e85ef405ecd682f78f7725026bc9326af3b33eda8ab41065d2222f5ad5414a3"
     },
     "internal/Roles/Reviewer.md": {
       "source": "internal/Roles/Reviewer.md",
-      "owner": "seed",
-      "sha256": "d9c88aafe37707d1a8ee6420fc45cdfd43c95fee92ee9abdf956977014c61a94"
+      "owner": "template",
+      "sha256": "f9d41483d4c686600261bd2bb683be02b1ae8b390a53c3d0c43c47ffb81860b7"
     },
     "internal/Workplans/WORKPLAN-TEMPLATE.md": {
       "source": "internal/Workplans/WORKPLAN-TEMPLATE.md",

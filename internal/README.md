@@ -48,7 +48,7 @@ The rules every phase follows are in [WORKING-RULES.md](WORKING-RULES.md); DevTe
 
 ## 3. Models
 
-The Lead picks the model of each builder by complexity; the rule the user set is in `Roles/Lead.md`, section 2 (low: Deepseek 4.1 Flash Free on high; standard: Claude Haiku 5.5 on xhigh; high: Claude Sonnet 5.5 on high). Reviews and audits use the Reviewer and Architect threads.
+The Lead picks the model of each builder by complexity; the rule the user set is in `Roles/local/Lead.md` ("Builder model") (low: Deepseek 4.1 Flash Free on high; standard: Claude Haiku 5.5 on xhigh; high: Claude Sonnet 5.5 on high). Reviews and audits use the Reviewer and Architect threads.
 
 ## 4. Environment notes
 
