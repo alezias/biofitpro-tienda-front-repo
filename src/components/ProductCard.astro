@@ -47,6 +47,7 @@ const cartLine = JSON.stringify({
   title: product.title,
   // An empty title is the default variant's: the cart and the message show no variant for it.
   variantTitle: firstAvailable?.title ?? '',
+  size: product.size,
   image: img && { src: img.src, alt: img.alt },
   price: product.price,
   quantity: 1,

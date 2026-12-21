@@ -550,8 +550,9 @@ The home and contact pages also describe the store to search engines and maps as
 | `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
 | `ariaRemove` | text | Screen-reader name of the remove button of a line. Placeholder: `{title}`. | Accesible: quitar |
 | `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. | Accesible: cantidad |
-| `emptyLine1` | text | First line of an empty cart. | Carrito vacío (línea 1) |
-| `emptyLine2` | text | Second line of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (línea 2) |
+| `emptyLine1` | text | Heading of an empty cart, under the icon. | Carrito vacío (título) |
+| `emptyLine2` | text | Line under the heading of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (envío gratis) |
+| `emptyButtonLabel` | text | Label of the button of an empty cart that goes to the shop. The first four categories show under it as chips. | Carrito vacío (botón) |
 | `freeShippingDone` | text | Free-shipping bar once the subtotal reaches the threshold. | Envío gratis (barra) |
 | `freeShippingRemaining` | text | Free-shipping bar below the threshold; keep it short, it shares one line with the bar on a phone. Placeholder: `{remaining}`, the money still missing. | Faltan para envío gratis |
 | `unitPriceLabel` | text | Price of one unit, shown lighter after the name of a line with two or more units, only when it fits on the name's last line (measured in the browser; otherwise it is left out). Placeholder: `{price}`, for example `$24.99`. | Precio por unidad |
@@ -571,11 +572,9 @@ The home and contact pages also describe the store to search engines and maps as
 | `sentBody` | text | Text under the order summary once the order has been sent. | Pedido enviado: texto |
 | `sentReopenLabel` | text | Label of the button that opens WhatsApp again with the same order message. | Abrir WhatsApp de nuevo |
 | `sentRestoreLabel` | text | Label of the small link, directly under the sent text, that puts the sent order back in the cart. | Recuperar mi carrito |
-| `ordersHeading` | text | Small heading above the table of earlier orders under the cart buttons. The table lists the newest three orders (each kept 24 hours), one row each with the reference, the time and the status link; on the sent screen the order just sent is not listed. | Pedidos anteriores |
+| `ordersHeading` | text | Text of the one row, a button, that opens the table of earlier orders under the cart buttons; the table is closed when the cart opens. The table lists the newest three orders (each kept 24 hours), one row each with the reference, the time and the status link; on the sent screen the order just sent is not listed. Placeholder: `{count}`, how many orders there are. | Pedidos anteriores |
 | `orderStatusLabel` | text | Label of the link on each row of the earlier orders; it opens WhatsApp with a message that asks about that order and says it is not a new one. | Consultar pedido |
 | `ariaOrderStatus` | text | Accessible name of each order-row link. Placeholder: `{ref}`, the order reference. | Consultar pedido por WhatsApp |
-| `moreOrdersLabel` | text | Toggle at the right of the heading (only with two or more rows) that lists the hidden rows; the table starts with one row. Placeholder: `{count}`, how many there are. | Ver más pedidos |
-| `fewerOrdersLabel` | text | Toggle that hides those rows again. | Ver menos pedidos |
 
 ### `product-card.yaml` (`kind: "product-card"`): the product card
 

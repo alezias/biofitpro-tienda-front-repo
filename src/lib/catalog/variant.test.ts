@@ -137,6 +137,19 @@ describe('orderProductOf', () => {
     });
   });
 
+  it('carries the size as printed, and none when the product has no size', () => {
+    const base = {
+      handle: 'x',
+      title: 'X',
+      sku: 'S',
+      images: [],
+      variants: [],
+    };
+    const sized = { ...base, size: '4 lb' } as unknown as Product;
+    expect(orderProductOf(sized).size).toBe('4 lb');
+    expect(orderProductOf(base as unknown as Product).size).toBeUndefined();
+  });
+
   it('has no image when the product has none', () => {
     const product = {
       handle: 'x',
@@ -162,6 +175,14 @@ describe('productCartLine', () => {
       price: { amount: 45, currency: 'USD' },
       quantity: 2,
     });
+  });
+
+  it('puts the product size on the line, and leaves it out without one', () => {
+    const product = { ...makeOrderProduct([makeVariant()]), size: '4 lb' };
+    expect(productCartLine(product, makeVariant(), 1).size).toBe('4 lb');
+    expect(
+      productCartLine(makeOrderProduct([makeVariant()]), makeVariant(), 1).size,
+    ).toBeUndefined();
   });
 
   it('keeps the quantity within the line limits', () => {

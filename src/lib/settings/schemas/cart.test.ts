@@ -13,8 +13,9 @@ const makeCart = (): Settings<'cart'> => ({
   ariaRemove: 'Quitar {title} del carrito',
   ariaDecrease: 'Reducir cantidad',
   ariaIncrease: 'Aumentar cantidad',
-  emptyLine1: 'Tu carrito está vacío.',
-  emptyLine2: 'Envío gratis desde {threshold}.',
+  emptyLine1: 'Tu carrito está vacío',
+  emptyLine2: 'Envío gratis desde {threshold}',
+  emptyButtonLabel: 'Ver productos',
   freeShippingDone: '¡Genial! Tu envío es gratis',
   freeShippingRemaining: 'Faltan {remaining} para envío gratis',
   unitPriceLabel: '{price} c/u',
@@ -37,11 +38,9 @@ const makeCart = (): Settings<'cart'> => ({
   sentBody: 'Por WhatsApp te confirmamos stock, envío y pago.',
   sentReopenLabel: 'Abrir WhatsApp de nuevo',
   sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
-  ordersHeading: 'Pedidos anteriores',
+  ordersHeading: 'Pedidos anteriores ({count})',
   orderStatusLabel: 'Consultar pedido',
   ariaOrderStatus: 'Consultar pedido {ref} por WhatsApp',
-  moreOrdersLabel: 'Ver {count} más',
-  fewerOrdersLabel: 'Ver menos',
 });
 
 /** A copy of a file without one key, as a file that lacks it would parse. */
@@ -76,11 +75,10 @@ describe('cartSchema', () => {
     'sentBody',
     'sentReopenLabel',
     'sentRestoreLabel',
+    'emptyButtonLabel',
     'ordersHeading',
     'orderStatusLabel',
     'ariaOrderStatus',
-    'moreOrdersLabel',
-    'fewerOrdersLabel',
     'unitPriceLabel',
   ])('requires a cart %s that is not empty', (key) => {
     expect(cartSchema().safeParse({ ...makeCart(), [key]: '' }).success).toBe(
