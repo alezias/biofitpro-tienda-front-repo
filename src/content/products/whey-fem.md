@@ -38,7 +38,7 @@ benefits:
   - "Contribuye a la saciedad y control de peso."
 includes: []
 isCombo: false
-featured: false
+featured: true
 variantKind: "flavor"
 catalogPage: 3
 ---
