@@ -23,7 +23,7 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 | Reveal pre-hide | `REVEAL_PREHIDE_SCRIPT` in `src/lib/ui/reveal.ts` (inline in the head of `src/layouts/Layout.astro`); the `js-reveal` rules in `src/styles/global.css` | `js-reveal` on `<html>`, set only when scripting runs, motion is allowed and `IntersectionObserver` exists; it hides the reveal targets from the first paint, and the reveal script (or a 3 s timer) removes it; `@media print` shows every target |
 | Dark switch | `THEME_KEY` in `src/lib/ui/theme.ts`; the script in the head of `src/layouts/Layout.astro` | `dark` on `<html>`, read from localStorage before the first paint |
 
-The source of the BioFitPro look is `docs/handoff/design-system/biofitpro-theme.css`. The `@theme` and `.dark` blocks of `global.css` hold the same values in a different format, plus one rule: `.dark img` dims images slightly.
+The BioFitPro look comes from the owner's design system. The `@theme` and `.dark` blocks of `global.css` hold the same values in a different format, plus one rule: `.dark img` dims images slightly.
 
 ### Colors for one state
 

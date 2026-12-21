@@ -29,7 +29,7 @@
     "typecheck": "astro sync && tsc --noEmit && tsc -p tooling/tsconfig.scripts.json",
     "lint:astro": "eslint --no-error-on-unmatched-pattern \"src/**/*.astro\""
   },
-  "license": "MIT",
+  "license": "UNLICENSED",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/alezias/biofitpro-tienda-front-repo.git"

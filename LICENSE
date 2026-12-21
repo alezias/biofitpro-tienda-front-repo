@@ -1,3 +1,25 @@
+Copyright (c) 2026 Alezias LLC. All rights reserved.
+
+This software and its associated documentation, content, images and data (the
+"Software") are proprietary and confidential. No part of the Software may be
+copied, modified, merged, published, distributed, sublicensed, sold, or used to
+create derivative works, in whole or in part, without the prior written
+permission of Alezias LLC.
+
+Viewing this repository does not grant any license or right to use the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL ALEZIAS LLC BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+----------------------------------------------------------------------------
+Third-party notice
+
+Parts of this project derive from the astro-njx-store-template, which is
+licensed under the MIT License:
+
 MIT License
 
 Copyright (c) 2026 njbSaab

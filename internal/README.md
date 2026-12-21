@@ -2,7 +2,7 @@
 
 Start here. This page maps the internal documents, says which one is the authority, and holds the working rules that apply to every phase. Public docs (how to develop, the quality gates, the CI) are in `docs/`; this folder holds planning, designs, work plans, roles and handoffs.
 
-**Where this folder lives.** It is tracked in the project repo. A push that changes only `internal/` may go straight to `main` (the `pre-push` hook allows it); anything else goes through a pull request. To make it private before a public launch, see "Making this record private" below.
+**Where this folder lives.** Since 2026-12-21 it is its own private repo, `alezias/biofitpro-tienda-front-internal`, cloned into `internal/` of the project checkout (git-ignored in the project repo, so it never reaches the public one). Commit and push it from inside `internal/`; it has its own `main`. Two folders came over from the project repo then: `Client-handoff/` (the design and page inputs that were `docs/handoff/`, except `catalog/`, which the import script reads and stays public) and `Designs/BUILD-BRIEF.md` (was `docs/BUILD-BRIEF.md`). Older notes may still cite the old paths.
 
 ## 1. Document map
 
