@@ -34,7 +34,7 @@ Many surviving mutants are in code whose effect the test cannot see.
 - Regexes and matchers: add near-miss negatives (one character off, the wrong extension, a missing anchor). More positive cases do not kill regex mutants.
 - Lookup tables and alias maps: use `it.each` over the whole table, not one sample row.
 - Limits: test every value from 0 to the limit, and one past it.
-- Outside keys: include `__proto__`, `constructor` and `toString` as inputs wherever a key comes from content, config or a request. See [implementation.md](implementation.md) section 1.
+- Outside keys: include `__proto__`, `constructor` and `toString` as inputs wherever a key comes from content, config or a request. See [implementation.md](implementation.md), "Treat every key from content, config or a request as hostile".
 
 ## 5. Dependencies, stubs and fakes
 
@@ -51,7 +51,7 @@ A file can score well only through other files' tests and still have no direct t
 
 ## 7. UI, end-to-end and browser tests
 
-- Test logic in plain modules first (implementation.md section 5). Component tests come second, and one test file per component is still the rule.
+- Test logic in plain modules first (implementation.md, "Write code whose behaviour can be observed"). Component tests come second, and one test file per component is still the rule.
 - DOM tests run under happy-dom, set per file with `// @vitest-environment happy-dom` on the first line.
 - End-to-end and browser suites (Playwright, or Vitest browser mode) cover what only a real browser shows: hydration of islands, routing, focus and keyboard paths, layout breakpoints. Keep them few and stable: each one is slow, and a flaky one is worse than none.
 - A flaky test is a bug. Re-run once; a second failure is real. Never add a retry or a longer timeout without finding the cause.
@@ -73,6 +73,13 @@ Stryker runs in CI, not in your task. See [ci-pipeline.md](ci-pipeline.md). The 
 ## 9. Agent and shell notes
 
 - Do not run the full Vitest suite or `npm run check` in agent sessions. Run only the test files for the code you changed.
+- **The local ladder.** Climb only as far as the change needs.
+  - Unit tests: the test files of the changed code, or `npx vitest related <changed files> --run`. Never the whole unit suite.
+  - End-to-end and browser tests: only the specs the brief names and the specs of the feature you changed. Never the whole suite locally; CI runs it on every push. The exception is reproducing a failure that only CI shows, and then only the failing spec.
+  - Flakes: at most 10 serial local runs of one spec, then report what you saw. For a larger count, run the spec in parallel on CI.
+  - Slow measurements (timing, memory) only for a task on the code they guard. Any other task writes "not run: off the hot path".
+  - A brief names the targeted specs and whether mutation applies; if it does not, ask the Lead.
+- **Never wait with a fixed `sleep N`.** It overshoots, and the dead time adds up (one project measured 47 to 75 minutes of a 2 to 3 hour task). Start a long command in the background and wait for its exit notice; if you must poll, wait for an end marker with an overall timeout: `until grep -q '<end marker>' out.txt; do sleep 15; done`. Start the next independent job while it runs.
 - `node -e` and heredocs mangle `\n` and backslashes. Use the Edit or Write tools to change test files, and use absolute paths.
 
 ## Checklist for a new test file

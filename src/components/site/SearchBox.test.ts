@@ -17,6 +17,7 @@ const SEARCH = {
   popular: ['proteína', 'creatina'],
   emptyText: 'Nada para «{q}»',
   resultCount: { one: '{n} resultado', many: '{n} resultados' },
+  viewAllBaseLabel: 'Ver todos',
   viewAllLabel: 'Ver todos ({n})',
   minCharsHint: 'Escribe {min} letras',
 };

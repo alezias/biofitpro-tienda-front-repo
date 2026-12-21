@@ -1,10 +1,10 @@
 # CI. The three jobs run side by side, so a push is green after the slowest one.
-#   fast           `npm run check:astro` (the .astro files), then `npm run check -- --fast`: the steps of check.fast in
-#                  tooling/project.config.ts. Required.
+#   fast           `npm run check -- --fast`: the steps of check.fast in tooling/project.config.ts. Required.
 #   e2e            `node scripts/check.ts --e2e-only`: the steps of check.e2e. Required once the project has e2e tests;
 #                  until then it finds nothing to run and passes.
 #   mutation-diff  Stryker on the source files the branch changed (mutation.level diff or full). Advisory: read it
-#                  before hand-over. With level off it passes at once. Pull requests and manual runs only, not pushes to main.
+#                  before hand-over. With level off it passes at once. Pull requests and manual runs only, not pushes to main:
+#                  the pull request already scored the same files.
 # Read-only token, no secret. docs/development/ci-pipeline.md explains each job and how to read it.
 name: CI
 
@@ -13,7 +13,9 @@ on:
     branches: [main]
     # A push that changes only notes (internal/, or docs/ except what a check reads) runs nothing. The patterns
     # apply in order: everything, minus the notes, plus the docs files that checks read (decisions.md for the
-    # comment-id check, handoff/catalog/ for the catalog import tests); dot-paths such as .github/ are listed so they always count. A pull request always runs in full.
+    # comment-id check, handoff/catalog/ for the catalog import tests). Dot-paths such as .github/ are listed so they
+    # always count. A pull request always runs in full. If a check of yours reads another docs file, upstream the
+    # pattern to DevTemplate (this file is template-owned).
     paths:
       - '**'
       - '.*'
@@ -85,8 +87,6 @@ jobs:
           git config --global user.email "ci@users.noreply.github.com"
       - name: Install dependencies
         run: npm ci
-      - name: Type-check the .astro files (astro check; too slow for the pre-commit hook)
-        run: npm run check:astro
       - name: Fast gates
         run: npm run check -- --fast
       - name: Upload coverage report
@@ -135,10 +135,9 @@ jobs:
   mutation-diff:
     # Stryker on the source files this branch changed (against origin/main). Fails when the changed set scores under 75,
     # or a file under 80 unless tooling/mutation-waivers.json lowers its floor. Advisory, not a required check: read it
-    # before hand-over. The `no-mutation` label skips it (docs/development/ci-pipeline.md says when that is allowed).
+    # before hand-over. Not on a push to main: the pull request already scored the same files; start it by hand (this
+    # workflow, or mutation-branch.yml) when you want a run on main. The `no-mutation` label skips it (docs/development/ci-pipeline.md says when that is allowed).
     name: mutation on changed files
-    # Not on a push to main: the pull request already scored the same files. Start it by hand (this workflow,
-    # or mutation-branch.yml) when you want a run on main.
     if: github.event_name != 'push' && (github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'no-mutation'))
     runs-on: ubuntu-latest
     timeout-minutes: 240

@@ -68,7 +68,7 @@ const body = (prefix: string): string => `
   <div data-search-results hidden>
     <p data-search-count></p>
     <ul id="${prefix}-listbox" role="listbox" data-search-list></ul>
-    <a data-search-view-all href="/tienda/" hidden></a>
+    <a data-search-view-all href="/tienda/" hidden>Ver todos</a>
   </div>
   <template data-search-option>
     <li role="option" aria-selected="false">

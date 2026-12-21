@@ -13,6 +13,7 @@ const config: ProjectConfig = {
     fast: [
       { name: 'tsc', command: 'npm run typecheck' },
       { name: 'astro check', command: 'npm run check:astro' },
+      { name: 'eslint astro', command: 'npm run lint:astro' },
       { name: 'biome lint', command: 'npm run lint' },
       { name: 'biome format', command: 'npm run format:check' },
       { name: 'unit tests + coverage', command: 'npm run coverage' },

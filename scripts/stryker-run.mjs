@@ -5,8 +5,10 @@
 //   node scripts/stryker-run.mjs tooling/stryker/stryker.config.json --full [other Stryker options]
 // --full is the whole-repo run; it needs tooling/stryker/stryker.config.json and no --mutate.
 // Refuses a dirty tree and a run without --mutate or --full. Runs are always --force. Before and after the run
-// it compares the main checkout's branch, HEAD, refs, local config and root node_modules; if any
-// changed, nothing is copied back. Results go to reports/stryker-runs/<stamp>/, or to STRYKER_OUT
+// it compares the main checkout's branch, HEAD, refs, local config and root node_modules. A change of the
+// branch, HEAD, config or node_modules (a pull, a checkout, an install while the run is going) is named, nothing is
+// copied back, and the exit code is 75 so scripts/stryker-changed.ts runs the group again; a change of refs alone (a
+// branch made or deleted) is only noted. Branch tracking lines of the local config (branch.*) are not compared. Results go to reports/stryker-runs/<stamp>/, or to STRYKER_OUT
 // (a folder under reports/) when set: scripts/stryker-changed.ts sets it per group, with STRYKER_GROUP and
 // STRYKER_VITEST_CONFIG for tooling/stryker/stryker.group.config.mjs.
 import { spawn, spawnSync } from 'node:child_process';
@@ -25,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { linkModules, workspaceDirs } from './lib/link-modules.ts';
+import { compareSnapshots } from './lib/snapshot-diff.ts';
 
 const MAIN = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
 const WORKSPACES = workspaceDirs(MAIN);
@@ -77,7 +80,11 @@ function snapshot() {
       '--get',
       'core.hooksPath',
     ]).stdout.trim(),
-    localConfig: gitText(MAIN, ['config', '--local', '--list']),
+    // branch.<name>.* lines are tracking settings that a push, pull or branch deletion rewrites.
+    localConfig: gitText(MAIN, ['config', '--local', '--list'])
+      .split('\n')
+      .filter((line) => !line.startsWith('branch.'))
+      .join('\n'),
     nodeModules: readdirSync(join(MAIN, 'node_modules'))
       .filter((name) => !name.startsWith('.'))
       .sort()
@@ -85,8 +92,22 @@ function snapshot() {
   };
 }
 
-function changedFields(before, after) {
-  return Object.keys(before).filter((key) => before[key] !== after[key]);
+// A change of the main checkout that makes the run's results unusable. The exit code tells the caller to try again.
+const RETRY_EXIT = 75;
+
+class CheckoutChanged extends Error {}
+
+// Throws when the checkout changed in a way that matters; prints a note for a change that does not.
+function checkUnchanged(before, when) {
+  const { fatal, notes } = compareSnapshots(before, snapshot());
+  for (const note of notes)
+    console.log(
+      `stryker-run: note, the main checkout changed ${when}: ${note}`,
+    );
+  if (fatal.length > 0)
+    throw new CheckoutChanged(
+      `the main checkout changed ${when} (${fatal.join('; ')})`,
+    );
 }
 
 function within(path, dir) {
@@ -253,25 +274,15 @@ async function main() {
     guard();
     code = await runStryker(config, rest);
     if (interrupted) throw new Error('interrupted; nothing copied back');
-    const changed = changedFields(before, snapshot());
-    if (changed.length > 0) {
-      throw new Error(
-        `the main checkout changed during the run (${changed.join(', ')}); nothing copied back`,
-      );
-    }
+    checkUnchanged(before, 'during the run');
     run.exitCode = code;
     console.log(
       `stryker-run: reports in ${relative(MAIN, copyReports(run, out))}`,
     );
   } finally {
     if (existsSync(EXPORT)) removeOwn(EXPORT, realpathSync(EXPORT));
-    const changed = changedFields(before, snapshot());
-    if (changed.length > 0) {
-      // biome-ignore lint/correctness/noUnsafeFinally: the tripwire must fire even when the run threw; a changed main checkout is the failure that matters most.
-      throw new Error(
-        `the main checkout changed after cleanup (${changed.join(', ')})`,
-      );
-    }
+    // The tripwire fires even when the run threw: a changed main checkout is the failure that matters most.
+    checkUnchanged(before, 'after cleanup');
   }
   console.log(`stryker-run: Stryker exit code ${code}`);
   process.exitCode = code ?? 1;
@@ -279,5 +290,5 @@ async function main() {
 
 main().catch((error) => {
   console.error(`stryker-run: ${error.message}`);
-  process.exitCode = 1;
+  process.exitCode = error instanceof CheckoutChanged ? RETRY_EXIT : 1;
 });

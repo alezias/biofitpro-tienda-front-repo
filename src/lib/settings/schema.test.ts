@@ -184,6 +184,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     popular: ['proteína', 'creatina'],
     emptyText: 'No encontramos resultados para «{q}». Prueba con otra palabra.',
     resultCount: { one: '{n} resultado', many: '{n} resultados' },
+    viewAllBaseLabel: 'Ver todos los resultados',
     viewAllLabel: 'Ver todos los resultados ({n})',
     minCharsHint: 'Escribe al menos {min} letras',
   }),

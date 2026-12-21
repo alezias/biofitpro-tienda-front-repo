@@ -13,7 +13,8 @@
     "opensource": false,
     "repo": "alezias/biofitpro-tienda-front-repo",
     "node": "26",
-    "github": "private-free"
+    "github": "private-free",
+    "merge": "lead"
   },
   "files": {
     ".claude/settings.json": {
@@ -78,8 +79,8 @@
     },
     ".github/workflows/ci.yml": {
       "source": ".github/workflows/ci.yml",
-      "owner": "template",
-      "sha256": "0488cedadc52b418722cbd8760ae7b3c3890162772da1536387487e6096d3de5"
+      "owner": "seed",
+      "sha256": "ce93fb8c56efd95a157336b2095aea80a9a772104655c6b83f993b869d8de348"
     },
     ".github/workflows/macos.yml": {
       "source": ".github/workflows/macos.yml",
@@ -114,7 +115,7 @@
     "AGENTS.md": {
       "source": "AGENTS.md",
       "owner": "seed",
-      "sha256": "909ac7aed986370c3182508168fc9eb328333313cbe8e7b47ea5aa5e897b69a7"
+      "sha256": "b10e9361b5b4dd7c7bc4b6c277fc617bb825718886aa3fa1d59ccb28e70b2a8b"
     },
     "CLAUDE.md": {
       "source": "CLAUDE.md",
@@ -139,12 +140,12 @@
     "docs/development.md": {
       "source": "docs/development.md",
       "owner": "seed",
-      "sha256": "972ede3d35b8907804312d4eef191296d7581af774d5296fc928e012dcbb39dc"
+      "sha256": "f2b8bae874f21c1bfabd4ebe7675e3932faafa3defa4362ed81e8216b16503ae"
     },
     "docs/development/ci-pipeline.md": {
       "source": "docs/development/ci-pipeline.md",
       "owner": "seed",
-      "sha256": "7241625bac41cf3b8b2d78e01bb9c09641ece09e0aa2f9b5195f52245f307773"
+      "sha256": "c1dcae2998aedbea1c63377b0904509db21280e5ff057b121c832e8240258335"
     },
     "docs/development/implementation.md": {
       "source": "docs/development/implementation.md",
@@ -154,12 +155,12 @@
     "docs/development/quality-tooling.md": {
       "source": "docs/development/quality-tooling.md",
       "owner": "seed",
-      "sha256": "8ee9c0ab9426b6acaf34defcb40e1ca17e20d50409b8d1e284a528f4b025dd85"
+      "sha256": "c005f3d6b87b11ee768611849c02732f32ea24ca52cec7ae64514346ad0d254d"
     },
     "docs/development/testing.md": {
       "source": "docs/development/testing.md",
       "owner": "seed",
-      "sha256": "b54de11fca19647ce84011407eca5e33123cdb2b8c1db7edf3ed761542a3659a"
+      "sha256": "ca4fe79ad3c8f3f931ed770f2fb48954bca099781d75c37e059c0254eaea5808"
     },
     "internal/Designs/SYSTEM-DESIGN.md": {
       "source": "internal/Designs/SYSTEM-DESIGN.md",
@@ -184,42 +185,42 @@
     "internal/README.md": {
       "source": "internal/README.md",
       "owner": "seed",
-      "sha256": "62be0ef59bd819cb3de301c4d3b4ef83e1751b352b39a862ab44962950d3a3bc"
+      "sha256": "896b7cdfd17ae2516b1c090118f14fc6710761cded7e5b9b105754ceae6566b8"
     },
     "internal/Roles/Architect.md": {
       "source": "internal/Roles/Architect.md",
-      "owner": "seed",
-      "sha256": "8f266e521553e4011e77418f82fbf2edfbd94611c6abb9ebad22d9c8421e5472"
+      "owner": "template",
+      "sha256": "941f7a2fa911e7a224683af4cacdd7ad062902520f98f1d3ab9d7d7361540fb9"
     },
     "internal/Roles/Builder.md": {
       "source": "internal/Roles/Builder.md",
-      "owner": "seed",
-      "sha256": "56483e0efcdc6896e3f6e619576ce21eeda487232c959ed0771eaeb8e0b0406e"
+      "owner": "template",
+      "sha256": "64a18685edb8a3903dbc66a28aacd7762b69d8d366ad492319ff25df1fc456c2"
     },
     "internal/Roles/Foundation.md": {
       "source": "internal/Roles/Foundation.md",
-      "owner": "seed",
-      "sha256": "0a6f6f84bc518e0c2550f6ff8aa0d251e4a2101f78ee716a38bf917cb40fdad4"
+      "owner": "template",
+      "sha256": "ddfc688007488fad816f43709deee0ff537ebda2db9b3f49622591c1637cd3d3"
     },
     "internal/Roles/Lead.md": {
       "source": "internal/Roles/Lead.md",
-      "owner": "seed",
-      "sha256": "b627ac05ec1f374b106db291ec5d7ed5fcb544715fdc7e2060e8688c0aea88dc"
+      "owner": "template",
+      "sha256": "37465ed68fa3e53e060b4307bfcda58ee1a8fd9499797606aca7d880cddb8377"
     },
     "internal/Roles/Reviewer.md": {
       "source": "internal/Roles/Reviewer.md",
-      "owner": "seed",
-      "sha256": "d9c88aafe37707d1a8ee6420fc45cdfd43c95fee92ee9abdf956977014c61a94"
+      "owner": "template",
+      "sha256": "06746826511baa20db77c70ef6281630d06f29a1247a978394cf837a23de7ea7"
     },
     "internal/Workplans/WORKPLAN-TEMPLATE.md": {
       "source": "internal/Workplans/WORKPLAN-TEMPLATE.md",
       "owner": "seed",
-      "sha256": "73fad0156640bfba3c8e5651ee5dbffbce9f91c908a6c0fb079e9cd7b9597f59"
+      "sha256": "ac3daf54f1e5e5525bfff0e41a6da460d527c15a9ca32bcc6b61db13e3b28f0f"
     },
     "knip.json": {
       "source": "knip.json",
       "owner": "seed",
-      "sha256": "1403a623a76948a769db5abe831596ab7319ce2b40feea51a91d19d40a4ac11d"
+      "sha256": "e7967ff906278ded7fb80024119b52ca3e6a7f2dbfee0199c4fc02a139aa8a62"
     },
     "scripts/check-comment-ids.test.ts": {
       "source": "scripts/check-comment-ids.test.ts",
@@ -309,12 +310,12 @@
     "scripts/stryker-changed.ts": {
       "source": "scripts/stryker-changed.ts",
       "owner": "template",
-      "sha256": "b64eeaa1ca022f3a5afa53df91f18f911a2789b046a45a12e6b68e5df4a3226b"
+      "sha256": "5b89aee0ea0ff346506b2ea77ef89a9172ba6f10e11f3452ead7613637cfb743"
     },
     "scripts/stryker-run.mjs": {
       "source": "scripts/stryker-run.mjs",
       "owner": "template",
-      "sha256": "29f63131208150fce7cc29ebcdd92080136b6be7719894ec1eb01a7d1cdde273"
+      "sha256": "ed3be702f65dbf08ae39be3309e6c4051fc06af698ed44e06005f54dbe1b4fc3"
     },
     "scripts/stryker-summary.ts": {
       "source": "scripts/stryker-summary.ts",
@@ -359,7 +360,7 @@
     "tooling/project.config.ts": {
       "source": "tooling/project.config.ts",
       "owner": "seed",
-      "sha256": "c7007daa89bc99b3661891dd2473b340002a73c7c3f04e1e6ef8a9c126ea8735"
+      "sha256": "bddb64142df9d01cb10e1584fe722da697692696265dfbbde87d03c70e71c881"
     },
     "tooling/security/gitleaks.toml": {
       "source": "tooling/security/gitleaks.toml",
@@ -415,6 +416,51 @@
       "source": "gitignore.template",
       "owner": "seed",
       "sha256": "7f0d028b72671da35dcb4899beb3e7a9137462d7f23fe9d1e991e99b4fd45755"
+    },
+    "eslint.config.mjs": {
+      "source": "eslint.config.mjs",
+      "owner": "seed",
+      "sha256": "1303b12e2d48636edd15dff4b09a7400ff36f73005f29e01dc12ade3444af6f6"
+    },
+    "internal/Roles/local/Architect.md": {
+      "source": "internal/Roles/local/Architect.md",
+      "owner": "seed",
+      "sha256": "1c37705702dee291448186cd9a157ff71650995f32d5a6c7b14bb1577e8b8785"
+    },
+    "internal/Roles/local/Builder.md": {
+      "source": "internal/Roles/local/Builder.md",
+      "owner": "seed",
+      "sha256": "ac569849766a189760997bda5bba05c15ae7090d12b131088cae8c72538b8519"
+    },
+    "internal/Roles/local/Foundation.md": {
+      "source": "internal/Roles/local/Foundation.md",
+      "owner": "seed",
+      "sha256": "7e1dc4a8649404abafe94eadb0a34ddc4b84401d0bf4a336ad0d059ee66bce51"
+    },
+    "internal/Roles/local/Lead.md": {
+      "source": "internal/Roles/local/Lead.md",
+      "owner": "seed",
+      "sha256": "bc99fe0efbdd736d1be8ec58a68d00b81a9f72577b7138d601f6f6842f0c7570"
+    },
+    "internal/Roles/local/Reviewer.md": {
+      "source": "internal/Roles/local/Reviewer.md",
+      "owner": "seed",
+      "sha256": "f17e333cc3985ee59f5a3f834e3e720c9623f5654fcc3ea43ece931d328dee17"
+    },
+    "internal/WORKING-RULES.md": {
+      "source": "internal/WORKING-RULES.md",
+      "owner": "template",
+      "sha256": "fa051870629df4e7a8b939869604ead164a397f99d825e35c22cfa4534a4375d"
+    },
+    "scripts/lib/snapshot-diff.test.ts": {
+      "source": "scripts/lib/snapshot-diff.test.ts",
+      "owner": "template",
+      "sha256": "102cb1599a7e51f26b79b1d2cd68f4c28bfbc8def0039a6ecf9d3e3bef68dce5"
+    },
+    "scripts/lib/snapshot-diff.ts": {
+      "source": "scripts/lib/snapshot-diff.ts",
+      "owner": "template",
+      "sha256": "3b1fd4e05aa5808c53ff9eb6560d51f5e702a9a51580f429ad3c5a4b39412089"
     }
   }
 }
