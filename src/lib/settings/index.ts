@@ -15,7 +15,6 @@ import { type StoreValues, storeValues } from './values';
 import { resolveWhatsAppPhone } from './whatsapp-phone';
 
 export { fillStore, type StoreValues } from './values';
-export { resolveWhatsAppPhone } from './whatsapp-phone';
 
 /** Loads the settings of one group: src/content/settings/<kind>.yaml, whose `kind` must be <kind>. */
 export async function getSettings<K extends SettingsKind>(
