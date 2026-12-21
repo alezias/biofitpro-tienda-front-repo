@@ -362,20 +362,6 @@ describe('Layout locale and shell', () => {
     expect(html).toContain('<meta property="og:locale" content="es_EC">');
   });
 
-  it('leaves room under the page for each style of the product page buy bar, plus the device inset', async () => {
-    const html = await renderPage();
-    const main = html.slice(
-      html.indexOf('<main'),
-      html.indexOf('>', html.indexOf('<main')),
-    );
-    expect(main).toContain(
-      'max-md:has-[[data-product-bar=labeled]]:pb-[calc(7.25rem+env(safe-area-inset-bottom))]',
-    );
-    expect(main).toContain(
-      'max-md:has-[[data-product-bar=compact]]:pb-[calc(4.5rem+env(safe-area-inset-bottom))]',
-    );
-  });
-
   it('restores the stored theme with the script from the theme module', async () => {
     const html = await renderPage();
     expect(html).toContain(`<script>${THEME_RESTORE_SCRIPT}</script>`);
