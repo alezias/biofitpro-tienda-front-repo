@@ -16,6 +16,7 @@ const SEARCH = {
   popular: ['proteína', 'creatina'],
   emptyText: 'Nada para «{q}»',
   resultCount: { one: '{n} resultado', many: '{n} resultados' },
+  viewAllBaseLabel: 'Ver todos',
   viewAllLabel: 'Ver todos ({n})',
   minCharsHint: 'Escribe {min} letras',
 };
@@ -81,6 +82,15 @@ describe('SearchBody', () => {
       ).toHaveLength(1);
     }
     expect(idsOf(html)).toEqual(['shop-search-listbox']);
+  });
+
+  it('renders the "see all" link with its base label, which the script replaces by the text with the count', async () => {
+    const html = await render('x');
+    const link = html.match(/<a[^>]* data-search-view-all[^>]*>([^<]*)<\/a>/);
+    expect(link?.[1]).toBe('Ver todos');
+    expect(link?.[0]).toContain('href="/tienda/"');
+    expect(link?.[0]).toContain('hidden');
+    expect(html).not.toContain('{n}');
   });
 
   it('keeps the results to a column of 640 pixels, and the idle sections the full width', async () => {

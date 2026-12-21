@@ -83,6 +83,7 @@ describe('panelCopy', () => {
       popular: ['x'],
       emptyText: 'em {q}',
       resultCount: { one: '1 {n}', many: 'm {n}' },
+      viewAllBaseLabel: 'va',
       viewAllLabel: 'va {n}',
       minCharsHint: 'mc {min}',
     };
@@ -545,7 +546,7 @@ const PANEL_HTML = `
   <div data-search-results hidden>
     <p data-search-count></p>
     <ul role="listbox" data-search-list></ul>
-    <a data-search-view-all href="/tienda/" hidden></a>
+    <a data-search-view-all href="/tienda/" hidden>Ver todos</a>
   </div>
   ${TEMPLATE}
 </div>`;

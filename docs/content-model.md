@@ -591,6 +591,7 @@ The "Envío gratis" badge (`badges.envio`) appears on its own on products whose 
 | `emptyText` | text | Message when no product matches. Placeholder: `{q}`, the text the buyer typed, e.g. "No encontramos resultados para «{q}»." | Sin resultados |
 | `resultCount` | group | Result count in the heading of the results. Each has `one` and `many`; `{n}` becomes the number. | Conteo de resultados |
 | `resultCount.one`, `resultCount.many` | text | Text for exactly one, and for any other number, e.g. "{n} resultado" and "{n} resultados". | Uno, varios |
+| `viewAllBaseLabel` | text | Text of the link to the full list before the number of results is known. No placeholder: the site swaps it for `viewAllLabel` once there are results, e.g. "Ver todos los resultados". | Enlace: ver todos (sin cantidad) |
 | `viewAllLabel` | text | Link under the results to the full list. Placeholder: `{n}`, the number of results, e.g. "Ver todos los resultados ({n})". | Enlace: ver todos |
 | `minCharsHint` | text | Hint shown while fewer letters than the minimum are typed. Placeholder: `{min}`, the minimum, e.g. "Escribe al menos {min} letras". | Pista: escribe más letras |
 

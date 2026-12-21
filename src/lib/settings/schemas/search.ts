@@ -91,6 +91,13 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Result count in the heading of the results, e.g. "{n} resultados".',
     }),
+    viewAllBaseLabel: text({
+      es: [
+        'Enlace: ver todos (sin cantidad)',
+        'Texto del enlace hacia la lista completa antes de que se conozca la cantidad de resultados. No lleva {n}: el sitio lo reemplaza por el texto con cantidad en cuanto hay resultados.',
+      ],
+      en: 'Text of the link to the full list before the number of results is known. No placeholder: the site swaps it for the text with the count once there are results.',
+    }),
     viewAllLabel: text({
       es: [
         'Enlace: ver todos',
