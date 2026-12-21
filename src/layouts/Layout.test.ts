@@ -393,4 +393,20 @@ describe('Layout locale and shell', () => {
       '¡Hola Otra Tienda! Quiero hacer este pedido:',
     );
   });
+
+  it('keeps a preview build out of search engines, and a production build indexable', async () => {
+    const robots = /<meta name="robots" content="noindex"/;
+    vi.stubEnv('WORKERS_CI_BRANCH', 'staging');
+    expect(await renderPage()).toMatch(robots);
+    vi.stubEnv('WORKERS_CI_BRANCH', 'main');
+    expect(await renderPage()).not.toMatch(robots);
+    vi.unstubAllEnvs();
+  });
+
+  it('keeps a page that asks for noindex out of search engines in a production build', async () => {
+    vi.unstubAllEnvs();
+    expect(await renderPage({ noindex: true })).toMatch(
+      /<meta name="robots" content="noindex"/,
+    );
+  });
 });

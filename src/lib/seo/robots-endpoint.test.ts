@@ -1,5 +1,5 @@
 import type { APIContext } from 'astro';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../../pages/robots.txt';
 
 /** The route context with only the site address, which is all the endpoint reads. */
@@ -8,6 +8,10 @@ function contextFor(site: URL | undefined): APIContext {
 }
 
 describe('robots.txt endpoint', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('answers 200 with plain text that allows every page and names the sitemap', async () => {
     const res = await GET(contextFor(new URL('https://tienda.example')));
     expect(res.status).toBe(200);
@@ -21,5 +25,11 @@ describe('robots.txt endpoint', () => {
     expect(() => GET(contextFor(undefined))).toThrow(
       new Error('robots.txt needs the site address: set SITE_URL.'),
     );
+  });
+
+  it('disallows every page and names no sitemap in a preview build', async () => {
+    vi.stubEnv('WORKERS_CI_BRANCH', 'staging');
+    const res = await GET(contextFor(new URL('https://tienda.example')));
+    expect(await res.text()).toBe('User-agent: *\nDisallow: /\n');
   });
 });

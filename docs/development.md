@@ -52,6 +52,16 @@ When you change code, run the tests for that code, not the whole suite.
 
 Add one line here for every environment or framework surprise that cost more than a few minutes, with the fix.
 
+## Staging
+
+`staging` is a permanent branch that collects a wave of tasks so the whole wave can be tested on one preview before it goes live. Cloudflare builds it as a preview (a branch other than `main`), never on the live domain; a preview build writes `noindex` on every page and a `robots.txt` that disallows everything (`isPreviewBuild`, which reads `WORKERS_CI_BRANCH`).
+
+1. A task PR targets `staging` (`gh pr create --base staging`). The worktree is cut from `main`; if the task needs work already on `staging`, run `git rebase origin/staging` in the worktree first.
+2. Merge each cleared PR into `staging` and test the combined result on its preview link.
+3. Release with one PR from `staging` into `main` and a merge commit (the repo allows no other kind). Never rebase or force-push either branch; rulesets block it.
+4. Bring `staging` level again, without force: `git fetch origin && git switch staging && git merge --ff-only origin/main && git push`. A fix that went straight to `main` is merged into `staging` the same way before the next release.
+5. CI runs on every pull request, whatever its base. A push to `staging` runs nothing; to check the combined branch run `gh workflow run ci.yml --ref staging`. The mutation job of a PR into `staging` compares with `origin/main`, so it also scores the files of tasks already on `staging`.
+
 ## Worktrees
 
 One task, one branch `task/<id>-<slug>`, one worktree next to the repo (`../biofitpro-store-wt/<id>`), sharing the main checkout's packages through links. The main checkout stays on `main`.
