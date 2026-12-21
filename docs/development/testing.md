@@ -73,6 +73,13 @@ Stryker runs in CI, not in your task. See [ci-pipeline.md](ci-pipeline.md). The 
 ## 9. Agent and shell notes
 
 - Do not run the full Vitest suite or `npm run check` in agent sessions. Run only the test files for the code you changed.
+- **The local ladder.** Climb only as far as the change needs.
+  - Unit tests: the test files of the changed code, or `npx vitest related <changed files> --run`. Never the whole unit suite.
+  - End-to-end and browser tests: only the specs the brief names and the specs of the feature you changed. Never the whole suite locally; CI runs it on every push. The exception is reproducing a failure that only CI shows, and then only the failing spec.
+  - Flakes: at most 10 serial local runs of one spec, then report what you saw. For a larger count, run the spec in parallel on CI.
+  - Slow measurements (timing, memory) only for a task on the code they guard. Any other task writes "not run: off the hot path".
+  - A brief names the targeted specs and whether mutation applies; if it does not, ask the Lead.
+- **Never wait with a fixed `sleep N`.** It overshoots, and the dead time adds up (one project measured 47 to 75 minutes of a 2 to 3 hour task). Start a long command in the background and wait for its exit notice; if you must poll, wait for an end marker with an overall timeout: `until grep -q '<end marker>' out.txt; do sleep 15; done`. Start the next independent job while it runs.
 - `node -e` and heredocs mangle `\n` and backslashes. Use the Edit or Write tools to change test files, and use absolute paths.
 
 ## Checklist for a new test file

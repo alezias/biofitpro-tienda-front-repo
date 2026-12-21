@@ -13,6 +13,7 @@ Start here. This page maps the internal documents, says which one is the authori
    └─ Workplans/WORKPLAN-PHASE-<n>.md   steps and tasks of one phase, with each task's Result
 
  Roles/            what each agent role does and how roles hand work to each other
+                   (Roles/*.md and WORKING-RULES.md are managed by DevTemplate; Roles/local/ is ours)
  Guidelines/       internal how-tos (walkthroughs, visual checks, setup notes)
  Handoffs/         session handoffs (history; never edited afterwards)
  Historic/         closed plans and logs kept for the record
@@ -28,14 +29,14 @@ Start here. This page maps the internal documents, says which one is the authori
 | The design of one phase: contracts, flows, its own decisions | `PHASE-<n>-DESIGN.md` |
 | Steps, tasks, status, results of one phase | `WORKPLAN-PHASE-<n>.md` |
 | Work decided for a later phase, and known issues to carry | SYSTEM-DESIGN backlog, until that phase gets its plan |
-| Rules and commands for every phase | this file and the public `docs/development.md` |
+| Rules and commands for every phase | `WORKING-RULES.md`, this file (section 2) and the public `docs/development.md` |
 
 **Current phase:** 1, the storefront (`Designs/PHASE-1-DESIGN.md`, `Workplans/WORKPLAN-PHASE-1.md`), started 2026-12-16. As of 2026-12-18 waves 1 to 7 are merged (see the results table in the work plan); the CMS hookup (3.4a) and the deploy (3.5a) are open. Update this line when a phase opens or closes.
 
 ## 2. Working rules
 
-- **Roles.** A thread or agent whose name contains Lead, Architect, Reviewer, Foundation or Builder follows its file in [Roles/](Roles/).
-- **Ask before committing to `main`.** Finish, summarize, ask. The exception is a commit the user names in the same message, and internal-record changes that record work or decisions the user asked for (they go straight to `main`).
+The rules every phase follows are in [WORKING-RULES.md](WORKING-RULES.md); DevTemplate manages that file, so do not edit it. This project's own rules are below. They win where they differ.
+
 - **One branch per task, one worktree per branch.** A task lives on `task/<id>-<slug>`, cut from `main` (`npm run worktree -- new <id> <slug>`). Task ids look like `1.2a`; a follow-up gets a new id, never a suffix. Push the branch and open a pull request. The Lead merges a PR once the Reviewer has cleared it and the required checks are green on the last pushed commit; the user merges every PR that touches the cart or the checkout.
 - **Remove a worktree only with the script.** A linked worktree's `node_modules` holds junctions into the main checkout's, and `git worktree remove` (with or without `--force`) deletes through them: the shared packages are lost for every worktree (measured 2026-12-17, Git 2.53 on Windows). So:
   1. Stop what runs in the worktree (dev server, vitest, the builder's shell; finish or stop its thread).
@@ -43,13 +44,7 @@ Start here. This page maps the internal documents, says which one is the authori
   3. If the script stops partway (usually a locked file), fix the cause and run `remove` again; never fall back to git.
   4. Do not archive or delete a T3 thread whose worktree is still linked until step 2 is done.
   5. Check main afterwards: `node_modules/.bin/astro` exists and `npx astro --version` runs. Repair: `npm install --no-audit --no-fund` in the main checkout (`npm rebuild --ignore-scripts` is enough only when just `.bin` is missing).
-- **Push rarely.** 2 or 3 pushes per pull request; run the targeted tests first (`docs/development/ci-pipeline.md`, "How often to push").
-- **A task is not handed over while a check is red or pending**, `mutation-diff` included (when mutation is on).
 - **Stages and waves.** A stage is a step of the brief or of DevTemplate's PLAYBOOK (stage 0 bootstrap, and so on). A wave is a group of tasks inside a work plan, chosen freely by the plan; it need not match a stage.
-- **A wave is a milestone, not a branch.** It closes when its last pull request is merged (and, with mutation level `full`, `mutation-full` is green), then the tag `wave-<n>-closed`.
-- **Shared files are serialized.** Two tasks that touch the same config or shared module (`package.json`, `tooling/project.config.ts`, the CI workflows, the root configs) do not run at the same time. The work plan lists them.
-- **Spikes measure what ships.** A spike's numbers come from the configuration we intend to ship. "Stable under load" is an outcome with N cycles set in the brief. An unexplained native crash is a failed outcome, not a bug to work around.
-- **Docs:** plain-text diagrams, concise system-level explanations, step-by-step "how it works" overviews.
 
 ## 3. Models
 
