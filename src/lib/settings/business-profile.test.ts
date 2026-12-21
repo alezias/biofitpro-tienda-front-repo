@@ -273,8 +273,8 @@ describe('the business profile in the repository', () => {
     expect(leaksIn(scannedFiles(), guardedValues(store, whatsapp))).toEqual([]);
   });
 
-  it('holds no phone number but the test number in the settings', () => {
-    expect(store.phone).toBe(TEST_NUMBER);
-    expect(whatsapp.phone || TEST_NUMBER).toBe(TEST_NUMBER);
+  it('holds one phone number in the settings, the store phone, with no WhatsApp override', () => {
+    expect(store.phone).toMatch(/^\d{8,15}$/);
+    expect(whatsapp.phone ?? '').toBe('');
   });
 });

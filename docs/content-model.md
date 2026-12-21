@@ -446,7 +446,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `city` | text | City line of the footer and the contact block; also what the placeholder `{city}` shows in copy. Address, city, locality and map link change together. | Ciudad |
 | `locality` | text, optional | The city alone (for example `Quito`), for the structured data that Google and maps read; empty uses `city`. Nothing on the site shows it. Address, city, locality and map link change together. | Localidad para buscadores |
 | `countryCode` | text, optional | Two-letter country code in capitals (`EC`), for the same structured data. Nothing on the site shows it. | Código de país |
-| `phone` | text | The business phone: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). Shown on the contact phone card (as `0986424406`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
+| `phone` | text | The business phone: digits only, country code first, 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
 | `address` | text | Street address, in the footer and the contact block. Address, city, locality and map link change together. | Dirección |
 | `hours` | text | Opening hours line, in the contact block. | Horario |
 | `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |

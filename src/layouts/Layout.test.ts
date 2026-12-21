@@ -299,6 +299,7 @@ describe('Layout store JSON-LD', () => {
   });
 
   it('writes one Store block from the settings on a page that asks for it', async () => {
+    const storePhone = (await getSettings('store')).phone;
     const [store] = blocks(await renderPage({ localBusiness: true })) as Array<
       Record<string, unknown>
     >;
@@ -307,7 +308,7 @@ describe('Layout store JSON-LD', () => {
       '@type': 'Store',
       name: 'BioFitPro',
       url: `${SITE}/`,
-      telephone: '+593986424406',
+      telephone: `+${storePhone}`,
       openingHours: 'Mo-Fr 09:00-17:00',
     });
     expect(String(store?.logo)).toMatch(new RegExp(`^${SITE}/.*logo`));
@@ -325,7 +326,7 @@ describe('Layout store JSON-LD', () => {
     };
     const html = await renderPage({ localBusiness: true });
     const [store] = blocks(html) as Array<Record<string, unknown>>;
-    expect(store?.telephone).toBe('+593986424406');
+    expect(store?.telephone).toBe(`+${(await getSettings('store')).phone}`);
     // The cart script still gets the WhatsApp number.
     const raw = /data-whatsapp="([^"]*)"/.exec(html)?.[1] ?? '';
     const data = JSON.parse(
@@ -339,7 +340,7 @@ describe('Layout store JSON-LD', () => {
     const data = JSON.parse(
       raw.replaceAll('&#34;', '"').replaceAll('&quot;', '"'),
     );
-    expect(data.phone).toBe('593986424406');
+    expect(data.phone).toBe((await getSettings('store')).phone);
   });
 });
 
