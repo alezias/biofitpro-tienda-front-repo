@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { BRAND_COLOR, THEME_COLOR } from './brand';
+import { webManifest } from './manifest';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -46,17 +47,9 @@ describe('brand colours', () => {
 });
 
 describe('web manifest and icons', () => {
-  type Manifest = {
-    name: string;
-    short_name: string;
-    lang: string;
-    start_url: string;
-    background_color: string;
-    theme_color: string;
-    icons: { src: string; sizes: string; type: string; purpose: string }[];
-  };
-  const manifest: Manifest = JSON.parse(
-    readFileSync(join(PUBLIC, 'site.webmanifest'), 'utf8'),
+  const manifest = webManifest(
+    { name: 'BioFitPro' },
+    { city: 'Quito, Ecuador', countryCode: 'EC' },
   );
 
   it('names the store in Spanish and takes the brand colours', () => {

@@ -2,7 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_COLOR } from '../lib/seo/brand';
 import { LANGUAGE, OG_LOCALE } from '../lib/locale';
-import { getSettings } from '../lib/settings';
+import { fillStore, getSettings, getStoreValues } from '../lib/settings';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import Layout from './Layout.astro';
 
@@ -11,6 +11,9 @@ const analyticsFile = vi.hoisted(() => ({
   data: undefined as object | undefined,
 }));
 const siteFile = vi.hoisted(() => ({
+  data: undefined as object | undefined,
+}));
+const whatsappFile = vi.hoisted(() => ({
   data: undefined as object | undefined,
 }));
 
@@ -29,14 +32,19 @@ vi.mock('astro:content', async () => {
           ? analyticsFile.data
           : id === 'site' && siteFile.data
             ? siteFile.data
-            : load(
-                readFileSync(
-                  fileURLToPath(
-                    new URL(`../content/settings/${id}.yaml`, import.meta.url),
+            : id === 'whatsapp' && whatsappFile.data
+              ? whatsappFile.data
+              : load(
+                  readFileSync(
+                    fileURLToPath(
+                      new URL(
+                        `../content/settings/${id}.yaml`,
+                        import.meta.url,
+                      ),
+                    ),
+                    'utf8',
                   ),
-                  'utf8',
                 ),
-              ),
     }),
     getCollection: async () => [],
   };
@@ -121,13 +129,11 @@ describe('Layout head', () => {
     expect(tagWith(head, 'property="og:image:height"').get('content')).toBe(
       '630',
     );
-    expect(tagWith(head, 'property="og:image:alt"').get('content')).toBe(
-      site.shareImageAlt,
-    );
+    const alt = fillStore(site.shareImageAlt, await getStoreValues());
+    expect(alt).not.toContain('{');
+    expect(tagWith(head, 'property="og:image:alt"').get('content')).toBe(alt);
     expect(tagWith(head, 'name="twitter:image"').get('content')).toBe(image);
-    expect(tagWith(head, 'name="twitter:image:alt"').get('content')).toBe(
-      site.shareImageAlt,
-    );
+    expect(tagWith(head, 'name="twitter:image:alt"').get('content')).toBe(alt);
     expect(tagWith(head, 'name="twitter:title"').get('content')).toBe(
       'Página de prueba',
     );
@@ -275,6 +281,10 @@ describe('Layout search-engine verification', () => {
 });
 
 describe('Layout store JSON-LD', () => {
+  afterEach(() => {
+    whatsappFile.data = undefined;
+  });
+
   /** The JSON-LD blocks of the page, parsed. */
   function blocks(html: string): unknown[] {
     return [
@@ -306,6 +316,30 @@ describe('Layout store JSON-LD', () => {
       'https://www.tiktok.com/@biofitpro.ec',
     ]);
     expect(blocks(await renderPage({ localBusiness: true }))).toHaveLength(1);
+  });
+
+  it('writes the business phone as the telephone even when the WhatsApp settings name another number', async () => {
+    whatsappFile.data = {
+      ...(await getSettings('whatsapp')),
+      phone: '593999999999',
+    };
+    const html = await renderPage({ localBusiness: true });
+    const [store] = blocks(html) as Array<Record<string, unknown>>;
+    expect(store?.telephone).toBe('+593986424406');
+    // The cart script still gets the WhatsApp number.
+    const raw = /data-whatsapp="([^"]*)"/.exec(html)?.[1] ?? '';
+    const data = JSON.parse(
+      raw.replaceAll('&#34;', '"').replaceAll('&quot;', '"'),
+    );
+    expect(data.phone).toBe('593999999999');
+  });
+
+  it('gives the cart script the store phone when the WhatsApp settings name none', async () => {
+    const raw = /data-whatsapp="([^"]*)"/.exec(await renderPage())?.[1] ?? '';
+    const data = JSON.parse(
+      raw.replaceAll('&#34;', '"').replaceAll('&quot;', '"'),
+    );
+    expect(data.phone).toBe('593986424406');
   });
 });
 

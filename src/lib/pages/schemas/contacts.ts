@@ -237,9 +237,9 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
         fallback: text({
           es: [
             'Mapa: texto de espera',
-            'Texto del recuadro tras el mapa, que se ve mientras carga o si está bloqueado.',
+            'Texto del recuadro tras el mapa, que se ve mientras carga o si está bloqueado. Puedes usar {city} (la ciudad de la tienda) y debe quedar tal cual.',
           ],
-          en: 'Text on the placeholder behind the map, shown while it loads or if it is blocked.',
+          en: 'Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: {city}, the store city.',
         }),
         directions: text({
           es: [

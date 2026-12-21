@@ -10,12 +10,12 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, kind, text } = fieldKit(language);
   return z.object({
     kind: kind('whatsapp'),
-    phone: t(phoneSchema, {
+    phone: t(z.union([z.literal(''), phoneSchema]).optional(), {
       es: [
-        'Número de WhatsApp (solo dígitos, con código de país)',
-        'El número de WhatsApp de la tienda: solo dígitos, con el código de país primero, de 8 a 15 dígitos. Todos los enlaces de WhatsApp se arman con él.',
+        'Número de WhatsApp (opcional)',
+        'Déjalo vacío para usar el teléfono de la tienda. Si lo llenas: solo dígitos, con el código de país primero, de 8 a 15 dígitos. Todos los enlaces de WhatsApp se arman con él.',
       ],
-      en: "The store's WhatsApp number: digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from it.",
+      en: "Leave empty to use the store's phone. If set: digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from it.",
     }),
     header: text({
       es: [

@@ -1,32 +1,39 @@
 /**
  * The business values copy may name by placeholder. Each lives once, in the settings: the store name
- * in `site`, the free-shipping threshold and the card surcharge in `store`. Copy writes `{store}`,
- * `{threshold}` or `{surcharge}`, and fillStore() puts the values in when the page renders.
+ * in `site`, the city line, the free-shipping threshold and the card surcharge in `store`. Copy writes
+ * `{store}`, `{city}`, `{threshold}` or `{surcharge}`, and fillStore() puts the values in when the page
+ * renders. `{city}` is the store's city line as it shows on the site ("Quito, Ecuador"), not the
+ * `locality` that only feeds the structured data.
  */
 import { thresholdText } from '../money';
 import { fill } from '../text';
 import type { Settings } from './schema';
 
-/** The placeholder values, already formatted for copy: "BioFitPro", "$30", "6". */
+/** The placeholder values, already formatted for copy: "BioFitPro", "Quito, Ecuador", "$30", "6". */
 export interface StoreValues {
   readonly store: string;
+  readonly city: string;
   readonly threshold: string;
   readonly surcharge: string;
 }
 
 export function storeValues(
   site: Pick<Settings<'site'>, 'name'>,
-  store: Pick<Settings<'store'>, 'freeShippingThreshold' | 'cardSurchargePct'>,
+  store: Pick<
+    Settings<'store'>,
+    'city' | 'freeShippingThreshold' | 'cardSurchargePct'
+  >,
 ): StoreValues {
   return {
     store: site.name,
+    city: store.city,
     threshold: thresholdText(store.freeShippingThreshold),
     surcharge: String(store.cardSurchargePct),
   };
 }
 
 /**
- * Fills `{store}`, `{threshold}` and `{surcharge}` in copy, plus any `extra` placeholders (such as
+ * Fills `{store}`, `{city}`, `{threshold}` and `{surcharge}` in copy, plus any `extra` placeholders (such as
  * `{year}`). The business values win over an `extra` of the same name, so copy cannot shadow them.
  * Other placeholders stay as they are, for a later fill().
  */

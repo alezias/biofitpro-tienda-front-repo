@@ -55,6 +55,7 @@ const header = await getSettings('header');
 // Pages fill their own copy before they pass it in, so product names and descriptions are never filled.
 // Only the store's default copy, which names the store by placeholder, is filled here.
 const values = await getStoreValues();
+const store = await getStore();
 const title = Astro.props.title || fillStore(site.defaultTitle, values);
 const description = Astro.props.description || fillStore(site.defaultDescription, values);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -68,14 +69,14 @@ const defaultShareImage = await getImage({
 // A page's own image has no known size, so the size tags describe the default image only.
 const customShare = Boolean(Astro.props.ogImage);
 const shareImageUrl = new URL(Astro.props.ogImage || defaultShareImage.src, Astro.site).href;
-const shareImageAlt = customShare ? Astro.props.ogImageAlt || '' : site.shareImageAlt;
-// The store's JSON-LD, only on the pages that ask for it. The phone is the WhatsApp number, as on every wa.me link.
+const shareImageAlt = customShare ? Astro.props.ogImageAlt || '' : fillStore(site.shareImageAlt, values);
+// The store's JSON-LD, only on the pages that ask for it. The phone is the business phone of the store settings, which may differ from the WhatsApp order number.
 const businessJsonLd = localBusiness
   ? serializeJsonLd(
       localBusinessJsonLd({
         name: site.name,
-        store: await getStore(),
-        phone: (await getWhatsApp()).phone,
+        store,
+        phone: store.phone,
         siteUrl: new URL('/', Astro.site),
         logoUrl: new URL((await getImage({ src: logoImage, format: 'png' })).src, Astro.site).href,
       }),
@@ -83,7 +84,7 @@ const businessJsonLd = localBusiness
   : undefined;
 // The cart script reads these from <body> instead of importing the settings (D4).
 const whatsappData = JSON.stringify(
-  whatsappForBrowser(await getWhatsApp(), await getStore()),
+  whatsappForBrowser(await getWhatsApp(), store),
 );
 const cartCopyData = JSON.stringify(valuesOf(cart));
 // Written only when the build has ANALYTICS=on and a service has an ID: without it the page carries no trace of the layer.

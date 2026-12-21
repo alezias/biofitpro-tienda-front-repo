@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Settings } from './schema';
+import type { ResolvedWhatsApp, Settings } from './schema';
 
 const getEntry = vi.fn();
 vi.mock('astro:content', () => ({ getEntry }));
@@ -19,7 +19,7 @@ beforeEach(() => getEntry.mockReset());
 
 const makeWhatsApp = (): Settings<'whatsapp'> => ({
   kind: 'whatsapp',
-  phone: '593986424406',
+  phone: '593999999999',
   header: 'Hola:',
   orderRefTemplate: 'Pedido: {ref}',
   orderStatusTemplate:
@@ -37,9 +37,15 @@ const makeWhatsApp = (): Settings<'whatsapp'> => ({
   missingPhoneMessage: 'Sin número.',
 });
 
+const makeResolved = (): ResolvedWhatsApp => ({
+  ...makeWhatsApp(),
+  phone: '593999999999',
+});
+
 const makeStore = (): Settings<'store'> => ({
   kind: 'store',
   city: 'Quito, Ecuador',
+  phone: '593986424406',
   address: 'Dirección',
   hours: 'Lunes a viernes',
   tiktok: { handle: '@x', url: 'https://www.tiktok.com/@x' },
@@ -124,7 +130,9 @@ describe('getWhatsApp', () => {
     getEntry.mockImplementation(async (_collection: string, id: string) =>
       id === 'whatsapp'
         ? { data: whatsapp }
-        : { data: { ...makeSite(), name } },
+        : id === 'store'
+          ? { data: makeStore() }
+          : { data: { ...makeSite(), name } },
     );
   };
 
@@ -134,6 +142,7 @@ describe('getWhatsApp', () => {
     expect(getEntry.mock.calls).toEqual([
       ['settings', 'whatsapp'],
       ['settings', 'site'],
+      ['settings', 'store'],
     ]);
   });
 
@@ -186,7 +195,31 @@ describe('getWhatsApp', () => {
     mockFiles(makeWhatsApp());
     const whatsapp = await getWhatsApp();
     expect(whatsapp.kind).toBe('whatsapp');
-    expect(whatsapp.phone).toBe('593986424406');
+    expect(whatsapp.phone).toBe('593999999999');
+  });
+
+  it.each([
+    ['empty', ''],
+    ['missing', undefined],
+  ])(
+    'gives the store phone when the WhatsApp number is %s',
+    async (_, phone) => {
+      const { phone: _own, ...rest } = makeWhatsApp();
+      mockFiles(phone === undefined ? rest : { ...rest, phone });
+      expect((await getWhatsApp()).phone).toBe('593986424406');
+    },
+  );
+
+  it('keeps the number the WhatsApp settings name over the store phone', async () => {
+    mockFiles(makeWhatsApp());
+    expect((await getWhatsApp()).phone).toBe('593999999999');
+  });
+
+  it('feeds the browser payload the resolved number', async () => {
+    mockFiles({ ...makeWhatsApp(), phone: '' });
+    expect(whatsappForBrowser(await getWhatsApp(), makeStore()).phone).toBe(
+      '593986424406',
+    );
   });
 
   it('feeds the browser payload the filled texts', async () => {
@@ -217,6 +250,7 @@ describe('getStoreValues', () => {
     const values = await getStoreValues();
     expect(values).toEqual({
       store: 'BioFitPro',
+      city: 'Quito, Ecuador',
       threshold: '$45.50',
       surcharge: '8',
     });
@@ -224,9 +258,9 @@ describe('getStoreValues', () => {
       ['settings', 'site'],
       ['settings', 'store'],
     ]);
-    expect(fillStore('{store}: {threshold}, {surcharge}%', values)).toBe(
-      'BioFitPro: $45.50, 8%',
-    );
+    expect(
+      fillStore('{store} en {city}: {threshold}, {surcharge}%', values),
+    ).toBe('BioFitPro en Quito, Ecuador: $45.50, 8%');
   });
 });
 
@@ -251,22 +285,22 @@ describe('valuesOf', () => {
 
 describe('whatsappForBrowser', () => {
   it('returns the WhatsApp values and the free shipping threshold, without the kind', () => {
-    const { kind: _kind, ...values } = makeWhatsApp();
-    expect(whatsappForBrowser(makeWhatsApp(), makeStore())).toEqual({
+    const { kind: _kind, ...values } = makeResolved();
+    expect(whatsappForBrowser(makeResolved(), makeStore())).toEqual({
       ...values,
       freeShippingThreshold: 30,
     });
   });
 
   it('returns a new object, so an edit does not reach the parsed settings', () => {
-    const whatsapp = makeWhatsApp();
+    const whatsapp = makeResolved();
     const copy = whatsappForBrowser(whatsapp, makeStore());
     copy.header = 'edited';
     expect(whatsapp.header).toBe('Hola:');
   });
 
   it('survives a JSON round trip, as the data attribute needs', () => {
-    const browser = whatsappForBrowser(makeWhatsApp(), makeStore());
+    const browser = whatsappForBrowser(makeResolved(), makeStore());
     expect(JSON.parse(JSON.stringify(browser))).toEqual(browser);
   });
 });

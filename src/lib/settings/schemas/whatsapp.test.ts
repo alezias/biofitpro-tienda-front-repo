@@ -5,7 +5,7 @@ import { phoneSchema, whatsappSchema } from './whatsapp';
 
 const makeWhatsapp = (): Settings<'whatsapp'> => ({
   kind: 'whatsapp',
-  phone: '593986424406',
+  phone: '',
   header: '¡Hola BioFitPro! Quiero hacer este pedido:',
   orderRefTemplate: 'Pedido: {ref}',
   orderStatusTemplate:
@@ -39,7 +39,42 @@ describe('whatsappSchema', () => {
     const accepted = Object.keys(data).filter(
       (key) => whatsappSchema().safeParse(without(data, key)).success,
     );
-    expect(accepted).toEqual([]);
+    // The number is the one optional key: missing means the store's phone.
+    expect(accepted).toEqual(['phone']);
+  });
+
+  it.each([
+    ['empty', ''],
+    ['a number', '593986424406'],
+  ])('accepts a phone that is %s', (_, phone) => {
+    expect(
+      whatsappSchema().safeParse({ ...makeWhatsapp(), phone }).success,
+    ).toBe(true);
+  });
+
+  it('accepts a file without a phone', () => {
+    expect(
+      whatsappSchema().safeParse(without(makeWhatsapp(), 'phone')).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ['seven digits', '1234567'],
+    ['spaces', '593 98 642 4406'],
+    ['letters', '59398abc4406'],
+  ])('still checks the format of a phone with %s', (_, phone) => {
+    expect(
+      whatsappSchema().safeParse({ ...makeWhatsapp(), phone }).success,
+    ).toBe(false);
+  });
+
+  it('tells the editor in both languages that an empty phone uses the store phone', () => {
+    expect(whatsappSchema().shape.phone.meta()?.description).toContain(
+      'Déjalo vacío para usar el teléfono de la tienda.',
+    );
+    expect(whatsappSchema('en').shape.phone.meta()?.description).toContain(
+      "Leave empty to use the store's phone.",
+    );
   });
 
   it('accepts an empty footer, the one text that may be empty', () => {

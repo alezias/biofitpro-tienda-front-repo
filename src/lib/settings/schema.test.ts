@@ -13,6 +13,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   store: () => ({
     kind: 'store',
     city: 'Quito, Ecuador',
+    phone: '593986424406',
     address: 'Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina',
     hours: 'Lunes a viernes, 9:00 a 17:00',
     tiktok: {
@@ -32,7 +33,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   }),
   whatsapp: () => ({
     kind: 'whatsapp',
-    phone: '593986424406',
+    phone: '',
     header: '¡Hola BioFitPro! Quiero hacer este pedido:',
     orderRefTemplate: 'Pedido: {ref}',
     orderStatusTemplate:
@@ -56,8 +57,8 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     name: 'BioFitPro',
     defaultTitle: 'BioFitPro EC — Tienda en línea',
     defaultDescription:
-      'Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde Quito, Ecuador.',
-    shareImageAlt: 'Logotipo de BioFitPro en Quito',
+      'Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde {city}.',
+    shareImageAlt: 'Logotipo de BioFitPro en {city}',
     newTabHint: '(se abre en una pestaña nueva)',
   }),
   announcement: () => ({
@@ -215,6 +216,7 @@ describe('settingsSchema, one branch per group', () => {
       (key) => settingsSchema().safeParse(without(data, key)).success,
     );
     const optional: Partial<Record<SettingsKind, string[]>> = {
+      whatsapp: ['phone'],
       announcement: ['phoneText'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
     };

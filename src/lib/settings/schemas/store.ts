@@ -6,6 +6,7 @@ import {
   type Language,
 } from '../../content-text';
 import { fieldKit } from '../shared';
+import { phoneSchema } from './whatsapp';
 
 export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, kind, text, httpsUrl, optionalHttpsUrl } = fieldKit(language);
@@ -35,16 +36,16 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     city: text({
       es: [
         'Ciudad',
-        'Línea de ciudad del pie de página y del bloque de contacto.',
+        'Línea de ciudad del pie de página y del bloque de contacto; el sitio la usa también donde un texto escribe {city}. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
       ],
-      en: 'City line of the footer and the contact block.',
+      en: 'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map link change together.',
     }),
     locality: t(z.string().optional(), {
       es: [
         'Localidad para buscadores',
-        'Solo la ciudad, sin país (por ejemplo, Quito), para el dato estructurado que leen Google y los mapas. Opcional: vacío, se usa la línea de ciudad. No cambia lo que se ve en el sitio.',
+        'Solo la ciudad, sin país (por ejemplo, Quito), para el dato estructurado que leen Google y los mapas. Opcional: vacío, se usa la línea de ciudad. No cambia lo que se ve en el sitio. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
       ],
-      en: 'The city alone, without the country, for the structured data that Google and maps read. Optional: empty uses the city line. It does not change what the site shows.',
+      en: 'The city alone, without the country, for the structured data that Google and maps read. Optional: empty uses the city line. It does not change what the site shows. Address, city, locality and map link change together.',
     }),
     countryCode: t(
       z.union([z.literal(''), z.string().regex(/^[A-Z]{2}$/)]).optional(),
@@ -56,12 +57,19 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Two-letter country code in capitals (EC for Ecuador), for the structured data that Google and maps read. Optional. It does not change what the site shows.',
       },
     ),
+    phone: t(phoneSchema, {
+      es: [
+        'Teléfono de la tienda (solo dígitos, con código de país)',
+        'Teléfono del negocio: solo dígitos, con el código de país primero, de 8 a 15 dígitos. Se muestra en la tarjeta de teléfono del contacto y en los datos para buscadores. También recibe los pedidos por WhatsApp, salvo que los ajustes de WhatsApp indiquen otro número.',
+      ],
+      en: 'The business phone: digits only, country code first, 8 to 15 digits. Shown on the contact phone card and in the structured data for search engines. Also receives the WhatsApp orders, unless the WhatsApp settings name another number.',
+    }),
     address: text({
       es: [
         'Dirección',
-        'Dirección de la tienda, en el pie de página y en el bloque de contacto.',
+        'Dirección de la tienda, en el pie de página y en el bloque de contacto. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
       ],
-      en: 'Street address, in the footer and the contact block.',
+      en: 'Street address, in the footer and the contact block. Address, city, locality and map link change together.',
     }),
     hours: text({
       es: [
@@ -109,9 +117,9 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     mapEmbedUrl: httpsUrl({
       es: [
         'Enlace del mapa',
-        'Enlace para incrustar el mapa: el src del iframe del mapa (solo https).',
+        'Enlace para incrustar el mapa: el src del iframe del mapa (solo https). Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
       ],
-      en: 'Map embed link: the src of the map iframe.',
+      en: 'Map embed link: the src of the map iframe. Address, city, locality and map link change together.',
     }),
     reviewUrl: optionalHttpsUrl({
       es: [

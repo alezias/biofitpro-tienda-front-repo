@@ -53,9 +53,9 @@ export function sharedFields(language: Language) {
       description: text({
         es: [
           'Descripción SEO',
-          'Texto de los resultados de búsqueda y de la vista previa al compartir el enlace. Vacío: se usa el del sitio. Puedes usar {store} y debe quedar tal cual.',
+          'Texto de los resultados de búsqueda y de la vista previa al compartir el enlace. Vacío: se usa el del sitio. Puedes usar {store} (el nombre de la tienda) y {city} (la ciudad de la tienda) y deben quedar tal cual.',
         ],
-        en: 'Search-result and link-preview text. Empty: the site default. Placeholder: {store}.',
+        en: 'Search-result and link-preview text. Empty: the site default. Placeholders: {store}, the store name, and {city}, the store city.',
       }).optional(),
     }),
     {

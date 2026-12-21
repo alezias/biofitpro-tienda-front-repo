@@ -4,9 +4,15 @@
  * pages call these in their frontmatter; no other module reads the files.
  */
 import { getEntry } from 'astro:content';
-import type { Settings, SettingsKind, WhatsAppSettings } from './schema';
+import type {
+  ResolvedWhatsApp,
+  Settings,
+  SettingsKind,
+  WhatsAppSettings,
+} from './schema';
 import { fill } from '../text';
 import { type StoreValues, storeValues } from './values';
+import { resolveWhatsAppPhone } from './whatsapp-phone';
 
 export { fillStore, type StoreValues } from './values';
 
@@ -43,17 +49,20 @@ export async function getAnalytics(): Promise<Settings<'analytics'>> {
  * The WhatsApp settings with the store name filled into every text: the messages write `{store}`,
  * so a rebrand changes `name` in the site settings and nothing else. Only `{store}` is filled here;
  * the other placeholders ({ref}, {qty}, {threshold}...) stay for the module that builds each message,
- * which knows their values. Every reader of the messages gets the filled text.
+ * which knows their values. Every reader of the messages gets the filled text. The number is the
+ * resolved one: the WhatsApp settings' own, else the store's phone.
  */
-export async function getWhatsApp(): Promise<Settings<'whatsapp'>> {
+export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
   const whatsapp = await getSettings('whatsapp');
   const { name } = await getSettings('site');
-  return Object.fromEntries(
+  const store = await getStore();
+  const filled = Object.fromEntries(
     Object.entries(whatsapp).map(([key, value]) => [
       key,
       typeof value === 'string' ? fill(value, { store: name }) : value,
     ]),
   ) as Settings<'whatsapp'>;
+  return { ...filled, phone: resolveWhatsAppPhone(filled, store) };
 }
 
 /** The values copy names by placeholder ({store}, {threshold}, {surcharge}), read for this render. */
@@ -76,11 +85,12 @@ export type WhatsAppBrowserSettings = WhatsAppSettings & {
 
 /** A new object on each call, so a script that edits it cannot change the parsed settings. */
 export function whatsappForBrowser(
-  whatsapp: Settings<'whatsapp'>,
+  whatsapp: ResolvedWhatsApp,
   store: Pick<Settings<'store'>, 'freeShippingThreshold'>,
 ): WhatsAppBrowserSettings {
+  const { kind: _kind, ...values } = whatsapp;
   return {
-    ...valuesOf(whatsapp),
+    ...values,
     freeShippingThreshold: store.freeShippingThreshold,
   };
 }

@@ -9,7 +9,7 @@
  */
 import type { Page } from '../../lib/pages';
 import { CONTACT_MAP_ANCHOR } from '../../lib/routes';
-import { getStore } from '../../lib/settings';
+import { fillStore, getStore, getStoreValues } from '../../lib/settings';
 import { storeMapUrl } from '../../lib/site/links';
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
@@ -20,6 +20,7 @@ interface Props {
 
 const { copy } = Astro.props;
 const store = await getStore();
+const values = await getStoreValues();
 ---
 
 <section id={CONTACT_MAP_ANCHOR} class="page-container scroll-mt-24 pt-8 pb-6">
@@ -29,7 +30,7 @@ const store = await getStore();
         <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
           <Icon name="map-pin" size={22} />
         </span>
-        <p class="rounded-pill bg-surface-raised px-4 py-2 text-sm font-semibold text-ink">{copy.fallback}</p>
+        <p class="rounded-pill bg-surface-raised px-4 py-2 text-sm font-semibold text-ink">{fillStore(copy.fallback, values)}</p>
       </div>
       <iframe
         class="absolute inset-0 h-full w-full border-0"

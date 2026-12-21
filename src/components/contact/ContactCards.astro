@@ -33,15 +33,16 @@ const store = await getStore();
 const { newTabHint } = await getSettings('site');
 const whatsapp = await getWhatsApp();
 const values = await getStoreValues();
+// The WhatsApp card and its link use the resolved order number; the phone card shows the business phone.
 const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
 
 const phoneCard: ContactCard = {
   icon: 'phone',
   label: copy.phone.label,
-  value: formatPhoneDisplay(phone),
+  value: formatPhoneDisplay(store.phone),
   helper: copy.phone.helper,
-  href: `tel:+${whatsappPhone(phone)}`,
+  href: `tel:+${whatsappPhone(store.phone)}`,
 };
 
 const cards: ContactCard[] = [
@@ -56,7 +57,7 @@ const cards: ContactCard[] = [
     highlight: true,
     disabled: !hasPhone,
   },
-  ...(hasPhone ? [phoneCard] : []),
+  phoneCard,
   {
     icon: 'map-pin',
     label: copy.address.label,

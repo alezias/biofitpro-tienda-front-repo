@@ -151,7 +151,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
   - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
 - **HTML fields:** fields ending in `Html` may contain HTML links.
 - **Placeholders:** `{n}` and `{title}` are filled in by the page; keep them.
-- **Business values:** copy names the store, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `orderTemplate`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
+- **Business values:** copy names the store, the city, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{city}` (`city` in `store.yaml`, the line the site shows, such as `Quito, Ecuador`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `orderTemplate`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
 
 **Shared fields** (wherever they appear):
 
@@ -160,7 +160,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 | `template` | choice | ✓ | Which page the file is (`home`, `about`, …). Same as the file name; set once. | Tipo de página |
 | `meta` | group | ✓ | Search engines and link previews. | SEO |
 | `meta.title` | text | – | Browser tab and search-result title. Empty: the site default. Placeholder: `{store}`, the store name. | Título SEO |
-| `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholder: `{store}`. | Descripción SEO |
+| `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholders: `{store}`, the store name, and `{city}`, the store city. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
 | `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists, or the build stops. | Enlace |
 | `….src` (in an image) | image | ✓ | The image file. | Imagen |
@@ -378,7 +378,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `form.note` | text | Note under the button. | Formulario: nota |
 | `form.errors.name`, `.phone`, `.message` | text | Messages for required fields left empty. | Formulario: errores |
 | `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
-| `map.fallback` | text | Text on the placeholder behind the map. | Mapa: texto de espera |
+| `map.fallback` | text | Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: `{city}`, the store city. | Mapa: texto de espera |
 | `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |
 
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
@@ -415,20 +415,39 @@ The page lists the products that match `?q=` (the text of the header search and 
 
 ## Settings
 
-The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `reviewUrl` of `store` and the two verification tokens of `site`, as their rows say).
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `reviewUrl` of `store`, `phone` of `whatsapp` and the two verification tokens of `site`, as their rows say).
 
 The set of groups is fixed too: the eleven below, each named after its file, with `analytics` the only one that may be absent. A settings file with any other name fails every full build, with a message in Spanish and English that names the file; delete it. A missing required group also fails the build.
 
 In the CMS each file is a document of the `settings` collection, so its form has a field per key, with validation before save. Components read a group with `getSettings(kind)`, or `getStore()` and `getWhatsApp()`.
 
+### To change X, edit Y
+
+Each business fact is written once. Edit the file in this table, and the site, the structured data and the web manifest follow. A test fails when a source file types the phone, the address, the hours, the map link or a social link out instead of reading it from the settings.
+
+| To change | Edit | Where it shows |
+| --- | --- | --- |
+| The business phone | `store.yaml` `phone` | The contact phone card (`tel:` link and displayed number), the structured data `telephone`; also receives the WhatsApp orders unless `whatsapp.yaml` names another number |
+| The WhatsApp order number | `whatsapp.yaml` `phone` (leave empty to use the store's phone) | The WhatsApp card, every `wa.me` link, the cart and the order messages |
+| The address | `store.yaml` `address` (with `city`, `locality` and `mapEmbedUrl`: they change together) | Footer, contact address card, "Cómo llegar" button, structured data |
+| The opening hours | `store.yaml` `hours` | Contact hours card, structured data (when the line has the shape the structured data reads) |
+| The social links | `store.yaml` `tiktok`, `instagram`, `linktree` | Footer, contact cards, structured data (`sameAs`) |
+| The map | `store.yaml` `mapEmbedUrl` (with the address and city) | The map on the contact page |
+| The store name | `site.yaml` `name` | Every text that writes `{store}`, the logo text, the web manifest |
+| The city in copy | `store.yaml` `city` | Every text that writes `{city}`: the site description, the share image text, the contact description and map text, the web manifest description |
+| The web manifest | `site.yaml` `name` and `store.yaml` `city`, `countryCode` (no file of its own) | `/site.webmanifest`, which the browser reads for the install prompt. It is built with the site from those fields; the icons and colours are in code (`src/lib/seo/manifest.ts`, `src/lib/seo/brand.ts`) |
+
+The delivery promises ("Mismo día en Quito") are written as copy, not as the address: they are a delivery policy.
+
 ### `store.yaml`: the store's data (`kind: "store"`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `city` | text | City line of the footer and the contact block. | Ciudad |
-| `locality` | text, optional | The city alone (for example `Quito`), for the structured data that Google and maps read; empty uses `city`. Nothing on the site shows it. | Localidad para buscadores |
+| `city` | text | City line of the footer and the contact block; also what the placeholder `{city}` shows in copy. Address, city, locality and map link change together. | Ciudad |
+| `locality` | text, optional | The city alone (for example `Quito`), for the structured data that Google and maps read; empty uses `city`. Nothing on the site shows it. Address, city, locality and map link change together. | Localidad para buscadores |
 | `countryCode` | text, optional | Two-letter country code in capitals (`EC`), for the same structured data. Nothing on the site shows it. | Código de país |
-| `address` | text | Street address, in the footer and the contact block. | Dirección |
+| `phone` | text | The business phone: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). Shown on the contact phone card (as `0986424406`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
+| `address` | text | Street address, in the footer and the contact block. Address, city, locality and map link change together. | Dirección |
 | `hours` | text | Opening hours line, in the contact block. | Horario |
 | `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
 | `tiktok.url` | text | TikTok profile link (https only). | Enlace de TikTok |
@@ -438,16 +457,16 @@ In the CMS each file is a document of the `settings` collection, so its form has
 | `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The announcement, the cart and the WhatsApp message use it. | Envío gratis desde |
 | `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
 | `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
-| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). | Enlace del mapa |
+| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). Address, city, locality and map link change together. | Enlace del mapa |
 | `reviewUrl` | text, optional | Link where customers leave a Google review (https only). The QR code and the follow-up message that use it are offline, so nothing on the site shows it yet. Empty or missing: not set. | Enlace para dejar una reseña |
 
-The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (the WhatsApp number of `whatsapp.yaml`, written `+593…`), the address (`address`, and `locality` or else `city`, and `countryCode`), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
+The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (`phone` of `store.yaml`, the business phone, written `+593…`; not the WhatsApp order number), the address (`address`, and `locality` or else `city`, and `countryCode`), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
 
 ### `whatsapp.yaml`: WhatsApp checkout (`kind: "whatsapp"`; the default checkout, `CHECKOUT_PROVIDER=whatsapp`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `phone` | text | The store's WhatsApp number: digits only, country code first, 8 to 15 digits (`593986424406` is the test number). The only number in the repo; every WhatsApp link is built from it. The page shows it as `0986424406`. | Número de WhatsApp (solo dígitos, con código de país) |
+| `phone` | text, optional | The WhatsApp number that receives the orders: digits only, country code first, 8 to 15 digits. Leave empty to use the store's phone (`store.yaml` `phone`): empty and missing both mean "use the store's". Every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). `593986424406` is the test number and the only number in the repo. | Número de WhatsApp (opcional) |
 | `header` | text | First line of the order message. Placeholder: `{store}`, the store name. | Saludo |
 | `orderRefTemplate` | text | Line after the header of a cart order, with its reference (`BF-MMDD-XXXX`). Placeholder: `{ref}`. May be empty: the message then has no reference line. | Línea del pedido |
 | `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{store}`, the store name, `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |
@@ -469,8 +488,8 @@ The home and contact pages also describe the store to search engines and maps as
 | --- | --- | --- | --- |
 | `name` | text | Store name, written once here. Other copy names it with the placeholder `{store}`; the footer shows it as the logo text. | Nombre de la tienda |
 | `defaultTitle` | text | Browser-tab title of pages that set none. Placeholder: `{store}`. | Título por defecto |
-| `defaultDescription` | text | Search and share text of pages that set none. | Descripción por defecto |
-| `shareImageAlt` | text | Text that describes the default share image (`src/assets/site/share-image.jpg`), for screen readers and link previews. | Texto alternativo de la imagen para compartir |
+| `defaultDescription` | text | Search and share text of pages that set none. Placeholder: `{city}`, the store city. | Descripción por defecto |
+| `shareImageAlt` | text | Text that describes the default share image (`src/assets/site/share-image.jpg`), for screen readers and link previews. Placeholder: `{city}`, the store city. | Texto alternativo de la imagen para compartir |
 | `newTabHint` | text | Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab (the Button with `external`, the footer's WhatsApp, Instagram and TikTok links, and the contact cards). It is not shown on the page. | Aviso de pestaña nueva |
 | `googleSiteVerification` | text, optional | Google Search Console verification: only the token (the `content` of the `google-site-verification` tag), with no spaces, quotes or angle brackets. When set, every page carries the tag. Empty or missing: no tag (verifying through DNS needs none). | Verificación de Google Search Console |
 | `bingSiteVerification` | text, optional | Bing Webmaster Tools verification: only the token (the `content` of the `msvalidate.01` tag), same format. When set, every page carries the tag. Empty or missing: no tag. | Verificación de Bing Webmaster Tools |

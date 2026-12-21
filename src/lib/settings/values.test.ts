@@ -8,6 +8,7 @@ import { fillStore, type StoreValues, storeValues } from './values';
 
 const makeValues = (): StoreValues => ({
   store: 'BioFitPro',
+  city: 'Quito, Ecuador',
   threshold: '$30',
   surcharge: '6',
 });
@@ -17,29 +18,45 @@ describe('storeValues', () => {
     expect(
       storeValues(
         { name: 'BioFitPro' },
-        { freeShippingThreshold: 30, cardSurchargePct: 6 },
+        {
+          city: 'Quito, Ecuador',
+          freeShippingThreshold: 30,
+          cardSurchargePct: 6,
+        },
       ),
-    ).toEqual({ store: 'BioFitPro', threshold: '$30', surcharge: '6' });
+    ).toEqual({
+      store: 'BioFitPro',
+      city: 'Quito, Ecuador',
+      threshold: '$30',
+      surcharge: '6',
+    });
   });
 
   it('keeps the cents of a threshold that has them, and a decimal surcharge', () => {
     expect(
       storeValues(
         { name: 'Otra tienda' },
-        { freeShippingThreshold: 29.9, cardSurchargePct: 4.5 },
+        { city: 'Cuenca', freeShippingThreshold: 29.9, cardSurchargePct: 4.5 },
       ),
-    ).toEqual({ store: 'Otra tienda', threshold: '$29.90', surcharge: '4.5' });
+    ).toEqual({
+      store: 'Otra tienda',
+      city: 'Cuenca',
+      threshold: '$29.90',
+      surcharge: '4.5',
+    });
   });
 });
 
 describe('fillStore', () => {
-  it('fills the three business placeholders, every time they occur', () => {
+  it('fills the four business placeholders, every time they occur', () => {
     expect(
       fillStore(
-        'Envío gratis desde {threshold}. {store}: {surcharge}% con tarjeta. Desde {threshold}.',
+        'Envío gratis desde {threshold}. {store}: {surcharge}% con tarjeta. Desde {threshold}. En {city}, {city}.',
         makeValues(),
       ),
-    ).toBe('Envío gratis desde $30. BioFitPro: 6% con tarjeta. Desde $30.');
+    ).toBe(
+      'Envío gratis desde $30. BioFitPro: 6% con tarjeta. Desde $30. En Quito, Ecuador, Quito, Ecuador.',
+    );
   });
 
   it('leaves other placeholders for a later fill', () => {
@@ -56,12 +73,13 @@ describe('fillStore', () => {
 
   it('keeps the business values when an extra has the same name', () => {
     expect(
-      fillStore('{store} {threshold} {surcharge}', makeValues(), {
+      fillStore('{store} {city} {threshold} {surcharge}', makeValues(), {
         store: 'X',
+        city: 'W',
         threshold: 'Y',
         surcharge: 'Z',
       }),
-    ).toBe('BioFitPro $30 6');
+    ).toBe('BioFitPro Quito, Ecuador $30 6');
   });
 
   it('returns text without placeholders as it is', () => {

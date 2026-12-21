@@ -24,16 +24,16 @@ export const siteSchema = (language: Language = DEFAULT_LANGUAGE) => {
     defaultDescription: text({
       es: [
         'Descripción por defecto',
-        'Texto de búsqueda y de vista previa al compartir, para las páginas que no definen uno.',
+        'Texto de búsqueda y de vista previa al compartir, para las páginas que no definen uno. Conserva {city}: el sitio lo reemplaza por la ciudad de la tienda.',
       ],
-      en: 'Search and share text of pages that set none.',
+      en: 'Search and share text of pages that set none. Placeholder: {city}, the store city.',
     }),
     shareImageAlt: text({
       es: [
         'Texto alternativo de la imagen para compartir',
-        'Describe la imagen que se usa por defecto al compartir, para lectores de pantalla y vistas previas de enlaces.',
+        'Describe la imagen que se usa por defecto al compartir, para lectores de pantalla y vistas previas de enlaces. Conserva {city}: el sitio lo reemplaza por la ciudad de la tienda.',
       ],
-      en: 'Text that describes the default share image, for screen readers and link previews.',
+      en: 'Text that describes the default share image, for screen readers and link previews. Placeholder: {city}, the store city.',
     }),
     newTabHint: text({
       es: [
