@@ -272,7 +272,7 @@ body.nav-open {
 
 /* ── Motion ─────────────────────────────────────────────────────
    CSS-only motion from the design handoff: 150–200 ms hover and press,
-   500–700 ms reveals, and one soft ease. Everything that moves lives under
+   250–450 ms reveals, and one soft ease. Everything that moves lives under
    prefers-reduced-motion: no-preference, so the reduced setting leaves the
    page still. */
 :root {
@@ -304,18 +304,18 @@ body.nav-open {
    pending, then shown, as they come into view (the ones already in view on load
    included) and removes the flag. The head script removes the flag after 3 s,
    so a script that never runs leaves everything visible. Each page sets its
-   intensity on <main>: calm (product pages) moves 14 px over 500 ms, rich
-   (copy pages) 28 px over 700 ms, quick (the Tienda pages, where only the grid
+   intensity on <main>: calm (product pages) moves 10 px over 350 ms, rich
+   (copy pages) 16 px over 450 ms, quick (the Tienda pages, where only the grid
    reveals) fades over 250 ms with no movement. The delay of each element is set by the
    script. */
 :root,
 [data-motion="calm"] {
-  --reveal-distance: 14px;
-  --reveal-duration: 500ms;
+  --reveal-distance: 10px;
+  --reveal-duration: 350ms;
 }
 [data-motion="rich"] {
-  --reveal-distance: 28px;
-  --reveal-duration: 700ms;
+  --reveal-distance: 16px;
+  --reveal-duration: 450ms;
 }
 [data-motion="quick"] {
   --reveal-distance: 0px;
