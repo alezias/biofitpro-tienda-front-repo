@@ -13,4 +13,10 @@ describe('robotsTxt', () => {
       'User-agent: *\nAllow: /\n\nSitemap: https://tienda.example/sitemap.xml\n',
     );
   });
+
+  it('keeps every crawler out of a preview build and names no sitemap', () => {
+    expect(robotsTxt(new URL('https://tienda.example'), true)).toBe(
+      'User-agent: *\nDisallow: /\n',
+    );
+  });
 });

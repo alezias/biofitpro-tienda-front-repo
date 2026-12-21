@@ -393,4 +393,13 @@ describe('Layout locale and shell', () => {
       '¡Hola Otra Tienda! Quiero hacer este pedido:',
     );
   });
+
+  it('keeps a preview build out of search engines, and a production build indexable', async () => {
+    const robots = /<meta name="robots" content="noindex"/;
+    vi.stubEnv('WORKERS_CI_BRANCH', 'staging');
+    expect(await renderPage()).toMatch(robots);
+    vi.stubEnv('WORKERS_CI_BRANCH', 'main');
+    expect(await renderPage()).not.toMatch(robots);
+    vi.unstubAllEnvs();
+  });
 });

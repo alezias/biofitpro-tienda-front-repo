@@ -28,6 +28,7 @@ import shareImage from '../assets/site/share-image.jpg';
 import logoImage from '../assets/site/logo.png';
 import { SHARE_IMAGE_SIZE, THEME_COLOR } from '../lib/seo/brand';
 import { localBusinessJsonLd } from '../lib/seo/local-business';
+import { isPreviewBuild } from '../lib/seo/preview';
 import { serializeJsonLd } from '../lib/seo/product-jsonld';
 
 interface Props {
@@ -47,7 +48,9 @@ interface Props {
   localBusiness?: boolean;
 }
 
-const { motion = 'calm', noindex = false, localBusiness = false } = Astro.props;
+const { motion = 'calm', localBusiness = false } = Astro.props;
+// A preview build (staging, a pull request) is never indexed, whatever the page asks.
+const noindex = Astro.props.noindex === true || isPreviewBuild();
 const site = await getSettings('site');
 const cart = await getSettings('cart');
 const header = await getSettings('header');
