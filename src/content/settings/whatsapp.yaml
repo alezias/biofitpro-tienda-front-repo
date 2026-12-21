@@ -1,5 +1,5 @@
 kind: "whatsapp"
-phone: "593986424406"
+phone: ""
 header: "¡Hola {store}! Quiero hacer este pedido:"
 orderRefTemplate: "Pedido: {ref}"
 orderStatusTemplate: "¡Hola {store}! Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo."

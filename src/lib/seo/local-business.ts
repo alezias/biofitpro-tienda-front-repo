@@ -31,7 +31,7 @@ interface LocalBusinessInput {
     'address' | 'city' | 'hours' | 'instagram' | 'tiktok'
   > &
     Partial<Pick<Settings<'store'>, 'locality' | 'countryCode'>>;
-  /** The store's phone: the WhatsApp number, digits only, country code first. Empty or omitted: no phone. */
+  /** The business phone (`store.phone`, not the WhatsApp order number), digits only, country code first. Empty or omitted: no phone. */
   phone?: string;
   /** The site's address: the business URL. */
   siteUrl: URL;

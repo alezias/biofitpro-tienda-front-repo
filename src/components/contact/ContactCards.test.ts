@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it, vi } from 'vitest';
+import { formatPhoneDisplay } from '../../lib/checkout/whatsapp';
 import ContactCards from './ContactCards.astro';
 
 vi.mock('../../lib/settings', async () => {
@@ -8,11 +9,13 @@ vi.mock('../../lib/settings', async () => {
     fillStore,
     getStoreValues: async () => ({
       store: 'Otra Tienda',
+      city: 'Quito, Ecuador',
       threshold: '$30',
       surcharge: '6',
     }),
     getWhatsApp: async () => ({ phone: '593986424406' }),
     getStore: async () => ({
+      phone: '593111111111',
       address: 'Calle 1',
       city: 'Quito',
       hours: 'Lunes a viernes, 9:00 a 17:00',
@@ -46,6 +49,27 @@ describe('ContactCards', () => {
     const text = '¡Hola Otra Tienda! Quiero hacer una consulta.';
     expect(html).toContain(
       `href="https://wa.me/593986424406?text=${encodeURIComponent(text)}"`,
+    );
+  });
+
+  it('gives the phone card the business phone of the store, not the WhatsApp number', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ContactCards, {
+      props: { copy: COPY },
+    });
+    expect(html).toContain('href="tel:+593111111111"');
+    expect(html).toContain('aria-label="Teléfono: ');
+    expect(html).not.toContain('tel:+593986424406');
+    expect(html).toContain(formatPhoneDisplay('593111111111'));
+  });
+
+  it('gives the WhatsApp card the resolved order number', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ContactCards, {
+      props: { copy: COPY },
+    });
+    expect(html).toContain(
+      `aria-label="WhatsApp: ${formatPhoneDisplay('593986424406')} (pestaña nueva)"`,
     );
   });
 });

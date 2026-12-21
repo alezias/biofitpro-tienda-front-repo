@@ -3,6 +3,7 @@
 // process, never in the page.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { resolveWhatsAppPhone } from '../../../src/lib/settings/whatsapp-phone';
 // js-yaml (a dev dependency) ships no type declarations; load() returns the parsed value.
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
@@ -110,8 +111,16 @@ export interface Category {
   order: number;
 }
 
-export const whatsapp = (): WhatsAppSettings =>
-  readYaml(join(CONTENT, 'settings', 'whatsapp.yaml'));
+/** The WhatsApp settings with the number resolved as the site does: its own, else the store's phone. */
+export const whatsapp = (): WhatsAppSettings => {
+  const settings = readYaml<WhatsAppSettings & { phone?: string }>(
+    join(CONTENT, 'settings', 'whatsapp.yaml'),
+  );
+  const store = readYaml<{ phone: string }>(
+    join(CONTENT, 'settings', 'store.yaml'),
+  );
+  return { ...settings, phone: resolveWhatsAppPhone(settings, store) };
+};
 export const cartCopy = (): CartCopy =>
   readYaml(join(CONTENT, 'settings', 'cart.yaml'));
 export const headerCopy = (): HeaderCopy =>

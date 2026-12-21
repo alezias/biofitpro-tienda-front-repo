@@ -6,6 +6,7 @@ import { storeSchema } from './store';
 const makeStore = (): Settings<'store'> => ({
   kind: 'store',
   city: 'Quito, Ecuador',
+  phone: '593986424406',
   address: 'Sector San Carlos, Flavio Alfaro y Pedro de Alvarado, esquina',
   hours: 'Lunes a viernes, 9:00 a 17:00',
   tiktok: {
@@ -38,6 +39,45 @@ describe('storeSchema', () => {
     });
     expect(accepted).toEqual([]);
   });
+
+  it.each([
+    ['a plus sign', '+593986424406'],
+    ['spaces', '593 98 642 4406'],
+    ['seven digits', '1234567'],
+    ['sixteen digits', '1'.repeat(16)],
+    ['empty', ''],
+  ])('refuses a phone with %s', (_, phone) => {
+    expect(storeSchema().safeParse({ ...makeStore(), phone }).success).toBe(
+      false,
+    );
+  });
+
+  it.each(['12345678', '1'.repeat(15)])('accepts the phone %s', (phone) => {
+    expect(storeSchema().safeParse({ ...makeStore(), phone }).success).toBe(
+      true,
+    );
+  });
+
+  it('says in both languages that the phone also receives the WhatsApp orders', () => {
+    expect(storeSchema().shape.phone.meta()?.description).toContain(
+      'También recibe los pedidos por WhatsApp, salvo que los ajustes de WhatsApp indiquen otro número.',
+    );
+    expect(storeSchema('en').shape.phone.meta()?.description).toContain(
+      'Also receives the WhatsApp orders, unless the WhatsApp settings name another number.',
+    );
+  });
+
+  it.each(['city', 'locality', 'address', 'mapEmbedUrl'] as const)(
+    'says in both languages that the %s changes together with the rest of the location',
+    (key) => {
+      expect(storeSchema().shape[key].meta()?.description).toContain(
+        'Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+      );
+      expect(storeSchema('en').shape[key].meta()?.description).toContain(
+        'Address, city, locality and map link change together.',
+      );
+    },
+  );
 
   it('takes the locality and the country code, and both may be left out or empty', () => {
     const schema = storeSchema();
@@ -126,10 +166,11 @@ describe('storeSchema', () => {
     expect(storeSchema().shape.city.meta()).toEqual({
       title: 'Ciudad',
       description:
-        'Línea de ciudad del pie de página y del bloque de contacto.',
+        'Línea de ciudad del pie de página y del bloque de contacto; el sitio la usa también donde un texto escribe {city}. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
     });
     expect(storeSchema('en').shape.city.meta()).toEqual({
-      description: 'City line of the footer and the contact block.',
+      description:
+        'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map link change together.',
     });
   });
 });
