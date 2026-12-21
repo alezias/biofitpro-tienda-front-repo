@@ -112,6 +112,7 @@ All of these are schema changes, so the CMS forms follow them with no CMS code c
 | 20.2e Store name in messages | WhatsApp templates gain the `{store}` placeholder. |
 | 21.1a Labels and help | Every field gets a label (`title`) and help (`description`) in the language `CMS_LANGUAGE` picks. |
 | 21.1b Fixed pages and settings | The build refuses an extra page or settings document, so a publish that creates one stops at the build check. |
+| 21.13a Business profile in one place | `store` gains a required `phone` (the business number); `whatsapp.phone` becomes optional (empty means the store's phone). Copy gains the `{city}` placeholder. Rebuild the bundle once, together with the pending `viewAllBaseLabel`, `locality` and `countryCode`. |
 
 ## 8. Open questions for the CMS team
 

@@ -775,6 +775,7 @@ Design: [PERFORMANCE-POLICIES-2026-12-20.md](../Designs/PERFORMANCE-POLICIES-202
 | Image dimension and aspect warnings | Recorded | With the first real photos |
 | Lighthouse CI | Not scheduled | Actions allowance not tight AND a regression reached production unnoticed |
 | Upload size cap (~8 MB) in the CMS media picker | Open question for the CMS team | CMS spec |
+| 21.13a Business profile in one place (store phone with WhatsApp override, `{city}`, manifest endpoint, no-literals guard) | In progress (High builder) | Design: [BUSINESS-PROFILE-2026-12-21.md](../Designs/BUSINESS-PROFILE-2026-12-21.md) |
 
 ## 7. Close checklist
 
