@@ -142,8 +142,6 @@ sections:
     link:
       label: "Ver todos los combos"
       href: "/tienda/combos/"
-    buttonLabel: "Pedir combo"
-    orderTemplate: "¡Hola {store}! Quiero pedir el {title} por {price} ({sku})."
   - type: "faq"
     anchor: "preguntas"
     eyebrow: "Preguntas frecuentes"

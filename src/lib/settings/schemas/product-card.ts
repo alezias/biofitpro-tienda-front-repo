@@ -14,12 +14,26 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Visible text of the quick-add button on a card, before the plus icon, e.g. "Agregar". A sold-out card shows the sold-out badge text instead.',
     }),
-    chooseLabel: text({
+    chooseFlavorLabel: text({
       es: [
-        'Texto de elegir',
-        'Texto visible del enlace a un producto con opciones, antes del ícono de flecha. Ej.: "Ver".',
+        'Texto de elegir sabor',
+        'Texto visible del botón de un producto con sabores, antes del ícono de flecha, en una tarjeta ancha. Ej.: "Elegir sabor".',
       ],
-      en: 'Visible text of the link to a product with choices, before the arrow icon, e.g. "Ver".',
+      en: 'Visible text of the button of a product with flavors, before the arrow icon, on a wide card, e.g. "Elegir sabor".',
+    }),
+    chooseOptionLabel: text({
+      es: [
+        'Texto de elegir opción',
+        'Texto visible del botón de un producto con opciones (cuando sus variantes no son sabores), antes del ícono de flecha, en una tarjeta ancha. Ej.: "Elegir opción".',
+      ],
+      en: 'Visible text of the button of a product with options (when its variants are not flavors), before the arrow icon, on a wide card, e.g. "Elegir opción".',
+    }),
+    chooseShortLabel: text({
+      es: [
+        'Texto de elegir corto',
+        'Texto visible del botón de un producto con sabores u opciones en una tarjeta angosta (dos columnas en el celular), antes del ícono de flecha. Ej.: "Elegir".',
+      ],
+      en: 'Visible text of the button of a product with choices on a narrow card (two columns on a phone), before the arrow icon, e.g. "Elegir".',
     }),
     ariaAdd: text({
       es: [
@@ -95,9 +109,16 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
         product: plural({
           es: [
             'Conteo de productos',
-            'Cantidad de productos: el contenido de un combo y el conteo de un cuadro de categoría. Ej.: "{n} productos".',
+            'Cantidad de productos de un cuadro de categoría. Ej.: "{n} productos".',
           ],
-          en: 'Number of products: the contents of a combo, and the count on a category tile, e.g. "{n} productos".',
+          en: 'Number of products on a category tile, e.g. "{n} productos".',
+        }),
+        more: text({
+          es: [
+            'Combo: productos de más',
+            'Texto que sigue a los primeros productos de un combo en su tarjeta, con cuántos quedan fuera. Conserva {n}: el sitio lo reemplaza por el número. Ej.: "+{n}".',
+          ],
+          en: 'Text after the first products of a combo on its card, with how many are left out. {n} becomes the number, e.g. "+{n}".',
         }),
       }),
       {

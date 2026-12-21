@@ -6,7 +6,9 @@ import ProductCard from './ProductCard.astro';
 const CARD = {
   kind: 'product-card',
   addLabel: 'Agregar',
-  chooseLabel: 'Ver',
+  chooseFlavorLabel: 'Elegir sabor',
+  chooseOptionLabel: 'Elegir opción',
+  chooseShortLabel: 'Elegir',
   ariaAdd: 'Agregar {title} al carrito',
   ariaChoose: 'Elegir opciones de {title}',
   ariaSoldOut: '{title}: agotado',
@@ -21,6 +23,7 @@ const CARD = {
     flavor: { one: '{n} sabor', many: '{n} sabores' },
     option: { one: '{n} opción', many: '{n} opciones' },
     product: { one: '{n} producto', many: '{n} productos' },
+    more: '+{n}',
   },
 };
 
@@ -105,7 +108,7 @@ describe('ProductCard action pill', () => {
     expect(button).toContain('focus-visible:shadow-focus');
   });
 
-  it('links a product with choices with the softer "Ver" pill and an arrow icon', async () => {
+  it('links a product with flavors to its page with the "Elegir sabor" pill and an arrow icon', async () => {
     const html = await render(
       makeProduct({
         handle: 'whey-protein',
@@ -114,19 +117,35 @@ describe('ProductCard action pill', () => {
       }),
     );
     expect(html).not.toContain('data-quick-add');
-    const link = action(html, 'a', /Ver\s*<svg/);
+    const link = action(html, 'a', /Elegir/);
     expect(link).toContain('href="/producto/whey-protein/"');
     expect(link).toContain('aria-label="Elegir opciones de Whey"');
-    expect(link).toMatch(/>\s*Ver\s*<svg/);
+    expect(link).toContain(
+      '<span class="@[16rem]:hidden">Elegir</span><span class="hidden @[16rem]:inline">Elegir sabor</span>',
+    );
+    expect(link).toMatch(/Elegir sabor<\/span>\s*<svg/);
     expect(link).toContain('M13 6l6 6-6 6');
-    expect(link).toContain('bg-primary-soft');
-    expect(link).toContain('text-primary-hover');
+    expect(link).toContain('bg-primary ');
+    expect(link).toContain('text-on-primary');
     expect(link).toContain('border-primary');
-    expect(link).toContain('hover:bg-primary-tint-strong');
+    expect(link).toContain('hover:bg-primary-hover');
+    expect(link).not.toContain('bg-primary-soft');
     expect(link).toContain('rounded-pill');
     expect(link).toContain('h-11');
     expect(link).toContain('focus-visible:shadow-focus');
-    expect(link).not.toContain('text-on-primary');
+    expect(link).not.toMatch(/>\s*Ver\s*</);
+  });
+
+  it('says "Elegir opción" on a wide card when the variants are options', async () => {
+    const html = await render(
+      makeProduct({
+        variantKind: 'option',
+        variants: [variant(1), variant(2)],
+      }),
+    );
+    const link = action(html, 'a', /Elegir/);
+    expect(link).toContain('>Elegir opción</span>');
+    expect(link).not.toContain('Elegir sabor');
   });
 
   it('gives both pills the same size classes', async () => {
@@ -135,7 +154,7 @@ describe('ProductCard action pill', () => {
       makeProduct({ variants: [variant(1), variant(2)] }),
     );
     const add = sizeClasses(action(one, 'button', /data-quick-add/));
-    const choose = sizeClasses(action(many, 'a', /Ver\s*<svg/));
+    const choose = sizeClasses(action(many, 'a', /Elegir/));
     expect(add.length).toBeGreaterThan(8);
     expect(choose).toEqual(add);
   });
@@ -176,7 +195,12 @@ describe('ProductCard action pill', () => {
     expect(row).toContain('@[16rem]:flex-row');
     expect(row).toContain('@[16rem]:justify-between');
     expect(action(html, 'button', /data-quick-add/)).toContain('w-full');
-    expect(action(html, 'button', /data-quick-add/)).toContain('@[16rem]:w-28');
+    expect(action(html, 'button', /data-quick-add/)).toContain(
+      '@[16rem]:w-auto',
+    );
+    expect(action(html, 'button', /data-quick-add/)).toContain(
+      '@[16rem]:min-w-28',
+    );
   });
 });
 

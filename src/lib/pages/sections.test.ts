@@ -45,8 +45,6 @@ const combos = {
   type: 'combos',
   lead: 'Texto.',
   link,
-  buttonLabel: 'Pedir combo',
-  orderTemplate: '{title}',
 } satisfies HomeSection;
 const faq = {
   ...head,

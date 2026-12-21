@@ -154,7 +154,9 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   'product-card': () => ({
     kind: 'product-card',
     addLabel: 'Agregar',
-    chooseLabel: 'Ver',
+    chooseFlavorLabel: 'Elegir sabor',
+    chooseOptionLabel: 'Elegir opción',
+    chooseShortLabel: 'Elegir',
     ariaAdd: 'Agregar {title} al carrito',
     ariaChoose: 'Elegir opciones de {title}',
     ariaSoldOut: '{title}: agotado',
@@ -169,6 +171,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
       flavor: { one: '{n} sabor', many: '{n} sabores' },
       option: { one: '{n} opción', many: '{n} opciones' },
       product: { one: '{n} producto', many: '{n} productos' },
+      more: '+{n}',
     },
   }),
   search: () => ({

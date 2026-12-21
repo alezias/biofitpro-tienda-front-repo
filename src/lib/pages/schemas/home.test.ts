@@ -80,8 +80,6 @@ function sectionsOfEachType() {
       ...head,
       lead: 'Texto.',
       link,
-      buttonLabel: 'Pedir combo',
-      orderTemplate: 'Pedido de {title}.',
     },
     faq: {
       type: 'faq' as const,
@@ -623,15 +621,13 @@ describe('the combos section description', () => {
     expect(comboProducts(products as never)).toHaveLength(3);
   });
 
-  it('names {store} in the order message and the question message', () => {
+  it('names {store} in the question message', () => {
     const json = JSON.stringify(z.toJSONSchema(homeSchema(image, 'en')));
-    expect(json).toContain('and {store} with the store name');
     expect(json).toContain('with the question button. Placeholder: {store}.');
   });
 
-  it('names {store} in the Spanish order message and question message', () => {
+  it('names {store} in the Spanish question message', () => {
     const json = JSON.stringify(z.toJSONSchema(homeSchema(image)));
-    expect(json).toContain('Conserva {title}, {price}, {sku} y {store}');
     expect(json).toContain('Conserva {store}: el sitio lo reemplaza');
   });
 });
