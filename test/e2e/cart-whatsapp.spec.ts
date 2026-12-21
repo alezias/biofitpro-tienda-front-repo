@@ -105,7 +105,7 @@ test('the cart becomes a WhatsApp order, a sent summary and a past order', async
   await expect.poll(() => traffic.whatsapp).toHaveLength(2);
   const status = new URL(traffic.whatsapp[1] ?? '');
   expect(status.host).toBe('wa.me');
-  expect(status.pathname).toBe(`/${settings.phone}`);
+  expect(status.pathname).toBe(`/${ownWhatsAppPhone() || storePhone()}`);
   const question = joinMessage([
     fill(settings.orderStatusTemplate, {
       store: name,
