@@ -25,7 +25,7 @@ benefits:
   - "Mejora la concentración"
 includes: []
 isCombo: false
-featured: true
+featured: false
 reviewNote: "Check: size, servings. Confidence medium. Notes: '2 meses de duración'; envío gratis. Size/servings read from small label (90 servings, 454 g); brand logo small. Benefits shared with Creatina Femenina."
 catalogPage: 7
 ---
