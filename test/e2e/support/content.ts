@@ -121,6 +121,16 @@ export const whatsapp = (): WhatsAppSettings => {
   );
   return { ...settings, phone: resolveWhatsAppPhone(settings, store) };
 };
+/**
+ * The two phone values as the YAML holds them, read without the resolver: the store's business phone and the
+ * WhatsApp settings' own number (empty when they name none). A spec compares the order link with these, so
+ * it does not agree with a broken resolver.
+ */
+export const storePhone = (): string =>
+  readYaml<{ phone: string }>(join(CONTENT, 'settings', 'store.yaml')).phone;
+export const ownWhatsAppPhone = (): string =>
+  readYaml<{ phone?: string }>(join(CONTENT, 'settings', 'whatsapp.yaml'))
+    .phone ?? '';
 export const cartCopy = (): CartCopy =>
   readYaml(join(CONTENT, 'settings', 'cart.yaml'));
 export const headerCopy = (): HeaderCopy =>

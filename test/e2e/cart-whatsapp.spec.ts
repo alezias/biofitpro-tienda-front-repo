@@ -12,7 +12,9 @@ import {
   fill,
   joinMessage,
   money,
+  ownWhatsAppPhone,
   productWithFlavours,
+  storePhone,
   storeValues,
   whatsapp,
 } from './support/content';
@@ -51,7 +53,8 @@ test('the cart becomes a WhatsApp order, a sent summary and a past order', async
   const link = new URL(traffic.whatsapp[0] ?? '');
   expect(link.protocol).toBe('https:');
   expect(link.host).toBe('wa.me');
-  expect(link.pathname).toBe(`/${settings.phone}`);
+  // The number is the WhatsApp settings' own one, else the store's phone, read here straight from the YAML.
+  expect(link.pathname).toBe(`/${ownWhatsAppPhone() || storePhone()}`);
   const message = link.searchParams.get('text') ?? '';
   const ref = /BF-0304-[A-Z2-9]{4}/.exec(message)?.[0] ?? '';
   expect(ref).not.toBe('');
@@ -102,7 +105,7 @@ test('the cart becomes a WhatsApp order, a sent summary and a past order', async
   await expect.poll(() => traffic.whatsapp).toHaveLength(2);
   const status = new URL(traffic.whatsapp[1] ?? '');
   expect(status.host).toBe('wa.me');
-  expect(status.pathname).toBe(`/${settings.phone}`);
+  expect(status.pathname).toBe(`/${ownWhatsAppPhone() || storePhone()}`);
   const question = joinMessage([
     fill(settings.orderStatusTemplate, {
       store: name,
