@@ -755,6 +755,21 @@ Cloudflare, production Worker `biofitpro-store`: the Workers Build for `1292c34`
 
 **Rollback rule.** Never `git reset --hard` and force-push `main` back to a tag: the CMS publishes to `main`, so that would erase the editors' changes. Undo a change with reverts through pull requests (a CMS commit that breaks a deploy is reverted on `main`, see the CMS spec). For the live site, use Cloudflare's Rollback to a previous deployment (the one that was live at the tag). To inspect the restore point: `git checkout v0.1.0` or compare with `git diff v0.1.0 main`.
 
+## 6e. Performance fixes and policies
+
+Design: [PERFORMANCE-POLICIES-2026-12-20.md](../Designs/PERFORMANCE-POLICIES-2026-12-20.md). Owner-approved 2026-12-20; the Architect settled the doubts.
+
+| Item | Status | Trigger |
+| --- | --- | --- |
+| 21.8a Self-host Manrope, inline page CSS, cache headers, same-origin guard | In progress (Standard builder) | Now |
+| Cloudflare Web Analytics beacon off (dashboard) | Owner item | Now |
+| Alt required + raw `<img>` guard | Recorded | Before the first editor image upload (next after the CMS connection; backfill existing alts first) |
+| `astro:assets` widths/sizes defaults + eager/lazy test | Recorded | When real photos replace the current ones |
+| Page-weight budget in the fast job (report-only, then failing) | Recorded | From the start, once the owner sets numbers |
+| Image dimension and aspect warnings | Recorded | With the first real photos |
+| Lighthouse CI | Not scheduled | Actions allowance not tight AND a regression reached production unnoticed |
+| Upload size cap (~8 MB) in the CMS media picker | Open question for the CMS team | CMS spec |
+
 ## 7. Close checklist
 
 - [ ] Every task has a Result.
