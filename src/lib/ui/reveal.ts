@@ -4,8 +4,8 @@
  * data-reveal-group and each of its direct children is revealed on its own, one after another.
  * Never nest one marked element inside another: their rises would add up.
  *
- * Elements that become visible in the same moment (the top of the page on load, a row of cards
- * entering the screen) start 70 ms apart, up to five steps, so they arrive as a sequence. Distance
+ * Elements that become visible in the same moment (the top of the page on load, a row of blocks
+ * entering the screen) start 50 ms apart, up to three steps, so they arrive as a sequence. Distance
  * and duration are not set here: the page's data-motion value picks them in the stylesheet.
  *
  * The markup ships visible, so the content never depends on JavaScript. When scripting runs and
@@ -22,9 +22,9 @@ const REVEAL_SELECTOR = '[data-reveal], [data-reveal-group] > *';
 export const REVEAL_PENDING = 'pending';
 export const REVEAL_SHOWN = 'shown';
 /** The gap between two elements revealed in the same moment, in milliseconds. */
-export const REVEAL_STEP_MS = 70;
+export const REVEAL_STEP_MS = 50;
 /** The most steps a sequence grows to; later elements share the last delay. */
-export const REVEAL_MAX_STEPS = 5;
+export const REVEAL_MAX_STEPS = 3;
 /** The class on <html> that hides the marked elements until this module takes over. */
 export const REVEAL_FLAG_CLASS = 'js-reveal';
 /** How long the flag may stay on before the head script removes it, in milliseconds. */
@@ -137,7 +137,7 @@ function observeTargets(root: ParentNode, options: RevealOptions): void {
       }
       if (remaining === 0) observer.disconnect();
     },
-    { threshold: 0, rootMargin: '0px 0px -10% 0px' },
+    { threshold: 0, rootMargin: '0px 0px 20% 0px' },
   );
   for (const target of targets) {
     target.setAttribute('data-reveal', REVEAL_PENDING);

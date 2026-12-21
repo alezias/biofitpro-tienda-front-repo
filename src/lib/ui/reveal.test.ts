@@ -103,7 +103,7 @@ describe('initReveal', () => {
     expect(state.constructed).toBe(1);
     expect(state.options).toEqual({
       threshold: 0,
-      rootMargin: '0px 0px -10% 0px',
+      rootMargin: '0px 0px 20% 0px',
     });
     expect(state.observed).toEqual([first, second]);
     expect(first.getAttribute('data-reveal')).toBe(REVEAL_PENDING);
@@ -195,10 +195,10 @@ describe('initReveal', () => {
     expect(delayOf(b)).toBe('0ms');
   });
 
-  it('uses 70 ms steps and stops growing after five', () => {
-    expect(REVEAL_STEP_MS).toBe(70);
-    expect(REVEAL_MAX_STEPS).toBe(5);
-    const { root, items } = markedRoot(8);
+  it('uses 50 ms steps and stops growing after three', () => {
+    expect(REVEAL_STEP_MS).toBe(50);
+    expect(REVEAL_MAX_STEPS).toBe(3);
+    const { root, items } = markedRoot(6);
     const { Observer, state } = fakeObserver();
     initReveal({ root, Observer, reducedMotion: false });
 
@@ -206,13 +206,11 @@ describe('initReveal', () => {
 
     expect(items.map(delayOf)).toEqual([
       '0ms',
-      '70ms',
-      '140ms',
-      '210ms',
-      '280ms',
-      '350ms',
-      '350ms',
-      '350ms',
+      '50ms',
+      '100ms',
+      '150ms',
+      '150ms',
+      '150ms',
     ]);
     expect(items.map((item) => item.getAttribute('data-reveal'))).toEqual(
       items.map(() => REVEAL_SHOWN),
@@ -231,7 +229,7 @@ describe('initReveal', () => {
 
     state.callback?.(cards.map((card) => entry(card, true)));
 
-    expect(cards.map(delayOf)).toEqual(['0ms', '70ms', '140ms']);
+    expect(cards.map(delayOf)).toEqual(['0ms', '50ms', '100ms']);
     expect(cards.map((card) => card.getAttribute('data-reveal'))).toEqual([
       REVEAL_SHOWN,
       REVEAL_SHOWN,
@@ -289,7 +287,7 @@ describe('initReveal', () => {
       REVEAL_SHOWN,
       REVEAL_PENDING,
     ]);
-    expect(items.map(delayOf)).toEqual(['0ms', '70ms', '']);
+    expect(items.map(delayOf)).toEqual(['0ms', '50ms', '']);
   });
 
   it('shows every target and observes nothing when reduced motion is requested', () => {
