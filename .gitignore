@@ -23,3 +23,6 @@ reports/
 
 # macOS
 .DS_Store
+
+# the internal record is its own private repo, cloned here
+/internal

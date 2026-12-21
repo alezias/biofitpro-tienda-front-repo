@@ -8,7 +8,7 @@
     "preset": "astro",
     "packageManager": "npm",
     "mutation": "off",
-    "internal": "tracked",
+    "internal": "private",
     "workspaces": false,
     "opensource": false,
     "repo": "alezias/biofitpro-tienda-front-repo",
