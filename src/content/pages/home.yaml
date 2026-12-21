@@ -4,7 +4,7 @@ sections:
   - type: "hero"
     variant: "lifestyle"
     eyebrow: "Nutrición deportiva y bienestar"
-    headline: "Test: Tu mejor versión empieza *por dentro*"
+    headline: "Tu mejor versión empieza *por dentro*"
     lead: "Proteínas, creatinas, vitaminas y más, de marcas que confían los que entrenan. Elige, pide por WhatsApp y recíbelo en casa."
     primaryButton:
       label: "Ver productos"
