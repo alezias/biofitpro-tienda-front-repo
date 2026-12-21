@@ -13,7 +13,8 @@
     "opensource": false,
     "repo": "alezias/biofitpro-tienda-front-repo",
     "node": "26",
-    "github": "private-free"
+    "github": "private-free",
+    "merge": "lead"
   },
   "files": {
     ".claude/settings.json": {
