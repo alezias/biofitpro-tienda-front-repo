@@ -26,7 +26,8 @@
     "preinstall": "node scripts/worktree.ts guard",
     "check:astro": "astro check",
     "typecheck:scripts": "tsc -p tooling/tsconfig.scripts.json",
-    "typecheck": "astro sync && tsc --noEmit && tsc -p tooling/tsconfig.scripts.json"
+    "typecheck": "astro sync && tsc --noEmit && tsc -p tooling/tsconfig.scripts.json",
+    "lint:astro": "eslint --no-error-on-unmatched-pattern \"src/**/*.astro\""
   },
   "license": "MIT",
   "repository": {
@@ -59,7 +60,11 @@
     "js-yaml": "^4.3.3",
     "knip": "6.50.0",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1"
   },
   "overrides": {
     "qs": "~6.16.2",

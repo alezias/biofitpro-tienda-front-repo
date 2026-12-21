@@ -309,12 +309,12 @@
     "scripts/stryker-changed.ts": {
       "source": "scripts/stryker-changed.ts",
       "owner": "template",
-      "sha256": "b64eeaa1ca022f3a5afa53df91f18f911a2789b046a45a12e6b68e5df4a3226b"
+      "sha256": "5b89aee0ea0ff346506b2ea77ef89a9172ba6f10e11f3452ead7613637cfb743"
     },
     "scripts/stryker-run.mjs": {
       "source": "scripts/stryker-run.mjs",
       "owner": "template",
-      "sha256": "29f63131208150fce7cc29ebcdd92080136b6be7719894ec1eb01a7d1cdde273"
+      "sha256": "ed3be702f65dbf08ae39be3309e6c4051fc06af698ed44e06005f54dbe1b4fc3"
     },
     "scripts/stryker-summary.ts": {
       "source": "scripts/stryker-summary.ts",
@@ -415,6 +415,51 @@
       "source": "gitignore.template",
       "owner": "seed",
       "sha256": "7f0d028b72671da35dcb4899beb3e7a9137462d7f23fe9d1e991e99b4fd45755"
+    },
+    "eslint.config.mjs": {
+      "source": "eslint.config.mjs",
+      "owner": "seed",
+      "sha256": "1303b12e2d48636edd15dff4b09a7400ff36f73005f29e01dc12ade3444af6f6"
+    },
+    "internal/Roles/local/Architect.md": {
+      "source": "internal/Roles/local/Architect.md",
+      "owner": "seed",
+      "sha256": "1c37705702dee291448186cd9a157ff71650995f32d5a6c7b14bb1577e8b8785"
+    },
+    "internal/Roles/local/Builder.md": {
+      "source": "internal/Roles/local/Builder.md",
+      "owner": "seed",
+      "sha256": "ac569849766a189760997bda5bba05c15ae7090d12b131088cae8c72538b8519"
+    },
+    "internal/Roles/local/Foundation.md": {
+      "source": "internal/Roles/local/Foundation.md",
+      "owner": "seed",
+      "sha256": "7e1dc4a8649404abafe94eadb0a34ddc4b84401d0bf4a336ad0d059ee66bce51"
+    },
+    "internal/Roles/local/Lead.md": {
+      "source": "internal/Roles/local/Lead.md",
+      "owner": "seed",
+      "sha256": "bc99fe0efbdd736d1be8ec58a68d00b81a9f72577b7138d601f6f6842f0c7570"
+    },
+    "internal/Roles/local/Reviewer.md": {
+      "source": "internal/Roles/local/Reviewer.md",
+      "owner": "seed",
+      "sha256": "f17e333cc3985ee59f5a3f834e3e720c9623f5654fcc3ea43ece931d328dee17"
+    },
+    "internal/WORKING-RULES.md": {
+      "source": "internal/WORKING-RULES.md",
+      "owner": "template",
+      "sha256": "74d97920b080b4ef496c0e84d529f5267e8a93558d7f4c0437b44c2aebb5b1c8"
+    },
+    "scripts/lib/snapshot-diff.test.ts": {
+      "source": "scripts/lib/snapshot-diff.test.ts",
+      "owner": "template",
+      "sha256": "102cb1599a7e51f26b79b1d2cd68f4c28bfbc8def0039a6ecf9d3e3bef68dce5"
+    },
+    "scripts/lib/snapshot-diff.ts": {
+      "source": "scripts/lib/snapshot-diff.ts",
+      "owner": "template",
+      "sha256": "3b1fd4e05aa5808c53ff9eb6560d51f5e702a9a51580f429ad3c5a4b39412089"
     }
   }
 }
