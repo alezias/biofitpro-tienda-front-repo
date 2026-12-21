@@ -402,4 +402,11 @@ describe('Layout locale and shell', () => {
     expect(await renderPage()).not.toMatch(robots);
     vi.unstubAllEnvs();
   });
+
+  it('keeps a page that asks for noindex out of search engines in a production build', async () => {
+    vi.unstubAllEnvs();
+    expect(await renderPage({ noindex: true })).toMatch(
+      /<meta name="robots" content="noindex"/,
+    );
+  });
 });

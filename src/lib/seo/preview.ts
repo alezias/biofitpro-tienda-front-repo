@@ -7,7 +7,9 @@ const PRODUCTION_BRANCH = 'main';
  * never a preview. A preview keeps search engines away, so a test copy never competes with the live store.
  */
 export function isPreviewBuild(
-  env: { WORKERS_CI_BRANCH?: string } = process.env,
+  env: { WORKERS_CI_BRANCH?: string } = (
+    globalThis as { process?: { env: { WORKERS_CI_BRANCH?: string } } }
+  ).process?.env ?? {},
 ): boolean {
   const branch = env.WORKERS_CI_BRANCH?.trim();
   return branch !== undefined && branch !== '' && branch !== PRODUCTION_BRANCH;
