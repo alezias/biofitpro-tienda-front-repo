@@ -74,11 +74,12 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
           {copy.whatsappButtonLabel}
         </Button>
       </div>
+      {/* On phones the chips are one line of small text under the buttons, joined by a dot; from md they stay pills. */}
       <ul class="flex flex-wrap gap-2">
         {
           copy.chips.map((chip, index) => (
-            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse">
-              <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse max-md:h-auto max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:content-['·'] max-md:last:after:content-none">
+              <Icon name={index === 0 ? 'truck' : 'check'} size={16} class="max-md:hidden" />
               {fillStore(chip, values)}
             </li>
           ))
