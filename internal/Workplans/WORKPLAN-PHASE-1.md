@@ -765,7 +765,7 @@ Design: [PERFORMANCE-POLICIES-2026-12-20.md](../Designs/PERFORMANCE-POLICIES-202
 | Item | Status | Trigger |
 | --- | --- | --- |
 | 21.8a Self-host Manrope, cache headers, same-origin guard (inline CSS not adopted) | Done (#142), with 21.8b (#141) | Now |
-| Cloudflare beacon off | Owner item, low priority: injected at the edge with token `43bce946…`; not in the repo and not a zone setting, look in the account Web Analytics list or Zaraz | Now |
+| Cloudflare beacon off | Owner decision 2026-12-20: leave it as is (10 KiB, no score impact beyond a small insight). Was: injected at the edge with token `43bce946…`; not in the repo and not a zone setting, look in the account Web Analytics list or Zaraz | Now |
 | Alt required + raw `<img>` guard | Recorded | Before the first editor image upload (next after the CMS connection; backfill existing alts first) |
 | `astro:assets` widths/sizes defaults + eager/lazy test | Recorded | When real photos replace the current ones |
 | Page-weight budget in the fast job (report-only, then failing) | Recorded | From the start, once the owner sets numbers |
