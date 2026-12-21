@@ -15,7 +15,7 @@ Guidance for coding agents and human reviewers. Any agent that follows the `AGEN
 
 Before implementing code, read [docs/development/implementation.md](docs/development/implementation.md). Before writing or changing tests, read [docs/development/testing.md](docs/development/testing.md).
 
-Planning, designs, work plans, role files and handoffs are in [internal/](internal/README.md). A thread or agent with a role (Lead, Architect, Reviewer, Foundation, Builder) follows its file in `internal/Roles/`, then `internal/Roles/local/<Role>.md` (this project's additions; they win).
+Planning, designs, work plans, role files and handoffs are in `internal/` (a private repo cloned into that folder; its `README.md` is the map, not part of this repo). A thread or agent with a role (Lead, Architect, Reviewer, Foundation, Builder) follows its file in `internal/Roles/`, then `internal/Roles/local/<Role>.md` (this project's additions; they win).
 
 ## What to review
 

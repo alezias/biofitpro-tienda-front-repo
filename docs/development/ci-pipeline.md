@@ -31,13 +31,13 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | `mutation-diff` (pull requests and manual runs) | no for the merge button; read it before you ask for review (rules below) |
 | `mutation-full` | no. It runs after the merge; a release is tagged only when it is green |
 
-GitHub enforces nothing here: a private repo on the free plan has no rulesets and no branch protection. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`), and every change goes through a pull request the Lead opens. The Lead merges after the Reviewer clears the PR and the required checks are green, once GitHub's head SHA equals the last pushed commit; the user merges the PRs the project reserves, among them the cart and checkout paths (listed in `internal/README.md`, "Working rules"). A red check does not disable the merge button, so read the checks before you merge.
+Two repository rulesets (`main` and `staging`) block force pushes and deletion; they require no pull request, because the CMS publishes straight to `main`. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`, when that folder is tracked), and every change goes through a pull request the Lead opens. Task pull requests target `staging` and the release goes `staging` into `main` (development.md, "Staging"). The Lead merges after the Reviewer clears the PR and the required checks are green, once GitHub's head SHA equals the last pushed commit; the user merges the PRs the project reserves, among them the cart and checkout paths (listed in `internal/README.md`, "Working rules"). A red check does not disable the merge button, so read the checks before you merge.
 
 ### Mutation check rules
 
 1. **Before review.** A pull request is ready for review when `mutation-diff` has finished on the last push and its survivors were read (killed with tests or classified). A red or unread run blocks the review, not the button.
 2. **Merged before it finished, or red.** The survivors are fixed in a follow-up pull request before other work starts in the same area, and never carried to a release.
-3. **`no-mutation` label.** Set it when the pull request is opened (adding it later affects the next push). Allowed for a hotfix and for a change with no source file. Say in the PR body why it is set.
+3. **`no-mutation` label.** Set it when the pull request is opened (adding it later affects the next push). Allowed for a hotfix, for a change with no source file, and for the `staging` to `main` release pull request (each task was already scored). Say in the PR body why it is set.
 
 The pre-commit hook (`.githooks/pre-commit`, a few seconds) is the fast tier in front of CI: gitleaks on the staged changes, typecheck, lint, format and depcruise. Enable it per clone with `git config core.hooksPath .githooks`.
 
