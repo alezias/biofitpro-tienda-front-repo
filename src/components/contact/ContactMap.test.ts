@@ -10,6 +10,7 @@ import ContactMap from './ContactMap.astro';
 const STORE = {
   kind: 'store',
   city: 'Quito, Ecuador',
+  phone: '593986424406',
   address: 'Calle Uno y Calle Dos, esquina',
   hours: 'Lunes a viernes, 9:00 a 17:00',
   tiktok: { handle: '@tt', url: 'https://www.tiktok.com/@tt' },
@@ -54,6 +55,7 @@ vi.mock('../../lib/settings', async (importOriginal) => ({
       : { kind: 'site', name: 'Marca', newTabHint: '(abre pestaña)' },
   getStoreValues: async () => ({
     store: 'Marca',
+    city: 'Quito, Ecuador',
     threshold: '$30',
     surcharge: '6',
   }),
@@ -133,6 +135,15 @@ describe('the map anchor', () => {
     expect(cardLink).toContain('data-card-link');
     expect(cardLink).not.toContain('target=');
     expect(cardLink).toContain(`aria-label="Dirección: ${STORE.address}"`);
+  });
+});
+
+describe('the placeholder text', () => {
+  it('fills {city} with the store city line', async () => {
+    const html = await render(ContactMap, {
+      copy: { ...MAP_COPY, fallback: 'Mapa · {city}' },
+    });
+    expect(html).toContain('Mapa · Quito, Ecuador</p>');
   });
 });
 

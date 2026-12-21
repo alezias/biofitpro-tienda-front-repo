@@ -1,7 +1,7 @@
 template: "contacts"
 meta:
   title: "Contacto | {store}"
-  description: "Escríbenos por WhatsApp para pedidos, combos y dudas. Estamos en Quito, Ecuador."
+  description: "Escríbenos por WhatsApp para pedidos, combos y dudas. Estamos en {city}."
 eyebrow: "Contacto"
 headline: "Hablemos de tu *pedido*"
 lead: "Escríbenos por WhatsApp y te ayudamos a elegir, armar tu combo y coordinar la entrega."
@@ -40,5 +40,5 @@ form:
     message: "Escribe tu mensaje."
 map:
   title: "Mapa de ubicación de BioFitPro"
-  fallback: "Mapa de ubicación · Quito, Ecuador"
+  fallback: "Mapa de ubicación · {city}"
   directions: "Cómo llegar"

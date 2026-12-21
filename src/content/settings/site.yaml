@@ -1,6 +1,6 @@
 kind: "site"
 name: "BioFitPro"
 defaultTitle: "{store} EC — Tienda en línea"
-defaultDescription: "Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde Quito, Ecuador."
-shareImageAlt: "Logotipo de BioFitPro, nutrición deportiva y suplementos en Quito"
+defaultDescription: "Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde {city}."
+shareImageAlt: "Logotipo de BioFitPro, nutrición deportiva y suplementos en {city}"
 newTabHint: "(se abre en una pestaña nueva)"
