@@ -321,7 +321,7 @@ describe('Layout store JSON-LD', () => {
   it('writes the business phone as the telephone even when the WhatsApp settings name another number', async () => {
     whatsappFile.data = {
       ...(await getSettings('whatsapp')),
-      phone: '593111111111',
+      phone: '593999999999',
     };
     const html = await renderPage({ localBusiness: true });
     const [store] = blocks(html) as Array<Record<string, unknown>>;
@@ -331,7 +331,7 @@ describe('Layout store JSON-LD', () => {
     const data = JSON.parse(
       raw.replaceAll('&#34;', '"').replaceAll('&quot;', '"'),
     );
-    expect(data.phone).toBe('593111111111');
+    expect(data.phone).toBe('593999999999');
   });
 
   it('gives the cart script the store phone when the WhatsApp settings name none', async () => {

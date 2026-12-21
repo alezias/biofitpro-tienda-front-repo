@@ -19,7 +19,7 @@ beforeEach(() => getEntry.mockReset());
 
 const makeWhatsApp = (): Settings<'whatsapp'> => ({
   kind: 'whatsapp',
-  phone: '593111111111',
+  phone: '593999999999',
   header: 'Hola:',
   orderRefTemplate: 'Pedido: {ref}',
   orderStatusTemplate:
@@ -39,7 +39,7 @@ const makeWhatsApp = (): Settings<'whatsapp'> => ({
 
 const makeResolved = (): ResolvedWhatsApp => ({
   ...makeWhatsApp(),
-  phone: '593111111111',
+  phone: '593999999999',
 });
 
 const makeStore = (): Settings<'store'> => ({
@@ -195,7 +195,7 @@ describe('getWhatsApp', () => {
     mockFiles(makeWhatsApp());
     const whatsapp = await getWhatsApp();
     expect(whatsapp.kind).toBe('whatsapp');
-    expect(whatsapp.phone).toBe('593111111111');
+    expect(whatsapp.phone).toBe('593999999999');
   });
 
   it.each([
@@ -212,7 +212,7 @@ describe('getWhatsApp', () => {
 
   it('keeps the number the WhatsApp settings name over the store phone', async () => {
     mockFiles(makeWhatsApp());
-    expect((await getWhatsApp()).phone).toBe('593111111111');
+    expect((await getWhatsApp()).phone).toBe('593999999999');
   });
 
   it('feeds the browser payload the resolved number', async () => {

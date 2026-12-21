@@ -15,7 +15,7 @@ vi.mock('../../lib/settings', async () => {
     }),
     getWhatsApp: async () => ({ phone: '593986424406' }),
     getStore: async () => ({
-      phone: '593111111111',
+      phone: '593999999999',
       address: 'Calle 1',
       city: 'Quito',
       hours: 'Lunes a viernes, 9:00 a 17:00',
@@ -57,10 +57,10 @@ describe('ContactCards', () => {
     const html = await container.renderToString(ContactCards, {
       props: { copy: COPY },
     });
-    expect(html).toContain('href="tel:+593111111111"');
+    expect(html).toContain('href="tel:+593999999999"');
     expect(html).toContain('aria-label="Teléfono: ');
     expect(html).not.toContain('tel:+593986424406');
-    expect(html).toContain(formatPhoneDisplay('593111111111'));
+    expect(html).toContain(formatPhoneDisplay('593999999999'));
   });
 
   it('gives the WhatsApp card the resolved order number', async () => {
