@@ -78,7 +78,7 @@ describe('CategoryHeader without a search bar', () => {
       '<div class="grid grid-cols-1 gap-3 mt-5">',
     );
     expect(openingTag(html, /^<header/)).toBe(
-      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-6">',
+      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-4">',
     );
     expect(html).not.toContain('data-search-panel');
   });
@@ -88,7 +88,7 @@ describe('CategoryHeader with the search bar in its slot', () => {
   it('puts the bar inside the band, full width below xl and 320 px wide from xl', async () => {
     const html = await renderHeader(true, 'mt-5');
     expect(openingTag(html, /^<header/)).toBe(
-      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-6">',
+      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-4">',
     );
     expect(openingTag(html, /^<div class="w-full/)).toBe(
       '<div class="w-full xl:w-80 xl:shrink-0">',
