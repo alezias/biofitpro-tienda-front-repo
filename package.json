@@ -53,18 +53,18 @@
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@swc/core": "1.16.22",
     "@types/node": "^26.6.11",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "18.9.0",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
     "happy-dom": "^21.0.4",
     "js-yaml": "^4.3.3",
     "knip": "6.50.0",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2",
-    "@typescript-eslint/parser": "^8.76.0",
-    "eslint": "^10.17.0",
-    "eslint-plugin-astro": "^3.2.3",
-    "eslint-plugin-jsx-a11y-x": "^0.2.1"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "qs": "~6.16.2",
