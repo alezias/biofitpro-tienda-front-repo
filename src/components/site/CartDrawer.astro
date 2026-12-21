@@ -107,7 +107,7 @@ const values = await getStoreValues();
         <span>{cart.totalLabel}</span>
         <span id="cart-total"></span>
       </div>
-      <p id="cart-payment-note" class="mt-1 text-right text-[12px] leading-snug text-ink-muted">
+      <p id="cart-payment-note" class="mt-1 text-center text-balance text-[12px] leading-snug text-ink-muted">
         {fillStore(cart.paymentNote, values)}
       </p>
     </div>
