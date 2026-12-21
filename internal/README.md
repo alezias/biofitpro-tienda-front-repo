@@ -2,7 +2,7 @@
 
 Start here. This page maps the internal documents, says which one is the authority, and holds the working rules that apply to every phase. Public docs (how to develop, the quality gates, the CI) are in `docs/`; this folder holds planning, designs, work plans, roles and handoffs.
 
-**Where this folder lives.** It is tracked in the project repo. A push that changes only `internal/` may go straight to `main` (the `pre-push` hook allows it); anything else goes through a pull request. To make it private before a public launch, see section 6.
+**Where this folder lives.** It is tracked in the project repo. A push that changes only `internal/` may go straight to `main` (the `pre-push` hook allows it); anything else goes through a pull request. To make it private before a public launch, see "Making this record private" below.
 
 ## 1. Document map
 
@@ -29,7 +29,7 @@ Start here. This page maps the internal documents, says which one is the authori
 | The design of one phase: contracts, flows, its own decisions | `PHASE-<n>-DESIGN.md` |
 | Steps, tasks, status, results of one phase | `WORKPLAN-PHASE-<n>.md` |
 | Work decided for a later phase, and known issues to carry | SYSTEM-DESIGN backlog, until that phase gets its plan |
-| Rules and commands for every phase | `WORKING-RULES.md`, this file (section 2) and the public `docs/development.md` |
+| Rules and commands for every phase | `WORKING-RULES.md`, this file ("Working rules") and the public `docs/development.md` |
 
 **Current phase:** 1, the storefront (`Designs/PHASE-1-DESIGN.md`, `Workplans/WORKPLAN-PHASE-1.md`), started 2026-12-16. As of 2026-12-18 waves 1 to 7 are merged (see the results table in the work plan); the CMS hookup (3.4a) and the deploy (3.5a) are open. Update this line when a phase opens or closes.
 
@@ -37,7 +37,8 @@ Start here. This page maps the internal documents, says which one is the authori
 
 The rules every phase follows are in [WORKING-RULES.md](WORKING-RULES.md); DevTemplate manages that file, so do not edit it. This project's own rules are below. They win where they differ.
 
-- **One branch per task, one worktree per branch.** A task lives on `task/<id>-<slug>`, cut from `main` (`npm run worktree -- new <id> <slug>`). Task ids look like `1.2a`; a follow-up gets a new id, never a suffix. Push the branch and open a pull request. The Lead merges a PR once the Reviewer has cleared it and the required checks are green on the last pushed commit; the user merges every PR that touches the cart or the checkout.
+- **One branch per task, one worktree per branch.** A task lives on `task/<id>-<slug>`, cut from `main` (`npm run worktree -- new <id> <slug>`). Task ids look like `1.2a`; a follow-up gets a new id, never a suffix. The Lead pushes the branch and opens the pull request; builders commit locally and do not push (`Roles/local/Builder.md`).
+- **Reserved pull requests.** The Lead merges a cleared PR with green checks, except these, which the user merges: a PR that touches the cart or the checkout (`src/lib/cart.ts`, `src/lib/checkout/**`, `CartDrawer.astro`, `cart-view.ts`, the sticky add-to-cart bar, and the shared `src/lib/ui/drawer.ts`), and a PR that changes `.github/workflows/*` or the role files (`internal/Roles/`, `internal/WORKING-RULES.md`). The Lead tells the user when such a PR is ready and watches it.
 - **Remove a worktree only with the script.** A linked worktree's `node_modules` holds junctions into the main checkout's, and `git worktree remove` (with or without `--force`) deletes through them: the shared packages are lost for every worktree (measured 2026-12-17, Git 2.53 on Windows). So:
   1. Stop what runs in the worktree (dev server, vitest, the builder's shell; finish or stop its thread).
   2. From the main checkout: `npm run worktree -- remove <worktree dir>`. Never `--force`, never `git worktree remove`, never the main checkout's path.
@@ -48,7 +49,7 @@ The rules every phase follows are in [WORKING-RULES.md](WORKING-RULES.md); DevTe
 
 ## 3. Models
 
-The Lead picks the model of each builder by complexity; the rule the user set is in `Roles/local/Lead.md` ("Builder model") (low: Deepseek 4.1 Flash Free on high; standard: Claude Haiku 5.5 on xhigh; high: Claude Sonnet 5.5 on high). Reviews and audits use the Reviewer and Architect threads.
+The Lead picks the model of each builder by complexity; the rule the user set is in `Roles/local/Lead.md`, "Builder model" (low: Deepseek 4.1 Flash Free on high; standard: Claude Haiku 5.5 on xhigh; high: Claude Sonnet 5.5 on high). Reviews and audits use the Reviewer and Architect threads.
 
 ## 4. Environment notes
 

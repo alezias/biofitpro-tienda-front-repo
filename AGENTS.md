@@ -11,7 +11,7 @@ Guidance for coding agents and human reviewers. Any agent that follows the `AGEN
 - **Run targeted checks.** Run the tests of the code you changed (`npx vitest run <file>`), not the whole suite. When a test fails, read the failing assertion, not the whole stack trace.
 - **LF line endings** in every file, never CRLF. If a diff shows a whole file changed, check for CRLF first (`git diff --ignore-cr-at-eol --stat`).
 - **Never commit to `main`.** One task, one branch, one worktree, one pull request ([docs/development.md](docs/development.md), "Worktrees"). Never bypass a hook with `--no-verify`.
-- **Never run `npx stryker run`.** Mutation testing runs in CI ([testing.md](docs/development/testing.md), section 8).
+- **Never run `npx stryker run`.** Mutation testing runs in CI ([testing.md](docs/development/testing.md), "Mutation testing (Stryker)").
 
 Before implementing code, read [docs/development/implementation.md](docs/development/implementation.md). Before writing or changing tests, read [docs/development/testing.md](docs/development/testing.md).
 

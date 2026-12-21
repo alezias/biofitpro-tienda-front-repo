@@ -7,8 +7,8 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | Workflow | Trigger | Job | What it runs | Limit |
 | --- | --- | --- | --- | --- |
 | `ci.yml` | push to `main`, pull request, by hand | `fast` | actionlint, gitleaks, then `npm run check -- --fast` (check.fast in `tooling/project.config.ts`) | 25 min |
-| | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e): the build, then the Playwright browser suite (details in section 6 and [testing.md](testing.md) section 7) | 40 min |
-| | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement (section 3); pull requests and manual starts only, not a push to `main`; ends at once when `mutation.level` is `off` | 240 min |
+| | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e): the build, then the Playwright browser suite (details in "Troubleshooting" below and [testing.md](testing.md), "UI, end-to-end and browser tests") | 40 min |
+| | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement ("Mutation testing" below); pull requests and manual starts only, not a push to `main`; ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
 | `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet; runs even when `mutation.level` is `off` (someone asked for it) | 240 min |
 | `security.yml` | weekly, by hand | `audit` | the audit as a gate, so an advisory published between pushes fails it. No CodeQL: a private repo on the free plan has no code scanning | 10 min |
@@ -31,7 +31,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | `mutation-diff` (pull requests and manual runs) | no for the merge button; read it before you ask for review (rules below) |
 | `mutation-full` | no. It runs after the merge; a release is tagged only when it is green |
 
-GitHub enforces nothing here: a private repo on the free plan has no rulesets and no branch protection. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`), and every change goes through a pull request the Lead opens. The Lead merges after the Reviewer clears the PR and the required checks are green, once GitHub's head SHA equals the last pushed commit; the user merges PRs that touch the cart or checkout (the paths are in `internal/Roles/local/Lead.md`, "Merging"). A red check does not disable the merge button, so read the checks before you merge.
+GitHub enforces nothing here: a private repo on the free plan has no rulesets and no branch protection. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`), and every change goes through a pull request the Lead opens. The Lead merges after the Reviewer clears the PR and the required checks are green, once GitHub's head SHA equals the last pushed commit; the user merges the PRs the project reserves, among them the cart and checkout paths (listed in `internal/README.md`, "Working rules"). A red check does not disable the merge button, so read the checks before you merge.
 
 ### Mutation check rules
 
@@ -75,7 +75,7 @@ Each push to a pull request branch starts `fast`, `e2e` and `mutation-diff` agai
 1. Put the logic in a script under `scripts/`, with unit tests in the `scripts` Vitest project (pure rules in `scripts/lib/`).
 2. Add a step to `check.fast` in `tooling/project.config.ts` if it is quick, or to `check.e2e`, or a job in `ci.yml` if it needs its own runner. Make it fail on CI when its tool is missing (`requires`).
 3. Add a row to the overview of [quality-tooling.md](quality-tooling.md).
-4. If it should block merges, add it to the table in section 2; that table is the required-check list the Lead merges on (`internal/Roles/local/Lead.md`, "Merging").
+4. If it should block merges, add it to the table in "What blocks a merge"; that table is the required-check list the Lead merges on (`internal/Roles/Lead.md`, step "Hand over").
 
 A new mutation group is one entry in `mutation.groups` (before any group whose prefix contains its folder), plus a Vitest config if it should run fewer tests than the default. `mutation-full.yml` reads the groups itself.
 

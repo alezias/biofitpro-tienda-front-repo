@@ -8,7 +8,7 @@ What this phase delivers, and the list that says it is done.
 
 ## 2. Working rules
 
-The rules of `internal/WORKING-RULES.md` and `internal/README.md` section 2 apply. Add the rules of this phase only, for example which tasks run one at a time (`[build]`), which need the user (`[user]`), and spike rules.
+The rules of `internal/WORKING-RULES.md` and `internal/README.md`, "Working rules", apply. Add the rules of this phase only, for example which tasks run one at a time (`[build]`), which need the user (`[user]`), and spike rules.
 
 ## 3. Decisions
 

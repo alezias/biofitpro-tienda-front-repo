@@ -115,7 +115,7 @@
     "AGENTS.md": {
       "source": "AGENTS.md",
       "owner": "seed",
-      "sha256": "1502a609a8bba00a3236c8862f7a7e06d02c95f372a539529f1c0090d6ef8213"
+      "sha256": "b10e9361b5b4dd7c7bc4b6c277fc617bb825718886aa3fa1d59ccb28e70b2a8b"
     },
     "CLAUDE.md": {
       "source": "CLAUDE.md",
@@ -145,7 +145,7 @@
     "docs/development/ci-pipeline.md": {
       "source": "docs/development/ci-pipeline.md",
       "owner": "seed",
-      "sha256": "7b33e5af3d78209949458245c6be7846bbbccc88ee8a366dbea7f2b14a0a4b67"
+      "sha256": "c1dcae2998aedbea1c63377b0904509db21280e5ff057b121c832e8240258335"
     },
     "docs/development/implementation.md": {
       "source": "docs/development/implementation.md",
@@ -160,7 +160,7 @@
     "docs/development/testing.md": {
       "source": "docs/development/testing.md",
       "owner": "seed",
-      "sha256": "664cd4a0734bd3ade06b4dfa6e658a03bd034e4d85adee2448c06aa234a2a1a6"
+      "sha256": "ca4fe79ad3c8f3f931ed770f2fb48954bca099781d75c37e059c0254eaea5808"
     },
     "internal/Designs/SYSTEM-DESIGN.md": {
       "source": "internal/Designs/SYSTEM-DESIGN.md",
@@ -185,7 +185,7 @@
     "internal/README.md": {
       "source": "internal/README.md",
       "owner": "seed",
-      "sha256": "524d14971283976d35faa495032173b7b1e14d52ec8fae1c55785be05ca1b9b3"
+      "sha256": "896b7cdfd17ae2516b1c090118f14fc6710761cded7e5b9b105754ceae6566b8"
     },
     "internal/Roles/Architect.md": {
       "source": "internal/Roles/Architect.md",
@@ -215,7 +215,7 @@
     "internal/Workplans/WORKPLAN-TEMPLATE.md": {
       "source": "internal/Workplans/WORKPLAN-TEMPLATE.md",
       "owner": "seed",
-      "sha256": "0214278ac85fcdd330eff2ba910e3374456601561e73734f03d20cffe7d6abe6"
+      "sha256": "ac3daf54f1e5e5525bfff0e41a6da460d527c15a9ca32bcc6b61db13e3b28f0f"
     },
     "knip.json": {
       "source": "knip.json",

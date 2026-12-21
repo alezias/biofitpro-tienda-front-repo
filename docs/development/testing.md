@@ -34,7 +34,7 @@ Many surviving mutants are in code whose effect the test cannot see.
 - Regexes and matchers: add near-miss negatives (one character off, the wrong extension, a missing anchor). More positive cases do not kill regex mutants.
 - Lookup tables and alias maps: use `it.each` over the whole table, not one sample row.
 - Limits: test every value from 0 to the limit, and one past it.
-- Outside keys: include `__proto__`, `constructor` and `toString` as inputs wherever a key comes from content, config or a request. See [implementation.md](implementation.md) section 1.
+- Outside keys: include `__proto__`, `constructor` and `toString` as inputs wherever a key comes from content, config or a request. See [implementation.md](implementation.md), "Treat every key from content, config or a request as hostile".
 
 ## 5. Dependencies, stubs and fakes
 
@@ -51,7 +51,7 @@ A file can score well only through other files' tests and still have no direct t
 
 ## 7. UI, end-to-end and browser tests
 
-- Test logic in plain modules first (implementation.md section 5). Component tests come second, and one test file per component is still the rule.
+- Test logic in plain modules first (implementation.md, "Write code whose behaviour can be observed"). Component tests come second, and one test file per component is still the rule.
 - DOM tests run under happy-dom, set per file with `// @vitest-environment happy-dom` on the first line.
 - End-to-end and browser suites (Playwright, or Vitest browser mode) cover what only a real browser shows: hydration of islands, routing, focus and keyboard paths, layout breakpoints. Keep them few and stable: each one is slow, and a flaky one is worse than none.
 - A flaky test is a bug. Re-run once; a second failure is real. Never add a retry or a longer timeout without finding the cause.
