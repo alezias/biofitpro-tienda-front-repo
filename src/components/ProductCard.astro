@@ -52,6 +52,10 @@ const cartLine = JSON.stringify({
   quantity: 1,
 });
 
+// The width the photo is drawn at, for the browser's choice of file: 78% of the card less its padding, and the
+// cards per row change with the breakpoints. Each step is the widest the photo gets in its range.
+const CARD_PHOTO_SIZES =
+  '(min-width: 1024px) 204px, (min-width: 768px) 166px, (min-width: 640px) 262px, calc(39vw - 1.95rem)';
 // The photo sits at 78% of the plinth, centered, so the square keeps its size whatever the image.
 const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]';
 ---
@@ -64,8 +68,8 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
         <Image
           src={img.source}
           alt=""
-          widths={[320, 480, 640]}
-          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+          widths={[240, 320, 480, 640]}
+          sizes={CARD_PHOTO_SIZES}
           loading="lazy"
           class={PHOTO}
         />
