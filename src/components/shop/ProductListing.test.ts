@@ -126,4 +126,22 @@ describe('ProductListing', () => {
     expect(html).toContain('<p data-search-empty-text>Sin resultados</p>');
     expect(html).not.toContain('text-center text-ink-muted">Nada aquí');
   });
+
+  it('puts the count before the sort menu, on the same row', async () => {
+    const html = await render();
+    expect(html.indexOf('data-listing-count')).toBeLessThan(
+      html.indexOf('<div data-listing-sort-field>'),
+    );
+    expect(html).toContain(
+      '<p data-listing-count aria-live="polite" class="min-w-0 text-sm text-ink-muted sm:text-[15px]">',
+    );
+  });
+
+  it('hides the sort label on a phone, where the menu is a compact control, and shows it from sm', async () => {
+    const html = await render();
+    expect(html).toContain(
+      'class="sr-only text-[15px] font-medium text-ink sm:not-sr-only">',
+    );
+    expect(html).toContain('<select id="listing-sort" data-listing-sort');
+  });
 });

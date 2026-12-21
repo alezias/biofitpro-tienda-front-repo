@@ -132,7 +132,7 @@ describe('the search page markup', () => {
   it('puts the summary line in the sort row, before the sort menu, and the empty state in its own slot', () => {
     const listing = read('components/shop/ProductListing.astro');
     expect(listing).toMatch(
-      /<div class="flex flex-wrap items-center gap-3">\s*<slot name="summary" \/>\s*<div data-listing-sort-field>/,
+      /<div class="flex min-w-0 grow flex-wrap items-center gap-x-4 gap-y-2">\s*<slot name="summary" \/>[\s\S]*<\/div>\s*<div data-listing-sort-field>/,
     );
     expect(listing).toContain('<slot name="empty">');
     const page = read('pages/buscar.astro');
