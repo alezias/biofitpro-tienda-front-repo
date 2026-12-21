@@ -35,7 +35,7 @@ const SHADOW =
 // as tall (the photo's height is a share of it, so the photo grows too) and the page below moves down.
 // From md up the frame keeps its size and the layer holding the photo scales 1.4 times inside it.
 // The scale and the growth are written out in full: Tailwind reads class names, not built strings.
-const FRAME = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(100%,calc(100svh-8rem))] md:max-h-[130cqw] md:min-h-[480px]';
+const FRAME = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(560px,calc(100svh-200px))]';
 const FRAME_ZOOMABLE = `${FRAME} group/frame max-md:data-[zoom=open]:h-[calc(clamp(184px,30vh,230px)*1.4)] max-md:motion-safe:transition-[height] max-md:motion-safe:duration-300`;
 const STAGE = 'absolute inset-0 flex flex-col items-center justify-center';
 const STAGE_ZOOMABLE = `${STAGE} md:group-data-[zoom=open]/frame:scale-140 md:motion-safe:transition-transform md:motion-safe:duration-200`;

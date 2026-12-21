@@ -22,6 +22,8 @@ interface Props {
   /** Icon drawn before the label, such as the chat icon on the WhatsApp button. */
   icon?: IconName;
   id?: string;
+  /** The accessible name when the visible content has no text, such as an icon-only button. */
+  ariaLabel?: string;
   class?: string;
 }
 
@@ -35,6 +37,7 @@ const {
   disabled = false,
   icon,
   id,
+  ariaLabel,
   class: className,
 } = Astro.props;
 
@@ -85,6 +88,7 @@ const classes = [
     <a
       id={id}
       class:list={[classes, className]}
+      aria-label={ariaLabel}
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
@@ -95,7 +99,7 @@ const classes = [
       {newTabHint && <span class="sr-only"> {newTabHint}</span>}
     </a>
   ) : (
-    <button id={id} class:list={[classes, className]} type={type} disabled={disabled}>
+    <button id={id} class:list={[classes, className]} aria-label={ariaLabel} type={type} disabled={disabled}>
       {icon && <Icon name={icon} size={ICON_SIZE} />}
       <slot />
     </button>

@@ -49,6 +49,10 @@ interface Props {
 }
 
 const { motion = 'calm', localBusiness = false } = Astro.props;
+// A product page's fixed buy bar covers the bottom of the phone screen, so the page leaves room for it under its last
+// content: the bar's height (about 115 px labeled, 69 px compact) plus the device's bottom inset.
+const PRODUCT_BAR_CLEARANCE =
+  'max-md:has-[[data-product-bar=labeled]]:pb-[calc(7.25rem+env(safe-area-inset-bottom))] max-md:has-[[data-product-bar=compact]]:pb-[calc(4.5rem+env(safe-area-inset-bottom))]';
 // A preview build (staging, a pull request) is never indexed, whatever the page asks.
 const noindex = Astro.props.noindex === true || isPreviewBuild();
 const site = await getSettings('site');
@@ -152,7 +156,12 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <AnnouncementBar />
     <Header />
 
-    <main id="main" tabindex="-1" data-motion={motion} class="focus:outline-none">
+    <main
+      id="main"
+      tabindex="-1"
+      data-motion={motion}
+      class={`focus:outline-none ${PRODUCT_BAR_CLEARANCE}`}
+    >
       <slot />
     </main>
 

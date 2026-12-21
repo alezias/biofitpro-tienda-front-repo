@@ -77,10 +77,12 @@ function makeProduct(): Product {
 }
 
 /** Renders the component to HTML and parses it into a DOM, so the test queries elements, not strings. */
-async function renderInfo(): Promise<Window['document']> {
+async function renderInfo(
+  mobileBar?: 'labeled' | 'compact',
+): Promise<Window['document']> {
   const container = await AstroContainer.create();
   const html = await container.renderToString(ProductInfo, {
-    props: { product: makeProduct(), copy: COPY },
+    props: { product: makeProduct(), copy: { ...COPY, mobileBar } },
   });
   const doc = new Window().document;
   doc.body.innerHTML = html;
@@ -107,5 +109,81 @@ describe('ProductInfo order buttons', () => {
     expect(link?.getAttribute('href')).toBe(
       whatsappCheckoutUrl([productCartLine(order, first, 1)], WHATSAPP),
     );
+  });
+});
+
+describe('ProductInfo mobile bar style', () => {
+  it('draws the labeled bar when the page does not say', async () => {
+    const doc = await renderInfo();
+    expect(
+      doc.querySelector('[data-product-bar]')?.getAttribute('data-product-bar'),
+    ).toBe('labeled');
+  });
+
+  it('keeps the labeled WhatsApp button as it was: visible text, no aria-label, two rows', async () => {
+    const doc = await renderInfo('labeled');
+    const link = doc.querySelector('[data-order-whatsapp] a');
+    expect(link?.textContent?.trim()).toBe('Order by WhatsApp');
+    expect(link?.hasAttribute('aria-label')).toBe(false);
+    const bar = doc.querySelector('[data-product-bar]');
+    expect(bar?.className).toContain('flex-wrap');
+    expect(bar?.className).not.toContain('max-md:flex-nowrap');
+    expect(
+      doc.querySelector('[data-order-whatsapp]')?.className.split(' '),
+    ).toContain('w-full');
+  });
+
+  it('draws the compact bar as one row with an icon-only round WhatsApp button', async () => {
+    const doc = await renderInfo('compact');
+    const bar = doc.querySelector('[data-product-bar]');
+    expect(bar?.getAttribute('data-product-bar')).toBe('compact');
+    expect(bar?.className).toContain('max-md:flex-nowrap');
+
+    const link = doc.querySelector('[data-order-whatsapp] a');
+    expect(link?.getAttribute('aria-label')).toBe('Order by WhatsApp');
+    expect(link?.className).toContain('max-md:size-12');
+    // The label is hidden on a phone and still drawn from md up.
+    expect(link?.querySelector('span')?.className).toContain('max-md:hidden');
+  });
+
+  it('gives both styles the same WhatsApp link, add button and stepper', async () => {
+    const labeled = await renderInfo('labeled');
+    const compact = await renderInfo('compact');
+    const pick = (doc: Window['document'], selector: string) =>
+      doc.querySelector(selector)?.getAttribute('href') ??
+      doc.querySelector(selector)?.getAttribute('data-cart-line');
+    expect(pick(compact, '[data-order-whatsapp] a')).toBe(
+      pick(labeled, '[data-order-whatsapp] a'),
+    );
+    expect(pick(compact, '[data-add-to-cart]')).toBe(
+      pick(labeled, '[data-add-to-cart]'),
+    );
+    expect(compact.querySelectorAll('[data-quantity] button').length).toBe(2);
+    expect(compact.querySelectorAll('[data-order-whatsapp]').length).toBe(1);
+  });
+});
+
+describe('ProductInfo desktop fold', () => {
+  it('sets the title at 40/46 px from md up', async () => {
+    const doc = await renderInfo();
+    const classes = doc.querySelector('h1')?.className ?? '';
+    expect(classes).toContain('md:text-[40px]');
+    expect(classes).toContain('md:leading-[46px]');
+  });
+
+  it('lists every benefit in two columns from lg, with no toggle to show more', async () => {
+    const container = await AstroContainer.create();
+    const product = {
+      ...makeProduct(),
+      benefits: ['a', 'b', 'c', 'd', 'e', 'f'],
+    };
+    const html = await container.renderToString(ProductInfo, {
+      props: { product, copy: COPY },
+    });
+    const doc = new Window().document;
+    doc.body.innerHTML = html;
+    expect(doc.querySelectorAll('ul li').length).toBe(6);
+    expect(doc.querySelector('ul')?.className).toContain('lg:grid-cols-2');
+    expect(doc.querySelectorAll('[aria-expanded]').length).toBe(0);
   });
 });
