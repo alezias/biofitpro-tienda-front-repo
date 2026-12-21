@@ -19,7 +19,7 @@ To find a role thread, use the most recently active thread whose name contains t
 
 Do this only when a new wave starts.
 
-1. Read the current phase's design and work plan (`internal/README.md` section 1 names the current phase).
+1. Read the current phase's design and work plan (`internal/README.md`, "Document map" names the current phase).
 2. For each task in the wave, decide whether it is ready to build. List the gaps and the questions.
 3. Send the list to the Architect. Check its answers against the docs and the code. Challenge an answer that does not hold, and give the reason.
 4. Iterate for up to **3 rounds**. If questions are still open after 3 rounds, or you and the Architect disagree, stop and ask the user.
@@ -44,7 +44,7 @@ Do this only when a new wave starts.
 5. **Open the pull request** (`gh pr create`) and send the Reviewer the PR link, the task id and its work-plan entry, and a short summary of what changed and what to look at. Watch the PR you send using the `watch_pull_request` tool available in T3Code.
 6. **Act on the findings.** Make small fixes yourself; send rework to the same builder or a new one. Tell the Reviewer what you changed and why you did not act on a finding, and ask for a re-review. Allow up to **3 review rounds**; then ask the user.
    - **Prefer not to stack PRs.** A PR whose base is another task branch does not retarget to `main` when the base merges, so merging it lands the commits on the old base branch. Merge the first, then rebase the second onto `main`. After every merge, check that the commits are on `main` (`git merge-base --is-ancestor <sha> origin/main`).
-7. **Hand over.** Wait until the required CI checks have finished on the last push. When the Reviewer clears the PR, tell the user it is ready to merge, and watch the PR so you see the merge.
+7. **Hand over.** Wait until the required CI checks have finished on the last push. When the Reviewer clears the PR, check that GitHub's head SHA equals the last pushed commit and the required checks are green, then merge it yourself (the `merge` method, with that head SHA as the expected one). If the project reserves this PR for the user (`internal/README.md`, "Working rules"), tell the user it is ready to merge, and watch the PR so you see the merge.
 8. **Record.** After the merge, write the task's Result in the work plan (PR, merge SHA, checks, mutation scores of changed files, anything left open) and mark it done. Update any other doc the result affects. Commit and push straight to `main` (internal record only).
 9. **Clean up.** Remove the task's worktree with `npm run worktree -- remove <dir>` (never `git worktree remove` by hand). Delete the local task branch only after the merge.
 

@@ -13,7 +13,7 @@ Read this first if you are a builder (a subagent) started by the Lead. The brief
 ## 2. How you work
 
 - Read `AGENTS.md`, then `docs/development/implementation.md` before code and `docs/development/testing.md` before tests.
-- Run only the tests of the code you changed (`npx vitest run <file>`; the ladder is in `docs/development/testing.md` section 9). Never wait with a fixed `sleep`: use a background run and its exit notice, or poll an end marker. The pre-commit hook runs the fast gates; let it.
+- Run only the tests of the code you changed (`npx vitest run <file>`; the ladder is in `docs/development/testing.md`, "Agent and shell notes", "The local ladder"). Never wait with a fixed `sleep`: use a background run and its exit notice, or poll an end marker. The pre-commit hook runs the fast gates; let it.
 - Commit as often as you like. Push once, when the work is reviewable. Never run Stryker; CI scores the change.
 - Do not edit docs, quality config (`AGENTS.md` lists it) or code outside the task unless the brief says so.
 

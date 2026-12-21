@@ -195,22 +195,22 @@
     "internal/Roles/Builder.md": {
       "source": "internal/Roles/Builder.md",
       "owner": "template",
-      "sha256": "df63c25c523da42b9e29ad8a392a668046646940240f458b267e27e7bc52dcb4"
+      "sha256": "64a18685edb8a3903dbc66a28aacd7762b69d8d366ad492319ff25df1fc456c2"
     },
     "internal/Roles/Foundation.md": {
       "source": "internal/Roles/Foundation.md",
       "owner": "template",
-      "sha256": "bc8c23ff2b3638fc50350616e6dff638d7f02b7e8f29449da015f32c276934b7"
+      "sha256": "ddfc688007488fad816f43709deee0ff537ebda2db9b3f49622591c1637cd3d3"
     },
     "internal/Roles/Lead.md": {
       "source": "internal/Roles/Lead.md",
       "owner": "template",
-      "sha256": "5e85ef405ecd682f78f7725026bc9326af3b33eda8ab41065d2222f5ad5414a3"
+      "sha256": "37465ed68fa3e53e060b4307bfcda58ee1a8fd9499797606aca7d880cddb8377"
     },
     "internal/Roles/Reviewer.md": {
       "source": "internal/Roles/Reviewer.md",
       "owner": "template",
-      "sha256": "f9d41483d4c686600261bd2bb683be02b1ae8b390a53c3d0c43c47ffb81860b7"
+      "sha256": "06746826511baa20db77c70ef6281630d06f29a1247a978394cf837a23de7ea7"
     },
     "internal/Workplans/WORKPLAN-TEMPLATE.md": {
       "source": "internal/Workplans/WORKPLAN-TEMPLATE.md",
@@ -450,7 +450,7 @@
     "internal/WORKING-RULES.md": {
       "source": "internal/WORKING-RULES.md",
       "owner": "template",
-      "sha256": "74d97920b080b4ef496c0e84d529f5267e8a93558d7f4c0437b44c2aebb5b1c8"
+      "sha256": "fa051870629df4e7a8b939869604ead164a397f99d825e35c22cfa4534a4375d"
     },
     "scripts/lib/snapshot-diff.test.ts": {
       "source": "scripts/lib/snapshot-diff.test.ts",

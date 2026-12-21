@@ -32,9 +32,9 @@ Start `watch_pull_request` on the PR when you begin. This is a fallback in case 
 
 When there are no required findings left:
 
-1. Check that `mutation-diff` finished on the head commit and its survivors were killed or classified, or that the `no-mutation` label is set for an allowed reason (`docs/development/ci-pipeline.md` section 2). A red, unfinished or unread run is a Required finding.
+1. Check that `mutation-diff` finished on the head commit and its survivors were killed or classified, or that the `no-mutation` label is set for an allowed reason (`docs/development/ci-pipeline.md`, "What blocks a merge"). A red, unfinished or unread run is a Required finding.
 2. Decide whether the PR needs an extra review by Codex, if not available, spin a Claude Sonnet subagent for the external review. Ask for one when the PR changes behaviour across modules, touches concurrency, git or file writes, security or CI, or is large. Skip it for docs, tests only, or small local changes.
 3. If it needs one, comment `@codex review` on the PR. Send the Codex findings to the Lead as one more review round, labelled as Required or Optional.
-4. Otherwise, tell the Lead that the PR is cleared. The Lead tells the user.
+4. Otherwise, tell the Lead that the PR is cleared. The Lead merges it, or tells the user when the project reserves it for them.
 
 Judge a second Codex pass on the same PR the same way: ask again only when the new commits add behaviour the earlier pass did not review. A narrow fix to Codex's own findings is checked by you, with no second request.

@@ -29,7 +29,7 @@ Builders do not change these. A builder that needs a change (a dependency, a che
 
 - Every change goes through a task branch and a pull request, like a builder's. Say in the PR body which stage and step it is.
 - A change that loosens a gate (a lower floor, an exclusion, a skipped check, a waiver) needs the user's approval, given in words, and a reason in the config next to it.
-- Template-owned files (the manifest of DevTemplate lists them; `.devtemplate.json` holds their hashes) are not edited here. That includes the role files and `internal/WORKING-RULES.md`: this project's rules for a role go in `internal/Roles/local/<Role>.md`, and its own working rules in `internal/README.md` section 2. A fix to a template-owned file goes to DevTemplate first, then comes back with `node <DevTemplate>/bin/sync.ts`. If the project must differ in a way a local file cannot express, make the file project-owned (`sync --ack <path> --own`) and say why.
+- Template-owned files (the manifest of DevTemplate lists them; `.devtemplate.json` holds their hashes) are not edited here. That includes the role files and `internal/WORKING-RULES.md`: this project's rules for a role go in `internal/Roles/local/<Role>.md`, and its own working rules in `internal/README.md`, "Working rules". A fix to a template-owned file goes to DevTemplate first, then comes back with `node <DevTemplate>/bin/sync.ts`. If the project must differ in a way a local file cannot express, make the file project-owned (`sync --ack <path> --own`) and say why.
 - After each stage, write in the work plan what was done and what is left, and tell the Lead.
 
 ## Report
