@@ -51,7 +51,7 @@ const DAYS = new Map([
 ]);
 const DAY_CODES = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
-/** "Lunes a viernes, 9:00 a 17:00" or "Sábado, 10:00 a 14:00": the only two shapes read. */
+/** "<day> a <day>, <h>:<mm> a <h>:<mm>" or "<day>, <h>:<mm> a <h>:<mm>": the only two shapes read. */
 const HOURS_LINE =
   /^(\p{L}+)(?: a (\p{L}+))?, (\d{1,2}):(\d{2}) a (\d{1,2}):(\d{2})$/u;
 
