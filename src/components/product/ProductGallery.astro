@@ -39,6 +39,12 @@ const FRAME = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card
 const FRAME_ZOOMABLE = `${FRAME} group/frame max-md:data-[zoom=open]:h-[calc(clamp(184px,30vh,230px)*1.4)] max-md:motion-safe:transition-[height] max-md:motion-safe:duration-300`;
 const STAGE = 'absolute inset-0 flex flex-col items-center justify-center';
 const STAGE_ZOOMABLE = `${STAGE} md:group-data-[zoom=open]/frame:scale-140 md:motion-safe:transition-transform md:motion-safe:duration-200`;
+// The width the photo is drawn at, for the browser's choice of file. The frame is the viewport less the page
+// padding (1rem per side below 640 px, 1.5rem from 640 px), and the photo is 90% of it below md. From md the
+// frame is one of two columns sharing the padded width less the 3.5rem gap, and the photo is 78% of it. From
+// about 1216 px the frame stops growing.
+const PHOTO_SIZES =
+  '(min-width: 1216px) 434px, (min-width: 768px) calc(39vw - 2.535rem), (min-width: 640px) calc(90vw - 2.7rem), calc(90vw - 1.8rem)';
 const photoClass = zoomed ? PHOTO_ZOOMABLE : PHOTO;
 const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
 // The photo is the largest element above the fold, so it is the one the browser must load first: it is not lazy,
@@ -57,7 +63,7 @@ const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
             src={image.source}
             alt={image.alt}
             widths={[480, 640, 960]}
-            sizes="(min-width: 768px) 560px, 100vw"
+            sizes={PHOTO_SIZES}
             loading="eager"
             fetchpriority="high"
             class={photoClass}
