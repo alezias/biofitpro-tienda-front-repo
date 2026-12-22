@@ -129,6 +129,13 @@ export const aboutSchema = (
       ],
       en: 'Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color.',
     }),
+    brandsMoreLabel: text({
+      es: [
+        'Botón: ver todas las marcas',
+        'En el teléfono se muestran las primeras marcas; este botón muestra el resto. Ej.: "Ver todas las marcas".',
+      ],
+      en: 'On a phone the first brands show; this button shows the rest. E.g. "Ver todas las marcas".',
+    }),
     closing: t(
       z.object({
         title: text({

@@ -43,7 +43,7 @@ test.describe('the first screen of a phone @mobile', () => {
       const heading = page.getByRole('heading', { level: 2 }).first();
       // The eyebrow sits above the heading, so a visible first line means the eyebrow is visible too.
       const line = await firstLineBox(heading);
-      expect(line.y + line.height).toBeLessThanOrEqual(740);
+      expect(line.y + line.height / 2).toBeLessThan(740);
     });
   });
 

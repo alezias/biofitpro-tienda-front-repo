@@ -7,7 +7,7 @@
  * closes up so the next section shows its first line at the foot of a 740 px screen: the lead is 15 px
  * on 22 px and runs three lines, the copy's gaps and bottom padding are smaller, and the heading sits
  * closer to its eyebrow. The list leaves 64 px under each section; on the phone this hero gives back
- * 40 px of it, so the next section starts 24 px below the hero. Only this hero changes the shared
+ * 28 px of it, so the next section starts 36 px below the hero. Only this hero changes the shared
  * spacing, so the heading component keeps its defaults.
  */
 import { Image } from 'astro:assets';
@@ -36,7 +36,7 @@ const productImage = product?.images[0];
 const productMeta = product && cardMeta(product, (await getSettings('product-card')).counts);
 ---
 
-<section id={copy.anchor} class="page-container scroll-mt-24 pt-4 md:pt-8 max-md:-mb-10 [--hero-band:200px]">
+<section id={copy.anchor} class="page-container scroll-mt-24 pt-4 md:pt-8 max-md:-mb-7 [--hero-band:200px]">
   <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
     {
       photo && copy.image && (

@@ -350,6 +350,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `values[].text` | text | One or two sentences about the value. | Texto |
 | `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |
 | `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. Each chip links to the search results of its brand. | Título de marcas |
+| `brandsMoreLabel` | text | Button under the brand chips on a phone, which shows the first ten; it shows the rest. | Botón: ver todas las marcas |
 | `closing` | group | The band before the footer: a question and two buttons. | Banda final |
 | `closing.title` | text | Large text of the band, e.g. "¿Listo para pedir?". | Pregunta |
 | `closing.shop` | link | The first button, to the shop: its text and its path, e.g. "Ver productos" and `/tienda/`. | Botón: tienda |

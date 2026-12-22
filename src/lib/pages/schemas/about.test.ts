@@ -25,6 +25,7 @@ const makeAbout = () => ({
   })),
   brandsEyebrow: 'Marcas',
   brandsTitle: 'Trabajamos con marcas que conoces',
+  brandsMoreLabel: 'Ver todas las marcas',
   closing: {
     title: '¿Listo para pedir?',
     shop: { label: 'Ver productos', href: '/tienda/' },
@@ -58,6 +59,7 @@ describe('aboutSchema', () => {
     'values',
     'brandsEyebrow',
     'brandsTitle',
+    'brandsMoreLabel',
     'closing',
   ])('requires the %s field', (key) => {
     const file: Record<string, unknown> = { ...makeAbout() };

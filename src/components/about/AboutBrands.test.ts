@@ -5,7 +5,12 @@ import AboutBrands from './AboutBrands.astro';
 async function render(brands: string[]): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(AboutBrands, {
-    props: { eyebrow: 'Marcas', title: 'Marcas de la tienda', brands },
+    props: {
+      eyebrow: 'Marcas',
+      title: 'Marcas de la tienda',
+      brands,
+      moreLabel: 'Ver todas',
+    },
   });
 }
 
@@ -30,6 +35,13 @@ describe('AboutBrands', () => {
     expect(html).toMatch(
       /href="\/buscar\/\?q=Herbalmax"[^>]*>\s*Herbalmax\s*<\/a>/,
     );
+  });
+
+  it('has a button for the rest only when there are more brands than a phone shows first', async () => {
+    const names = (count: number) =>
+      Array.from({ length: count }, (_, index) => `Marca ${index}`);
+    expect(await render(names(11))).toContain('data-brands-more');
+    expect(await render(names(10))).not.toContain('<button');
   });
 
   it('has one chip, a link, for each brand and none for the shop', async () => {
