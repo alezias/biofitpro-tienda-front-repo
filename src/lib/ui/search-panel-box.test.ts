@@ -9,11 +9,11 @@ import {
   initSearchBoxes,
   optionId,
   prefixedOptionId,
+  SEARCH_REPORT_DELAY_MS,
   type SearchBox,
   type SearchBoxChange,
   type SearchPanel,
   type SearchPanelCopy,
-  SEARCH_REPORT_DELAY_MS,
   searchIds,
   searchPageUrl,
   searchResultsUrl,
@@ -1230,5 +1230,81 @@ describe('reporting the searches', () => {
     typeInto(m.input, 'whey');
     vi.advanceTimersByTime(SEARCH_REPORT_DELAY_MS);
     expect(m.reported).toEqual(['whey']);
+  });
+});
+
+/** A page event as the browser sends it; `persisted` is true when the page comes back from the back/forward cache. */
+function pageEvent(type: 'pagehide' | 'pageshow', persisted = false): void {
+  const event = new Event(type);
+  Object.defineProperty(event, 'persisted', { value: persisted });
+  window.dispatchEvent(event);
+}
+
+/** A header panel: a dropdown box whose disclosure is the header button. */
+function mountHeaderPanel(): {
+  box: SearchBox;
+  button: HTMLElement;
+  input: HTMLInputElement;
+  panel: HTMLElement;
+} {
+  document.body.innerHTML = dropdownHtml('header-search') + OTHER;
+  const panel = el('header-search-panel');
+  const box = initSearchBox({
+    root: panel,
+    idPrefix: 'header-search',
+    copy: makeCopy(),
+    fetchFn: fakeFetch(),
+  });
+  const button = el('header-search-button');
+  const detach = attachDisclosure(button, box, makeCopy());
+  cleanup.push(detach, box.destroy);
+  return {
+    box,
+    button,
+    input: el<HTMLInputElement>('header-search-input'),
+    panel,
+  };
+}
+
+describe('leaving the page for the back/forward cache', () => {
+  it('closes an inline box on pagehide and leaves focus in the field', async () => {
+    const m = mountInline();
+    m.input.focus();
+    await settle();
+    expect(m.box.isOpen()).toBe(true);
+    pageEvent('pagehide');
+    expect(m.box.isOpen()).toBe(false);
+    expect(m.popover.hidden).toBe(true);
+    expect(document.activeElement).toBe(m.input);
+  });
+
+  it('closes a header panel on pagehide and does not send focus back to its button', () => {
+    const m = mountHeaderPanel();
+    m.button.click();
+    expect(m.box.isOpen()).toBe(true);
+    pageEvent('pagehide');
+    expect(m.box.isOpen()).toBe(false);
+    expect(m.panel.hidden).toBe(true);
+    expect(m.button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(m.input);
+  });
+
+  it('closes a header panel on a pageshow that comes back from the cache, and not on a page loaded again', () => {
+    const m = mountHeaderPanel();
+    m.button.click();
+    pageEvent('pageshow', false);
+    expect(m.box.isOpen()).toBe(true);
+    pageEvent('pageshow', true);
+    expect(m.box.isOpen()).toBe(false);
+    expect(m.panel.hidden).toBe(true);
+  });
+
+  it('stops listening to the page once the box is destroyed', () => {
+    const m = mountHeaderPanel();
+    m.box.destroy();
+    m.box.open();
+    pageEvent('pagehide');
+    pageEvent('pageshow', true);
+    expect(m.box.isOpen()).toBe(true);
   });
 });

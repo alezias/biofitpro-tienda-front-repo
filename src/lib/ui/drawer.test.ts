@@ -519,3 +519,144 @@ describe('createDrawer', () => {
     expect(document.body.classList.contains(f.openClass)).toBe(false);
   });
 });
+
+/** A page event as the browser sends it; `persisted` is true when the page comes back from the back/forward cache. */
+function pageEvent(type: 'pagehide' | 'pageshow', persisted = false): void {
+  const event = new Event(type);
+  Object.defineProperty(event, 'persisted', { value: persisted });
+  window.dispatchEvent(event);
+}
+
+describe('createDrawer: leaving the page for the back/forward cache', () => {
+  it('closes on pagehide, so the stored page is closed, and gives the page back', () => {
+    const f = setup();
+    const main = document.createElement('main');
+    document.body.prepend(main);
+    const drawer = createDrawer({
+      panel: f.panel,
+      backdrop: f.backdrop,
+      trigger: f.trigger,
+      openClass: f.openClass,
+      closeOnLeave: true,
+    });
+    drawer.open();
+    expect(f.trigger.hasAttribute('inert')).toBe(true);
+    pageEvent('pagehide');
+    expect(drawer.isOpen()).toBe(false);
+    expect(document.body.classList.contains(f.openClass)).toBe(false);
+    expect(f.panel.getAttribute('inert')).toBe('');
+    expect(f.trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(f.trigger.hasAttribute('inert')).toBe(false);
+    expect(main.hasAttribute('inert')).toBe(false);
+  });
+
+  it('closes on a pageshow that comes back from the cache', () => {
+    const f = setup();
+    const drawer = createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+      closeOnLeave: true,
+    });
+    drawer.open();
+    pageEvent('pageshow', true);
+    expect(drawer.isOpen()).toBe(false);
+    expect(f.panel.getAttribute('inert')).toBe('');
+  });
+
+  it('leaves the drawer open on a pageshow of a page that was loaded again', () => {
+    const f = setup();
+    const drawer = createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+      closeOnLeave: true,
+    });
+    drawer.open();
+    pageEvent('pageshow', false);
+    expect(drawer.isOpen()).toBe(true);
+    expect(f.panel.hasAttribute('inert')).toBe(false);
+  });
+
+  it('does not move focus when it closes: focus stays on the control it was on, not on the trigger', () => {
+    const f = setup();
+    const drawer = createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+      closeOnLeave: true,
+    });
+    drawer.open();
+    expect(document.activeElement).toBe(f.first);
+    pageEvent('pagehide');
+    expect(document.activeElement).toBe(f.first);
+    drawer.open();
+    f.last.focus();
+    pageEvent('pageshow', true);
+    expect(drawer.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(f.last);
+  });
+
+  it('switches the transitions off while the closed state is applied, then gives them back as they were', () => {
+    const f = setup();
+    f.panel.style.transition = 'translate 300ms';
+    const drawer = createDrawer({
+      panel: f.panel,
+      backdrop: f.backdrop,
+      trigger: f.trigger,
+      openClass: f.openClass,
+      closeOnLeave: true,
+    });
+    drawer.open();
+    const seen: string[] = [];
+    vi.spyOn(f.panel, 'getBoundingClientRect').mockImplementation(() => {
+      seen.push(f.panel.style.transition, f.backdrop.style.transition);
+      return {} as DOMRect;
+    });
+    pageEvent('pagehide');
+    expect(drawer.isOpen()).toBe(false);
+    expect(seen).toEqual(['none', 'none']);
+    expect(f.panel.style.transition).toBe('translate 300ms');
+    expect(f.backdrop.style.transition).toBe('');
+  });
+
+  it('does nothing on a leave while it is closed', () => {
+    const f = setup();
+    const drawer = createDrawer({
+      panel: f.panel,
+      trigger: f.trigger,
+      openClass: f.openClass,
+      closeOnLeave: true,
+    });
+    const elsewhere = document.createElement('button');
+    document.body.append(elsewhere);
+    elsewhere.focus();
+    pageEvent('pagehide');
+    pageEvent('pageshow', true);
+    expect(drawer.isOpen()).toBe(false);
+    expect(document.activeElement).toBe(elsewhere);
+    expect(f.trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it.each<[string, boolean | undefined]>([
+    ['not given', undefined],
+    ['false', false],
+  ])(
+    'keeps the drawer open through a leave when closeOnLeave is %s, as the cart does',
+    (_label, closeOnLeave) => {
+      const f = setup();
+      const drawer = createDrawer({
+        panel: f.panel,
+        trigger: f.trigger,
+        openClass: f.openClass,
+        closeOnLeave,
+      });
+      drawer.open();
+      pageEvent('pagehide');
+      pageEvent('pageshow', true);
+      expect(drawer.isOpen()).toBe(true);
+      expect(f.panel.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(f.first);
+    },
+  );
+});

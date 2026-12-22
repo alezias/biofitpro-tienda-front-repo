@@ -90,6 +90,8 @@ const currentHref = currentNavHref(
     openClass: 'nav-open',
     // Focus starts on the close button, as the cart drawer's does. Without it, focus would go to the logo link.
     initialFocus: document.getElementById('nav-close'),
+    // Back must not show the menu open over the page: the page is stored closed in the back/forward cache.
+    closeOnLeave: true,
   });
   document.getElementById('nav-close')?.addEventListener('click', nav.close);
 
