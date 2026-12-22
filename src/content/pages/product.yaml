@@ -14,6 +14,7 @@ quantityDecrease: "Restar uno"
 quantityIncrease: "Sumar uno"
 addToCart: "Agregar al carrito"
 orderWhatsapp: "Pedir por WhatsApp"
+mobileBar: "labeled"
 freeShippingBadge: "Envío gratis desde {threshold}"
 imageZoom: true
 zoomInLabel: "Ampliar foto"
