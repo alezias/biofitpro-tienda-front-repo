@@ -25,6 +25,7 @@ function report(which: 'line' | 'edge', ...ids: string[]): void {
 
 function place(id: string, top: number): void {
   const el = document.getElementById(id)!;
+  Object.defineProperty(el, 'offsetTop', { value: top, configurable: true });
   el.getBoundingClientRect = () => new DOMRect(0, top, 100, 100);
 }
 
@@ -89,7 +90,7 @@ describe('initGrow', () => {
     initGrow();
     place('a', -500);
     report('line', 'a');
-    expect(state('a')).toBeNull();
+    expect(state('a')).toBe('done');
   });
 
   it('does nothing with reduced motion', () => {

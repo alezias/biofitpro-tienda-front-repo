@@ -57,7 +57,7 @@ const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
 >
   {
     image ? (
-      <div data-grow-now class={zoomed ? STAGE_ZOOMABLE : STAGE} {...(zoomed ? { 'data-zoom-stage': '' } : {})}>
+      <div data-grow="1" class={zoomed ? STAGE_ZOOMABLE : STAGE} {...(zoomed ? { 'data-zoom-stage': '' } : {})}>
         {image.source ? (
           <Image
             src={image.source}

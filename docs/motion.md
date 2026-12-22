@@ -4,17 +4,12 @@ Inicio and the product page have one reveal: blocks **grow in**. Every other pag
 
 ## Grow in
 
-A block starts at 90% of its size and 35% of its opacity, and grows to full in 300 ms on `cubic-bezier(0.2, 0.7, 0.3, 1)`. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
+A block starts at 80% of its size and 35% of its opacity, and grows to full in 900 ms on `cubic-bezier(0.22, 1, 0.36, 1)`. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
 
-| Mark | When the block grows |
-| --- | --- |
-| `data-grow` | As it scrolls in |
-| `data-grow-now` | On the first paint, with no script |
-| `data-grow-now="second"` | The same, 100 ms later |
-
-- **What is a block.** A section's heading with its link, then its whole grid or list as one piece. Mark the group, never each card in it. The product page's buy area does not move.
-- **When.** Once the block's top is 15% of the screen above the bottom edge (`LINE`), or 350 ms after it entered on a slow scroll (`LINGER_MS`). Blocks that come in together follow each other by 100 ms. Each block grows once.
-- **Already on the screen.** What is on the screen when the script starts is left as it is. A block a jump has passed is shown at full size, and so is the FAQ when a link opens one of its questions, so the link lands in the right place.
+- **What is a block.** A section's heading with its link, then its whole grid or list as one piece. Mark the group with `data-grow`, never each card in it. On the product page: the photo, the name with its price, the flavors, the benefits, the assurance row and the description. The buy bar stays still on a phone, where it has its own motion, and arrives with the details from `md` up.
+- **On the first screen.** The stylesheet alone grows the blocks, from the first paint. They start after a pause, so the move is not lost while the page loads: 300 ms for `data-grow="1"`, and 100 ms more for each number up to 4. A block with no number starts with the second.
+- **On scroll.** The script holds the blocks below the screen. One grows once its top is 15% of the screen above the bottom edge (`LINE`), or 350 ms after it entered on a slow scroll (`LINGER_MS`). Blocks that come in together follow each other by 100 ms. Each block grows once.
+- **Jumps.** A block a jump has passed is shown at full size, and so is the FAQ when a link opens one of its questions, so the link lands in the right place.
 - **Without scripts, with reduced motion and in print** everything is at full size.
 
 ## What else moves
