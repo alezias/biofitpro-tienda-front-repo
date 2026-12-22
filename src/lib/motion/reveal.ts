@@ -19,6 +19,8 @@
  * element's start state inline and removes the flag in the same task, so the hand-over never paints.
  * A module that finds the flag already gone (the 3 s safety net, reduced motion, no
  * IntersectionObserver) does nothing, so content never stays hidden. Print and reduced motion show everything and observe nothing.
+ * A visitor who turns reduced motion on while the page is open gets the same: everything still
+ * waiting is shown at once, running animations are cancelled and the observers are disconnected.
  *
  * The legacy data-reveal attribute still works: it maps to the `plain` move until a page asks for
  * its own moves.
@@ -47,9 +49,10 @@ const TARGET_SELECTOR = '[data-motion-move], [data-reveal]';
 const PHOTO_SELECTOR = '[data-motion-photo]';
 const STYLE_PROPERTIES = ['opacity', 'transform', 'clip-path'] as const;
 
-/** The part of an animation the module reads: the promise that settles when it has finished. */
+/** The part of an animation the module uses: the promise that settles when it has finished, and a way to stop it. */
 interface Playback {
   finished: Promise<unknown>;
+  cancel?: () => void;
 }
 
 export type AnimateFn = (
@@ -68,6 +71,13 @@ export type InViewFn = (
   options: { margin: typeof TRIGGER_MARGIN | typeof CARD_MARGIN },
 ) => VoidFunction;
 
+/** The part of a MediaQueryList the module uses to hear the reduced-motion preference change. */
+interface PreferenceQuery {
+  matches: boolean;
+  addEventListener(type: 'change', listener: () => void): void;
+  removeEventListener(type: 'change', listener: () => void): void;
+}
+
 export interface MotionOptions {
   /** The document or element whose marked descendants are revealed. */
   root?: ParentNode;
@@ -79,6 +89,13 @@ export interface MotionOptions {
   printing?: boolean;
   /** The height of the screen, for the catch-up line. The window's inner height when omitted. */
   viewportHeight?: () => number;
+  /** The reduced-motion preference as a media query list, to hear it change. Read from matchMedia when omitted. */
+  reducedMotionQuery?: PreferenceQuery;
+  /**
+   * Runs a function after every observer callback of the moment has been delivered. A task, not a
+   * microtask: the observers call back one after the other, with a microtask checkpoint between.
+   */
+  afterCallbacks?: (run: () => void) => void;
   /** The scroll speed in px/s over the last 100 ms. Measured from the window's scroll events when omitted. */
   scrollSpeed?: () => number;
   animate?: AnimateFn;
@@ -152,19 +169,21 @@ function setStart(element: HTMLElement, frames: Frames): void {
 /**
  * Reveals the marked elements under `root`, once each, as they come into view. Takes over from the
  * head script's flag: the flag is removed when this returns, and if setup throws, every marked
- * element is shown before the error propagates.
+ * element is shown before the error propagates. Returns a function that stops everything: it shows
+ * what is still waiting, cancels running animations, disconnects the observers and removes the
+ * listeners.
  */
-export function initMotion(options: MotionOptions = {}): void {
+export function initMotion(options: MotionOptions = {}): () => void {
   const root = options.root ?? document;
   const flagElement = options.flagElement ?? document.documentElement;
   const units: Unit[] = [];
   try {
-    if (!flagElement.classList.contains(MOTION_FLAG_CLASS)) return;
+    if (!flagElement.classList.contains(MOTION_FLAG_CLASS)) return noop;
     const reduced =
       options.reducedMotion ?? matches('(prefers-reduced-motion: reduce)');
     const printing = options.printing ?? matches('print');
-    if (reduced || printing) return;
-    observe(root, units, options);
+    if (reduced || printing) return noop;
+    return observe(root, units, options);
   } catch (error) {
     for (const unit of units) clearStyle(unit.element);
     for (const photo of root.querySelectorAll<HTMLElement>(PHOTO_SELECTOR))
@@ -175,19 +194,26 @@ export function initMotion(options: MotionOptions = {}): void {
   }
 }
 
+function noop(): void {}
+
 function observe(
   root: ParentNode,
   units: Unit[],
   options: MotionOptions,
-): void {
+): () => void {
   const intensity = intensityOf(root);
   units.push(...collect(root, intensity));
-  if (units.length === 0) return;
+  if (units.length === 0) return noop;
 
   const run = options.animate ?? animate;
   const watch = options.inView ?? (inView as InViewFn);
   const viewportHeight = options.viewportHeight ?? (() => window.innerHeight);
-  const scrollSpeed = options.scrollSpeed ?? trackScrollSpeed();
+  const afterCallbacks =
+    options.afterCallbacks ?? ((fn: () => void) => void setTimeout(fn, 0));
+  const tracking = options.scrollSpeed ? undefined : trackScrollSpeed();
+  const scrollSpeed = options.scrollSpeed ?? (() => tracking?.speed() ?? 0);
+  const active = new Set<Playback>();
+  let stopped = false;
   const unitOf = new Map<Element, Unit>();
   const photoOf = new Map<Unit, HTMLElement>();
 
@@ -205,20 +231,25 @@ function observe(
   }
 
   const play = (element: HTMLElement, plan: Plan): void => {
-    const done = (): void => clearStyle(element);
+    const started: Playback[] = [];
+    const done = (): void => {
+      for (const playback of started) active.delete(playback);
+      clearStyle(element);
+    };
     try {
       const { opacity, ...rest } = plan.frames;
-      const runs =
-        plan.fade && opacity
-          ? [
-              run(element, { opacity }, plan.fade),
-              run(element, rest, plan.timing),
-            ]
-          : [run(element, plan.frames, plan.timing)];
-      Promise.all(runs.map((playback) => playback.finished)).then(done, done);
+      if (plan.fade && opacity) {
+        started.push(run(element, { opacity }, plan.fade));
+        started.push(run(element, rest, plan.timing));
+      } else started.push(run(element, plan.frames, plan.timing));
     } catch {
+      for (const playback of started) playback.cancel?.();
+      started.length = 0;
       done();
+      return;
     }
+    for (const playback of started) active.add(playback);
+    Promise.all(started.map((playback) => playback.finished)).then(done, done);
   };
 
   const show = (unit: Unit): void => {
@@ -238,6 +269,7 @@ function observe(
 
   let batch: Arrival[] = [];
   const flush = (): void => {
+    if (stopped) return;
     const arrivals = batch.filter(({ unit }) => unit.waiting);
     batch = [];
     // The cards that trigger in the same frame are one batch, whichever group they belong to.
@@ -260,12 +292,13 @@ function observe(
     }
   };
 
-  // inView calls back once per element as the browser reports it, all in one task. The microtask
-  // runs after the last of them, so the cards of one moment stagger together, in document order.
+  // The two observers (cards and the rest) call back one after the other, with a microtask checkpoint
+  // between. The flush waits for a later task, so a card and a badge inside it that first show
+  // together are one batch, in document order, and the badge cannot show its card at once.
   const arrive = (element: Element, entry: IntersectionObserverEntry): void => {
     const unit = unitOf.get(element);
     if (!unit) return;
-    if (batch.length === 0) queueMicrotask(flush);
+    if (batch.length === 0) afterCallbacks(flush);
     batch.push({ unit, entry });
     batch.sort((a, b) => units.indexOf(a.unit) - units.indexOf(b.unit));
   };
@@ -275,28 +308,62 @@ function observe(
       .map((unit) => unit.element);
   const cards = elementsOf(true);
   const others = elementsOf(false);
-  if (others.length > 0) watch(others, arrive, { margin: TRIGGER_MARGIN });
-  if (cards.length > 0) watch(cards, arrive, { margin: CARD_MARGIN });
+  const disconnects: VoidFunction[] = [];
+  if (others.length > 0)
+    disconnects.push(watch(others, arrive, { margin: TRIGGER_MARGIN }));
+  if (cards.length > 0)
+    disconnects.push(watch(cards, arrive, { margin: CARD_MARGIN }));
 
   // Focus lands only in what the visitor can see: a hidden field that took focus would be an
   // invisible caret. The element and everything hidden before it are shown at once.
-  root.addEventListener('focusin', (event) => {
+  const onFocus = (event: Event): void => {
     const target = event.target;
     if (!(target instanceof Node)) return;
     let last = -1;
     for (const [index, unit] of units.entries())
       if (unit.waiting && unit.element.contains(target)) last = index;
     for (const unit of units.slice(0, last + 1)) if (unit.waiting) show(unit);
-  });
+  };
+  root.addEventListener('focusin', onFocus);
+
+  const query =
+    options.reducedMotionQuery ??
+    (typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : undefined);
+
+  /** Shows what is still waiting, cancels what is running and lets go of every listener. */
+  const stop = (): void => {
+    if (stopped) return;
+    stopped = true;
+    for (const disconnect of disconnects) disconnect();
+    root.removeEventListener('focusin', onFocus);
+    query?.removeEventListener('change', onPreference);
+    tracking?.dispose();
+    for (const playback of active) playback.cancel?.();
+    active.clear();
+    batch = [];
+    for (const unit of units) {
+      unit.waiting = false;
+      show(unit);
+    }
+  };
+  // A visitor can turn reduced motion on while the page is open: everything is shown and still.
+  function onPreference(): void {
+    if (query?.matches) stop();
+  }
+  query?.addEventListener('change', onPreference);
+  return stop;
 }
 
 /** Follows the window's scroll with one passive listener and answers with the speed over the last 100 ms. */
-function trackScrollSpeed(): () => number {
+function trackScrollSpeed(): { speed(): number; dispose(): void } {
   const tracker = createScrollSpeed();
-  window.addEventListener(
-    'scroll',
-    () => tracker.sample(window.scrollY, performance.now()),
-    { passive: true },
-  );
-  return () => tracker.speed(performance.now());
+  const onScroll = (): void =>
+    tracker.sample(window.scrollY, performance.now());
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return {
+    speed: () => tracker.speed(performance.now()),
+    dispose: () => window.removeEventListener('scroll', onScroll),
+  };
 }

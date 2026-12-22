@@ -21,9 +21,15 @@ interface Call {
 }
 
 /** A fake animate that records each call and lets the test finish or fail it. */
-function fakeAnimate(): { animate: AnimateFn; calls: Call[]; fades: Call[] } {
+function fakeAnimate(): {
+  animate: AnimateFn;
+  calls: Call[];
+  fades: Call[];
+  cancelled: HTMLElement[];
+} {
   const calls: Call[] = [];
   const fades: Call[] = [];
+  const cancelled: HTMLElement[] = [];
   const animate: AnimateFn = (element, frames, options) => {
     let finish: () => void = () => undefined;
     let fail: () => void = () => undefined;
@@ -34,9 +40,9 @@ function fakeAnimate(): { animate: AnimateFn; calls: Call[]; fades: Call[] } {
     // An opacity-only run is the fade of a cascading card, kept apart from the move itself.
     const fadeOnly = frames.transform === undefined;
     (fadeOnly ? fades : calls).push({ element, frames, options, finish, fail });
-    return { finished };
+    return { finished, cancel: () => void cancelled.push(element) };
   };
-  return { animate, calls, fades };
+  return { animate, calls, fades, cancelled };
 }
 
 /** A fake inView that keeps the callback, so a test reports elements in any order. */
@@ -44,8 +50,10 @@ function fakeInView(): {
   inView: InViewFn;
   seen: { elements: Element[]; margin: string }[];
   report: (element: Element, top: number) => void;
+  disconnected: string[];
 } {
   const seen: { elements: Element[]; margin: string }[] = [];
+  const disconnected: string[] = [];
   const callbacks = new Map<
     Element,
     (element: Element, entry: IntersectionObserverEntry) => void
@@ -53,14 +61,14 @@ function fakeInView(): {
   const inView: InViewFn = (elements, callback, options) => {
     seen.push({ elements, margin: options.margin });
     for (const element of elements) callbacks.set(element, callback);
-    return () => undefined;
+    return () => void disconnected.push(options.margin);
   };
   const report = (element: Element, top: number): void => {
     callbacks.get(element)?.(element, {
       boundingClientRect: { top },
     } as IntersectionObserverEntry);
   };
-  return { inView, seen, report };
+  return { inView, seen, report, disconnected };
 }
 
 interface Page {
@@ -95,7 +103,7 @@ function style(element: HTMLElement, property: string): string {
 function start(page: Page, extra: Parameters<typeof initMotion>[0] = {}) {
   const animation = fakeAnimate();
   const watching = fakeInView();
-  initMotion({
+  const stop = initMotion({
     root: page.root,
     flagElement: page.flag,
     reducedMotion: false,
@@ -106,7 +114,7 @@ function start(page: Page, extra: Parameters<typeof initMotion>[0] = {}) {
     inView: watching.inView,
     ...extra,
   });
-  return { ...animation, ...watching };
+  return { ...animation, ...watching, stop };
 }
 
 const flush = (): Promise<void> =>
@@ -525,6 +533,222 @@ describe('a cascade', () => {
     report(get(page, '#list'), 900);
     await flush();
     expect(calls.map((call) => call.element.id)).toEqual(['list']);
+  });
+});
+
+describe('observers that call back one after the other', () => {
+  const CARD = `<ul data-motion-move="cascade">
+    <li id="c0"><img data-motion-photo id="p0"><i data-motion-move="pop" id="pop0"></i></li>
+    <li id="c1"></li>
+  </ul>`;
+
+  it('plays the card and its photo when the badge inside it is reported first, with a microtask checkpoint between', async () => {
+    const page = makePage(CARD);
+    const { report, calls, fades } = start(page);
+    report(get(page, '#pop0'), 900);
+    await Promise.resolve();
+    report(get(page, '#c0'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id).sort()).toEqual([
+      'c0',
+      'p0',
+      'pop0',
+    ]);
+    expect(fades.map((call) => call.element.id)).toEqual(['c0']);
+  });
+
+  it('plays the same when the card is reported first', async () => {
+    const page = makePage(CARD);
+    const { report, calls } = start(page);
+    report(get(page, '#c0'), 900);
+    await Promise.resolve();
+    report(get(page, '#pop0'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id).sort()).toEqual([
+      'c0',
+      'p0',
+      'pop0',
+    ]);
+  });
+
+  it('counts the cards of both callbacks in one batch', async () => {
+    const page = makePage(CARD);
+    const { report, calls } = start(page);
+    report(get(page, '#c1'), 900);
+    await Promise.resolve();
+    report(get(page, '#c0'), 900);
+    await flush();
+    expect(
+      calls
+        .filter((call) => call.element.id.startsWith('c'))
+        .map((call) => [
+          call.element.id,
+          Math.round(call.options.delay * 1000),
+        ]),
+    ).toEqual([
+      ['c0', 0],
+      ['c1', 70],
+    ]);
+  });
+
+  it('flushes in a later task, not in the microtask checkpoint after the first callback', async () => {
+    const page = makePage(CARD);
+    const { report, calls } = start(page);
+    report(get(page, '#pop0'), 900);
+    await Promise.resolve();
+    expect(calls).toEqual([]);
+    expect(style(get(page, '#c0'), 'opacity')).toBe('0');
+    await flush();
+    expect(calls.length).toBeGreaterThan(0);
+  });
+
+  it('uses the injected scheduler to decide when the batch flushes', async () => {
+    const page = makePage(CARD);
+    const queue: (() => void)[] = [];
+    const { report, calls } = start(page, {
+      afterCallbacks: (run) => void queue.push(run),
+    });
+    report(get(page, '#pop0'), 900);
+    report(get(page, '#c0'), 900);
+    expect(queue).toHaveLength(1);
+    expect(calls).toEqual([]);
+    queue[0]?.();
+    expect(calls.map((call) => call.element.id).sort()).toEqual([
+      'c0',
+      'p0',
+      'pop0',
+    ]);
+  });
+});
+
+describe('reduced motion turned on while the page is open', () => {
+  interface Query {
+    matches: boolean;
+    listeners: Set<() => void>;
+    addEventListener: (type: string, listener: () => void) => void;
+    removeEventListener: (type: string, listener: () => void) => void;
+    set: (matches: boolean) => void;
+  }
+  function makeQuery(): Query {
+    const listeners = new Set<() => void>();
+    const query: Query = {
+      matches: false,
+      listeners,
+      addEventListener: (type: string, listener: () => void) => {
+        if (type === 'change') listeners.add(listener);
+      },
+      removeEventListener: (type: string, listener: () => void) => {
+        if (type === 'change') listeners.delete(listener);
+      },
+      set: (matches) => {
+        query.matches = matches;
+        for (const listener of [...listeners]) listener();
+      },
+    };
+    return query;
+  }
+  const PAGE = `<h2 data-motion-move="rise" id="h"></h2>
+    <ul data-motion-move="cascade"><li id="a"><img data-motion-photo id="img"></li><li id="b"></li></ul>`;
+
+  it('shows everything still waiting and clears the start state of what is running', async () => {
+    const page = makePage(PAGE);
+    const query = makeQuery();
+    const { report, cancelled } = start(page, { reducedMotionQuery: query });
+    report(get(page, '#h'), 900);
+    await flush();
+    query.set(true);
+    for (const id of ['#h', '#a', '#b', '#img'])
+      expect(inlineStyle(get(page, id))).toBe('');
+    expect(cancelled.map((element) => element.id)).toEqual(['h']);
+  });
+
+  it('disconnects the observers and stops answering them', async () => {
+    const page = makePage(PAGE);
+    const query = makeQuery();
+    const { report, calls, disconnected } = start(page, {
+      reducedMotionQuery: query,
+    });
+    query.set(true);
+    expect(disconnected.sort()).toEqual(['0px', '0px 0px -8% 0px']);
+    report(get(page, '#a'), 900);
+    await flush();
+    expect(calls).toEqual([]);
+  });
+
+  it('drops a batch that was waiting for its flush', async () => {
+    const page = makePage(PAGE);
+    const query = makeQuery();
+    const { report, calls } = start(page, { reducedMotionQuery: query });
+    report(get(page, '#a'), 900);
+    query.set(true);
+    await flush();
+    expect(calls).toEqual([]);
+    expect(inlineStyle(get(page, '#a'))).toBe('');
+  });
+
+  it('removes its listeners: the change, the focus and the scroll', () => {
+    const page = makePage(PAGE);
+    const query = makeQuery();
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const animation = fakeAnimate();
+    const watching = fakeInView();
+    initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      reducedMotion: false,
+      printing: false,
+      reducedMotionQuery: query,
+      animate: animation.animate,
+      inView: watching.inView,
+    });
+    expect(query.listeners.size).toBe(1);
+    query.set(true);
+    expect(query.listeners.size).toBe(0);
+    expect(removed.mock.calls.map(([type]) => type)).toContain('scroll');
+    const rootRemoved = vi.spyOn(page.root, 'removeEventListener');
+    query.set(true);
+    expect(rootRemoved).not.toHaveBeenCalled();
+  });
+
+  it('ignores a change that leaves reduced motion off', async () => {
+    const page = makePage(PAGE);
+    const query = makeQuery();
+    const { report, calls } = start(page, { reducedMotionQuery: query });
+    query.set(false);
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    report(get(page, '#h'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['h']);
+  });
+
+  it('is what the returned stop function does, once, whenever it is called', () => {
+    const page = makePage(PAGE);
+    const query = makeQuery();
+    const { stop, disconnected } = start(page, { reducedMotionQuery: query });
+    stop();
+    stop();
+    expect(disconnected).toHaveLength(2);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(query.listeners.size).toBe(0);
+  });
+
+  it('listens to the real matchMedia when no query is given', () => {
+    const query = makeQuery();
+    const matchMedia = vi.fn(() => query);
+    vi.stubGlobal('matchMedia', matchMedia);
+    const page = makePage(PAGE);
+    start(page);
+    expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+    expect(query.listeners.size).toBe(1);
+    query.set(true);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+  });
+
+  it('does nothing about the preference where matchMedia is missing', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    const page = makePage(PAGE);
+    expect(() => start(page)).not.toThrow();
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
   });
 });
 
