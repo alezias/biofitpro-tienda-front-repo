@@ -12,7 +12,10 @@ export interface Box {
 /** How many frames in a row the rectangle must stay the same before it counts as settled. */
 const STABLE_FRAMES = 3;
 
-/** The element's box on the screen once it has stayed the same for a few frames; fails when it is not displayed. */
+/**
+ * The element's box on the screen once it has stayed the same for a few frames; fails when it is not displayed.
+ * An animation of the element or of a block around it has to end first: one that waits for its turn looks still.
+ */
 export async function settledBox(locator: Locator): Promise<Box> {
   return locator.evaluate((element, frames) => {
     return new Promise<Box>((resolve) => {
@@ -21,7 +24,13 @@ export async function settledBox(locator: Locator): Promise<Box> {
       const read = (): void => {
         const rect = element.getBoundingClientRect();
         const key = [rect.x, rect.y, rect.width, rect.height].join(',');
-        same = key === last ? same + 1 : 0;
+        const moving = document.getAnimations().some((animation) => {
+          const effect = animation.effect;
+          return (
+            effect instanceof KeyframeEffect && effect.target?.contains(element)
+          );
+        });
+        same = key === last && !moving ? same + 1 : 0;
         last = key;
         if (same >= frames)
           resolve({
