@@ -13,14 +13,14 @@ const { copy, products } = Astro.props;
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
-  <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
-    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
-    <a href={copy.link.href} class="-mb-2 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 text-primary">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <SectionHeading reveal eyebrow={copy.eyebrow} title={copy.title} />
+    <a href={copy.link.href} data-motion-move="follow" class="-mb-2 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 text-primary">
       {copy.link.label}
       <Icon name="arrow" size={18} />
     </a>
   </div>
-  <ul data-reveal class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+  <ul data-motion-move="cascade" class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
     {
       products.map((product) => (
         <li>

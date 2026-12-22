@@ -22,28 +22,33 @@ const askHref = whatsappPhone(whatsapp.phone)
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-    <div data-reveal class="flex flex-col items-start gap-8">
-      <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={fillStore(copy.lead, values)} />
-      <Button variant="secondary" icon="whatsapp" href={askHref} disabled={!askHref}>
-        {copy.askLabel}
-      </Button>
+    <div class="flex flex-col items-start gap-8">
+      <SectionHeading reveal eyebrow={copy.eyebrow} title={copy.title} lead={fillStore(copy.lead, values)} />
+      <div data-motion-move="follow">
+        <Button variant="secondary" icon="whatsapp" href={askHref} disabled={!askHref}>
+          {copy.askLabel}
+        </Button>
+      </div>
     </div>
-    <ul data-reveal class="divide-y divide-line border-y border-line">
-      {
-        copy.items.map((item, index) => (
-          <li>
-            <details class="faq-details group" open={index === 0}>
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-[17px] font-bold leading-6 text-ink focus-visible:outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden">
-                {item.question}
-                <span class="faq-plus inline-flex shrink-0 text-primary">
-                  <Icon name="plus" size={20} />
-                </span>
-              </summary>
-              <p class="pb-5 pr-10 text-[15px] leading-6 text-ink-muted">{fillStore(item.answer, values)}</p>
-            </details>
-          </li>
-        ))
-      }
-    </ul>
+    {/* The questions arrive as one block: a cascade of the list, which is its only child. */}
+    <div data-motion-move="cascade">
+      <ul class="divide-y divide-line border-y border-line">
+        {
+          copy.items.map((item, index) => (
+            <li>
+              <details class="faq-details group" open={index === 0}>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-[17px] font-bold leading-6 text-ink focus-visible:outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <span class="faq-plus inline-flex shrink-0 text-primary">
+                    <Icon name="plus" size={20} />
+                  </span>
+                </summary>
+                <p class="pb-5 pr-10 text-[15px] leading-6 text-ink-muted">{fillStore(item.answer, values)}</p>
+              </details>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </section>

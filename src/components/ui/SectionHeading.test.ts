@@ -123,4 +123,50 @@ describe('SectionHeading', () => {
     const html = await render({ eyebrow: 'E', title: 'T', class: 'mt-5' });
     expect(openingTag(html, /^<div/)).toBe('<div class="flex flex-col mt-5">');
   });
+
+  it('marks nothing for the scroll reveal unless asked', async () => {
+    const html = await render({
+      eyebrow: 'E',
+      title: 'T',
+      lead: 'Texto',
+      link: { href: '/tienda/', label: 'Ver todos' },
+    });
+    expect(html).not.toContain('data-motion-move');
+  });
+
+  describe('with reveal', () => {
+    const props = {
+      eyebrow: 'E',
+      title: 'T',
+      lead: 'Texto',
+      link: { href: '/tienda/', label: 'Ver todos' },
+      reveal: true,
+    };
+
+    it('unmasks the heading and lets the eyebrow, the lead and the link follow', async () => {
+      const html = await render(props);
+      expect(openingTag(html, /^<h2/)).toContain(' data-motion-move="rise"');
+      expect(openingTag(html, /^<p [^>]*inline-flex/)).toContain(
+        ' data-motion-move="follow"',
+      );
+      expect(openingTag(html, /^<p [^>]*mt-4/)).toContain(
+        ' data-motion-move="follow"',
+      );
+      expect(openingTag(html, /^<a/)).toContain(' data-motion-move="follow"');
+      expect(html.match(/data-motion-move="follow"/g)).toHaveLength(3);
+    });
+
+    it('draws the dot as its own element that pops, in place of the pseudo-element', async () => {
+      const html = await render(props);
+      expect(html).toContain(
+        '<span aria-hidden="true" data-motion-move="pop" class="size-2 rounded-pill bg-lime"></span>',
+      );
+      expect(html).not.toContain(emptyBefore);
+    });
+
+    it('marks the heading of an h1 too', async () => {
+      const html = await render({ ...props, level: 'h1' });
+      expect(openingTag(html, /^<h1/)).toContain(' data-motion-move="rise"');
+    });
+  });
 });

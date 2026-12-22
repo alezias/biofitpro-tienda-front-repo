@@ -16,10 +16,10 @@ const { copy } = Astro.props;
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
-  <div data-reveal>
-    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+  <div>
+    <SectionHeading reveal eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
   </div>
-  <ul data-reveal class:list={['mt-10 grid gap-5 md:gap-6', columnClasses(copy.items.length, 3, 4)]}>
+  <ul data-motion-move="cascade" class:list={['mt-10 grid gap-5 md:gap-6', columnClasses(copy.items.length, 3, 4)]}>
     {
       copy.items.map((item) => {
         const photo = item.image && buildImage(item.image.src);
@@ -30,12 +30,13 @@ const { copy } = Astro.props;
                 <Image
                   src={photo}
                   alt={item.image.alt}
+                  data-motion-photo
                   widths={[400, 640]}
                   sizes="(min-width: 768px) 33vw, 100vw"
                   class="size-full object-cover"
                 />
               )}
-              <span class="absolute left-3 top-3 rounded-pill bg-surface-raised px-2.5 py-1 text-[13px] font-bold leading-4 text-ink">
+              <span data-motion-move="pop" class="absolute left-3 top-3 rounded-pill bg-surface-raised px-2.5 py-1 text-[13px] font-bold leading-4 text-ink">
                 {item.number}
               </span>
             </div>

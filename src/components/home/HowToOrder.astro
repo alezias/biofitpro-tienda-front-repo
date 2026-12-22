@@ -17,10 +17,10 @@ const values = await getStoreValues();
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
-  <div data-reveal>
-    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+  <div>
+    <SectionHeading reveal eyebrow={copy.eyebrow} title={copy.title} />
   </div>
-  <ol data-reveal class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0">
+  <ol data-motion-move="cascade" class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0">
     {
       copy.steps.map((step) => (
         <li class="flex flex-col gap-2 lg:px-6 lg:first:pl-0 lg:last:pr-0">
@@ -31,7 +31,7 @@ const values = await getStoreValues();
       ))
     }
   </ol>
-  <div data-reveal class="mt-10">
+  <div data-motion-move="cascade" class="mt-10">
     <Button variant="primary" href={routes.shop()}>
       {copy.button.label}
       <Icon name="arrow" size={18} />

@@ -58,7 +58,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       class="absolute inset-x-0 top-0 -z-10 h-[calc(var(--hero-band)+3px)] bg-gradient-to-b from-transparent from-[calc(var(--hero-band)*0.7)] to-surface-inverse to-[length:var(--hero-band)] md:hidden"
     />
 
-    <div data-reveal class="relative flex flex-col justify-end gap-3 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+    <div class="motion-hero-copy relative flex flex-col justify-end gap-3 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
       <SectionHeading
         level="h1"
         inverse
@@ -86,13 +86,12 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         }
       </ul>
     </div>
-    {/* Placed after the copy, so its reveal comes last in the sequence. */}
+    {/* Placed after the copy, so its entrance comes last in the sequence. */}
     {
       product && (
         <a
           href={routes.product(product.handle)}
-          data-reveal
-          class="absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
+          class="motion-hero-card absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
         >
           <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
             {productImage?.source && (

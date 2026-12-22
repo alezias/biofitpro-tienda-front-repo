@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { INTENSITY_MOVES } from '../motion/presets';
 
 /**
  * The Tienda pages show everything above the product grid at once: only the grid reveals, so moving
@@ -49,11 +50,8 @@ describe('Tienda pages: only the grid reveals', () => {
     );
   });
 
-  it('the quick motion is a 250 ms fade with no movement, and the layout accepts it', () => {
-    const css = read('styles/global.css');
-    expect(css).toMatch(
-      /\[data-motion="quick"\] \{\s*--reveal-distance: 0px;\s*--reveal-duration: 250ms;\s*\}/,
-    );
+  it('the quick intensity runs the cascade only, and the layout accepts it', () => {
+    expect(INTENSITY_MOVES.quick).toEqual(['cascade']);
     expect(read('layouts/Layout.astro')).toContain(
       "motion?: 'rich' | 'calm' | 'quick';",
     );
