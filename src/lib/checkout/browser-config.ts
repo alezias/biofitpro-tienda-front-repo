@@ -46,6 +46,7 @@ const WHATSAPP_TYPES: Record<
   shippingFreeNote: 'string',
   shippingPendingNote: 'string',
   contactTemplate: 'string',
+  contactTemplateNoName: 'string',
   offersTemplate: 'string',
   footer: 'string',
   missingPhoneMessage: 'string',

@@ -19,6 +19,7 @@ const WHATSAPP: WhatsAppSettings = {
   shippingFreeNote: 'Envío gratis',
   shippingPendingNote: 'Envío por confirmar',
   contactTemplate: 'Contacto',
+  contactTemplateNoName: 'Contacto sin nombre',
   offersTemplate: 'Ofertas',
   footer: 'Gracias',
   missingPhoneMessage: 'Falta el número',

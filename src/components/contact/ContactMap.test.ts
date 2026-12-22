@@ -166,6 +166,25 @@ describe('the bottom padding', () => {
   });
 });
 
+describe('the map frame', () => {
+  it('is 300 px high on a phone and 360 px from sm up', async () => {
+    const html = await render(ContactMap, { copy: MAP_COPY });
+    const frame = openingTag(html, /class="relative h-\[300px\]/);
+    expect(frame).toContain('h-[300px]');
+    expect(frame).toContain('sm:h-[360px]');
+    expect(frame).not.toContain('280px');
+  });
+
+  it('loads the embed link of the store settings, lazily', async () => {
+    const iframe = openingTag(
+      await render(ContactMap, { copy: MAP_COPY }),
+      /^<iframe /,
+    );
+    expect(iframe).toContain(`src="${STORE.mapEmbedUrl}"`);
+    expect(iframe).toContain('loading="lazy"');
+  });
+});
+
 describe('the directions button', () => {
   it('opens the Google Maps search for the address in a new tab, outside the map frame', async () => {
     const html = await render(ContactMap, { copy: MAP_COPY });
