@@ -27,10 +27,8 @@ export function openQuestionAt(
   const target = doc.getElementById(id);
   if (!(target instanceof HTMLDetailsElement)) return undefined;
   target.open = true;
-  // A block that waits to grow in is drawn smaller, which would put the scroll a little off.
-  target
-    .closest('[data-grow-state="waiting"]')
-    ?.removeAttribute('data-grow-state');
+  // A block that has not grown in is drawn smaller, which would put the scroll a little off.
+  target.closest('[data-grow]')?.setAttribute('data-grow-state', 'done');
   target.scrollIntoView();
   return target;
 }

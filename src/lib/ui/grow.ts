@@ -1,9 +1,8 @@
 /**
- * The scroll reveal: a marked block below the screen waits a little smaller and fainter, and grows to its
- * full size as it comes in. The size, the curve and the first screen's own version are in global.css ("Things arrive").
- *
- * An element that is on the screen when this runs is left alone: the visitor has already seen it, and
- * shrinking it again would flash. Without scripts, or with reduced motion, everything is at full size.
+ * The scroll reveal. The stylesheet ("Things arrive" in global.css) grows every marked block on the first
+ * paint. This holds the blocks that are still below the screen, a little smaller and fainter, and grows each
+ * one as it comes in. What is on the first screen is left to the stylesheet, so nothing is drawn twice.
+ * Without scripts, or with reduced motion, nothing is held back.
  */
 
 /** The blocks that grow: a section's heading, and its grid as one piece. */
@@ -19,6 +18,12 @@ const STAGGER_MS = 100;
 /** Everything above the line counts as in view, so an element a jump has passed is reported too. */
 const ABOVE = '99999px 0px';
 
+/** Where the element's place in the page starts. The box it is drawn in is smaller until it has grown. */
+function pageTop(el: HTMLElement): number {
+  const parent = el.offsetParent;
+  return el.offsetTop + (parent instanceof HTMLElement ? pageTop(parent) : 0);
+}
+
 /** Prepares the elements below the screen and grows each one once, as it comes in. */
 export function initGrow(root: ParentNode = document): void {
   if (
@@ -27,15 +32,12 @@ export function initGrow(root: ParentNode = document): void {
   )
     return;
 
-  // What the address names, such as a question of the FAQ.
-  const named = document.getElementById(window.location.hash.slice(1));
-  const waiting = [...root.querySelectorAll<HTMLElement>(GROW_SELECTOR)].filter(
-    (el) =>
-      el.getBoundingClientRect().top >= window.innerHeight &&
-      // The page is on its way to it, so it has to stay where it is.
-      !(named && el.contains(named)),
+  const below = [...root.querySelectorAll<HTMLElement>(GROW_SELECTOR)].filter(
+    (el) => pageTop(el) - window.scrollY >= window.innerHeight,
   );
-  if (waiting.length === 0) return;
+  // The page is on its way to what the address names, such as a question of the FAQ: it has to stay where it is.
+  const named = document.getElementById(window.location.hash.slice(1));
+  const waiting = below.filter((el) => !(named && el.contains(named)));
 
   const timers = new Map<Element, number>();
 
@@ -47,7 +49,7 @@ export function initGrow(root: ParentNode = document): void {
       window.clearTimeout(timers.get(el));
       if (el.dataset.growState !== 'waiting') continue;
       if (el.getBoundingClientRect().bottom < 0) {
-        delete el.dataset.growState;
+        el.dataset.growState = 'done';
         continue;
       }
       el.style.setProperty('--grow-delay', `${place * STAGGER_MS}ms`);
@@ -83,8 +85,7 @@ export function initGrow(root: ParentNode = document): void {
     el.dataset.growState = 'waiting';
     el.addEventListener('animationend', (event) => {
       if (event.target !== el || event.animationName !== 'grow') return;
-      delete el.dataset.growState;
-      el.style.removeProperty('--grow-delay');
+      el.dataset.growState = 'done';
     });
     line.observe(el);
     edge.observe(el);

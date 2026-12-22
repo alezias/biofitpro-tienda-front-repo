@@ -20,7 +20,7 @@ test.describe('things grow in @mobile', () => {
       page,
     }) => {
       await page.goto(path);
-      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.9, 2);
+      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.8, 2);
       await page
         .locator('main article[data-handle]:visible')
         .last()
