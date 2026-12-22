@@ -1,7 +1,8 @@
 // The reveals of the other pages. The product page moves only below its buy box: nothing in the section that holds
-// the gallery and the buy box is marked. Tienda's grid cascades, the cards that "Ver más" shows cascade too, and
-// the focus stays on its button. A field of the contact form is shown the moment it takes focus, though the form
-// sits in an animated block. With reduced motion on, each of these pages is shown in full.
+// the gallery and the buy box is marked. Tienda's grid cascades: the cards "Ver más" shows move in, with
+// the focus left on its button, and a new sort shows the cards it brings in at once, with no move. The
+// contact form is never hidden or animated, even when a field takes focus. With reduced motion on, each of these
+// pages is shown in full.
 import type { Page } from '@playwright/test';
 import { productWithFlavours } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -25,6 +26,44 @@ function stillHidden(scope: string): (page: Page) => Promise<number> {
     );
 }
 
+/**
+ * Records, in `window.startedCards`, the catalog index of every card of the Tienda grid that a Web Animation
+ * starts on. Before any page script runs, so every start is seen.
+ */
+async function recordCardAnimations(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const started: string[] = [];
+    Object.assign(window, { startedCards: started });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (
+      this: Element,
+      ...args: Parameters<Element['animate']>
+    ): Animation {
+      if (this.matches('[data-listing-grid] > [data-listing-card]'))
+        started.push(this.getAttribute('data-index') ?? '');
+      return animate.apply(this, args);
+    };
+  });
+}
+
+/** Lets the observers report what is on screen and any reveal start, as they do between two frames. */
+function settle(page: Page): Promise<void> {
+  return page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => setTimeout(resolve, 0)),
+        ),
+      ),
+  );
+}
+
+function startedCards(page: Page): Promise<string[]> {
+  return page.evaluate(
+    () => (window as unknown as { startedCards: string[] }).startedCards,
+  );
+}
+
 test('the product page marks nothing in the section with its gallery and buy box', async ({
   page,
 }) => {
@@ -39,37 +78,77 @@ test('the product page marks nothing in the section with its gallery and buy box
   expect(moved).toBe(0);
 });
 
-test('Tienda: "Ver más" shows its cards with the cascade and keeps the focus on its button', async ({
+test('Tienda: "Ver más" cascades the cards it shows, and keeps the focus on its button', async ({
   page,
 }) => {
+  // A tall screen, so the thirteenth card, the first one "Ver más" shows, is on screen once it is shown. A scroll
+  // to it would be a jump, and a jump shows what it brings in at once (the fast-scroll rule): the cascade is only
+  // seen when the card arrives at the screen's own pace.
+  await page.setViewportSize({ width: 1280, height: 2000 });
+  await recordCardAnimations(page);
   await page.goto('/tienda/');
   const more = page.getByRole('button', { name: 'Ver más productos' });
   await more.focus();
   await more.press('Enter');
-  // The thirteenth card is the first one "Ver más" shows. It starts hidden, and its inline start state is removed
-  // once it has cascaded in.
   const card = page.locator('[data-listing-card]').nth(12);
-  await card.scrollIntoViewIfNeeded();
+  await expect.poll(() => startedCards(page)).toContain('12');
   await expect.poll(() => card.evaluate((el) => el.style.opacity)).toBe('');
   await expect(more).toBeFocused();
 });
 
-test('a field of the contact form is shown the moment it takes focus', async ({
+test('Tienda: a new sort shows the cards it brings in at once, with no animation', async ({
+  page,
+}) => {
+  await recordCardAnimations(page);
+  await page.goto('/tienda/');
+  // The first row cascades in on load. Once its last card has started and every animation has ended, the page is settled.
+  await expect.poll(() => startedCards(page)).toContain('3');
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  const before = await startedCards(page);
+
+  await page.locator('[data-listing-sort]').selectOption('price-asc');
+  // Every card on screen after the sort is shown, and none of them starts an animation.
+  const held = await page.evaluate(
+    () =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-listing-grid] > [data-listing-card]',
+        ),
+      ]
+        .filter((el) => el.getClientRects().length > 0)
+        .filter((el) => el.style.opacity !== '').length,
+  );
+  expect(held).toBe(0);
+  await settle(page);
+  expect(await startedCards(page)).toEqual(before);
+});
+
+test('the contact form is never hidden or animated, even when a field takes focus', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 360 });
   await page.goto('/contacto/');
-  // The form is below the screen, so its block is still hidden; focusing the field shows it at once.
-  const opacity = await page.evaluate(() => {
-    const field =
-      document.querySelector<HTMLTextAreaElement>('#contact-message');
-    const block = field?.closest('section');
-    if (!field || !block)
-      throw new Error('the contact form is not on the page');
-    field.focus();
-    return getComputedStyle(block).opacity;
-  });
-  expect(opacity).toBe('1');
+  const form = page.locator('form[data-contact-form]');
+  /** The form's block: its inline style, the animations on it and inside it, and its opacity. */
+  const state = (): Promise<{
+    style: string | null;
+    animations: number;
+    opacity: string;
+  }> =>
+    form.evaluate((element) => {
+      const block = element.closest('section');
+      if (!block) throw new Error('the form has no block');
+      return {
+        style: block.getAttribute('style'),
+        animations: block.getAnimations({ subtree: true }).length,
+        opacity: getComputedStyle(block).opacity,
+      };
+    });
+  // The form is below the screen, and nothing has touched it.
+  expect(await state()).toEqual({ style: null, animations: 0, opacity: '1' });
+  await page.locator('#contact-message').focus();
+  await settle(page);
+  expect(await state()).toEqual({ style: null, animations: 0, opacity: '1' });
 });
 
 for (const [name, path] of [

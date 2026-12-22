@@ -7,8 +7,7 @@ import { expect, test } from './support/fixtures';
 
 test.use({ javaScriptEnabled: false });
 
-const REVEALED =
-  '[data-motion-move], [data-motion-move="cascade"] > *, [data-reveal]';
+const REVEALED = '[data-motion-move], [data-motion-move="cascade"] > *';
 
 /** The revealed elements whose own opacity or visibility keeps them from showing. */
 async function hiddenRevealed(page: Page): Promise<string[]> {

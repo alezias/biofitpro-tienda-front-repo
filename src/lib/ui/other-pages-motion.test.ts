@@ -108,10 +108,15 @@ describe('Nosotros', () => {
 });
 
 describe('Contacto', () => {
-  it('leaves the page title unmarked, since it is above the fold', () => {
-    expect(read('pages/contacto.astro')).toContain(
-      '<section class="page-container pt-8 sm:pt-14">',
-    );
+  /** The block of the page title: its section and everything in it. */
+  const TITLE_BLOCK =
+    /<section class="page-container pt-8 sm:pt-14">[\s\S]*?<\/section>/;
+
+  it('keeps the page title still, with no move on it or on its heading', () => {
+    const block = read('pages/contacto.astro').match(TITLE_BLOCK)?.[0];
+    expect(block).toBeDefined();
+    expect(block).not.toContain('data-motion');
+    expect(block).not.toMatch(/\breveal\b/);
   });
 
   it('cascades the contact cards', () => {
@@ -120,9 +125,12 @@ describe('Contacto', () => {
     );
   });
 
-  it('shows the form as a card: a contents wrapper in the grid, so the form stays a grid item', () => {
-    expect(read('pages/contacto.astro')).toContain(
-      '<div data-motion-move="cascade" class="contents"><ContactForm',
+  it('never animates the form: the page does not wrap it and the component marks nothing', () => {
+    const page = read('pages/contacto.astro');
+    expect(page).toContain('<ContactForm copy={T.form} />');
+    expect(page).not.toMatch(/data-motion[^>]*>\s*<ContactForm/);
+    expect(read('components/contact/ContactForm.astro')).not.toContain(
+      'data-motion',
     );
   });
 
@@ -133,12 +141,24 @@ describe('Contacto', () => {
   });
 });
 
+describe('the 404 page', () => {
+  it('keeps its whole block still: it is the first screen', () => {
+    const source = read('pages/404.astro');
+    expect(source).not.toContain('data-motion');
+    expect(source).not.toMatch(/\breveal\b/);
+    expect(
+      openingTag(source, /class="mx-auto max-w-2xl text-center"/),
+    ).not.toContain('data-motion');
+  });
+});
+
 describe('never animated', () => {
   it.each([
     'components/shop/CategoryChips.astro',
     'components/site/SearchBox.astro',
     'components/ui/Input.astro',
     'components/ui/QuantityStepper.astro',
+    'components/contact/ContactForm.astro',
   ])('%s carries no move', (file) => {
     expect(read(file)).not.toContain('data-motion');
   });
