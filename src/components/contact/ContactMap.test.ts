@@ -69,6 +69,11 @@ vi.mock('../../lib/commerce', () => ({
   commerce: { listCollections: async () => [] },
 }));
 
+// The footer reads the home page's questions; this file has no home page to read.
+vi.mock('../../lib/pages', () => ({
+  getPage: async () => ({ sections: [] }),
+}));
+
 const MAP_COPY = {
   title: 'Mapa',
   fallback: 'Mapa de ubicación',

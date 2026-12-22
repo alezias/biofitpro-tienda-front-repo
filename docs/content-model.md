@@ -159,7 +159,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 | --- | --- | --- | --- | --- |
 | `template` | choice | ✓ | Which page the file is (`home`, `about`, …). Same as the file name; set once. | Tipo de página |
 | `meta` | group | ✓ | Search engines and link previews. | SEO |
-| `meta.title` | text | – | Browser tab and search-result title. Empty: the site default. Placeholder: `{store}`, the store name. | Título SEO |
+| `meta.title` | text | – | Page name in the browser tab and search results, e.g. "Nosotros". The site adds the separator and the store name (`site.yaml`, `titleSeparator`): "Nosotros — BioFitPro". Empty: the home page title. | Título SEO |
 | `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholders: `{store}`, the store name, and `{city}`, the store city. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
 | `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists, or the build stops. | Enlace |
@@ -176,7 +176,7 @@ the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eye
 and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
 banner headline are emphasized. A `combos` section with no combo in the catalog is not shown.
 
-The footer and help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. Each anchor is used once on the page; a repeated one is refused. A `producto` hero without `packshots` is refused.
+The footer's help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The footer's payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
 Lists take a range of items, not a fixed count; the section lays out any count in its range.
 
@@ -185,8 +185,8 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `meta` | group | See shared fields. | SEO |
 | `sections` | list of sections | The sections of the page, in page order. | Secciones |
 | `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
-| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The footer and help links go to the anchor `preguntas`: hiding the section that has it leaves them pointing at nothing. | Oculta |
-| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer and help links go to `preguntas`, so keep it on the questions section. | Ancla |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The footer and help links go to the anchor `preguntas`, and the payment and shipping links to their questions: hiding the section that has them leaves them pointing at nothing. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer's help links go to `preguntas`, so keep it on the questions section. | Ancla |
 | `hero` | group | Top banner of the home page. | Portada |
 | `hero.variant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo behind the copy) or producto (packshots beside the copy, with a product card). Each variant shows only the fields it needs. | Variante de portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
@@ -243,6 +243,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
 | `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. Placeholder: `{store}`. | Mensaje de la pregunta |
 | `faq.items` | list of group (1 to 12) | One to twelve questions, in order. The first one is open. | Preguntas |
+| `faq.items[].anchor` | text | Name of the question in a link (`/#name`): lowercase letters, digits and hyphens. A link to it opens the question and scrolls to it. Each anchor is used once on the page. The footer opens the payment question as `faq-pagos` and the shipping cost question as `faq-envios`. | Ancla |
 | `faq.items[].question` | text | Question. | Pregunta |
 | `faq.items[].answer` | text | Answer. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Respuesta |
 | `offers` | group | Offers by WhatsApp: a button that opens the chat with the message ready. | Ofertas por WhatsApp |
@@ -283,7 +284,6 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `metaSuffix` | text | Added after the page name in the browser tab, e.g. " — {store}". `{store}` becomes the store name. | Sufijo del título |
 | `homeLabel` | text | First item of the breadcrumb: the home page, e.g. "Inicio". | Inicio (migas) |
 | `shopLabel` | text | Name of the store: the title of the Tienda page and its breadcrumb item, e.g. "Tienda". | Tienda |
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
@@ -304,7 +304,6 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `metaSuffix` | text | Added after the product name in the browser tab, e.g. " — {store}". `{store}` becomes the store name. | Sufijo del título |
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb. | Nombre de la ruta |
 | `breadcrumbHome` | text | First item of the breadcrumb, e.g. "Inicio". | Migas: inicio |
 | `breadcrumbShop` | text | Second item of the breadcrumb, a link to the store, e.g. "Tienda". | Migas: tienda |
@@ -350,7 +349,11 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `values[].title` | text | Name of the value. | Nombre |
 | `values[].text` | text | One or two sentences about the value. | Texto |
 | `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |
-| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. | Título de marcas |
+| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. Each chip links to the search results of its brand. | Título de marcas |
+| `closing` | group | The band before the footer: a question and two buttons. | Banda final |
+| `closing.title` | text | Large text of the band, e.g. "¿Listo para pedir?". | Pregunta |
+| `closing.shop` | link | The first button, to the shop: its text and its path, e.g. "Ver productos" and `/tienda/`. | Botón: tienda |
+| `closing.whatsappLabel` | text | Text of the WhatsApp button, which opens WhatsApp with the store greeting, e.g. "Escríbenos por WhatsApp". | Botón de WhatsApp |
 
 ### `contacts.yaml` (`template: "contacts"`)
 
@@ -377,6 +380,8 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |
 
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
+
+The page also shows the search box and the first four categories of the catalog (no copy of its own; the chips are the category chips of the shop).
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
@@ -485,7 +490,8 @@ The home and contact pages also describe the store to search engines and maps as
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `name` | text | Store name, written once here. Other copy names it with the placeholder `{store}`; the footer shows it as the logo text. | Nombre de la tienda |
-| `defaultTitle` | text | Browser-tab title of pages that set none. Placeholder: `{store}`. | Título por defecto |
+| `titleSeparator` | text | Goes between the page name and the store name in the browser tab: "Nosotros — BioFitPro". | Separador del título |
+| `defaultTitle` | text | Browser-tab title of the home page and of pages that set none. Placeholder: `{store}`. | Título de la página de inicio |
 | `defaultDescription` | text | Search and share text of pages that set none. Placeholder: `{city}`, the store city. | Descripción por defecto |
 | `shareImageAlt` | text | Text that describes the default share image (`src/assets/site/share-image.jpg`), for screen readers and link previews. Placeholder: `{city}`, the store city. | Texto alternativo de la imagen para compartir |
 | `newTabHint` | text | Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab (the Button with `external`, the footer's WhatsApp, Instagram and TikTok links, and the contact cards). It is not shown on the page. | Aviso de pestaña nueva |

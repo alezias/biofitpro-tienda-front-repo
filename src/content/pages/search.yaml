@@ -1,6 +1,6 @@
 template: "search"
 meta:
-  title: "Buscar productos — {store}"
+  title: "Buscar productos"
   description: "Busca productos por nombre, marca o categoría en {store}."
 homeLabel: "Inicio"
 breadcrumbLabel: "Ruta de navegación"

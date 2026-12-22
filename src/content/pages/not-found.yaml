@@ -1,6 +1,6 @@
 template: "not-found"
 meta:
-  title: "Página no encontrada — {store}"
+  title: "Página no encontrada"
 title: "Aquí no hay nada."
 text: "Esta página cambió de lugar, se agotó o nunca existió. Lo bueno está a un clic."
 ctaPrimary:

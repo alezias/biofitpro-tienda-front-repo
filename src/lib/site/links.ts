@@ -50,12 +50,26 @@ export function storeMapUrl(
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, ${city}`)}`;
 }
 
-/** The "Ayuda" column of the footer. Payment and shipping answers are in the home page's questions. */
-export function footerHelpLinks(footer: Settings<'footer'>): SiteLink[] {
+/** The anchor of the home page question about payments, as home.yaml names it. */
+const PAYMENT_QUESTION_ANCHOR = 'faq-pagos';
+
+/** The anchor of the home page question about shipping costs, as home.yaml names it. */
+const SHIPPING_QUESTION_ANCHOR = 'faq-envios';
+
+/**
+ * The "Ayuda" column of the footer. The payment and shipping links open their question on the home page
+ * when `questionAnchors` (the anchors of the shown questions) has it, else they go to the questions section.
+ */
+export function footerHelpLinks(
+  footer: Settings<'footer'>,
+  questionAnchors: ReadonlySet<string> = new Set(),
+): SiteLink[] {
+  const question = (anchor: string): string =>
+    questionAnchors.has(anchor) ? `${routes.home()}#${anchor}` : routes.faq();
   return [
     { label: footer.help.faq, href: routes.faq() },
-    { label: footer.help.payment, href: routes.faq() },
-    { label: footer.help.shipping, href: routes.faq() },
+    { label: footer.help.payment, href: question(PAYMENT_QUESTION_ANCHOR) },
+    { label: footer.help.shipping, href: question(SHIPPING_QUESTION_ANCHOR) },
     { label: footer.help.about, href: routes.about() },
   ];
 }

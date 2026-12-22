@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import AboutBrands from '../components/about/AboutBrands.astro';
+import AboutClosing from '../components/about/AboutClosing.astro';
 import AboutStory from '../components/about/AboutStory.astro';
 import AboutValues from '../components/about/AboutValues.astro';
 import { commerce } from '../lib/commerce';
@@ -31,4 +32,5 @@ const brands = distinctBrands(products.map((product) => product.brand));
       <AboutBrands eyebrow={T.brandsEyebrow} title={T.brandsTitle} brands={brands} />
     )
   }
+  <AboutClosing closing={T.closing} />
 </Layout>

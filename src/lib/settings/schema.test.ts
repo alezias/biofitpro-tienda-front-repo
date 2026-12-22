@@ -56,6 +56,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   site: () => ({
     kind: 'site',
     name: 'BioFitPro',
+    titleSeparator: '—',
     defaultTitle: 'BioFitPro EC — Tienda en línea',
     defaultDescription:
       'Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde {city}.',

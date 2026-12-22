@@ -3,7 +3,6 @@ import { undescribedFields } from '../shared';
 import { productSchema } from './product';
 
 const makeProduct = () => ({
-  metaSuffix: ' — Tienda',
   breadcrumbLabel: 'Ruta',
   breadcrumbHome: 'Inicio',
   breadcrumbShop: 'Tienda',
@@ -31,7 +30,6 @@ const makeProduct = () => ({
 });
 
 const REQUIRED_TEXT = [
-  'metaSuffix',
   'breadcrumbLabel',
   'breadcrumbHome',
   'breadcrumbShop',

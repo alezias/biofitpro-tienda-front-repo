@@ -2,10 +2,27 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Footer from './Footer.astro';
 
-const state = vi.hoisted(() => ({ hours: 'Martes a sábado, 10:00 a 18:30' }));
+const state = vi.hoisted(() => ({
+  hours: 'Martes a sábado, 10:00 a 18:30',
+  faqHidden: false,
+}));
 
 vi.mock('../../lib/commerce', () => ({
   commerce: { listCollections: async () => [] },
+}));
+
+// The home page's questions: the footer opens the payment and shipping ones by their anchors.
+vi.mock('../../lib/pages', () => ({
+  getPage: async () => ({
+    sections: [
+      { type: 'hero', hidden: false },
+      {
+        type: 'faq',
+        hidden: state.faqHidden,
+        items: [{ anchor: 'faq-pagos' }, { anchor: 'faq-envios' }],
+      },
+    ],
+  }),
 }));
 
 vi.mock('../../lib/settings', () => ({
@@ -53,6 +70,7 @@ vi.mock('../../lib/settings', () => ({
 
 beforeEach(() => {
   state.hours = 'Martes a sábado, 10:00 a 18:30';
+  state.faqHidden = false;
 });
 
 const render = async (): Promise<string> =>
@@ -79,5 +97,20 @@ describe('the footer contact column', () => {
     const at = (text: string) => html.indexOf(text);
     expect(at('Calle Uno y Calle Dos')).toBeLessThan(at('Lunes a viernes'));
     expect(at('Lunes a viernes')).toBeLessThan(at('Instagram: @ig'));
+  });
+});
+
+describe('the footer help links', () => {
+  it('opens the payment and shipping questions on the home page', async () => {
+    const html = await render();
+    expect(html).toContain('href="/#faq-pagos"');
+    expect(html).toContain('href="/#faq-envios"');
+  });
+
+  it('keeps the questions section when the questions are hidden', async () => {
+    state.faqHidden = true;
+    const html = await render();
+    expect(html).not.toContain('href="/#faq-pagos"');
+    expect(html).toContain('href="/#preguntas"');
   });
 });

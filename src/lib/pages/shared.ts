@@ -46,9 +46,9 @@ export function sharedFields(language: Language) {
       title: text({
         es: [
           'Título SEO',
-          'Título de la pestaña del navegador y de los resultados de búsqueda. Vacío: se usa el del sitio. Puedes usar {store} (el nombre de la tienda) y debe quedar tal cual.',
+          'Nombre de la página en la pestaña del navegador y en los resultados de búsqueda, por ejemplo "Nosotros". El sitio agrega al final el separador y el nombre de la tienda. Vacío: se usa el título de la página de inicio.',
         ],
-        en: 'Browser tab and search-result title. Empty: the site default. Placeholder: {store}, the store name.',
+        en: 'Page name in the browser tab and search results, e.g. "About". The site adds the separator and the store name. Empty: the home page title.',
       }).optional(),
       description: text({
         es: [

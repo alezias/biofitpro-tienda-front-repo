@@ -10,10 +10,9 @@ import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from '../../lib/routes';
-import { fillStore, getStore, getStoreValues } from '../../lib/settings';
+import { getStore } from '../../lib/settings';
 
 const T = await getPage('collection');
-const values = await getStoreValues();
 
 export async function getStaticPaths() {
   const collections = await commerce.listCollections();
@@ -45,7 +44,7 @@ const active = combos
   : { kind: 'category' as const, handle: collection.handle };
 ---
 
-<Layout motion="quick" title={`${collection.title}${fillStore(T.metaSuffix, values)}`} description={collection.description}>
+<Layout motion="quick" title={collection.title} description={collection.description}>
   <section class="page-container pt-4">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}

@@ -1,5 +1,6 @@
 kind: "site"
 name: "BioFitPro"
+titleSeparator: "—"
 defaultTitle: "{store} EC — Tienda en línea"
 defaultDescription: "Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde {city}."
 shareImageAlt: "Logotipo de BioFitPro, nutrición deportiva y suplementos en {city}"

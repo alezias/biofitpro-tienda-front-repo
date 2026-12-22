@@ -74,11 +74,11 @@ describe('meta', () => {
     },
   );
 
-  it('names the placeholder in both languages', () => {
+  it('says in both languages that the site adds the store name to the page name', () => {
     for (const language of LANGUAGES) {
       expect(
         labelled(language).meta.shape.title.unwrap().meta()?.description,
-      ).toContain('{store}');
+      ).toContain(language === 'es' ? 'agrega al final' : 'adds the separator');
     }
   });
 });

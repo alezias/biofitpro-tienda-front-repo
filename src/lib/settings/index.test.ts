@@ -61,6 +61,7 @@ const makeStore = (): Settings<'store'> => ({
 const makeSite = (): Settings<'site'> => ({
   kind: 'site',
   name: 'BioFitPro',
+  titleSeparator: '—',
   defaultTitle: 'BioFitPro EC',
   defaultDescription: 'Tienda en línea.',
   shareImageAlt: 'Logotipo de BioFitPro',
@@ -269,6 +270,7 @@ describe('valuesOf', () => {
   it('drops the kind and keeps the other keys in their order', () => {
     expect(valuesOf(makeSite())).toEqual({
       name: 'BioFitPro',
+      titleSeparator: '—',
       defaultTitle: 'BioFitPro EC',
       defaultDescription: 'Tienda en línea.',
       shareImageAlt: 'Logotipo de BioFitPro',
@@ -276,6 +278,7 @@ describe('valuesOf', () => {
     });
     expect(Object.keys(valuesOf(makeSite()))).toEqual([
       'name',
+      'titleSeparator',
       'defaultTitle',
       'defaultDescription',
       'shareImageAlt',

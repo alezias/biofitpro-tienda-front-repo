@@ -25,6 +25,11 @@ const makeAbout = () => ({
   })),
   brandsEyebrow: 'Marcas',
   brandsTitle: 'Trabajamos con marcas que conoces',
+  closing: {
+    title: '¿Listo para pedir?',
+    shop: { label: 'Ver productos', href: '/tienda/' },
+    whatsappLabel: 'Escríbenos por WhatsApp',
+  },
 });
 
 const withStory = (story: Record<string, unknown>) => ({
@@ -53,6 +58,7 @@ describe('aboutSchema', () => {
     'values',
     'brandsEyebrow',
     'brandsTitle',
+    'closing',
   ])('requires the %s field', (key) => {
     const file: Record<string, unknown> = { ...makeAbout() };
     delete file[key];

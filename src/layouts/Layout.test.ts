@@ -25,7 +25,8 @@ vi.mock('astro:content', async () => {
   // @ts-expect-error -- untyped module
   const { load } = await import('js-yaml');
   return {
-    getEntry: async (_collection: string, id: string) => ({
+    // The footer reads the home page's questions, so the pages collection is read from its folder too.
+    getEntry: async (collection: string, id: string) => ({
       id,
       data:
         id === 'analytics' && analyticsFile.data
@@ -38,7 +39,7 @@ vi.mock('astro:content', async () => {
                   readFileSync(
                     fileURLToPath(
                       new URL(
-                        `../content/settings/${id}.yaml`,
+                        `../content/${collection === 'pages' ? 'pages' : 'settings'}/${id}.yaml`,
                         import.meta.url,
                       ),
                     ),
@@ -135,7 +136,7 @@ describe('Layout head', () => {
     expect(tagWith(head, 'name="twitter:image"').get('content')).toBe(image);
     expect(tagWith(head, 'name="twitter:image:alt"').get('content')).toBe(alt);
     expect(tagWith(head, 'name="twitter:title"').get('content')).toBe(
-      'Página de prueba',
+      `Página de prueba ${site.titleSeparator} ${site.name}`,
     );
     expect(tagWith(head, 'name="twitter:description"').get('content')).toBe(
       'Descripción de prueba',

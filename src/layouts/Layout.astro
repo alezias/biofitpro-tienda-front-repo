@@ -30,6 +30,7 @@ import { SHARE_IMAGE_SIZE, THEME_COLOR } from '../lib/seo/brand';
 import { localBusinessJsonLd } from '../lib/seo/local-business';
 import { isPreviewBuild } from '../lib/seo/preview';
 import { serializeJsonLd } from '../lib/seo/product-jsonld';
+import { pageTitle } from '../lib/seo/title';
 
 interface Props {
   /** The page's title, already filled with its copy. Omitted: the store's default title. */
@@ -59,7 +60,7 @@ const header = await getSettings('header');
 // Only the store's default copy, which names the store by placeholder, is filled here.
 const values = await getStoreValues();
 const store = await getStore();
-const title = Astro.props.title || fillStore(site.defaultTitle, values);
+const title = pageTitle(Astro.props.title, site, values);
 const description = Astro.props.description || fillStore(site.defaultDescription, values);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const defaultShareImage = await getImage({
