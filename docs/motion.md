@@ -4,7 +4,7 @@ Inicio and the product page have one reveal: blocks **grow in**. Every other pag
 
 ## Grow in
 
-A block starts at 80% of its size and 35% of its opacity, and grows to full in 900 ms: on `cubic-bezier(0.22, 1, 0.36, 1)` as it scrolls in, and on the softer-starting `cubic-bezier(0.4, 0, 0.2, 1)` on the first screen. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
+A block starts at 84% of its size and 35% of its opacity, and grows to full in 720 ms: on `cubic-bezier(0.22, 1, 0.36, 1)` as it scrolls in, and on the softer-starting `cubic-bezier(0.4, 0, 0.2, 1)` on the first screen. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
 
 - **What is a block.** A section's heading with its link, then its whole grid or list as one piece. Mark the group with `data-grow`, never each card in it. On the product page: the photo, the name with its price, the flavors, the benefits, the assurance row and the description. The buy bar stays still on a phone, where it has its own motion, and arrives with the details from `md` up.
 - **On the first screen.** The stylesheet alone grows the blocks, from the first paint. There is no pause, which would read as a freeze. Every page has the same two beats: the first block (`data-grow="1"`: the hero text, or the product photo) moves at once, and every other block (`data-grow`) moves together 100 ms later. The curve starts softly, so the move is not spent while the page is still loading. A block with no number starts with the second.
