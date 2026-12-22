@@ -27,7 +27,6 @@ import {
   sortItems,
   visibleCount,
 } from '../catalog/listing';
-import { SHOW_AT_ONCE_EVENT } from '../motion/presets';
 
 /** The address and history the sort is read from and written to. The browser's own are the default. */
 export interface ListingEnv {
@@ -102,12 +101,8 @@ export function initListing(
   let handles: string[] | null = null;
   let pages = 1;
 
-  /**
-   * Lays the cards out and shows the first page. `reveal` says whether the cards it brings into view arrive
-   * with their move: the first page, "Ver más" and a new search do; a new sort only re-orders the cards the
-   * page already has, so the motion module shows the cards on screen at once.
-   */
-  const render = (reveal = true): void => {
+  /** Lays the cards out and shows the first page. */
+  const render = (): void => {
     const ordered = sortItems(listedItems(cards, handles), mode);
     const shown = visibleCount(pages, perPage, ordered.length);
     const onScreen = new Set(ordered.slice(0, shown).map((item) => item.card));
@@ -119,13 +114,6 @@ export function initListing(
         item.card.classList.toggle(HIDDEN, !onScreen.has(item.card));
       },
     );
-    if (!reveal)
-      grid.dispatchEvent(
-        new CustomEvent<Element[]>(SHOW_AT_ONCE_EVENT, {
-          bubbles: true,
-          detail: [...onScreen],
-        }),
-      );
     if (count) {
       count.textContent = resultCountText(countCopy, {
         shown,
@@ -152,7 +140,7 @@ export function initListing(
       if (value === 'popular') url.searchParams.delete(ORDER_PARAM);
       else url.searchParams.set(ORDER_PARAM, value);
       env.history.replaceState(env.history.state, '', url);
-      render(false);
+      render();
     });
   }
   root.addEventListener(LISTING_HANDLES_EVENT, (event: Event) => {

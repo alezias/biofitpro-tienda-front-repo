@@ -44,7 +44,7 @@ const active = combos
   : { kind: 'category' as const, handle: collection.handle };
 ---
 
-<Layout motion="quick" title={collection.title} description={collection.description}>
+<Layout title={collection.title} description={collection.description}>
   <section class="page-container pt-4">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}

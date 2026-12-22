@@ -1,6 +1,5 @@
-// The questions: a footer link opens its question on the home page and scrolls to it. The open question, the
-// scroll and the reveal that moves the question on its way are what a browser shows, so the specs run here, on
-// the desktop project, with the motion of the page on.
+// The questions: a footer link opens its question on the home page and scrolls to it. The open question and the
+// scroll are what a browser shows, so the specs run here, on the desktop project.
 import type { Locator, Page } from '@playwright/test';
 import { footerHelpCopy } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -24,8 +23,7 @@ async function landsUnderHeader(page: Page): Promise<void> {
   const question = page.locator('#faq-envios');
   await expect(question).toHaveJSProperty('open', true);
   await expect(question.locator('summary')).toBeInViewport();
-  // The scroll margin of the question (96 px) keeps it clear of the header, and the reveal of its group
-  // moves it no further once it has finished.
+  // The scroll margin of the question (96 px) keeps it clear of the header.
   await expect
     .poll(async () => Math.abs((await summaryTop(question)) - 96) <= 2)
     .toBe(true);
@@ -62,27 +60,4 @@ test('a second click on the footer link reopens the shipping question after it w
   // The address does not change on the second click, so only the click reopens the question.
   await link.click();
   await expect(question).toHaveJSProperty('open', true);
-});
-
-test('a scroll of the visitor while the question lands is kept, and the question is not pulled back', async ({
-  page,
-}) => {
-  const help = footerHelpCopy();
-  await page.goto('/nosotros/');
-  await page
-    .getByRole('contentinfo')
-    .getByRole('link', { name: help.shipping, exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/#faq-envios$/);
-
-  // The visitor scrolls elsewhere while the page is still on its way to the question.
-  await page.waitForFunction(() => window.scrollY > 500);
-  await page.evaluate(() =>
-    window.scrollTo({ top: 1000, behavior: 'instant' }),
-  );
-  // Long enough for the correction's window to pass: it must not move the page now.
-  await page.evaluate(
-    () => new Promise((resolve) => setTimeout(resolve, 2500)),
-  );
-  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(3000);
 });

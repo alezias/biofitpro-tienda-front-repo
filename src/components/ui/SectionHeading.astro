@@ -2,9 +2,7 @@
 /**
  * Opening block of a section or page: an eyebrow, a heading and an optional lead and link.
  * The heading may hold one emphasized phrase written as *phrase*, parsed by parseEmphasis.
- * `inverse` swaps the colors for a dark band; the emphasis then reads in lime. `reveal` marks the
- * parts for the scroll reveal: the heading unmasks, the dot pops, and the eyebrow, lead and link follow.
- * Leave it off inside a block that reveals as a whole, since a move inside a move would add up.
+ * `inverse` swaps the colors for a dark band; the emphasis then reads in lime.
  */
 import { parseEmphasis } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
@@ -20,8 +18,6 @@ interface Props {
   link?: { href: string; label: string };
   /** Where the link sits: under the heading (default), or at the end of the heading row as the "Ver todos" links do. */
   linkPlacement?: 'below' | 'beside';
-  /** Mark the parts for the scroll reveal (see docs/motion.md). */
-  reveal?: boolean;
   class?: string;
 }
 
@@ -34,16 +30,12 @@ const {
   inverse = false,
   link,
   linkPlacement = 'below',
-  reveal = false,
   class: className,
 } = Astro.props;
 
 const beside = linkPlacement === 'beside';
 const Heading = level;
 const parts = parseEmphasis(title);
-// The moves are data attributes, written only when asked: Astro leaves out an attribute whose value is undefined.
-const RISE = reveal ? 'rise' : undefined;
-const FOLLOW = reveal ? 'follow' : undefined;
 
 const HEADING_SIZE: Record<'h1' | 'h2', string> = {
   h1: 'text-[34px] leading-10 md:text-h1 md:leading-(--text-h1--line-height)',
@@ -58,20 +50,16 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
 <div class:list={['flex flex-col', beside && 'flex-row flex-wrap items-end justify-between gap-x-4 gap-y-1', className]}>
   <div class="flex min-w-0 flex-col">
     <p
-      data-motion-move={FOLLOW}
       class:list={[
         'inline-flex items-center gap-2 text-eyebrow font-bold uppercase',
-        // The dot is a drawn pseudo-element, or a real element when it has to pop on its own.
-        !reveal && "before:size-2 before:rounded-pill before:bg-lime before:content-['']",
+        "before:size-2 before:rounded-pill before:bg-lime before:content-['']",
         inverse ? 'text-lime' : 'text-primary',
       ]}
     >
-      {reveal && <span aria-hidden="true" data-motion-move="pop" class="size-2 rounded-pill bg-lime" />}
       {number && <span class:list={[inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>{number}</span>}
       {eyebrow}
     </p>
     <Heading
-      data-motion-move={RISE}
       class:list={[
         'mt-3 font-heading font-medium italic tracking-[-0.01em]',
         HEADING_SIZE[level],
@@ -85,7 +73,7 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
       }
     </Heading>
     {lead && (
-      <p data-motion-move={FOLLOW} class:list={['mt-4 max-w-[560px] text-lg leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
+      <p class:list={['mt-4 max-w-[560px] text-lg leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
         {lead}
       </p>
     )}
@@ -93,7 +81,6 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
   {
     link && (
       <a
-        data-motion-move={FOLLOW}
         class:list={[
           'inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
           beside ? '-mb-3' : 'mt-1 -mb-3 self-start',

@@ -7,9 +7,6 @@ import { expect, test } from './support/fixtures';
 import { firstLineBox, settledBox } from './support/layout';
 
 test.describe('the first screen of a phone @mobile', () => {
-  // Reveals show at once, so no section is measured while it is still sliding in.
-  test.use({ reducedMotion: 'reduce' });
-
   test.describe('Inicio at 390 x 844', () => {
     test.use({ viewport: { width: 390, height: 844 } });
 

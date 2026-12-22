@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SHOW_AT_ONCE_EVENT } from '../motion/presets';
 import {
   initListing,
   LISTING_COUNT_EVENT,
@@ -652,39 +651,5 @@ describe('initListing: the ready signal', () => {
     initListing(root);
     expect(heard).not.toHaveBeenCalled();
     expect(root.hasAttribute(LISTING_READY_ATTRIBUTE)).toBe(false);
-  });
-});
-
-describe('initListing: the cards a re-sort shows are named to the motion module', () => {
-  /** Runs `action` and returns the cards each show-at-once event named, in order. */
-  function namedBy(root: HTMLElement, action: () => void): Element[][] {
-    const events: Element[][] = [];
-    root.addEventListener(SHOW_AT_ONCE_EVENT, (event) =>
-      events.push((event as CustomEvent<Element[]>).detail),
-    );
-    action();
-    return events;
-  }
-
-  it('names the cards on screen after a new sort, in their new order', () => {
-    const root = mountListing(PRICES);
-    initListing(root);
-    const events = namedBy(root, () => choose(root, 'price-asc'));
-    expect(events).toHaveLength(1);
-    expect(
-      events[0].map((card) => (card as HTMLElement).dataset.index),
-    ).toEqual(['5', '12', '1', '3', '11', '7', '2', '14', '6', '0', '8', '4']);
-  });
-
-  it('names nothing when the page loads, when "Ver más" shows more, or when a new list of handles comes', () => {
-    const root = mountListing(PRICES);
-    const events = namedBy(root, () => {
-      initListing(root);
-      clickMore(root);
-      root.dispatchEvent(
-        new CustomEvent(LISTING_HANDLES_EVENT, { detail: [handleOf(0)] }),
-      );
-    });
-    expect(events).toEqual([]);
   });
 });

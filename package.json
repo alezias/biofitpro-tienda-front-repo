@@ -38,7 +38,6 @@
     "@nanostores/persistent": "^0.10.0",
     "@tailwindcss/vite": "^4.0.0",
     "astro": "^7.3.3",
-    "motion": "^15.0.3",
     "nanostores": "^0.11.0",
     "tailwindcss": "^4.0.0"
   },

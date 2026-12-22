@@ -41,9 +41,6 @@ async function readCards(page: Page): Promise<
 }
 
 test.describe('cards on a phone @mobile', () => {
-  // Reveals show at once, so the cards are measured in place.
-  test.use({ reducedMotion: 'reduce' });
-
   test('on the combos page every card shows its brand, or the store name when it has none', async ({
     page,
   }) => {

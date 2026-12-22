@@ -4,10 +4,8 @@
  * phone and 360 px from sm up, and the "Cómo llegar" button under it. With the store's coordinates the
  * embed and the button both use them, so the map shows a pin on that exact point; without them the
  * embed link and an address search are used. The section carries the map anchor that the footer and the
- * address card link to. The section is the cascade group of the block inside it: the block moves, and the
- * section does not, because the browser scrolls to a hash by the section's offset. A placeholder sits behind the
- * frame, so the card is not empty while the map loads or when it is blocked; the button is outside
- * the frame, so it stays usable then.
+ * address card link to. A placeholder sits behind the frame, so the card is not empty while the map loads
+ * or when it is blocked; the button is outside the frame, so it stays usable then.
  */
 import type { Page } from '../../lib/pages';
 import { CONTACT_MAP_ANCHOR } from '../../lib/routes';
@@ -25,7 +23,7 @@ const store = await getStore();
 const values = await getStoreValues();
 ---
 
-<section id={CONTACT_MAP_ANCHOR} data-motion-move="cascade" class="page-container scroll-mt-24 pt-8 pb-6">
+<section id={CONTACT_MAP_ANCHOR} class="page-container scroll-mt-24 pt-8 pb-6">
   <div class="flex flex-col items-start gap-4">
     <div class="relative h-[300px] w-full sm:h-[360px] overflow-hidden rounded-card border border-line bg-surface-sage">
       <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
