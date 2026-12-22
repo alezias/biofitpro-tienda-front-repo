@@ -67,30 +67,32 @@ const snapshotShown = snapshotClasses({
             return (
               <li>
                 <a
-                  data-press="card"
                   href={store.instagram.url}
-                  class="group relative block aspect-square md:aspect-auto md:h-full overflow-hidden rounded-card bg-plinth focus-visible:outline-none focus-visible:shadow-focus"
+                  class="group relative block aspect-square md:aspect-auto md:h-full rounded-card focus-visible:outline-none focus-visible:shadow-focus"
                 >
-                  {photo && post.image && (
-                    <Image
-                      src={photo}
-                      alt={post.image.alt}
-                      width={320}
-                      height={320}
-                      fit="cover"
-                      sizes="(min-width: 768px) 160px, 30vw"
-                      class="size-full object-cover motion-safe:transition motion-safe:duration-300 group-hover:scale-[1.04]"
-                    />
-                  )}
-                  {post.video && (
-                    <span aria-hidden="true" class="absolute inset-0 grid place-items-center">
-                      <span class="grid size-10 place-items-center rounded-pill bg-surface-raised/90 text-ink shadow-card">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false">
-                          <path d="M8 5.5v13l10.5-6.5z" />
-                        </svg>
+                  {/* The link keeps the whole tile, so it takes a click at its edge. The photo presses inside it and clips itself. */}
+                  <span data-press="card" class="relative block size-full overflow-hidden rounded-card bg-plinth">
+                    {photo && post.image && (
+                      <Image
+                        src={photo}
+                        alt={post.image.alt}
+                        width={320}
+                        height={320}
+                        fit="cover"
+                        sizes="(min-width: 768px) 160px, 30vw"
+                        class="size-full object-cover motion-safe:transition motion-safe:duration-300 group-hover:scale-[1.04]"
+                      />
+                    )}
+                    {post.video && (
+                      <span aria-hidden="true" class="absolute inset-0 grid place-items-center">
+                        <span class="grid size-10 place-items-center rounded-pill bg-surface-raised/90 text-ink shadow-card">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false">
+                            <path d="M8 5.5v13l10.5-6.5z" />
+                          </svg>
+                        </span>
                       </span>
-                    </span>
-                  )}
+                    )}
+                  </span>
                 </a>
               </li>
             );

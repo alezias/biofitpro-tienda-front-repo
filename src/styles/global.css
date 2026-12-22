@@ -436,7 +436,7 @@ body.nav-open {
   --duration-hover: 180ms;
 }
 
-/* Buttons lift 1 px with a stronger shadow on hover and press to .98. */
+/* Buttons lift 1 px with a stronger shadow on hover. Pressed, they shrink: see Press below. */
 @media (prefers-reduced-motion: no-preference) {
   .motion-btn:not(:disabled):not([aria-disabled="true"]):hover {
     transform: translateY(-1px);
@@ -482,10 +482,26 @@ body.nav-open {
   ).w-full:active {
     scale: 0.95;
   }
+  /* A card whose photo is clipped presses its inner box, so its link keeps the full box that takes the click. */
   [data-press="card"]:has([data-card-link]:active),
-  a[data-press="card"]:active {
+  a[data-press="card"]:active,
+  span[data-press="card"]:active {
     scale: 0.96;
     transition-duration: 0s;
+  }
+  /* The control shrinks under the pointer, so while it is held its hit area reaches past its first edge. A
+     control that clips its own box cannot use this, because the clip shrinks with it: it presses its inner box. */
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    a[data-press]
+  ):active::after {
+    content: "";
+    position: absolute;
+    inset: -8px -16px;
+  }
+  [data-card-link]:active::after {
+    inset: -16px;
   }
   /* What is drawn of a stuck button of the buy bar is small, so it shrinks as a chip does. */
   @media (width < 48rem) {

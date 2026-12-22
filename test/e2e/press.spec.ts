@@ -1,8 +1,18 @@
 // Press feedback: a button, a chip or a clickable card shrinks a little while it is held. Only a browser shows
-// what is pressed, so it is checked here. The pointer leaves before it is let go, so nothing is clicked.
+// what is pressed, so it is checked here. The pointer leaves before it is let go, so nothing is clicked, except in
+// the last test, which lets go on a control and checks what the click does.
 import type { Locator, Page } from '@playwright/test';
-import { productWithFlavours } from './support/content';
+import { expectCartOpen, cartDrawer } from './support/cart';
+import {
+  homeHeroButton,
+  ownWhatsAppPhone,
+  productPageCopy,
+  productWithFlavours,
+  products,
+  storePhone,
+} from './support/content';
 import { expect, test } from './support/fixtures';
+import { settledBox } from './support/layout';
 
 /** Holds the pointer on the middle of the element while `check` runs, then lets go away from it. */
 async function whilePressed(
@@ -90,4 +100,65 @@ test('a category of the empty cart shrinks while pressed', async ({ page }) => {
   await page.locator('#cart-button').click();
   const chip = page.locator('#cart-empty a[data-press="chip"]').last();
   await whilePressed(page, chip, () => expect(chip).toHaveCSS('scale', '0.93'));
+});
+
+/** How far inside the left edge the pointer is let go: a press there was lost while the control shrank. */
+const EDGE_PX = 2;
+
+/**
+ * Presses the pointer just inside the left edge of the control, holds it while the control is pressed, and lets
+ * go there. The control shrinks under the pointer, so the release has to land on the control itself.
+ */
+async function pressNearLeftEdge(page: Page, target: Locator): Promise<void> {
+  await target.hover();
+  const box = await settledBox(target);
+  await page.mouse.move(box.x + EDGE_PX, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(target).not.toHaveCSS('scale', 'none');
+  await page.mouse.up();
+}
+
+test('a press near the left edge does what a press in the middle does', async ({
+  page,
+  traffic,
+}) => {
+  // The hero's button opens the shop.
+  const hero = homeHeroButton();
+  await page.goto('/');
+  const shop = new URL(hero.href, page.url()).href;
+  await pressNearLeftEdge(
+    page,
+    page
+      .getByRole('main')
+      .getByRole('link', { name: hero.label, exact: true })
+      .first(),
+  );
+  await expect(page).toHaveURL(shop);
+
+  // A product card's "Agregar" adds its product and opens the cart drawer.
+  const card = page
+    .locator('article[data-press="card"]')
+    .filter({ has: page.locator('button[data-quick-add]:enabled') })
+    .first();
+  await card.scrollIntoViewIfNeeded();
+  const handle = await card.getAttribute('data-handle');
+  const product = products().find((item) => item.handle === handle);
+  if (!product) throw new Error('the card names no product of the catalog');
+  await pressNearLeftEdge(page, card.locator('button[data-quick-add]'));
+  await expectCartOpen(page);
+  await expect(cartDrawer(page)).toContainText(product.title);
+
+  // The product page's WhatsApp button opens the chat: its link is followed, and the fixtures record and stop it.
+  await page.goto(`/producto/${productWithFlavours().handle}/`);
+  await pressNearLeftEdge(
+    page,
+    page.getByRole('main').getByRole('link', {
+      name: productPageCopy().orderWhatsapp,
+      exact: true,
+    }),
+  );
+  await expect.poll(() => traffic.whatsapp).toHaveLength(1);
+  const link = new URL(traffic.whatsapp[0] ?? '');
+  expect(link.host).toBe('wa.me');
+  expect(link.pathname).toBe(`/${ownWhatsAppPhone() || storePhone()}`);
 });
