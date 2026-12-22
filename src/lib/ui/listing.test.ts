@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initListing,
   LISTING_COUNT_EVENT,
@@ -7,6 +7,7 @@ import {
   LISTING_READY_ATTRIBUTE,
   LISTING_READY_EVENT,
   type ListingCount,
+  type ListingMotion,
 } from './listing';
 
 const OPTIONS = [
@@ -616,6 +617,102 @@ describe('initListing: the count it reports and the sort menu', () => {
       { shown: 12, total: 15 },
       { shown: 1, total: 1 },
     ]);
+  });
+});
+
+describe('initListing: the moves of "Ver más" and the sort', () => {
+  interface Played {
+    readonly target: Element;
+    readonly frames: Keyframe[];
+    readonly timing: KeyframeAnimationOptions;
+  }
+
+  /** A motion that records each move, with the reduced-motion setting the test gives it. */
+  function recordingMotion(reduced = false): {
+    motion: ListingMotion;
+    played: Played[];
+  } {
+    const played: Played[] = [];
+    return {
+      played,
+      motion: {
+        reduced: () => reduced,
+        play: (target, frames, timing) => {
+          played.push({ target, frames, timing });
+        },
+      },
+    };
+  }
+
+  const GROW_IN = {
+    frames: [
+      { scale: 0.9, opacity: 0.35 },
+      { scale: 1, opacity: 1 },
+    ],
+    timing: { duration: 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  };
+  const DIP = {
+    frames: [{ opacity: 0.35 }, { opacity: 1 }],
+    timing: { duration: 200, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('grows the cards "Ver más" shows in together, and leaves the cards already shown alone', () => {
+    const root = mountListing(PRICES);
+    const { motion, played } = recordingMotion();
+    initListing(root, undefined, motion);
+    clickMore(root);
+    expect(
+      played.map(({ target }) => (target as HTMLElement).dataset.index),
+    ).toEqual(['12', '13', '14']);
+    expect(played.map(({ frames, timing }) => ({ frames, timing }))).toEqual([
+      GROW_IN,
+      GROW_IN,
+      GROW_IN,
+    ]);
+  });
+
+  it('dims the grid to 35% and brings it back on a sort, with no card moved', () => {
+    const root = mountListing(PRICES);
+    const { motion, played } = recordingMotion();
+    initListing(root, undefined, motion);
+    choose(root, 'price-asc');
+    expect(played).toHaveLength(1);
+    expect(played[0].target).toBe(root.querySelector('[data-listing-grid]'));
+    expect({ frames: played[0].frames, timing: played[0].timing }).toEqual(DIP);
+  });
+
+  it('plays nothing on the first load, or when a search fills the list', () => {
+    const root = mountListing(PRICES);
+    const { motion, played } = recordingMotion();
+    initListing(root, undefined, motion);
+    setHandles(root, ['bcaa', 'omega-3']);
+    expect(played).toEqual([]);
+  });
+
+  it('plays nothing under reduced motion', () => {
+    const root = mountListing(PRICES);
+    const { motion, played } = recordingMotion(true);
+    initListing(root, undefined, motion);
+    clickMore(root);
+    choose(root, 'price-desc');
+    expect(played).toEqual([]);
+  });
+
+  it('uses the browser animation by default, and none under reduced motion', () => {
+    const animate = vi.spyOn(Element.prototype, 'animate');
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const root = mountListing(PRICES);
+    initListing(root);
+    choose(root, 'price-asc');
+    expect(animate).toHaveBeenCalledWith(DIP.frames, DIP.timing);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    choose(root, 'popular');
+    expect(animate).toHaveBeenCalledTimes(1);
   });
 });
 
