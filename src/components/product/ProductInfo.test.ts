@@ -134,7 +134,7 @@ describe('ProductInfo mobile bar style', () => {
     ).toContain('w-full');
   });
 
-  it('draws the compact bar stuck, with its own frosted background, a labeled link and a strip with its mark after it', async () => {
+  it('draws the compact bar stuck, with its own frosted background, a labeled link and its mark after it', async () => {
     const doc = await renderInfo('compact');
     const bar = doc.querySelector('[data-product-bar]');
     expect(bar?.getAttribute('data-product-bar')).toBe('compact');
@@ -153,11 +153,11 @@ describe('ProductInfo mobile bar style', () => {
     expect(backdrop?.className).toContain('md:hidden');
     expect(bar?.firstElementChild).toBe(backdrop);
 
-    // The strip and its mark follow the bar, outside it, and are not read out.
-    const strip = doc.querySelector('[data-bar-strip]');
-    expect(strip?.previousElementSibling).toBe(bar);
-    expect(strip?.getAttribute('aria-hidden')).toBe('true');
-    expect(strip?.querySelectorAll('[data-bar-land]')).toHaveLength(1);
+    // The mark follows the bar, outside it, and is not read out.
+    const land = doc.querySelector('[data-bar-land]');
+    expect(land?.previousElementSibling).toBe(bar);
+    expect(land?.getAttribute('aria-hidden')).toBe('true');
+    expect(bar?.querySelector('[data-bar-add-label]')).not.toBeNull();
   });
 
   it('keeps the name on the compact WhatsApp link and draws its icon and label as separate parts', async () => {
