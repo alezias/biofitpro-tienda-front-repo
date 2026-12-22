@@ -7,6 +7,7 @@ import {
   EASE_EXPO_OUT,
   EASE_QUART_OUT,
   type Frames,
+  SHOW_AT_ONCE_EVENT,
   TRIGGER_MARGIN,
 } from './presets';
 import { type AnimateFn, type InViewFn, initMotion } from './reveal';
@@ -1705,35 +1706,7 @@ describe('the intensity of the page', () => {
   });
 });
 
-describe('the legacy attribute and unknown values', () => {
-  it('maps data-reveal to the plain rise of the page intensity', async () => {
-    const page = makePage('<section data-reveal id="s"></section>', 'calm');
-    const { report, calls } = start(page);
-    expect(style(get(page, '#s'), 'transform')).toBe('translateY(12px)');
-    report(get(page, '#s'), 900);
-    await flush();
-    expect(calls[0]?.frames).toEqual({
-      opacity: [0, 1],
-      transform: ['translateY(12px)', 'none'],
-    });
-    expect(calls[0]?.options).toEqual({
-      duration: 0.45,
-      delay: 0,
-      ease: EASE_QUART_OUT,
-    });
-  });
-
-  it('runs the plain rise on every intensity', () => {
-    for (const intensity of ['rich', 'calm', 'quick']) {
-      const page = makePage(
-        '<section data-reveal id="s"></section>',
-        intensity,
-      );
-      start(page);
-      expect(style(get(page, '#s'), 'opacity')).toBe('0');
-    }
-  });
-
+describe('unknown values', () => {
   it('ignores a move it does not know, leaving the element visible', () => {
     const page = makePage(
       '<h2 data-motion-move="spin" id="h"></h2><h2 data-motion-move="constructor" id="k"></h2>',
@@ -1742,15 +1715,6 @@ describe('the legacy attribute and unknown values', () => {
     expect(seen).toEqual([]);
     expect(inlineStyle(get(page, '#h'))).toBe('');
     expect(inlineStyle(get(page, '#k'))).toBe('');
-  });
-
-  it('lets data-motion-move win when an element carries both', () => {
-    const page = makePage(
-      '<h2 data-motion-move="rise" data-reveal id="h"></h2>',
-    );
-    const { seen } = start(page);
-    expect(seen[0]?.elements).toHaveLength(1);
-    expect(style(get(page, '#h'), 'clip-path')).toBe('inset(0 0 100% 0)');
   });
 });
 
@@ -1964,5 +1928,53 @@ describe('the real Motion defaults', () => {
     } finally {
       Reflect.deleteProperty(HTMLElement.prototype, 'animate');
     }
+  });
+});
+
+describe('a page that re-orders the cards it shows', () => {
+  const PAGE = `<ul data-motion-move="cascade">
+      <li id="a"></li>
+      <li id="b"></li>
+    </ul>`;
+
+  /** The event a listing sends when a sort re-orders the cards: the cards on screen, in its detail. */
+  function showAtOnce(page: Page, ...ids: string[]): void {
+    get(page, 'ul').dispatchEvent(
+      new CustomEvent(SHOW_AT_ONCE_EVENT, {
+        bubbles: true,
+        detail: ids.map((id) => get(page, `#${id}`)),
+      }),
+    );
+  }
+
+  it('shows the cards it names at once, with no move', async () => {
+    const page = makePage(PAGE);
+    const { report, calls, fades } = start(page);
+    showAtOnce(page, 'a');
+    expect(inlineStyle(get(page, '#a'))).toBe('');
+    report(get(page, '#a'), 500);
+    await flush();
+    expect(calls).toEqual([]);
+    expect(fades).toEqual([]);
+  });
+
+  it('leaves the cards it does not name waiting, and moves them when they come', async () => {
+    const page = makePage(PAGE);
+    const { report, calls } = start(page);
+    showAtOnce(page, 'a');
+    report(get(page, '#b'), 500);
+    await flush();
+    expect(calls.map((call) => call.element)).toEqual([get(page, '#b')]);
+  });
+
+  it('does not restart a card that is already moving', async () => {
+    const page = makePage(PAGE);
+    const { report, cancelled } = start(page);
+    report(get(page, '#b'), 500);
+    await flush();
+    const moving = style(get(page, '#b'), 'transform');
+    showAtOnce(page, 'b');
+    expect(style(get(page, '#b'), 'transform')).toBe(moving);
+    expect(cancelled).toEqual([]);
   });
 });

@@ -21,9 +21,6 @@
  * IntersectionObserver) does nothing, so content never stays hidden. Print and reduced motion show everything and observe nothing.
  * A visitor who turns reduced motion on while the page is open gets the same: everything still
  * waiting is shown at once, running animations are cancelled and the observers are disconnected.
- *
- * The legacy data-reveal attribute still works: it maps to the `plain` move until a page asks for
- * its own moves.
  */
 import { animate } from 'motion/mini';
 import { createScrollSpeed } from './speed';
@@ -39,6 +36,7 @@ import {
   PHONE_MAX_ANIMATING,
   PHONE_QUERY,
   PRESHOW_MARGIN,
+  SHOW_AT_ONCE_EVENT,
   TRIGGER_MARGIN,
   isIntensity,
   planMove,
@@ -46,7 +44,7 @@ import {
   runsMove,
 } from './presets';
 
-const TARGET_SELECTOR = '[data-motion-move], [data-reveal]';
+const TARGET_SELECTOR = '[data-motion-move]';
 const PHOTO_SELECTOR = '[data-motion-photo]';
 const STYLE_PROPERTIES = ['opacity', 'transform', 'clip-path'] as const;
 
@@ -145,8 +143,7 @@ function collect(root: ParentNode, intensity: Intensity): Unit[] {
       units.push({ element, move, group, waiting: true });
   };
   for (const element of root.querySelectorAll(TARGET_SELECTOR)) {
-    // The legacy data-reveal attribute has no move of its own: it is the plain rise.
-    const move = element.getAttribute('data-motion-move') ?? 'plain';
+    const move = element.getAttribute('data-motion-move') ?? '';
     if (!runsMove(intensity, move)) continue;
     if (move === 'cascade')
       for (const child of element.children) add(child, move, element);
@@ -424,6 +421,14 @@ function observe(
     for (const unit of units.slice(0, last + 1)) if (unit.waiting) show(unit);
   };
   root.addEventListener('focusin', onFocus);
+  // A page that re-orders the cards it shows asks for them at once: they were already on the page, so they do not arrive again.
+  const onShowAtOnce = (event: Event): void => {
+    for (const element of (event as CustomEvent<Element[]>).detail) {
+      const unit = unitOf.get(element);
+      if (unit?.waiting) show(unit);
+    }
+  };
+  root.addEventListener(SHOW_AT_ONCE_EVENT, onShowAtOnce);
 
   const query =
     options.reducedMotionQuery ??
@@ -437,6 +442,7 @@ function observe(
     stopped = true;
     for (const disconnect of disconnects) disconnect();
     root.removeEventListener('focusin', onFocus);
+    root.removeEventListener(SHOW_AT_ONCE_EVENT, onShowAtOnce);
     query?.removeEventListener('change', onPreference);
     window.removeEventListener('scroll', onScroll);
     nearby.clear();

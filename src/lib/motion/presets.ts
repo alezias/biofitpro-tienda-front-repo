@@ -13,11 +13,8 @@ export const EASE_QUART_OUT: Bezier = [0.25, 1, 0.5, 1];
 export const EASE_POP: Bezier = [0.34, 1.56, 0.64, 1];
 
 export type Intensity = 'rich' | 'calm' | 'quick';
-/**
- * The moves a page can ask for with data-motion-move. `plain` is the single fade-and-rise that the
- * legacy data-reveal attribute maps to; it has no value of its own on a page.
- */
-export type Move = 'rise' | 'follow' | 'cascade' | 'pop' | 'plain';
+/** The moves a page can ask for with data-motion-move. */
+export type Move = 'rise' | 'follow' | 'cascade' | 'pop';
 
 /** One animated value as a start and an end, in the order Motion's keyframes take. */
 type Span<T> = [T, T];
@@ -78,6 +75,13 @@ export const PHONE_MAX_ANIMATING = 6;
 /** The longest a head-script flag may hide content, in milliseconds. */
 export const SAFETY_NET_MS = 3000;
 
+/**
+ * The event a page dispatches on an element inside the motion root to show, at once and without a move,
+ * the elements it has just re-ordered or re-shown. Its detail is the array of those elements. A visitor's
+ * sort is not a new arrival, so the cards it brings into view are not revealed a second time.
+ */
+export const SHOW_AT_ONCE_EVENT = 'motion:show-at-once';
+
 /** The class on <html> that hides the marked elements until the reveal module takes over. */
 export const MOTION_FLAG_CLASS = 'js-motion';
 
@@ -121,16 +125,6 @@ const CASCADE: Record<Intensity, Cascade> = {
   },
 };
 
-/** The legacy single fade-and-rise, by intensity, until each page asks for its own moves. */
-const PLAIN: Record<
-  Intensity,
-  { distance: number; duration: number; ease: Bezier }
-> = {
-  rich: { distance: 24, duration: 0.6, ease: EASE_EXPO_OUT },
-  calm: { distance: 12, duration: 0.45, ease: EASE_QUART_OUT },
-  quick: { distance: 0, duration: 0.25, ease: EASE_QUART_OUT },
-};
-
 const PHOTO_SCALE = 1.08;
 const PHOTO_DURATION = 0.9;
 
@@ -140,10 +134,7 @@ export function isIntensity(value: string | undefined): value is Intensity {
 
 /** Whether this intensity runs the move. A move it does not run leaves the element visible and still. */
 export function runsMove(intensity: Intensity, move: string): move is Move {
-  return (
-    move === 'plain' ||
-    (INTENSITY_MOVES[intensity] as readonly string[]).includes(move)
-  );
+  return (INTENSITY_MOVES[intensity] as readonly string[]).includes(move);
 }
 
 /**
@@ -236,16 +227,6 @@ export function planMove(
           ? CATCH_UP
           : { duration: 0.45, delay: 0.15, ease: EASE_POP },
       };
-    case 'plain': {
-      const { distance, duration, ease } = PLAIN[intensity];
-      return {
-        frames: {
-          opacity: [0, 1],
-          transform: [translate(catchUp ? distance / 2 : distance), 'none'],
-        },
-        timing: catchUp ? CATCH_UP : { duration, delay: 0, ease },
-      };
-    }
   }
 }
 
