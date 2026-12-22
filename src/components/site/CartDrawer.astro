@@ -75,6 +75,7 @@ const categories = (await commerce.listCollections())
     <p class="mt-1.5 shrink-0 text-[15px] text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>
     <a
       href={routes.shop()}
+      data-press="chip"
       class="mt-5 flex h-[52px] w-full shrink-0 items-center justify-center rounded-pill bg-primary px-6 text-[15px] font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
     >
       {cart.emptyButtonLabel}
@@ -86,6 +87,7 @@ const categories = (await commerce.listCollections())
             <li>
               <a
                 href={routes.category(category.handle)}
+                data-press="chip"
                 class="inline-flex h-11 items-center whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus"
               >
                 {category.title}

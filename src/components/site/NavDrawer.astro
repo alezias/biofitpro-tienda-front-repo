@@ -53,6 +53,7 @@ const currentHref = currentNavHref(
       const current = link.href === currentHref;
       return (
         <a
+          data-press="card"
           href={link.href}
           data-astro-prefetch="viewport"
           aria-current={current ? 'page' : undefined}

@@ -472,18 +472,19 @@ body.nav-open {
     a.motion-btn:not([aria-disabled="true"]),
     [data-press="chip"]
   ):active {
-    scale: 0.95;
+    scale: 0.93;
     transition-duration: 0s;
   }
   :is(
     button:not(:disabled),
-    a.motion-btn:not([aria-disabled="true"])
+    a.motion-btn:not([aria-disabled="true"]),
+    [data-press="chip"]
   ).w-full:active {
-    scale: 0.97;
+    scale: 0.95;
   }
   [data-press="card"]:has([data-card-link]:active),
   a[data-press="card"]:active {
-    scale: 0.975;
+    scale: 0.96;
     transition-duration: 0s;
   }
   /* What is drawn of a stuck button of the buy bar is small, so it shrinks as a chip does. */
@@ -493,7 +494,7 @@ body.nav-open {
         [data-add-to-cart] button,
         [data-order-whatsapp] a
       ).motion-btn:active {
-      scale: 0.95;
+      scale: 0.93;
     }
   }
 }
