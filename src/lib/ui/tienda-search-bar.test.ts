@@ -3,9 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The Tienda pages put the inline search bar in the title block, in the CategoryHeader's search slot.
- * Each page must give it the id prefix that the other search box does not use, and the bar must come
- * after the title block in the markup. These checks read the sources, since the pages are Astro files.
+ * The Tienda pages put the inline search bar in the CategoryHeader's search slot, which the header places
+ * first in its markup. Each page must give it the id prefix that the other search box does not use. These
+ * checks read the sources, since the pages are Astro files.
  */
 const SRC_DIR = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -20,7 +20,7 @@ const TIENDA_PAGES = [
 
 describe('Tienda pages: the inline search bar', () => {
   it.each(TIENDA_PAGES)(
-    '%s places the bar in the title block, through its search slot',
+    '%s places the bar through the CategoryHeader search slot',
     (page) => {
       const source = read(page);
       expect(source).toContain(
