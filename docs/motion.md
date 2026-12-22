@@ -25,7 +25,7 @@ The four signature moves are the unmask rise, the cascade, the photo settle and 
 | Move | Attribute | What it does | Values |
 |---|---|---|---|
 | Unmask rise | `data-motion-move="rise"` | A heading rises into place while a clip opens from the top | `translateY(28px)` to none, `clip-path: inset(0 0 100% 0)` to `inset(0 0 0 0)`, opacity .001 to 1 over .75 s expo-out |
-| Cascade | `data-motion-move="cascade"` on the group | The direct children arrive in reading order | Each child `translateY(40px)` to none, opacity 0 to 1 over .65 s expo-out, 70 ms apart, cut so a batch never waits over 100 ms in all (see "Cascades") |
+| Cascade | `data-motion-move="cascade"` on the group | The direct children arrive in reading order | Each child `translateY(40px)` to none over .65 s expo-out, 70 ms apart, cut so a batch never waits over 100 ms in all, and opacity 0 to 1 over .12 s quart-out with no wait (see "Cascades") |
 | Photo settle | `data-motion-photo` on the image inside a cascading card | The photo eases in from slightly larger | `scale(1.08)` to none over .9 s expo-out, with its card's delay |
 | Pop | `data-motion-move="pop"` | A badge or dot lands with a slight overshoot | `scale(.6)` to none, opacity 0 to 1 over .45 s `--ease-pop`, 150 ms delay |
 
@@ -63,7 +63,7 @@ A move the page's intensity does not run is left alone: the element stays visibl
 ## Catch-up and what was jumped past
 
 - **Trigger.** A heading, a supporting line or a badge reveals when its top is 8% inside the bottom of the screen (`TRIGGER_MARGIN`, `0px 0px -8% 0px`), so the visitor sees its move begin.
-- **Cascades.** Each cascading card is observed on its own with no margin (`CARD_MARGIN`), so it starts as it enters; a tall card is never left blank while more of it scrolls into view. The cards that trigger in the same frame form one batch, whichever group they belong to, and stagger in reading order with a step of `min(70 ms, 100 ms / (n - 1))`, so a batch of `n` never waits more than 100 ms in all (`min(40 ms, 100 ms / (n - 1))` on a `quick` page). A batch of one has no delay. Cards that trigger in a later frame are a new batch.
+- **Cascades.** Each cascading card is observed on its own with no margin (`CARD_MARGIN`), so it starts as it enters; a tall card is never left blank while more of it scrolls into view. The cards that trigger in the same frame form one batch, whichever group they belong to, and stagger in reading order with a step of `min(70 ms, 100 ms / (n - 1))`, so a batch of `n` never waits more than 100 ms in all (`min(40 ms, 100 ms / (n - 1))` on a `quick` page). A batch of one has no delay. Cards that trigger in a later frame are a new batch. Only the rise waits for a card's turn: its opacity fades in at once (.12 s quart-out, more than half visible on the first frame), so a card is never left blank while it waits.
 - **Catch-up.** An element first seen with its top above the middle of the screen (a jump) plays a shorter version: .3 s quart-out, half the distance, no stagger, no clip and no photo settle.
 - **Speed catch-up.** One passive scroll listener (`speed.ts`) keeps the last 100 ms of scroll positions; there is no work per frame. When a batch triggers while the page scrolled faster than 1000 px/s over those 100 ms, the whole batch plays the catch-up, with no stagger.
 - **Focus.** When focus lands inside an element that is still hidden (Tab into the offers form from the top of the page), that element and every hidden element before it are shown at once, with no animation. A field never holds focus while it is invisible.

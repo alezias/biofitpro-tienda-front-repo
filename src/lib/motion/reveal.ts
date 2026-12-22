@@ -54,7 +54,7 @@ interface Playback {
 
 export type AnimateFn = (
   element: HTMLElement,
-  keyframes: Frames,
+  keyframes: Partial<Frames>,
   options: {
     duration: number;
     delay: number;
@@ -205,10 +205,17 @@ function observe(
   }
 
   const play = (element: HTMLElement, plan: Plan): void => {
-    const frames: Frames = plan.frames;
     const done = (): void => clearStyle(element);
     try {
-      run(element, frames, plan.timing).finished.then(done, done);
+      const { opacity, ...rest } = plan.frames;
+      const runs =
+        plan.fade && opacity
+          ? [
+              run(element, { opacity }, plan.fade),
+              run(element, rest, plan.timing),
+            ]
+          : [run(element, plan.frames, plan.timing)];
+      Promise.all(runs.map((playback) => playback.finished)).then(done, done);
     } catch {
       done();
     }

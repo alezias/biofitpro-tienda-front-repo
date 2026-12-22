@@ -141,6 +141,7 @@ describe('planMove', () => {
     expect(planMove('cascade', 'rich', { index: 0 })).toEqual({
       frames: { opacity: [0, 1], transform: ['translateY(40px)', 'none'] },
       timing: { duration: 0.65, delay: 0, ease: EASE_EXPO_OUT },
+      fade: { duration: 0.12, delay: 0, ease: EASE_QUART_OUT },
     });
     expect(
       planMove('cascade', 'rich', { index: 1, count: 2 }).timing.delay,
@@ -159,7 +160,30 @@ describe('planMove', () => {
     expect(planMove('cascade', 'quick', { index: 1, count: 2 })).toEqual({
       frames: { opacity: [0, 1], transform: ['translateY(24px)', 'none'] },
       timing: { duration: 0.45, delay: 0.04, ease: EASE_QUART_OUT },
+      fade: { duration: 0.12, delay: 0, ease: EASE_QUART_OUT },
     });
+  });
+
+  it('fades a cascading card in 0.12 s on the quart curve, with no delay, whatever its place and in a catch-up too', () => {
+    for (const intensity of INTENSITIES)
+      for (const index of [0, 1, 2]) {
+        const plan = planMove('cascade', intensity, { index, count: 3 });
+        expect(plan.fade).toEqual({
+          duration: 0.12,
+          delay: 0,
+          ease: EASE_QUART_OUT,
+        });
+      }
+    expect(planMove('cascade', 'rich', { catchUp: true }).fade).toEqual({
+      duration: 0.12,
+      delay: 0,
+      ease: EASE_QUART_OUT,
+    });
+  });
+
+  it('gives the other moves no separate fade', () => {
+    for (const move of ['rise', 'follow', 'pop', 'plain'] as const)
+      expect(planMove(move, 'rich').fade).toBeUndefined();
   });
 
   it('lands a badge from 60% with the overshoot curve, 150 ms after its heading', () => {

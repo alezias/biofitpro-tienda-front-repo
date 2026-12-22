@@ -14,15 +14,16 @@ const VIEWPORT = 1000;
 
 interface Call {
   element: HTMLElement;
-  frames: Frames;
+  frames: Partial<Frames>;
   options: { duration: number; delay: number; ease: number[] };
   finish: () => void;
   fail: () => void;
 }
 
 /** A fake animate that records each call and lets the test finish or fail it. */
-function fakeAnimate(): { animate: AnimateFn; calls: Call[] } {
+function fakeAnimate(): { animate: AnimateFn; calls: Call[]; fades: Call[] } {
   const calls: Call[] = [];
+  const fades: Call[] = [];
   const animate: AnimateFn = (element, frames, options) => {
     let finish: () => void = () => undefined;
     let fail: () => void = () => undefined;
@@ -30,10 +31,12 @@ function fakeAnimate(): { animate: AnimateFn; calls: Call[] } {
       finish = resolve;
       fail = () => reject(new Error('cancelled'));
     });
-    calls.push({ element, frames, options, finish, fail });
+    // An opacity-only run is the fade of a cascading card, kept apart from the move itself.
+    const fadeOnly = frames.transform === undefined;
+    (fadeOnly ? fades : calls).push({ element, frames, options, finish, fail });
     return { finished };
   };
-  return { animate, calls };
+  return { animate, calls, fades };
 }
 
 /** A fake inView that keeps the callback, so a test reports elements in any order. */
@@ -522,6 +525,80 @@ describe('a cascade', () => {
     report(get(page, '#list'), 900);
     await flush();
     expect(calls.map((call) => call.element.id)).toEqual(['list']);
+  });
+});
+
+describe('the fade of a cascading card', () => {
+  const PAIR = `<ul data-motion-move="cascade"><li id="a"></li><li id="b"></li><li id="c"></li></ul>`;
+
+  it('runs on its own, at once, while the rise of a later card waits for its turn', async () => {
+    const page = makePage(PAIR);
+    const { report, calls, fades } = start(page);
+    for (const id of ['a', 'b', 'c']) report(get(page, `#${id}`), 900);
+    await flush();
+    expect(
+      calls.map((call) => [
+        call.element.id,
+        Math.round(call.options.delay * 1000),
+      ]),
+    ).toEqual([
+      ['a', 0],
+      ['b', 50],
+      ['c', 100],
+    ]);
+    expect(fades.map((call) => call.element.id)).toEqual(['a', 'b', 'c']);
+    for (const fade of fades) {
+      expect(fade.frames).toEqual({ opacity: [0, 1] });
+      expect(fade.options).toEqual({
+        duration: 0.12,
+        delay: 0,
+        ease: EASE_QUART_OUT,
+      });
+    }
+    for (const call of calls) expect(call.frames.opacity).toBeUndefined();
+  });
+
+  it('is also the fade of the catch-up', async () => {
+    const page = makePage(PAIR);
+    const { report, fades } = start(page, { scrollSpeed: () => 2000 });
+    report(get(page, '#a'), 900);
+    await flush();
+    expect(fades.map((call) => call.options.duration)).toEqual([0.12]);
+  });
+
+  it('keeps the start state until both the fade and the rise have finished', async () => {
+    const page = makePage(PAIR);
+    const { report, calls, fades } = start(page);
+    const card = get(page, '#a');
+    report(card, 900);
+    await flush();
+    fades[0]?.finish();
+    await flush();
+    expect(style(card, 'transform')).toBe('translateY(40px)');
+    calls[0]?.finish();
+    await flush();
+    expect(inlineStyle(card)).toBe('');
+  });
+
+  it('clears the card when the fade fails', async () => {
+    const page = makePage(PAIR);
+    const { report, calls, fades } = start(page);
+    const card = get(page, '#a');
+    report(card, 900);
+    await flush();
+    calls[0]?.finish();
+    fades[0]?.fail();
+    await flush();
+    expect(inlineStyle(card)).toBe('');
+  });
+
+  it('is not used by a heading, which keeps its own opacity', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls, fades } = start(page);
+    report(get(page, '#h'), 900);
+    await flush();
+    expect(fades).toEqual([]);
+    expect(calls[0]?.frames.opacity).toEqual([0.001, 1]);
   });
 });
 

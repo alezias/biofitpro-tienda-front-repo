@@ -40,6 +40,12 @@ interface Timing {
 export interface Plan {
   frames: Frames;
   timing: Timing;
+  /**
+   * When set, the opacity runs on this timing and the rest of the frames on `timing`. A staggered
+   * card fades in at once and only its rise waits for its turn, so a card is never left blank
+   * while it waits.
+   */
+  fade?: Timing;
 }
 
 /** The trigger: an element reveals once its top is 8% inside the bottom of the screen. */
@@ -60,6 +66,8 @@ export const FAST_SCROLL_WINDOW_MS = 100;
 /** The longest a head-script flag may hide content, in milliseconds. */
 export const SAFETY_NET_MS = 3000;
 
+/** The fade of a cascading card: quick, so the card is more than half visible on the first frame after its animation starts. */
+const FADE: Timing = { duration: 0.12, delay: 0, ease: EASE_QUART_OUT };
 const CATCH_UP: Timing = { duration: 0.3, delay: 0, ease: EASE_QUART_OUT };
 
 /** Moves each intensity runs; any other move on that page is left alone and shows at once. */
@@ -208,14 +216,14 @@ export function planMove(
       };
     case 'cascade': {
       const { distance, duration, ease } = CASCADE[intensity];
+      const delay = catchUp ? 0 : cascadeDelay(intensity, index, count);
       return {
         frames: {
           opacity: [0, 1],
           transform: [translate(catchUp ? distance / 2 : distance), 'none'],
         },
-        timing: catchUp
-          ? CATCH_UP
-          : { duration, delay: cascadeDelay(intensity, index, count), ease },
+        timing: catchUp ? CATCH_UP : { duration, delay, ease },
+        fade: FADE,
       };
     }
     case 'pop':
