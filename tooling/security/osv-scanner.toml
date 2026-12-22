@@ -19,3 +19,31 @@ reason = "minimatch 10.2.6 via @stryker-mutator/core 10.1.1 (pins ~10.2.4; fix 1
 id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-03-01
 reason = "minimatch 10.2.6 via @stryker-mutator/core 10.1.1 (pins ~10.2.4; fix 11.0.8 is major and out of range). Dev only, not shipped"
+
+# domutils 3.2.2 comes from astro > svgo 4.1.0 > css-select 6, which wants domutils ^3; the fix (4.1.0) is a major
+# version, and no svgo release takes css-select 7 yet. The flaws need hostile, deeply nested documents; it runs only
+# at build time on our own SVG files and does not ship. Recheck when svgo updates.
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-01-22
+reason = "domutils 3.2.2 via astro > svgo 4.1.0 > css-select 6 (fix 4.1.0 is major and out of range). Build only, reads our own SVGs, not shipped"
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+ignoreUntil = 2027-01-22
+reason = "domutils 3.2.2 via astro > svgo 4.1.0 > css-select 6 (fix 4.1.0 is major and out of range). Build only, reads our own SVGs, not shipped"
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+ignoreUntil = 2027-01-22
+reason = "domutils 3.2.2 via astro > svgo 4.1.0 > css-select 6 (fix 4.1.0 is major and out of range). Build only, reads our own SVGs, not shipped"
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+ignoreUntil = 2027-01-22
+reason = "domutils 3.2.2 via astro > svgo 4.1.0 > css-select 6 (fix 4.1.0 is major and out of range). Build only, reads our own SVGs, not shipped"
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+ignoreUntil = 2027-01-22
+reason = "domutils 3.2.2 via astro > svgo 4.1.0 > css-select 6 (fix 4.1.0 is major and out of range). Build only, reads our own SVGs, not shipped"
