@@ -1,20 +1,20 @@
 /**
- * The scroll reveal: a marked element below the screen waits at half size and grows to full size as it
- * comes in. The size, the curve and the first screen's own version are in global.css ("Things arrive").
+ * The scroll reveal: a marked block below the screen waits a little smaller and fainter, and grows to its
+ * full size as it comes in. The size, the curve and the first screen's own version are in global.css ("Things arrive").
  *
  * An element that is on the screen when this runs is left alone: the visitor has already seen it, and
  * shrinking it again would flash. Without scripts, or with reduced motion, everything is at full size.
  */
 
-/** Elements that grow, and the children of the groups that grow one by one. */
-const GROW_SELECTOR = '[data-grow], [data-grow-each] > *';
+/** The blocks that grow: a section's heading, and its grid as one piece. */
+const GROW_SELECTOR = '[data-grow]';
 
 /** An element grows once its top is this share of the screen above the bottom edge, where it can be seen. */
 export const LINE = 15;
-/** On a slow scroll it grows this long after it entered, so nothing rests at half size at the edge. */
+/** On a slow scroll it grows this long after it entered, so nothing rests faded at the edge. */
 export const LINGER_MS = 350;
-/** The wait of each element of a batch, in reading order. The later ones share the last value. */
-const STAGGER_MS = [0, 50, 90, 120] as const;
+/** The wait between two blocks that come in together, such as a heading and its grid. */
+const STAGGER_MS = 100;
 
 /** Everything above the line counts as in view, so an element a jump has passed is reported too. */
 const ABOVE = '99999px 0px';
@@ -27,8 +27,13 @@ export function initGrow(root: ParentNode = document): void {
   )
     return;
 
+  // What the address names, such as a question of the FAQ.
+  const named = document.getElementById(window.location.hash.slice(1));
   const waiting = [...root.querySelectorAll<HTMLElement>(GROW_SELECTOR)].filter(
-    (el) => el.getBoundingClientRect().top >= window.innerHeight,
+    (el) =>
+      el.getBoundingClientRect().top >= window.innerHeight &&
+      // The page is on its way to it, so it has to stay where it is.
+      !(named && el.contains(named)),
   );
   if (waiting.length === 0) return;
 
@@ -45,9 +50,8 @@ export function initGrow(root: ParentNode = document): void {
         delete el.dataset.growState;
         continue;
       }
-      const delay = STAGGER_MS[Math.min(place, STAGGER_MS.length - 1)];
+      el.style.setProperty('--grow-delay', `${place * STAGGER_MS}ms`);
       place += 1;
-      el.style.setProperty('--grow-delay', `${delay}ms`);
       el.dataset.growState = 'growing';
     }
   };
