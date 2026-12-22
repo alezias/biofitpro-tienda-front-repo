@@ -311,6 +311,12 @@ body.nav-open {
   [data-product-bar="compact"] [data-order-whatsapp] {
     grid-column: 1 / -1;
   }
+  /* While the buttons change places they overlap for a moment. The add button is on top, so a tap in the
+     overlap adds to the cart and does not open WhatsApp. */
+  [data-product-bar="compact"] [data-add-to-cart] {
+    position: relative;
+    z-index: 1;
+  }
   [data-product-bar="compact"][data-bar-state="stuck"] {
     grid-template-columns: auto minmax(0, 1fr) var(--buy-bar-row);
     height: var(--buy-bar-stuck);

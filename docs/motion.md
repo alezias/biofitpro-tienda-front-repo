@@ -118,6 +118,8 @@ Only the `compact` style, only below `md` (767.98 px), and only where `scripting
 - **Parts.** The frosted background is its own element (`[data-bar-backdrop]`, behind the bar's content), so that it can grow and fade out. The helper moves the backdrop, the stepper, the add button, the WhatsApp button and the WhatsApp icon (`[data-bar-icon]`).
 - **The glyph rule.** The icon and the label sit in `[data-bar-glyph]`, positioned where the settled button will have them (`left: 50cqw`; the bar is a size container) or in the middle of the round button (`stuck`), so nothing inside the button changes position as it widens. The icon glides by a transform. The label stays laid out (hidden) while it is not shown, so the first switch does not pay for shaping its text.
 - **Timing** (`buy-bar.ts`, exported and tested): expanding, 0.55 s `--ease-expo-out`, and the label fades in over 0.3 s starting 150 ms later; going back, the label fades out first (0.12 s), then the move runs 0.35 s `--ease-quart-out`. The frame (the backdrop) fades with the move. A request that arrives while the label is fading out brings the label back; one that arrives mid-move starts from where things are.
+- **Where the layouts apply.** The script checks the same `(scripting: enabled)` media feature as the stylesheet and does nothing without it, so a browser that lacks it keeps the labeled bar still (no fade of the label or the frame).
+- **Overlap.** While the buttons change places they overlap for a moment; the add button is stacked above the WhatsApp button (`z-index: 1`), so a tap in the overlap adds to the cart and the pill slides out from beneath it.
 - **Reduced motion** and a screen that is not a phone switch at once. Both buttons are a real link and a real button and work at every moment. The accessible name of the WhatsApp link is "Pedir por WhatsApp" in both states (its `aria-label`), focus stays on the element, and a page with no IntersectionObserver keeps the compact row.
 
 ### Size of the helper
@@ -150,7 +152,9 @@ The motion module is `reveal.ts` with everything it imports (`presets.ts`, `spee
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
 - `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
 - `layout-move.test.ts` and `src/lib/ui/buy-bar.test.ts`: the helper's frames and its stop and nesting rules, and the bar's states, timings, interruptions and defaults, with fake rectangles and a fake `animate`.
-- `test/e2e/phone-buy-bar-morph.spec.ts` (`@mobile`): the compact bar's morph on the phone project, with no layout shift, no flicker, both buttons working, focus and name kept, a CLS of 0 and the no-scripts layout.
+- `test/e2e/phone-buy-bar-morph.spec.ts` (`@mobile`): the compact bar's morph on the phone project, with no layout shift, no flicker, focus and name kept, a CLS of 0 and the no-scripts layout. The buttons are checked with the animations held (`Element.prototype.animate` wrapped to start paused), each move put at nine moments of its course and a tap looked up at each, so the result does not depend on the speed of the machine.
+
+A known small shift: at 320 px wide the add button's label wraps in the compact row and not in the settled one, so its text re-wraps while the button widens (a CLS of about 0.002 at 320 × 568; none at 360 px and wider).
 
 ## Copy to another project
 
