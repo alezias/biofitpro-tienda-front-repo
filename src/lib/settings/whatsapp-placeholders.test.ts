@@ -54,7 +54,11 @@ function settingsCopy(): Copy[] {
           {
             label: `whatsapp.yaml ${key}`,
             text: value,
-            allowed: Object.hasOwn(lists, key) ? (lists[key] ?? []) : [],
+            // getWhatsApp() fills {store} in every text before returning the settings, whatever the template.
+            allowed: [
+              'store',
+              ...(Object.hasOwn(lists, key) ? (lists[key] ?? []) : []),
+            ],
           },
         ]
       : [],

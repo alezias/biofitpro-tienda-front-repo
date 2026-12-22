@@ -5,6 +5,7 @@ import {
   contactsCopy,
   fill,
   storeLocation,
+  storeMapEmbedFallback,
   storeValues,
   whatsapp,
 } from './support/content';
@@ -14,28 +15,40 @@ test('"Cómo llegar" links to the route to the store coordinates', async ({
   page,
 }) => {
   await page.goto('/contacto/');
-  const { lat, lng } = storeLocation();
+  const location = storeLocation();
   const link = page
     .getByRole('main')
     .getByRole('link', { name: contactsCopy().map.directions });
   const href = await link.getAttribute('href');
   expect(href).not.toBeNull();
   const url = new URL(String(href));
-  expect(`${url.origin}${url.pathname}`).toBe(
-    'https://www.google.com/maps/dir/',
-  );
   expect(url.searchParams.get('api')).toBe('1');
-  expect(url.searchParams.get('destination')).toBe(`${lat},${lng}`);
+  if (location) {
+    expect(`${url.origin}${url.pathname}`).toBe(
+      'https://www.google.com/maps/dir/',
+    );
+    expect(url.searchParams.get('destination')).toBe(
+      `${location.lat},${location.lng}`,
+    );
+  } else {
+    // Without coordinates the link searches the street address.
+    expect(`${url.origin}${url.pathname}`).toBe(
+      'https://www.google.com/maps/search/',
+    );
+    expect(url.searchParams.get('query')).toBeTruthy();
+  }
 });
 
 test('the map frame pins the store coordinates, with no key', async ({
   page,
 }) => {
   await page.goto('/contacto/');
-  const { lat, lng } = storeLocation();
+  const location = storeLocation();
   await expect(page.getByTitle(contactsCopy().map.title)).toHaveAttribute(
     'src',
-    `https://www.google.com/maps?q=${lat},${lng}&output=embed`,
+    location
+      ? `https://www.google.com/maps?q=${location.lat},${location.lng}&output=embed`
+      : storeMapEmbedFallback(),
   );
 });
 
