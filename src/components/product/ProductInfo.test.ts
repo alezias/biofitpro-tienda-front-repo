@@ -134,7 +134,7 @@ describe('ProductInfo mobile bar style', () => {
     ).toContain('w-full');
   });
 
-  it('draws the compact bar stuck, with its own frosted background, a labeled link and a strip with a marker after it', async () => {
+  it('draws the compact bar stuck, with its own frosted background, a labeled link and a strip with its mark after it', async () => {
     const doc = await renderInfo('compact');
     const bar = doc.querySelector('[data-product-bar]');
     expect(bar?.getAttribute('data-product-bar')).toBe('compact');
@@ -143,7 +143,7 @@ describe('ProductInfo mobile bar style', () => {
     expect(bar?.className).toContain('flex-wrap');
     expect(bar?.className).toContain('max-md:sticky');
     expect(bar?.className).not.toContain('max-md:flex-nowrap');
-    // The frame is a part of its own, so that it can fade out; the bar has none.
+    // The frame is a part of its own, so that it can turn into the page's color; the bar has none.
     expect(bar?.className).not.toContain('bg-surface-raised');
     expect(bar?.className).not.toContain('max-md:border-t');
     const backdrop = bar?.querySelector('[data-bar-backdrop]');
@@ -153,15 +153,11 @@ describe('ProductInfo mobile bar style', () => {
     expect(backdrop?.className).toContain('md:hidden');
     expect(bar?.firstElementChild).toBe(backdrop);
 
-    // The strip and its marker follow the bar, outside it, and are not read out.
+    // The strip and its mark follow the bar, outside it, and are not read out.
     const strip = doc.querySelector('[data-bar-strip]');
     expect(strip?.previousElementSibling).toBe(bar);
     expect(strip?.getAttribute('aria-hidden')).toBe('true');
-    expect(
-      [...(strip?.querySelectorAll('[data-bar-marker]') ?? [])].map((marker) =>
-        marker.getAttribute('data-bar-marker'),
-      ),
-    ).toEqual(['land', 'leave']);
+    expect(strip?.querySelectorAll('[data-bar-land]')).toHaveLength(1);
   });
 
   it('keeps the name on the compact WhatsApp link and draws its icon and label as separate parts', async () => {
@@ -172,7 +168,7 @@ describe('ProductInfo mobile bar style', () => {
     expect(link?.className).toContain('relative');
     expect(link?.className).not.toContain('max-md:size-12');
     const glyph = link?.querySelector('[data-bar-glyph]');
-    expect(glyph?.querySelector('[data-bar-icon] svg')).not.toBeNull();
+    expect(glyph?.querySelector('svg')).not.toBeNull();
     expect(glyph?.querySelector('[data-bar-label]')?.textContent).toBe(
       'Order by WhatsApp',
     );

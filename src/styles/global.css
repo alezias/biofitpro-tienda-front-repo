@@ -278,16 +278,16 @@ body.nav-open {
 }
 
 /* ── Buy bar (compact style, on a phone) ───────────────────────
-   The compact bar has two layouts, drawn from data-bar-state on the bar and switched by
-   src/lib/ui/buy-bar.ts. "stuck" is one 48 px row stuck to the bottom of the screen with a round
-   WhatsApp button; "settled" is the labeled bar, in the page, with the WhatsApp button on its own row.
-   The bar and the empty strip after it always add up to the labeled bar's height, so the switch moves
-   nothing below it. The strip holds two 1 px markers the script watches: where the stuck row lands, and a
-   little under the labeled bar, where the way back to the row starts.
+   One bar between two layouts: at --bar-p 1 a 48 px row stuck to the bottom of the screen with a round
+   WhatsApp button, at 0 the labeled bar, with the WhatsApp button on its own row. src/lib/ui/buy-bar.ts
+   moves --bar-p with the scroll and every part is drawn from it, so they all change together. The bar and
+   the empty strip after it always add up to the labeled bar's height, so nothing below them moves.
    Without scripting the bar keeps the labeled layout its classes give it. */
 @media (width < 48rem) and (scripting: enabled) {
   [data-product-order] {
+    --bar-p: 1;
     --buy-bar-row: calc(var(--spacing) * 12);
+    --buy-bar-gap: calc(var(--spacing) * 2);
     --buy-bar-stuck: calc(
       var(--spacing) *
       5 +
@@ -304,77 +304,92 @@ body.nav-open {
     --buy-bar-strip: calc(var(--buy-bar-settled) - var(--buy-bar-stuck));
   }
   [data-product-bar="compact"] {
+    /* The WhatsApp button's width and position run ahead of its rise, so it is out of the add button's way
+       for most of the change. */
+    --bar-q: calc(var(--bar-p) * (2 - var(--bar-p)));
+    --bar-top: calc(var(--spacing) * (1.5 + var(--bar-p)));
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    height: var(--buy-bar-settled);
+    grid-template-rows: var(--buy-bar-row);
+    align-content: start;
+    height: calc(var(--buy-bar-settled) - var(--bar-p) * var(--buy-bar-strip));
+    padding-block: var(--bar-top) 0;
     container-type: inline-size;
+    overflow-anchor: none;
   }
-  [data-product-bar="compact"] [data-order-whatsapp] {
-    grid-column: 1 / -1;
-  }
-  /* While the buttons change places they overlap for a moment. The add button is on top, so a tap in the
+  /* The buttons overlap for a moment while they change places. The add button is on top, so a tap in the
      overlap adds to the cart and does not open WhatsApp. */
   [data-product-bar="compact"] [data-add-to-cart] {
     position: relative;
     z-index: 1;
+    margin-right: calc(
+      var(--bar-q) *
+      (var(--buy-bar-row) + var(--buy-bar-gap))
+    );
   }
-  [data-product-bar="compact"][data-bar-state="stuck"] {
-    grid-template-columns: auto minmax(0, 1fr) var(--buy-bar-row);
-    height: var(--buy-bar-stuck);
-    padding-top: calc(var(--spacing) * 2.5);
-    padding-bottom: calc(var(--spacing) * 2.5 + env(safe-area-inset-bottom));
-  }
-  [data-product-bar="compact"][data-bar-state="stuck"] [data-order-whatsapp] {
-    grid-column: auto;
-  }
-  /* The label stays laid out (and its text shaped) while it is not shown, so the first switch does not
-     pay for it; it is out of the way of the round button's centered icon. */
-  [data-product-bar="compact"][data-bar-state="stuck"] [data-bar-label] {
+  [data-product-bar="compact"] [data-order-whatsapp] {
     position: absolute;
-    visibility: hidden;
+    top: 0;
+    left: var(--page-gutter);
+    width: calc(100cqw - var(--bar-q) * (100cqw - var(--buy-bar-row)));
+    transform: translate(
+      calc(var(--bar-q) * (100cqw - var(--buy-bar-row))),
+      calc(
+        var(--bar-top) +
+        (1 - var(--bar-p)) *
+        (var(--buy-bar-row) + var(--spacing) * 1.5)
+      )
+    );
   }
-  /* Settled, the frosted background is gone. The bar still sticks to the bottom of the screen, so its buttons
-     never leave it before the bar is compact again; the page's own color keeps what is behind it from showing
-     between them then, and in its own place it cannot be told from the page. */
-  [data-product-bar="compact"][data-bar-state="settled"] {
-    background-color: var(--color-surface);
+  /* The background always covers what is behind the buttons: it goes from the page's own color, where the
+     bar cannot be told from the page, to the frosted one of the stuck row. */
+  [data-product-bar="compact"] [data-bar-backdrop] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-raised) calc(var(--bar-p) * 95%),
+      var(--color-surface) calc((1 - var(--bar-p)) * 100%)
+    );
+    border-top-color: color-mix(
+      in srgb,
+      var(--color-line) calc(var(--bar-p) * 100%),
+      transparent
+    );
   }
-  [data-product-bar="compact"][data-bar-state="settled"] [data-bar-backdrop] {
-    opacity: 0;
-  }
-  /* The icon and the label sit where the settled button will have them (its width is the bar's content
-     width, 100cqw) or in the middle of the round button, whatever width the button has while it grows, so
-     nothing inside it changes position as it widens; the icon is moved by a transform. */
+  /* The icon and the label are centered in the button at whatever width it has, so the label stays in the
+     middle while it fades. Once it is gone, the icon (22 px) slides alone to the middle of the round button.
+     Both are moved by a transform, so nothing inside the button changes place as it shrinks. */
   [data-bar-glyph] {
     position: absolute;
     top: 50%;
     left: 50cqw;
-    transform: translate(-50%, -50%);
+    transform: translate(
+      calc(
+        -50% +
+        var(--bar-q) *
+        (var(--buy-bar-row) / 2 - 1.5px - 50cqw) +
+        clamp(0, (var(--bar-p) - 0.2) / 0.35, 1) *
+        (50% - 11px)
+      ),
+      -50%
+    );
   }
-  [data-product-bar="compact"][data-bar-state="stuck"] [data-bar-glyph] {
-    left: calc(var(--buy-bar-row) / 2);
+  [data-product-bar="compact"] [data-bar-label] {
+    opacity: clamp(0, 1 - var(--bar-p) * 3, 1);
   }
   [data-bar-strip] {
     display: block;
     position: relative;
-    height: var(--buy-bar-strip);
+    height: calc(var(--bar-p) * var(--buy-bar-strip));
+    overflow-anchor: none;
     pointer-events: none;
   }
-  [data-product-bar="compact"][data-bar-state="settled"] + [data-bar-strip] {
-    height: 0;
-  }
-  [data-bar-marker] {
+  /* Measured from the foot of the strip, which is in the same place whatever the progress. */
+  [data-bar-land] {
     position: absolute;
+    bottom: var(--buy-bar-strip);
     left: 0;
     width: 1px;
     height: 1px;
-  }
-  /* Both are measured from the foot of the strip, which is the same place in the two layouts. */
-  [data-bar-marker="land"] {
-    bottom: var(--buy-bar-strip);
-  }
-  [data-bar-marker="leave"] {
-    bottom: calc(var(--spacing) * -4);
   }
 }
 

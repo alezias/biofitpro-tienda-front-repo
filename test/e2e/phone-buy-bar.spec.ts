@@ -1,6 +1,6 @@
-// The product page's compact buy bar on a phone: one row stuck to the bottom of the screen that grows into the
-// labeled bar as the page reaches its place, and shrinks again on the way back. Only the base behaviour is checked
-// here; the script's states and timings have their unit tests (src/lib/ui/buy-bar.test.ts).
+// The product page's compact buy bar on a phone: one row stuck to the bottom of the screen that turns into the
+// labeled bar as the page scrolls to the bar's place, and back. Only what a real browser shows is checked here; the
+// progress and its fallbacks have their unit tests (src/lib/ui/buy-bar.test.ts).
 import type { Locator, Page } from '@playwright/test';
 import { cartDrawer, expectCartOpen } from './support/cart';
 import {
@@ -23,94 +23,67 @@ const whatsappLink = (page: Page): Locator =>
     exact: true,
   });
 
-interface Switch {
-  y: number;
-  /** The bottom edge of the WhatsApp button, on the screen. */
-  buttonBottom: number;
-  /** Where the labeled bar ends in its own place in the page, on the screen. */
-  placeBottom: number;
-  screen: number;
-}
+/** How far the change between the two layouts has gone: 0 is the labeled bar, 1 the compact row. */
+const progress = (page: Page): Promise<number> =>
+  page
+    .locator('[data-product-order]')
+    .evaluate((root) => Number(root.style.getPropertyValue('--bar-p')));
 
-/**
- * Scrolls from `from` towards `to` a few pixels at a time until the bar has the state, and reads where things are at
- * that moment.
- */
-function scrollUntil(
+/** Scrolls so that the compact row's place in the page ends `gap` px above the bottom edge of the screen. */
+const scrollToGap = (page: Page, gap: number): Promise<void> =>
+  page.evaluate((wanted) => {
+    const land = document.querySelector('[data-bar-land]') as Element;
+    const at = land.getBoundingClientRect().bottom + window.scrollY;
+    window.scrollTo(0, at - window.innerHeight + wanted);
+  }, gap);
+
+/** The bottom edge of the WhatsApp button and the height of the screen. */
+const buttonBottom = (
   page: Page,
-  from: number,
-  to: number,
-  state: string,
-): Promise<Switch> {
-  return page.evaluate(
-    async ([start, end, wanted]) => {
-      const bar = document.querySelector('[data-product-bar]') as HTMLElement;
-      const link = bar.querySelector('[data-order-whatsapp] a') as Element;
-      const strip = document.querySelector('[data-bar-strip]') as Element;
-      const frame = (): Promise<number> =>
-        new Promise((resolve) => requestAnimationFrame(resolve));
-      const step = Math.sign(Number(end) - Number(start)) * 4;
-      for (let y = Number(start); (Number(end) - y) * step >= 0; y += step) {
-        window.scrollTo(0, y);
-        await frame();
-        await frame();
-        if (bar.dataset.barState === wanted)
-          return {
-            y: window.scrollY,
-            buttonBottom: link.getBoundingClientRect().bottom,
-            placeBottom: strip.getBoundingClientRect().bottom,
-            screen: window.innerHeight,
-          };
-      }
-      throw new Error(`the bar never reached the ${wanted} state`);
-    },
-    [from, to, state] as const,
-  );
-}
+): Promise<{ button: number; screen: number }> =>
+  whatsappLink(page).evaluate((link) => ({
+    button: link.getBoundingClientRect().bottom,
+    screen: window.innerHeight,
+  }));
 
 test.describe('the compact buy bar on a phone @mobile', () => {
-  // The switch is instant and the page's reveals show at once, so positions are read where they will stay.
-  test.use({ reducedMotion: 'reduce' });
-
-  test('switches both ways while the WhatsApp button is on screen, and moves nothing below', async ({
+  test('is the labeled bar above the edge and the compact row once stuck, and moves nothing below', async ({
     page,
   }) => {
     await page.goto(PRODUCT_URL);
-    await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
+    await expect.poll(() => progress(page)).toBe(1);
     const height = (): Promise<number> =>
       page.evaluate(() => document.documentElement.scrollHeight);
     const before = await height();
-    const end = before - (page.viewportSize()?.height ?? 0);
 
-    const down = await scrollUntil(page, 0, end, 'settled');
-    expect(down.buttonBottom).toBeLessThanOrEqual(down.screen);
+    // Stopped halfway, it finishes the change by itself.
+    await scrollToGap(page, 100);
+    await expect.poll(() => progress(page)).toBe(0);
     expect(await height()).toBe(before);
 
-    // Back up, from where the whole labeled bar is in its place: the row returns before that place reaches the
-    // edge of the screen.
-    const up = await scrollUntil(page, down.y + 200, 0, 'stuck');
-    expect(up.placeBottom).toBeLessThan(up.screen);
+    await scrollToGap(page, -20);
+    await expect.poll(() => progress(page)).toBe(1);
   });
 
-  test('keeps the labeled buttons on screen on a jump back up, before the bar has heard of it', async ({
+  test('keeps the buttons on screen on a jump back up, before the bar has moved', async ({
     page,
   }) => {
     await page.goto(PRODUCT_URL);
-    await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
-    const down = await scrollUntil(page, 0, 2000, 'settled');
-    await scrollUntil(page, down.y, down.y + 200, 'settled');
-    // Read in the same task as the jump, so no observer has reported yet.
+    await scrollToGap(page, 400);
+    await expect.poll(() => progress(page)).toBe(0);
+    // Read in the same task as the jump, so the script has not heard of it yet.
     const jumped = await bar(page).evaluate((element) => {
       window.scrollTo(0, 0);
       const link = element.querySelector('[data-order-whatsapp] a') as Element;
       return {
-        state: (element as HTMLElement).dataset.barState,
-        buttonBottom: link.getBoundingClientRect().bottom,
+        button: link.getBoundingClientRect().bottom,
         screen: window.innerHeight,
       };
     });
-    expect(jumped.state).toBe('settled');
-    expect(jumped.buttonBottom).toBeLessThanOrEqual(jumped.screen);
+    expect(jumped.button).toBeLessThanOrEqual(jumped.screen);
+    await expect.poll(() => progress(page)).toBe(1);
+    const after = await buttonBottom(page);
+    expect(after.button).toBeLessThanOrEqual(after.screen);
   });
 
   test('both buttons work: add to the cart and open the chat', async ({

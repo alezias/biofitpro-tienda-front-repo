@@ -1,90 +1,61 @@
 /**
- * The compact buy bar of the product page, on a phone. While the bar is stuck to the bottom of the screen
- * it is one short row with a round WhatsApp button. When the page scrolls to the bar's own place under the
- * buy box, the round button grows into the full "Pedir por WhatsApp" button on its own row, and scrolling
- * back up reverses it. The stylesheet draws both layouts from `data-bar-state` on the bar ("stuck" or
- * "settled"); this script decides which one applies and moves the parts between them.
+ * The compact buy bar of the product page, on a phone. Stuck to the bottom of the screen it is one short row
+ * with a round WhatsApp button; in its own place in the page it is the labeled bar, with "Pedir por
+ * WhatsApp" on its own row.
  *
- * The state comes from two 1 px markers under the bar, watched with one IntersectionObserver: the bar settles
- * when either comes on screen and goes compact when either leaves it. The first sits where the stuck row lands,
- * the second a little under the bottom of the labeled bar. So going down the page the bar grows as the row
- * lands, and going back up it starts to shrink while the whole labeled bar is still on screen. The labeled
- * bar also sticks to the bottom of the screen, so a fast flick or a late report cannot carry its buttons under
- * the edge before the move. The markers do not move when the layout switches (the bar and the strip under it
- * always add up to the same height), so the observer never feeds back into itself. The state is never taken
- * from the bar's own stuck state, which changes as the bar grows.
- * The first report sets the state at once; later ones are animated, except for a visitor who asked for
- * reduced motion and on a screen that is not a phone, where the layout just switches.
+ * The scroll position drives the change between the two. A progress from 0 (labeled) to 1 (compact row) says
+ * how close the row's place in the page is to the bottom edge of the screen: it starts to rise while the
+ * labeled bar is still well above the edge and reaches 1 where the row lands and sticks. A spring follows that
+ * progress, so a hard flick, which crosses the whole range in a few frames, still reads as one motion, and a
+ * slow drag follows the finger. When the page stops halfway the bar finishes the change by itself, so it never
+ * rests between the two layouts. The script only writes `--bar-p`; the "buy bar" rules in global.css draw
+ * every part from it, and the bar and the strip under it always add up to the same height, so nothing below
+ * them moves and the script never feeds back into what it measures.
+ *
+ * A visitor who asked for reduced motion gets the two layouts only, switched at once where the row lands.
  */
-import { animate } from 'motion/mini';
-import { type MoveTiming, moveLayout } from '../motion/layout-move';
-import {
-  type Bezier,
-  EASE_EXPO_OUT,
-  EASE_QUART_OUT,
-  PHONE_QUERY,
-} from '../motion/presets';
+import { springValue } from 'motion';
+import { PHONE_QUERY } from '../motion/presets';
 
-type BarState = 'stuck' | 'settled';
+/** The scroll distance, in CSS pixels, over which the labeled bar becomes the compact row. */
+export const MORPH_RANGE = 220;
 
-/** The bar growing into the labeled layout: slow and soft, with the label coming in a little later. */
-export const EXPAND: MoveTiming = { duration: 0.55, ease: EASE_EXPO_OUT };
-/** The bar going back to the compact row: a little faster, after the label has faded out. */
-export const COLLAPSE: MoveTiming = { duration: 0.35, ease: EASE_QUART_OUT };
+/** Critically damped (no bounce): soft enough to carry a flick on for about a quarter of a second. */
+const SPRING = { stiffness: 700, damping: 53, mass: 1 };
 
-export interface FadeTiming {
-  duration: number;
-  delay?: number;
-  ease: Bezier;
-}
+/** How long the page is still, in milliseconds, before a bar left halfway finishes the change. */
+const REST_AFTER = 120;
 
-/** The label comes in about 150 ms after the bar starts to grow. */
-export const LABEL_IN: FadeTiming = {
-  duration: 0.3,
-  delay: 0.15,
-  ease: EASE_QUART_OUT,
-};
-/** The label fades out before the bar starts to move back. */
-export const LABEL_OUT: FadeTiming = {
-  duration: 0.12,
-  delay: 0,
-  ease: EASE_QUART_OUT,
-};
+/**
+ * The progress above which a bar left halfway becomes the compact row. Below it the whole labeled bar fits
+ * above the bottom edge of the screen, so it grows back.
+ */
+const REST_COMPACT_FROM = 0.8;
 
-/** A label this faint is already gone: the bar does not wait for it to fade out. */
-const GONE_BELOW = 0.02;
+/** A change of progress this small (about half a pixel) is rounding, not a scroll. */
+const SAME_PLACE = 0.002;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /**
  * The media feature the stylesheet gates the compact layouts on. A browser without it keeps the labeled bar its
- * classes give it, so the script must not fade or move that bar either.
+ * classes give it, so the script must leave that bar alone too.
  */
 const SCRIPTING_QUERY = '(scripting: enabled)';
 
-interface Playback {
-  finished: Promise<unknown>;
-  cancel?: () => void;
+/** The part of a motion value the bar uses: `set` springs to a value, `jump` goes there at once. */
+interface Spring {
+  set: (value: number) => void;
+  jump: (value: number) => void;
+  destroy: () => void;
 }
 
 /** What the bar reads from the page and how it animates; a test replaces each of them. */
 export interface BuyBarEnv {
-  /** Animates the opacity of an element. */
-  fade: (
-    element: HTMLElement,
-    keyframes: { opacity: [number, number] },
-    timing: FadeTiming,
-  ) => Playback;
-  /** Switches the layout and moves the parts to their new boxes. */
-  move: typeof moveLayout;
-  /**
-   * Calls `report` once when the markers start to be watched, with whether any is on the screen, then when one
-   * changes, with whether it came onto the screen. Returns a function that stops watching.
-   */
-  watch: (
-    markers: readonly Element[],
-    report: (near: boolean) => void,
-  ) => () => void;
+  /** Calls `onChange` on every scroll, resize and change of the page's height. Returns a function that stops. */
+  watch: (onChange: () => void) => () => void;
+  /** A spring at `initial` that calls `onUpdate` with each new value. */
+  spring: (initial: number, onUpdate: (value: number) => void) => Spring;
   /** Whether the browser applies the compact layouts (the stylesheet gates them on scripting being enabled). */
   scripting: () => boolean;
   /** Whether the screen is a phone (below md). */
@@ -99,168 +70,113 @@ function matches(query: string): boolean {
   );
 }
 
-/** The real watcher: one IntersectionObserver on the markers. Without one the bar stays the compact row. */
-function watchMarkers(
-  markers: readonly Element[],
-  report: (near: boolean) => void,
-): () => void {
-  if (typeof IntersectionObserver !== 'function') return () => undefined;
-  const observer = new IntersectionObserver((entries) => {
-    // The first report has every marker; a later one has only those that changed, all the same way.
-    if (entries.length > 0)
-      report(entries.some((entry) => entry.isIntersecting));
-  });
-  for (const marker of markers) observer.observe(marker);
-  return () => observer.disconnect();
+function watchPage(onChange: () => void): () => void {
+  window.addEventListener('scroll', onChange, { passive: true });
+  window.addEventListener('resize', onChange);
+  // Images, a variant change and the like move the bar's place without a scroll.
+  const observer =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver(onChange)
+      : undefined;
+  observer?.observe(document.body);
+  return () => {
+    window.removeEventListener('scroll', onChange);
+    window.removeEventListener('resize', onChange);
+    observer?.disconnect();
+  };
+}
+
+function pageSpring(
+  initial: number,
+  onUpdate: (value: number) => void,
+): Spring {
+  const value = springValue(initial, SPRING);
+  value.on('change', onUpdate);
+  return value;
 }
 
 const REAL: BuyBarEnv = {
-  fade: (element, keyframes, timing) => animate(element, keyframes, timing),
-  move: moveLayout,
-  watch: watchMarkers,
+  watch: watchPage,
+  spring: pageSpring,
   scripting: () => matches(SCRIPTING_QUERY),
   phone: () => matches(PHONE_QUERY),
   reducedMotion: () => matches(REDUCED_MOTION_QUERY),
 };
 
-/** The state a marker report asks for: the bar settles when a marker is on the screen. */
-function stateFor(markerOnScreen: boolean): BarState {
-  return markerOnScreen ? 'settled' : 'stuck';
+/**
+ * The progress for a gap between the bottom edge of the screen and the bottom of the compact row's place in
+ * the page: 1 once the place is at or under the edge (the row is stuck), 0 from `MORPH_RANGE` above it.
+ */
+export function barProgress(gap: number): number {
+  return Math.min(1, Math.max(0, 1 - gap / MORPH_RANGE));
 }
 
-function opacityOf(element: HTMLElement): number {
-  const value = Number.parseFloat(getComputedStyle(element).opacity);
-  return Number.isNaN(value) ? 1 : value;
+/** The full layout a bar rests in when the page stops at a progress. */
+function restProgress(progress: number): 0 | 1 {
+  return progress >= REST_COMPACT_FROM ? 1 : 0;
+}
+
+function stateOf(progress: number): 'stuck' | 'settled' | 'moving' {
+  if (progress >= 0.999) return 'stuck';
+  return progress <= 0.001 ? 'settled' : 'moving';
 }
 
 /**
  * Wires the compact bar of one order box (the element with data-product-order). Does nothing when the box
- * has no compact bar, or when the browser does not draw the compact layouts. Returns a function that stops watching and ends what is moving.
+ * has no compact bar, or when the browser does not draw the compact layouts. Returns a function that stops
+ * watching and leaves the compact row.
  */
 export function initBuyBar(
   root: HTMLElement,
   overrides: Partial<BuyBarEnv> = {},
 ): () => void {
   const bar = root.querySelector<HTMLElement>('[data-product-bar="compact"]');
-  const markers = [...root.querySelectorAll<HTMLElement>('[data-bar-marker]')];
-  const backdrop = bar?.querySelector<HTMLElement>('[data-bar-backdrop]');
-  const label = bar?.querySelector<HTMLElement>('[data-bar-label]');
-  if (!bar || markers.length === 0 || !backdrop || !label)
-    return () => undefined;
+  // A 1 px mark where the bottom of the compact row is when the bar is in its place; it does not stick.
+  const land = root.querySelector<HTMLElement>('[data-bar-land]');
+  if (!bar || !land) return () => undefined;
   const env: BuyBarEnv = { ...REAL, ...overrides };
   if (!env.scripting()) return () => undefined;
-  const parts = [
-    backdrop,
-    ...bar.querySelectorAll<HTMLElement>(
-      '[data-quantity], [data-add-to-cart], [data-order-whatsapp], [data-bar-icon]',
-    ),
-  ];
 
-  const layoutState = (): BarState =>
-    bar.dataset.barState === 'settled' ? 'settled' : 'stuck';
-
-  /** The state the visitor's scroll position asks for. The layout follows it, after a fade when it goes back. */
-  let wanted: BarState = layoutState();
-  /** Counts the requests, so a step that waited for the label can tell that a newer request replaced it. */
-  let turn = 0;
-  let seen = false;
-  const fades = new Map<HTMLElement, Playback>();
-
-  const stopFade = (element: HTMLElement): void => {
-    fades.get(element)?.cancel?.();
-    fades.delete(element);
-    element.style.removeProperty('opacity');
+  const draw = (value: number): void => {
+    const progress = Math.round(Math.min(1, Math.max(0, value)) * 1000) / 1000;
+    root.style.setProperty('--bar-p', String(progress));
+    bar.dataset.barState = stateOf(progress);
   };
 
-  /** Fades from `from` to `to`; the inline opacity goes when the fade ends, so the stylesheet's applies again. */
-  const fade = (
-    element: HTMLElement,
-    from: number,
-    to: number,
-    timing: FadeTiming,
-  ): Playback | undefined => {
-    stopFade(element);
-    try {
-      const playback = env.fade(element, { opacity: [from, to] }, timing);
-      fades.set(element, playback);
-      const end = (): void => {
-        if (fades.get(element) === playback) stopFade(element);
-      };
-      playback.finished.then(end, end);
-      return playback;
-    } catch {
-      stopFade(element);
-      return undefined;
+  const target = (): number =>
+    barProgress(window.innerHeight - land.getBoundingClientRect().bottom);
+
+  const first = env.reducedMotion()
+    ? Math.floor(target())
+    : restProgress(target());
+  const spring = env.spring(first, draw);
+  const place = (progress: number): void => {
+    spring.jump(progress);
+    draw(progress);
+  };
+  place(first);
+
+  let rest: ReturnType<typeof setTimeout> | undefined;
+  let last = target();
+  const stop = env.watch(() => {
+    const next = target();
+    // The change of layout itself can report a resize; only a move of the bar's place counts.
+    if (Math.abs(next - last) < SAME_PLACE) return;
+    last = next;
+    if (env.reducedMotion()) place(Math.floor(next));
+    else if (!env.phone()) place(next);
+    else {
+      spring.set(next);
+      clearTimeout(rest);
+      rest = setTimeout(() => spring.set(restProgress(next)), REST_AFTER);
     }
-  };
-
-  /** Switches at once, ending anything that is moving. */
-  const jump = (state: BarState): void => {
-    void env.move(
-      parts,
-      () => bar.setAttribute('data-bar-state', state),
-      undefined,
-    );
-    stopFade(label);
-    stopFade(backdrop);
-  };
-
-  const expand = (): void => {
-    // A collapse still fading the label out has moved nothing yet: bring the label back where it is.
-    if (layoutState() === 'settled') {
-      fade(label, opacityOf(label), 1, { ...LABEL_IN, delay: 0 });
-      return;
-    }
-    const backdropFrom = opacityOf(backdrop);
-    void env.move(
-      parts,
-      () => bar.setAttribute('data-bar-state', 'settled'),
-      EXPAND,
-    );
-    fade(backdrop, backdropFrom, 0, EXPAND);
-    fade(label, 0, 1, LABEL_IN);
-  };
-
-  const collapse = (mine: number): void => {
-    const move = (): void => {
-      if (mine !== turn) return;
-      const backdropFrom = opacityOf(backdrop);
-      void env.move(
-        parts,
-        () => {
-          stopFade(label);
-          bar.setAttribute('data-bar-state', 'stuck');
-        },
-        COLLAPSE,
-      );
-      fade(backdrop, backdropFrom, 1, COLLAPSE);
-    };
-    const labelFrom = opacityOf(label);
-    const fading =
-      labelFrom > GONE_BELOW ? fade(label, labelFrom, 0, LABEL_OUT) : undefined;
-    if (fading) fading.finished.then(move, () => undefined);
-    else move();
-  };
-
-  const request = (next: BarState): void => {
-    if (next === wanted) return;
-    wanted = next;
-    turn += 1;
-    if (!seen || !env.phone() || env.reducedMotion()) jump(next);
-    else if (next === 'settled') expand();
-    else collapse(turn);
-  };
-
-  const stop = env.watch(markers, (onScreen) => {
-    // The first report sets the state with no move: `seen` is still false while it is handled.
-    request(stateFor(onScreen));
-    seen = true;
   });
 
   return () => {
     stop();
-    turn += 1;
-    for (const element of [...fades.keys()]) stopFade(element);
-    void env.move(parts, () => undefined, undefined);
+    clearTimeout(rest);
+    spring.destroy();
+    root.style.removeProperty('--bar-p');
+    bar.dataset.barState = 'stuck';
   };
 }
