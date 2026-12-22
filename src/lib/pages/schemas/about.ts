@@ -129,5 +129,44 @@ export const aboutSchema = (
       ],
       en: 'Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color.',
     }),
+    brandsMoreLabel: text({
+      es: [
+        'Botón: ver todas las marcas',
+        'En el teléfono se muestran las primeras marcas; este botón muestra el resto. Ej.: "Ver todas las marcas".',
+      ],
+      en: 'On a phone the first brands show; this button shows the rest. E.g. "Ver todas las marcas".',
+    }),
+    closing: t(
+      z.object({
+        title: text({
+          es: [
+            'Pregunta',
+            'Texto grande de la banda final, antes del pie de página. Ej.: "¿Listo para pedir?".',
+          ],
+          en: 'Large text of the closing band, before the footer. E.g. "Ready to order?".',
+        }),
+        shop: link({
+          es: [
+            'Botón: tienda',
+            'Botón de la banda final que lleva a la tienda. Ej.: "Ver productos".',
+          ],
+          en: 'Button of the closing band that goes to the shop. E.g. "Ver productos".',
+        }),
+        whatsappLabel: text({
+          es: [
+            'Botón de WhatsApp',
+            'Texto del botón de la banda final que abre WhatsApp con el saludo de la tienda. Ej.: "Escríbenos por WhatsApp".',
+          ],
+          en: 'Text of the closing band button that opens WhatsApp with the store greeting. E.g. "Escríbenos por WhatsApp".',
+        }),
+      }),
+      {
+        es: [
+          'Banda final',
+          'La banda antes del pie de página: una pregunta y dos botones.',
+        ],
+        en: 'The band before the footer: a question and two buttons.',
+      },
+    ),
   });
 };

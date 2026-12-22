@@ -21,7 +21,6 @@ import {
   whatsappForBrowser,
 } from '../lib/settings';
 import { LANGUAGE, OG_LOCALE } from '../lib/locale';
-import { REVEAL_PREHIDE_SCRIPT } from '../lib/ui/reveal';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import { getImage } from 'astro:assets';
 import shareImage from '../assets/site/share-image.jpg';
@@ -30,6 +29,7 @@ import { SHARE_IMAGE_SIZE, THEME_COLOR } from '../lib/seo/brand';
 import { localBusinessJsonLd } from '../lib/seo/local-business';
 import { isPreviewBuild } from '../lib/seo/preview';
 import { serializeJsonLd } from '../lib/seo/product-jsonld';
+import { pageTitle } from '../lib/seo/title';
 
 interface Props {
   /** The page's title, already filled with its copy. Omitted: the store's default title. */
@@ -40,15 +40,13 @@ interface Props {
   ogImage?: string;
   /** Text describing the `ogImage` override, for screen readers and link previews. Omitted: no alt text. The default image uses the store's `shareImageAlt`. */
   ogImageAlt?: string;
-  /** How far and how slowly the page's reveals move: rich for copy pages, calm (the default) for shop and product pages. */
-  motion?: 'rich' | 'calm' | 'quick';
   /** Ask search engines not to index the page. The page also stays out of the sitemap. */
   noindex?: boolean;
   /** Describe the store (name, address, phone, hours, profiles) for search engines and maps. Set on the home and contact pages. */
   localBusiness?: boolean;
 }
 
-const { motion = 'calm', localBusiness = false } = Astro.props;
+const { localBusiness = false } = Astro.props;
 // A preview build (staging, a pull request) is never indexed, whatever the page asks.
 const noindex = Astro.props.noindex === true || isPreviewBuild();
 const site = await getSettings('site');
@@ -59,7 +57,7 @@ const header = await getSettings('header');
 // Only the store's default copy, which names the store by placeholder, is filled here.
 const values = await getStoreValues();
 const store = await getStore();
-const title = Astro.props.title || fillStore(site.defaultTitle, values);
+const title = pageTitle(Astro.props.title, site, values);
 const description = Astro.props.description || fillStore(site.defaultDescription, values);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const defaultShareImage = await getImage({
@@ -132,8 +130,6 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <link rel="preload" href="/fonts/Manrope-Latin-Variable.woff2" as="font" type="font/woff2" crossorigin />
     {/* Restores the stored theme before the first paint; see src/lib/ui/theme.ts. */}
     <script is:inline set:html={THEME_RESTORE_SCRIPT} />
-    {/* Hides the reveal targets from the first paint and gives up after 3 s; see src/lib/ui/reveal.ts. */}
-    <script is:inline set:html={REVEAL_PREHIDE_SCRIPT} />
     <slot name="head" />
   </head>
   <body
@@ -152,7 +148,7 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <AnnouncementBar />
     <Header />
 
-    <main id="main" tabindex="-1" data-motion={motion} class="focus:outline-none">
+    <main id="main" tabindex="-1" class="focus:outline-none">
       <slot />
     </main>
 
@@ -161,11 +157,9 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <NavDrawer />
     <script>
       import { prefetch } from 'astro:prefetch';
-      import { initReveal } from '../lib/ui/reveal';
       import { initTouchPrefetch } from '../lib/ui/touch-prefetch';
       import { trackPageView } from '../lib/analytics/calls';
 
-      initReveal();
       initTouchPrefetch(prefetch);
       // Off unless <body> carries data-analytics.
       trackPageView();

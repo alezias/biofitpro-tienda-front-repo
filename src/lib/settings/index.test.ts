@@ -32,7 +32,8 @@ const makeWhatsApp = (): Settings<'whatsapp'> => ({
   shippingFreeNote: 'Envío: gratis',
   shippingPendingNote: 'Envío: pendiente',
   contactTemplate: 'Soy {name}. {message}',
-  offersTemplate: 'Ofertas: {phone}',
+  contactTemplateNoName: '{message}',
+  offersTemplate: 'Ofertas',
   footer: '¡Gracias!',
   missingPhoneMessage: 'Sin número.',
 });
@@ -60,6 +61,7 @@ const makeStore = (): Settings<'store'> => ({
 const makeSite = (): Settings<'site'> => ({
   kind: 'site',
   name: 'BioFitPro',
+  titleSeparator: '—',
   defaultTitle: 'BioFitPro EC',
   defaultDescription: 'Tienda en línea.',
   shareImageAlt: 'Logotipo de BioFitPro',
@@ -153,7 +155,7 @@ describe('getWhatsApp', () => {
         header: '¡Hola {store}! Quiero hacer este pedido:',
         greetingTemplate: '¡Hola {store}! Quiero hacer un pedido.',
         contactTemplate: '¡Hola {store}! Soy {name}. {message}',
-        offersTemplate: '¡Hola {store}! Ofertas: {phone}',
+        offersTemplate: '¡Hola {store}! Ofertas.',
         orderStatusTemplate: '¡Hola {store}! Mi pedido {ref} del {date}.',
       },
       'Otra Tienda',
@@ -168,7 +170,7 @@ describe('getWhatsApp', () => {
     expect(whatsapp.contactTemplate).toBe(
       '¡Hola Otra Tienda! Soy {name}. {message}',
     );
-    expect(whatsapp.offersTemplate).toBe('¡Hola Otra Tienda! Ofertas: {phone}');
+    expect(whatsapp.offersTemplate).toBe('¡Hola Otra Tienda! Ofertas.');
     expect(whatsapp.orderStatusTemplate).toBe(
       '¡Hola Otra Tienda! Mi pedido {ref} del {date}.',
     );
@@ -268,6 +270,7 @@ describe('valuesOf', () => {
   it('drops the kind and keeps the other keys in their order', () => {
     expect(valuesOf(makeSite())).toEqual({
       name: 'BioFitPro',
+      titleSeparator: '—',
       defaultTitle: 'BioFitPro EC',
       defaultDescription: 'Tienda en línea.',
       shareImageAlt: 'Logotipo de BioFitPro',
@@ -275,6 +278,7 @@ describe('valuesOf', () => {
     });
     expect(Object.keys(valuesOf(makeSite()))).toEqual([
       'name',
+      'titleSeparator',
       'defaultTitle',
       'defaultDescription',
       'shareImageAlt',

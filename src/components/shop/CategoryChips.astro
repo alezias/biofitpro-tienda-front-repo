@@ -1,7 +1,8 @@
 ---
 /**
  * The chips above a listing: "Todos", "Combos" and one chip per category, in catalog order. Each
- * chip is a link. The active chip shows the count of its list; the others show none.
+ * chip is a link. The active chip shows the count of its list; the others show none. Without
+ * `shopChips` only the category chips show, and no chip is marked (the 404 page uses that).
  */
 import type { Collection } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
@@ -12,27 +13,36 @@ type ActiveChip ={ kind: 'all' } | { kind: 'combos' } | { kind: 'category'; hand
 interface Props {
   categories: Collection[];
   labels: { all: string; combos: string; ariaLabel: string };
-  active: ActiveChip;
+  /** The list shown, if a list is shown: its chip is marked. */
+  active?: ActiveChip;
   /** The number of products in the active list. */
-  count: number;
+  count?: number;
+  /** Whether the "Todos" and "Combos" chips come before the categories. Default: yes. */
+  shopChips?: boolean;
 }
 
-const { categories, labels, active, count } = Astro.props;
+const { categories, labels, active, count, shopChips = true } = Astro.props;
 
 const isActive = (chip: ActiveChip): boolean => {
-  if (chip.kind !== active.kind) return false;
+  if (active === undefined || chip.kind !== active.kind) return false;
   return chip.kind !== 'category' || (active.kind === 'category' && chip.handle === active.handle);
 };
 
 const CHIP =
-  'inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill border px-4 text-sm font-semibold leading-5 transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus';
+  'inline-flex h-10 sm:h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill border px-4 text-sm font-semibold leading-5 transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus';
 const ON = 'border-primary bg-primary text-on-primary';
 const OFF =
   'border-border-input bg-surface-raised text-ink hover:border-primary hover:bg-primary-tint-strong hover:text-primary-hover';
 
+const shopItems: { label: string; href: string; state: ActiveChip }[] = shopChips
+  ? [
+      { label: labels.all, href: routes.shop(), state: { kind: 'all' } },
+      { label: labels.combos, href: routes.combos(), state: { kind: 'combos' } },
+    ]
+  : [];
+
 const chips: { label: string; href: string; state: ActiveChip }[] = [
-  { label: labels.all, href: routes.shop(), state: { kind: 'all' } },
-  { label: labels.combos, href: routes.combos(), state: { kind: 'combos' } },
+  ...shopItems,
   ...categories.map((c) => ({
     label: c.title,
     href: routes.category(c.handle),
@@ -41,7 +51,7 @@ const chips: { label: string; href: string; state: ActiveChip }[] = [
 ];
 ---
 
-<nav aria-label={labels.ariaLabel} class="page-bleed overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+<nav aria-label={labels.ariaLabel} class="page-bleed overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
   <div class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
     {
       chips.map((chip) => {

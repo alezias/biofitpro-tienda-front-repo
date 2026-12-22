@@ -45,9 +45,10 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     totalTemplate: 'Total: {total}',
     shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
     shippingPendingNote: 'Envío: se confirma por WhatsApp',
-    contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
+    contactTemplate: '¡Hola BioFitPro! Soy {name}. {message}',
+    contactTemplateNoName: '¡Hola BioFitPro! {message}',
     offersTemplate:
-      '¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}',
+      '¡Hola BioFitPro! Quiero recibir ofertas y combos por WhatsApp.',
     footer: '¡Gracias!',
     missingPhoneMessage:
       'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',
@@ -55,6 +56,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   site: () => ({
     kind: 'site',
     name: 'BioFitPro',
+    titleSeparator: '—',
     defaultTitle: 'BioFitPro EC — Tienda en línea',
     defaultDescription:
       'Nutrición deportiva y bienestar con la frescura del verde. Pide por WhatsApp desde {city}.',
@@ -121,8 +123,9 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     ariaRemove: 'Quitar {title} del carrito',
     ariaDecrease: 'Reducir cantidad',
     ariaIncrease: 'Aumentar cantidad',
-    emptyLine1: 'Tu carrito está vacío.',
-    emptyLine2: 'Envío gratis desde {threshold}.',
+    emptyLine1: 'Tu carrito está vacío',
+    emptyLine2: 'Envío gratis desde {threshold}',
+    emptyButtonLabel: 'Ver productos',
     freeShippingDone: '¡Genial! Tu envío es gratis',
     freeShippingRemaining: 'Faltan {remaining} para envío gratis',
     unitPriceLabel: '{price} c/u',
@@ -145,20 +148,21 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     sentBody: 'Por WhatsApp te confirmamos stock, envío y pago.',
     sentReopenLabel: 'Abrir WhatsApp de nuevo',
     sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
-    ordersHeading: 'Pedidos anteriores',
+    ordersHeading: 'Pedidos anteriores ({count})',
     orderStatusLabel: 'Consultar pedido',
     ariaOrderStatus: 'Consultar pedido {ref} por WhatsApp',
-    moreOrdersLabel: 'Ver {count} más',
-    fewerOrdersLabel: 'Ver menos',
   }),
   'product-card': () => ({
     kind: 'product-card',
     addLabel: 'Agregar',
-    chooseLabel: 'Ver',
+    chooseFlavorLabel: 'Elegir sabor',
+    chooseOptionLabel: 'Elegir opción',
+    chooseShortLabel: 'Elegir',
     ariaAdd: 'Agregar {title} al carrito',
     ariaChoose: 'Elegir opciones de {title}',
     ariaSoldOut: '{title}: agotado',
     fromLabel: 'Desde',
+    brandFallback: '{store}',
     badges: {
       combo: 'Combo',
       oferta: 'Oferta',
@@ -169,6 +173,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
       flavor: { one: '{n} sabor', many: '{n} sabores' },
       option: { one: '{n} opción', many: '{n} opciones' },
       product: { one: '{n} producto', many: '{n} productos' },
+      more: '+{n}',
     },
   }),
   search: () => ({
@@ -219,6 +224,7 @@ describe('settingsSchema, one branch per group', () => {
       whatsapp: ['phone'],
       announcement: ['phoneText'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
+      'product-card': ['brandFallback'],
     };
     expect(accepted).toEqual(optional[kind] ?? []);
   });
@@ -355,6 +361,9 @@ describe('every field has a label and help', () => {
     const help = {
       lineTemplate: whatsapp.shape.lineTemplate.meta()?.description ?? '',
       contactTemplate: whatsapp.shape.contactTemplate.meta()?.description ?? '',
+      contactTemplateNoName:
+        whatsapp.shape.contactTemplateNoName.meta()?.description ?? '',
+      offersTemplate: whatsapp.shape.offersTemplate.meta()?.description ?? '',
       header: whatsapp.shape.header.meta()?.description ?? '',
       orderRefTemplate:
         whatsapp.shape.orderRefTemplate.meta()?.description ?? '',
@@ -373,8 +382,16 @@ describe('every field has a label and help', () => {
       expect(help.lineTemplate).toContain(placeholder);
     }
     expect(help.lineTemplate).toContain('Conserva');
-    for (const placeholder of ['{store}', '{name}', '{phone}', '{message}']) {
+    for (const placeholder of ['{store}', '{name}', '{message}']) {
       expect(help.contactTemplate).toContain(placeholder);
+    }
+    for (const placeholder of ['{store}', '{message}']) {
+      expect(help.contactTemplateNoName).toContain(placeholder);
+    }
+    expect(help.contactTemplateNoName).not.toContain('{name}');
+    expect(help.offersTemplate).toContain('{store}');
+    for (const text of Object.values(help)) {
+      expect(text).not.toContain('{phone}');
     }
     expect(help.header).toContain('Conserva {store}');
     expect(help.orderRefTemplate).toContain('Conserva {ref}');

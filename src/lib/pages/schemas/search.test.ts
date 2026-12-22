@@ -112,8 +112,8 @@ describe('src/content/pages/search.yaml', () => {
     );
   });
 
-  it('names the store by placeholder in the title and the description', () => {
-    expect(copy.meta.title).toBe('Buscar productos — {store}');
+  it('names the page alone in the title, the site adds the store, and names the store by placeholder in the description', () => {
+    expect(copy.meta.title).toBe('Buscar productos');
     expect(copy.meta.description).toContain('{store}');
   });
 });

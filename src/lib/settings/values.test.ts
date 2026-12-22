@@ -192,10 +192,11 @@ describe('the message copy', () => {
         'orderStatusTemplate',
         'greetingTemplate',
         'contactTemplate',
+        'contactTemplateNoName',
         'offersTemplate',
       ],
     ],
-    ['pages/home.yaml', ['orderTemplate', 'askMessage']],
+    ['pages/home.yaml', ['askMessage']],
     ['pages/contacts.yaml', ['prefill']],
   ];
 

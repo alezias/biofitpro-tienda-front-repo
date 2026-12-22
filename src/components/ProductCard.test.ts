@@ -1,16 +1,19 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Product, ProductVariant } from '../lib/commerce';
 import ProductCard from './ProductCard.astro';
 
 const CARD = {
   kind: 'product-card',
   addLabel: 'Agregar',
-  chooseLabel: 'Ver',
+  chooseFlavorLabel: 'Elegir sabor',
+  chooseOptionLabel: 'Elegir opción',
+  chooseShortLabel: 'Elegir',
   ariaAdd: 'Agregar {title} al carrito',
   ariaChoose: 'Elegir opciones de {title}',
   ariaSoldOut: '{title}: agotado',
   fromLabel: 'Desde',
+  brandFallback: '{store}',
   badges: {
     combo: 'Combo',
     oferta: 'Oferta',
@@ -21,13 +24,27 @@ const CARD = {
     flavor: { one: '{n} sabor', many: '{n} sabores' },
     option: { one: '{n} opción', many: '{n} opciones' },
     product: { one: '{n} producto', many: '{n} productos' },
+    more: '+{n}',
   },
 };
 
-vi.mock('../lib/settings', () => ({
-  getSettings: async () => CARD,
-  getStore: async () => ({ freeShippingThreshold: 1000 }),
-}));
+// The card's settings; a test changes the brand fallback here, and the brand line's describe puts it back.
+const setting = { brandFallback: CARD.brandFallback };
+
+vi.mock('../lib/settings', async () => {
+  const { fillStore } = await import('../lib/settings/values');
+  return {
+    fillStore,
+    getSettings: async () => ({ ...CARD, ...setting }),
+    getStore: async () => ({ freeShippingThreshold: 1000 }),
+    getStoreValues: async () => ({
+      store: 'BioFitPro',
+      city: 'Quito, Ecuador',
+      threshold: '$30',
+      surcharge: '6',
+    }),
+  };
+});
 
 const money = (amount: number) => ({ amount, currency: 'USD' });
 
@@ -105,7 +122,7 @@ describe('ProductCard action pill', () => {
     expect(button).toContain('focus-visible:shadow-focus');
   });
 
-  it('links a product with choices with the softer "Ver" pill and an arrow icon', async () => {
+  it('links a product with flavors to its page with the "Elegir sabor" pill and an arrow icon', async () => {
     const html = await render(
       makeProduct({
         handle: 'whey-protein',
@@ -114,19 +131,35 @@ describe('ProductCard action pill', () => {
       }),
     );
     expect(html).not.toContain('data-quick-add');
-    const link = action(html, 'a', /Ver\s*<svg/);
+    const link = action(html, 'a', /Elegir/);
     expect(link).toContain('href="/producto/whey-protein/"');
     expect(link).toContain('aria-label="Elegir opciones de Whey"');
-    expect(link).toMatch(/>\s*Ver\s*<svg/);
+    expect(link).toContain(
+      '<span class="@[16rem]:hidden">Elegir</span><span class="hidden @[16rem]:inline">Elegir sabor</span>',
+    );
+    expect(link).toMatch(/Elegir sabor<\/span>\s*<svg/);
     expect(link).toContain('M13 6l6 6-6 6');
-    expect(link).toContain('bg-primary-soft');
-    expect(link).toContain('text-primary-hover');
+    expect(link).toContain('bg-primary ');
+    expect(link).toContain('text-on-primary');
     expect(link).toContain('border-primary');
-    expect(link).toContain('hover:bg-primary-tint-strong');
+    expect(link).toContain('hover:bg-primary-hover');
+    expect(link).not.toContain('bg-primary-soft');
     expect(link).toContain('rounded-pill');
     expect(link).toContain('h-11');
     expect(link).toContain('focus-visible:shadow-focus');
-    expect(link).not.toContain('text-on-primary');
+    expect(link).not.toMatch(/>\s*Ver\s*</);
+  });
+
+  it('says "Elegir opción" on a wide card when the variants are options', async () => {
+    const html = await render(
+      makeProduct({
+        variantKind: 'option',
+        variants: [variant(1), variant(2)],
+      }),
+    );
+    const link = action(html, 'a', /Elegir/);
+    expect(link).toContain('>Elegir opción</span>');
+    expect(link).not.toContain('Elegir sabor');
   });
 
   it('gives both pills the same size classes', async () => {
@@ -135,7 +168,7 @@ describe('ProductCard action pill', () => {
       makeProduct({ variants: [variant(1), variant(2)] }),
     );
     const add = sizeClasses(action(one, 'button', /data-quick-add/));
-    const choose = sizeClasses(action(many, 'a', /Ver\s*<svg/));
+    const choose = sizeClasses(action(many, 'a', /Elegir/));
     expect(add.length).toBeGreaterThan(8);
     expect(choose).toEqual(add);
   });
@@ -176,7 +209,27 @@ describe('ProductCard action pill', () => {
     expect(row).toContain('@[16rem]:flex-row');
     expect(row).toContain('@[16rem]:justify-between');
     expect(action(html, 'button', /data-quick-add/)).toContain('w-full');
-    expect(action(html, 'button', /data-quick-add/)).toContain('@[16rem]:w-28');
+    expect(action(html, 'button', /data-quick-add/)).toContain(
+      '@[16rem]:w-auto',
+    );
+    expect(action(html, 'button', /data-quick-add/)).toContain(
+      '@[16rem]:min-w-28',
+    );
+  });
+});
+
+describe('ProductCard meta line', () => {
+  it('clamps the meta line of a combo to two lines, with its text in full in the markup', async () => {
+    const html = await render(
+      makeProduct({
+        isCombo: true,
+        size: '4 lb',
+        includes: ['Chupapanza', 'Seven-Lax', 'Bloom', 'Fibra'],
+      }),
+    );
+    expect(html).toContain(
+      '<p class="mt-1 line-clamp-2 text-[14px] font-medium leading-5 text-ink-muted">4 lb · Chupapanza · Seven-Lax · Bloom +1</p>',
+    );
   });
 });
 
@@ -191,5 +244,37 @@ describe('ProductCard photo', () => {
     expect(photo).toContain(' alt=""');
     expect(photo).not.toContain('Pote de creatina');
     expect(html).toContain('&quot;alt&quot;:&quot;Pote de creatina&quot;');
+  });
+});
+
+describe('ProductCard brand line', () => {
+  const BRAND_LINE =
+    'class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"';
+
+  afterEach(() => {
+    setting.brandFallback = CARD.brandFallback;
+  });
+
+  it('shows the store name in the brand line of a card with no brand', async () => {
+    const html = await render(makeProduct());
+    expect(html).toContain(`<p ${BRAND_LINE}>BioFitPro</p>`);
+  });
+
+  it('keeps the brand of a branded card, without the store name', async () => {
+    const html = await render(makeProduct({ brand: 'Optimum Nutrition' }));
+    expect(html).toContain(`<p ${BRAND_LINE}>Optimum Nutrition</p>`);
+    expect(html).not.toContain('BioFitPro');
+  });
+
+  it('fills the store placeholder of the brand fallback', async () => {
+    setting.brandFallback = 'Vendido por {store}';
+    const html = await render(makeProduct());
+    expect(html).toContain(`<p ${BRAND_LINE}>Vendido por BioFitPro</p>`);
+  });
+
+  it('keeps an empty brand line, hidden from screen readers, when the fallback is empty', async () => {
+    setting.brandFallback = '';
+    const html = await render(makeProduct());
+    expect(html).toContain(`<p ${BRAND_LINE} aria-hidden="true"></p>`);
   });
 });

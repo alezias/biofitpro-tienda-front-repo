@@ -62,3 +62,10 @@ describe('ProductGallery main photo', () => {
     expect(html).toContain('<svg');
   });
 });
+
+describe('ProductGallery frame', () => {
+  it('on desktop is 560 px tall or the screen less 200 px, whichever is less', async () => {
+    const html = await render(undefined);
+    expect(html).toContain('md:h-[min(560px,calc(100svh-200px))]');
+  });
+});

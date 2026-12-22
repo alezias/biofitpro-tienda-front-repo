@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The print rules of the stylesheet. The file is read as text, as tienda-motion.test.ts does: Tailwind
- * compiles it at build time, so a unit test cannot load the compiled rules.
+ * The print rules of the stylesheet. The file is read as text: Tailwind compiles it at build time, so a unit
+ * test cannot load the compiled rules.
  */
 const CSS = readFileSync(
   fileURLToPath(new URL('../../styles/global.css', import.meta.url)),

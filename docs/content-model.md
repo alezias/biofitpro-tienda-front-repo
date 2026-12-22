@@ -151,7 +151,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
   - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
 - **HTML fields:** fields ending in `Html` may contain HTML links.
 - **Placeholders:** `{n}` and `{title}` are filled in by the page; keep them.
-- **Business values:** copy names the store, the city, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{city}` (`city` in `store.yaml`, the line the site shows, such as `Quito, Ecuador`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `orderTemplate`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
+- **Business values:** copy names the store, the city, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{city}` (`city` in `store.yaml`, the line the site shows, such as `Quito, Ecuador`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
 
 **Shared fields** (wherever they appear):
 
@@ -159,7 +159,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 | --- | --- | --- | --- | --- |
 | `template` | choice | ✓ | Which page the file is (`home`, `about`, …). Same as the file name; set once. | Tipo de página |
 | `meta` | group | ✓ | Search engines and link previews. | SEO |
-| `meta.title` | text | – | Browser tab and search-result title. Empty: the site default. Placeholder: `{store}`, the store name. | Título SEO |
+| `meta.title` | text | – | Page name in the browser tab and search results, e.g. "Nosotros". The site adds the separator and the store name (`site.yaml`, `titleSeparator`): "Nosotros — BioFitPro". Empty: the home page title. | Título SEO |
 | `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholders: `{store}`, the store name, and `{city}`, the store city. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
 | `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists, or the build stops. | Enlace |
@@ -176,7 +176,7 @@ the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eye
 and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
 banner headline are emphasized. A `combos` section with no combo in the catalog is not shown.
 
-The footer and help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. Each anchor is used once on the page; a repeated one is refused. A `producto` hero without `packshots` is refused.
+The footer's help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The footer's payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
 Lists take a range of items, not a fixed count; the section lays out any count in its range.
 
@@ -185,8 +185,8 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `meta` | group | See shared fields. | SEO |
 | `sections` | list of sections | The sections of the page, in page order. | Secciones |
 | `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
-| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The footer and help links go to the anchor `preguntas`: hiding the section that has it leaves them pointing at nothing. | Oculta |
-| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer and help links go to `preguntas`, so keep it on the questions section. | Ancla |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The footer and help links go to the anchor `preguntas`, and the payment and shipping links to their questions: hiding the section that has them leaves them pointing at nothing. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link (`/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer's help links go to `preguntas`, so keep it on the questions section. | Ancla |
 | `hero` | group | Top banner of the home page. | Portada |
 | `hero.variant` | choice `lifestyle` or `producto` (default `lifestyle`) | Hero variant: lifestyle (full-width photo behind the copy) or producto (packshots beside the copy, with a product card). Each variant shows only the fields it needs. | Variante de portada |
 | `hero.eyebrow` | text | Small line above the headline. | Antetítulo |
@@ -236,8 +236,6 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `combos.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `combos.lead` | text | Paragraph under the title. | Texto |
 | `combos.link` | link | Link beside the title, to all the combos. | Enlace de la sección |
-| `combos.buttonLabel` | text | Button of each combo card; it opens WhatsApp with an order for that combo. | Botón de pedido |
-| `combos.orderTemplate` | text | One-line order that opens in WhatsApp. `{title}`, `{price}` and `{sku}` are filled in with the combo, and `{store}` with the store name. The code goes last, in brackets, without the word SKU. | Texto del pedido de combo |
 | `faq` | group | Frequently asked questions. | Preguntas frecuentes |
 | `faq.eyebrow` | text | Small line above the title. | Antetítulo |
 | `faq.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -245,17 +243,15 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
 | `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. Placeholder: `{store}`. | Mensaje de la pregunta |
 | `faq.items` | list of group (1 to 12) | One to twelve questions, in order. The first one is open. | Preguntas |
+| `faq.items[].anchor` | text | Name of the question in a link (`/#name`): lowercase letters, digits and hyphens. A link to it opens the question and scrolls to it. Each anchor is used once on the page. The footer opens the payment question as `faq-pagos` and the shipping cost question as `faq-envios`. | Ancla |
 | `faq.items[].question` | text | Question. | Pregunta |
 | `faq.items[].answer` | text | Answer. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Respuesta |
-| `offers` | group | Offers by WhatsApp: a phone number field and a button. | Ofertas por WhatsApp |
+| `offers` | group | Offers by WhatsApp: a button that opens the chat with the message ready. | Ofertas por WhatsApp |
 | `offers.eyebrow` | text | Small line above the title. | Antetítulo |
 | `offers.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `offers.lead` | text | Paragraph under the title. | Texto |
-| `offers.fieldLabel` | text | Label of the phone number field. | Etiqueta del campo |
-| `offers.placeholder` | text | Example text inside the phone number field. | Ejemplo en el campo |
-| `offers.buttonLabel` | text | Button under the field. | Texto del botón |
+| `offers.buttonLabel` | text | Button that opens WhatsApp with the offers message already written. The message is `offersTemplate` in the WhatsApp settings. No number is asked. | Texto del botón |
 | `offers.helper` | text | Small note under the button. | Nota |
-| `offers.invalidMessage` | text | Message under the field when the number is not valid. | Mensaje de número no válido |
 | `social` | group | Social networks: Instagram and TikTok. | Redes |
 | `social.eyebrow` | text | Small line above the title. | Antetítulo |
 | `social.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -288,7 +284,6 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `metaSuffix` | text | Added after the page name in the browser tab, e.g. " — {store}". `{store}` becomes the store name. | Sufijo del título |
 | `homeLabel` | text | First item of the breadcrumb: the home page, e.g. "Inicio". | Inicio (migas) |
 | `shopLabel` | text | Name of the store: the title of the Tienda page and its breadcrumb item, e.g. "Tienda". | Tienda |
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
@@ -309,7 +304,6 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `metaSuffix` | text | Added after the product name in the browser tab, e.g. " — {store}". `{store}` becomes the store name. | Sufijo del título |
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb. | Nombre de la ruta |
 | `breadcrumbHome` | text | First item of the breadcrumb, e.g. "Inicio". | Migas: inicio |
 | `breadcrumbShop` | text | Second item of the breadcrumb, a link to the store, e.g. "Tienda". | Migas: tienda |
@@ -324,6 +318,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `quantityIncrease` | text | Accessible name of the plus button of the quantity control, e.g. "Sumar uno". | Accesible: sumar |
 | `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
 | `orderWhatsapp` | text | Button that opens a WhatsApp chat with the order filled in. | Botón pedir por WhatsApp |
+| `mobileBar` | choice `labeled` or `compact` (default `compact`) | Style of the fixed buy bar at the bottom of the phone screen. `labeled`: two rows with the written buttons. `compact`: one short row with the quantity, "Agregar al carrito" and a round WhatsApp button that shows only its icon (its accessible name is `orderWhatsapp`), which grows into the labeled bar where the page reaches its place. Desktop is not affected. | Barra de compra en el móvil |
 | `freeShippingBadge` | text | Badge on the photo. `{threshold}` becomes the free-shipping amount. | Insignia de envío gratis |
 | `imageZoom` | yes/no (default yes) | Show the zoom button on the product photo. No: no button and no zoom script. Products without a photo never get it. | Zoom de la foto |
 | `zoomInLabel` | text | Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto". | Nombre: ampliar |
@@ -354,7 +349,12 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `values[].title` | text | Name of the value. | Nombre |
 | `values[].text` | text | One or two sentences about the value. | Texto |
 | `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |
-| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. | Título de marcas |
+| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. Each chip links to the search results of its brand. | Título de marcas |
+| `brandsMoreLabel` | text | Button under the brand chips on a phone, which shows the first ten; it shows the rest. | Botón: ver todas las marcas |
+| `closing` | group | The band before the footer: a question and two buttons. | Banda final |
+| `closing.title` | text | Large text of the band, e.g. "¿Listo para pedir?". | Pregunta |
+| `closing.shop` | link | The first button, to the shop: its text and its path, e.g. "Ver productos" and `/tienda/`. | Botón: tienda |
+| `closing.whatsappLabel` | text | Text of the WhatsApp button, which opens WhatsApp with the store greeting, e.g. "Escríbenos por WhatsApp". | Botón de WhatsApp |
 
 ### `contacts.yaml` (`template: "contacts"`)
 
@@ -371,17 +371,18 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
 | `cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
 | `form.title` | text | Heading above the form. | Formulario: título |
-| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. | Formulario: nombre |
-| `form.phoneLabel`, `form.phonePlaceholder` | text | WhatsApp number field label and example text. | Formulario: WhatsApp |
+| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. The name is optional: the label says so ("Nombre (opcional)"). The form has no phone field. | Formulario: nombre |
 | `form.messageLabel`, `form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
 | `form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
 | `form.note` | text | Note under the button. | Formulario: nota |
-| `form.errors.name`, `.phone`, `.message` | text | Messages for required fields left empty. | Formulario: errores |
+| `form.errors.message` | text | Message for the required field left empty: the message. | Formulario: errores |
 | `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
 | `map.fallback` | text | Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: `{city}`, the store city. | Mapa: texto de espera |
 | `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |
 
 ### `not-found.yaml` (`template: "not-found"`) (the 404 page)
+
+The page also shows the search box and the first four categories of the catalog (no copy of its own; the chips are the category chips of the shop).
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
@@ -415,7 +416,7 @@ The page lists the products that match `?q=` (the text of the header search and 
 
 ## Settings
 
-The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `reviewUrl` of `store`, `phone` of `whatsapp` and the two verification tokens of `site`, as their rows say).
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `location` and `reviewUrl` of `store`, `phone` of `whatsapp` and the two verification tokens of `site`, as their rows say).
 
 The set of groups is fixed too: the eleven below, each named after its file, with `analytics` the only one that may be absent. A settings file with any other name fails every full build, with a message in Spanish and English that names the file; delete it. A missing required group also fails the build.
 
@@ -430,9 +431,10 @@ Each business fact is written once. Edit the file in this table, and the site, t
 | The business phone | `store.yaml` `phone` | The contact phone card (`tel:` link and displayed number), the structured data `telephone`; also receives the WhatsApp orders unless `whatsapp.yaml` names another number |
 | The WhatsApp order number | `whatsapp.yaml` `phone` (leave empty to use the store's phone) | The WhatsApp card, every `wa.me` link, the cart and the order messages |
 | The address | `store.yaml` `address` (with `city`, `locality` and `mapEmbedUrl`: they change together) | Footer, contact address card, "Cómo llegar" button, structured data |
-| The opening hours | `store.yaml` `hours` | Contact hours card, structured data (when the line has the shape the structured data reads) |
+| The opening hours | `store.yaml` `hours` | Contact hours card, footer contact column, structured data (when the line has the shape the structured data reads) |
 | The social links | `store.yaml` `tiktok`, `instagram`, `linktree` | Footer, contact cards, structured data (`sameAs`) |
-| The map | `store.yaml` `mapEmbedUrl` (with the address and city) | The map on the contact page |
+| The map pin and "Cómo llegar" | `store.yaml` `location` (`lat`, `lng`: right-click the pin in Google Maps and copy). Empty: `mapEmbedUrl` and the address search | The map on the contact page, the "Cómo llegar" button (directions to the pin), structured data (`geo`) |
+| The map (without a location) | `store.yaml` `mapEmbedUrl` (with the address and city) | The map on the contact page, when `location` is empty |
 | The store name | `site.yaml` `name` | Every text that writes `{store}`, the logo text, the web manifest |
 | The city in copy | `store.yaml` `city` | Every text that writes `{city}`: the site description, the share image text, the contact description and map text, the web manifest description |
 | The web manifest | `site.yaml` `name` and `store.yaml` `city`, `countryCode` (no file of its own) | `/site.webmanifest`, which the browser reads for the install prompt. It is built with the site from those fields; the icons and colours are in code (`src/lib/seo/manifest.ts`, `src/lib/seo/brand.ts`) |
@@ -448,7 +450,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `countryCode` | text, optional | Two-letter country code in capitals (`EC`), for the same structured data. Nothing on the site shows it. | Código de país |
 | `phone` | text | The business phone: digits only, country code first, 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
 | `address` | text | Street address, in the footer and the contact block. Address, city, locality and map link change together. | Dirección |
-| `hours` | text | Opening hours line, in the contact block. | Horario |
+| `hours` | text | Opening hours line, in the contact block of the footer and on the contact page. | Horario |
 | `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
 | `tiktok.url` | text | TikTok profile link (https only). | Enlace de TikTok |
 | `instagram.handle` | text | Instagram handle, as shown. | Usuario de Instagram |
@@ -457,10 +459,11 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The announcement, the cart and the WhatsApp message use it. | Envío gratis desde |
 | `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
 | `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
-| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). Address, city, locality and map link change together. | Enlace del mapa |
+| `location` | object, optional | Map location of the store: `lat` (number, -90 to 90) and `lng` (number, -180 to 180), copied from Google Maps (right-click the pin). With it, the contact map puts its pin on that point, "Cómo llegar" opens the route to it, and the structured data gets `geo`. Empty or missing: the map uses `mapEmbedUrl` and the button searches the address. Its help text is the CMS label. | Ubicación en el mapa (opcional) |
+| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). It names the coordinates of the store (`https://www.google.com/maps?q=<latitude>,<longitude>&output=embed`, no key), so the map shows a pin on that exact point and not a name search. Used only when `location` is empty. Address, city, locality and map link change together. | Enlace del mapa |
 | `reviewUrl` | text, optional | Link where customers leave a Google review (https only). The QR code and the follow-up message that use it are offline, so nothing on the site shows it yet. Empty or missing: not set. | Enlace para dejar una reseña |
 
-The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (`phone` of `store.yaml`, the business phone, written `+593…`; not the WhatsApp order number), the address (`address`, and `locality` or else `city`, and `countryCode`), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
+The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (`phone` of `store.yaml`, the business phone, written `+593…`; not the WhatsApp order number), the address (`address`, and `locality` or else `city`, and `countryCode`), `location` (as `geo`, the coordinates, when set), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
 
 ### `whatsapp.yaml`: WhatsApp checkout (`kind: "whatsapp"`; the default checkout, `CHECKOUT_PROVIDER=whatsapp`)
 
@@ -477,8 +480,9 @@ The home and contact pages also describe the store to search engines and maps as
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
 | `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
 | `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
-| `contactTemplate` | text | Message from the contact form. Placeholders: `{store}` `{name}` `{phone}` `{message}`. | Mensaje de contacto |
-| `offersTemplate` | text | Message to receive offers. Placeholders: `{store}`, the store name, and `{phone}`, the number the buyer typed. | Mensaje de ofertas |
+| `contactTemplate` | text | Message from the contact form when the person types a name. Placeholders: `{store}` `{name}` `{message}`. | Mensaje de contacto |
+| `contactTemplateNoName` | text | Message from the contact form when the name is left empty (the same message without the "Soy {name}." sentence). Placeholders: `{store}` `{message}`. | Mensaje de contacto sin nombre |
+| `offersTemplate` | text | Message that opens in WhatsApp when the offers button is tapped. Placeholder: `{store}`, the store name. | Mensaje de ofertas |
 | `footer` | text | Last line of the order message; may be empty. | Despedida |
 | `missingPhoneMessage` | text | Error shown in place of the checkout link when no number is set. | Aviso sin número |
 
@@ -487,7 +491,8 @@ The home and contact pages also describe the store to search engines and maps as
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `name` | text | Store name, written once here. Other copy names it with the placeholder `{store}`; the footer shows it as the logo text. | Nombre de la tienda |
-| `defaultTitle` | text | Browser-tab title of pages that set none. Placeholder: `{store}`. | Título por defecto |
+| `titleSeparator` | text | Goes between the page name and the store name in the browser tab: "Nosotros — BioFitPro". | Separador del título |
+| `defaultTitle` | text | Browser-tab title of the home page and of pages that set none. Placeholder: `{store}`. | Título de la página de inicio |
 | `defaultDescription` | text | Search and share text of pages that set none. Placeholder: `{city}`, the store city. | Descripción por defecto |
 | `shareImageAlt` | text | Text that describes the default share image (`src/assets/site/share-image.jpg`), for screen readers and link previews. Placeholder: `{city}`, the store city. | Texto alternativo de la imagen para compartir |
 | `newTabHint` | text | Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab (the Button with `external`, the footer's WhatsApp, Instagram and TikTok links, and the contact cards). It is not shown on the page. | Aviso de pestaña nueva |
@@ -550,8 +555,9 @@ The home and contact pages also describe the store to search engines and maps as
 | `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
 | `ariaRemove` | text | Screen-reader name of the remove button of a line. Placeholder: `{title}`. | Accesible: quitar |
 | `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. | Accesible: cantidad |
-| `emptyLine1` | text | First line of an empty cart. | Carrito vacío (línea 1) |
-| `emptyLine2` | text | Second line of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (línea 2) |
+| `emptyLine1` | text | Heading of an empty cart, under the icon. | Carrito vacío (título) |
+| `emptyLine2` | text | Line under the heading of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (envío gratis) |
+| `emptyButtonLabel` | text | Label of the button of an empty cart that goes to the shop. The first four categories show under it as chips. | Carrito vacío (botón) |
 | `freeShippingDone` | text | Free-shipping bar once the subtotal reaches the threshold. | Envío gratis (barra) |
 | `freeShippingRemaining` | text | Free-shipping bar below the threshold; keep it short, it shares one line with the bar on a phone. Placeholder: `{remaining}`, the money still missing. | Faltan para envío gratis |
 | `unitPriceLabel` | text | Price of one unit, shown lighter after the name of a line with two or more units, only when it fits on the name's last line (measured in the browser; otherwise it is left out). Placeholder: `{price}`, for example `$24.99`. | Precio por unidad |
@@ -571,24 +577,26 @@ The home and contact pages also describe the store to search engines and maps as
 | `sentBody` | text | Text under the order summary once the order has been sent. | Pedido enviado: texto |
 | `sentReopenLabel` | text | Label of the button that opens WhatsApp again with the same order message. | Abrir WhatsApp de nuevo |
 | `sentRestoreLabel` | text | Label of the small link, directly under the sent text, that puts the sent order back in the cart. | Recuperar mi carrito |
-| `ordersHeading` | text | Small heading above the table of earlier orders under the cart buttons. The table lists the newest three orders (each kept 24 hours), one row each with the reference, the time and the status link; on the sent screen the order just sent is not listed. | Pedidos anteriores |
+| `ordersHeading` | text | Text of the one row, a button, that opens the table of earlier orders under the cart buttons; the table is closed when the cart opens. The table lists the newest three orders (each kept 24 hours), one row each with the reference, the time and the status link; on the sent screen the order just sent is not listed. Placeholder: `{count}`, how many orders there are. | Pedidos anteriores |
 | `orderStatusLabel` | text | Label of the link on each row of the earlier orders; it opens WhatsApp with a message that asks about that order and says it is not a new one. | Consultar pedido |
 | `ariaOrderStatus` | text | Accessible name of each order-row link. Placeholder: `{ref}`, the order reference. | Consultar pedido por WhatsApp |
-| `moreOrdersLabel` | text | Toggle at the right of the heading (only with two or more rows) that lists the hidden rows; the table starts with one row. Placeholder: `{count}`, how many there are. | Ver más pedidos |
-| `fewerOrdersLabel` | text | Toggle that hides those rows again. | Ver menos pedidos |
 
 ### `product-card.yaml` (`kind: "product-card"`): the product card
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `addLabel` | text | Visible text of the quick-add pill on a card, before the plus icon, e.g. "Agregar". A sold-out card shows `badges.agotado` instead. | Texto de agregar |
-| `chooseLabel` | text | Visible text of the pill that opens a product with choices, before the arrow icon, e.g. "Ver". | Texto de elegir |
+| `chooseFlavorLabel` | text | Visible text of the pill that opens a product with flavors, before the arrow icon, on a wide card, e.g. "Elegir sabor". | Texto de elegir sabor |
+| `chooseOptionLabel` | text | The same for a product whose variants are options (`variantKind` `option`), e.g. "Elegir opción". | Texto de elegir opción |
+| `chooseShortLabel` | text | The same on a narrow card (two columns on a phone), e.g. "Elegir". | Texto de elegir corto |
 | `ariaAdd` | text | Screen-reader name of the add button. Placeholder: `{title}`, the product name. | Accesible: agregar |
 | `ariaChoose` | text | Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: `{title}`. | Accesible: elegir opciones |
 | `ariaSoldOut` | text | Screen-reader name of a sold-out product. Placeholder: `{title}`. | Accesible: agotado |
 | `fromLabel` | text | Word before the price when the options cost more than the lowest price, e.g. "Desde". | Precio desde |
+| `brandFallback` | text, optional | Brand line of a card whose product has no brand (a combo). Default `"{store}"`, so the card shows the store name. Placeholder: `{store}`, the store name. Empty: the line stays empty. The product page and its structured data never use it. | Marca de respaldo |
 | `badges.combo`, `.oferta`, `.envio`, `.agotado` | text | Labels of the badges on the product photo. | Insignias |
-| `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options, the products of a combo) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
+| `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
+| `counts.more` | text | Text after the first products of a combo on its card, with how many are left out, e.g. "+{n}" (the card shows the first 3 products). | Combo: productos de más |
 | `counts.*.one`, `counts.*.many` | text | Text for exactly one, and for any other number, e.g. "{n} sabor" and "{n} sabores". | Uno, varios |
 
 The "Envío gratis" badge (`badges.envio`) appears on its own on products whose price reaches `freeShippingThreshold` in `store.yaml`; no product field sets it.

@@ -16,9 +16,19 @@ interface SectionIssue {
   path: (string | number)[];
 }
 
+/** An anchor: the lowercase letters, digits and hyphens of a name in a link (/#name). */
+const ANCHOR_FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** The anchor of one question of a faq section, if the item has one (a string). */
+function questionAnchor(item: object): string | undefined {
+  return 'anchor' in item && typeof item.anchor === 'string'
+    ? item.anchor
+    : undefined;
+}
+
 /**
  * Rules across the fields of a section or across sections: an anchor is used once on the page (a
- * second one would make /#name ambiguous), and the producto hero needs its packshots.
+ * second one would make /#name ambiguous), questions included, and the producto hero needs its packshots.
  */
 function sectionIssues(
   sections: readonly {
@@ -26,20 +36,29 @@ function sectionIssues(
     anchor?: string | undefined;
     variant?: string;
     packshots?: readonly string[] | undefined;
+    items?: readonly object[];
   }[],
   language: Language,
 ): SectionIssue[] {
   const issues: SectionIssue[] = [];
   const seen = new Set<string>();
+  const use = (anchor: string, path: (string | number)[]) => {
+    if (seen.has(anchor)) {
+      issues.push({
+        message: message('anchorUsed', language, { anchor }),
+        path,
+      });
+    }
+    seen.add(anchor);
+  };
   sections.forEach((section, index) => {
-    if (section.anchor !== undefined) {
-      if (seen.has(section.anchor)) {
-        issues.push({
-          message: message('anchorUsed', language, { anchor: section.anchor }),
-          path: [index, 'anchor'],
-        });
-      }
-      seen.add(section.anchor);
+    if (section.anchor !== undefined) use(section.anchor, [index, 'anchor']);
+    if (section.type === 'faq') {
+      section.items?.forEach((item, itemIndex) => {
+        const anchor = questionAnchor(item);
+        if (anchor !== undefined)
+          use(anchor, [index, 'items', itemIndex, 'anchor']);
+      });
     }
     if (
       section.type === 'hero' &&
@@ -97,10 +116,7 @@ export function homeSchema(
       anchor: t(
         z
           .string()
-          .regex(
-            /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-            message('anchorFormat', language),
-          )
+          .regex(ANCHOR_FORMAT, message('anchorFormat', language))
           .optional(),
         {
           es: [
@@ -418,20 +434,6 @@ export function homeSchema(
           ],
           en: 'Link beside the title, to all the combos.',
         }),
-        buttonLabel: text({
-          es: [
-            'Botón de pedido',
-            'Botón de cada tarjeta de combo; abre WhatsApp con un pedido de ese combo.',
-          ],
-          en: 'Button of each combo card; it opens WhatsApp with an order for that combo.',
-        }),
-        orderTemplate: text({
-          es: [
-            'Texto del pedido de combo',
-            'Pedido de una línea que se abre en WhatsApp. Conserva {title}, {price}, {sku} y {store}: el sitio los rellena con los datos del combo y el nombre de la tienda. El código va al final, entre paréntesis, sin la palabra SKU.',
-          ],
-          en: 'One-line order that opens in WhatsApp. {title}, {price} and {sku} are filled in with the combo, and {store} with the store name. The code goes last, in brackets, without the word SKU.',
-        }),
       }),
     {
       es: [
@@ -469,6 +471,18 @@ export function homeSchema(
             .array(
               t(
                 z.object({
+                  anchor: t(
+                    z
+                      .string()
+                      .regex(ANCHOR_FORMAT, message('anchorFormat', language)),
+                    {
+                      es: [
+                        'Ancla',
+                        'Nombre de la pregunta en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. El pie de página abre la pregunta de pagos y la de envíos por su ancla ("faq-pagos", "faq-envios").',
+                      ],
+                      en: 'Name of the question in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer opens the payment and shipping questions by their anchors ("faq-pagos", "faq-envios").',
+                    },
+                  ),
                   question: text({
                     es: [
                       'Pregunta',
@@ -521,42 +535,24 @@ export function homeSchema(
           es: ['Texto', 'Párrafo bajo el título.'],
           en: 'Paragraph under the title.',
         }),
-        fieldLabel: text({
-          es: [
-            'Etiqueta del campo',
-            'Texto sobre el campo donde la persona escribe su número de teléfono.',
-          ],
-          en: 'Label of the phone number field.',
-        }),
-        placeholder: text({
-          es: [
-            'Ejemplo en el campo',
-            'Texto de ejemplo dentro del campo del número de teléfono.',
-          ],
-          en: 'Example text inside the phone number field.',
-        }),
         buttonLabel: text({
-          es: ['Texto del botón', 'Texto del botón bajo el campo.'],
-          en: 'Button under the field.',
+          es: [
+            'Texto del botón',
+            'Texto del botón que abre WhatsApp con el mensaje de ofertas ya escrito. El mensaje está en los ajustes de WhatsApp.',
+          ],
+          en: 'Button that opens WhatsApp with the offers message already written. The message is in the WhatsApp settings.',
         }),
         helper: text({
           es: ['Nota', 'Nota pequeña bajo el botón.'],
           en: 'Small note under the button.',
         }),
-        invalidMessage: text({
-          es: [
-            'Mensaje de número no válido',
-            'Mensaje bajo el campo cuando el número no es válido.',
-          ],
-          en: 'Message under the field when the number is not valid.',
-        }),
       }),
     {
       es: [
         'Ofertas por WhatsApp',
-        'Ofertas por WhatsApp: un campo de teléfono y un botón.',
+        'Ofertas por WhatsApp: un botón que abre el chat con el mensaje listo.',
       ],
-      en: 'Offers by WhatsApp: a phone number field and a button.',
+      en: 'Offers by WhatsApp: a button that opens the chat with the message ready.',
     },
   );
 

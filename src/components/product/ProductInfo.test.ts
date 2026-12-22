@@ -19,8 +19,9 @@ const WHATSAPP: WhatsAppSettings = {
   totalTemplate: 'Total: {total}',
   shippingFreeNote: 'Shipping: free ({threshold})',
   shippingPendingNote: 'Shipping: confirmed later',
-  contactTemplate: 'Hi {name} {phone} {message}',
-  offersTemplate: 'Offers {phone}',
+  contactTemplate: 'Hi {name} {message}',
+  contactTemplateNoName: 'Hi {message}',
+  offersTemplate: 'Offers',
   footer: 'Thanks',
   missingPhoneMessage: 'Missing phone',
 };
@@ -77,10 +78,12 @@ function makeProduct(): Product {
 }
 
 /** Renders the component to HTML and parses it into a DOM, so the test queries elements, not strings. */
-async function renderInfo(): Promise<Window['document']> {
+async function renderInfo(
+  mobileBar?: 'labeled' | 'compact',
+): Promise<Window['document']> {
   const container = await AstroContainer.create();
   const html = await container.renderToString(ProductInfo, {
-    props: { product: makeProduct(), copy: COPY },
+    props: { product: makeProduct(), copy: { ...COPY, mobileBar } },
   });
   const doc = new Window().document;
   doc.body.innerHTML = html;
@@ -107,5 +110,100 @@ describe('ProductInfo order buttons', () => {
     expect(link?.getAttribute('href')).toBe(
       whatsappCheckoutUrl([productCartLine(order, first, 1)], WHATSAPP),
     );
+  });
+});
+
+describe('ProductInfo mobile bar style', () => {
+  it('draws the labeled bar when the page does not say', async () => {
+    const doc = await renderInfo();
+    expect(
+      doc.querySelector('[data-product-bar]')?.getAttribute('data-product-bar'),
+    ).toBe('labeled');
+  });
+
+  it('keeps the labeled WhatsApp button as it was: visible text, no aria-label, two rows', async () => {
+    const doc = await renderInfo('labeled');
+    const link = doc.querySelector('[data-order-whatsapp] a');
+    expect(link?.textContent?.trim()).toBe('Order by WhatsApp');
+    expect(link?.hasAttribute('aria-label')).toBe(false);
+    const bar = doc.querySelector('[data-product-bar]');
+    expect(bar?.className).toContain('flex-wrap');
+    expect(bar?.className).not.toContain('max-md:flex-nowrap');
+    expect(
+      doc.querySelector('[data-order-whatsapp]')?.className.split(' '),
+    ).toContain('w-full');
+  });
+
+  it('draws the compact bar stuck, with its own background, a labeled link and its mark after it', async () => {
+    const doc = await renderInfo('compact');
+    const bar = doc.querySelector('[data-product-bar]');
+    expect(bar?.getAttribute('data-product-bar')).toBe('compact');
+    expect(bar?.getAttribute('data-bar-state')).toBe('stuck');
+    // Without scripts the classes are the labeled bar's: two rows, sticky, on a phone.
+    expect(bar?.className).toContain('flex-wrap');
+    expect(bar?.className).toContain('max-md:sticky');
+    expect(bar?.className).not.toContain('max-md:flex-nowrap');
+    // The frame is a part of its own, so that it can turn into the page's color; the bar has none.
+    expect(bar?.className).not.toContain('bg-surface-raised');
+    expect(bar?.className).not.toContain('max-md:border-t');
+    const backdrop = bar?.querySelector('[data-bar-backdrop]');
+    expect(backdrop?.getAttribute('aria-hidden')).toBe('true');
+    const sheet = backdrop?.querySelector('[data-bar-sheet]');
+    expect(sheet?.className).toContain('bg-surface-raised');
+    expect(sheet?.className).toContain('border-t');
+    expect(backdrop?.className).toContain('md:hidden');
+    expect(bar?.firstElementChild).toBe(backdrop);
+
+    // The mark follows the bar, outside it, and is not read out.
+    const land = doc.querySelector('[data-bar-land]');
+    expect(land?.previousElementSibling).toBe(bar);
+    expect(land?.getAttribute('aria-hidden')).toBe('true');
+    expect(bar?.querySelector('[data-bar-add-label]')).not.toBeNull();
+  });
+
+  it('keeps the name on the compact WhatsApp link and draws its icon and label as separate parts', async () => {
+    const doc = await renderInfo('compact');
+    const link = doc.querySelector('[data-order-whatsapp] a');
+    expect(link?.getAttribute('aria-label')).toBe('Order by WhatsApp');
+    expect(link?.className).toContain('max-md:overflow-hidden');
+    expect(link?.className).toContain('relative');
+    expect(link?.className).not.toContain('max-md:size-12');
+    // Each button's color is a part inside it, which slides to narrow the button on a phone.
+    expect(
+      doc.querySelectorAll('[data-product-bar] [data-bar-fill]'),
+    ).toHaveLength(2);
+    const glyph = link?.querySelector('[data-bar-glyph]');
+    expect(glyph?.querySelector('svg')).not.toBeNull();
+    expect(glyph?.querySelector('[data-bar-label]')?.textContent).toBe(
+      'Order by WhatsApp',
+    );
+    expect(
+      doc.querySelector('[data-order-whatsapp]')?.className.split(' '),
+    ).toEqual(expect.arrayContaining(['flex', 'w-full']));
+  });
+});
+
+describe('ProductInfo desktop fold', () => {
+  it('sets the title at 40/46 px from md up', async () => {
+    const doc = await renderInfo();
+    const classes = doc.querySelector('h1')?.className ?? '';
+    expect(classes).toContain('md:text-[40px]');
+    expect(classes).toContain('md:leading-[46px]');
+  });
+
+  it('lists every benefit in two columns from lg, with no toggle to show more', async () => {
+    const container = await AstroContainer.create();
+    const product = {
+      ...makeProduct(),
+      benefits: ['a', 'b', 'c', 'd', 'e', 'f'],
+    };
+    const html = await container.renderToString(ProductInfo, {
+      props: { product, copy: COPY },
+    });
+    const doc = new Window().document;
+    doc.body.innerHTML = html;
+    expect(doc.querySelectorAll('ul li').length).toBe(6);
+    expect(doc.querySelector('ul')?.className).toContain('lg:grid-cols-2');
+    expect(doc.querySelectorAll('[aria-expanded]').length).toBe(0);
   });
 });

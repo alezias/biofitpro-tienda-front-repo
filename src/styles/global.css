@@ -270,15 +270,163 @@ body.nav-open {
   overflow: hidden;
 }
 
+/* ── Buy bar (compact style, on a phone) ───────────────────────
+   One bar with two states, both as tall as the labeled bar, so nothing around it moves. data-bar-state
+   "settled" is the labeled layout its classes give it. "stuck" draws one row at the foot of that box: the
+   stepper and the add button drop onto the WhatsApp button's row, and the background drops to the row. A
+   button narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out: the
+   add button gives up room on its right, the WhatsApp button becomes a circle. Only transform and opacity
+   change, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
+   Without scripting the bar keeps the labeled layout. */
+@media (width < 48rem) and (scripting: enabled) {
+  [data-product-bar="compact"] {
+    --buy-bar-row: calc(var(--spacing) * 12);
+    /* A row and the space between the two rows. */
+    --buy-bar-drop: calc(var(--spacing) * 13.5);
+    /* The row and the space beside it: what the add button gives up to the round button. */
+    --buy-bar-room: calc(var(--spacing) * 14);
+    /* The slow change; the script writes a shorter one for a fast scroll. */
+    --buy-bar-time: 420ms;
+    --buy-bar-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
+    container-type: inline-size;
+    /* The box above the compact row is see-through and lets taps reach the page. */
+    pointer-events: none;
+  }
+  /* A tap lands on what is drawn: a button takes it through its color, never where that has slid out. */
+  [data-product-bar="compact"] :is([data-quantity], [data-bar-fill]) {
+    pointer-events: auto;
+  }
+  /* A tap on the background, beside a button, must not reach the page hidden behind it. */
+  [data-bar-sheet] {
+    pointer-events: auto;
+  }
+  /* The buttons cross while they change places. The add button is on top, so a tap in the overlap adds to
+     the cart and does not open WhatsApp. */
+  [data-product-bar="compact"] :is([data-quantity], [data-add-to-cart]) {
+    position: relative;
+    z-index: 1;
+  }
+  [data-product-bar="compact"] [data-order-whatsapp] {
+    position: relative;
+  }
+  /* The page's own color over the row's background, where the bar cannot be told from the page. */
+  [data-bar-sheet]::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 0;
+    background-color: var(--color-surface);
+  }
+  [data-bar-add-label] {
+    display: inline-block;
+  }
+  /* The icon and the label are centered in the WhatsApp button. Stuck, the icon (22 px) is in the middle of
+     the round button, which is the button's right end. */
+  [data-bar-glyph] {
+    position: absolute;
+    top: 50%;
+    left: 50cqw;
+    transform: translate(-50%, -50%);
+  }
+
+  [data-bar-state="stuck"] :is([data-quantity], [data-add-to-cart]) {
+    transform: translateY(var(--buy-bar-drop));
+  }
+  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-fill] {
+    transform: translateX(calc(var(--buy-bar-room) * -1));
+  }
+  [data-bar-state="stuck"] [data-bar-add-label] {
+    transform: translateX(calc(var(--buy-bar-room) / -2));
+  }
+  [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-fill] {
+    transform: translateX(calc(100cqw - var(--buy-bar-row)));
+  }
+  [data-bar-state="stuck"] [data-bar-glyph] {
+    transform: translate(calc(50cqw - var(--buy-bar-row) / 2 - 11px), -50%);
+  }
+  [data-bar-state="stuck"] [data-bar-label] {
+    opacity: 0;
+  }
+  [data-bar-state="stuck"] [data-bar-sheet] {
+    transform: translateY(var(--buy-bar-drop));
+  }
+  [data-bar-state="stuck"] [data-bar-sheet]::before {
+    opacity: 0;
+  }
+  /* A narrowed button's own shadow and tap highlight would outline its full width. */
+  [data-product-bar="compact"][data-bar-state="stuck"]
+    :is([data-add-to-cart] button, [data-order-whatsapp] a).motion-btn {
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* So the focus ring of a narrowed button is drawn around what is left of it. */
+  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after,
+  [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: var(--buy-bar-row);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-focus);
+    outline: 2px solid transparent;
+    pointer-events: none;
+  }
+  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after {
+    left: 0;
+    right: var(--buy-bar-room);
+  }
+  [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
+    width: var(--buy-bar-row);
+  }
+}
+
+/* The change is animated once the script has placed the bar. All parts share one timing; only the label's
+   fade is shorter, and it comes back once the button has room for it. */
+@media (width < 48rem) and (scripting: enabled) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  [data-bar-animate]
+    :is(
+      [data-quantity],
+      [data-add-to-cart],
+      [data-bar-add-label],
+      [data-bar-glyph],
+      [data-bar-sheet]
+    ) {
+    transition: transform var(--buy-bar-time) var(--buy-bar-ease);
+  }
+  [data-bar-animate] [data-bar-sheet]::before {
+    transition: opacity var(--buy-bar-time) var(--buy-bar-ease);
+  }
+  [data-bar-animate] [data-bar-fill] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      background-color 150ms var(--ease-soft);
+  }
+  [data-bar-animate] [data-bar-label] {
+    transition: opacity calc(var(--buy-bar-time) * 0.52) linear
+      calc(var(--buy-bar-time) * 0.38);
+  }
+  [data-bar-animate][data-bar-state="stuck"] [data-bar-label] {
+    transition: opacity calc(var(--buy-bar-time) * 0.36) linear;
+  }
+}
+
+/* The overscroll stretch would push the stuck bar off the screen. src/lib/ui/buy-bar.ts marks the page while it
+   is scrolled or moving, so that pull to refresh still works from rest at the top. */
+@media (width < 48rem) {
+  html[data-page-scrolled] {
+    overscroll-behavior-y: none;
+  }
+}
+
 /* ── Motion ─────────────────────────────────────────────────────
-   CSS-only motion from the design handoff: 150–200 ms hover and press,
-   500–700 ms reveals, and one soft ease. Everything that moves lives under
-   prefers-reduced-motion: no-preference, so the reduced setting leaves the
-   page still. */
+   Hover and press are CSS: 150–200 ms and one soft ease. Everything that moves lives under
+   prefers-reduced-motion: no-preference, or in a module that does not run under the reduced
+   setting, so that setting leaves the page still. */
 :root {
   --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration-hover: 180ms;
-  --duration-reveal: 500ms;
 }
 
 /* Buttons lift 1 px with a stronger shadow on hover and press to .98. */
@@ -296,97 +444,13 @@ body.nav-open {
   }
 }
 
-/* Reveals: one fade-up for every page. The markup ships visible. A head script
-   sets the js-reveal flag on <html> only when scripting runs, the visitor has no
-   reduced-motion preference and IntersectionObserver exists; while the flag is
-   on, every reveal target that is not yet shown starts hidden, so nothing paints
-   and then vanishes. The reveal script then takes over: it marks elements
-   pending, then shown, as they come into view (the ones already in view on load
-   included) and removes the flag. The head script removes the flag after 3 s,
-   so a script that never runs leaves everything visible. Each page sets its
-   intensity on <main>: calm (product pages) moves 14 px over 500 ms, rich
-   (copy pages) 28 px over 700 ms, quick (the Tienda pages, where only the grid
-   reveals) fades over 250 ms with no movement. The delay of each element is set by the
-   script. */
-:root,
-[data-motion="calm"] {
-  --reveal-distance: 14px;
-  --reveal-duration: 500ms;
-}
-[data-motion="rich"] {
-  --reveal-distance: 28px;
-  --reveal-duration: 700ms;
-}
-[data-motion="quick"] {
-  --reveal-distance: 0px;
-  --reveal-duration: 250ms;
-}
-[data-reveal="pending"],
-.js-reveal [data-reveal]:not([data-reveal="shown"]),
-.js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
-  opacity: 0;
-  transform: translateY(var(--reveal-distance));
-}
-[data-reveal="shown"] {
-  opacity: 1;
-  transform: none;
-  /* The reveal delay applies to the reveal only. The shadow keeps the hover duration, so a revealed
-     card still eases its hover and focus shadow. */
-  transition:
-    opacity var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
-    transform var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
-    box-shadow var(--duration-hover) var(--ease-soft);
-}
-
-/* Print shows every reveal target and every child of a reveal group in its final state, whatever the
-   flag or the pending state says. The two flagged selectors are repeated here with the same
-   specificity, so this rule wins by coming later, without !important. The drawers are never printed. */
+/* Print hides the drawers and their backdrops. */
 @media print {
-  [data-reveal],
-  [data-reveal-group] > *,
-  .js-reveal [data-reveal]:not([data-reveal="shown"]),
-  .js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
   #cart-backdrop,
   #cart-drawer,
   #nav-backdrop,
   #nav-drawer {
     display: none;
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slow-zoom {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.04);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Hero packshots rise on load, staggered by the inline delay on each. */
-  .motion-hero-item {
-    animation: rise-in var(--duration-reveal) var(--ease-soft) both;
-    animation-delay: var(--hero-delay, 0ms);
-  }
-  /* Lifestyle hero photo: a slow twelve-second zoom in. */
-  .motion-lifestyle-photo {
-    animation: slow-zoom 12s var(--ease-soft) both;
   }
 }
 
@@ -434,15 +498,6 @@ body.nav-open {
     transition-duration: 0.01ms;
     transition-delay: 0ms;
     scroll-behavior: auto;
-  }
-  [data-reveal],
-  [data-reveal="pending"],
-  [data-reveal="shown"],
-  .js-reveal [data-reveal]:not([data-reveal="shown"]),
-  .js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
   .faq-details::details-content,
   .faq-plus svg,

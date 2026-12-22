@@ -2,8 +2,9 @@
 // the page is never wider than the window, also with the cart open.
 import type { Page } from '@playwright/test';
 import { addProduct, cartDrawer } from './support/cart';
-import { categories, productWithFlavours } from './support/content';
+import { productWithFlavours } from './support/content';
 import { expect, test } from './support/fixtures';
+import { pagesToCheck } from './support/pages';
 
 const WIDTHS = [320, 360, 390, 768, 1440];
 const HEIGHT = 800;
@@ -64,34 +65,6 @@ async function overflow(page: Page): Promise<Overflow> {
       widest: `${name}${id}${classes} reaches ${Math.round(right)} px, ${Math.round(right - width)} px past the ${width} px window`,
     };
   });
-}
-
-interface Target {
-  name: string;
-  path: string;
-  /** What to wait for once the page has loaded, when it fills in after load. */
-  ready?: (page: Page) => Promise<void>;
-}
-
-function pagesToCheck(): Target[] {
-  const [category] = categories();
-  if (!category) throw new Error('The catalog has no category');
-  return [
-    { name: 'Inicio', path: '/' },
-    { name: 'Tienda', path: '/tienda/' },
-    { name: 'a category', path: `/tienda/${category.handle}/` },
-    { name: 'a product', path: `/producto/${productWithFlavours().handle}/` },
-    {
-      name: 'search results',
-      path: '/buscar/?q=proteina',
-      // The results are hidden until the ranking is ready.
-      ready: (page) =>
-        expect(page.locator('html')).not.toHaveAttribute('data-search-pending'),
-    },
-    { name: 'Contacto', path: '/contacto/' },
-    { name: 'Nosotros', path: '/nosotros/' },
-    { name: 'the 404 page', path: '/no-existe-esta-pagina/' },
-  ];
 }
 
 /** A wide fallback face, as a visitor without the site's font may get: text that fits in a narrow one can overflow. */

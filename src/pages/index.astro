@@ -20,6 +20,6 @@ assertCatalogLinks(
 const sections = shownSections(home.sections, { products, collections });
 ---
 
-<Layout motion="rich" localBusiness title={fillStore(home.meta.title ?? '', values)} description={fillStore(home.meta.description ?? '', values)}>
+<Layout localBusiness title={fillStore(home.meta.title ?? '', values)} description={fillStore(home.meta.description ?? '', values)}>
   <SectionList sections={sections} />
 </Layout>

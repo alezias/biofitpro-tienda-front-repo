@@ -21,7 +21,29 @@ export default defineConfig({
     locale: 'es-EC',
     timezoneId: 'America/Guayaquil',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      // The phone specs run only in the project below.
+      grepInvert: /@mobile/,
+    },
+    {
+      // A Pixel-class phone: touch, the mobile viewport rules, 390 px wide. It runs only the specs tagged @mobile.
+      name: 'mobile',
+      grep: /@mobile/,
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 390, height: 664 },
+        // A phone keeps the page it left in the back/forward cache and shows it again on Back, open menu and all, so
+        // the specs of Back need a real restore. Two things stop one by default: Playwright starts Chromium with the
+        // cache off (the switch dropped below), and the headless shell it runs by default never uses the cache. The
+        // `chromium` channel is the full browser, which is installed with `playwright install chromium`.
+        channel: 'chromium',
+        launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] },
+      },
+    },
+  ],
   webServer: {
     command: `npx astro preview --host 127.0.0.1 --port ${PORT}`,
     cwd: '..',

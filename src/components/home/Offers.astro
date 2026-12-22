@@ -1,76 +1,41 @@
 ---
 /**
- * Ofertas por WhatsApp: a phone number field and a button. The button opens WhatsApp to the store
- * with the number in the offers message. The script reads the store number and the message from
- * data attributes; nothing is sent to the site or stored.
+ * Ofertas por WhatsApp: one button that opens WhatsApp to the store with the offers message
+ * already written. No number is asked: the store sees the sender's number when the message
+ * arrives, and nothing is sent to the site or stored. Without a store number the button is off.
  */
-import { whatsappPhone } from '../../lib/checkout/whatsapp';
+import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import type { SectionProps } from '../../lib/pages/sections';
 import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
-import Input from '../ui/Input.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 type Props = SectionProps<'offers'>;
 
 const { copy } = Astro.props;
 const whatsapp = await getWhatsApp();
-const storePhone = whatsappPhone(whatsapp.phone);
+const offersHref = whatsappPhone(whatsapp.phone)
+  ? whatsappTextUrl(whatsapp.phone, whatsapp.offersTemplate)
+  : undefined;
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
-  <div data-reveal-group class="grid gap-8 rounded-[28px] bg-primary-soft p-6 md:p-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+  <div class="grid gap-8 rounded-[28px] bg-primary-soft p-6 md:p-12 lg:grid-cols-2 lg:items-center lg:gap-16">
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
-    <form
-      data-offers-form
-      data-store-phone={storePhone}
-      data-offers-template={whatsapp.offersTemplate}
-      class="flex flex-col gap-4"
-      novalidate
-    >
-      <Input
-        id="ofertas-telefono"
-        name="phone"
-        type="tel"
-        label={copy.fieldLabel}
-        placeholder={copy.placeholder}
-        autocomplete="tel"
-      />
-      <p id="ofertas-error" data-offers-error hidden class="-mt-2 text-[13px] font-medium leading-[18px] text-error">
-        {copy.invalidMessage}
-      </p>
-      <Button type="submit" variant="primary" block disabled={!storePhone}>{copy.buttonLabel}</Button>
+    <div class="flex flex-col gap-3">
+      <Button
+        variant="whatsapp"
+        size="lg"
+        block
+        external
+        icon="whatsapp"
+        href={offersHref}
+        disabled={!offersHref}
+        class="max-sm:h-auto max-sm:min-h-14 max-sm:whitespace-normal max-sm:px-5 max-sm:py-2 max-sm:text-center"
+      >
+        {copy.buttonLabel}
+      </Button>
       <p class="text-[13px] leading-5 text-ink-muted">{copy.helper}</p>
-    </form>
+    </div>
   </div>
 </section>
-
-<script>
-  import { offersUrl } from '../../lib/home/offers';
-
-  const form = document.querySelector<HTMLFormElement>('[data-offers-form]');
-  if (form) {
-    const field = form.querySelector<HTMLInputElement>('input[name="phone"]');
-    const error = form.querySelector<HTMLElement>('[data-offers-error]');
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!field || !error) return;
-      const url = offersUrl(
-        form.dataset.storePhone ?? '',
-        form.dataset.offersTemplate ?? '',
-        field.value,
-      );
-      if (url === undefined) {
-        error.hidden = false;
-        field.setAttribute('aria-invalid', 'true');
-        field.setAttribute('aria-describedby', error.id);
-        field.focus();
-        return;
-      }
-      error.hidden = true;
-      field.removeAttribute('aria-invalid');
-      field.removeAttribute('aria-describedby');
-      window.open(url, '_blank', 'noopener');
-    });
-  }
-</script>

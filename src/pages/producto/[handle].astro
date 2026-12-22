@@ -40,7 +40,7 @@ const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
 ---
 
 <Layout
-  title={`${product.title}${fillStore(T.metaSuffix, values)}`}
+  title={product.title}
   description={product.description}
   ogImage={product.images[0]?.src}
   ogImageAlt={product.images[0]?.alt}
@@ -55,7 +55,7 @@ const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
     <Breadcrumb ariaLabel={T.breadcrumbLabel} items={crumbs} phoneTrail />
   </section>
 
-  <section data-reveal-group class="page-container grid items-start gap-4 pb-6 pt-2.5 md:grid-cols-2 md:gap-14 md:pt-8">
+  <section class="page-container grid grid-cols-1 items-start gap-4 pb-6 pt-2.5 md:grid-cols-2 md:gap-14 md:pt-8">
     <div class="@container md:self-stretch">
       <ProductGallery image={product.images[0]} badge={badge} zoom={zoom} />
     </div>

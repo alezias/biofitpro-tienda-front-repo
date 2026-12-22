@@ -60,6 +60,29 @@ describe('CartDrawer markup', () => {
     );
   });
 
+  it('holds the empty state, hidden, with the copy, the shop button and the totals outside it', async () => {
+    const html = await renderDrawer();
+    const empty =
+      /<div id="cart-empty" class="[^"]*" hidden>([\s\S]*?)<\/div>\s*<div id="cart-sent"/.exec(
+        html,
+      )?.[1];
+    expect(empty).toContain('Tu carrito está vacío');
+    expect(empty).toMatch(/Envío gratis desde \$\d+/);
+    expect(empty).toMatch(/<a href="\/tienda\/"[^>]*>\s*Ver productos\s*<\/a>/);
+    expect(html.indexOf('id="cart-totals"')).toBeGreaterThan(
+      html.indexOf('id="cart-empty"'),
+    );
+  });
+
+  it('makes the order history one closed row: a button with aria-expanded over a hidden list', async () => {
+    const html = await renderDrawer();
+    expect(html).toMatch(
+      /<button id="cart-orders-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="cart-orders-list"/,
+    );
+    expect(html).toMatch(/<ul id="cart-orders-list"[^>]*hidden/);
+    expect(html).toContain('id="cart-orders-label"');
+  });
+
   it('starts the sent panel hidden', async () => {
     const html = await renderDrawer();
     expect(html).toMatch(/<div id="cart-sent" class="[^"]*" hidden/);

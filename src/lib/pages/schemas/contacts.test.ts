@@ -21,17 +21,13 @@ const makeContacts = () => ({
   },
   form: {
     title: 'Envíanos un mensaje',
-    nameLabel: 'Nombre',
+    nameLabel: 'Nombre (opcional)',
     namePlaceholder: 'Tu nombre',
-    phoneLabel: 'WhatsApp',
-    phonePlaceholder: '09XXXXXXXX',
     messageLabel: 'Mensaje',
     messagePlaceholder: 'Cuéntanos qué necesitas',
     submitLabel: 'Enviar por WhatsApp',
     note: 'Se abrirá WhatsApp con tu mensaje listo para enviar.',
     errors: {
-      name: 'Escribe tu nombre.',
-      phone: 'Escribe tu número de WhatsApp.',
       message: 'Escribe tu mensaje.',
     },
   },
@@ -88,11 +84,24 @@ describe('contactsSchema', () => {
     );
   });
 
-  it('requires a message for every required field', () => {
-    const form = { ...makeContacts().form, errors: { name: 'Falta' } };
+  it('requires the error text of the message field', () => {
+    const form = { ...makeContacts().form, errors: {} };
     expect(
       contactsSchema().safeParse({ ...makeContacts(), form }).success,
     ).toBe(false);
+  });
+
+  it('no longer holds a phone field or the error texts of fields that may stay empty', () => {
+    const form = {
+      ...makeContacts().form,
+      phoneLabel: 'WhatsApp',
+      phonePlaceholder: '09XXXXXXXX',
+      errors: { name: 'Escribe tu nombre.', phone: 'Falta', message: 'Falta' },
+    };
+    const parsed = contactsSchema().parse({ ...makeContacts(), form });
+    expect(Object.keys(parsed.form)).not.toContain('phoneLabel');
+    expect(Object.keys(parsed.form)).not.toContain('phonePlaceholder');
+    expect(Object.keys(parsed.form.errors)).toEqual(['message']);
   });
 
   it('describes every field', () => {

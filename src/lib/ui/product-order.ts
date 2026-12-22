@@ -5,6 +5,7 @@
  * add button carries the current line as data-cart-line with data-quick-add; the cart's click handler
  * adds that line and opens the drawer. Lines and messages both come from productCartLine. The box also
  * reports the page view of the product and the WhatsApp order of the order link to the analytics layer.
+ * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  */
 
 import { track } from '../analytics';
@@ -20,6 +21,7 @@ import { parseWhatsAppSettings } from '../checkout/browser-config';
 import { whatsappCheckoutUrl } from '../checkout/whatsapp';
 import { formatMoney } from '../money';
 import type { WhatsAppSettings } from '../settings/schema';
+import { initBuyBar } from './buy-bar';
 
 /** Reads a JSON attribute the page wrote; undefined when the attribute is missing or is not JSON. */
 function readJson<T>(raw: string | undefined): T | undefined {
@@ -114,6 +116,7 @@ export function initProductOrder(
     report('order_sent', itemsData([currentLine()]));
   });
 
+  initBuyBar(root);
   render();
   report('view_item', itemsData([currentLine()]));
 }

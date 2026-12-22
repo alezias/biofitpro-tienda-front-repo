@@ -32,8 +32,9 @@ const copy: CartCopy = {
   ariaRemove: 'Quitar {title} del carrito',
   ariaDecrease: 'Reducir cantidad',
   ariaIncrease: 'Aumentar cantidad',
-  emptyLine1: 'Tu carrito está vacío.',
-  emptyLine2: 'Envío gratis desde {threshold}.',
+  emptyLine1: 'Tu carrito está vacío',
+  emptyLine2: 'Envío gratis desde {threshold}',
+  emptyButtonLabel: 'Ver productos',
   freeShippingDone: '¡Genial! Tu envío es gratis',
   freeShippingRemaining: 'Faltan {remaining} para envío gratis',
   unitPriceLabel: '{price} c/u',
@@ -54,11 +55,9 @@ const copy: CartCopy = {
   sentBody: 'Por WhatsApp te confirmamos stock, envío y pago.',
   sentReopenLabel: 'Abrir WhatsApp de nuevo',
   sentRestoreLabel: '¿No lo enviaste? Recuperar mi carrito',
-  ordersHeading: 'Pedidos anteriores',
+  ordersHeading: 'Pedidos anteriores ({count})',
   orderStatusLabel: 'Consultar pedido',
   ariaOrderStatus: 'Consultar pedido {ref} por WhatsApp',
-  moreOrdersLabel: 'Ver {count} más',
-  fewerOrdersLabel: 'Ver menos',
 };
 const view = {
   copy,
@@ -73,6 +72,7 @@ const MARKUP = `
   <button id="cart-close" type="button"></button>
   <div id="cart-shipping"><p id="cart-shipping-text"></p><div id="cart-shipping-fill" style="width: 0%"></div></div>
   <div id="cart-lines"></div>
+  <div id="cart-empty" hidden></div>
   <div id="cart-sent" hidden>
     <h3 id="cart-sent-title" tabindex="-1"></h3>
     <p id="cart-sent-ref"></p>
@@ -88,13 +88,14 @@ const MARKUP = `
     <span id="cart-total"></span>
     <p id="cart-payment-note"></p>
   </div>
-  <button id="cart-checkout" type="button"></button>
-  <button id="cart-reopen" type="button" hidden></button>
-  <button id="cart-continue" type="button"></button>
-  <div id="cart-orders" hidden>
-    <span id="cart-orders-heading"></span>
-    <button id="cart-orders-toggle" type="button" aria-expanded="false" aria-controls="cart-orders-list" hidden></button>
-    <ul id="cart-orders-list"></ul>
+  <div id="cart-footer">
+    <button id="cart-checkout" type="button"></button>
+    <button id="cart-reopen" type="button" hidden></button>
+    <button id="cart-continue" type="button"></button>
+    <div id="cart-orders" hidden>
+      <button id="cart-orders-toggle" type="button" aria-expanded="false" aria-controls="cart-orders-list"><span id="cart-orders-label"></span></button>
+      <ul id="cart-orders-list" hidden></ul>
+    </div>
   </div>`;
 
 const line = (
@@ -174,19 +175,50 @@ describe('cart drawer view', () => {
     document.body.innerHTML = MARKUP;
   });
 
-  it('shows an empty cart with the threshold, the pending shipping and a disabled checkout', () => {
+  it('shows an empty cart as the empty state: no bar, lines, totals or checkout button', () => {
     show();
     expect(byId(document, 'cart-count').classList.contains('hidden')).toBe(
       true,
     );
-    expect(byId(document, 'cart-lines').textContent).toContain(
-      'Envío gratis desde $30.',
+    expect(isHidden('cart-empty')).toBe(false);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(true);
+    expect(isHidden('cart-continue')).toBe(true);
+    expect(byId(document, 'cart-lines').innerHTML).toBe('');
+  });
+
+  it('switches to the empty state when the last line goes, and back when a line is added', () => {
+    addLine(line('a', 19));
+    show();
+    expect(isHidden('cart-empty')).toBe(true);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    expect(isHidden('cart-continue')).toBe(false);
+    setQuantity('a', 0);
+    show();
+    expect(isHidden('cart-empty')).toBe(false);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(true);
+    expect(byId(document, 'cart-clear').classList.contains('hidden')).toBe(
+      true,
     );
-    expect(text('cart-shipping-text')).toBe('Faltan $30 para envío gratis');
-    expect(text('cart-shipping-value')).toBe('Se confirma por WhatsApp');
+    addLine(line('b', 5));
+    show();
+    expect(isHidden('cart-empty')).toBe(true);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    expect(isHidden('cart-continue')).toBe(false);
     expect(
-      (byId(document, 'cart-checkout') as HTMLButtonElement).disabled,
-    ).toBe(true);
+      byId(document, 'cart-lines').querySelectorAll('[data-line]'),
+    ).toHaveLength(1);
+  });
+
+  it('hides the footer of an empty cart with no history, and keeps it with history', () => {
+    show();
+    expect(isHidden('cart-footer')).toBe(true);
+    renderCart(document, [], { ...view, lastOrders: [order()] });
+    expect(isHidden('cart-footer')).toBe(false);
+    expect(isHidden('cart-orders')).toBe(false);
+    expect(isHidden('cart-continue')).toBe(true);
+    addLine(line('a', 19));
+    show();
+    expect(isHidden('cart-footer')).toBe(false);
   });
 
   it('adds lines: the count, subtotal, total and the bar fraction', () => {
@@ -276,16 +308,13 @@ describe('cart drawer view', () => {
     }
   });
 
-  it('shows the empty message as one paragraph with a line break, and a zero subtotal and bar', () => {
+  it('keeps a zero subtotal and bar behind the empty state', () => {
     show();
-    const paragraph = byId(document, 'cart-lines').querySelector('p');
-    expect(paragraph?.className).toBe(
-      'py-16 text-center text-[15px] text-ink-muted',
-    );
-    expect(paragraph?.textContent).toBe(
-      'Tu carrito está vacío.Envío gratis desde $30.',
-    );
-    expect(paragraph?.querySelectorAll('br')).toHaveLength(1);
+    expect(text('cart-shipping-text')).toBe('Faltan $30 para envío gratis');
+    expect(text('cart-shipping-value')).toBe('Se confirma por WhatsApp');
+    expect(
+      (byId(document, 'cart-checkout') as HTMLButtonElement).disabled,
+    ).toBe(true);
     expect(text('cart-subtotal')).toBe('$0.00');
     expect(text('cart-total')).toBe('$0.00');
     expect(byId(document, 'cart-shipping-fill').style.width).toBe('0%');
@@ -364,16 +393,17 @@ describe('order table count rule', () => {
   it.each([
     [0, []],
     [1, ['BF-1219-P8LN']],
-    [2, ['BF-1219-P8LN']],
-    [3, ['BF-1219-P8LN']],
-    [4, ['BF-1219-P8LN']],
-    [5, ['BF-1219-P8LN']],
+    [2, ['BF-1219-P8LN', 'BF-1219-K7QX']],
+    [3, ['BF-1219-P8LN', 'BF-1219-K7QX', 'BF-1219-M4TR']],
+    [4, ['BF-1219-P8LN', 'BF-1219-K7QX', 'BF-1219-M4TR']],
+    [5, ['BF-1219-P8LN', 'BF-1219-K7QX', 'BF-1219-M4TR']],
   ])(
-    'normal view with %i orders, collapsed: the newest row only',
+    'normal view with %i orders, collapsed: the newest three behind the closed row',
     (n, refs) => {
       renderCart(document, [], { ...view, lastOrders: stored.slice(0, n) });
       expect(refsShown()).toEqual(refs);
       expect(isHidden('cart-orders')).toBe(n === 0);
+      expect(isHidden('cart-orders-list')).toBe(true);
     },
   );
 
@@ -474,59 +504,65 @@ describe('order table count rule', () => {
   });
 });
 
-describe('order table toggle', () => {
+describe('order history row', () => {
   beforeEach(() => {
     clearCart();
     document.body.innerHTML = MARKUP;
   });
 
-  it.each([0, 1])('is hidden with %i rows, even when asked to expand', (n) => {
-    renderCart(document, [], {
-      ...view,
-      lastOrders: stored.slice(0, n),
-      ordersExpanded: true,
-    });
-    expect(toggle().hidden).toBe(true);
+  it('is hidden with no orders, even when asked to expand', () => {
+    renderCart(document, [], { ...view, lastOrders: [], ordersExpanded: true });
+    expect(isHidden('cart-orders')).toBe(true);
+    expect(isHidden('cart-orders-list')).toBe(true);
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    expect(rowsOf()).toHaveLength(n);
   });
 
   it.each([
-    [2, 'Ver 1 más'],
-    [3, 'Ver 2 más'],
-    [5, 'Ver 2 más'],
+    [1, 'Pedidos anteriores (1)'],
+    [3, 'Pedidos anteriores (3)'],
+    [5, 'Pedidos anteriores (3)'],
   ])(
-    'with %i stored orders, collapsed: one row and "%s", not expanded',
+    'with %i stored orders, collapsed: the row reads "%s" and the table is closed',
     (n, label) => {
       renderCart(document, [], { ...view, lastOrders: stored.slice(0, n) });
-      expect(toggle().hidden).toBe(false);
-      expect(toggle().textContent).toBe(label);
+      expect(isHidden('cart-orders')).toBe(false);
+      expect(text('cart-orders-label')).toBe(label);
+      expect(toggle().tagName).toBe('BUTTON');
       expect(toggle().getAttribute('aria-expanded')).toBe('false');
       expect(toggle().getAttribute('aria-controls')).toBe('cart-orders-list');
-      expect(rowsOf()).toHaveLength(1);
+      expect(isHidden('cart-orders-list')).toBe(true);
     },
   );
 
-  it('expanded: every row and "Ver menos"', () => {
+  it('expanded: the row stays and the table opens', () => {
     renderCart(document, [], {
       ...view,
       lastOrders: stored.slice(0, 3),
       ordersExpanded: true,
     });
-    expect(toggle().hidden).toBe(false);
-    expect(toggle().textContent).toBe('Ver menos');
+    expect(text('cart-orders-label')).toBe('Pedidos anteriores (3)');
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(isHidden('cart-orders-list')).toBe(false);
     expect(rowsOf()).toHaveLength(3);
   });
 
-  it('counts the hidden rows of the sent view, not the sent order', () => {
+  it('opens with one order too, since the row is the only way to its table', () => {
+    renderCart(document, [], {
+      ...view,
+      lastOrders: stored.slice(0, 1),
+      ordersExpanded: true,
+    });
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(isHidden('cart-orders-list')).toBe(false);
+  });
+
+  it('counts the rows of the sent view, not the sent order', () => {
     renderCart(document, [], {
       ...view,
       lastOrders: stored.slice(0, 3),
       sentRef: 'BF-1219-P8LN',
     });
-    expect(toggle().textContent).toBe('Ver 1 más');
-    expect(refsShown()).toEqual(['BF-1219-K7QX']);
+    expect(text('cart-orders-label')).toBe('Pedidos anteriores (2)');
   });
 
   it('collapses again when the view is shown without the expanded flag', () => {
@@ -536,28 +572,26 @@ describe('order table toggle', () => {
       ordersExpanded: true,
     });
     renderCart(document, [], { ...view, lastOrders: stored.slice(0, 3) });
-    expect(rowsOf()).toHaveLength(1);
-    expect(toggle().textContent).toBe('Ver 2 más');
+    expect(isHidden('cart-orders-list')).toBe(true);
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('writes the count into the toggle copy, and the copy as text', () => {
+  it('writes the count into the row copy, and the copy as text', () => {
     renderCart(document, [], {
       ...view,
-      copy: { ...copy, moreOrdersLabel: '<i>{count}</i> más' },
+      copy: { ...copy, ordersHeading: '<i>{count}</i> antes' },
       lastOrders: stored.slice(0, 3),
     });
     expect(toggle().querySelector('i')).toBeNull();
-    expect(toggle().textContent).toBe('<i>2</i> más');
+    expect(text('cart-orders-label')).toBe('<i>3</i> antes');
   });
 
-  it('clears the table and the toggle when the orders go', () => {
+  it('clears the table when the orders go', () => {
     renderCart(document, [], { ...view, lastOrders: stored.slice(0, 3) });
     renderCart(document, [], view);
     expect(isHidden('cart-orders')).toBe(true);
     expect(rowsOf()).toHaveLength(0);
     expect(text('cart-orders-list')).toBe('');
-    expect(toggle().hidden).toBe(true);
   });
 });
 
@@ -682,27 +716,12 @@ describe('cart drawer view with recent orders', () => {
     ).toHaveLength(1);
   });
 
-  it('shows it in an empty cart too, under the trimmed empty message', () => {
+  it('shows it in the empty state too, which stays visible with the history', () => {
     renderCart(document, [], { ...view, lastOrders: [order()] });
     expect(isHidden('cart-orders')).toBe(false);
-    expect(text('cart-lines')).toContain('Tu carrito está vacío.');
-    expect(
-      (byId(document, 'cart-checkout') as HTMLButtonElement).disabled,
-    ).toBe(true);
-    expect(text('cart-shipping-text')).toBe('Faltan $30 para envío gratis');
-  });
-
-  it('trims the empty message padding only while rows show', () => {
-    renderCart(document, [], view);
-    expect(
-      byId(document, 'cart-lines').querySelector('p')?.className,
-    ).toContain('py-16');
-    renderCart(document, [], { ...view, lastOrders: [order()] });
-    const paragraph = byId(document, 'cart-lines').querySelector('p');
-    expect(paragraph?.className).toBe(
-      'py-3 text-center text-[15px] text-ink-muted',
-    );
-    expect(paragraph?.className).not.toContain('py-16');
+    expect(isHidden('cart-empty')).toBe(false);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(true);
+    expect(text('cart-orders-label')).toBe('Pedidos anteriores (1)');
   });
 
   it('shows the order table again after the sent panel is left', () => {
@@ -713,7 +732,7 @@ describe('cart drawer view with recent orders', () => {
     });
     expect(refsShown()).toEqual(['BF-1219-K7QX']);
     renderCart(document, [], { ...view, lastOrders: stored.slice(0, 2) });
-    expect(refsShown()).toEqual(['BF-1219-P8LN']);
+    expect(refsShown()).toEqual(['BF-1219-P8LN', 'BF-1219-K7QX']);
   });
 });
 
@@ -729,6 +748,8 @@ describe('cart drawer view after an order was sent', () => {
     renderCart(document, [], sent);
     for (const id of SENT_PARTS) expect(isHidden(id)).toBe(false);
     for (const id of CART_PARTS) expect(isHidden(id)).toBe(true);
+    expect(isHidden('cart-empty')).toBe(true);
+    expect(isHidden('cart-continue')).toBe(false);
     expect(text('cart-sent-ref')).toBe('BF-1219-K7QX');
   });
 
@@ -793,7 +814,7 @@ describe('cart drawer view after an order was sent', () => {
       sentRef: 'BF-0000-NONE',
     });
     for (const id of SENT_PARTS) expect(isHidden(id)).toBe(true);
-    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    expect(isHidden('cart-empty')).toBe(false);
     expect(text('cart-live')).toBe('');
     expect(text('cart-sent-ref')).toBe('');
     expect(text('cart-sent-lines')).toBe('');
@@ -803,14 +824,15 @@ describe('cart drawer view after an order was sent', () => {
   it('shows no sent panel when there are no orders at all', () => {
     renderCart(document, [], { ...view, sentRef: 'BF-1219-K7QX' });
     for (const id of SENT_PARTS) expect(isHidden(id)).toBe(true);
-    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    expect(isHidden('cart-empty')).toBe(false);
   });
 
   it('hides the sent panel again when the view is shown without a sent reference', () => {
     renderCart(document, [], sent);
     renderCart(document, [], { ...view, lastOrders: [order()] });
     for (const id of SENT_PARTS) expect(isHidden(id)).toBe(true);
-    for (const id of CART_PARTS) expect(isHidden(id)).toBe(false);
+    for (const id of CART_PARTS) expect(isHidden(id)).toBe(true);
+    expect(isHidden('cart-empty')).toBe(false);
     expect(text('cart-live')).toBe('');
     expect(text('cart-sent-ref')).toBe('');
     expect(isHidden('cart-orders')).toBe(false);
@@ -938,6 +960,38 @@ describe('lineHtml', () => {
     expect(
       lineHtml({ ...line('a', 19), variantTitle: 'Default' }, copy),
     ).not.toContain('Default');
+  });
+
+  it('adds the product size after the variant, "Chocolate · 4 lb"', () => {
+    expect(lineHtml({ ...line('a', 19), size: '4 lb' }, copy)).toContain(
+      '<p class="text-[13px] text-ink-muted">Chocolate · 4 lb</p>',
+    );
+  });
+
+  it('shows the size alone for the default variant, and nothing for a blank size', () => {
+    const plain = { ...line('a', 19), variantTitle: 'Default Title' };
+    expect(lineHtml({ ...plain, size: '4 lb' }, copy)).toContain(
+      '<p class="text-[13px] text-ink-muted">4 lb</p>',
+    );
+    expect(lineHtml({ ...plain, size: ' ' }, copy)).not.toContain(
+      'text-[13px]',
+    );
+    expect(lineHtml({ ...line('a', 19), size: '' }, copy)).toContain(
+      '>Chocolate</p>',
+    );
+  });
+
+  it('ignores a size that is not text, such as one hand-edited into storage', () => {
+    const odd = { ...line('a', 19), size: 4 } as unknown as Parameters<
+      typeof lineHtml
+    >[0];
+    expect(lineHtml(odd, copy)).toContain('>Chocolate</p>');
+  });
+
+  it('writes the size as text, never as markup', () => {
+    const html = lineHtml({ ...line('a', 19), size: '<b>4 lb</b>' }, copy);
+    expect(html).not.toContain('<b>');
+    expect(html).toContain('&lt;b&gt;4 lb&lt;/b&gt;');
   });
 
   it('renders a line with its image, variant, stepper and remove button exactly', () => {

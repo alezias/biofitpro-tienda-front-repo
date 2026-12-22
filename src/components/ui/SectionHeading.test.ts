@@ -63,6 +63,14 @@ describe('SectionHeading', () => {
     );
   });
 
+  it('keeps the shared spacing: 12 px from the eyebrow to the heading, 16 px to the lead', async () => {
+    const html = await render({ eyebrow: 'E', title: 'T', lead: 'Texto' });
+    expect(openingTag(html, /^<h2/)).toContain(' class="mt-3 ');
+    expect(openingTag(html, /^<p class="mt-4/)).toBe(
+      '<p class="mt-4 max-w-[560px] text-lg leading-7 text-ink-muted">',
+    );
+  });
+
   it('paints the eyebrow and the number in the primary and muted colors on a light band', async () => {
     const html = await render({ eyebrow: 'E', title: 'T', number: '01' });
     expect(openingTag(html, /^<p/)).toBe(

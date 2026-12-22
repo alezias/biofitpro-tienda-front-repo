@@ -6,11 +6,14 @@ import { productCardSchema } from './product-card';
 const makeProductCard = (): Settings<'product-card'> => ({
   kind: 'product-card',
   addLabel: 'Agregar',
-  chooseLabel: 'Ver',
+  chooseFlavorLabel: 'Elegir sabor',
+  chooseOptionLabel: 'Elegir opción',
+  chooseShortLabel: 'Elegir',
   ariaAdd: 'Agregar {title} al carrito',
   ariaChoose: 'Elegir opciones de {title}',
   ariaSoldOut: '{title}: agotado',
   fromLabel: 'Desde',
+  brandFallback: '{store}',
   badges: {
     combo: 'Combo',
     oferta: 'Oferta',
@@ -21,6 +24,7 @@ const makeProductCard = (): Settings<'product-card'> => ({
     flavor: { one: '{n} sabor', many: '{n} sabores' },
     option: { one: '{n} opción', many: '{n} opciones' },
     product: { one: '{n} producto', many: '{n} productos' },
+    more: '+{n}',
   },
 });
 
@@ -31,19 +35,31 @@ describe('productCardSchema', () => {
     );
   });
 
-  it('refuses a file that lacks any one of its keys', () => {
+  it('refuses a file that lacks any one of its keys, but the brand fallback', () => {
     const data = makeProductCard();
     const accepted = Object.keys(data).filter((key) => {
       const file: Record<string, unknown> = { ...data };
       delete file[key];
       return productCardSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual([]);
+    expect(accepted).toEqual(['brandFallback']);
+  });
+
+  it('fills a missing brand fallback with the store placeholder, and keeps an empty one', () => {
+    const file: Record<string, unknown> = { ...makeProductCard() };
+    delete file.brandFallback;
+    expect(productCardSchema().parse(file).brandFallback).toBe('{store}');
+    expect(
+      productCardSchema().parse({ ...makeProductCard(), brandFallback: '' })
+        .brandFallback,
+    ).toBe('');
   });
 
   it.each([
     'addLabel',
-    'chooseLabel',
+    'chooseFlavorLabel',
+    'chooseOptionLabel',
+    'chooseShortLabel',
     'ariaAdd',
     'ariaChoose',
     'ariaSoldOut',
@@ -52,6 +68,16 @@ describe('productCardSchema', () => {
     expect(
       productCardSchema().safeParse({ ...makeProductCard(), [key]: '' })
         .success,
+    ).toBe(false);
+  });
+
+  it('refuses an empty count of the products left out of a combo', () => {
+    const card = makeProductCard();
+    expect(
+      productCardSchema().safeParse({
+        ...card,
+        counts: { ...card.counts, more: '' },
+      }).success,
     ).toBe(false);
   });
 

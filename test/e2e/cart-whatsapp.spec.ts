@@ -98,6 +98,14 @@ test('the cart becomes a WhatsApp order, a sent summary and a past order', async
   await cartButton(page).click();
   await expectCartOpen(page);
   const row = drawer.locator(`[data-order="${ref}"]`);
+  // The history is one collapsed row until it is opened.
+  const history = drawer.getByRole('button', {
+    name: fill(cart.ordersHeading, { count: 1 }),
+  });
+  await expect(history).toHaveAttribute('aria-expanded', 'false');
+  await expect(row).toBeHidden();
+  await history.click();
+  await expect(history).toHaveAttribute('aria-expanded', 'true');
   await expect(row).toContainText('10:42');
   await row
     .getByRole('button', { name: fill(cart.ariaOrderStatus, { ref }) })

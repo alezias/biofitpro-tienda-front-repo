@@ -9,11 +9,11 @@ import {
   initSearchBoxes,
   optionId,
   prefixedOptionId,
+  SEARCH_REPORT_DELAY_MS,
   type SearchBox,
   type SearchBoxChange,
   type SearchPanel,
   type SearchPanelCopy,
-  SEARCH_REPORT_DELAY_MS,
   searchIds,
   searchPageUrl,
   searchResultsUrl,
@@ -1232,3 +1232,300 @@ describe('reporting the searches', () => {
     expect(m.reported).toEqual(['whey']);
   });
 });
+
+/** A page event as the browser sends it; `persisted` is true when the page comes back from the back/forward cache. */
+function pageEvent(type: 'pagehide' | 'pageshow', persisted = false): void {
+  const event = new Event(type);
+  Object.defineProperty(event, 'persisted', { value: persisted });
+  window.dispatchEvent(event);
+}
+
+/** A header panel: a dropdown box whose disclosure is the header button. */
+function mountHeaderPanel(navigate = vi.fn<(url: string) => void>()): {
+  box: SearchBox;
+  button: HTMLElement;
+  input: HTMLInputElement;
+  panel: HTMLElement;
+} {
+  document.body.innerHTML = dropdownHtml('header-search') + OTHER;
+  const panel = el('header-search-panel');
+  const box = initSearchBox({
+    root: panel,
+    idPrefix: 'header-search',
+    copy: makeCopy(),
+    fetchFn: fakeFetch(),
+    navigate,
+  });
+  const button = el('header-search-button');
+  const detach = attachDisclosure(button, box, makeCopy());
+  cleanup.push(detach, box.destroy);
+  return {
+    box,
+    button,
+    input: el<HTMLInputElement>('header-search-input'),
+    panel,
+  };
+}
+
+describe('leaving the page for the back/forward cache', () => {
+  it('closes an inline box on pagehide and leaves focus in the field', async () => {
+    const m = mountInline();
+    m.input.focus();
+    await settle();
+    expect(m.box.isOpen()).toBe(true);
+    pageEvent('pagehide');
+    expect(m.box.isOpen()).toBe(false);
+    expect(m.popover.hidden).toBe(true);
+    expect(document.activeElement).toBe(m.input);
+  });
+
+  it('closes a header panel on pagehide and does not send focus back to its button', () => {
+    const m = mountHeaderPanel();
+    m.button.click();
+    expect(m.box.isOpen()).toBe(true);
+    pageEvent('pagehide');
+    expect(m.box.isOpen()).toBe(false);
+    expect(m.panel.hidden).toBe(true);
+    expect(m.button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(m.input);
+  });
+
+  it('closes a header panel on a pageshow that comes back from the cache, and not on a page loaded again', () => {
+    const m = mountHeaderPanel();
+    m.button.click();
+    pageEvent('pageshow', false);
+    expect(m.box.isOpen()).toBe(true);
+    pageEvent('pageshow', true);
+    expect(m.box.isOpen()).toBe(false);
+    expect(m.panel.hidden).toBe(true);
+  });
+
+  it('stops listening to the page once the box is destroyed', () => {
+    const m = mountHeaderPanel();
+    m.box.destroy();
+    m.box.open();
+    pageEvent('pagehide');
+    pageEvent('pageshow', true);
+    expect(m.box.isOpen()).toBe(true);
+  });
+});
+
+/** An open field with its results possible: the inline bar opened by focus, the header panel opened by its button. */
+interface OpenedField {
+  box: SearchBox;
+  input: HTMLInputElement;
+  root: HTMLElement;
+  navigate: ReturnType<typeof vi.fn<(url: string) => void>>;
+}
+
+const openedFields: Record<'inline' | 'header', () => Promise<OpenedField>> = {
+  inline: async () => {
+    const m = mountInline();
+    m.input.focus();
+    await settle();
+    return { box: m.box, input: m.input, root: m.root, navigate: m.navigate };
+  },
+  header: async () => {
+    const navigate = vi.fn<(url: string) => void>();
+    const m = mountHeaderPanel(navigate);
+    m.button.click();
+    await settle();
+    return { box: m.box, input: m.input, root: m.panel, navigate };
+  },
+};
+
+describe.each(['inline', 'header'] as const)(
+  'the field of the %s box says "false" once the results are closed',
+  (mode) => {
+    const open = openedFields[mode];
+
+    it('says "true" while it is open, whatever the text', async () => {
+      const f = await open();
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      typeInto(f.input, 'whey');
+      await settle();
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      typeInto(f.input, 'w');
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('after Escape closes it with no text', async () => {
+      const f = await open();
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      press('Escape', f.input);
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('after the second Escape, which clears the text first', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      press('Escape', f.input);
+      expect(f.input.value).toBe('');
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      press('Escape', f.input);
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('after focus moves to an element outside it', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      focusOut(f.input, el('other'));
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('after a press outside it', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      pointerDown(el('other'));
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('after Enter chooses the active result', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      press('ArrowDown', f.input);
+      press('Enter', f.input);
+      expect(f.navigate).toHaveBeenCalledWith('/producto/whey-1/');
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('after a click chooses a result', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      const result =
+        f.root.querySelector<HTMLAnchorElement>('[role="option"] a');
+      result?.addEventListener('click', (event) => event.preventDefault());
+      result?.click();
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('after the link to all the results is followed', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      const viewAll = f.root.querySelector<HTMLAnchorElement>(
+        '[data-search-view-all]',
+      );
+      viewAll?.addEventListener('click', (event) => event.preventDefault());
+      viewAll?.click();
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    const linkIn = (root: HTMLElement, selector: string): HTMLAnchorElement => {
+      const found = root.querySelector<HTMLAnchorElement>(selector);
+      if (found === null) throw new Error(`missing ${selector}`);
+      return found;
+    };
+
+    it('after a middle click on a result, which the browser opens in a background tab', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      const event = new MouseEvent('auxclick', {
+        button: 1,
+        bubbles: true,
+        cancelable: true,
+      });
+      linkIn(f.root, '[role="option"] a').dispatchEvent(event);
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+      expect(event.defaultPrevented).toBe(false);
+      expect(f.navigate).not.toHaveBeenCalled();
+    });
+
+    it('after a middle click on the link to all the results, which the browser opens', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      const event = new MouseEvent('auxclick', {
+        button: 1,
+        bubbles: true,
+        cancelable: true,
+      });
+      linkIn(f.root, '[data-search-view-all]').dispatchEvent(event);
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+      expect(event.defaultPrevented).toBe(false);
+      expect(f.navigate).not.toHaveBeenCalled();
+    });
+
+    it.each(['ctrlKey', 'metaKey'] as const)(
+      'after a click with %s on a result, which the browser opens',
+      async (modifier) => {
+        const f = await open();
+        typeInto(f.input, 'whey');
+        await settle();
+        const init: MouseEventInit = {
+          bubbles: true,
+          cancelable: true,
+          [modifier]: true,
+        };
+        const event = new MouseEvent('click', init);
+        linkIn(f.root, '[role="option"] a').dispatchEvent(event);
+        expect(f.box.isOpen()).toBe(false);
+        expect(f.input.getAttribute('aria-expanded')).toBe('false');
+        expect(event.defaultPrevented).toBe(false);
+        expect(f.navigate).not.toHaveBeenCalled();
+      },
+    );
+
+    it('keeps the popover open on a right click, which only opens the menu', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      for (const selector of ['[role="option"] a', '[data-search-view-all]']) {
+        const event = new MouseEvent('auxclick', {
+          button: 2,
+          bubbles: true,
+          cancelable: true,
+        });
+        linkIn(f.root, selector).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(f.box.isOpen()).toBe(true);
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      expect(f.navigate).not.toHaveBeenCalled();
+    });
+
+    it('after the page is left for the back/forward cache', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      pageEvent('pagehide');
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('after a page comes back from the back/forward cache', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      pageEvent('pageshow', true);
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('stays "true" on a pageshow of a page that was loaded again', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      pageEvent('pageshow', false);
+      expect(f.box.isOpen()).toBe(true);
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+    });
+  },
+);

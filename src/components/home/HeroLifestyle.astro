@@ -3,7 +3,12 @@
  * Top banner of the home page, the lifestyle variant: a full-width photo with the headline on its
  * calm left side. From the laptop width up a product card sits on the photo; on the phone the
  * photo is a band across the top, its face clear of any scrim, and the bottom of the band fades
- * into the dark ground where the copy starts. The card is hidden on the phone.
+ * into the dark ground where the copy starts. The card is hidden on the phone. On the phone the copy
+ * closes up so the next section shows its first line at the foot of a 740 px screen: the lead is 15 px
+ * on 22 px and runs three lines, the copy's gaps and bottom padding are smaller, and the heading sits
+ * closer to its eyebrow. The list leaves 64 px under each section; on the phone this hero gives back
+ * 28 px of it, so the next section starts 36 px below the hero. Only this hero changes the shared
+ * spacing, so the heading component keeps its defaults.
  */
 import { Image } from 'astro:assets';
 import type { SectionProps } from '../../lib/pages/sections';
@@ -31,7 +36,7 @@ const productImage = product?.images[0];
 const productMeta = product && cardMeta(product, (await getSettings('product-card')).counts);
 ---
 
-<section id={copy.anchor} class="page-container scroll-mt-24 pt-4 md:pt-8 [--hero-band:200px]">
+<section id={copy.anchor} class="page-container scroll-mt-24 pt-4 md:pt-8 max-md:-mb-7 [--hero-band:200px]">
   <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
     {
       photo && copy.image && (
@@ -43,7 +48,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
             sizes="(min-width: 1216px) 1216px, 900px"
             loading="eager"
             fetchpriority="high"
-            class="motion-lifestyle-photo absolute left-0 top-0 h-[calc(var(--hero-band)*1.8)] w-full object-cover object-[77%_top] md:size-full md:object-[72%_top]"
+            class="absolute left-0 top-0 h-[calc(var(--hero-band)*1.8)] w-full object-cover object-[77%_top] md:size-full md:object-[72%_top]"
           />
         </div>
       )
@@ -58,14 +63,15 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       class="absolute inset-x-0 top-0 -z-10 h-[calc(var(--hero-band)+3px)] bg-gradient-to-b from-transparent from-[calc(var(--hero-band)*0.7)] to-surface-inverse to-[length:var(--hero-band)] md:hidden"
     />
 
-    <div data-reveal-group class="relative flex flex-col justify-end gap-3 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+    <div class="relative flex flex-col justify-end gap-2 px-6 pb-4 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+      {/* On phones the heading block is tighter than the shared defaults: the headline sits 8 px under the eyebrow, the lead 12 px under the headline, and the lead is 15 px on 22 px. */}
       <SectionHeading
         level="h1"
         inverse
         eyebrow={copy.eyebrow}
         title={copy.headline}
         lead={copy.lead}
-        class="max-w-[560px]"
+        class="max-w-[560px] max-md:[&_h1]:mt-2 max-md:[&_p:last-child]:mt-3 max-md:[&_p:last-child]:text-[15px] max-md:[&_p:last-child]:leading-[22px]"
       />
       <div class="flex flex-wrap gap-2 md:gap-3">
         {/* The phone uses the md button size so both buttons fit above the fold; md and up keep lg. */}
@@ -74,23 +80,22 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
           {copy.whatsappButtonLabel}
         </Button>
       </div>
+      {/* On phones the chips are one line of small text under the buttons, joined by a dot; from md they stay pills. */}
       <ul class="flex flex-wrap gap-2">
         {
           copy.chips.map((chip, index) => (
-            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse">
-              <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse max-md:h-auto max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:content-['·'] max-md:last:after:content-none">
+              <Icon name={index === 0 ? 'truck' : 'check'} size={16} class="max-md:hidden" />
               {fillStore(chip, values)}
             </li>
           ))
         }
       </ul>
     </div>
-    {/* Placed after the copy, so its reveal comes last in the sequence. */}
     {
       product && (
         <a
           href={routes.product(product.handle)}
-          data-reveal
           class="absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
         >
           <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">

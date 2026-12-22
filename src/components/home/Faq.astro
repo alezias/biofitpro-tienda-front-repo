@@ -1,7 +1,8 @@
 ---
 /**
  * Preguntas frecuentes: the questions in <details>, the first one open, and a button that opens
- * WhatsApp with the question. Its id is the section's anchor in home.yaml; the footer links to it.
+ * WhatsApp with the question. Its id is the section's anchor in home.yaml; each question's id is
+ * its own anchor, and a link to one opens it (src/lib/ui/faq-links.ts). The footer links to some.
  */
 import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import type { SectionProps } from '../../lib/pages/sections';
@@ -22,17 +23,17 @@ const askHref = whatsappPhone(whatsapp.phone)
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-    <div data-reveal class="flex flex-col items-start gap-8">
+    <div class="flex flex-col items-start gap-8">
       <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={fillStore(copy.lead, values)} />
       <Button variant="secondary" icon="whatsapp" href={askHref} disabled={!askHref}>
         {copy.askLabel}
       </Button>
     </div>
-    <ul data-reveal-group class="divide-y divide-line border-y border-line">
+    <ul class="divide-y divide-line border-y border-line">
       {
         copy.items.map((item, index) => (
           <li>
-            <details class="faq-details group" open={index === 0}>
+            <details id={item.anchor} class="faq-details group scroll-mt-24" open={index === 0}>
               <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-[17px] font-bold leading-6 text-ink focus-visible:outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <span class="faq-plus inline-flex shrink-0 text-primary">
@@ -47,3 +48,9 @@ const askHref = whatsappPhone(whatsapp.phone)
     </ul>
   </div>
 </section>
+
+<script>
+  import { initFaqLinks } from '../../lib/ui/faq-links';
+
+  initFaqLinks();
+</script>

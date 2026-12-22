@@ -25,6 +25,7 @@ import {
 import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
 import { fill } from '../text';
+import { barScrollEnv, scrollBarUnderHeader } from './bar-scroll';
 
 /** The copy the panel script needs, written by the component into a data attribute. */
 export interface SearchPanelCopy {
@@ -557,6 +558,15 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     for (const listener of listeners) listener({ open: opened, restoreFocus });
   };
 
+  /**
+   * Writes the field's aria-expanded from the open state. It is the only writer: open and close call
+   * it, so every way of closing (Esc, a press or focus outside, a chosen result, leaving the page)
+   * reads as closed.
+   */
+  const setExpanded = (expanded: boolean): void => {
+    input.setAttribute('aria-expanded', String(expanded));
+  };
+
   const setActive = (position: number): void => {
     active = position;
     Array.from(list.children).forEach((option, at) => {
@@ -581,7 +591,6 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     sections.results.hidden = view.kind !== 'results';
     sections.empty.hidden = view.kind !== 'empty';
     clear.hidden = input.value === '';
-    input.setAttribute('aria-expanded', String(view.kind === 'results'));
     if (view.kind === 'hint') {
       sections.hint.textContent = minCharsMessage(copy, minChars);
     }
@@ -627,6 +636,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
   const open = (): void => {
     if (opened) return;
     opened = true;
+    setExpanded(true);
     surface.hidden = false;
     notify(false);
     void ensureIndex();
@@ -637,6 +647,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
   const close = (restoreFocus = false): void => {
     if (!opened) return;
     opened = false;
+    setExpanded(false);
     surface.hidden = true;
     clearTimeout(announceTimer);
     live.textContent = '';
@@ -665,6 +676,15 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     };
     input.addEventListener('focus', openOnField, { signal });
     input.addEventListener('click', openOnField, { signal });
+    input.addEventListener(
+      'focus',
+      () => {
+        const header = document.getElementById('site-header');
+        if (header === null || refocusing) return;
+        scrollBarUnderHeader(root, header, barScrollEnv(input));
+      },
+      { signal },
+    );
     closeOnLeave([root], { isOpen: () => opened, close }, signal);
   }
 
@@ -686,13 +706,41 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
         if (target === null) return;
         event.preventDefault();
         reporter.flush();
+        close(false);
         navigate(target);
       }
     },
     { signal },
   );
 
-  viewAll.addEventListener('click', reporter.flush, { signal });
+  // The browser opens a followed link itself, so these listeners only close the popover and never
+  // prevent the default. A middle click sends `auxclick` with button 1 and no `click`; a click with
+  // Ctrl or Meta sends `click`. A right click (button 2) only opens the menu, so it keeps the popover.
+  const chooseResult = (event: MouseEvent): void => {
+    if (event.target instanceof Element && event.target.closest('a') !== null) {
+      close(false);
+    }
+  };
+  const chooseAll = (): void => {
+    reporter.flush();
+    close(false);
+  };
+  list.addEventListener('click', chooseResult, { signal });
+  list.addEventListener(
+    'auxclick',
+    (event) => {
+      if (event.button === 1) chooseResult(event);
+    },
+    { signal },
+  );
+  viewAll.addEventListener('click', chooseAll, { signal });
+  viewAll.addEventListener(
+    'auxclick',
+    (event) => {
+      if (event.button === 1) chooseAll();
+    },
+    { signal },
+  );
 
   clear.addEventListener(
     'click',
@@ -728,6 +776,17 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
       } else {
         close(true);
       }
+    },
+    { signal },
+  );
+
+  // Closed when the page is left for the back/forward cache, so the stored page never shows the
+  // results, and again when a page comes back from it. Closing with restoreFocus false moves no focus.
+  window.addEventListener('pagehide', () => close(false), { signal });
+  window.addEventListener(
+    'pageshow',
+    (event) => {
+      if (event.persisted) close(false);
     },
     { signal },
   );

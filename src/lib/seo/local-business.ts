@@ -19,18 +19,23 @@ interface LocalBusinessJsonLd extends JsonLdDocument {
     addressCountry?: string;
   };
   openingHours?: string;
+  geo?: {
+    '@type': 'GeoCoordinates';
+    latitude: number;
+    longitude: number;
+  };
   sameAs?: string[];
 }
 
 interface LocalBusinessInput {
   /** The store name (`site.name`). */
   name: string;
-  /** The store's settings: the address, the opening hours line and the social profiles. */
+  /** The store's settings: the address, the opening hours line, the map location and the social profiles. */
   store: Pick<
     Settings<'store'>,
     'address' | 'city' | 'hours' | 'instagram' | 'tiktok'
   > &
-    Partial<Pick<Settings<'store'>, 'locality' | 'countryCode'>>;
+    Partial<Pick<Settings<'store'>, 'locality' | 'countryCode' | 'location'>>;
   /** The business phone (`store.phone`, not the WhatsApp order number), digits only, country code first. Empty or omitted: no phone. */
   phone?: string;
   /** The site's address: the business URL. */
@@ -92,7 +97,8 @@ export function openingHoursText(line: string): string | undefined {
 
 /**
  * The JSON-LD of the store. The name and the site address are always there; the logo, the phone, the
- * address, the opening hours and the social profiles appear only when the settings have them.
+ * address, the map coordinates (`geo`), the opening hours and the social profiles appear only when the
+ * settings have them.
  */
 export function localBusinessJsonLd(
   input: LocalBusinessInput,
@@ -113,6 +119,13 @@ export function localBusinessJsonLd(
     if (store.address) data.address.streetAddress = store.address;
     if (locality) data.address.addressLocality = locality;
     if (store.countryCode) data.address.addressCountry = store.countryCode;
+  }
+  if (store.location) {
+    data.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: store.location.lat,
+      longitude: store.location.lng,
+    };
   }
   const hours = openingHoursText(store.hours);
   if (hours) data.openingHours = hours;

@@ -1,5 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONTACT_MAP_ANCHOR, routes } from '../../lib/routes';
 import { storeMapUrl } from '../../lib/site/links';
 import AboutBrands from '../about/AboutBrands.astro';
@@ -21,6 +21,10 @@ const STORE = {
   healthDisclaimer: 'Aviso',
   mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1',
 };
+
+/** The store the mocked settings return: a test sets a location on it for the map tests that need one. */
+let mockStore: typeof STORE & { location?: { lat: number; lng: number } } =
+  STORE;
 
 const FOOTER = {
   kind: 'footer',
@@ -44,7 +48,7 @@ const FOOTER = {
 
 vi.mock('../../lib/settings', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/settings')>()),
-  getStore: async () => STORE,
+  getStore: async () => mockStore,
   getWhatsApp: async () => ({
     phone: '593999999999',
     greetingTemplate: 'Hola',
@@ -63,6 +67,11 @@ vi.mock('../../lib/settings', async (importOriginal) => ({
 
 vi.mock('../../lib/commerce', () => ({
   commerce: { listCollections: async () => [] },
+}));
+
+// The footer reads the home page's questions; this file has no home page to read.
+vi.mock('../../lib/pages', () => ({
+  getPage: async () => ({ sections: [] }),
 }));
 
 const MAP_COPY = {
@@ -108,12 +117,11 @@ describe('the map anchor', () => {
     );
   });
 
-  it('is on a section that is not a reveal target, and clears the sticky header', async () => {
+  it('is on a section that clears the sticky header', async () => {
     const section = openingTag(
       await render(ContactMap, { copy: MAP_COPY }),
       /^<section /,
     );
-    expect(section).not.toContain('data-reveal');
     expect(section).toContain('scroll-mt-24');
   });
 
@@ -166,6 +174,25 @@ describe('the bottom padding', () => {
   });
 });
 
+describe('the map frame', () => {
+  it('is 300 px high on a phone and 360 px from sm up', async () => {
+    const html = await render(ContactMap, { copy: MAP_COPY });
+    const frame = openingTag(html, /class="relative h-\[300px\]/);
+    expect(frame).toContain('h-[300px]');
+    expect(frame).toContain('sm:h-[360px]');
+    expect(frame).not.toContain('280px');
+  });
+
+  it('loads the embed link of the store settings, lazily', async () => {
+    const iframe = openingTag(
+      await render(ContactMap, { copy: MAP_COPY }),
+      /^<iframe /,
+    );
+    expect(iframe).toContain(`src="${STORE.mapEmbedUrl}"`);
+    expect(iframe).toContain('loading="lazy"');
+  });
+});
+
 describe('the directions button', () => {
   it('opens the Google Maps search for the address in a new tab, outside the map frame', async () => {
     const html = await render(ContactMap, { copy: MAP_COPY });
@@ -183,6 +210,42 @@ describe('the directions button', () => {
     const html = await render(ContactMap, { copy: MAP_COPY });
     expect(html).toContain(
       'Cómo llegar<span class="sr-only"> (abre pestaña)</span>',
+    );
+  });
+});
+
+describe('the map location', () => {
+  const LOCATION = { lat: -0.123863052834484, lng: -78.50218741618566 };
+
+  afterEach(() => {
+    mockStore = STORE;
+  });
+
+  it('puts the embed pin on the coordinates when the store has a location', async () => {
+    mockStore = { ...STORE, location: LOCATION };
+    const iframe = openingTag(
+      await render(ContactMap, { copy: MAP_COPY }),
+      /^<iframe /,
+    );
+    expect(iframe).toContain(
+      `src="https://www.google.com/maps?q=-0.123863052834484,-78.50218741618566&output=embed"`.replaceAll(
+        '&',
+        '&amp;',
+      ),
+    );
+  });
+
+  it('points the directions button at the coordinates when the store has a location', async () => {
+    mockStore = { ...STORE, location: LOCATION };
+    const link = openingTag(
+      await render(ContactMap, { copy: MAP_COPY }),
+      /^<a /,
+    );
+    expect(link).toContain(
+      `href="https://www.google.com/maps/dir/?api=1&destination=-0.123863052834484,-78.50218741618566"`.replaceAll(
+        '&',
+        '&amp;',
+      ),
     );
   });
 });

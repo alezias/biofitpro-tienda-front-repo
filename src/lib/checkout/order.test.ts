@@ -45,6 +45,7 @@ const whatsapp = (): WhatsAppBrowserSettings => ({
   shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
   shippingPendingNote: 'Envío: se confirma por WhatsApp',
   contactTemplate: 'Contacto',
+  contactTemplateNoName: 'Contacto sin nombre',
   offersTemplate: 'Ofertas',
   footer: '¡Gracias!',
   missingPhoneMessage: 'Sin número.',

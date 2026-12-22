@@ -50,6 +50,13 @@ interface DrawerOptions {
   openClass: string;
   /** The control that takes focus on open; the first focusable one in the panel when omitted. */
   initialFocus?: HTMLElement | null;
+  /**
+   * Closes the drawer when the page is left for the browser's back/forward cache (`pagehide`), so
+   * the stored page is closed, and when a page comes back from it (`pageshow` with `persisted`).
+   * That close is instant and moves no focus. Off by default: a drawer whose open state should
+   * survive leaving the page keeps it.
+   */
+  closeOnLeave?: boolean;
 }
 
 export interface Drawer {
@@ -69,6 +76,7 @@ export function createDrawer(options: DrawerOptions): Drawer {
     trigger = null,
     openClass,
     initialFocus = null,
+    closeOnLeave = false,
   } = options;
   let returnFocus: HTMLElement | null = null;
   // The parts of the page this drawer made inert, so closing gives back exactly those.
@@ -116,6 +124,29 @@ export function createDrawer(options: DrawerOptions): Drawer {
     (trigger ?? returnFocus)?.focus();
   }
 
+  /**
+   * Closes the drawer at once, without a transition and without moving focus. The transitions are
+   * switched off while the closed state is applied, so the panel does not animate out. The page
+   * uses it when it is left for the back/forward cache: the stored page must show the drawer closed.
+   */
+  function dismiss(): void {
+    if (!isOpen()) return;
+    const parts: HTMLElement[] = backdrop ? [panel, backdrop] : [panel];
+    const transitions = new Map<HTMLElement, string>(
+      parts.map((part): [HTMLElement, string] => [part, part.style.transition]),
+    );
+    for (const part of parts) part.style.transition = 'none';
+    document.body.classList.remove(openClass);
+    panel.setAttribute('inert', '');
+    restoreRest();
+    trigger?.setAttribute('aria-expanded', 'false');
+    // Reading the layout applies the closed state now, while the transitions are still off.
+    panel.getBoundingClientRect();
+    for (const [part, transition] of transitions) {
+      part.style.transition = transition;
+    }
+  }
+
   function onKeydown(event: KeyboardEvent): void {
     if (!isOpen()) return;
     if (event.key === 'Escape') {
@@ -143,6 +174,12 @@ export function createDrawer(options: DrawerOptions): Drawer {
   trigger?.addEventListener('click', open);
   backdrop?.addEventListener('click', close);
   document.addEventListener('keydown', onKeydown);
+  if (closeOnLeave) {
+    window.addEventListener('pagehide', dismiss);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) dismiss();
+    });
+  }
 
   return { open, close, isOpen };
 }

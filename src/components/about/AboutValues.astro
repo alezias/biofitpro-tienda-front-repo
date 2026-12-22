@@ -14,18 +14,16 @@ const { eyebrow, title, values } = Astro.props;
 ---
 
 <section class="page-container pt-14 sm:pt-20">
-  <div data-reveal>
-    <SectionHeading eyebrow={eyebrow} title={title} />
-  </div>
-  <ul data-reveal-group class:list={['mt-8 grid gap-4 sm:grid-cols-2', columnClasses(values.length, 2, 4)]}>
+  <SectionHeading eyebrow={eyebrow} title={title} />
+  <ul class:list={['mt-8 grid grid-cols-2 gap-3 sm:gap-4', columnClasses(values.length, 2, 4)]}>
     {
       values.map((value) => (
-        <li class="rounded-card border border-line bg-surface-raised p-6">
-          <span class="flex size-11 items-center justify-center rounded-md bg-primary-soft text-primary">
-            <Icon name={value.icon} size={22} />
+        <li class="rounded-card border border-line bg-surface-raised p-4 sm:p-6">
+          <span class="flex size-9 items-center justify-center rounded-md bg-primary-soft text-primary sm:size-11">
+            <Icon name={value.icon} size={22} class="size-[18px] sm:size-[22px]" />
           </span>
-          <h3 class="mt-5 text-[17px] font-bold text-ink">{value.title}</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-ink-muted">{value.text}</p>
+          <h3 class="mt-3 text-[15px] font-bold text-ink sm:mt-5 sm:text-[17px]">{value.title}</h3>
+          <p class="mt-2 text-[13px] leading-snug text-ink-muted sm:text-[15px] sm:leading-relaxed">{value.text}</p>
         </li>
       ))
     }

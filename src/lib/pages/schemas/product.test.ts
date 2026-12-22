@@ -3,7 +3,6 @@ import { undescribedFields } from '../shared';
 import { productSchema } from './product';
 
 const makeProduct = () => ({
-  metaSuffix: ' — Tienda',
   breadcrumbLabel: 'Ruta',
   breadcrumbHome: 'Inicio',
   breadcrumbShop: 'Tienda',
@@ -18,6 +17,7 @@ const makeProduct = () => ({
   quantityIncrease: 'Sumar uno',
   addToCart: 'Agregar',
   orderWhatsapp: 'Pedir',
+  mobileBar: 'labeled',
   freeShippingBadge: 'Envío gratis desde {threshold}',
   imageZoom: true,
   zoomInLabel: 'Ampliar foto',
@@ -30,7 +30,6 @@ const makeProduct = () => ({
 });
 
 const REQUIRED_TEXT = [
-  'metaSuffix',
   'breadcrumbLabel',
   'breadcrumbHome',
   'breadcrumbShop',
@@ -75,6 +74,25 @@ describe('productSchema', () => {
   it('refuses a flag that is not a yes/no', () => {
     expect(
       productSchema().safeParse({ ...makeProduct(), imageZoom: 'no' }).success,
+    ).toBe(false);
+  });
+
+  it('draws the compact bar when the style is missing', () => {
+    const file: Record<string, unknown> = { ...makeProduct() };
+    delete file.mobileBar;
+    expect(productSchema().parse(file).mobileBar).toBe('compact');
+  });
+
+  it.each(['labeled', 'compact'])('accepts the %s bar', (mobileBar) => {
+    expect(
+      productSchema().parse({ ...makeProduct(), mobileBar }).mobileBar,
+    ).toBe(mobileBar);
+  });
+
+  it('refuses a bar style outside the two', () => {
+    expect(
+      productSchema().safeParse({ ...makeProduct(), mobileBar: 'floating' })
+        .success,
     ).toBe(false);
   });
 

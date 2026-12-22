@@ -29,9 +29,9 @@ const productImage = product?.images[0];
 const productMeta = product && cardMeta(product, (await getSettings('product-card')).counts);
 ---
 
-<section id={copy.anchor} class="page-container scroll-mt-24 pt-6 md:pt-8">
+<section id={copy.anchor} class="page-container scroll-mt-24 pt-6 md:pt-8 max-md:-mb-7">
   <div class="grid gap-6 overflow-hidden rounded-[28px] bg-surface-sage px-6 pb-7 pt-9 md:grid-cols-[1.05fr_1fr] md:items-center md:rounded-[40px] md:px-16 md:py-[72px]">
-    <div data-reveal-group class="flex flex-col gap-7">
+    <div class="flex flex-col gap-7">
       <SectionHeading
         level="h1"
         eyebrow={copy.eyebrow}
@@ -45,11 +45,12 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
           {copy.whatsappButtonLabel}
         </Button>
       </div>
+      {/* On phones the chips are one line of small text under the buttons, joined by a dot; from md they stay pills. */}
       <ul class="flex flex-wrap gap-2">
         {
           copy.chips.map((chip, index) => (
-            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-line bg-surface-raised px-3.5 text-[13px] font-semibold text-ink">
-              <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-line bg-surface-raised px-3.5 text-[13px] font-semibold text-ink max-md:h-auto max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:content-['·'] max-md:last:after:content-none">
+              <Icon name={index === 0 ? 'truck' : 'check'} size={16} class="max-md:hidden" />
               {fillStore(chip, values)}
             </li>
           ))
@@ -73,9 +74,8 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
                 loading="eager"
                 fetchpriority={index === 0 ? 'high' : 'auto'}
                 sizes="(min-width: 768px) 420px, 290px"
-                style={`--hero-delay: ${index * 80}ms`}
                 class:list={[
-                  'motion-hero-item absolute drop-shadow-packshot',
+                  'absolute drop-shadow-packshot',
                   index === 0
                     ? 'left-1/2 top-[70px] z-[2] h-auto w-[290px] -translate-x-1/2 md:left-auto md:right-9 md:top-[116px] md:w-[420px] md:translate-x-0'
                     : 'right-0 top-[130px] z-[3] h-[130px] w-auto md:-right-1 md:top-[206px] md:h-[206px]',
@@ -89,7 +89,6 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         product && (
           <a
             href={routes.product(product.handle)}
-            data-reveal
             class="absolute inset-x-0 bottom-0 z-[4] flex items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:inset-x-auto md:bottom-2 md:left-0 md:w-[360px] md:p-3 md:pr-4"
           >
             <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">

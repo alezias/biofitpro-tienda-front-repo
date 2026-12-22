@@ -10,10 +10,9 @@ import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from '../../lib/routes';
-import { fillStore, getStore, getStoreValues } from '../../lib/settings';
+import { getStore } from '../../lib/settings';
 
 const T = await getPage('collection');
-const values = await getStoreValues();
 
 export async function getStaticPaths() {
   const collections = await commerce.listCollections();
@@ -45,8 +44,8 @@ const active = combos
   : { kind: 'category' as const, handle: collection.handle };
 ---
 
-<Layout motion="quick" title={`${collection.title}${fillStore(T.metaSuffix, values)}`} description={collection.description}>
-  <section class="page-container pt-5 md:pt-6">
+<Layout title={collection.title} description={collection.description}>
+  <section class="page-container pt-4">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}
       phoneTrail
@@ -57,14 +56,14 @@ const active = combos
       ]}
     />
     <CategoryHeader
-      class="mt-5"
+      class="mt-4"
       title={collection.title}
       description={collection.description}
       badge={badge}
     >
       <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
     </CategoryHeader>
-    <div class="mt-6">
+    <div class="mt-4">
       <CategoryChips
         categories={categories}
         labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
@@ -74,7 +73,7 @@ const active = combos
     </div>
   </section>
 
-  <section class="page-container pb-12 pt-6 sm:pb-20">
+  <section class="page-container pb-12 pt-4 sm:pb-20">
     <ProductListing products={products} copy={T} />
   </section>
 </Layout>

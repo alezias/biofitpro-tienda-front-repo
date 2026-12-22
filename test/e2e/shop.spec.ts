@@ -1,4 +1,6 @@
-// The shop: "Ver más productos" adds a page of cards, and a category chip opens its category.
+// The shop: "Ver más productos" adds a page of cards, a category chip opens its category, and the inline
+// search bar stays clear of the header on a phone when its field takes focus.
+import type { Page } from '@playwright/test';
 import { categories, collectionCopy, fill, products } from './support/content';
 import { expect, test } from './support/fixtures';
 
@@ -59,4 +61,77 @@ test('a category chip opens its category', async ({ page }) => {
       ),
     ),
   ).toBeVisible();
+});
+
+/** What the page reports about the header, the visual viewport and the inline search bar. */
+interface BarState {
+  readonly headerTop: number;
+  readonly headerHeight: number;
+  readonly barTop: number;
+  readonly pan: number;
+}
+
+/** Reads the header's and the bar's tops in the layout viewport, and how far the visual viewport is panned. */
+async function readBarState(page: Page): Promise<BarState> {
+  return page.evaluate(() => {
+    const header = document
+      .getElementById('site-header')
+      ?.getBoundingClientRect();
+    const bar = document
+      .querySelector('[role="search"]')
+      ?.getBoundingClientRect();
+    if (!header || !bar)
+      throw new Error('The header or the search bar is missing');
+    return {
+      headerTop: header.top,
+      headerHeight: header.height,
+      barTop: bar.top,
+      pan: window.visualViewport?.offsetTop ?? 0,
+    };
+  });
+}
+
+test.describe('the inline search bar on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 664 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  // Headless Chromium has no on-screen keyboard, so it cannot pan the visual viewport the way a phone does.
+  // These check where the bar and the header end up; the phone check by hand is the gate for the keyboard.
+  for (const scrollY of [0, 150, 400]) {
+    test(`tapping its field from ${scrollY} px down puts the bar 8 px under an intact header`, async ({
+      page,
+    }) => {
+      await page.goto('/tienda/');
+      await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+      const field = page.getByRole('search').getByRole('combobox');
+      await field.tap();
+      await expect(field).toBeFocused();
+      await expect
+        .poll(async () => {
+          const s = await readBarState(page);
+          return Math.abs(s.barTop - (s.headerHeight + 8)) <= 4;
+        })
+        .toBe(true);
+      const state = await readBarState(page);
+      expect(state.headerTop).toBe(0);
+      expect(state.pan).toBe(0);
+    });
+  }
+});
+
+test.describe('the inline search bar on a large screen', () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test('focusing its field does not move the page', async ({ page }) => {
+    await page.goto('/tienda/');
+    const bar = page.getByRole('search');
+    const before = await bar.boundingBox();
+    await bar.getByRole('combobox').click();
+    await expect(bar.getByRole('combobox')).toBeFocused();
+    expect(await bar.boundingBox()).toEqual(before);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
 });

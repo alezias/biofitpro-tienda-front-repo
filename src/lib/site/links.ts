@@ -23,19 +23,53 @@ export function navLinks(header: Settings<'header'>): SiteLink[] {
 }
 
 /**
- * The map link of the store's address: a Google Maps search for the street address and the city,
- * from the settings. The map embed on the contact page is an iframe source, not a place to link to.
+ * The map embed of the store: the pin on its coordinates when the settings give a location, else the
+ * embed link the settings hold. The embed needs no key. Pure: the component passes the settings.
  */
-export function storeMapUrl(address: string, city: string): string {
+export function storeMapEmbedUrl(
+  location: Settings<'store'>['location'],
+  fallback: string,
+): string {
+  return location
+    ? `https://www.google.com/maps?q=${location.lat},${location.lng}&output=embed`
+    : fallback;
+}
+
+/**
+ * The "Cómo llegar" link: directions to the store's coordinates when the settings give a location, else
+ * a Google Maps search for the street address and the city. The map embed on the contact page is an
+ * iframe source, not a place to link to.
+ */
+export function storeMapUrl(
+  address: string,
+  city: string,
+  location?: Settings<'store'>['location'],
+): string {
+  if (location)
+    return `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lng}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, ${city}`)}`;
 }
 
-/** The "Ayuda" column of the footer. Payment and shipping answers are in the home page's questions. */
-export function footerHelpLinks(footer: Settings<'footer'>): SiteLink[] {
+/** The anchor of the home page question about payments, as home.yaml names it. */
+const PAYMENT_QUESTION_ANCHOR = 'faq-pagos';
+
+/** The anchor of the home page question about shipping costs, as home.yaml names it. */
+const SHIPPING_QUESTION_ANCHOR = 'faq-envios';
+
+/**
+ * The "Ayuda" column of the footer. The payment and shipping links open their question on the home page
+ * when `questionAnchors` (the anchors of the shown questions) has it, else they go to the questions section.
+ */
+export function footerHelpLinks(
+  footer: Settings<'footer'>,
+  questionAnchors: ReadonlySet<string> = new Set(),
+): SiteLink[] {
+  const question = (anchor: string): string =>
+    questionAnchors.has(anchor) ? `${routes.home()}#${anchor}` : routes.faq();
   return [
     { label: footer.help.faq, href: routes.faq() },
-    { label: footer.help.payment, href: routes.faq() },
-    { label: footer.help.shipping, href: routes.faq() },
+    { label: footer.help.payment, href: question(PAYMENT_QUESTION_ANCHOR) },
+    { label: footer.help.shipping, href: question(SHIPPING_QUESTION_ANCHOR) },
     { label: footer.help.about, href: routes.about() },
   ];
 }

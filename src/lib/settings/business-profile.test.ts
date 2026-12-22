@@ -75,6 +75,7 @@ interface StoreFile {
   instagram: { url: string };
   linktree: string;
   reviewUrl?: string;
+  location?: { lat: number; lng: number };
 }
 
 /** The values to keep out of source files, from the settings files as they are now. */
@@ -90,6 +91,15 @@ function guardedValues(
     { label: 'the address', text: store.address },
     { label: 'the opening hours', text: store.hours },
     { label: 'the map link', text: store.mapEmbedUrl },
+    ...(store.location
+      ? [
+          { label: 'the map pin (latitude)', text: String(store.location.lat) },
+          {
+            label: 'the map pin (longitude)',
+            text: String(store.location.lng),
+          },
+        ]
+      : []),
     { label: 'the TikTok link', text: store.tiktok.url },
     { label: 'the Instagram link', text: store.instagram.url },
     { label: 'the Linktree link', text: store.linktree },
@@ -244,6 +254,18 @@ describe('the guarded values', () => {
     ).toContain('the review link');
   });
 
+  it('adds the map pin in its two coordinates when the store has a location', () => {
+    const labels = guardedValues(
+      {
+        ...store(),
+        location: { lat: -0.123863052834484, lng: -78.50218741618566 },
+      },
+      {},
+    ).map((v) => v.label);
+    expect(labels).toContain('the map pin (latitude)');
+    expect(labels).toContain('the map pin (longitude)');
+  });
+
   it('skips a value shorter than six characters', () => {
     const labels = guardedValues(
       { ...store(), address: '12345', hours: '123456' },
@@ -271,6 +293,14 @@ describe('the business profile in the repository', () => {
 
   it('leaves no phone, address, hours or link typed in a source or public file', () => {
     expect(leaksIn(scannedFiles(), guardedValues(store, whatsapp))).toEqual([]);
+  });
+
+  it('embeds the map by the coordinates of the store, with no key', () => {
+    const url = new URL(store.mapEmbedUrl);
+    expect(url.origin + url.pathname).toBe('https://www.google.com/maps');
+    expect(url.searchParams.get('q')).toMatch(/^-?\d+\.\d+,-?\d+\.\d+$/);
+    expect(url.searchParams.get('output')).toBe('embed');
+    expect([...url.searchParams.keys()].sort()).toEqual(['output', 'q']);
   });
 
   it('holds one phone number in the settings, the store phone, with no WhatsApp override', () => {

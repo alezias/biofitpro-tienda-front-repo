@@ -72,4 +72,85 @@ describe('ContactCards', () => {
       `aria-label="WhatsApp: ${formatPhoneDisplay('593986424406')} (pestaña nueva)"`,
     );
   });
+
+  describe('on a phone', () => {
+    /** The opening tag of the card (the `li`) that holds the given label. */
+    const cardOf = (html: string, label: string): string => {
+      const item = html
+        .split('<li ')
+        .find((part) => part.includes(`>${label}</p>`));
+      if (!item) throw new Error(`no card with the label ${label}`);
+      return item.slice(0, item.indexOf('>'));
+    };
+    const render = async () =>
+      (await AstroContainer.create()).renderToString(ContactCards, {
+        props: { copy: COPY },
+      });
+
+    it('keeps the WhatsApp card full width and first', async () => {
+      const card = cardOf(await render(), 'WhatsApp');
+      expect(card).toContain('max-sm:col-span-2');
+      expect(card).toContain('max-sm:order-1');
+    });
+
+    it('joins phone, hours and address into one card, in that order, with square joints', async () => {
+      const html = await render();
+      const phone = cardOf(html, 'Teléfono');
+      const hours = cardOf(html, 'Horario');
+      const address = cardOf(html, 'Dirección');
+      expect(phone).toContain('max-sm:order-2');
+      expect(hours).toContain('max-sm:order-3');
+      expect(address).toContain('max-sm:order-4');
+      expect(phone).toContain('max-sm:rounded-b-none');
+      expect(phone).not.toContain('max-sm:border-t-0');
+      expect(hours).toContain('max-sm:rounded-none');
+      expect(hours).toContain('max-sm:border-t-0');
+      expect(address).toContain('max-sm:rounded-t-none');
+      expect(address).toContain('max-sm:border-t-0');
+      for (const row of [phone, hours, address]) {
+        expect(row).toContain('max-sm:col-span-2');
+        expect(row).toContain('max-sm:min-h-14');
+      }
+    });
+
+    it('makes TikTok and Instagram two chips that share a row', async () => {
+      const html = await render();
+      for (const label of ['TikTok', 'Instagram']) {
+        const chip = cardOf(html, label);
+        expect(chip).toContain('max-sm:rounded-pill');
+        expect(chip).toContain('max-sm:order-5');
+        expect(chip).not.toContain('max-sm:col-span-2');
+      }
+    });
+
+    it('does not move any card in the page order, so a screen reader and the desktop read the same list', async () => {
+      const html = await render();
+      const at = (label: string) => html.indexOf(`>${label}</p>`);
+      const labels = [
+        'WhatsApp',
+        'Teléfono',
+        'Dirección',
+        'Horario',
+        'TikTok',
+        'Instagram',
+      ];
+      expect(labels.map(at)).toEqual([...labels.map(at)].sort((a, b) => a - b));
+      expect(html.match(/<li /g)).toHaveLength(6);
+    });
+
+    it('leaves the desktop tiles as they were: no card has a tile-level override outside the phone variant', async () => {
+      const html = await render();
+      const classes = [...html.matchAll(/<li class="([^"]*)"/g)].map(
+        (m) => m[1] ?? '',
+      );
+      for (const value of classes) {
+        const desktop = value
+          .split(' ')
+          .filter((c) => !c.startsWith('max-sm:'));
+        expect(desktop).toContain('rounded-card');
+        expect(desktop).toContain('p-5');
+        expect(desktop).toContain('flex-col');
+      }
+    });
+  });
 });

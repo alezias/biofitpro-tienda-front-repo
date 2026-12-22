@@ -24,9 +24,10 @@ const whatsappBrowser = () => ({
   totalTemplate: 'Total: {total}',
   shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
   shippingPendingNote: 'Envío: se confirma por WhatsApp',
-  contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
+  contactTemplate: '¡Hola BioFitPro! Soy {name}. {message}',
+  contactTemplateNoName: '¡Hola BioFitPro! {message}',
   offersTemplate:
-    '¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}',
+    '¡Hola BioFitPro! Quiero recibir ofertas y combos por WhatsApp.',
   footer: '¡Gracias!',
   missingPhoneMessage:
     'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',

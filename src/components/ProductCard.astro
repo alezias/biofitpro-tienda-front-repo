@@ -6,7 +6,7 @@
  */
 import { Image } from 'astro:assets';
 import type { Product } from '../lib/commerce';
-import { getSettings, getStore } from '../lib/settings';
+import { fillStore, getSettings, getStore, getStoreValues } from '../lib/settings';
 import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
 import { cardBadges, cardMeta, hasChoices, priceIsFrom } from '../lib/catalog/card';
@@ -26,19 +26,25 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const T = await getSettings('product-card');
 const store = await getStore();
 const img = product.images[0];
+// A card with no brand shows the brand fallback (the store name by default) in its brand line, so the line keeps
+// its height and the titles of a row line up. The product page and its structured data never use it.
+const brand = product.brand || fillStore(T.brandFallback, await getStoreValues());
 const badges = cardBadges(product, store.freeShippingThreshold);
 const soldOut = badges.includes('agotado');
 const meta = cardMeta(product, T.counts);
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
 // A product with a choice (flavor or option) opens its page; the others add their one variant here.
 const opensProduct = hasChoices(product) && !soldOut;
+// The choice names the kind of variant. Only an option reads as an option; any other kind is a flavor.
+const chooseText = product.variantKind === 'option' ? T.chooseOptionLabel : T.chooseFlavorLabel;
 // Both actions are pills of one size, so the bottom row of every card in a grid row lines up. The
-// pill takes the full width under the price on a narrow card and sits beside it on a wide one.
+// pill takes the full width under the price on a narrow card and sits beside it on a wide one, as wide
+// as its label needs (at least 7 rem).
 const PILL_BASE =
-  'relative z-10 inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-pill border px-4 text-[14px] font-bold leading-5 @[16rem]:w-28 motion-safe:transition motion-safe:duration-200 focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ink-muted';
+  'relative z-10 inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-pill border px-4 text-[14px] font-bold leading-5 @[16rem]:w-auto @[16rem]:min-w-28 motion-safe:transition motion-safe:duration-200 focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ink-muted';
 const ADD_CLASS = `${PILL_BASE} border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover group-hover:border-primary-hover group-hover:bg-primary-hover`;
-const CHOOSE_CLASS = `${PILL_BASE} border-primary bg-primary-soft text-primary-hover hover:bg-primary-tint-strong group-hover:bg-primary-tint-strong`;
-  'relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-on-primary motion-safe:transition motion-safe:duration-200 hover:bg-primary-hover group-hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted';
+// A product with choices has the same filled pill as "Agregar": one kind of main action on every card.
+const CHOOSE_CLASS = ADD_CLASS;
 
 const cartLine = JSON.stringify({
   variantId: firstAvailable?.id ?? product.id,
@@ -47,6 +53,7 @@ const cartLine = JSON.stringify({
   title: product.title,
   // An empty title is the default variant's: the cart and the message show no variant for it.
   variantTitle: firstAvailable?.title ?? '',
+  size: product.size,
   image: img && { src: img.src, alt: img.alt },
   price: product.price,
   quantity: 1,
@@ -96,18 +103,19 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
   </div>
 
   <div class="flex flex-1 flex-col px-2 pb-1 pt-3">
-    <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted" aria-hidden={product.brand ? undefined : 'true'}>{product.brand}</p>
+    <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted" aria-hidden={brand ? undefined : 'true'}>{brand}</p>
     <Heading class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
       <a href={routes.product(product.handle)} data-card-link data-astro-prefetch="hover" class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">{product.title}</a>
     </Heading>
-    {meta && <p class="mt-1 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
+    {meta && <p class="mt-1 line-clamp-2 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
     <div class="mt-auto flex flex-col items-stretch gap-2.5 pt-3 @[16rem]:flex-row @[16rem]:items-center @[16rem]:justify-between">
       <Price value={usd(product.price.amount)} fromLabel={priceIsFrom(product) ? T.fromLabel : undefined} />
       {
         opensProduct ? (
           <a href={routes.product(product.handle)} aria-label={fill(T.ariaChoose, { title: product.title })} class={CHOOSE_CLASS}>
-            {T.chooseLabel}
+            <span class="@[16rem]:hidden">{T.chooseShortLabel}</span>
+            <span class="hidden @[16rem]:inline">{chooseText}</span>
             <Icon name="arrow" size={16} strokeWidth={2.2} />
           </a>
         ) : (

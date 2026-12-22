@@ -16,10 +16,8 @@ const { copy } = Astro.props;
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
-  <div data-reveal>
-    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
-  </div>
-  <ul data-reveal-group class:list={['mt-10 grid gap-5 md:gap-6', columnClasses(copy.items.length, 3, 4)]}>
+  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+  <ul class:list={['mt-10 grid gap-5 md:gap-6', columnClasses(copy.items.length, 3, 4)]}>
     {
       copy.items.map((item) => {
         const photo = item.image && buildImage(item.image.src);

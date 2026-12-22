@@ -6,11 +6,14 @@ import ProductListing from './ProductListing.astro';
 const CARD = {
   kind: 'product-card',
   addLabel: 'Agregar',
-  chooseLabel: 'Ver',
+  chooseFlavorLabel: 'Elegir sabor',
+  chooseOptionLabel: 'Elegir opción',
+  chooseShortLabel: 'Elegir',
   ariaAdd: 'Agregar {title} al carrito',
   ariaChoose: 'Elegir opciones de {title}',
   ariaSoldOut: '{title}: agotado',
   fromLabel: 'Desde',
+  brandFallback: '{store}',
   badges: {
     combo: 'Combo',
     oferta: 'Oferta',
@@ -21,13 +24,24 @@ const CARD = {
     flavor: { one: '{n} sabor', many: '{n} sabores' },
     option: { one: '{n} opción', many: '{n} opciones' },
     product: { one: '{n} producto', many: '{n} productos' },
+    more: '+{n}',
   },
 };
 
-vi.mock('../../lib/settings', () => ({
-  getSettings: async () => CARD,
-  getStore: async () => ({ freeShippingThreshold: 1000 }),
-}));
+vi.mock('../../lib/settings', async () => {
+  const { fillStore } = await import('../../lib/settings/values');
+  return {
+    fillStore,
+    getSettings: async () => CARD,
+    getStore: async () => ({ freeShippingThreshold: 1000 }),
+    getStoreValues: async () => ({
+      store: 'BioFitPro',
+      city: 'Quito, Ecuador',
+      threshold: '$30',
+      surcharge: '6',
+    }),
+  };
+});
 
 const money = (amount: number) => ({ amount, currency: 'USD' });
 
@@ -125,5 +139,23 @@ describe('ProductListing', () => {
     );
     expect(html).toContain('<p data-search-empty-text>Sin resultados</p>');
     expect(html).not.toContain('text-center text-ink-muted">Nada aquí');
+  });
+
+  it('puts the count before the sort menu, on the same row', async () => {
+    const html = await render();
+    expect(html.indexOf('data-listing-count')).toBeLessThan(
+      html.indexOf('<div data-listing-sort-field>'),
+    );
+    expect(html).toContain(
+      '<p data-listing-count aria-live="polite" class="min-w-0 text-sm text-ink-muted sm:text-[15px]">',
+    );
+  });
+
+  it('hides the sort label on a phone, where the menu is a compact control, and shows it from sm', async () => {
+    const html = await render();
+    expect(html).toContain(
+      'class="sr-only text-[15px] font-medium text-ink sm:not-sr-only">',
+    );
+    expect(html).toContain('<select id="listing-sort" data-listing-sort');
   });
 });

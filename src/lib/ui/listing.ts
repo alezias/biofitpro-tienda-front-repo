@@ -101,6 +101,7 @@ export function initListing(
   let handles: string[] | null = null;
   let pages = 1;
 
+  /** Lays the cards out and shows the first page. */
   const render = (): void => {
     const ordered = sortItems(listedItems(cards, handles), mode);
     const shown = visibleCount(pages, perPage, ordered.length);

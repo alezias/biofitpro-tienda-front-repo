@@ -1,6 +1,6 @@
 template: "about"
 meta:
-  title: "Nosotros | {store}"
+  title: "Nosotros"
   description: "Nutrición deportiva y suplementos para entrenar y cuidar tu bienestar en Ecuador."
 story:
   eyebrow: "Nosotros"
@@ -33,3 +33,10 @@ values:
     text: "Productos para entrenar y cuidar tu bienestar."
 brandsEyebrow: "Marcas"
 brandsTitle: "Marcas que *encontrarás* en la tienda"
+brandsMoreLabel: "Ver todas las marcas"
+closing:
+  title: "¿Listo para pedir?"
+  shop:
+    label: "Ver productos"
+    href: "/tienda/"
+  whatsappLabel: "Escríbenos por WhatsApp"

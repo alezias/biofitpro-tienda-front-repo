@@ -80,8 +80,6 @@ function sectionsOfEachType() {
       ...head,
       lead: 'Texto.',
       link,
-      buttonLabel: 'Pedir combo',
-      orderTemplate: 'Pedido de {title}.',
     },
     faq: {
       type: 'faq' as const,
@@ -90,6 +88,7 @@ function sectionsOfEachType() {
       askLabel: 'Preguntar',
       askMessage: 'Tengo una pregunta.',
       items: repeat(3, (index) => ({
+        anchor: `pregunta-${index + 1}`,
         question: `Pregunta ${index + 1}`,
         answer: 'Respuesta.',
       })),
@@ -98,11 +97,8 @@ function sectionsOfEachType() {
       type: 'offers' as const,
       ...head,
       lead: 'Texto.',
-      fieldLabel: 'Tu WhatsApp',
-      placeholder: '09XXXXXXXX',
-      buttonLabel: 'Quiero recibir ofertas',
+      buttonLabel: 'Quiero recibir ofertas por WhatsApp',
       helper: 'Nota.',
-      invalidMessage: 'Número no válido.',
     },
     social: {
       type: 'social' as const,
@@ -174,7 +170,15 @@ function withCount(
   const sections = sectionsOfEachType();
   const items = list(sections);
   const [first] = items;
-  items.splice(0, items.length, ...repeat(count, () => first));
+  items.splice(
+    0,
+    items.length,
+    ...repeat(count, (index) =>
+      name === 'faq'
+        ? { ...(first as object), anchor: `pregunta-${index + 1}` }
+        : first,
+    ),
+  );
   return sections[name];
 }
 
@@ -263,11 +267,74 @@ describe('homeSchema', () => {
     ]);
   });
 
+  it('refuses a question anchor that a section or another question already uses', () => {
+    const { faq } = sectionsOfEachType();
+    expect(
+      issuePaths({
+        meta: {},
+        sections: [
+          {
+            ...faq,
+            anchor: 'preguntas',
+            items: [{ ...faq.items[0], anchor: 'preguntas' }, faq.items[1]],
+          },
+          {
+            ...faq,
+            items: [faq.items[0], { ...faq.items[1], anchor: 'pregunta-1' }],
+          },
+        ],
+      }),
+    ).toEqual(['sections.0.items.0.anchor', 'sections.1.items.1.anchor']);
+  });
+
+  it('refuses a question without an anchor', () => {
+    const { faq } = sectionsOfEachType();
+    const { anchor: _anchor, ...withoutAnchor } = faq.items[0];
+    expect(issuePaths(withSection({ ...faq, items: [withoutAnchor] }))).toEqual(
+      ['sections.0.items.0.anchor'],
+    );
+  });
+
+  it.each([
+    'Preguntas',
+    'con espacio',
+    '-borde',
+    'doble--guion',
+    'fin-',
+    'bajo_guion',
+    'pagó',
+    '',
+  ])('refuses the question anchor "%s"', (anchor) => {
+    const { faq } = sectionsOfEachType();
+    const items = [{ ...faq.items[0], anchor }, faq.items[1], faq.items[2]];
+    expect(issuePaths(withSection({ ...faq, items }))).toEqual([
+      'sections.0.items.0.anchor',
+    ]);
+  });
+
+  it.each(['faq-pagos', 'a-b', 'faq2-demora', '1'])(
+    'accepts the question anchor "%s"',
+    (anchor) => {
+      const { faq } = sectionsOfEachType();
+      const items = [{ ...faq.items[0], anchor }, faq.items[1], faq.items[2]];
+      expect(issuePaths(withSection({ ...faq, items }))).toEqual([]);
+    },
+  );
+
   it('accepts an empty list, a repeated type and any order', () => {
     const { faq, hero } = sectionsOfEachType();
+    const otherQuestions = {
+      ...faq,
+      items: faq.items.map((item, index) => ({
+        ...item,
+        anchor: `otra-${index + 1}`,
+      })),
+    };
 
     expect(issuePaths({ meta: {}, sections: [] })).toEqual([]);
-    expect(issuePaths({ meta: {}, sections: [faq, hero, faq] })).toEqual([]);
+    expect(
+      issuePaths({ meta: {}, sections: [faq, hero, otherQuestions] }),
+    ).toEqual([]);
   });
 
   it('refuses a section of an unknown type', () => {
@@ -623,15 +690,13 @@ describe('the combos section description', () => {
     expect(comboProducts(products as never)).toHaveLength(3);
   });
 
-  it('names {store} in the order message and the question message', () => {
+  it('names {store} in the question message', () => {
     const json = JSON.stringify(z.toJSONSchema(homeSchema(image, 'en')));
-    expect(json).toContain('and {store} with the store name');
     expect(json).toContain('with the question button. Placeholder: {store}.');
   });
 
-  it('names {store} in the Spanish order message and question message', () => {
+  it('names {store} in the Spanish question message', () => {
     const json = JSON.stringify(z.toJSONSchema(homeSchema(image)));
-    expect(json).toContain('Conserva {title}, {price}, {sku} y {store}');
     expect(json).toContain('Conserva {store}: el sitio lo reemplaza');
   });
 });

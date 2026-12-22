@@ -38,13 +38,21 @@ export interface WhatsAppSettings {
   footer: string;
 }
 
+export interface ContactsCopy {
+  cards: { whatsapp: { label: string; prefill: string } };
+  map: { title: string; directions: string };
+}
+
 export interface CartCopy {
   title: string;
   ariaDrawer: string;
   clearLabel: string;
   ariaClear: string;
   ariaClose: string;
+  ariaRemove: string;
   emptyLine1: string;
+  emptyLine2: string;
+  emptyButtonLabel: string;
   checkoutLabel: string;
   continueLabel: string;
   sentTitle: string;
@@ -68,6 +76,7 @@ export interface SearchCopy {
 export interface NavDrawerCopy {
   ariaDrawer: string;
   ariaClose: string;
+  ariaRemove: string;
 }
 
 export interface ProductPageCopy {
@@ -126,6 +135,8 @@ export const whatsapp = (): WhatsAppSettings => {
  * WhatsApp settings' own number (empty when they name none). A spec compares the order link with these, so
  * it does not agree with a broken resolver.
  */
+export const storeHours = (): string =>
+  readYaml<{ hours: string }>(join(CONTENT, 'settings', 'store.yaml')).hours;
 export const storePhone = (): string =>
   readYaml<{ phone: string }>(join(CONTENT, 'settings', 'store.yaml')).phone;
 export const ownWhatsAppPhone = (): string =>
@@ -133,6 +144,27 @@ export const ownWhatsAppPhone = (): string =>
     .phone ?? '';
 export const cartCopy = (): CartCopy =>
   readYaml(join(CONTENT, 'settings', 'cart.yaml'));
+export const contactsCopy = (): ContactsCopy =>
+  readYaml(join(CONTENT, 'pages', 'contacts.yaml'));
+/** The store's map location (the pin of the contact map and the start of the directions), when the settings give one. */
+export const storeLocation = (): { lat: number; lng: number } | undefined =>
+  readYaml<{ location?: { lat: number; lng: number } }>(
+    join(CONTENT, 'settings', 'store.yaml'),
+  ).location;
+/** The map embed link the settings hold, which the page uses when there is no location. */
+export const storeMapEmbedFallback = (): string =>
+  readYaml<{ mapEmbedUrl: string }>(join(CONTENT, 'settings', 'store.yaml'))
+    .mapEmbedUrl;
+/** The text a card shows in its brand line when the product has no brand ("{store}" unless the settings say otherwise). */
+export const brandFallback = (): string =>
+  readYaml<{ brandFallback?: string }>(
+    join(CONTENT, 'settings', 'product-card.yaml'),
+  ).brandFallback ?? '';
+/** The labels of the footer's payment and shipping links, which open their questions on the home page. */
+export const footerHelpCopy = (): { payment: string; shipping: string } =>
+  readYaml<{ help: { payment: string; shipping: string } }>(
+    join(CONTENT, 'settings', 'footer.yaml'),
+  ).help;
 export const headerCopy = (): HeaderCopy =>
   readYaml(join(CONTENT, 'settings', 'header.yaml'));
 export const searchCopy = (): SearchCopy =>
@@ -141,6 +173,9 @@ export const navDrawerCopy = (): NavDrawerCopy =>
   readYaml(join(CONTENT, 'settings', 'nav-drawer.yaml'));
 export const productPageCopy = (): ProductPageCopy =>
   readYaml(join(CONTENT, 'pages', 'product.yaml'));
+export const brandsMoreLabel = (): string =>
+  readYaml<{ brandsMoreLabel: string }>(join(CONTENT, 'pages', 'about.yaml'))
+    .brandsMoreLabel;
 export const collectionCopy = (): CollectionCopy =>
   readYaml(join(CONTENT, 'pages', 'collection.yaml'));
 export const searchPageCopy = (): SearchPageCopy =>
@@ -241,4 +276,21 @@ export function joinMessage(parts: string[]): string {
     .filter((line) => line.trim() !== '')
     .join('\n')
     .trim();
+}
+
+/** The title of the first category tile on Inicio: the first handle of its section in the home page's file, read as a category. */
+export function firstHomeCategoryTitle(): string {
+  const home = readYaml<{ sections: { type: string; handles?: string[] }[] }>(
+    join(CONTENT, 'pages', 'home.yaml'),
+  );
+  const handle = home.sections.find((section) => section.type === 'categories')
+    ?.handles?.[0];
+  const title = categories().find(
+    (category) => category.handle === handle,
+  )?.title;
+  if (!title)
+    throw new Error(
+      'home.yaml has no categories section with a known first handle',
+    );
+  return title;
 }

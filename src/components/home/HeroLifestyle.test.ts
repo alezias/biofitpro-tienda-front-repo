@@ -59,3 +59,89 @@ describe('HeroLifestyle phone band', () => {
     expect(band).not.toContain('bg-surface-inverse');
   });
 });
+
+describe('HeroLifestyle spacing', () => {
+  it('gives back 28 px under itself on phones, so the next section starts 36 px below it', async () => {
+    const html = await render();
+    const section = html.match(/<section\b[^>]*class="([^"]*)"/)?.[1] ?? '';
+    expect(section.split(' ')).toContain('max-md:-mb-7');
+  });
+
+  it('tightens the copy column on phones and leaves its desktop spacing to md', async () => {
+    const copy = classesWith(await render(), 'md:justify-center');
+    expect(copy).toContain('gap-2');
+    expect(copy).toContain('pb-4');
+    expect(copy).toContain('md:gap-7');
+    expect(copy).toContain('md:p-14');
+  });
+
+  it('sets the lead to 15 px on 22 px and the heading block spacing on phones', async () => {
+    // The rendered attribute escapes the ampersand of the selector as &amp;.
+    const heading = classesWith(await render(), 'max-w-[560px]');
+    expect(heading).toContain('max-md:[&amp;_h1]:mt-2');
+    expect(heading).toContain('max-md:[&amp;_p:last-child]:mt-3');
+    expect(heading).toContain('max-md:[&amp;_p:last-child]:text-[15px]');
+    expect(heading).toContain('max-md:[&amp;_p:last-child]:leading-[22px]');
+  });
+});
+
+async function renderChips(chips: string[]): Promise<string> {
+  const container = await AstroContainer.create();
+  return container.renderToString(HeroLifestyle, {
+    props: { copy: { ...COPY, chips }, product: undefined, packshots: [] },
+  });
+}
+
+/** Each chip's class attribute and inner HTML, in order. */
+function chipItems(html: string): { classes: string; body: string }[] {
+  return [...html.matchAll(/<li class="([^"]*)">([\s\S]*?)<\/li>/g)].map(
+    (m) => ({
+      classes: m[1] ?? '',
+      body: m[2] ?? '',
+    }),
+  );
+}
+
+describe('HeroLifestyle chips', () => {
+  it('shows the chips as one line of small text on phones, with a dot after each but the last', async () => {
+    const items = chipItems(
+      await renderChips(['Envío gratis desde $30', 'Marcas reconocidas']),
+    );
+    expect(items).toHaveLength(2);
+    expect(items[0]?.classes).toContain("max-md:after:content-['·']");
+    expect(items[0]?.classes).toContain('max-md:h-auto');
+    expect(items[1]?.classes).toContain('max-md:last:after:content-none');
+  });
+
+  it('keeps the pills from md up', async () => {
+    const [first] = chipItems(await renderChips(['Envío gratis desde $30']));
+    expect(
+      first?.classes.split(' ').filter((c) => !c.startsWith('max-md:')),
+    ).toEqual([
+      'inline-flex',
+      'h-9',
+      'items-center',
+      'gap-2',
+      'rounded-pill',
+      'border',
+      'border-on-inverse/25',
+      'bg-on-inverse/10',
+      'px-3.5',
+      'text-[13px]',
+      'font-semibold',
+      'text-on-inverse',
+    ]);
+  });
+
+  it('hides the icons on phones and keeps their text in order', async () => {
+    const items = chipItems(
+      await renderChips(['Envío gratis desde $30', 'Marcas reconocidas']),
+    );
+    expect(
+      items.map((item) => item.body.match(/<svg class="([^"]*)"/)?.[1]),
+    ).toEqual(['shrink-0 max-md:hidden', 'shrink-0 max-md:hidden']);
+    expect(
+      items.map((item) => item.body.replace(/<svg[\s\S]*?<\/svg>/, '').trim()),
+    ).toEqual(['Envío gratis desde $30', 'Marcas reconocidas']);
+  });
+});

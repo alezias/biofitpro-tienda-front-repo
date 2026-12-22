@@ -1,50 +1,48 @@
 ---
 /**
- * Arma tu combo: the combos on a dark band, one card each. A card lists the combo's items and a
- * button that opens WhatsApp with a one-line order for that combo. Without a store number the
- * button is disabled rather than linking to nothing.
+ * Arma tu combo: the combos on a dark band, one card each. A card names the first items of the combo
+ * and has the same main action as every other card: "Agregar" adds the combo to the cart. The
+ * WhatsApp order of a combo stays on its product page.
  */
 import { Image } from 'astro:assets';
-import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { comboContents } from '../../lib/catalog/card';
+import { defaultVariant, orderProductOf, productCartLine } from '../../lib/catalog/variant';
 import { usd } from '../../lib/money';
 import { routes } from '../../lib/routes';
 import type { SectionProps } from '../../lib/pages/sections';
-import { fillStore, getStoreValues, getWhatsApp } from '../../lib/settings';
-import BenefitList from '../ui/BenefitList.astro';
-import Button from '../ui/Button.astro';
+import { getSettings } from '../../lib/settings';
+import { fill } from '../../lib/text';
+import Icon from '../icons/Icon.astro';
 import Price from '../ui/Price.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 type Props = SectionProps<'combos'>;
 
 const { copy, products } = Astro.props;
-const whatsapp = await getWhatsApp();
-const values = await getStoreValues();
-const phoneReady = whatsappPhone(whatsapp.phone) !== '';
+const T = await getSettings('product-card');
+// The pill of the main action, the same size and colours as the one on a product card.
+const ADD_CLASS =
+  'relative z-10 inline-flex h-11 min-w-28 shrink-0 items-center justify-center gap-1.5 rounded-pill border border-primary bg-primary px-4 text-[14px] font-bold leading-5 text-on-primary motion-safe:transition motion-safe:duration-200 hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ink-muted';
 ---
 
 <section id={copy.anchor} class="scroll-mt-24 w-full bg-surface-inverse text-on-inverse">
   <div class="page-container py-16">
-    <div data-reveal>
-      <SectionHeading
-        inverse
-        eyebrow={copy.eyebrow}
-        title={copy.title}
-        lead={copy.lead}
-        link={copy.link}
-      />
-    </div>
-    <ul data-reveal-group class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
+    <SectionHeading
+      inverse
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      lead={copy.lead}
+      link={copy.link}
+    />
+    <ul class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
       {
         products.map((product) => {
           const image = product.images[0];
-          const price = usd(product.price.amount);
-          const orderHref = phoneReady
-            ? whatsappTextUrl(
-                whatsapp.phone,
-                fillStore(copy.orderTemplate, values, { title: product.title, sku: product.sku, price }),
-              )
-            : undefined;
+          const order = orderProductOf(product);
+          const variant = defaultVariant(order.variants);
+          const soldOut = variant?.available !== true;
+          const cartLine = variant && JSON.stringify(productCartLine(order, variant, 1));
+          const contents = comboContents(product.includes ?? [], T.counts.more);
           return (
             <li class="group relative flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
               <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
@@ -59,17 +57,27 @@ const phoneReady = whatsappPhone(whatsapp.phone) !== '';
                 )}
               </div>
               <div class="flex flex-1 flex-col gap-4 px-2 pb-2 pt-4">
-                <h3 class="font-heading text-[24px] font-medium italic leading-7 text-ink">
-                  <a href={routes.product(product.handle)} data-card-link class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">
-                    {product.title}
-                  </a>
-                </h3>
-                {product.includes && product.includes.length > 0 && <BenefitList items={product.includes} />}
+                <div class="flex flex-col gap-2">
+                  <h3 class="font-heading text-[24px] font-medium italic leading-7 text-ink">
+                    <a href={routes.product(product.handle)} data-card-link class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">
+                      {product.title}
+                    </a>
+                  </h3>
+                  {contents && <p class="text-[14px] font-medium leading-5 text-ink-muted">{contents}</p>}
+                </div>
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
-                  <Price value={price} />
-                  <Button variant="primary" size="sm" href={orderHref} disabled={!orderHref} class="relative z-10">
-                    {copy.buttonLabel}
-                  </Button>
+                  <Price value={usd(product.price.amount)} />
+                  <button
+                    type="button"
+                    data-cart-line={cartLine}
+                    data-quick-add
+                    disabled={soldOut}
+                    aria-label={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
+                    class={ADD_CLASS}
+                  >
+                    {soldOut ? T.badges.agotado : T.addLabel}
+                    {!soldOut && <Icon name="plus" size={16} strokeWidth={2.2} />}
+                  </button>
                 </div>
               </div>
             </li>

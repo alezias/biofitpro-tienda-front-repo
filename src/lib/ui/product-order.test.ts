@@ -19,6 +19,7 @@ const WHATSAPP: WhatsAppSettings = {
   shippingFreeNote: 'Envío gratis',
   shippingPendingNote: 'Envío por confirmar',
   contactTemplate: 'Contacto',
+  contactTemplateNoName: 'Contacto sin nombre',
   offersTemplate: 'Ofertas',
   footer: 'Gracias',
   missingPhoneMessage: 'Falta el número',
@@ -469,5 +470,35 @@ describe('initProductOrder: analytics', () => {
   it('reports to the analytics layer by default, which is a no-op while it is off', () => {
     const root = mountOrderBox();
     expect(() => initProductOrder(root, WHATSAPP)).not.toThrow();
+  });
+
+  it('hands a compact buy bar to the bar script, which draws where the page is', () => {
+    const root = mountOrderBox();
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<div data-product-bar="compact" data-bar-state="stuck"></div>
+       <div data-bar-land></div>`,
+    );
+    // The browser draws the compact layouts, so the script drives them.
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    try {
+      initProductOrder(root, WHATSAPP, vi.fn());
+      expect(
+        el(root, '[data-product-bar]').hasAttribute('data-bar-animate'),
+      ).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('leaves a box with no compact bar alone', () => {
+    const root = mountOrderBox();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    try {
+      initProductOrder(root, WHATSAPP, vi.fn());
+      expect(root.querySelector('[data-bar-animate]')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -19,7 +19,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 - Format: header line, `Pedido: BF-MMDD-XXXX`, one line per item `- {qty} × {title} ({variant}) — {lineTotal} · {sku}`, the shipping line, `Total`, footer. No blank lines.
 - The reference is `BF-MMDD-XXXX`: the month and day, then 4 characters from an alphabet without 0, O, 1 and I (`orderRef` in `src/lib/checkout/order.ts`).
 - The status message ("Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.") repeats the detail under "Detalle del pedido:" after one blank line, with no shipping line, so asking about an order can never place a second one.
-- The product page's "Pedir por WhatsApp" uses the same item-line format. The Combos button sends one sentence instead of a list (`orderTemplate` in `src/content/pages/home.yaml`): "Quiero pedir el {title} por {price} ({sku})."
+- The product page's "Pedir por WhatsApp" uses the same item-line format. A combo card on Inicio has the same "Agregar" button as every card: it adds the combo to the cart, and its contents line names the first 3 products and "+N" for the rest. The WhatsApp order of a combo is on its product page.
 
 ### 1.3 What happens on the click
 
@@ -27,17 +27,23 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 2. The order is saved (`placeOrder`), the cart is emptied, WhatsApp opens in a new tab from the click, and the drawer shows the sent screen.
 3. A static site cannot know whether the customer pressed send. The loop closes in the chat: the store confirms stock, shipping and payment there.
 
+### 1.3a The empty cart and the line text
+
+- An empty cart hides the free-shipping bar, the totals, the send button and "Vaciar", and shows an icon, "Tu carrito está vacío", "Envío gratis desde {threshold}", a primary "Ver productos" button to `/tienda/` and four category chips (the first four categories in catalog order, `frontpage` excluded). It switches both ways without a reload when the last line is removed or a line is added. "Pedidos anteriores" stays visible under it when there is history.
+- A line shows its variant and the product's `size` as "Chocolate · 4 lb" (the size alone for the default variant, the variant alone when the product has no size). The size is saved in the line (`CartLine.size`), so a cart saved before it keeps the old text. The WhatsApp message does not change.
+
 ### 1.4 The sent screen and "Pedidos anteriores"
 
 - Sent screen: an inline check and "Pedido enviado a WhatsApp", the reference, an order summary box (up to 3 lines at 14 px, "y N más", Total; 12 px corners), "Abrir WhatsApp de nuevo" (the full message again), "¿No lo enviaste? Recuperar mi carrito" (puts the lines back and removes only that order), "Seguir comprando". Focus moves to the title and the live region announces it.
 - Past orders live in `lastOrders` under `biofitpro-orders`: newest first, at most 4 stored (`MAX_SAVED_ORDERS`), each valid for 24 hours (`LAST_ORDER_TTL_MS`), a date more than 5 minutes ahead of the clock is invalid, a malformed entry is dropped alone. An order saved under the old single key (`biofitpro-last-order`) is migrated once; the migration never stops the cart when the browser blocks storage.
 - The cap of 4 is final (owner, 2026-12-20): placing a 5th order drops the oldest.
-- The table "Pedidos anteriores" appears on the sent screen and in the normal cart: the newest 3 orders that are not the one on the sent screen, 1 row collapsed, "Ver N más" to expand, each row with the reference, the time and "Consultar pedido" (the status message).
+- "Pedidos anteriores (n)" appears on the sent screen, in the normal cart and in the empty state: one collapsed row (a button with `aria-expanded`) that opens the table of the newest 3 orders that are not the one on the sent screen, each row with the reference, the time and "Consultar pedido" (the status message). Collapsed, it does not push the send button up on a short screen.
 - A known quirk: placing a 4th order pushes the oldest out at once, and restoring the 4th does not bring the oldest back.
 
 ## 2. Product page
 
-- Phone sticky bar (`ProductInfo.astro`): row one is the quantity stepper and "Agregar al carrito", row two is "Pedir por WhatsApp" at full width; the same element is moved into the bar, so its link keeps updating with the flavor and quantity. Both buttons are 48 px on phone and 56 px on desktop; the bar adds the device's bottom inset.
+- Phone sticky bar (`ProductInfo.astro`), in one of two styles chosen by `mobileBar` in `src/content/pages/product.yaml`. `labeled`: row one is the quantity stepper and "Agregar al carrito", row two is "Pedir por WhatsApp" at full width (115 px). `compact` (the default and the shipped value): one row of 69 px with a compact stepper (44 px taps), "Agregar al carrito" and a round 48 px WhatsApp button with the icon only (`aria-label` is the `orderWhatsapp` copy; below 360 px the add label may wrap to two lines), which grows into the labeled bar where the page reaches its place ([motion.md](motion.md), "The compact buy bar"). Either way it is the same buttons, so the WhatsApp link keeps updating with the flavor and quantity; the bar adds the device's bottom inset. It is sticky inside the product column, so it scrolls away before the related products and never covers them. Desktop always shows both buttons labeled, 56 px tall. Which style sells more is not measured yet: the add-to-cart and WhatsApp events do not carry the style.
+- Desktop fold (md and up): the photo frame is `min(560px, 100svh - 200px)` tall with the photo centered and contained, the title is 40/46 px, the gaps between price, flavor, benefits and buttons are 20 px, and the benefits (or a combo's items) are all shown in two columns from `lg`. At 1366 × 768 both buttons are on the first screen, and at 1440 × 900 the assurance row too.
 - Photo zoom (`ProductGallery.astro`, `ProductPhotoZoom.astro`, `src/lib/ui/photo-zoom.ts`), behind `imageZoom` in `src/content/pages/product.yaml` (on by default; off gives the same pages as before, with no script): a round chip at the photo's top-right (`zoomInLabel` / `zoomOutLabel`), or a click on the photo, toggles a 40% zoom. On a phone the photo area grows 1.4× in place and pushes the content down; on desktop the photo scales 1.4× inside its frame and follows the pointer, clamped to the frame. Esc or the chip closes it; a tap elsewhere does not. The photos are small (median 387 px wide), so the zoom shows size more than detail on about half of the catalog; sharper zoom needs larger source photos.
 
 - Breadcrumb (`Breadcrumb.astro`, `productCrumbs` and `phoneTrail` in `src/lib/catalog/product-page.ts`): the route is Inicio / Tienda / Categoría / Producto on every size; the "Tienda" label is `breadcrumbShop` in `product.yaml`. On phones a larger trail replaces the full route: "‹ Tienda / Proteínas" on a product page and "‹ Tienda" on a category page (15 px semibold, 44 px links, one line; a very long category name is cut with an ellipsis, Tienda never; the longest real one, "Suplementos y Vitaminas", fits at 320 px). The search page keeps its plain breadcrumb.
@@ -50,12 +56,15 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 ## 4. Brand metadata and SEO
 
 - Favicons, the apple-touch icon, the web manifest and the 1200×630 share image come from the BioFitPro logo and palette; `src/lib/seo/brand.ts` holds the theme colour.
-- Every page has a title, description, canonical URL, Open Graph and Twitter tags; the sitemap and `robots.txt` follow `SITE_URL`; each product page has JSON-LD. The 404 page is the store's own.
+- Every page has a title, description, canonical URL, Open Graph and Twitter tags; the sitemap and `robots.txt` follow `SITE_URL`; each product page has JSON-LD. The title of every page but the home page is "<page> — <store name>" (`src/lib/seo/title.ts`). The 404 page is the store's own: a search box and the first four categories under its buttons.
+- Nosotros: the brand chips link to the search results of their brand, the values are a 2 × 2 grid on phones, and a closing band ("¿Listo para pedir?") comes before the footer. The home page's questions have anchors: a link to `/#<anchor>` opens that question (`src/lib/ui/faq-links.ts`), and the footer's payment and shipping links use this.
 
 ## 5. Inicio: "Síguenos" and the TikTok card
 
 - The TikTok creator embed loads when its card nears the screen (`src/lib/home/tiktok.ts`). Until it has drawn, a screenshot of the widget links to the profile: `src/assets/site/tiktok/widget-mobile.png` and `widget-desktop.png` (replace a file under the same name to refresh it; the README in that folder explains how to capture one). If a screenshot is missing, a coded placeholder shows instead. The placeholder fades out when the embed's frame has grown to the embed's size; if TikTok never draws, it stays as the link.
 - Home order: hero, categories, featured, how to order, Síguenos, goals, combos, FAQ, offers.
+- No form asks for a phone number: WhatsApp already shows the sender's number to the store. The offers section of Inicio is one button that opens the offers message (`offersTemplate`). The contact form has an optional name and a required message; with a name the message is `contactTemplate`, without one it is `contactTemplateNoName`.
+- Contacto on a phone: the WhatsApp card stays full width, phone, hours and address are three rows of one card, and TikTok and Instagram are two chips on one row (from `sm` up the six tiles are unchanged). The map is 300 px high on a phone and 360 px from `sm` up; its embed link names the coordinates of the store. The footer's contact column shows the same `hours` as the contact page.
 
 ## 6. Deploy
 
@@ -81,7 +90,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
   | `order_sent` | the WhatsApp order is opened from a real placement: "Enviar pedido por WhatsApp" in the cart, or "Pedir por WhatsApp" on a product page. Not when an order is reopened from "Pedidos anteriores" or the sent screen | `generate_lead` | `Lead` | `Contact` |
 
   TikTok has no standard event called Lead (it is only a campaign objective); the standard event for a visitor who gets in touch is `Contact`. Values are in dollars with `currency: USD`; an item is the SKU, name, variant, unit price and quantity. `order_sent` is the "how many orders go out by WhatsApp" number: it counts the opening of WhatsApp, not a message that was sent.
-- **No personal data.** No event holds a phone number, a name, an address, contact-form text or the number typed in the offers form. The search text is the only free text sent. The contact form, the offers form and the hero WhatsApp buttons send no event.
+- **No personal data.** No event holds a phone number, a name, an address or contact-form text. The search text is the only free text sent. The contact form, the offers form and the hero WhatsApp buttons send no event.
 - **Consent, ready but without a banner.** `consentRequired: true` in the settings: nothing loads and no event is sent until `grantConsent()` (from `src/lib/analytics`) is called; events before it are dropped, not queued; GA4 then starts with Consent Mode denied and is updated to granted, Meta and TikTok start with consent held and are then granted. `denyConsent()` stops events and tells the services that already loaded. A future banner calls them; remembering the visitor's choice across pages is that banner's job.
 - **Turn it on.** 1. Put the real IDs in the analytics settings and merge. 2. Add `ANALYTICS=on` to the Cloudflare Worker's production build variables (Settings, Variables and Secrets, Build) and redeploy. 3. Check the services' own tools (GA4 DebugView or Realtime, Meta Events Manager test events, TikTok Events Manager) on the live site.
 

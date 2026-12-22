@@ -6,16 +6,12 @@ import { sharedFields } from '../shared';
 /** The icons of the assurance row: names of the storefront icon set. */
 const ASSURANCE_ICONS = ['truck', 'clock', 'shield', 'check', 'phone'] as const;
 
+/** The two styles of the phone's buy bar: with the labeled buttons, or in one compact row. */
+const MOBILE_BARS = ['labeled', 'compact'] as const;
+
 export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, text } = sharedFields(language);
   return z.object({
-    metaSuffix: text({
-      es: [
-        'Sufijo del título',
-        'Texto que se agrega tras el nombre del producto en la pestaña del navegador. Ej.: " — {store}". Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-      ],
-      en: 'Added after the product name in the browser tab, e.g. " — {store}". {store} becomes the store name.',
-    }),
     breadcrumbLabel: text({
       es: [
         'Nombre de la ruta',
@@ -113,6 +109,13 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
         'Botón que abre un chat de WhatsApp con el pedido ya escrito. Ej.: "Pedir por WhatsApp".',
       ],
       en: 'Button that opens a WhatsApp chat with the order filled in, e.g. "Pedir por WhatsApp".',
+    }),
+    mobileBar: t(z.enum(MOBILE_BARS).default('compact'), {
+      es: [
+        'Barra de compra en el móvil',
+        'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos) o compact (el normal; una sola fila baja: cantidad, "Agregar al carrito" y un botón redondo de WhatsApp solo con el ícono). En computadora no cambia nada.',
+      ],
+      en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons) or compact (the default; one short row: quantity, "Agregar al carrito" and a round icon-only WhatsApp button). Desktop is not affected.',
     }),
     freeShippingBadge: text({
       es: [
