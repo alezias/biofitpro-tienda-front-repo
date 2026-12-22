@@ -33,7 +33,7 @@ const copy: SearchResultsCopy = {
 };
 ---
 
-<Layout motion="quick" noindex title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
+<Layout noindex title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
   <script slot="head" is:inline set:html={SEARCH_PENDING_SCRIPT}></script>
   <div data-search-page data-copy={JSON.stringify(copy)}>
     <section class="page-container pt-5 md:pt-6">

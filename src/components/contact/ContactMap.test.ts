@@ -117,13 +117,11 @@ describe('the map anchor', () => {
     );
   });
 
-  it('is on a section that the reveal does not move, and clears the sticky header', async () => {
+  it('is on a section that clears the sticky header', async () => {
     const section = openingTag(
       await render(ContactMap, { copy: MAP_COPY }),
       /^<section /,
     );
-    expect(section).not.toContain('data-reveal');
-    expect(section).toContain('data-motion-move="cascade"');
     expect(section).toContain('scroll-mt-24');
   });
 

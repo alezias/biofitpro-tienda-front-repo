@@ -68,7 +68,7 @@ describe('HeroLifestyle spacing', () => {
   });
 
   it('tightens the copy column on phones and leaves its desktop spacing to md', async () => {
-    const copy = classesWith(await render(), 'motion-hero-copy');
+    const copy = classesWith(await render(), 'md:justify-center');
     expect(copy).toContain('gap-2');
     expect(copy).toContain('pb-4');
     expect(copy).toContain('md:gap-7');

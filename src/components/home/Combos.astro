@@ -27,17 +27,14 @@ const ADD_CLASS =
 
 <section id={copy.anchor} class="scroll-mt-24 w-full bg-surface-inverse text-on-inverse">
   <div class="page-container py-16">
-    <div>
-      <SectionHeading
-        reveal
-        inverse
-        eyebrow={copy.eyebrow}
-        title={copy.title}
-        lead={copy.lead}
-        link={copy.link}
-      />
-    </div>
-    <ul data-motion-move="cascade" class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
+    <SectionHeading
+      inverse
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      lead={copy.lead}
+      link={copy.link}
+    />
+    <ul class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
       {
         products.map((product) => {
           const image = product.images[0];
@@ -53,7 +50,6 @@ const ADD_CLASS =
                   <Image
                     src={image.source}
                     alt=""
-                    data-motion-photo
                     widths={[320, 480]}
                     sizes="(min-width: 768px) 33vw, 100vw"
                     class="absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain"

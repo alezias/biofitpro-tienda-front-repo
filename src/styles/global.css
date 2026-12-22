@@ -135,13 +135,6 @@
 
   /* The one width of the page: the header, the footer and every section share it. */
   --container-page: 76rem;
-
-  /* Motion easings. The same three curves are in src/lib/motion/presets.ts for the scripted reveals;
-     a test keeps them equal. Expo-out for every reveal, quart-out for quick pages and catch-up, pop
-     for small accents (about 6% overshoot). */
-  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-quart-out: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Dark theme = re-mapped tokens; every bg-surface/text-ink utility follows. */
@@ -425,8 +418,7 @@ body.nav-open {
 }
 
 /* ── Motion ─────────────────────────────────────────────────────
-   Hover and press are CSS: 150–200 ms and one soft ease. The hero is CSS keyframes, and the
-   scroll reveals are the Motion module (src/lib/motion). Everything that moves lives under
+   Hover and press are CSS: 150–200 ms and one soft ease. Everything that moves lives under
    prefers-reduced-motion: no-preference, or in a module that does not run under the reduced
    setting, so that setting leaves the page still. */
 :root {
@@ -449,109 +441,13 @@ body.nav-open {
   }
 }
 
-/* Reveals. The markup ships visible. A head script sets the js-motion flag on <html> only when
-   scripting runs, the Web Animations API and IntersectionObserver exist and the visitor has no
-   reduced-motion preference. While the flag is on, the elements the reveal module will move start
-   hidden, so nothing paints and then vanishes; the module then writes each element's start state
-   inline and removes the flag. The head script removes the flag after 3 s, so a module that never
-   runs leaves everything visible. A cascade hides its direct children, not the group itself. Each
-   page sets its intensity on <main data-motion>; the moves and their numbers are in
-   src/lib/motion/presets.ts and docs/motion.md. */
-.js-motion [data-motion-move]:not([data-motion-move="cascade"]),
-.js-motion [data-motion-move="cascade"] > * {
-  opacity: 0;
-}
-
-/* Print shows every target in its final state. The module has set start states inline, so the
-   print rule needs !important to win over them. */
+/* Print hides the drawers and their backdrops. */
 @media print {
-  [data-motion-move]:not([data-motion-move="cascade"]),
-  [data-motion-move="cascade"] > *,
-  [data-motion-photo] {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-  }
-  .motion-hero-copy *,
-  .motion-hero-item,
-  .motion-hero-card {
-    animation: none !important;
-  }
   #cart-backdrop,
   #cart-drawer,
   #nav-backdrop,
   #nav-drawer {
     display: none;
-  }
-}
-
-/* The hero is CSS only, with no script and no waiting. The headline unmasks (its clip opens from the
-   top while it rises), the line under it follows 90 ms later, the buttons and chips 180 ms later, and
-   the packshots settle from slightly larger. The fill is "backwards", so nothing stays clipped once
-   a move ends. The page's largest image or text is never hidden: only transform moves on the
-   packshots and the lifestyle photo, and their opacity is 1 from the first frame. */
-@keyframes hero-unmask {
-  from {
-    transform: translateY(28px);
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    transform: none;
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes hero-settle {
-  from {
-    transform: scale(1.04);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes slow-zoom {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.04);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .motion-hero-copy h1 {
-    animation: hero-unmask 800ms var(--ease-expo-out) backwards;
-  }
-  .motion-hero-copy h1 + p {
-    animation: hero-rise 600ms var(--ease-expo-out) 90ms backwards;
-  }
-  .motion-hero-copy > :nth-child(n + 2) {
-    animation: hero-rise 600ms var(--ease-expo-out) 180ms backwards;
-  }
-  /* The product card of the hero arrives last. */
-  .motion-hero-card {
-    animation: hero-rise 600ms var(--ease-expo-out) 260ms backwards;
-  }
-  /* Hero packshots settle on load, staggered by the inline delay on each. */
-  .motion-hero-item {
-    animation: hero-settle 900ms var(--ease-expo-out) var(--hero-delay, 0ms)
-      backwards;
-  }
-  /* Lifestyle hero photo: a slow twelve-second zoom in. */
-  .motion-lifestyle-photo {
-    animation: slow-zoom 12s var(--ease-soft) both;
   }
 }
 

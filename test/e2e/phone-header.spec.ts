@@ -21,9 +21,6 @@ const position = (page: Page): Promise<HeaderPosition> =>
   }));
 
 test.describe('the sticky header on a phone @mobile', () => {
-  // Reveals show at once, so scrolling never starts an animation under the header.
-  test.use({ reducedMotion: 'reduce' });
-
   for (const { name, path, ready } of pagesToCheck()) {
     test(`on ${name} its top stays at 0 after a scroll`, async ({ page }) => {
       await page.goto(path);

@@ -75,14 +75,13 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
         <Image
           src={img.source}
           alt=""
-          data-motion-photo
           widths={[240, 320, 480, 640]}
           sizes={CARD_PHOTO_SIZES}
           loading="lazy"
           class={PHOTO}
         />
       ) : img ? (
-        <img src={img.src} alt="" data-motion-photo loading="lazy" decoding="async" class={PHOTO} />
+        <img src={img.src} alt="" loading="lazy" decoding="async" class={PHOTO} />
       ) : (
         <svg aria-hidden="true" focusable="false" viewBox="0 0 100 120" class="absolute left-1/2 top-1/2 h-[78%] w-[62%] -translate-x-1/2 -translate-y-1/2 text-sage">
           <rect x="34" y="6" width="32" height="14" rx="3" fill="currentColor" />
@@ -94,7 +93,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
     }
     {
       badges.length > 0 && (
-        <div data-motion-move="pop" class="pointer-events-none absolute left-2.5 top-2.5 z-[1] flex origin-top-left flex-col items-start gap-1.5">
+        <div class="pointer-events-none absolute left-2.5 top-2.5 z-[1] flex flex-col items-start gap-1.5">
           {badges.map((kind) => (
             <Badge kind={kind} label={T.badges[kind]} />
           ))}

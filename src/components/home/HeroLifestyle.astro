@@ -48,7 +48,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
             sizes="(min-width: 1216px) 1216px, 900px"
             loading="eager"
             fetchpriority="high"
-            class="motion-lifestyle-photo absolute left-0 top-0 h-[calc(var(--hero-band)*1.8)] w-full object-cover object-[77%_top] md:size-full md:object-[72%_top]"
+            class="absolute left-0 top-0 h-[calc(var(--hero-band)*1.8)] w-full object-cover object-[77%_top] md:size-full md:object-[72%_top]"
           />
         </div>
       )
@@ -63,7 +63,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       class="absolute inset-x-0 top-0 -z-10 h-[calc(var(--hero-band)+3px)] bg-gradient-to-b from-transparent from-[calc(var(--hero-band)*0.7)] to-surface-inverse to-[length:var(--hero-band)] md:hidden"
     />
 
-    <div class="motion-hero-copy relative flex flex-col justify-end gap-2 px-6 pb-4 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+    <div class="relative flex flex-col justify-end gap-2 px-6 pb-4 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
       {/* On phones the heading block is tighter than the shared defaults: the headline sits 8 px under the eyebrow, the lead 12 px under the headline, and the lead is 15 px on 22 px. */}
       <SectionHeading
         level="h1"
@@ -92,12 +92,11 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         }
       </ul>
     </div>
-    {/* Placed after the copy, so its entrance comes last in the sequence. */}
     {
       product && (
         <a
           href={routes.product(product.handle)}
-          class="motion-hero-card absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
+          class="absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
         >
           <span class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth">
             {productImage?.source && (

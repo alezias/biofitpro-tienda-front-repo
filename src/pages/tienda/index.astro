@@ -21,7 +21,7 @@ const categories = collections.filter((c) => c.handle !== 'frontpage');
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 ---
 
-<Layout motion="quick" title={T.shopLabel}>
+<Layout title={T.shopLabel}>
   <section class="page-container pt-4">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}
