@@ -58,7 +58,7 @@ const snapshotShown = snapshotClasses({
           {copy.instagram.followLabel}
         </Button>
       </header>
-      <ul class="grid grid-cols-3 gap-2 md:flex-1 md:auto-rows-fr md:grid-cols-2 md:gap-3 lg:grid-cols-3">
+      <ul data-grow-each class="grid grid-cols-3 gap-2 md:flex-1 md:auto-rows-fr md:grid-cols-2 md:gap-3 lg:grid-cols-3">
         {
           copy.instagram.posts.map((post) => {
             const photo = post.image && buildImage(post.image.src);

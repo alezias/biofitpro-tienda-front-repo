@@ -157,9 +157,11 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <NavDrawer />
     <script>
       import { prefetch } from 'astro:prefetch';
+      import { initGrow } from '../lib/ui/grow';
       import { initTouchPrefetch } from '../lib/ui/touch-prefetch';
       import { trackPageView } from '../lib/analytics/calls';
 
+      initGrow();
       initTouchPrefetch(prefetch);
       // Off unless <body> carries data-analytics.
       trackPageView();
