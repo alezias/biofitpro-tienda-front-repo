@@ -61,95 +61,168 @@ function moveTo(el: HTMLElement, top: number, height: number): void {
   } as DOMRect);
 }
 
+/** An environment with a spy for the window scroll; the test sets what else it needs. */
 function envWith(overrides: Partial<BarScrollEnv> = {}): BarScrollEnv {
   return {
     viewportWidth: () => 390,
-    reduceMotion: () => false,
+    scrollBy: vi.fn(),
     visual: null,
+    panOffset: () => 0,
     focused: () => true,
     ...overrides,
   };
 }
 
 describe('scrollBarUnderHeader', () => {
-  it('scrolls the bar to its place under the header, smoothly, with the margin set', () => {
+  it('scrolls the window so the bar lands 8 px under the header', () => {
     const bar = boxAt(145, 48);
-    const header = boxAt(0, HEADER_HEIGHT);
-    scrollBarUnderHeader(bar, header, envWith());
-    expect(bar.style.scrollMarginTop).toBe('73px');
-    expect(bar.scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(bar.scrollIntoView).toHaveBeenCalledWith({
-      block: 'start',
-      behavior: 'smooth',
-    });
-  });
-
-  it('scrolls instantly when the visitor asks for reduced motion', () => {
-    const bar = boxAt(145, 48);
-    scrollBarUnderHeader(
-      bar,
-      boxAt(0, HEADER_HEIGHT),
-      envWith({ reduceMotion: () => true }),
-    );
-    expect(bar.scrollIntoView).toHaveBeenCalledWith({
-      block: 'start',
-      behavior: 'instant',
-    });
+    const env = envWith();
+    scrollBarUnderHeader(bar, boxAt(0, HEADER_HEIGHT), env);
+    expect(env.scrollBy).toHaveBeenCalledTimes(1);
+    expect(env.scrollBy).toHaveBeenCalledWith(145 - (HEADER_HEIGHT + 8));
   });
 
   it('leaves the bar alone from xl up, where it sits in the band', () => {
     const bar = boxAt(184, 48);
-    scrollBarUnderHeader(
-      bar,
-      boxAt(0, HEADER_HEIGHT),
-      envWith({ viewportWidth: () => 1366 }),
-    );
-    expect(bar.scrollIntoView).not.toHaveBeenCalled();
-    expect(bar.style.scrollMarginTop).toBe('');
+    const env = envWith({ viewportWidth: () => 1366 });
+    scrollBarUnderHeader(bar, boxAt(0, HEADER_HEIGHT), env);
+    expect(env.scrollBy).not.toHaveBeenCalled();
   });
 
   it('leaves the bar alone when it is already in its place', () => {
     const bar = boxAt(73, 48);
-    scrollBarUnderHeader(bar, boxAt(0, HEADER_HEIGHT), envWith());
-    expect(bar.scrollIntoView).not.toHaveBeenCalled();
+    const env = envWith();
+    scrollBarUnderHeader(bar, boxAt(0, HEADER_HEIGHT), env);
+    expect(env.scrollBy).not.toHaveBeenCalled();
   });
 
-  it('runs once more on the first resize of the visual viewport, while focused', () => {
+  it('does nothing more when there is no visual viewport', () => {
     const bar = boxAt(145, 48);
-    const visual = new EventTarget();
-    scrollBarUnderHeader(bar, boxAt(0, HEADER_HEIGHT), envWith({ visual }));
-    expect(bar.scrollIntoView).toHaveBeenCalledTimes(1);
-    visual.dispatchEvent(new Event('resize'));
-    expect(bar.scrollIntoView).toHaveBeenCalledTimes(2);
-    visual.dispatchEvent(new Event('resize'));
-    expect(bar.scrollIntoView).toHaveBeenCalledTimes(2);
+    const header = boxAt(0, HEADER_HEIGHT);
+    const env = envWith();
+    scrollBarUnderHeader(bar, header, env);
+    expect(env.scrollBy).toHaveBeenCalledTimes(1);
+    expect(header.scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('does not run on a resize after focus has gone', () => {
-    const bar = boxAt(145, 48);
+  describe('when the visual viewport resizes while the field has focus', () => {
+    it('does nothing when the visual viewport is not panned', () => {
+      const bar = boxAt(73, 48);
+      const header = boxAt(0, HEADER_HEIGHT);
+      const visual = new EventTarget();
+      const env = envWith({ visual, panOffset: () => 0 });
+      scrollBarUnderHeader(bar, header, env);
+      visual.dispatchEvent(new Event('resize'));
+      expect(header.scrollIntoView).not.toHaveBeenCalled();
+      expect(env.scrollBy).not.toHaveBeenCalled();
+    });
+
+    it('scrolls the header into view once, then places the bar again', () => {
+      const bar = boxAt(73, 48);
+      const header = boxAt(0, HEADER_HEIGHT);
+      const visual = new EventTarget();
+      const env = envWith({ visual, panOffset: () => 72 });
+      scrollBarUnderHeader(bar, header, env);
+      expect(env.scrollBy).not.toHaveBeenCalled();
+      moveTo(bar, 145, 48);
+      visual.dispatchEvent(new Event('resize'));
+      expect(header.scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(header.scrollIntoView).toHaveBeenCalledWith({
+        block: 'start',
+        behavior: 'instant',
+      });
+      expect(env.scrollBy).toHaveBeenCalledTimes(1);
+      expect(env.scrollBy).toHaveBeenCalledWith(145 - (HEADER_HEIGHT + 8));
+    });
+
+    it('corrects the pan but leaves a bar that is in its place', () => {
+      const bar = boxAt(73, 48);
+      const header = boxAt(0, HEADER_HEIGHT);
+      const visual = new EventTarget();
+      const env = envWith({ visual, panOffset: () => 72 });
+      scrollBarUnderHeader(bar, header, env);
+      visual.dispatchEvent(new Event('resize'));
+      expect(header.scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(env.scrollBy).not.toHaveBeenCalled();
+    });
+
+    it('corrects again when a later resize finds it panned again', () => {
+      const bar = boxAt(73, 48);
+      const header = boxAt(0, HEADER_HEIGHT);
+      const visual = new EventTarget();
+      let pan = 72;
+      scrollBarUnderHeader(
+        bar,
+        header,
+        envWith({ visual, panOffset: () => pan }),
+      );
+      visual.dispatchEvent(new Event('resize'));
+      pan = 0;
+      visual.dispatchEvent(new Event('resize'));
+      pan = 30;
+      visual.dispatchEvent(new Event('resize'));
+      expect(header.scrollIntoView).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('leaves a panned visual viewport alone from xl up', () => {
+    const bar = boxAt(184, 48);
+    const header = boxAt(0, HEADER_HEIGHT);
     const visual = new EventTarget();
+    const add = vi.spyOn(visual, 'addEventListener');
+    const env = envWith({
+      visual,
+      viewportWidth: () => 1366,
+      panOffset: () => 72,
+    });
+    scrollBarUnderHeader(bar, header, env);
+    visual.dispatchEvent(new Event('resize'));
+    expect(add).not.toHaveBeenCalled();
+    expect(header.scrollIntoView).not.toHaveBeenCalled();
+    expect(env.scrollBy).not.toHaveBeenCalled();
+  });
+
+  it('leaves a panned visual viewport alone when the window grows to xl while focused', () => {
+    const bar = boxAt(73, 48);
+    const header = boxAt(0, HEADER_HEIGHT);
+    const visual = new EventTarget();
+    let width = 390;
     scrollBarUnderHeader(
       bar,
-      boxAt(0, HEADER_HEIGHT),
-      envWith({ visual, focused: () => false }),
+      header,
+      envWith({ visual, viewportWidth: () => width, panOffset: () => 72 }),
     );
+    width = 1366;
     visual.dispatchEvent(new Event('resize'));
-    expect(bar.scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(header.scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('checks the place again on the resize, so a bar already there is left alone', () => {
-    const bar = boxAt(145, 48);
+  it('drops its listener at the first resize after focus has gone', () => {
+    const bar = boxAt(73, 48);
+    const header = boxAt(0, HEADER_HEIGHT);
     const visual = new EventTarget();
-    scrollBarUnderHeader(bar, boxAt(0, HEADER_HEIGHT), envWith({ visual }));
-    moveTo(bar, 73, 48);
+    let focused = true;
+    scrollBarUnderHeader(
+      bar,
+      header,
+      envWith({ visual, panOffset: () => 72, focused: () => focused }),
+    );
+    focused = false;
     visual.dispatchEvent(new Event('resize'));
-    expect(bar.scrollIntoView).toHaveBeenCalledTimes(1);
+    focused = true;
+    visual.dispatchEvent(new Event('resize'));
+    expect(header.scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('runs only once when there is no visual viewport', () => {
-    const bar = boxAt(145, 48);
-    scrollBarUnderHeader(bar, boxAt(0, HEADER_HEIGHT), envWith());
-    expect(bar.scrollIntoView).toHaveBeenCalledTimes(1);
+  it('keeps one listener per bar when the field takes focus again', () => {
+    const bar = boxAt(73, 48);
+    const header = boxAt(0, HEADER_HEIGHT);
+    const visual = new EventTarget();
+    const env = envWith({ visual, panOffset: () => 72 });
+    scrollBarUnderHeader(bar, header, env);
+    scrollBarUnderHeader(bar, header, env);
+    visual.dispatchEvent(new Event('resize'));
+    expect(header.scrollIntoView).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -164,5 +237,25 @@ describe('barScrollEnv', () => {
     field.blur();
     expect(env.focused()).toBe(false);
     field.remove();
+  });
+
+  it('scrolls the window by the given pixels, at once', () => {
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    barScrollEnv(document.createElement('input')).scrollBy(72);
+    expect(scrollBy).toHaveBeenCalledWith({
+      top: 72,
+      left: 0,
+      behavior: 'instant',
+    });
+    scrollBy.mockRestore();
+  });
+
+  it('reads the pan from the visual viewport, and is 0 without one', () => {
+    const field = document.createElement('input');
+    vi.stubGlobal('visualViewport', { offsetTop: 36 });
+    expect(barScrollEnv(field).panOffset()).toBe(36);
+    vi.stubGlobal('visualViewport', null);
+    expect(barScrollEnv(field).panOffset()).toBe(0);
+    vi.unstubAllGlobals();
   });
 });
