@@ -7,6 +7,7 @@ ariaAdd: "Agregar {title} al carrito"
 ariaChoose: "Elegir opciones de {title}"
 ariaSoldOut: "{title}: agotado"
 fromLabel: "Desde"
+brandFallback: "{store}"
 badges:
   combo: "Combo"
   oferta: "Oferta"

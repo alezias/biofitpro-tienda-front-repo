@@ -13,6 +13,7 @@ const CARD = {
   ariaChoose: 'Elegir opciones de {title}',
   ariaSoldOut: '{title}: agotado',
   fromLabel: 'Desde',
+  brandFallback: '{store}',
   badges: {
     combo: 'Combo',
     oferta: 'Oferta',
@@ -27,10 +28,20 @@ const CARD = {
   },
 };
 
-vi.mock('../../lib/settings', () => ({
-  getSettings: async () => CARD,
-  getStore: async () => ({ freeShippingThreshold: 1000 }),
-}));
+vi.mock('../../lib/settings', async () => {
+  const { fillStore } = await import('../../lib/settings/values');
+  return {
+    fillStore,
+    getSettings: async () => CARD,
+    getStore: async () => ({ freeShippingThreshold: 1000 }),
+    getStoreValues: async () => ({
+      store: 'BioFitPro',
+      city: 'Quito, Ecuador',
+      threshold: '$30',
+      surcharge: '6',
+    }),
+  };
+});
 
 const money = (amount: number) => ({ amount, currency: 'USD' });
 
