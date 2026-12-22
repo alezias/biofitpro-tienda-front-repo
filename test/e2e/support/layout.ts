@@ -49,3 +49,15 @@ export async function settledBox(locator: Locator): Promise<Box> {
     });
   }, STABLE_FRAMES);
 }
+
+/** The box of the first line of the element's text, once the element has settled; fails when it has no text. */
+export async function firstLineBox(locator: Locator): Promise<Box> {
+  await settledBox(locator);
+  return locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const [line] = range.getClientRects();
+    if (!line) throw new Error('the element has no line of text');
+    return { x: line.x, y: line.y, width: line.width, height: line.height };
+  });
+}

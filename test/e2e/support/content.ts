@@ -270,6 +270,23 @@ export function joinMessage(parts: string[]): string {
     .trim();
 }
 
+/** The title of the first category tile on Inicio: the first handle of its section in the home page's file, read as a category. */
+export function firstHomeCategoryTitle(): string {
+  const home = readYaml<{ sections: { type: string; handles?: string[] }[] }>(
+    join(CONTENT, 'pages', 'home.yaml'),
+  );
+  const handle = home.sections.find((section) => section.type === 'categories')
+    ?.handles?.[0];
+  const title = categories().find(
+    (category) => category.handle === handle,
+  )?.title;
+  if (!title)
+    throw new Error(
+      'home.yaml has no categories section with a known first handle',
+    );
+  return title;
+}
+
 /** The label of the offers band's button on Inicio, from the home page's own file. */
 export function offersButtonLabel(): string {
   const home = readYaml<{ sections: { type: string; buttonLabel?: string }[] }>(
