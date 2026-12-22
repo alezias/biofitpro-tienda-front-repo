@@ -25,6 +25,7 @@ import {
 import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
 import { fill } from '../text';
+import { barScrollEnv, scrollBarUnderHeader } from './bar-scroll';
 
 /** The copy the panel script needs, written by the component into a data attribute. */
 export interface SearchPanelCopy {
@@ -665,6 +666,15 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     };
     input.addEventListener('focus', openOnField, { signal });
     input.addEventListener('click', openOnField, { signal });
+    input.addEventListener(
+      'focus',
+      () => {
+        const header = document.getElementById('site-header');
+        if (header === null || refocusing) return;
+        scrollBarUnderHeader(root, header, barScrollEnv(input));
+      },
+      { signal },
+    );
     closeOnLeave([root], { isOpen: () => opened, close }, signal);
   }
 
