@@ -57,10 +57,9 @@ const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
 >
   {
     image ? (
-      <div class={zoomed ? STAGE_ZOOMABLE : STAGE} {...(zoomed ? { 'data-zoom-stage': '' } : {})}>
+      <div data-grow-now class={zoomed ? STAGE_ZOOMABLE : STAGE} {...(zoomed ? { 'data-zoom-stage': '' } : {})}>
         {image.source ? (
           <Image
-            data-grow-now
             src={image.source}
             alt={image.alt}
             widths={[480, 640, 960]}
@@ -72,7 +71,6 @@ const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
           />
         ) : (
           <img
-            data-grow-now
             src={image.src}
             alt={image.alt}
             loading="eager"
@@ -82,7 +80,7 @@ const photoAttrs = zoomed ? { 'data-zoom-photo': '' } : {};
             {...photoAttrs}
           />
         )}
-        <span aria-hidden="true" data-grow-now class={SHADOW} />
+        <span aria-hidden="true" class={SHADOW} />
       </div>
     ) : (
       <>

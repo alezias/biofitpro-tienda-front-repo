@@ -1,21 +1,20 @@
 # Motion
 
-Inicio and the product page have one reveal: things **grow in**. Every other page shows its content at once.
+Inicio and the product page have one reveal: blocks **grow in**. Every other page shows its content at once.
 
 ## Grow in
 
-An element starts at half size and grows to full size from its top edge in 300 ms, on `cubic-bezier(0.2, 0.7, 0.3, 1)`. It does not fade: at half size it is already there, so the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
+A block starts at 90% of its size and 35% of its opacity, and grows to full in 300 ms on `cubic-bezier(0.2, 0.7, 0.3, 1)`. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
 
-| Mark | What grows | When |
-| --- | --- | --- |
-| `data-grow` | The element | As it scrolls in |
-| `data-grow-each` | Each child, 50, 90 and 120 ms after the first | As it scrolls in |
-| `data-grow-now` | The element | On the first paint, with no script |
-| `data-grow-now-each` | Each child, the second 60 ms later | On the first paint, with no script |
+| Mark | When the block grows |
+| --- | --- |
+| `data-grow` | As it scrolls in |
+| `data-grow-now` | On the first paint, with no script |
+| `data-grow-now="second"` | The same, 100 ms later |
 
-- **What grows.** Cards, tiles, photos, step numbers and buttons. Headings, text and whole sections stay still, and so does the buy area of the product page.
-- **When.** Once the element's top is 15% of the screen above the bottom edge (`LINE`), or 350 ms after it entered on a slow scroll (`LINGER_MS`). Each element grows once.
-- **Already on the screen.** What is on the screen when the script starts is left as it is. An element a jump has passed is shown at full size.
+- **What is a block.** A section's heading with its link, then its whole grid or list as one piece. Mark the group, never each card in it. The product page's buy area does not move.
+- **When.** Once the block's top is 15% of the screen above the bottom edge (`LINE`), or 350 ms after it entered on a slow scroll (`LINGER_MS`). Blocks that come in together follow each other by 100 ms. Each block grows once.
+- **Already on the screen.** What is on the screen when the script starts is left as it is. A block a jump has passed is shown at full size, and so is the FAQ when a link opens one of its questions, so the link lands in the right place.
 - **Without scripts, with reduced motion and in print** everything is at full size.
 
 ## What else moves

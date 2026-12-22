@@ -1,4 +1,4 @@
-// The scroll reveal: cards below the screen wait at half size, and grow to full size as they come in.
+// The scroll reveal: blocks below the screen wait a little smaller, and grow to full size as they come in.
 import type { Page } from '@playwright/test';
 import { products } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -20,7 +20,7 @@ test.describe('things grow in @mobile', () => {
       page,
     }) => {
       await page.goto(path);
-      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.5, 2);
+      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.9, 2);
       await page
         .locator('main article[data-handle]:visible')
         .last()

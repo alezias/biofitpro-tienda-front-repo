@@ -48,7 +48,7 @@ beforeEach(() => {
     },
   );
   document.body.innerHTML = `<p id="seen" data-grow></p>
-    <ul data-grow-each><li id="a"></li><li id="b"></li></ul>`;
+    <div id="a" data-grow></div><ul id="b" data-grow></ul>`;
   place('seen', 100);
   place('a', 900);
   place('b', 900);
@@ -69,11 +69,11 @@ describe('initGrow', () => {
     ]);
   });
 
-  it('grows the elements that reach the line one after the other', () => {
+  it('grows the blocks that reach the line one after the other', () => {
     initGrow();
     report('line', 'a', 'b');
     expect([state('a'), state('b')]).toEqual(['growing', 'growing']);
-    expect(document.getElementById('b')?.style.cssText).toContain('50ms');
+    expect(document.getElementById('b')?.style.cssText).toContain('100ms');
   });
 
   it('grows an element that stays at the edge of the screen', () => {

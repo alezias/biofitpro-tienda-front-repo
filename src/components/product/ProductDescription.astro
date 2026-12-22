@@ -13,10 +13,11 @@ const TEXT = 'max-w-[52ch] text-[15px] leading-relaxed text-ink-muted';
 {
   product.descriptionHtml ? (
     <div
+      data-grow
       class={`mt-8 ${TEXT} [&_a]:text-primary [&_a]:underline [&_li]:ml-5 [&_ul]:list-disc [&>*+*]:mt-3`}
       set:html={product.descriptionHtml}
     />
   ) : (
-    product.description && <p class={`mt-8 ${TEXT}`}>{product.description}</p>
+    product.description && <p data-grow class={`mt-8 ${TEXT}`}>{product.description}</p>
   )
 }
