@@ -63,7 +63,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await scrollToGap(page, -20);
     await expect.poll(() => state(page)).toBe('stuck');
     expect(await height()).toBe(before);
-    // Stuck, the button is clipped to a circle: a tap to its left is not a tap on it.
+    // Stuck, the button is a circle: a tap to its left is not a tap on it.
     const hit = await whatsappLink(page).evaluate(async (link) => {
       await Promise.all(document.getAnimations().map((a) => a.finished));
       const box = link.getBoundingClientRect();
@@ -74,9 +74,6 @@ test.describe('the compact buy bar on a phone @mobile', () => {
       };
     });
     expect(hit).toEqual({ left: false, right: true });
-    // The frosted background covers the row only: it does not hang below the bar.
-    const backdrop = bar(page).locator('[data-bar-backdrop]');
-    await expect(backdrop).toHaveCSS('clip-path', 'inset(0px 0px 54px)');
   });
 
   test('keeps the buttons on screen on a jump back up, before the bar has changed', async ({

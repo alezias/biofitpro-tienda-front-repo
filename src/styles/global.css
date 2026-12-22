@@ -273,10 +273,11 @@ body.nav-open {
 /* ── Buy bar (compact style, on a phone) ───────────────────────
    One bar with two states, both as tall as the labeled bar, so nothing around it moves. data-bar-state
    "settled" is the labeled layout its classes give it. "stuck" draws one row at the foot of that box: the
-   stepper and the add button drop onto the WhatsApp button's row, the add button is clipped to make room,
-   the WhatsApp button is clipped to a circle, and the background shrinks to the row. Only transform,
-   clip-path and opacity change, so nothing is laid out while it moves. src/lib/ui/buy-bar.ts picks the
-   state. Without scripting the bar keeps the labeled layout. */
+   stepper and the add button drop onto the WhatsApp button's row, and the background drops to the row. A
+   button narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out: the
+   add button gives up room on its right, the WhatsApp button becomes a circle. Only transform and opacity
+   change, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
+   Without scripting the bar keeps the labeled layout. */
 @media (width < 48rem) and (scripting: enabled) {
   [data-product-bar="compact"] {
     --buy-bar-row: calc(var(--spacing) * 12);
@@ -284,15 +285,15 @@ body.nav-open {
     --buy-bar-drop: calc(var(--spacing) * 13.5);
     /* The row and the space beside it: what the add button gives up to the round button. */
     --buy-bar-room: calc(var(--spacing) * 14);
-    /* Room the clip leaves around a whole button, so its focus ring is drawn. */
-    --buy-bar-ring: calc(var(--spacing) * -1.5);
-    --buy-bar-move: 420ms cubic-bezier(0.4, 0.05, 0.2, 1);
+    /* The slow change; the script writes a shorter one for a fast scroll. */
+    --buy-bar-time: 420ms;
+    --buy-bar-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
     container-type: inline-size;
     /* The box above the compact row is see-through and lets taps reach the page. */
     pointer-events: none;
   }
-  [data-product-bar="compact"]
-    :is([data-quantity], [data-add-to-cart] button, [data-order-whatsapp] a) {
+  /* A tap lands on what is drawn: a button takes it through its color, never where that has slid out. */
+  [data-product-bar="compact"] :is([data-quantity], [data-bar-fill]) {
     pointer-events: auto;
   }
   /* The buttons cross while they change places. The add button is on top, so a tap in the overlap adds to
@@ -304,15 +305,8 @@ body.nav-open {
   [data-product-bar="compact"] [data-order-whatsapp] {
     position: relative;
   }
-  [data-product-bar="compact"]
-    :is([data-add-to-cart] button, [data-order-whatsapp] a) {
-    clip-path: inset(var(--buy-bar-ring) round var(--radius-pill));
-  }
-  [data-product-bar="compact"] [data-bar-backdrop] {
-    clip-path: inset(0);
-  }
   /* The page's own color over the frosted background, where the bar cannot be told from the page. */
-  [data-bar-backdrop]::before {
+  [data-bar-sheet]::before {
     content: "";
     position: absolute;
     inset: -1px 0 0;
@@ -322,7 +316,7 @@ body.nav-open {
     display: inline-block;
   }
   /* The icon and the label are centered in the WhatsApp button. Stuck, the icon (22 px) is in the middle of
-     the round button, which is the button's right end; the 1.5px is its border. */
+     the round button, which is the button's right end. */
   [data-bar-glyph] {
     position: absolute;
     top: 50%;
@@ -333,31 +327,34 @@ body.nav-open {
   [data-bar-state="stuck"] :is([data-quantity], [data-add-to-cart]) {
     transform: translateY(var(--buy-bar-drop));
   }
-  [data-bar-state="stuck"] [data-add-to-cart] button {
-    clip-path: inset(0 var(--buy-bar-room) 0 0 round var(--radius-pill));
+  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-fill] {
+    transform: translateX(calc(var(--buy-bar-room) * -1));
   }
   [data-bar-state="stuck"] [data-bar-add-label] {
     transform: translateX(calc(var(--buy-bar-room) / -2));
   }
-  [data-bar-state="stuck"] [data-order-whatsapp] a {
-    clip-path: inset(
-      0 0 0 calc(100cqw - var(--buy-bar-row)) round var(--radius-pill)
-    );
+  [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-fill] {
+    transform: translateX(calc(100cqw - var(--buy-bar-row)));
   }
   [data-bar-state="stuck"] [data-bar-glyph] {
-    transform: translate(calc(50cqw - var(--buy-bar-row) / 2 - 12.5px), -50%);
+    transform: translate(calc(50cqw - var(--buy-bar-row) / 2 - 11px), -50%);
   }
   [data-bar-state="stuck"] [data-bar-label] {
     opacity: 0;
   }
-  [data-bar-state="stuck"] [data-bar-backdrop] {
+  [data-bar-state="stuck"] [data-bar-sheet] {
     transform: translateY(var(--buy-bar-drop));
-    clip-path: inset(0 0 var(--buy-bar-drop) 0);
   }
-  [data-bar-state="stuck"] [data-bar-backdrop]::before {
+  [data-bar-state="stuck"] [data-bar-sheet]::before {
     opacity: 0;
   }
-  /* A clipped button cannot show its own focus ring, so it is drawn around what is left of it. */
+  /* A narrowed button's own shadow and tap highlight would outline its full width. */
+  [data-product-bar="compact"][data-bar-state="stuck"]
+    :is([data-add-to-cart] button, [data-order-whatsapp] a).motion-btn {
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* So the focus ring of a narrowed button is drawn around what is left of it. */
   [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after,
   [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
     content: "";
@@ -389,31 +386,33 @@ body.nav-open {
       [data-quantity],
       [data-add-to-cart],
       [data-bar-add-label],
-      [data-bar-glyph]
+      [data-bar-glyph],
+      [data-bar-sheet]
     ) {
-    transition: transform var(--buy-bar-move);
+    transition: transform var(--buy-bar-time) var(--buy-bar-ease);
   }
-  [data-bar-animate] [data-bar-backdrop] {
+  [data-bar-animate] [data-bar-sheet]::before {
+    transition: opacity var(--buy-bar-time) var(--buy-bar-ease);
+  }
+  [data-bar-animate] [data-bar-fill] {
     transition:
-      transform var(--buy-bar-move),
-      clip-path var(--buy-bar-move);
-  }
-  [data-bar-animate] [data-bar-backdrop]::before {
-    transition: opacity var(--buy-bar-move);
-  }
-  [data-bar-animate] :is([data-add-to-cart] button, [data-order-whatsapp] a) {
-    transition:
-      clip-path var(--buy-bar-move),
-      background-color 150ms var(--ease-soft),
-      color 150ms var(--ease-soft),
-      box-shadow 150ms var(--ease-soft),
-      transform 150ms var(--ease-soft);
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      background-color 150ms var(--ease-soft);
   }
   [data-bar-animate] [data-bar-label] {
-    transition: opacity 220ms linear 160ms;
+    transition: opacity calc(var(--buy-bar-time) * 0.52) linear
+      calc(var(--buy-bar-time) * 0.38);
   }
   [data-bar-animate][data-bar-state="stuck"] [data-bar-label] {
-    transition: opacity 150ms linear;
+    transition: opacity calc(var(--buy-bar-time) * 0.36) linear;
+  }
+}
+
+/* The overscroll stretch would push the stuck bar off the screen. src/lib/ui/buy-bar.ts marks the page while it
+   is scrolled or moving, so that pull to refresh still works from rest at the top. */
+@media (width < 48rem) {
+  html[data-page-scrolled] {
+    overscroll-behavior-y: none;
   }
 }
 

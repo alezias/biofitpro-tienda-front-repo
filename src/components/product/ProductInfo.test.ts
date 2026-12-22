@@ -148,8 +148,9 @@ describe('ProductInfo mobile bar style', () => {
     expect(bar?.className).not.toContain('max-md:border-t');
     const backdrop = bar?.querySelector('[data-bar-backdrop]');
     expect(backdrop?.getAttribute('aria-hidden')).toBe('true');
-    expect(backdrop?.className).toContain('bg-surface-raised/95');
-    expect(backdrop?.className).toContain('border-t');
+    const sheet = backdrop?.querySelector('[data-bar-sheet]');
+    expect(sheet?.className).toContain('bg-surface-raised');
+    expect(sheet?.className).toContain('border-t');
     expect(backdrop?.className).toContain('md:hidden');
     expect(bar?.firstElementChild).toBe(backdrop);
 
@@ -167,6 +168,10 @@ describe('ProductInfo mobile bar style', () => {
     expect(link?.className).toContain('max-md:overflow-hidden');
     expect(link?.className).toContain('relative');
     expect(link?.className).not.toContain('max-md:size-12');
+    // Each button's color is a part inside it, which slides to narrow the button on a phone.
+    expect(
+      doc.querySelectorAll('[data-product-bar] [data-bar-fill]'),
+    ).toHaveLength(2);
     const glyph = link?.querySelector('[data-bar-glyph]');
     expect(glyph?.querySelector('svg')).not.toBeNull();
     expect(glyph?.querySelector('[data-bar-label]')?.textContent).toBe(
