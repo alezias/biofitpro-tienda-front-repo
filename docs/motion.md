@@ -1,6 +1,6 @@
 # Motion: scroll reveals
 
-Each section of the store arrives with a short, deliberate move as it scrolls into view, and the first screen has its own entrance. The reveals use [Motion](https://motion.dev) in its smallest form (`motion/mini`, built on the browser's Web Animations API) and about 5.9 kB of gzip in all (see "Size", which has little room left). The code is in `src/lib/motion/`. It imports nothing from Astro, the settings or the copy, so the folder can be copied to another project (see "Copy to another project").
+Each section of the store arrives with a short, deliberate move as it scrolls into view, and the first screen has its own entrance. The reveals use [Motion](https://motion.dev) in its smallest form (`motion/mini`, built on the browser's Web Animations API) and under 6 kB of gzip in all (see "Size", which has almost no room left). The code is in `src/lib/motion/`. It imports nothing from Astro, the settings or the copy, so the folder can be copied to another project (see "Copy to another project").
 
 ## The idea
 
@@ -24,7 +24,7 @@ The four signature moves are the unmask rise, the cascade, the photo settle and 
 
 | Move | Attribute | What it does | Values |
 |---|---|---|---|
-| Unmask rise | `data-motion-move="rise"` | A heading rises into place while a clip opens from the top | `translateY(28px)` to none, `clip-path: inset(0 0 100% 0)` to `inset(0 0 0 0)`, opacity .001 to 1 over .75 s expo-out |
+| Unmask rise | `data-motion-move="rise"` | A heading rises into place while a clip opens from the top | `translateY(28px)` to none, `clip-path: inset(0 0 100% 0)` to `inset(0 0 0 0)`, opacity .001 to 1 over .75 s expo-out; on a phone, with no clip |
 | Cascade | `data-motion-move="cascade"` on the group | The direct children arrive in reading order | Each child `translateY(40px)` to none over .65 s expo-out, 70 ms apart, cut so a batch never waits over 100 ms in all, and opacity 0 to 1 over .12 s quart-out with no wait (see "Cascades") |
 | Photo settle | `data-motion-photo` on the image inside a cascading card | The photo eases in from slightly larger | `scale(1.08)` to none over .9 s expo-out, with its card's delay |
 | Pop | `data-motion-move="pop"` | A badge or dot lands with a slight overshoot | `scale(.6)` to none, opacity 0 to 1 over .45 s `--ease-pop`, 150 ms delay |
@@ -65,7 +65,9 @@ A move the page's intensity does not run is left alone: the element stays visibl
 - **Trigger.** A heading, a supporting line or a badge reveals when its top is 8% inside the bottom of the screen (`TRIGGER_MARGIN`, `0px 0px -8% 0px`), so the visitor sees its move begin.
 - **Cascades.** Each cascading card is observed on its own with no margin (`CARD_MARGIN`), so it starts as it enters; a tall card is never left blank while more of it scrolls into view. The cards that trigger in the same frame form one batch, whichever group they belong to, and stagger in reading order with a step of `min(70 ms, 100 ms / (n - 1))`, so a batch of `n` never waits more than 100 ms in all (`min(40 ms, 100 ms / (n - 1))` on a `quick` page). A batch of one has no delay. Cards that trigger in a later frame are a new batch. The two observers (cards, and headings with badges) call back one after the other, so the batch is flushed in a later task, not in the microtask after the first callback: a card and a badge inside it that first show together are one batch in document order, and the badge cannot show its card at once. Only the rise waits for a card's turn: its opacity fades in at once (.12 s quart-out, more than half visible on the first frame), so a card is never left blank while it waits.
 - **Catch-up.** An element first seen with its top above the middle of the screen (a jump) plays a shorter version: .3 s quart-out, half the distance, no stagger, no clip and no photo settle.
-- **Speed catch-up.** One passive scroll listener (`speed.ts`) keeps the last 100 ms of scroll positions; there is no work per frame. When a batch triggers while the page scrolled faster than 1000 px/s over those 100 ms, the whole batch plays the catch-up, with no stagger.
+- **Speed catch-up.** One passive scroll listener keeps the last 100 ms of scroll positions (`speed.ts`); there is no work per frame. When a batch triggers while the page scrolled faster than **800 px/s** over those 100 ms, the whole batch plays the catch-up, with no stagger.
+- **Fast-scroll pre-show.** Anything that starts at opacity 0 when it enters is blank for about 70 to 90 ms: the observer's frame, the one-task batch wait, the animation's first frame and the fade to half. At 1250 px/s that is about 100 px, more than a shorter stagger or a catch-up can recover. So a second observer (`PRESHOW_MARGIN`, `0px 0px 50% 0px`) watches every hidden element from half a screen below the bottom edge. If the page scrolls faster than 800 px/s when an element comes within reach, it is **shown at once, with no animation, before it enters**, together with every hidden element before it in document order. An element that comes within reach at normal speed only waits there; if the scroll then speeds up past 800 px/s (the same passive scroll listener checks, with no layout reads), the elements within reach are shown at once. Leaving the reach forgets the element. At normal speed this observer shows nothing, so every move still starts inside the screen. An element shown this way is not played again by its own observer, and a batch waiting to flush skips it.
+- **Phones (below `md`, 767.98 px).** The unmask rise drops its `clip-path` (rise and fade only), since a clip is painted on the main thread. At most 6 elements animate at once; an element that triggers while 6 are still running is shown at once. A heading, a card or a badge counts as one element; its fade and its photo do not count apart.
 - **Focus.** When focus lands inside an element that is still hidden (Tab into the Offers button from the top of the page), that element and every hidden element before it are shown at once, with no animation. A field never holds focus while it is invisible.
 - **Jumped past.** When an element reveals, every earlier element in the document that is still waiting is shown at once, with no animation. This covers an anchor link such as `#preguntas` and a restored scroll position, where the browser never reports the elements the visitor skipped.
 - **Once only.** Each element reveals once. Nothing replays on the way back up.
@@ -90,11 +92,11 @@ Pages that have not moved to the attributes above keep `data-reveal`. The module
 
 ## Size
 
-The motion module is `reveal.ts` with everything it imports (`presets.ts`, `speed.ts` and the parts of Motion it uses: `animate` from `motion/mini` and `inView`), shipped as one deferred module script. `prehide.ts` is not in it: the layout writes that script into the head.
+The motion module is `reveal.ts` with everything it imports (`presets.ts`, `speed.ts` and the one part of Motion it uses: `animate` from `motion/mini`), shipped as one deferred module script. The observer wrapper that decides when an element is in view is written in `reveal.ts` with the contract of Motion's `inView` (a returned function is kept and called on leaving); importing `inView` from `motion` costs more bytes than the budget allows. `prehide.ts` is not in it: the layout writes that script into the head.
 
-- **Measured:** an esbuild bundle of `src/lib/motion/reveal.ts` (`--bundle --minify --format=esm`) is 15,101 B raw. Compressed it is **5,883 B** with zlib level 9 (node `zlib.gzipSync`), **5,929 B** with `gzip -9`, and **5,385 B** with brotli quality 11. The gzip binary and zlib differ by a few dozen bytes between machines, so quote a range, not a byte.
-- **Budget:** 6 kB gzip (6,000 B). The headroom is about **120 B (2%)**: there is almost none. A change that adds code to the module, or a Motion upgrade, can break the budget; measure first.
-- **Where it goes:** about 9.2 kB raw is Motion (the WAAPI animation classes and `inView`) and about 5.9 kB is this folder.
+- **Measured:** an esbuild bundle of `src/lib/motion/reveal.ts` (`--bundle --minify --format=esm`) is 15,039 B raw. Compressed it is **5,902 B** with zlib level 9 (node `zlib.gzipSync`), **5,941 B** with `gzip -9`, and **5,382 B** with brotli quality 11. The gzip binary and zlib differ by a few dozen bytes between machines (a reviewer's gzip gave 6,042 B for an earlier build where mine gave 6,058 B), so quote a range, not a byte.
+- **Budget:** 6 kB gzip (6,000 B). The headroom is about **60 to 100 B (1 to 2%)**: there is almost none. A change that adds code to the module, or a Motion upgrade, can break the budget; measure first. The module stays inside it because `reveal.ts` carries its own small observer wrapper and does not import Motion's `inView`, and because a move name is checked by the same function that checks the page's intensity.
+- **Where it goes:** about 8.6 kB raw is Motion (the WAAPI animation classes) and about 6.4 kB is this folder.
 - **The hybrid `animate`** from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path.
 - **How to check** after a change: `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm --outfile=m.js`, then `gzip -9 -c m.js | wc -c` and `node -e "console.log(require('zlib').gzipSync(require('fs').readFileSync('m.js'),{level:9}).length)"`. The built Layout script chunk in `dist/_astro/` also holds the touch-prefetch and page-view code, so it reads a little different.
 
@@ -103,8 +105,9 @@ The motion module is `reveal.ts` with everything it imports (`presets.ts`, `spee
 - `presets.test.ts`: every number of every move and intensity, the catch-up, and the stylesheet's tokens.
 - `speed.test.ts`: the scroll speed over the last 100 ms.
 - `prehide.test.ts`: the head script, its conditions and its 3 s timer.
-- `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade batches, the speed catch-up, focus, photos, intensities, the legacy attribute and the failure paths, with a fake `animate` and `inView`, plus one test with the real Motion functions.
+- `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade batches, the speed catch-up, the pre-show, phones, focus, photos, intensities, the legacy attribute and the failure paths, with a fake `animate` and a fake observer, plus one test with the real Motion `animate` and a real observer.
 - `test/e2e/no-javascript.spec.ts`: with scripts off, nothing marked for a reveal is hidden.
+- `test/e2e/motion-fast-scroll.spec.ts`: after a fast flick on a phone and a laptop, nothing on the screen is left hidden.
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
 - `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
 
