@@ -4,6 +4,7 @@ import {
   type CountWords,
   cardBadges,
   cardMeta,
+  comboContents,
   countLabel,
   hasChoices,
   priceIsFrom,
@@ -14,6 +15,7 @@ const makeWords = (): CountWords => ({
   flavor: { one: '{n} sabor', many: '{n} sabores' },
   option: { one: '{n} opción', many: '{n} opciones' },
   product: { one: '{n} producto', many: '{n} productos' },
+  more: '+{n}',
 });
 
 const money = (amount: number) => ({ amount, currency: 'USD' });
@@ -158,14 +160,21 @@ describe('cardMeta', () => {
     expect(cardMeta(makeProduct(), makeWords())).toBe('');
   });
 
-  it('counts the contents of a combo in plural and in singular', () => {
+  it('names the first items of a combo, joined, and counts the rest', () => {
+    const four = makeProduct({
+      isCombo: true,
+      includes: ['Chupapanza', 'Seven-Lax', 'Bloom', 'Fibra'],
+    });
     const three = makeProduct({
       isCombo: true,
-      includes: ['A', 'B', 'C'],
+      includes: ['Chupapanza', 'Seven-Lax', 'Bloom'],
     });
     const one = makeProduct({ isCombo: true, includes: ['A'] });
-    expect(cardMeta(three, makeWords())).toBe('3 productos');
-    expect(cardMeta(one, makeWords())).toBe('1 producto');
+    expect(cardMeta(four, makeWords())).toBe(
+      'Chupapanza · Seven-Lax · Bloom +1',
+    );
+    expect(cardMeta(three, makeWords())).toBe('Chupapanza · Seven-Lax · Bloom');
+    expect(cardMeta(one, makeWords())).toBe('A');
   });
 
   it('puts the size before the contents of a combo', () => {
@@ -174,7 +183,16 @@ describe('cardMeta', () => {
       isCombo: true,
       includes: ['A', 'B'],
     });
-    expect(cardMeta(p, makeWords())).toBe('2 kg · 2 productos');
+    expect(cardMeta(p, makeWords())).toBe('2 kg · A · B');
+  });
+
+  it('lists the first three items of a combo and the number of the rest', () => {
+    expect(comboContents(['A', 'B', 'C', 'D', 'E'], '+{n}')).toBe(
+      'A · B · C +2',
+    );
+    expect(comboContents(['A', 'B', 'C'], '+{n}')).toBe('A · B · C');
+    expect(comboContents(['A', 'B', 'C', 'D'], '+{n}')).toBe('A · B · C +1');
+    expect(comboContents([], '+{n}')).toBe('');
   });
 
   it('shows nothing for a combo with no contents, and ignores its choice kind', () => {

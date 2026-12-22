@@ -19,7 +19,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 - Format: header line, `Pedido: BF-MMDD-XXXX`, one line per item `- {qty} × {title} ({variant}) — {lineTotal} · {sku}`, the shipping line, `Total`, footer. No blank lines.
 - The reference is `BF-MMDD-XXXX`: the month and day, then 4 characters from an alphabet without 0, O, 1 and I (`orderRef` in `src/lib/checkout/order.ts`).
 - The status message ("Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.") repeats the detail under "Detalle del pedido:" after one blank line, with no shipping line, so asking about an order can never place a second one.
-- The product page's "Pedir por WhatsApp" uses the same item-line format. The Combos button sends one sentence instead of a list (`orderTemplate` in `src/content/pages/home.yaml`): "Quiero pedir el {title} por {price} ({sku})."
+- The product page's "Pedir por WhatsApp" uses the same item-line format. A combo card on Inicio has the same "Agregar" button as every card: it adds the combo to the cart, and its contents line names the first 3 products and "+N" for the rest. The WhatsApp order of a combo is on its product page.
 
 ### 1.3 What happens on the click
 

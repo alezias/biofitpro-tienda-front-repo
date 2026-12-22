@@ -28,6 +28,23 @@ export function countLabel(n: number, words: Plural): string {
   return fill(n === 1 ? words.one : words.many, { n });
 }
 
+/** How many items of a combo its card names before the count of the rest. */
+const COMBO_ITEMS_SHOWN = 3;
+
+/**
+ * The contents of a combo, for its card: the first items joined by " · ", then the count of the rest
+ * from `more` (for example "+1"). Empty when the combo lists nothing.
+ */
+export function comboContents(
+  includes: readonly string[],
+  more: string,
+): string {
+  const names = includes.slice(0, COMBO_ITEMS_SHOWN).join(' · ');
+  if (names === '') return '';
+  const rest = includes.length - COMBO_ITEMS_SHOWN;
+  return rest > 0 ? `${names} ${fill(more, { n: rest })}` : names;
+}
+
 /** The choice count of a product: flavors or options. With fewer than two variants there is no choice to show. */
 function choiceCount(product: Product, words: CountWords): string | undefined {
   if (product.variants.length < 2) return undefined;
@@ -42,16 +59,16 @@ function choiceCount(product: Product, words: CountWords): string | undefined {
 
 /**
  * The meta line under the title: the net content, then what the buyer picks from.
- * A combo shows how many products it holds; other products show their choice count.
+ * A combo shows its contents (see comboContents); other products show their choice count.
  * Parts that are missing are left out, and the rest joins with " · " (for example
- * "4 lb · 2 sabores", "3 productos" or "" when there is nothing to show).
+ * "4 lb · 2 sabores", "Chupapanza · Bloom · Fibra +1" or "" when there is nothing to show).
  */
 export function cardMeta(product: Product, words: CountWords): string {
   const parts: string[] = [];
   if (product.size) parts.push(product.size);
   if (product.isCombo) {
-    const contents = product.includes?.length ?? 0;
-    if (contents > 0) parts.push(countLabel(contents, words.product));
+    const contents = comboContents(product.includes ?? [], words.more);
+    if (contents) parts.push(contents);
   } else {
     const choices = choiceCount(product, words);
     if (choices) parts.push(choices);

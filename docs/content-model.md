@@ -151,7 +151,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
   - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
 - **HTML fields:** fields ending in `Html` may contain HTML links.
 - **Placeholders:** `{n}` and `{title}` are filled in by the page; keep them.
-- **Business values:** copy names the store, the city, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{city}` (`city` in `store.yaml`, the line the site shows, such as `Quito, Ecuador`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `orderTemplate`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
+- **Business values:** copy names the store, the city, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{city}` (`city` in `store.yaml`, the line the site shows, such as `Quito, Ecuador`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
 
 **Shared fields** (wherever they appear):
 
@@ -236,8 +236,6 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `combos.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `combos.lead` | text | Paragraph under the title. | Texto |
 | `combos.link` | link | Link beside the title, to all the combos. | Enlace de la sección |
-| `combos.buttonLabel` | text | Button of each combo card; it opens WhatsApp with an order for that combo. | Botón de pedido |
-| `combos.orderTemplate` | text | One-line order that opens in WhatsApp. `{title}`, `{price}` and `{sku}` are filled in with the combo, and `{store}` with the store name. The code goes last, in brackets, without the word SKU. | Texto del pedido de combo |
 | `faq` | group | Frequently asked questions. | Preguntas frecuentes |
 | `faq.eyebrow` | text | Small line above the title. | Antetítulo |
 | `faq.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -582,13 +580,16 @@ The home and contact pages also describe the store to search engines and maps as
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `addLabel` | text | Visible text of the quick-add pill on a card, before the plus icon, e.g. "Agregar". A sold-out card shows `badges.agotado` instead. | Texto de agregar |
-| `chooseLabel` | text | Visible text of the pill that opens a product with choices, before the arrow icon, e.g. "Ver". | Texto de elegir |
+| `chooseFlavorLabel` | text | Visible text of the pill that opens a product with flavors, before the arrow icon, on a wide card, e.g. "Elegir sabor". | Texto de elegir sabor |
+| `chooseOptionLabel` | text | The same for a product whose variants are options (`variantKind` `option`), e.g. "Elegir opción". | Texto de elegir opción |
+| `chooseShortLabel` | text | The same on a narrow card (two columns on a phone), e.g. "Elegir". | Texto de elegir corto |
 | `ariaAdd` | text | Screen-reader name of the add button. Placeholder: `{title}`, the product name. | Accesible: agregar |
 | `ariaChoose` | text | Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: `{title}`. | Accesible: elegir opciones |
 | `ariaSoldOut` | text | Screen-reader name of a sold-out product. Placeholder: `{title}`. | Accesible: agotado |
 | `fromLabel` | text | Word before the price when the options cost more than the lowest price, e.g. "Desde". | Precio desde |
 | `badges.combo`, `.oferta`, `.envio`, `.agotado` | text | Labels of the badges on the product photo. | Insignias |
-| `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options, the products of a combo) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
+| `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
+| `counts.more` | text | Text after the first products of a combo on its card, with how many are left out, e.g. "+{n}" (the card shows the first 3 products). | Combo: productos de más |
 | `counts.*.one`, `counts.*.many` | text | Text for exactly one, and for any other number, e.g. "{n} sabor" and "{n} sabores". | Uno, varios |
 
 The "Envío gratis" badge (`badges.envio`) appears on its own on products whose price reaches `freeShippingThreshold` in `store.yaml`; no product field sets it.

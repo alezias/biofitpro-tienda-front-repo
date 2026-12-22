@@ -418,20 +418,6 @@ export function homeSchema(
           ],
           en: 'Link beside the title, to all the combos.',
         }),
-        buttonLabel: text({
-          es: [
-            'Botón de pedido',
-            'Botón de cada tarjeta de combo; abre WhatsApp con un pedido de ese combo.',
-          ],
-          en: 'Button of each combo card; it opens WhatsApp with an order for that combo.',
-        }),
-        orderTemplate: text({
-          es: [
-            'Texto del pedido de combo',
-            'Pedido de una línea que se abre en WhatsApp. Conserva {title}, {price}, {sku} y {store}: el sitio los rellena con los datos del combo y el nombre de la tienda. El código va al final, entre paréntesis, sin la palabra SKU.',
-          ],
-          en: 'One-line order that opens in WhatsApp. {title}, {price} and {sku} are filled in with the combo, and {store} with the store name. The code goes last, in brackets, without the word SKU.',
-        }),
       }),
     {
       es: [

@@ -1,6 +1,8 @@
 kind: "product-card"
 addLabel: "Agregar"
-chooseLabel: "Ver"
+chooseFlavorLabel: "Elegir sabor"
+chooseOptionLabel: "Elegir opción"
+chooseShortLabel: "Elegir"
 ariaAdd: "Agregar {title} al carrito"
 ariaChoose: "Elegir opciones de {title}"
 ariaSoldOut: "{title}: agotado"
@@ -20,3 +22,4 @@ counts:
   product:
     one: "{n} producto"
     many: "{n} productos"
+  more: "+{n}"
