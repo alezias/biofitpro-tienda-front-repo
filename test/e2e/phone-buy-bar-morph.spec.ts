@@ -64,6 +64,15 @@ const triggerY = (page: Page): Promise<number> =>
     );
   });
 
+/** Waits for the web fonts and two more frames: a late font can rewrap a heading and move everything under it. */
+const fontsSettled = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+  });
+
 /** Where the page's own content ends below the bar, in page coordinates: nothing under the bar may move it. */
 const belowTheBar = (page: Page): Promise<{ height: number; footer: number }> =>
   page.evaluate(() => {
@@ -276,6 +285,7 @@ test.describe('the compact buy bar morphs as the page scrolls @mobile', () => {
     }) => {
       await page.goto(PRODUCT_URL);
       await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
+      await fontsSettled(page);
       const before = await belowTheBar(page);
       const row = await settledBox(addButton(page));
       const round = await settledBox(whatsappLink(page));
@@ -468,6 +478,11 @@ test.describe('the compact buy bar morphs as the page scrolls @mobile', () => {
       });
       await page.goto(PRODUCT_URL);
       await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
+      // Count only what the scroll and the morph shift, not the page's own loading.
+      await fontsSettled(page);
+      await page.evaluate(() => {
+        (window as unknown as { shifts: number[] }).shifts.length = 0;
+      });
       const total = await page.evaluate(
         () => document.documentElement.scrollHeight - window.innerHeight,
       );
