@@ -2,13 +2,16 @@
 // one row once it sticks there. Only what a real browser shows is checked here; the choice of state has its unit
 // tests (src/lib/ui/buy-bar.test.ts).
 import type { Locator, Page } from '@playwright/test';
-import { cartDrawer, expectCartOpen } from './support/cart';
+import { addProduct, cartDrawer, expectCartOpen } from './support/cart';
 import {
   cartCopy,
+  fill,
+  money,
   ownWhatsAppPhone,
   productPageCopy,
   productWithFlavours,
   storePhone,
+  whatsapp,
 } from './support/content';
 import { expect, test } from './support/fixtures';
 
@@ -33,6 +36,19 @@ const scrollToGap = (page: Page, gap: number): Promise<void> =>
     const at = land.getBoundingClientRect().top + window.scrollY;
     window.scrollTo(0, at - window.innerHeight + wanted);
   }, gap);
+
+/** The part of the bar a tap at this point of the screen lands on, or "page" when it goes past the bar. */
+const tapTarget = (page: Page, x: number, y: number): Promise<string> =>
+  page.evaluate(
+    ([left, top]) => {
+      const hit = document.elementFromPoint(left, top);
+      if (hit?.closest('[data-add-to-cart]')) return 'add';
+      if (hit?.closest('[data-order-whatsapp]')) return 'whatsapp';
+      if (hit?.closest('[data-quantity]')) return 'quantity';
+      return hit?.closest('[data-product-bar]') ? 'bar' : 'page';
+    },
+    [x, y] as const,
+  );
 
 /** The bottom edge of the WhatsApp button and the height of the screen. */
 const buttonBottom = (
@@ -114,5 +130,90 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     const link = new URL(traffic.whatsapp[0] ?? '');
     expect(link.host).toBe('wa.me');
     expect(link.pathname).toBe(`/${ownWhatsAppPhone() || storePhone()}`);
+  });
+
+  test('a tap beside the buttons of the stuck row does not reach the page behind it', async ({
+    page,
+  }) => {
+    await page.goto(PRODUCT_URL);
+    await expect.poll(() => state(page)).toBe('stuck');
+    const quantity = await bar(page).locator('[data-quantity]').boundingBox();
+    const screen = page.viewportSize();
+    if (!quantity || !screen) throw new Error('The stepper is not drawn');
+    const middle = quantity.y + quantity.height / 2;
+    const beside = quantity.x + quantity.width;
+    expect({
+      left: await tapTarget(page, 3, middle),
+      between: await tapTarget(page, beside + 3, middle),
+      above: await tapTarget(page, screen.width / 2, quantity.y - 3),
+      below: await tapTarget(page, screen.width / 2, screen.height - 2),
+    }).toEqual({ left: 'bar', between: 'bar', above: 'bar', below: 'bar' });
+    // The see-through part over the row still lets a tap reach what the visitor sees there.
+    expect(await tapTarget(page, screen.width / 2, quantity.y - 20)).toBe(
+      'page',
+    );
+  });
+
+  test('a tap where the buttons cross adds to the cart', async ({ page }) => {
+    await page.goto(PRODUCT_URL);
+    await scrollToGap(page, 60);
+    await expect.poll(() => state(page)).toBe('settled');
+    // The change is held half way, whatever its duration and curve.
+    const overlap = await bar(page).evaluate(async (element) => {
+      const root = element as HTMLElement;
+      const moving = root.getAnimations({ subtree: true });
+      await Promise.all(moving.map((animation) => animation.finished));
+      root.style.setProperty('--buy-bar-ease', 'linear');
+      root.dataset.barState = 'stuck';
+      for (const animation of root.getAnimations({ subtree: true })) {
+        animation.pause();
+        const { duration } = animation.effect?.getComputedTiming() ?? {};
+        animation.currentTime = Number(duration) / 2;
+      }
+      const box = (part: string): DOMRect =>
+        (
+          root.querySelector(`[${part}] [data-bar-fill]`) as Element
+        ).getBoundingClientRect();
+      const add = box('data-add-to-cart');
+      const whatsapp = box('data-order-whatsapp');
+      return {
+        height: add.bottom - whatsapp.top,
+        width: add.right - whatsapp.left,
+        x: (add.right + whatsapp.left) / 2,
+        y: (add.bottom + whatsapp.top) / 2,
+      };
+    });
+    expect(Math.min(overlap.height, overlap.width)).toBeGreaterThan(0);
+    expect(await tapTarget(page, overlap.x, overlap.y)).toBe('add');
+  });
+
+  test('the chosen flavour and quantity reach the cart and the chat', async ({
+    page,
+    traffic,
+  }) => {
+    const product = productWithFlavours();
+    const variant = product.variants[1];
+    if (!variant) throw new Error('The product has no second flavour');
+    await addProduct(page, product, variant, 1);
+    const line = cartDrawer(page).locator(`[data-line="${variant.id}"]`);
+    await expect(line).toContainText(variant.title);
+    await expect(line).toContainText(money(variant.price.amount * 2));
+    await cartDrawer(page)
+      .getByRole('button', { name: cartCopy().ariaClose })
+      .click();
+
+    // Adding to the cart keeps the choice, so the chat asks for the same two.
+    await whatsappLink(page).click();
+    await expect.poll(() => traffic.whatsapp).toHaveLength(1);
+    const message = new URL(traffic.whatsapp[0] ?? '').searchParams.get('text');
+    expect(message).toContain(
+      fill(whatsapp().lineTemplate, {
+        qty: 2,
+        title: product.title,
+        variant: variant.title,
+        lineTotal: money(variant.price.amount * 2),
+        sku: variant.sku,
+      }),
+    );
   });
 });

@@ -173,6 +173,9 @@ export const navDrawerCopy = (): NavDrawerCopy =>
   readYaml(join(CONTENT, 'settings', 'nav-drawer.yaml'));
 export const productPageCopy = (): ProductPageCopy =>
   readYaml(join(CONTENT, 'pages', 'product.yaml'));
+export const brandsMoreLabel = (): string =>
+  readYaml<{ brandsMoreLabel: string }>(join(CONTENT, 'pages', 'about.yaml'))
+    .brandsMoreLabel;
 export const collectionCopy = (): CollectionCopy =>
   readYaml(join(CONTENT, 'pages', 'collection.yaml'));
 export const searchPageCopy = (): SearchPageCopy =>

@@ -296,6 +296,10 @@ body.nav-open {
   [data-product-bar="compact"] :is([data-quantity], [data-bar-fill]) {
     pointer-events: auto;
   }
+  /* A tap on the background, beside a button, must not reach the page hidden behind it. */
+  [data-bar-sheet] {
+    pointer-events: auto;
+  }
   /* The buttons cross while they change places. The add button is on top, so a tap in the overlap adds to
      the cart and does not open WhatsApp. */
   [data-product-bar="compact"] :is([data-quantity], [data-add-to-cart]) {
@@ -305,7 +309,7 @@ body.nav-open {
   [data-product-bar="compact"] [data-order-whatsapp] {
     position: relative;
   }
-  /* The page's own color over the frosted background, where the bar cannot be told from the page. */
+  /* The page's own color over the row's background, where the bar cannot be told from the page. */
   [data-bar-sheet]::before {
     content: "";
     position: absolute;
