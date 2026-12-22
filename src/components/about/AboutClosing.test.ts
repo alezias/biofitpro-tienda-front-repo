@@ -44,7 +44,8 @@ describe('AboutClosing', () => {
     const html = await render();
     const expected = `https://wa.me/593986424406?text=${encodeURIComponent(GREETING)}`;
     expect(html).toContain(`href="${expected}"`);
-    expect(html).not.toMatch(/<button[^>]*disabled/);
+    // The disabled attribute, not the disabled: variant of a class name.
+    expect(html).not.toMatch(/<button[^>]*\sdisabled(?=[\s>=])/);
     expect(html).not.toContain('aria-disabled="true"');
   });
 
@@ -52,7 +53,7 @@ describe('AboutClosing', () => {
     store.phone = '';
     const html = await render();
     expect(html).not.toContain('wa.me');
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>/);
+    expect(html).toMatch(/<button[^>]*\sdisabled(?=[\s>=])/);
     expect(html).toContain('Escríbenos por WhatsApp');
   });
 
