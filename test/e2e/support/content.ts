@@ -38,6 +38,11 @@ export interface WhatsAppSettings {
   footer: string;
 }
 
+export interface ContactsCopy {
+  cards: { whatsapp: { label: string; prefill: string } };
+  map: { title: string; directions: string };
+}
+
 export interface CartCopy {
   title: string;
   ariaDrawer: string;
@@ -137,6 +142,17 @@ export const ownWhatsAppPhone = (): string =>
     .phone ?? '';
 export const cartCopy = (): CartCopy =>
   readYaml(join(CONTENT, 'settings', 'cart.yaml'));
+export const contactsCopy = (): ContactsCopy =>
+  readYaml(join(CONTENT, 'pages', 'contacts.yaml'));
+/** The store's map location (the pin of the contact map and the start of the directions), when the settings give one. */
+export const storeLocation = (): { lat: number; lng: number } | undefined =>
+  readYaml<{ location?: { lat: number; lng: number } }>(
+    join(CONTENT, 'settings', 'store.yaml'),
+  ).location;
+/** The map embed link the settings hold, which the page uses when there is no location. */
+export const storeMapEmbedFallback = (): string =>
+  readYaml<{ mapEmbedUrl: string }>(join(CONTENT, 'settings', 'store.yaml'))
+    .mapEmbedUrl;
 export const headerCopy = (): HeaderCopy =>
   readYaml(join(CONTENT, 'settings', 'header.yaml'));
 export const searchCopy = (): SearchCopy =>

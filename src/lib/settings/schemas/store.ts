@@ -114,12 +114,39 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Health notice shown with the products.',
     }),
+    location: t(
+      z
+        .object({
+          lat: t(z.number().min(-90).max(90), {
+            es: [
+              'Latitud',
+              'Grados, de -90 a 90. Copia desde Google Maps: clic derecho sobre el marcador.',
+            ],
+            en: 'Latitude, in degrees from -90 to 90. Copy from Google Maps: right-click the pin.',
+          }),
+          lng: t(z.number().min(-180).max(180), {
+            es: [
+              'Longitud',
+              'Grados, de -180 a 180. Copia desde Google Maps: clic derecho sobre el marcador.',
+            ],
+            en: 'Longitude, in degrees from -180 to 180. Copy from Google Maps: right-click the pin.',
+          }),
+        })
+        .optional(),
+      {
+        es: [
+          'Ubicación en el mapa (opcional)',
+          'Coordenadas de la tienda: el mapa de contacto pone el marcador en ese punto y «Cómo llegar» abre la ruta hasta él. Vacío: el mapa usa el enlace del mapa y el botón busca la dirección. Copia desde Google Maps: clic derecho sobre el marcador.',
+        ],
+        en: 'Store coordinates: the contact map puts the pin on that point, and the directions button opens the route to it. Empty: the map uses the map link and the button searches the address. Copy from Google Maps: right-click the pin.',
+      },
+    ),
     mapEmbedUrl: httpsUrl({
       es: [
         'Enlace del mapa',
-        'Enlace para incrustar el mapa: el src del iframe del mapa (solo https). Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'Enlace para incrustar el mapa: el src del iframe del mapa (solo https). Dirección, ciudad, localidad y enlace del mapa cambian juntos. Si la ubicación del mapa está llena, el mapa usa esa y este enlace no se usa.',
       ],
-      en: 'Map embed link: the src of the map iframe. Address, city, locality and map link change together.',
+      en: 'Map embed link: the src of the map iframe. Address, city, locality and map link change together. When the map location is set, the map uses it and this link is not used.',
     }),
     reviewUrl: optionalHttpsUrl({
       es: [

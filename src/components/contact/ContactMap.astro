@@ -1,8 +1,9 @@
 ---
 /**
  * The store's map section: the Google Maps embed from the settings, lazy-loaded, 300 px high on a
- * phone and 360 px from sm up, and the "Cómo llegar" button under it. The embed link names the
- * coordinates of the store, so the map shows a pin on that exact point. The section carries the map anchor that the footer and the
+ * phone and 360 px from sm up, and the "Cómo llegar" button under it. With the store's coordinates the
+ * embed and the button both use them, so the map shows a pin on that exact point; without them the
+ * embed link and an address search are used. The section carries the map anchor that the footer and the
  * address card link to. It is not a reveal target, because the browser counts a reveal's offset
  * when it scrolls to a hash; the frame and button inside it are. A placeholder sits behind the
  * frame, so the card is not empty while the map loads or when it is blocked; the button is outside
@@ -11,7 +12,7 @@
 import type { Page } from '../../lib/pages';
 import { CONTACT_MAP_ANCHOR } from '../../lib/routes';
 import { fillStore, getStore, getStoreValues } from '../../lib/settings';
-import { storeMapUrl } from '../../lib/site/links';
+import { storeMapEmbedUrl, storeMapUrl } from '../../lib/site/links';
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
 
@@ -35,13 +36,13 @@ const values = await getStoreValues();
       </div>
       <iframe
         class="absolute inset-0 h-full w-full border-0"
-        src={store.mapEmbedUrl}
+        src={storeMapEmbedUrl(store.location, store.mapEmbedUrl)}
         title={copy.title}
         loading="lazy"
         referrerpolicy="strict-origin-when-cross-origin"
       ></iframe>
     </div>
-    <Button variant="secondary" icon="map-pin" external href={storeMapUrl(store.address, store.city)}>
+    <Button variant="secondary" icon="map-pin" external href={storeMapUrl(store.address, store.city, store.location)}>
       {copy.directions}
     </Button>
   </div>

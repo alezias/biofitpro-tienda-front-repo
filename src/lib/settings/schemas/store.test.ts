@@ -157,6 +157,39 @@ describe('storeSchema', () => {
     );
   });
 
+  it.each([
+    ['a latitude above 90', { lat: 91, lng: 0 }],
+    ['a latitude below -90', { lat: -91, lng: 0 }],
+    ['a longitude above 180', { lat: 0, lng: 181 }],
+    ['a longitude below -180', { lat: 0, lng: -181 }],
+    ['a latitude written as text', { lat: '-0.12', lng: -78.5 }],
+    ['a longitude written as text', { lat: -0.12, lng: '-78.5' }],
+    ['no longitude', { lat: -0.12 }],
+  ])('refuses a location with %s', (_, location) => {
+    expect(storeSchema().safeParse({ ...makeStore(), location }).success).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    { lat: 90, lng: 180 },
+    { lat: -90, lng: -180 },
+    { lat: -0.123863052834484, lng: -78.50218741618566 },
+  ])('accepts the location %j', (location) => {
+    expect(storeSchema().safeParse({ ...makeStore(), location }).success).toBe(
+      true,
+    );
+  });
+
+  it('says in both languages where the map location comes from', () => {
+    expect(storeSchema().shape.location.meta()?.description).toContain(
+      'Copia desde Google Maps: clic derecho sobre el marcador.',
+    );
+    expect(storeSchema('en').shape.location.meta()?.description).toContain(
+      'Copy from Google Maps: right-click the pin.',
+    );
+  });
+
   it('describes every field', () => {
     expect(undescribedFields(storeSchema())).toEqual([]);
     expect(undescribedFields(storeSchema('en'), false)).toEqual([]);

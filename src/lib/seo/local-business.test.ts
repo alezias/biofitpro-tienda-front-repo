@@ -107,6 +107,31 @@ describe('localBusinessJsonLd', () => {
     });
   });
 
+  it('writes the map coordinates as geo when the store has a location', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: {
+        ...STORE,
+        location: { lat: -0.123863052834484, lng: -78.50218741618566 },
+      },
+      siteUrl: SITE,
+    });
+    expect(data.geo).toStrictEqual({
+      '@type': 'GeoCoordinates',
+      latitude: -0.123863052834484,
+      longitude: -78.50218741618566,
+    });
+  });
+
+  it('leaves out geo when the store has no location', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, location: undefined },
+      siteUrl: SITE,
+    });
+    expect(data).not.toHaveProperty('geo');
+  });
+
   it('omits every field the settings do not have', () => {
     const data = localBusinessJsonLd({
       name: 'BioFitPro',

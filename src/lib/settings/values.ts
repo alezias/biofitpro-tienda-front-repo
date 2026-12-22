@@ -17,6 +17,17 @@ export interface StoreValues {
   readonly surcharge: string;
 }
 
+/**
+ * The placeholders fillStore() fills: one key for each value of StoreValues, so a value added there must be
+ * added here too. The shipped copy that goes into a WhatsApp message is checked against these names.
+ */
+export const STORE_PLACEHOLDERS: Readonly<Record<keyof StoreValues, true>> = {
+  store: true,
+  city: true,
+  threshold: true,
+  surcharge: true,
+};
+
 export function storeValues(
   site: Pick<Settings<'site'>, 'name'>,
   store: Pick<
