@@ -1,5 +1,4 @@
 template: "product"
-metaSuffix: " — {store}"
 breadcrumbLabel: "Ruta de navegación"
 breadcrumbHome: "Inicio"
 breadcrumbShop: "Tienda"

@@ -1,0 +1,33 @@
+---
+/**
+ * The closing band of Nosotros, before the footer: a question and two ways on, the shop and WhatsApp.
+ * The copy is in the about page settings. The WhatsApp button opens the store's greeting, built with
+ * whatsappTextUrl, and it is off until the store has a number, as the other WhatsApp buttons are.
+ */
+import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import type { Page } from '../../lib/pages';
+import { getWhatsApp } from '../../lib/settings';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  closing: Page<'about'>['closing'];
+}
+
+const { closing } = Astro.props;
+const whatsapp = await getWhatsApp();
+const whatsappHref = whatsappPhone(whatsapp.phone)
+  ? whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate)
+  : undefined;
+---
+
+<section class="page-container">
+  <div class="flex flex-col gap-5 rounded-[28px] bg-primary-soft p-6 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10">
+    <h2 class="font-heading text-[28px] leading-8 font-medium italic tracking-[-0.01em] text-ink md:text-h2 md:leading-(--text-h2--line-height)">{closing.title}</h2>
+    <div class="flex flex-col gap-3 sm:flex-row md:shrink-0">
+      <Button href={closing.shop.href} class="max-sm:w-full">{closing.shop.label}</Button>
+      <Button variant="whatsapp" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} class="max-sm:w-full">
+        {closing.whatsappLabel}
+      </Button>
+    </div>
+  </div>
+</section>

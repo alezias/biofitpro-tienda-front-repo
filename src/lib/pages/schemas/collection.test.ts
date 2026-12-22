@@ -8,7 +8,6 @@ import { undescribedFields } from '../shared';
 import { collectionSchema } from './collection';
 
 const makeCollection = () => ({
-  metaSuffix: ' — BioFitPro',
   homeLabel: 'Inicio',
   shopLabel: 'Tienda',
   breadcrumbLabel: 'Ruta de navegación',
@@ -34,7 +33,6 @@ describe('collectionSchema', () => {
   });
 
   it.each([
-    'metaSuffix',
     'homeLabel',
     'shopLabel',
     'breadcrumbLabel',

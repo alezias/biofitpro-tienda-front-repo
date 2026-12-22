@@ -24,7 +24,13 @@ const COPY = {
   lead: 'Escríbenos a {store}.',
   askLabel: 'Preguntar',
   askMessage: '¡Hola {store}! Tengo una pregunta.',
-  items: [{ question: '¿Envían?', answer: '{store} envía desde {threshold}.' }],
+  items: [
+    {
+      anchor: 'faq-envios',
+      question: '¿Envían?',
+      answer: '{store} envía desde {threshold}.',
+    },
+  ],
 };
 
 async function render(copy = COPY): Promise<string> {
@@ -43,5 +49,12 @@ describe('Faq', () => {
     const html = await render();
     expect(html).toContain('Escríbenos a Otra Tienda.');
     expect(html).toContain('Otra Tienda envía desde $30.');
+  });
+
+  it('gives each question its anchor as the id of its details, so a link can open it', async () => {
+    const html = await render();
+    expect(html).toContain(
+      '<details id="faq-envios" class="faq-details group scroll-mt-24"',
+    );
   });
 });

@@ -14,12 +14,19 @@ export const siteSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Store name, written once here. Other copy names it with the placeholder {store}; the footer shows it as the logo text.',
     }),
+    titleSeparator: text({
+      es: [
+        'Separador del título',
+        'Va entre el nombre de la página y el de la tienda en la pestaña del navegador: "Nosotros — BioFitPro".',
+      ],
+      en: 'Goes between the page name and the store name in the browser tab: "About — BioFitPro".',
+    }),
     defaultTitle: text({
       es: [
-        'Título por defecto',
-        'Título de la pestaña del navegador para las páginas que no definen uno. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+        'Título de la página de inicio',
+        'Título de la pestaña del navegador de la página de inicio y de las páginas que no definen uno. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
       ],
-      en: 'Browser-tab title of pages that set none. Placeholder: {store}.',
+      en: 'Browser-tab title of the home page and of pages that set none. Placeholder: {store}.',
     }),
     defaultDescription: text({
       es: [

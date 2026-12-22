@@ -16,9 +16,19 @@ interface SectionIssue {
   path: (string | number)[];
 }
 
+/** An anchor: the lowercase letters, digits and hyphens of a name in a link (/#name). */
+const ANCHOR_FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** The anchor of one question of a faq section, if the item has one (a string). */
+function questionAnchor(item: object): string | undefined {
+  return 'anchor' in item && typeof item.anchor === 'string'
+    ? item.anchor
+    : undefined;
+}
+
 /**
  * Rules across the fields of a section or across sections: an anchor is used once on the page (a
- * second one would make /#name ambiguous), and the producto hero needs its packshots.
+ * second one would make /#name ambiguous), questions included, and the producto hero needs its packshots.
  */
 function sectionIssues(
   sections: readonly {
@@ -26,20 +36,29 @@ function sectionIssues(
     anchor?: string | undefined;
     variant?: string;
     packshots?: readonly string[] | undefined;
+    items?: readonly object[];
   }[],
   language: Language,
 ): SectionIssue[] {
   const issues: SectionIssue[] = [];
   const seen = new Set<string>();
+  const use = (anchor: string, path: (string | number)[]) => {
+    if (seen.has(anchor)) {
+      issues.push({
+        message: message('anchorUsed', language, { anchor }),
+        path,
+      });
+    }
+    seen.add(anchor);
+  };
   sections.forEach((section, index) => {
-    if (section.anchor !== undefined) {
-      if (seen.has(section.anchor)) {
-        issues.push({
-          message: message('anchorUsed', language, { anchor: section.anchor }),
-          path: [index, 'anchor'],
-        });
-      }
-      seen.add(section.anchor);
+    if (section.anchor !== undefined) use(section.anchor, [index, 'anchor']);
+    if (section.type === 'faq') {
+      section.items?.forEach((item, itemIndex) => {
+        const anchor = questionAnchor(item);
+        if (anchor !== undefined)
+          use(anchor, [index, 'items', itemIndex, 'anchor']);
+      });
     }
     if (
       section.type === 'hero' &&
@@ -97,10 +116,7 @@ export function homeSchema(
       anchor: t(
         z
           .string()
-          .regex(
-            /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-            message('anchorFormat', language),
-          )
+          .regex(ANCHOR_FORMAT, message('anchorFormat', language))
           .optional(),
         {
           es: [
@@ -455,6 +471,18 @@ export function homeSchema(
             .array(
               t(
                 z.object({
+                  anchor: t(
+                    z
+                      .string()
+                      .regex(ANCHOR_FORMAT, message('anchorFormat', language)),
+                    {
+                      es: [
+                        'Ancla',
+                        'Nombre de la pregunta en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. El pie de página abre la pregunta de pagos y la de envíos por su ancla ("faq-pagos", "faq-envios").',
+                      ],
+                      en: 'Name of the question in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer opens the payment and shipping questions by their anchors ("faq-pagos", "faq-envios").',
+                    },
+                  ),
                   question: text({
                     es: [
                       'Pregunta',

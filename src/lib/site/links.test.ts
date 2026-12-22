@@ -90,6 +90,26 @@ describe('footerHelpLinks', () => {
       { label: 'Nosotros', href: '/nosotros/' },
     ]);
   });
+
+  it('opens the payment and shipping questions when the home page shows them', () => {
+    expect(
+      footerHelpLinks(makeFooter(), new Set(['faq-pagos', 'faq-envios'])),
+    ).toEqual([
+      { label: 'Preguntas frecuentes', href: '/#preguntas' },
+      { label: 'Medios de pago', href: '/#faq-pagos' },
+      { label: 'Envíos', href: '/#faq-envios' },
+      { label: 'Nosotros', href: '/nosotros/' },
+    ]);
+  });
+
+  it('keeps the questions section for a question the home page does not show', () => {
+    expect(footerHelpLinks(makeFooter(), new Set(['faq-pagos']))).toEqual([
+      { label: 'Preguntas frecuentes', href: '/#preguntas' },
+      { label: 'Medios de pago', href: '/#faq-pagos' },
+      { label: 'Envíos', href: '/#preguntas' },
+      { label: 'Nosotros', href: '/nosotros/' },
+    ]);
+  });
 });
 
 describe('storeMapUrl', () => {

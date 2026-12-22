@@ -12,13 +12,6 @@ const MOBILE_BARS = ['labeled', 'compact'] as const;
 export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, text } = sharedFields(language);
   return z.object({
-    metaSuffix: text({
-      es: [
-        'Sufijo del título',
-        'Texto que se agrega tras el nombre del producto en la pestaña del navegador. Ej.: " — {store}". Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-      ],
-      en: 'Added after the product name in the browser tab, e.g. " — {store}". {store} becomes the store name.',
-    }),
     breadcrumbLabel: text({
       es: [
         'Nombre de la ruta',

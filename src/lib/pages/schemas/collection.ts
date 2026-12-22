@@ -10,13 +10,6 @@ import { sharedFields } from '../shared';
 export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, text } = sharedFields(language);
   return z.object({
-    metaSuffix: text({
-      es: [
-        'Sufijo del título',
-        'Texto que se agrega tras el nombre de la página en la pestaña del navegador. Ej.: " — {store}". Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-      ],
-      en: 'Added after the page name in the browser tab, e.g. " — {store}". {store} becomes the store name.',
-    }),
     homeLabel: text({
       es: [
         'Inicio (migas)',

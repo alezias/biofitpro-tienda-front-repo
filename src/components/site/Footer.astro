@@ -7,6 +7,7 @@
  */
 import { commerce } from '../../lib/commerce';
 import { formatPhoneDisplay, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { footerHelpLinks } from '../../lib/site/links';
@@ -17,7 +18,14 @@ const footer = await getSettings('footer');
 const site = await getSettings('site');
 const store = await getStore();
 const whatsapp = await getWhatsApp();
-const helpLinks = footerHelpLinks(footer);
+// The questions the home page shows: a footer link opens one of them only when it is on the page.
+const home = await getPage('home');
+const questionAnchors = new Set(
+  home.sections.flatMap((section) =>
+    section.type === 'faq' && !section.hidden ? section.items.map((item) => item.anchor) : [],
+  ),
+);
+const helpLinks = footerHelpLinks(footer, questionAnchors);
 const categories = (await commerce.listCollections()).filter(
   (c) => c.handle !== 'frontpage',
 );

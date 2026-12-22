@@ -1,4 +1,9 @@
 ---
+/**
+ * The brands the shop carries, as chips. Each chip is a link to the search results of its brand, so
+ * "Herbalmax" lists the Herbalmax products.
+ */
+import { routes } from '../../lib/routes';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
@@ -13,11 +18,16 @@ const { eyebrow, title, brands } = Astro.props;
 <section class="page-container pb-6 pt-14 sm:pt-20">
   <div data-reveal class="grid gap-8 rounded-card bg-surface-sage p-6 sm:p-10 md:grid-cols-2 md:items-center">
     <SectionHeading eyebrow={eyebrow} title={title} />
-    <ul class="flex flex-wrap gap-2.5">
+    <ul class="-my-1 flex min-w-0 gap-2.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:my-0 sm:flex-wrap sm:overflow-visible sm:py-0">
       {
         brands.map((brand) => (
-          <li class="rounded-pill border border-line bg-surface-raised px-4 py-2 text-[15px] font-semibold text-ink">
-            {brand}
+          <li>
+            <a
+              href={routes.search(brand)}
+              class="inline-flex min-h-11 items-center rounded-pill border border-line bg-surface-raised px-4 text-[15px] font-semibold text-ink transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:shadow-focus"
+            >
+              {brand}
+            </a>
           </li>
         ))
       }

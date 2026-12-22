@@ -56,7 +56,8 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 ## 4. Brand metadata and SEO
 
 - Favicons, the apple-touch icon, the web manifest and the 1200×630 share image come from the BioFitPro logo and palette; `src/lib/seo/brand.ts` holds the theme colour.
-- Every page has a title, description, canonical URL, Open Graph and Twitter tags; the sitemap and `robots.txt` follow `SITE_URL`; each product page has JSON-LD. The 404 page is the store's own.
+- Every page has a title, description, canonical URL, Open Graph and Twitter tags; the sitemap and `robots.txt` follow `SITE_URL`; each product page has JSON-LD. The title of every page but the home page is "<page> — <store name>" (`src/lib/seo/title.ts`). The 404 page is the store's own: a search box and the first four categories under its buttons.
+- Nosotros: the brand chips link to the search results of their brand, the values are a 2 × 2 grid on phones, and a closing band ("¿Listo para pedir?") comes before the footer. The home page's questions have anchors: a link to `/#<anchor>` opens that question (`src/lib/ui/faq-links.ts`), and the footer's payment and shipping links use this.
 
 ## 5. Inicio: "Síguenos" and the TikTok card
 

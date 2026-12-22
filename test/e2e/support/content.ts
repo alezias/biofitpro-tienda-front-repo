@@ -160,6 +160,11 @@ export const brandFallback = (): string =>
   readYaml<{ brandFallback?: string }>(
     join(CONTENT, 'settings', 'product-card.yaml'),
   ).brandFallback ?? '';
+/** The labels of the footer's payment and shipping links, which open their questions on the home page. */
+export const footerHelpCopy = (): { payment: string; shipping: string } =>
+  readYaml<{ help: { payment: string; shipping: string } }>(
+    join(CONTENT, 'settings', 'footer.yaml'),
+  ).help;
 export const headerCopy = (): HeaderCopy =>
   readYaml(join(CONTENT, 'settings', 'header.yaml'));
 export const searchCopy = (): SearchCopy =>
