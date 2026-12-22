@@ -12,7 +12,7 @@ import {
   productWithFlavours,
   searchCopy,
 } from './support/content';
-import { expect, test } from './support/fixtures';
+import { type BackWatch, expect, test } from './support/back-cache';
 
 interface RestoreLog {
   /** The `persisted` flag of every `pageshow` the page has seen since the recording started. */
@@ -32,130 +32,158 @@ async function recordRestores(page: Page): Promise<void> {
 
 /**
  * Goes Back from inside the page, as a visitor's Back button does, and waits until the page that was left is shown
- * again from the cache. `page.goBack()` is not used: it expects a new load and hangs on a restored page.
+ * again from the cache. `page.goBack()` is not used: it expects a new load and hangs on a restored page. When the
+ * browser did not restore the page, the spec fails with the browser's reasons, as soon as it reports them.
  */
-async function goBackToCachedPage(page: Page): Promise<void> {
+async function goBackToCachedPage(page: Page, back: BackWatch): Promise<void> {
   await page.evaluate(() => {
     history.back();
   });
   await expect
-    .poll(async () => {
-      // While the page is still changing, the script cannot run: ask again.
-      try {
-        return await page.evaluate(
-          () => (window as unknown as RestoreLog).restores ?? [],
-        );
-      } catch {
-        return [];
-      }
-    }, 'the page was shown again from the back/forward cache (pageshow.persisted)')
+    .poll(
+      async () => {
+        if (back.notRestored.length > 0)
+          throw new Error(
+            `Back did not restore the page from the cache: ${back.notRestored.join(', ')}`,
+          );
+        // While the page is still changing, the script cannot run: ask again.
+        try {
+          return await page.evaluate(
+            () => (window as unknown as RestoreLog).restores ?? [],
+          );
+        } catch {
+          return [];
+        }
+      },
+      {
+        message:
+          'the page was shown again from the back/forward cache (pageshow.persisted)',
+      },
+    )
     .toEqual([true]);
 }
 
 test.describe('Back to a page the browser kept @mobile', () => {
   test('the menu comes back closed and the page is not inert', async ({
     page,
+    back,
   }) => {
     const drawer = page.getByRole('dialog', {
       name: navDrawerCopy().ariaDrawer,
     });
     const menu = page.getByRole('button', { name: headerCopy().aria.menu });
-    await page.goto('/tienda/');
-    await recordRestores(page);
+    await back.withRetry(async () => {
+      await page.goto('/tienda/');
+      await recordRestores(page);
 
-    await menu.click();
-    await expect(drawer).toBeInViewport();
-    await drawer
-      .getByRole('link', { name: headerCopy().nav.contact, exact: true })
-      .click();
-    await expect(page).toHaveURL('/contacto/');
-    await goBackToCachedPage(page);
+      await menu.click();
+      await expect(drawer).toBeInViewport();
+      await back.quiet();
+      await drawer
+        .getByRole('link', { name: headerCopy().nav.contact, exact: true })
+        .click();
+      await expect(page).toHaveURL('/contacto/');
+      await goBackToCachedPage(page, back);
 
-    await expect(page).toHaveURL('/tienda/');
-    await expect(drawer).toHaveAttribute('inert', '');
-    await expect(drawer).not.toBeInViewport();
-    await expect(menu).toHaveAttribute('aria-expanded', 'false');
-    for (const region of ['header', 'main', 'footer']) {
-      await expect(page.locator(`body > ${region}`)).not.toHaveAttribute(
-        'inert',
-      );
-    }
-    // The page answers a tap again: the menu opens once more.
-    await menu.click();
-    await expect(drawer).toBeInViewport();
+      await expect(page).toHaveURL('/tienda/');
+      await expect(drawer).toHaveAttribute('inert', '');
+      await expect(drawer).not.toBeInViewport();
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      for (const region of ['header', 'main', 'footer']) {
+        await expect(page.locator(`body > ${region}`)).not.toHaveAttribute(
+          'inert',
+        );
+      }
+      // The page answers a tap again: the menu opens once more.
+      await menu.click();
+      await expect(drawer).toBeInViewport();
+    });
   });
 
   test("the header's search comes back closed after a result was opened", async ({
     page,
+    back,
   }) => {
     const search = searchCopy();
     const open = page.getByRole('button', { name: search.openLabel });
     const box = page.getByRole('combobox', { name: search.inputLabel });
-    await page.goto('/');
-    await recordRestores(page);
-
-    await open.click();
-    await box.pressSequentially('proteina');
     const results = page.getByRole('option');
-    await expect(results.first()).toBeVisible();
-    await results.first().click();
-    await expect(page).toHaveURL(/\/producto\//);
-    await goBackToCachedPage(page);
+    await back.withRetry(async () => {
+      await page.goto('/');
+      await recordRestores(page);
 
-    await expect(page).toHaveURL('/');
-    await expect(results).toHaveCount(0);
-    await expect(box).toBeHidden();
-    await expect(open).toHaveAttribute('aria-expanded', 'false');
+      await open.click();
+      await box.pressSequentially('proteina');
+      await expect(results.first()).toBeVisible();
+      await back.quiet();
+      await results.first().click();
+      await expect(page).toHaveURL(/\/producto\//);
+      await goBackToCachedPage(page, back);
+
+      await expect(page).toHaveURL('/');
+      await expect(results).toHaveCount(0);
+      await expect(box).toBeHidden();
+      await expect(open).toHaveAttribute('aria-expanded', 'false');
+    });
   });
 
   test("the Tienda search bar's results come back closed after a result was opened", async ({
     page,
+    back,
   }) => {
     const bar = page.getByRole('search');
     const box = bar.getByRole('combobox');
     const results = bar.getByRole('option');
     const popover = bar.locator('[data-search-popover]');
-    await page.goto('/tienda/');
-    await recordRestores(page);
+    await back.withRetry(async () => {
+      await page.goto('/tienda/');
+      await recordRestores(page);
 
-    await box.click();
-    await box.pressSequentially('proteina');
-    await expect(results.first()).toBeVisible();
-    await expect(popover).toBeVisible();
-    await results.first().click();
-    await expect(page).toHaveURL(/\/producto\//);
-    await goBackToCachedPage(page);
+      await box.click();
+      await box.pressSequentially('proteina');
+      await expect(results.first()).toBeVisible();
+      await expect(popover).toBeVisible();
+      await back.quiet();
+      await results.first().click();
+      await expect(page).toHaveURL(/\/producto\//);
+      await goBackToCachedPage(page, back);
 
-    await expect(page).toHaveURL('/tienda/');
-    await expect(popover).toBeHidden();
-    await expect(results).toHaveCount(0);
+      await expect(page).toHaveURL('/tienda/');
+      await expect(popover).toBeHidden();
+      await expect(results).toHaveCount(0);
+    });
   });
 
   test('the cart keeps its state: a sent order is still shown', async ({
     page,
     traffic,
+    back,
   }) => {
     const cart = cartCopy();
     const product = productWithFlavours();
     const variant = product.variants[0];
     if (!variant) throw new Error('The product has no variant');
     const drawer = cartDrawer(page);
-    await addProduct(page, product, variant, 0);
-    await recordRestores(page);
-    await drawer.getByRole('button', { name: cart.checkoutLabel }).click();
-    await expect.poll(() => traffic.whatsapp).toHaveLength(1);
-    await expect(
-      drawer.getByRole('heading', { name: cart.sentTitle }),
-    ).toBeVisible();
+    await back.withRetry(async () => {
+      traffic.whatsapp.length = 0;
+      await addProduct(page, product, variant, 0);
+      await recordRestores(page);
+      await drawer.getByRole('button', { name: cart.checkoutLabel }).click();
+      await expect.poll(() => traffic.whatsapp).toHaveLength(1);
+      await expect(
+        drawer.getByRole('heading', { name: cart.sentTitle }),
+      ).toBeVisible();
 
-    await page.goto('/contacto/');
-    await goBackToCachedPage(page);
+      await back.quiet();
+      await page.goto('/contacto/');
+      await goBackToCachedPage(page, back);
 
-    await expect(page).toHaveURL(`/producto/${product.handle}/`);
-    await expect(drawer).toBeInViewport();
-    await expect(cartButton(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(
-      drawer.getByRole('heading', { name: cart.sentTitle }),
-    ).toBeVisible();
+      await expect(page).toHaveURL(`/producto/${product.handle}/`);
+      await expect(drawer).toBeInViewport();
+      await expect(cartButton(page)).toHaveAttribute('aria-expanded', 'true');
+      await expect(
+        drawer.getByRole('heading', { name: cart.sentTitle }),
+      ).toBeVisible();
+    });
   });
 });
