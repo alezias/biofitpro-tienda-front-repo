@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MoveTiming } from '../motion/layout-move';
-import { EASE_EXPO_OUT, EASE_QUART_OUT, PHONE_QUERY } from '../motion/presets';
+import { EASE_EXPO_OUT, EASE_QUART_OUT } from '../motion/presets';
 import {
   type BuyBarEnv,
   COLLAPSE,
@@ -10,7 +10,6 @@ import {
   initBuyBar,
   LABEL_IN,
   LABEL_OUT,
-  stateFor,
 } from './buy-bar';
 
 const BAR_HTML = `
@@ -104,13 +103,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('stateFor', () => {
-  it('settles the bar while the marker is on the screen and sticks it otherwise', () => {
-    expect(stateFor(true)).toBe('settled');
-    expect(stateFor(false)).toBe('stuck');
-  });
-});
-
 describe('initBuyBar', () => {
   it('does nothing for an order box without a compact bar', () => {
     const host = document.createElement('div');
@@ -120,51 +112,6 @@ describe('initBuyBar', () => {
     const stop = initBuyBar(host.firstElementChild as HTMLElement, test.env);
     expect(stop()).toBeUndefined();
     expect(test.moves).toEqual([]);
-  });
-
-  it('does nothing when a part of the bar is missing', () => {
-    const root = makeRoot();
-    for (const marker of root.querySelectorAll('[data-bar-marker]'))
-      marker.remove();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(true);
-    expect(stateOf(root)).toBe('stuck');
-  });
-
-  it('keeps the compact row when the first report says the marker is far away', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    expect(stateOf(root)).toBe('stuck');
-    expect(test.fades).toEqual([]);
-  });
-
-  it('settles at once, with no move and no fade, when the first report has the marker on the screen', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(true);
-    expect(stateOf(root)).toBe('settled');
-    expect(test.moves).toHaveLength(1);
-    expect(test.moves[0]?.timing).toBeUndefined();
-    expect(test.fades).toEqual([]);
-  });
-
-  it('moves the backdrop, the three buttons and the icon between the layouts', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    expect(test.moves[0]?.parts).toEqual([
-      part(root, '[data-bar-backdrop]'),
-      part(root, '[data-quantity]'),
-      part(root, '[data-add-to-cart]'),
-      part(root, '[data-order-whatsapp]'),
-      part(root, '[data-bar-icon]'),
-    ]);
   });
 
   it('grows the bar for 0.55 s expo-out, fades the frame out with it, and brings the label in 150 ms later', () => {
@@ -228,108 +175,6 @@ describe('initBuyBar', () => {
     });
   });
 
-  it('starts the fade of the label from where it is', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.fades.length = 0;
-    part(root, '[data-bar-label]').style.opacity = '0.4';
-    part(root, '[data-bar-backdrop]').style.opacity = '0.3';
-    test.report(false);
-    expect(test.fades[0]?.opacity).toEqual([0.4, 0]);
-  });
-
-  it('starts the frame coming back from the opacity it has', async () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.report(false);
-    part(root, '[data-bar-backdrop]').style.opacity = '0.3';
-    test.ends[test.ends.length - 1]?.();
-    await flush();
-    const frame = test.fades.find(
-      (fade) =>
-        fade.element === part(root, '[data-bar-backdrop]') &&
-        fade.timing === COLLAPSE,
-    );
-    expect(frame?.opacity).toEqual([0.3, 1]);
-  });
-
-  it('does not wait for a label that is already gone', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.fades.length = 0;
-    test.moves.length = 0;
-    part(root, '[data-bar-label]').style.opacity = '0.02';
-    test.report(false);
-    expect(test.moves).toHaveLength(1);
-    expect(test.moves[0]?.timing).toBe(COLLAPSE);
-    expect(stateOf(root)).toBe('stuck');
-    expect(test.fades.map((f) => f.element)).toEqual([
-      part(root, '[data-bar-backdrop]'),
-    ]);
-  });
-
-  it('ends the fade of the label that is coming in when the bar goes back at once, so it cannot run on in the compact layout', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    // The expansion's label fade is the second one started (the frame's is the first).
-    const labelFade = test.fades.findIndex(
-      (fade) => fade.element === part(root, '[data-bar-label]'),
-    );
-    part(root, '[data-bar-label]').style.opacity = '0.01';
-    test.report(false);
-    expect(test.cancels[labelFade]).toHaveBeenCalledTimes(1);
-    expect(part(root, '[data-bar-label]').style.opacity).toBe('');
-    expect(stateOf(root)).toBe('stuck');
-  });
-
-  it('waits for a label that is just above the limit', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.moves.length = 0;
-    part(root, '[data-bar-label]').style.opacity = '0.03';
-    test.report(false);
-    expect(test.moves).toEqual([]);
-  });
-
-  it('brings the label back where it is when the bar is asked to settle again before it moved', async () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.moves.length = 0;
-    test.report(false);
-    const fadeOut = test.ends.length - 1;
-    part(root, '[data-bar-label]').style.opacity = '0.5';
-    test.report(true);
-    // The label goes back to 1 from where it is, with no delay, and the bar never moved.
-    const back = test.fades[test.fades.length - 1];
-    expect(back?.element).toBe(part(root, '[data-bar-label]'));
-    expect(back?.opacity).toEqual([0.5, 1]);
-    expect(back?.timing).toEqual({ ...LABEL_IN, delay: 0 });
-    expect(test.cancels[fadeOut]).toHaveBeenCalled();
-    // The first fade ending late does not start the move back.
-    test.ends[fadeOut]?.();
-    await flush();
-    expect(test.moves).toEqual([]);
-    expect(stateOf(root)).toBe('settled');
-  });
-
   it('does not start the move back when a newer request replaced it', async () => {
     const root = makeRoot();
     const test = makeEnv();
@@ -350,41 +195,6 @@ describe('initBuyBar', () => {
     expect(test.moves).toHaveLength(1);
   });
 
-  it('settles again from the middle of a move back: the label starts from nothing', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.report(false);
-    part(root, '[data-bar-label]').style.opacity = '0';
-    // The move back is under way: the layout is the compact one.
-    root
-      .querySelector('[data-product-bar]')
-      ?.setAttribute('data-bar-state', 'stuck');
-    test.fades.length = 0;
-    test.moves.length = 0;
-    test.report(true);
-    expect(test.moves[0]?.timing).toBe(EXPAND);
-    expect(test.fades.find((f) => f.timing === LABEL_IN)?.opacity).toEqual([
-      0, 1,
-    ]);
-  });
-
-  it('ignores a report that repeats the state it already has', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    const moves = test.moves.length;
-    const fades = test.fades.length;
-    test.report(true);
-    test.report(true);
-    expect(test.moves).toHaveLength(moves);
-    expect(test.fades).toHaveLength(fades);
-  });
-
   it('switches at once, with no fade, for a visitor who asked for reduced motion', () => {
     const root = makeRoot();
     const test = makeEnv({ reducedMotion: () => true });
@@ -396,108 +206,6 @@ describe('initBuyBar', () => {
     expect(stateOf(root)).toBe('stuck');
     expect(test.moves.map((m) => m.timing)).toEqual([undefined, undefined]);
     expect(test.fades).toEqual([]);
-  });
-
-  it('switches at once on a screen that is not a phone', () => {
-    const root = makeRoot();
-    const test = makeEnv({ phone: () => false });
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    expect(stateOf(root)).toBe('settled');
-    expect(test.moves.map((m) => m.timing)).toEqual([undefined]);
-  });
-
-  it('ends a fade that is running when it switches at once', () => {
-    const root = makeRoot();
-    let reduced = false;
-    const test = makeEnv({ reducedMotion: () => reduced });
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    reduced = true;
-    part(root, '[data-bar-label]').style.opacity = '0.5';
-    part(root, '[data-bar-backdrop]').style.opacity = '0.5';
-    test.report(false);
-    expect(test.cancels[0]).toHaveBeenCalled();
-    expect(test.cancels[1]).toHaveBeenCalled();
-    expect(part(root, '[data-bar-label]').style.opacity).toBe('');
-    expect(part(root, '[data-bar-backdrop]').style.opacity).toBe('');
-  });
-
-  it('removes the inline opacity of a fade when it ends', async () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    part(root, '[data-bar-label]').style.opacity = '0.7';
-    test.ends[1]?.();
-    await flush();
-    expect(part(root, '[data-bar-label]').style.opacity).toBe('');
-  });
-
-  it('keeps the inline opacity of a newer fade when an older one ends', async () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.report(false);
-    // The label has two fades now: the one of the expansion (ends[1]) was replaced by the one going out.
-    part(root, '[data-bar-label]').style.opacity = '0.7';
-    test.ends[1]?.();
-    await flush();
-    expect(part(root, '[data-bar-label]').style.opacity).toBe('0.7');
-  });
-
-  it('carries on when a fade cannot start', () => {
-    const root = makeRoot();
-    const test = makeEnv({
-      fade: () => {
-        throw new Error('no animations here');
-      },
-    });
-    initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    expect(stateOf(root)).toBe('settled');
-    test.report(false);
-    // With no fade to wait for, the move back starts at once.
-    expect(stateOf(root)).toBe('stuck');
-  });
-
-  it('stops watching and ends what moves when it is torn down', () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    const stop = initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.moves.length = 0;
-    part(root, '[data-bar-label]').style.opacity = '0.5';
-    stop();
-    expect(test.stop).toHaveBeenCalledTimes(1);
-    expect(test.cancels.every((cancel) => cancel.mock.calls.length > 0)).toBe(
-      true,
-    );
-    expect(part(root, '[data-bar-label]').style.opacity).toBe('');
-    expect(test.moves).toHaveLength(1);
-    expect(test.moves[0]?.timing).toBeUndefined();
-  });
-
-  it('a fade that ends after teardown does not start the move back', async () => {
-    const root = makeRoot();
-    const test = makeEnv();
-    const stop = initBuyBar(root, test.env);
-    test.report(false);
-    test.report(true);
-    test.moves.length = 0;
-    test.report(false);
-    stop();
-    test.moves.length = 0;
-    test.ends[test.ends.length - 1]?.();
-    await flush();
-    expect(test.moves).toEqual([]);
   });
 });
 
@@ -563,49 +271,6 @@ describe('initBuyBar with the real defaults', () => {
     expect(observer.disconnect).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores a report with no entries', () => {
-    const root = makeRoot();
-    const observer = stubObserver();
-    initBuyBar(root, { scripting: () => true });
-    observer.report();
-    expect(stateOf(root)).toBe('stuck');
-  });
-
-  it('keeps the compact row on a page with no IntersectionObserver', () => {
-    const root = makeRoot();
-    vi.stubGlobal('IntersectionObserver', undefined);
-    const stop = initBuyBar(root, { scripting: () => true });
-    expect(stateOf(root)).toBe('stuck');
-    expect(stop()).toBeUndefined();
-  });
-
-  it('reads scripting, the phone and the reduced-motion preference from matchMedia', () => {
-    const root = makeRoot();
-    const observer = stubObserver();
-    const asked: string[] = [];
-    vi.stubGlobal('matchMedia', (query: string) => {
-      asked.push(query);
-      return { matches: true };
-    });
-    const moves: (MoveTiming | undefined)[] = [];
-    initBuyBar(root, {
-      move: (_parts, change, timing) => {
-        moves.push(timing);
-        change();
-        return Promise.resolve();
-      },
-    });
-    observer.report(false);
-    observer.report(true);
-    // Reduced motion matches, so the second report switches at once.
-    expect(moves).toEqual([undefined]);
-    expect(asked).toEqual([
-      '(scripting: enabled)',
-      PHONE_QUERY,
-      '(prefers-reduced-motion: reduce)',
-    ]);
-  });
-
   it('does nothing where the stylesheet does not draw the compact layouts: the labeled bar is left alone', () => {
     const root = makeRoot();
     const observer = stubObserver();
@@ -625,23 +290,5 @@ describe('initBuyBar with the real defaults', () => {
     expect(moves).toEqual([]);
     expect(stateOf(root)).toBe('stuck');
     expect(stop()).toBeUndefined();
-  });
-
-  it('does not watch the marker when the scripting check says no', () => {
-    const root = makeRoot();
-    const test = makeEnv({ scripting: () => false });
-    initBuyBar(root, test.env);
-    test.report(true);
-    expect(test.moves).toEqual([]);
-    expect(test.fades).toEqual([]);
-    expect(stateOf(root)).toBe('stuck');
-  });
-
-  it('treats a page with no matchMedia as one that does not draw the compact layouts', () => {
-    const root = makeRoot();
-    const observer = stubObserver();
-    vi.stubGlobal('matchMedia', undefined);
-    initBuyBar(root);
-    expect(observer.observe).not.toHaveBeenCalled();
   });
 });

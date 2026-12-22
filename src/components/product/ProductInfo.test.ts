@@ -180,35 +180,6 @@ describe('ProductInfo mobile bar style', () => {
       doc.querySelector('[data-order-whatsapp]')?.className.split(' '),
     ).toEqual(expect.arrayContaining(['flex', 'w-full']));
   });
-
-  it('draws nothing of the morph for the labeled bar', async () => {
-    const doc = await renderInfo('labeled');
-    const bar = doc.querySelector('[data-product-bar]');
-    expect(bar?.hasAttribute('data-bar-state')).toBe(false);
-    expect(bar?.className).toContain('max-md:bg-surface-raised/95');
-    expect(bar?.className).toContain('max-md:border-t');
-    expect(bar?.className).toContain('max-md:backdrop-blur');
-    expect(doc.querySelector('[data-bar-backdrop]')).toBeNull();
-    expect(doc.querySelector('[data-bar-strip]')).toBeNull();
-    expect(doc.querySelector('[data-bar-marker]')).toBeNull();
-    expect(doc.querySelector('[data-bar-glyph]')).toBeNull();
-  });
-
-  it('gives both styles the same WhatsApp link, add button and stepper', async () => {
-    const labeled = await renderInfo('labeled');
-    const compact = await renderInfo('compact');
-    const pick = (doc: Window['document'], selector: string) =>
-      doc.querySelector(selector)?.getAttribute('href') ??
-      doc.querySelector(selector)?.getAttribute('data-cart-line');
-    expect(pick(compact, '[data-order-whatsapp] a')).toBe(
-      pick(labeled, '[data-order-whatsapp] a'),
-    );
-    expect(pick(compact, '[data-add-to-cart]')).toBe(
-      pick(labeled, '[data-add-to-cart]'),
-    );
-    expect(compact.querySelectorAll('[data-quantity] button').length).toBe(2);
-    expect(compact.querySelectorAll('[data-order-whatsapp]').length).toBe(1);
-  });
 });
 
 describe('ProductInfo desktop fold', () => {

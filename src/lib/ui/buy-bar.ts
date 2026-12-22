@@ -17,15 +17,15 @@
  * reduced motion and on a screen that is not a phone, where the layout just switches.
  */
 import { animate } from 'motion/mini';
-import { moveLayout, type MoveTiming } from '../motion/layout-move';
+import { type MoveTiming, moveLayout } from '../motion/layout-move';
 import {
+  type Bezier,
   EASE_EXPO_OUT,
   EASE_QUART_OUT,
   PHONE_QUERY,
-  type Bezier,
 } from '../motion/presets';
 
-export type BarState = 'stuck' | 'settled';
+type BarState = 'stuck' | 'settled';
 
 /** The bar growing into the labeled layout: slow and soft, with the label coming in a little later. */
 export const EXPAND: MoveTiming = { duration: 0.55, ease: EASE_EXPO_OUT };
@@ -124,7 +124,7 @@ const REAL: BuyBarEnv = {
 };
 
 /** The state a marker report asks for: the bar settles when a marker is on the screen. */
-export function stateFor(markerOnScreen: boolean): BarState {
+function stateFor(markerOnScreen: boolean): BarState {
   return markerOnScreen ? 'settled' : 'stuck';
 }
 
