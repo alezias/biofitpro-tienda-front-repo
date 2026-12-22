@@ -1,16 +1,16 @@
 # Motion
 
-Inicio and the product page have one reveal: blocks **grow in**. Every other page shows its content at once.
+Every page has one reveal: blocks **grow in**. The rules behind it, for any animation, are in [animation-guidelines.md](animation-guidelines.md).
 
 ## Grow in
 
-A block starts at 84% of its size and 35% of its opacity, and grows to full in 720 ms: on `cubic-bezier(0.22, 1, 0.36, 1)` as it scrolls in, and on the softer-starting `cubic-bezier(0.4, 0, 0.2, 1)` on the first screen. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
+A block starts at 85% of its size and 35% of its opacity, and grows to full in 700 ms: on `cubic-bezier(0.22, 1, 0.36, 1)` as it scrolls in, and on the softer-starting `cubic-bezier(0.4, 0, 0.2, 1)` on the first screen. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
 
-- **What is a block.** A section's heading with its link, then its whole grid or list as one piece. Mark the group with `data-grow`, never each card in it. On the product page: the photo, the name with its price, the flavors, the benefits, the assurance row and the description. The buy bar stays still on a phone, where it has its own motion, and arrives with the details from `md` up.
-- **On the first screen.** The stylesheet alone grows the blocks, from the first paint. There is no pause, which would read as a freeze. Every page has the same two beats: the first block (`data-grow="1"`: the hero text, or the product photo) moves at once, and every other block (`data-grow`) moves together 100 ms later. The curve starts softly, so the move is not spent while the page is still loading. A block with no number starts with the second.
+- **What is a block.** A section's heading with its link, then its whole grid or list as one piece. Mark the group with `data-grow`, never each card in it. On the product page: the photo, the name with its price, the flavors, the benefits, the assurance row and the description. The buy bar stays still on a phone, where it has its own motion, and arrives with the details from `md` up. On the listings: the title with the search bar, the category chips, and the product grid. The header, the footer and the breadcrumb stay still.
+- **On the first screen.** The stylesheet alone grows the blocks, from the first paint. There is no pause, which would read as a freeze. Every page has the same two beats: the first block (`data-grow="1"`: the hero text, the product photo, or the page title) moves at once, and every other block (`data-grow`) moves together 100 ms later. The curve starts softly, so the move is not spent while the page is still loading. A block with no number starts with the second.
 - **On scroll.** The script holds the blocks below the screen. One grows once its top is 15% of the screen above the bottom edge (`LINE`), or 350 ms after it entered on a slow scroll (`LINGER_MS`). Blocks that come in together follow each other by 100 ms. Each block grows once.
 - **Jumps.** A block a jump has passed is shown at full size, and so is the FAQ when a link opens one of its questions, so the link lands in the right place.
-- **Without scripts, with reduced motion and in print** everything is at full size.
+- **With reduced motion and in print** everything is at full size. **Without scripts** the first screen still grows in from the stylesheet, and nothing below it is held back.
 
 ## What else moves
 

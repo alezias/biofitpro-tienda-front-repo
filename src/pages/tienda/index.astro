@@ -27,10 +27,12 @@ const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge
       ariaLabel={T.breadcrumbLabel}
       items={[{ label: T.homeLabel, href: routes.home() }, { label: T.shopLabel }]}
     />
-    <CategoryHeader class="mt-4" title={T.shopLabel} badge={badge}>
-      <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
-    </CategoryHeader>
-    <div class="mt-4">
+    <div data-grow="1" class="mt-4">
+      <CategoryHeader title={T.shopLabel} badge={badge}>
+        <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
+      </CategoryHeader>
+    </div>
+    <div data-grow class="mt-4">
       <CategoryChips
         categories={categories}
         labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
@@ -40,7 +42,7 @@ const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge
     </div>
   </section>
 
-  <section class="page-container pb-12 pt-4 sm:pb-20">
+  <section data-grow class="page-container pb-12 pt-4 sm:pb-20">
     <ProductListing products={products} copy={T} />
   </section>
 </Layout>

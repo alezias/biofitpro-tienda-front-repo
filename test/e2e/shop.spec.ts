@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { categories, collectionCopy, fill, products } from './support/content';
 import { expect, test } from './support/fixtures';
+import { settledBox } from './support/layout';
 
 test('"Ver más productos" adds a page of cards', async ({ page }) => {
   const copy = collectionCopy();
@@ -128,10 +129,11 @@ test.describe('the inline search bar on a large screen', () => {
   test('focusing its field does not move the page', async ({ page }) => {
     await page.goto('/tienda/');
     const bar = page.getByRole('search');
-    const before = await bar.boundingBox();
+    // The title block grows in as the page opens, so the bar is read once it has stopped.
+    const before = await settledBox(bar);
     await bar.getByRole('combobox').click();
     await expect(bar.getByRole('combobox')).toBeFocused();
-    expect(await bar.boundingBox()).toEqual(before);
+    expect(await settledBox(bar)).toEqual(before);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });

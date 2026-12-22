@@ -33,7 +33,8 @@ for (const [name, path] of [
     await page.goto(path);
     await expect(page.locator('main h1').first()).toBeVisible();
     expect(await page.locator('main section').count()).toBeGreaterThan(0);
-    expect(await hiddenSections(page)).toEqual([]);
+    // The first screen grows in from the stylesheet alone, so the sections are read once it has ended.
+    await expect.poll(() => hiddenSections(page)).toEqual([]);
   });
 }
 

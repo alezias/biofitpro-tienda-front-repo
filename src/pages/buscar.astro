@@ -41,13 +41,15 @@ const copy: SearchResultsCopy = {
         ariaLabel={T.breadcrumbLabel}
         items={[{ label: T.homeLabel, href: routes.home() }, { label: T.pageLabel }]}
       />
-      <SectionHeading class="mt-5" level="h1" eyebrow={T.eyebrow} title={T.title} />
-      <div class="mt-6 max-w-[640px]">
-        <SearchBox mode="inline" idPrefix="results-search" />
+      <div data-grow="1">
+        <SectionHeading class="mt-5" level="h1" eyebrow={T.eyebrow} title={T.title} />
+        <div class="mt-6 max-w-[640px]">
+          <SearchBox mode="inline" idPrefix="results-search" />
+        </div>
       </div>
     </section>
 
-    <section data-results-region class="page-container min-h-[70vh] pb-12 pt-8 sm:pb-20">
+    <section data-grow data-results-region class="page-container min-h-[70vh] pb-12 pt-8 sm:pb-20">
       <ProductListing products={products} copy={listingCopy} showCount={false}>
         <p slot="summary" data-search-summary aria-live="polite" class="min-w-0 grow break-words text-lg font-semibold leading-7 text-ink">
           {T.allLabel}

@@ -12,7 +12,7 @@ const values = await getStoreValues();
 ---
 
 <Layout localBusiness title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
-  <section class="page-container pt-8 sm:pt-14">
+  <section data-grow="1" class="page-container pt-8 sm:pt-14">
     <SectionHeading level="h1" eyebrow={T.eyebrow} title={T.headline} lead={T.lead} />
   </section>
 

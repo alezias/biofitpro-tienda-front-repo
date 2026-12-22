@@ -20,7 +20,7 @@ test.describe('things grow in @mobile', () => {
       page,
     }) => {
       await page.goto(path);
-      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.84, 2);
+      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.85, 2);
       await page
         .locator('main article[data-handle]:visible')
         .last()
@@ -34,4 +34,25 @@ test.describe('things grow in @mobile', () => {
     await page.goto('/');
     expect(await drawnSize(page)).toBe(1);
   });
+});
+
+test.describe('every block of a page ends at full size @mobile', () => {
+  for (const path of [
+    '/tienda/',
+    '/tienda/combos/',
+    '/nosotros/',
+    '/contacto/',
+    '/buscar/?q=whey',
+    '/no-existe/',
+  ]) {
+    test(`on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const blocks = page.locator('main [data-grow]');
+      await expect(blocks.first()).toBeAttached();
+      for (const block of await blocks.all()) {
+        await block.scrollIntoViewIfNeeded();
+        await expect(block).toHaveCSS('opacity', '1');
+      }
+    });
+  }
 });
