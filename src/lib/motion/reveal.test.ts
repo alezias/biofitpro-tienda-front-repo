@@ -1978,3 +1978,65 @@ describe('a page that re-orders the cards it shows', () => {
     expect(cancelled).toEqual([]);
   });
 });
+
+describe('a page whose cards a listing re-orders', () => {
+  // A card's display is read from the page, so these pages are attached to the document.
+  afterEach(() => document.body.replaceChildren());
+
+  /** The page as a listing leaves it: the card `a` is not shown yet, the card `b` is. */
+  const HIDDEN_FIRST = `<ul data-motion-move="cascade">
+      <li id="a" style="display: none"></li>
+      <li id="b"></li>
+    </ul>`;
+
+  it('a focus does not pass a card the page has not shown either', () => {
+    const page = makePage(HIDDEN_FIRST);
+    document.body.append(page.root);
+    const { calls } = start(page);
+    get(page, '#b').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(style(get(page, '#a'), 'opacity')).toBe('0');
+    expect(calls).toEqual([]);
+  });
+
+  it('does not pass a card the page has not shown: it keeps its start state until it is shown', async () => {
+    const page = makePage(HIDDEN_FIRST);
+    document.body.append(page.root);
+    const { report, calls } = start(page);
+    report(get(page, '#b'), 500);
+    await flush();
+    expect(style(get(page, '#a'), 'opacity')).toBe('0');
+    expect(calls.map((call) => call.element)).toEqual([get(page, '#b')]);
+  });
+
+  it('still animates a card a later page shows, after the listing moved the cards', async () => {
+    const page = makePage(HIDDEN_FIRST);
+    document.body.append(page.root);
+    const { report, calls } = start(page);
+    get(page, 'ul').prepend(get(page, '#b'));
+    report(get(page, '#b'), 500);
+    await flush();
+    expect(style(get(page, '#a'), 'opacity')).toBe('0');
+    get(page, '#a').style.display = '';
+    report(get(page, '#a'), 500);
+    await flush();
+    expect(calls.map((call) => call.element)).toContain(get(page, '#a'));
+  });
+
+  it('staggers a batch in the order the cards are on the page now, not the order of the markup', async () => {
+    const page = makePage(`<ul data-motion-move="cascade">
+        <li id="a"></li>
+        <li id="b"></li>
+        <li id="c"></li>
+      </ul>`);
+    document.body.append(page.root);
+    const { report, calls } = start(page);
+    get(page, 'ul').prepend(get(page, '#c'));
+    report(get(page, '#a'), 500);
+    report(get(page, '#c'), 500);
+    await flush();
+    const delayOf = (id: string) =>
+      calls.find((call) => call.element === get(page, id))?.options.delay;
+    expect(delayOf('#c')).toBe(0);
+    expect(delayOf('#a')).toBe(0.07);
+  });
+});

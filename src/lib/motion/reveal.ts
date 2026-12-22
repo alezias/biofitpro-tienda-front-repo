@@ -149,12 +149,18 @@ function collect(root: ParentNode, intensity: Intensity): Unit[] {
       for (const child of element.children) add(child, move, element);
     else add(element, move);
   }
-  return units.sort((a, b) =>
-    a.element.compareDocumentPosition(b.element) &
+  return units.sort(byPage);
+}
+
+/**
+ * Orders two units as they stand on the page now. A listing moves its cards in the DOM when it sorts or shows
+ * more, so the order is read at each reveal, not once at load.
+ */
+function byPage(a: Unit, b: Unit): number {
+  return a.element.compareDocumentPosition(b.element) &
     Node.DOCUMENT_POSITION_FOLLOWING
-      ? -1
-      : 1,
-  );
+    ? -1
+    : 1;
 }
 
 /** The element's start state, written inline. The stylesheet hid it only until now. */
@@ -295,18 +301,26 @@ function observe(
     if (photo) clearStyle(photo);
   };
 
-  /** Shows every unit before `unit` that has not been shown, with no movement. */
+  /**
+   * Shows every unit before `unit` on the page that has not been shown, with no movement. A unit that is not
+   * displayed (a card a listing has not shown yet) has not been passed, so it stays as it is.
+   */
+  const onPage = (unit: Unit): boolean =>
+    unit.waiting && getComputedStyle(unit.element).display !== 'none';
   const showBefore = (unit: Unit): void => {
-    for (const other of units) {
+    for (const other of units.sort(byPage)) {
       if (other === unit) return;
-      if (other.waiting) show(other);
+      if (onPage(other)) show(other);
     }
   };
 
   let batch: Arrival[] = [];
   const flush = (): void => {
     if (stopped) return;
-    const arrivals = batch.filter(({ unit }) => unit.waiting);
+    // In page order, so a batch staggers in reading order whatever order the markup had.
+    const arrivals = batch
+      .filter(({ unit }) => unit.waiting)
+      .sort((a, b) => byPage(a.unit, b.unit));
     batch = [];
     // The cards that trigger in the same frame are one batch, whichever group they belong to.
     const cards = arrivals.filter(({ unit }) => unit.group).length;
@@ -345,7 +359,6 @@ function observe(
     if (!unit) return;
     if (batch.length === 0) setTimeout(flush, 0);
     batch.push({ unit, entry });
-    batch.sort((a, b) => units.indexOf(a.unit) - units.indexOf(b.unit));
   };
   const elementsOf = (cards: boolean): HTMLElement[] =>
     units
@@ -411,14 +424,14 @@ function observe(
   );
 
   // Focus lands only in what the visitor can see: a hidden field that took focus would be an
-  // invisible caret. The element and everything hidden before it are shown at once.
+  // invisible caret. The element and every waiting unit on the page before it are shown at once.
   const onFocus = (event: Event): void => {
     const target = event.target;
     if (!(target instanceof Node)) return;
     let last = -1;
-    for (const [index, unit] of units.entries())
+    for (const [index, unit] of units.sort(byPage).entries())
       if (unit.waiting && unit.element.contains(target)) last = index;
-    for (const unit of units.slice(0, last + 1)) if (unit.waiting) show(unit);
+    for (const unit of units.slice(0, last + 1)) if (onPage(unit)) show(unit);
   };
   root.addEventListener('focusin', onFocus);
   // A page that re-orders the cards it shows asks for them at once: they were already on the page, so they do not arrive again.

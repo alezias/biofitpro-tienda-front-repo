@@ -96,6 +96,59 @@ test('Tienda: "Ver más" cascades the cards it shows, and keeps the focus on its
   await expect(more).toBeFocused();
 });
 
+test('Tienda: after a sort, "Ver más" animates the cards it shows and reveals none it has not shown', async ({
+  page,
+}) => {
+  // A tall screen: the first page is on screen at once, so its cards have revealed before the sort.
+  await page.setViewportSize({ width: 1280, height: 2000 });
+  await recordCardAnimations(page);
+  await page.goto('/tienda/');
+  await expect.poll(() => startedCards(page)).toContain('11');
+  await settle(page);
+  await page.locator('[data-listing-sort]').selectOption('price-asc');
+  // In one task: "Ver más" shows the next page, and the cards it shows that still hold their start state are
+  // read before any frame passes.
+  const waiting = await page.evaluate(() => {
+    document
+      .querySelector<HTMLButtonElement>('[data-listing-more] button')
+      ?.click();
+    return [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-listing-grid] > [data-listing-card]',
+      ),
+    ]
+      .filter(
+        (el) =>
+          getComputedStyle(el).display !== 'none' &&
+          el.style.opacity === '0' &&
+          el.getAnimations().length === 0 &&
+          el.getBoundingClientRect().top < innerHeight,
+      )
+      .map((el) => el.dataset.index ?? '');
+  });
+  expect(waiting.length).toBeGreaterThan(0);
+  await expect
+    .poll(() => startedCards(page))
+    .toEqual(expect.arrayContaining(waiting));
+  await settle(page);
+  // The cards the page has not shown from the first page on keep their start state: nothing reveals in passing.
+  const passed = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-listing-grid] > [data-listing-card]',
+      ),
+    ]
+      .filter(
+        (el) =>
+          getComputedStyle(el).display === 'none' &&
+          Number(el.dataset.index) >= 12 &&
+          el.style.opacity !== '0',
+      )
+      .map((el) => el.dataset.index),
+  );
+  expect(passed).toEqual([]);
+});
+
 test('Tienda: a new sort shows the cards it brings in at once, with no animation', async ({
   page,
 }) => {
