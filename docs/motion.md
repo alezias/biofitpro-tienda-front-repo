@@ -1,6 +1,6 @@
 # Motion: scroll reveals
 
-Each section of the store arrives with a short, deliberate move as it scrolls into view, and the first screen has its own entrance. The reveals use [Motion](https://motion.dev) in its smallest form (`motion/mini`, built on the browser's Web Animations API) and about 5 kB of gzip in all. The code is in `src/lib/motion/`. It imports nothing from Astro, the settings or the copy, so the folder can be copied to another project (see "Copy to another project").
+Each section of the store arrives with a short, deliberate move as it scrolls into view, and the first screen has its own entrance. The reveals use [Motion](https://motion.dev) in its smallest form (`motion/mini`, built on the browser's Web Animations API) and about 5.9 kB of gzip in all (see "Size", which has little room left). The code is in `src/lib/motion/`. It imports nothing from Astro, the settings or the copy, so the folder can be copied to another project (see "Copy to another project").
 
 ## The idea
 
@@ -66,7 +66,7 @@ A move the page's intensity does not run is left alone: the element stays visibl
 - **Cascades.** Each cascading card is observed on its own with no margin (`CARD_MARGIN`), so it starts as it enters; a tall card is never left blank while more of it scrolls into view. The cards that trigger in the same frame form one batch, whichever group they belong to, and stagger in reading order with a step of `min(70 ms, 100 ms / (n - 1))`, so a batch of `n` never waits more than 100 ms in all (`min(40 ms, 100 ms / (n - 1))` on a `quick` page). A batch of one has no delay. Cards that trigger in a later frame are a new batch. The two observers (cards, and headings with badges) call back one after the other, so the batch is flushed in a later task, not in the microtask after the first callback: a card and a badge inside it that first show together are one batch in document order, and the badge cannot show its card at once. Only the rise waits for a card's turn: its opacity fades in at once (.12 s quart-out, more than half visible on the first frame), so a card is never left blank while it waits.
 - **Catch-up.** An element first seen with its top above the middle of the screen (a jump) plays a shorter version: .3 s quart-out, half the distance, no stagger, no clip and no photo settle.
 - **Speed catch-up.** One passive scroll listener (`speed.ts`) keeps the last 100 ms of scroll positions; there is no work per frame. When a batch triggers while the page scrolled faster than 1000 px/s over those 100 ms, the whole batch plays the catch-up, with no stagger.
-- **Focus.** When focus lands inside an element that is still hidden (Tab into the offers form from the top of the page), that element and every hidden element before it are shown at once, with no animation. A field never holds focus while it is invisible.
+- **Focus.** When focus lands inside an element that is still hidden (Tab into the Offers button from the top of the page), that element and every hidden element before it are shown at once, with no animation. A field never holds focus while it is invisible.
 - **Jumped past.** When an element reveals, every earlier element in the document that is still waiting is shown at once, with no animation. This covers an anchor link such as `#preguntas` and a restored scroll position, where the browser never reports the elements the visitor skipped.
 - **Once only.** Each element reveals once. Nothing replays on the way back up.
 - **Clean-up.** When a move ends, the inline `opacity`, `transform` and `clip-path` it wrote are removed. A finished `clip-path` would crop the overhang of the italic headings and the descenders.
@@ -90,7 +90,13 @@ Pages that have not moved to the attributes above keep `data-reveal`. The module
 
 ## Size
 
-The module (`reveal.ts`, `presets.ts` and the parts of Motion they use: `animate` from `motion/mini` and `inView`) is about 5.8 kB gzip as one deferred module script, with a budget of 6 kB. The hybrid `animate` from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path. Check the size after a change to the module, for example with `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm | gzip -9 | wc -c`.
+The motion module is `reveal.ts` with everything it imports (`presets.ts`, `speed.ts` and the parts of Motion it uses: `animate` from `motion/mini` and `inView`), shipped as one deferred module script. `prehide.ts` is not in it: the layout writes that script into the head.
+
+- **Measured:** an esbuild bundle of `src/lib/motion/reveal.ts` (`--bundle --minify --format=esm`) is 15,101 B raw. Compressed it is **5,883 B** with zlib level 9 (node `zlib.gzipSync`), **5,929 B** with `gzip -9`, and **5,385 B** with brotli quality 11. The gzip binary and zlib differ by a few dozen bytes between machines, so quote a range, not a byte.
+- **Budget:** 6 kB gzip (6,000 B). The headroom is about **120 B (2%)**: there is almost none. A change that adds code to the module, or a Motion upgrade, can break the budget; measure first.
+- **Where it goes:** about 9.2 kB raw is Motion (the WAAPI animation classes and `inView`) and about 5.9 kB is this folder.
+- **The hybrid `animate`** from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path.
+- **How to check** after a change: `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm --outfile=m.js`, then `gzip -9 -c m.js | wc -c` and `node -e "console.log(require('zlib').gzipSync(require('fs').readFileSync('m.js'),{level:9}).length)"`. The built Layout script chunk in `dist/_astro/` also holds the touch-prefetch and page-view code, so it reads a little different.
 
 ## Tests
 
@@ -100,14 +106,14 @@ The module (`reveal.ts`, `presets.ts` and the parts of Motion they use: `animate
 - `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade batches, the speed catch-up, focus, photos, intensities, the legacy attribute and the failure paths, with a fake `animate` and `inView`, plus one test with the real Motion functions.
 - `test/e2e/no-javascript.spec.ts`: with scripts off, nothing marked for a reveal is hidden.
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
-- `test/e2e/motion-focus.spec.ts`: Tab into the offers form from the top of Inicio, and the field is visible at once.
+- `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
 
 ## Copy to another project
 
 The module needs `motion` and any framework that can write a script in the head. Four parts:
 
 1. **The dependency.** `npm install motion`.
-2. **The folder.** Copy `src/lib/motion/` (`presets.ts`, `prehide.ts`, `reveal.ts`, and their tests if the project has Vitest with happy-dom).
+2. **The folder.** Copy `src/lib/motion/` (`presets.ts`, `speed.ts`, `prehide.ts`, `reveal.ts`, and their tests if the project has Vitest with happy-dom).
 3. **The CSS.** Add to the stylesheet:
    - the three tokens in the theme: `--ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1)`, `--ease-quart-out: cubic-bezier(0.25, 1, 0.5, 1)`, `--ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1)`;
    - the hide rule, while the flag is on:

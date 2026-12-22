@@ -752,6 +752,69 @@ describe('reduced motion turned on while the page is open', () => {
   });
 });
 
+describe('a card whose rise cannot start after its fade did', () => {
+  it('cancels the fade that already started and shows the card', async () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="a"></li></ul>',
+    );
+    const cancelled: string[] = [];
+    let calls = 0;
+    const animate: AnimateFn = (element, frames) => {
+      calls += 1;
+      if (frames.transform) throw new Error('no animations');
+      return {
+        finished: new Promise<void>(() => undefined),
+        cancel: () => void cancelled.push(element.id),
+      };
+    };
+    const { report } = start(page, { animate });
+    const card = get(page, '#a');
+    expect(() => report(card, 900)).not.toThrow();
+    await flush();
+    expect(calls).toBe(2);
+    expect(cancelled).toEqual(['a']);
+    expect(inlineStyle(card)).toBe('');
+  });
+
+  it('does not stop a fade that has no cancel of its own', async () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="a"></li></ul>',
+    );
+    const animate: AnimateFn = (_element, frames) => {
+      if (frames.transform) throw new Error('no animations');
+      return { finished: new Promise<void>(() => undefined) };
+    };
+    const { report } = start(page, { animate });
+    expect(() => report(get(page, '#a'), 900)).not.toThrow();
+    await flush();
+    expect(inlineStyle(get(page, '#a'))).toBe('');
+  });
+});
+
+describe('stopping twice, and stopping after the page changed its mind', () => {
+  it('cancels each running animation once, however many times it is stopped', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, stop, cancelled } = start(page);
+    report(get(page, '#h'), 900);
+    await flush();
+    stop();
+    stop();
+    expect(cancelled.map((element) => element.id)).toEqual(['h']);
+  });
+
+  it('does not play what is reported after the stop, even if the flush was already scheduled', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const queue: (() => void)[] = [];
+    const { report, stop, calls } = start(page, {
+      afterCallbacks: (run) => void queue.push(run),
+    });
+    report(get(page, '#h'), 900);
+    stop();
+    queue[0]?.();
+    expect(calls).toEqual([]);
+  });
+});
+
 describe('the fade of a cascading card', () => {
   const PAIR = `<ul data-motion-move="cascade"><li id="a"></li><li id="b"></li><li id="c"></li></ul>`;
 
