@@ -4,6 +4,11 @@
  * Labels and helper texts come from the page copy; the numbers, handles, address and links come
  * from the settings, so they are edited in one place. The address card links to the map section
  * of the same page.
+ *
+ * From the sm breakpoint every card is a tile of a two-column grid. On a phone the grid is
+ * compact: WhatsApp stays the full-width primary card, phone, hours and address are three rows of
+ * one shared card, and TikTok and Instagram are two chips on one row. The order of the list in the
+ * page stays the same; only the order on screen changes.
  */
 import { formatPhoneDisplay, whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import type { Page } from '../../lib/pages';
@@ -17,7 +22,11 @@ interface Props {
   copy: Page<'contacts'>['cards'];
 }
 
+/** How a card looks on a phone: the primary card, a row of the shared card, or a chip. */
+type PhoneLayout = 'primary' | 'first-row' | 'row' | 'last-row' | 'chip';
+
 interface ContactCard {
+  layout: PhoneLayout;
   icon: IconName;
   label: string;
   value: string;
@@ -38,6 +47,7 @@ const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
 
 const phoneCard: ContactCard = {
+  layout: 'first-row',
   icon: 'phone',
   label: copy.phone.label,
   value: formatPhoneDisplay(store.phone),
@@ -47,6 +57,7 @@ const phoneCard: ContactCard = {
 
 const cards: ContactCard[] = [
   {
+    layout: 'primary',
     icon: 'whatsapp',
     label: copy.whatsapp.label,
     value: formatPhoneDisplay(phone),
@@ -59,6 +70,7 @@ const cards: ContactCard[] = [
   },
   phoneCard,
   {
+    layout: 'last-row',
     icon: 'map-pin',
     label: copy.address.label,
     value: store.address,
@@ -67,12 +79,14 @@ const cards: ContactCard[] = [
     href: routes.contactMap(),
   },
   {
+    layout: 'row',
     icon: 'clock',
     label: copy.hours.label,
     value: keepTimeRangeTogether(store.hours),
     helper: copy.hours.helper,
   },
   {
+    layout: 'chip',
     icon: 'tiktok',
     label: copy.tiktok.label,
     value: store.tiktok.handle,
@@ -81,6 +95,7 @@ const cards: ContactCard[] = [
     external: true,
   },
   {
+    layout: 'chip',
     icon: 'instagram',
     label: copy.instagram.label,
     value: store.instagram.handle,
@@ -89,50 +104,85 @@ const cards: ContactCard[] = [
     external: true,
   },
 ];
+
+const isRow = (layout: PhoneLayout) => layout.endsWith('row');
+// The phone styles of each layout. Each starts from the tile, so the tile styles stay as they are from sm up.
+const PHONE_CARD: Record<PhoneLayout, string> = {
+  primary: 'max-sm:order-1 max-sm:col-span-2 max-sm:mb-3 max-sm:flex-row max-sm:items-center max-sm:gap-4',
+  'first-row': 'max-sm:order-2 max-sm:col-span-2 max-sm:rounded-b-none',
+  row: 'max-sm:order-3 max-sm:col-span-2 max-sm:rounded-none max-sm:border-t-0',
+  'last-row': 'max-sm:order-4 max-sm:col-span-2 max-sm:rounded-t-none max-sm:border-t-0',
+  chip: 'max-sm:order-5 max-sm:mt-3 max-sm:min-h-12 max-sm:flex-row max-sm:items-center max-sm:justify-center max-sm:gap-2 max-sm:rounded-pill max-sm:p-0',
+};
+const PHONE_ROW = 'max-sm:min-h-14 max-sm:flex-row max-sm:items-center max-sm:gap-3 max-sm:px-4 max-sm:py-2';
+const PHONE_ICON: Record<PhoneLayout, string> = {
+  primary: '',
+  'first-row': 'max-sm:size-9',
+  row: 'max-sm:size-9',
+  'last-row': 'max-sm:size-9',
+  chip: 'max-sm:size-6 max-sm:bg-transparent',
+};
 ---
 
-<ul data-reveal class="grid gap-4 sm:grid-cols-2">
+<ul data-reveal class="grid grid-cols-2 gap-x-2 sm:gap-4">
   {
     cards.map((card) => {
       const tone = card.highlight ? 'text-on-whatsapp' : 'text-ink';
       const muted = card.highlight ? 'text-on-whatsapp' : 'text-ink-muted';
+      const compact = card.layout !== 'primary';
       return (
         <li
           class:list={[
             'group relative flex flex-col rounded-card p-5 has-[a:focus-visible]:shadow-[var(--shadow-focus)]',
             card.highlight ? 'bg-whatsapp' : 'border border-line bg-surface-raised',
             card.disabled ? 'opacity-[.45]' : '',
+            PHONE_CARD[card.layout],
+            isRow(card.layout) ? PHONE_ROW : '',
           ]}
         >
           <span
             class:list={[
-              'flex size-11 items-center justify-center rounded-md',
+              'flex size-11 shrink-0 items-center justify-center rounded-md',
               card.highlight ? 'bg-on-whatsapp/15' : 'bg-primary-soft text-primary',
+              PHONE_ICON[card.layout],
             ]}
           >
             <Icon name={card.icon} size={22} />
           </span>
-          <p class:list={['mt-5 text-eyebrow font-bold uppercase', card.highlight ? tone : 'text-ink-muted']}>
-            {card.label}
-          </p>
-          {card.href ? (
-            <a
+          <div class="contents max-sm:flex max-sm:min-w-0 max-sm:flex-col">
+            <p
               class:list={[
-                'mt-1 w-fit rounded-sm text-[17px] font-bold leading-6 underline-offset-4 group-hover:underline focus-visible:shadow-none after:absolute after:inset-0 after:rounded-card',
-                tone,
+                'mt-5 text-eyebrow font-bold uppercase max-sm:mt-0',
+                card.highlight ? tone : 'text-ink-muted',
+                card.layout === 'chip' ? 'max-sm:hidden' : '',
               ]}
-              href={card.href}
-              data-card-link
-              aria-label={`${card.label}: ${card.value}${card.external ? ` ${newTabHint}` : ''}`}
-              target={card.external ? '_blank' : undefined}
-              rel={card.external ? 'noopener noreferrer' : undefined}
             >
-              {card.value}
-            </a>
-          ) : (
-            <p class:list={['mt-1 text-[17px] font-bold leading-6', tone]}>{card.value}</p>
-          )}
-          <p class:list={['mt-1 text-sm leading-5', muted]}>{card.helper}</p>
+              {card.label}
+            </p>
+            {card.href ? (
+              <a
+                class:list={[
+                  'mt-1 w-fit rounded-sm text-[17px] font-bold leading-6 underline-offset-4 group-hover:underline focus-visible:shadow-none after:absolute after:inset-0 after:rounded-card max-sm:mt-0',
+                  compact ? 'max-sm:text-[15px] max-sm:leading-5' : '',
+                  card.layout === 'chip' ? 'max-sm:after:rounded-pill' : '',
+                  isRow(card.layout) ? 'max-sm:after:rounded-none' : '',
+                  tone,
+                ]}
+                href={card.href}
+                data-card-link
+                aria-label={`${card.label}: ${card.value}${card.external ? ` ${newTabHint}` : ''}`}
+                target={card.external ? '_blank' : undefined}
+                rel={card.external ? 'noopener noreferrer' : undefined}
+              >
+                {card.value}
+              </a>
+            ) : (
+              <p class:list={['mt-1 text-[17px] font-bold leading-6 max-sm:mt-0', compact ? 'max-sm:text-[15px] max-sm:leading-5' : '', tone]}>
+                {card.value}
+              </p>
+            )}
+            <p class:list={['mt-1 text-sm leading-5 max-sm:mt-0', compact ? 'max-sm:hidden' : '', muted]}>{card.helper}</p>
+          </div>
         </li>
       );
     })

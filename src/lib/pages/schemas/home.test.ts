@@ -96,11 +96,8 @@ function sectionsOfEachType() {
       type: 'offers' as const,
       ...head,
       lead: 'Texto.',
-      fieldLabel: 'Tu WhatsApp',
-      placeholder: '09XXXXXXXX',
-      buttonLabel: 'Quiero recibir ofertas',
+      buttonLabel: 'Quiero recibir ofertas por WhatsApp',
       helper: 'Nota.',
-      invalidMessage: 'Número no válido.',
     },
     social: {
       type: 'social' as const,

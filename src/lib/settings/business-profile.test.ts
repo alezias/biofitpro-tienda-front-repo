@@ -273,6 +273,14 @@ describe('the business profile in the repository', () => {
     expect(leaksIn(scannedFiles(), guardedValues(store, whatsapp))).toEqual([]);
   });
 
+  it('embeds the map by the coordinates of the store, with no key', () => {
+    const url = new URL(store.mapEmbedUrl);
+    expect(url.origin + url.pathname).toBe('https://www.google.com/maps');
+    expect(url.searchParams.get('q')).toMatch(/^-?\d+\.\d+,-?\d+\.\d+$/);
+    expect(url.searchParams.get('output')).toBe('embed');
+    expect([...url.searchParams.keys()].sort()).toEqual(['output', 'q']);
+  });
+
   it('holds one phone number in the settings, the store phone, with no WhatsApp override', () => {
     expect(store.phone).toMatch(/^\d{8,15}$/);
     expect(whatsapp.phone ?? '').toBe('');

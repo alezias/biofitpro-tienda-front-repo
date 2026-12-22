@@ -92,16 +92,23 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
     contactTemplate: text({
       es: [
         'Mensaje de contacto',
-        'Mensaje del formulario de contacto. Conserva {store}, {name}, {phone} y {message}: el sitio los rellena.',
+        'Mensaje del formulario de contacto cuando la persona escribe su nombre. Conserva {store}, {name} y {message}: el sitio los rellena.',
       ],
-      en: 'Message from the contact form. Placeholders: {store} {name} {phone} {message}.',
+      en: 'Message from the contact form when the person types a name. Placeholders: {store} {name} {message}.',
+    }),
+    contactTemplateNoName: text({
+      es: [
+        'Mensaje de contacto sin nombre',
+        'Mensaje del formulario de contacto cuando la persona deja el nombre vacío. Conserva {store} y {message}.',
+      ],
+      en: 'Message from the contact form when the name is left empty. Placeholders: {store} {message}.',
     }),
     offersTemplate: text({
       es: [
         'Mensaje de ofertas',
-        'Mensaje para recibir ofertas. Conserva {store} (el nombre de la tienda) y {phone} (el número que escribió el cliente).',
+        'Mensaje que se abre en WhatsApp al tocar el botón de ofertas. Conserva {store} (el nombre de la tienda).',
       ],
-      en: 'Message to receive offers. Placeholders: {store}, the store name, and {phone} (the number the buyer typed).',
+      en: 'Message that opens in WhatsApp when the offers button is tapped. Placeholder: {store}, the store name.',
     }),
     /** May be empty: the message then ends with the total. */
     footer: t(z.string(), {

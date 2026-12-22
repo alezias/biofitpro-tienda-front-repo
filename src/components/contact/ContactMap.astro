@@ -1,7 +1,8 @@
 ---
 /**
- * The store's map section: the Google Maps embed from the settings, lazy-loaded, 280 px high, and
- * the "Cómo llegar" button under it. The section carries the map anchor that the footer and the
+ * The store's map section: the Google Maps embed from the settings, lazy-loaded, 300 px high on a
+ * phone and 360 px from sm up, and the "Cómo llegar" button under it. The embed link names the
+ * coordinates of the store, so the map shows a pin on that exact point. The section carries the map anchor that the footer and the
  * address card link to. It is not a reveal target, because the browser counts a reveal's offset
  * when it scrolls to a hash; the frame and button inside it are. A placeholder sits behind the
  * frame, so the card is not empty while the map loads or when it is blocked; the button is outside
@@ -25,7 +26,7 @@ const values = await getStoreValues();
 
 <section id={CONTACT_MAP_ANCHOR} class="page-container scroll-mt-24 pt-8 pb-6">
   <div data-reveal class="flex flex-col items-start gap-4">
-    <div class="relative h-[280px] w-full overflow-hidden rounded-card border border-line bg-surface-sage">
+    <div class="relative h-[300px] w-full sm:h-[360px] overflow-hidden rounded-card border border-line bg-surface-sage">
       <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
         <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
           <Icon name="map-pin" size={22} />

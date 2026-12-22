@@ -19,8 +19,9 @@ const WHATSAPP: WhatsAppSettings = {
   totalTemplate: 'Total: {total}',
   shippingFreeNote: 'Shipping: free ({threshold})',
   shippingPendingNote: 'Shipping: confirmed later',
-  contactTemplate: 'Hi {name} {phone} {message}',
-  offersTemplate: 'Offers {phone}',
+  contactTemplate: 'Hi {name} {message}',
+  contactTemplateNoName: 'Hi {message}',
+  offersTemplate: 'Offers',
   footer: 'Thanks',
   missingPhoneMessage: 'Missing phone',
 };

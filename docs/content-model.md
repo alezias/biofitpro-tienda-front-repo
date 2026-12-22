@@ -245,15 +245,12 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `faq.items` | list of group (1 to 12) | One to twelve questions, in order. The first one is open. | Preguntas |
 | `faq.items[].question` | text | Question. | Pregunta |
 | `faq.items[].answer` | text | Answer. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Respuesta |
-| `offers` | group | Offers by WhatsApp: a phone number field and a button. | Ofertas por WhatsApp |
+| `offers` | group | Offers by WhatsApp: a button that opens the chat with the message ready. | Ofertas por WhatsApp |
 | `offers.eyebrow` | text | Small line above the title. | Antetítulo |
 | `offers.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `offers.lead` | text | Paragraph under the title. | Texto |
-| `offers.fieldLabel` | text | Label of the phone number field. | Etiqueta del campo |
-| `offers.placeholder` | text | Example text inside the phone number field. | Ejemplo en el campo |
-| `offers.buttonLabel` | text | Button under the field. | Texto del botón |
+| `offers.buttonLabel` | text | Button that opens WhatsApp with the offers message already written. The message is `offersTemplate` in the WhatsApp settings. No number is asked. | Texto del botón |
 | `offers.helper` | text | Small note under the button. | Nota |
-| `offers.invalidMessage` | text | Message under the field when the number is not valid. | Mensaje de número no válido |
 | `social` | group | Social networks: Instagram and TikTok. | Redes |
 | `social.eyebrow` | text | Small line above the title. | Antetítulo |
 | `social.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -370,12 +367,11 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
 | `cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
 | `form.title` | text | Heading above the form. | Formulario: título |
-| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. | Formulario: nombre |
-| `form.phoneLabel`, `form.phonePlaceholder` | text | WhatsApp number field label and example text. | Formulario: WhatsApp |
+| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. The name is optional: the label says so ("Nombre (opcional)"). The form has no phone field. | Formulario: nombre |
 | `form.messageLabel`, `form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
 | `form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
 | `form.note` | text | Note under the button. | Formulario: nota |
-| `form.errors.name`, `.phone`, `.message` | text | Messages for required fields left empty. | Formulario: errores |
+| `form.errors.message` | text | Message for the required field left empty: the message. | Formulario: errores |
 | `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
 | `map.fallback` | text | Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: `{city}`, the store city. | Mapa: texto de espera |
 | `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |
@@ -429,7 +425,7 @@ Each business fact is written once. Edit the file in this table, and the site, t
 | The business phone | `store.yaml` `phone` | The contact phone card (`tel:` link and displayed number), the structured data `telephone`; also receives the WhatsApp orders unless `whatsapp.yaml` names another number |
 | The WhatsApp order number | `whatsapp.yaml` `phone` (leave empty to use the store's phone) | The WhatsApp card, every `wa.me` link, the cart and the order messages |
 | The address | `store.yaml` `address` (with `city`, `locality` and `mapEmbedUrl`: they change together) | Footer, contact address card, "Cómo llegar" button, structured data |
-| The opening hours | `store.yaml` `hours` | Contact hours card, structured data (when the line has the shape the structured data reads) |
+| The opening hours | `store.yaml` `hours` | Contact hours card, footer contact column, structured data (when the line has the shape the structured data reads) |
 | The social links | `store.yaml` `tiktok`, `instagram`, `linktree` | Footer, contact cards, structured data (`sameAs`) |
 | The map | `store.yaml` `mapEmbedUrl` (with the address and city) | The map on the contact page |
 | The store name | `site.yaml` `name` | Every text that writes `{store}`, the logo text, the web manifest |
@@ -447,7 +443,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `countryCode` | text, optional | Two-letter country code in capitals (`EC`), for the same structured data. Nothing on the site shows it. | Código de país |
 | `phone` | text | The business phone: digits only, country code first, 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
 | `address` | text | Street address, in the footer and the contact block. Address, city, locality and map link change together. | Dirección |
-| `hours` | text | Opening hours line, in the contact block. | Horario |
+| `hours` | text | Opening hours line, in the contact block of the footer and on the contact page. | Horario |
 | `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
 | `tiktok.url` | text | TikTok profile link (https only). | Enlace de TikTok |
 | `instagram.handle` | text | Instagram handle, as shown. | Usuario de Instagram |
@@ -456,7 +452,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The announcement, the cart and the WhatsApp message use it. | Envío gratis desde |
 | `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
 | `healthDisclaimer` | text | Health notice shown with the products. | Aviso de salud |
-| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). Address, city, locality and map link change together. | Enlace del mapa |
+| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). It names the coordinates of the store (`https://www.google.com/maps?q=<latitude>,<longitude>&output=embed`, no key), so the map shows a pin on that exact point and not a name search. Address, city, locality and map link change together. | Enlace del mapa |
 | `reviewUrl` | text, optional | Link where customers leave a Google review (https only). The QR code and the follow-up message that use it are offline, so nothing on the site shows it yet. Empty or missing: not set. | Enlace para dejar una reseña |
 
 The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (`phone` of `store.yaml`, the business phone, written `+593…`; not the WhatsApp order number), the address (`address`, and `locality` or else `city`, and `countryCode`), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
@@ -476,8 +472,9 @@ The home and contact pages also describe the store to search engines and maps as
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
 | `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
 | `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
-| `contactTemplate` | text | Message from the contact form. Placeholders: `{store}` `{name}` `{phone}` `{message}`. | Mensaje de contacto |
-| `offersTemplate` | text | Message to receive offers. Placeholders: `{store}`, the store name, and `{phone}`, the number the buyer typed. | Mensaje de ofertas |
+| `contactTemplate` | text | Message from the contact form when the person types a name. Placeholders: `{store}` `{name}` `{message}`. | Mensaje de contacto |
+| `contactTemplateNoName` | text | Message from the contact form when the name is left empty (the same message without the "Soy {name}." sentence). Placeholders: `{store}` `{message}`. | Mensaje de contacto sin nombre |
+| `offersTemplate` | text | Message that opens in WhatsApp when the offers button is tapped. Placeholder: `{store}`, the store name. | Mensaje de ofertas |
 | `footer` | text | Last line of the order message; may be empty. | Despedida |
 | `missingPhoneMessage` | text | Error shown in place of the checkout link when no number is set. | Aviso sin número |
 

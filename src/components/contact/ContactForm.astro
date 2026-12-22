@@ -1,8 +1,10 @@
 ---
 /**
- * The contact form: name, WhatsApp number and message. Its client script checks the three fields and,
- * when all are filled, opens WhatsApp with the typed text (src/lib/contact/form.ts). The store number
- * and the message template reach the script as data attributes; the error texts are in the page copy.
+ * The contact form: an optional name and a required message. No number is asked: the store sees the
+ * sender's number when the message arrives. Its client script checks the message and, when it is
+ * filled, opens WhatsApp with the typed text (src/lib/contact/form.ts). The store number and the two
+ * message templates (with and without a name) reach the script as data attributes; the error text
+ * is in the page copy.
  */
 import { whatsappPhone } from '../../lib/checkout/whatsapp';
 import type { Page } from '../../lib/pages';
@@ -23,7 +25,8 @@ const hasPhone = whatsappPhone(whatsapp.phone) !== '';
 <script>
   import { type ContactField, contactRequest } from '../../lib/contact/form';
 
-  const FIELDS: ContactField[] = ['name', 'phone', 'message'];
+  // The fields that can be invalid, each with an error text in the form.
+  const FIELDS: ContactField[] = ['message'];
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 
   function fieldOf(name: ContactField): HTMLInputElement | HTMLTextAreaElement | null {
@@ -37,11 +40,11 @@ const hasPhone = whatsappPhone(whatsapp.phone) !== '';
       const settings = {
         phone: form.dataset.phone ?? '',
         contactTemplate: form.dataset.contactTemplate ?? '',
+        contactTemplateNoName: form.dataset.contactTemplateNoName ?? '',
       };
       const result = contactRequest(
         {
           name: fieldOf('name')?.value ?? '',
-          phone: fieldOf('phone')?.value ?? '',
           message: fieldOf('message')?.value ?? '',
         },
         settings,
@@ -79,36 +82,15 @@ const hasPhone = whatsappPhone(whatsapp.phone) !== '';
     data-contact-form
     data-phone={whatsapp.phone}
     data-contact-template={whatsapp.contactTemplate}
+    data-contact-template-no-name={whatsapp.contactTemplateNoName}
   >
-    <div class="grid gap-5 sm:grid-cols-2">
-      <div class="flex min-w-0 flex-col gap-1.5">
-        <Input
-          id="contact-name"
-          name="name"
-          label={copy.nameLabel}
-          placeholder={copy.namePlaceholder}
-          autocomplete="name"
-          required
-        />
-        <p id="contact-name-error" data-error-for="name" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
-          {copy.errors.name}
-        </p>
-      </div>
-      <div class="flex min-w-0 flex-col gap-1.5">
-        <Input
-          id="contact-phone"
-          name="phone"
-          type="tel"
-          label={copy.phoneLabel}
-          placeholder={copy.phonePlaceholder}
-          autocomplete="tel"
-          required
-        />
-        <p id="contact-phone-error" data-error-for="phone" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
-          {copy.errors.phone}
-        </p>
-      </div>
-    </div>
+    <Input
+      id="contact-name"
+      name="name"
+      label={copy.nameLabel}
+      placeholder={copy.namePlaceholder}
+      autocomplete="name"
+    />
     <div class="flex min-w-0 flex-col gap-1.5 lg:flex-1">
       <Input
         id="contact-message"

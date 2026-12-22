@@ -45,9 +45,10 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     totalTemplate: 'Total: {total}',
     shippingFreeNote: 'Envío: gratis (compra desde {threshold})',
     shippingPendingNote: 'Envío: se confirma por WhatsApp',
-    contactTemplate: '¡Hola BioFitPro! Soy {name} ({phone}). {message}',
+    contactTemplate: '¡Hola BioFitPro! Soy {name}. {message}',
+    contactTemplateNoName: '¡Hola BioFitPro! {message}',
     offersTemplate:
-      '¡Hola BioFitPro! Quiero recibir ofertas y combos en este número: {phone}',
+      '¡Hola BioFitPro! Quiero recibir ofertas y combos por WhatsApp.',
     footer: '¡Gracias!',
     missingPhoneMessage:
       'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',
@@ -357,6 +358,9 @@ describe('every field has a label and help', () => {
     const help = {
       lineTemplate: whatsapp.shape.lineTemplate.meta()?.description ?? '',
       contactTemplate: whatsapp.shape.contactTemplate.meta()?.description ?? '',
+      contactTemplateNoName:
+        whatsapp.shape.contactTemplateNoName.meta()?.description ?? '',
+      offersTemplate: whatsapp.shape.offersTemplate.meta()?.description ?? '',
       header: whatsapp.shape.header.meta()?.description ?? '',
       orderRefTemplate:
         whatsapp.shape.orderRefTemplate.meta()?.description ?? '',
@@ -375,8 +379,16 @@ describe('every field has a label and help', () => {
       expect(help.lineTemplate).toContain(placeholder);
     }
     expect(help.lineTemplate).toContain('Conserva');
-    for (const placeholder of ['{store}', '{name}', '{phone}', '{message}']) {
+    for (const placeholder of ['{store}', '{name}', '{message}']) {
       expect(help.contactTemplate).toContain(placeholder);
+    }
+    for (const placeholder of ['{store}', '{message}']) {
+      expect(help.contactTemplateNoName).toContain(placeholder);
+    }
+    expect(help.contactTemplateNoName).not.toContain('{name}');
+    expect(help.offersTemplate).toContain('{store}');
+    for (const text of Object.values(help)) {
+      expect(text).not.toContain('{phone}');
     }
     expect(help.header).toContain('Conserva {store}');
     expect(help.orderRefTemplate).toContain('Conserva {ref}');

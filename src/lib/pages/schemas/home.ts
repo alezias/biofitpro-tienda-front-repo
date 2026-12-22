@@ -507,42 +507,24 @@ export function homeSchema(
           es: ['Texto', 'Párrafo bajo el título.'],
           en: 'Paragraph under the title.',
         }),
-        fieldLabel: text({
-          es: [
-            'Etiqueta del campo',
-            'Texto sobre el campo donde la persona escribe su número de teléfono.',
-          ],
-          en: 'Label of the phone number field.',
-        }),
-        placeholder: text({
-          es: [
-            'Ejemplo en el campo',
-            'Texto de ejemplo dentro del campo del número de teléfono.',
-          ],
-          en: 'Example text inside the phone number field.',
-        }),
         buttonLabel: text({
-          es: ['Texto del botón', 'Texto del botón bajo el campo.'],
-          en: 'Button under the field.',
+          es: [
+            'Texto del botón',
+            'Texto del botón que abre WhatsApp con el mensaje de ofertas ya escrito. El mensaje está en los ajustes de WhatsApp.',
+          ],
+          en: 'Button that opens WhatsApp with the offers message already written. The message is in the WhatsApp settings.',
         }),
         helper: text({
           es: ['Nota', 'Nota pequeña bajo el botón.'],
           en: 'Small note under the button.',
         }),
-        invalidMessage: text({
-          es: [
-            'Mensaje de número no válido',
-            'Mensaje bajo el campo cuando el número no es válido.',
-          ],
-          en: 'Message under the field when the number is not valid.',
-        }),
       }),
     {
       es: [
         'Ofertas por WhatsApp',
-        'Ofertas por WhatsApp: un campo de teléfono y un botón.',
+        'Ofertas por WhatsApp: un botón que abre el chat con el mensaje listo.',
       ],
-      en: 'Offers by WhatsApp: a phone number field and a button.',
+      en: 'Offers by WhatsApp: a button that opens the chat with the message ready.',
     },
   );
 

@@ -62,6 +62,8 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 
 - The TikTok creator embed loads when its card nears the screen (`src/lib/home/tiktok.ts`). Until it has drawn, a screenshot of the widget links to the profile: `src/assets/site/tiktok/widget-mobile.png` and `widget-desktop.png` (replace a file under the same name to refresh it; the README in that folder explains how to capture one). If a screenshot is missing, a coded placeholder shows instead. The placeholder fades out when the embed's frame has grown to the embed's size; if TikTok never draws, it stays as the link.
 - Home order: hero, categories, featured, how to order, Síguenos, goals, combos, FAQ, offers.
+- No form asks for a phone number: WhatsApp already shows the sender's number to the store. The offers section of Inicio is one button that opens the offers message (`offersTemplate`). The contact form has an optional name and a required message; with a name the message is `contactTemplate`, without one it is `contactTemplateNoName`.
+- Contacto on a phone: the WhatsApp card stays full width, phone, hours and address are three rows of one card, and TikTok and Instagram are two chips on one row (from `sm` up the six tiles are unchanged). The map is 300 px high on a phone and 360 px from `sm` up; its embed link names the coordinates of the store. The footer's contact column shows the same `hours` as the contact page.
 
 ## 6. Deploy
 
@@ -87,7 +89,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
   | `order_sent` | the WhatsApp order is opened from a real placement: "Enviar pedido por WhatsApp" in the cart, or "Pedir por WhatsApp" on a product page. Not when an order is reopened from "Pedidos anteriores" or the sent screen | `generate_lead` | `Lead` | `Contact` |
 
   TikTok has no standard event called Lead (it is only a campaign objective); the standard event for a visitor who gets in touch is `Contact`. Values are in dollars with `currency: USD`; an item is the SKU, name, variant, unit price and quantity. `order_sent` is the "how many orders go out by WhatsApp" number: it counts the opening of WhatsApp, not a message that was sent.
-- **No personal data.** No event holds a phone number, a name, an address, contact-form text or the number typed in the offers form. The search text is the only free text sent. The contact form, the offers form and the hero WhatsApp buttons send no event.
+- **No personal data.** No event holds a phone number, a name, an address or contact-form text. The search text is the only free text sent. The contact form, the offers form and the hero WhatsApp buttons send no event.
 - **Consent, ready but without a banner.** `consentRequired: true` in the settings: nothing loads and no event is sent until `grantConsent()` (from `src/lib/analytics`) is called; events before it are dropped, not queued; GA4 then starts with Consent Mode denied and is updated to granted, Meta and TikTok start with consent held and are then granted. `denyConsent()` stops events and tells the services that already loaded. A future banner calls them; remembering the visitor's choice across pages is that banner's job.
 - **Turn it on.** 1. Put the real IDs in the analytics settings and merge. 2. Add `ANALYTICS=on` to the Cloudflare Worker's production build variables (Settings, Variables and Secrets, Build) and redeploy. 3. Check the services' own tools (GA4 DebugView or Realtime, Meta Events Manager test events, TikTok Events Manager) on the live site.
 

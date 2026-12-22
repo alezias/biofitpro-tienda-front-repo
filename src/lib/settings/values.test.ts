@@ -192,6 +192,7 @@ describe('the message copy', () => {
         'orderStatusTemplate',
         'greetingTemplate',
         'contactTemplate',
+        'contactTemplateNoName',
         'offersTemplate',
       ],
     ],

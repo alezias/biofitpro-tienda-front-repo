@@ -134,9 +134,9 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
         nameLabel: text({
           es: [
             'Formulario: nombre',
-            'Texto sobre el campo donde la persona escribe su nombre.',
+            'Texto sobre el campo donde la persona escribe su nombre. El nombre es opcional: dilo en el texto, por ejemplo "Nombre (opcional)".',
           ],
-          en: 'Name field label.',
+          en: 'Name field label. The name is optional: say so in the text, for example "Nombre (opcional)".',
         }),
         namePlaceholder: text({
           es: [
@@ -144,20 +144,6 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
             'Texto de ejemplo dentro del campo de nombre.',
           ],
           en: 'Name field example text.',
-        }),
-        phoneLabel: text({
-          es: [
-            'Formulario: WhatsApp',
-            'Texto sobre el campo donde la persona escribe su número de WhatsApp.',
-          ],
-          en: 'WhatsApp number field label.',
-        }),
-        phonePlaceholder: text({
-          es: [
-            'Formulario: ejemplo de WhatsApp',
-            'Texto de ejemplo dentro del campo del número de WhatsApp.',
-          ],
-          en: 'WhatsApp number field example text.',
         }),
         messageLabel: text({
           es: [
@@ -186,20 +172,6 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
         }),
         errors: t(
           z.object({
-            name: text({
-              es: [
-                'Error de nombre',
-                'Se muestra cuando el nombre está vacío.',
-              ],
-              en: 'Shown when the name is empty.',
-            }),
-            phone: text({
-              es: [
-                'Error de WhatsApp',
-                'Se muestra cuando el número de WhatsApp está vacío.',
-              ],
-              en: 'Shown when the WhatsApp number is empty.',
-            }),
             message: text({
               es: [
                 'Error de mensaje',
@@ -211,16 +183,16 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
           {
             es: [
               'Formulario: errores',
-              'Avisos de los campos obligatorios que quedan vacíos.',
+              'Aviso del campo obligatorio que queda vacío: el mensaje.',
             ],
-            en: 'Messages for required fields left empty.',
+            en: 'Message for the required field left empty: the message.',
           },
         ),
       }),
       {
         es: [
           'Formulario de contacto',
-          'Los campos, sus avisos de error y el botón que abre WhatsApp.',
+          'Los campos (nombre opcional y mensaje), su aviso de error y el botón que abre WhatsApp.',
         ],
         en: 'Contact form.',
       },
