@@ -1,6 +1,6 @@
-// The product page's compact buy bar on a phone: one row stuck to the bottom of the screen that turns into the
-// labeled bar as the page scrolls to the bar's place, and back. Only what a real browser shows is checked here; the
-// progress and its fallbacks have their unit tests (src/lib/ui/buy-bar.test.ts).
+// The product page's compact buy bar on a phone: the labeled bar anywhere above the bottom edge of the screen and
+// one row once it sticks there. Only what a real browser shows is checked here; the choice of state has its unit
+// tests (src/lib/ui/buy-bar.test.ts).
 import type { Locator, Page } from '@playwright/test';
 import { cartDrawer, expectCartOpen } from './support/cart';
 import {
@@ -23,17 +23,14 @@ const whatsappLink = (page: Page): Locator =>
     exact: true,
   });
 
-/** How far the change between the two layouts has gone: 0 is the labeled bar, 1 the compact row. */
-const progress = (page: Page): Promise<number> =>
-  page
-    .locator('[data-product-order]')
-    .evaluate((root) => Number(root.style.getPropertyValue('--bar-p')));
+const state = (page: Page): Promise<string | null> =>
+  bar(page).getAttribute('data-bar-state');
 
-/** Scrolls so that the compact row's place in the page ends `gap` px above the bottom edge of the screen. */
+/** Scrolls so that the bar's place in the page ends `gap` px above the bottom edge of the screen. */
 const scrollToGap = (page: Page, gap: number): Promise<void> =>
   page.evaluate((wanted) => {
     const land = document.querySelector('[data-bar-land]') as Element;
-    const at = land.getBoundingClientRect().bottom + window.scrollY;
+    const at = land.getBoundingClientRect().top + window.scrollY;
     window.scrollTo(0, at - window.innerHeight + wanted);
   }, gap);
 
@@ -51,26 +48,43 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     page,
   }) => {
     await page.goto(PRODUCT_URL);
-    await expect.poll(() => progress(page)).toBe(1);
+    await expect.poll(() => state(page)).toBe('stuck');
     const height = (): Promise<number> =>
       page.evaluate(() => document.documentElement.scrollHeight);
     const before = await height();
+    const width = async (): Promise<number> =>
+      (await whatsappLink(page).boundingBox())?.width ?? 0;
 
-    // Stopped halfway, it finishes the change by itself.
-    await scrollToGap(page, 100);
-    await expect.poll(() => progress(page)).toBe(0);
+    await scrollToGap(page, 60);
+    await expect.poll(() => state(page)).toBe('settled');
+    await expect.poll(width).toBeGreaterThan(300);
     expect(await height()).toBe(before);
 
     await scrollToGap(page, -20);
-    await expect.poll(() => progress(page)).toBe(1);
+    await expect.poll(() => state(page)).toBe('stuck');
+    expect(await height()).toBe(before);
+    // Stuck, the button is clipped to a circle: a tap to its left is not a tap on it.
+    const hit = await whatsappLink(page).evaluate(async (link) => {
+      await Promise.all(document.getAnimations().map((a) => a.finished));
+      const box = link.getBoundingClientRect();
+      const y = box.top + box.height / 2;
+      return {
+        left: link.contains(document.elementFromPoint(box.left + 10, y)),
+        right: link.contains(document.elementFromPoint(box.right - 24, y)),
+      };
+    });
+    expect(hit).toEqual({ left: false, right: true });
+    // The frosted background covers the row only: it does not hang below the bar.
+    const backdrop = bar(page).locator('[data-bar-backdrop]');
+    await expect(backdrop).toHaveCSS('clip-path', 'inset(0px 0px 54px)');
   });
 
-  test('keeps the buttons on screen on a jump back up, before the bar has moved', async ({
+  test('keeps the buttons on screen on a jump back up, before the bar has changed', async ({
     page,
   }) => {
     await page.goto(PRODUCT_URL);
     await scrollToGap(page, 400);
-    await expect.poll(() => progress(page)).toBe(0);
+    await expect.poll(() => state(page)).toBe('settled');
     // Read in the same task as the jump, so the script has not heard of it yet.
     const jumped = await bar(page).evaluate((element) => {
       window.scrollTo(0, 0);
@@ -81,7 +95,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
       };
     });
     expect(jumped.button).toBeLessThanOrEqual(jumped.screen);
-    await expect.poll(() => progress(page)).toBe(1);
+    await expect.poll(() => state(page)).toBe('stuck');
     const after = await buttonBottom(page);
     expect(after.button).toBeLessThanOrEqual(after.screen);
   });

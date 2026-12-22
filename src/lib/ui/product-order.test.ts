@@ -477,13 +477,15 @@ describe('initProductOrder: analytics', () => {
     root.insertAdjacentHTML(
       'beforeend',
       `<div data-product-bar="compact" data-bar-state="stuck"></div>
-       <div data-bar-strip><span data-bar-land></span></div>`,
+       <div data-bar-land></div>`,
     );
     // The browser draws the compact layouts, so the script drives them.
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     try {
       initProductOrder(root, WHATSAPP, vi.fn());
-      expect(root.style.getPropertyValue('--bar-p')).not.toBe('');
+      expect(
+        el(root, '[data-product-bar]').hasAttribute('data-bar-animate'),
+      ).toBe(true);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -494,7 +496,7 @@ describe('initProductOrder: analytics', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     try {
       initProductOrder(root, WHATSAPP, vi.fn());
-      expect(root.style.getPropertyValue('--bar-p')).toBe('');
+      expect(root.querySelector('[data-bar-animate]')).toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }

@@ -94,20 +94,15 @@ The header, the announcement bar, the breadcrumb and the footer; prices and quan
 
 Only the `compact` style of the product page, only below `md` (767.98 px), and only where `scripting` is enabled: without scripts the bar is the labeled bar. It is **not** part of the reveal module: `src/lib/ui/buy-bar.ts` (called by `product-order.ts`) and the "Buy bar" rules in `global.css` are all of it.
 
-Stuck to the bottom of the screen the bar is one row, `[− 1 +] [Agregar al carrito] (◯)`; in its place in the page it is the labeled bar, with "Pedir por WhatsApp" on its own row. The **scroll position** drives the change between them, so there is no trigger and no timed animation:
+Stuck to the bottom of the screen the bar is one row, `[− 1 +] [Agregar al carrito] (◯)`; in its place in the page it is the labeled bar, with "Pedir por WhatsApp" on its own row. It has those **two states only** (`data-bar-state`: `stuck` or `settled`) and one animation between them, which happens at the bottom edge of the screen:
 
-- **Progress.** 0 is the labeled bar, 1 the compact row. It is measured from a 1 px mark under the bar (`[data-bar-land]`), where the bottom of the compact row is when the bar is in its place: 1 once the mark is at or under the bottom edge of the screen, 0 from `MORPH_RANGE` (220 px) above it. So the change starts while the whole labeled bar is well above the edge and ends where the row lands and sticks; going down the page it is the same, reversed.
-- **Spring.** `SPRING` (stiffness 700, damping 53, mass 1: critically damped) follows the progress with Motion's `springValue`. A hard flick crosses the range in a few frames and the spring carries it on as one motion for about a quarter of a second; a slow drag stays close to the finger; reversing midway keeps the velocity. The first position, a screen that is not a phone and reduced motion are set at once.
-- **At rest.** The bar never rests halfway: `REST_AFTER` (120 ms) after the last scroll it finishes the change, to the labeled bar while that fits above the bottom edge of the screen, else to the compact row.
-- **Drawing.** The script writes only `--bar-p` (and `data-bar-state`: `stuck`, `moving` or `settled`). The stylesheet draws everything from it, so all parts change together: the bar's height, the add button's width, the WhatsApp button's width, place and rise (its width and place run ahead, `--bar-q`), the label's fade (gone by a third of the way), the icon's slide to the middle, and the background.
-- **Background.** `[data-bar-backdrop]` always covers what is behind the buttons: it goes from the page's own color to the frosted one of the stuck row.
-- **No layout shift.** After the bar comes a strip (`[data-bar-strip]`); the two always add up to the labeled bar's height, so nothing below moves and the script never feeds back into what it measures. Both have `overflow-anchor: none`.
-- **Never off screen.** The bar is sticky at every progress, so its buttons cannot pass under the bottom edge while the spring is still on its way.
+- **When.** `buy-bar.ts` reads the gap between the bottom edge of the screen and the bar's place in the page, from a mark after the bar (`[data-bar-land]`). At 0 or less the bar is stuck. Coming down to the edge it becomes compact `EDGE` (12 px) early plus a look-ahead of `LOOK_AHEAD_MS` (100 ms) at the current scroll speed, at most `MAX_LOOK_AHEAD` (260 px), so a slow drag changes at the edge and a flick has the change under way when it lands. Going down the page it becomes labeled once the place is `LIFT` (4 px) above the edge. A change of direction has to travel `TURN` (12 px) first. A bar that changed early and stopped more than `EDGE + TURN` (24 px) short changes back after `STOPPED_AFTER` (200 ms).
+- **How.** CSS transitions, so a reversal starts from where the parts are: `--buy-bar-move` (420 ms, `cubic-bezier(0.4, 0.05, 0.2, 1)`, no bounce) for every part; the label fades faster and comes back after the button has room.
+- **No layout.** The bar is the labeled bar's height and sticky in both states, so nothing around it moves. Stuck, the stepper and the add button drop onto the lower row (`transform`), the add button and the WhatsApp button are clipped (`clip-path`: to make room, and to a circle at the right end), the icon and the add label slide, and the frosted background shrinks to the row. Only `transform`, `clip-path` and `opacity` animate. The see-through box above the row lets taps through.
 - **Overlap.** The add button is stacked above the WhatsApp button (`z-index: 1`), so a tap in the overlap adds to the cart.
-- **Reduced motion** has only the two layouts and switches where the row lands. Both buttons are a real link and a real button and work at every moment, and the WhatsApp link's name is "Pedir por WhatsApp" at every progress (its `aria-label`).
+- **Focus.** A clipped button cannot show its own ring, so a stuck bar draws it around the visible part.
+- **Reduced motion** switches at once, with no look-ahead. Both buttons are a real link and a real button and work at every moment, and the WhatsApp link's name is "Pedir por WhatsApp" in both states (its `aria-label`).
 - **Where the layouts apply.** The script checks the same `(scripting: enabled)` media feature as the stylesheet and does nothing without it.
-
-A product page's scripts grew by about 9.9 kB raw, 3.5 kB gzip, when the bar took Motion's spring (57.5 kB to 67.4 kB raw).
 
 ## Size
 
@@ -130,8 +125,8 @@ The motion module is `reveal.ts` with everything it imports (`presets.ts`, `spee
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
 - `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
 - `test/e2e/motion-other-pages.spec.ts`: the product page marks nothing in its buy box section; "Ver más" starts a Web Animation on the cards it shows and keeps the focus on its button; a new sort starts none and shows its cards at once; the contact form is never hidden or animated, even when a field takes focus; with reduced motion, Tienda, Nosotros, Contacto and a product page show everything.
-- `src/lib/ui/buy-bar.test.ts`: the progress, the spring hand-over, reduced motion and the labeled fallback.
-- `test/e2e/phone-buy-bar.spec.ts` (`@mobile`): partly changed above the edge and compact once stuck with nothing moving below, the buttons staying on screen on a jump, and both buttons working.
+- `src/lib/ui/buy-bar.test.ts`: the choice of state (edge, look-ahead, trembling), reduced motion and the labeled fallback.
+- `test/e2e/phone-buy-bar.spec.ts` (`@mobile`): labeled above the edge and compact once stuck with nothing moving below, the buttons staying on screen on a jump, and both buttons working.
 
 A known small shift: at 320 px wide the add button's label wraps in the compact row and not in the settled one, so its text re-wraps while the button widens (a CLS of about 0.002 at 320 × 568; none at 360 px and wider).
 

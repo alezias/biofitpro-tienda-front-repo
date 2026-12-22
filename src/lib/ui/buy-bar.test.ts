@@ -1,152 +1,160 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  type BarPlace,
   type BuyBarEnv,
-  barProgress,
+  EDGE,
   initBuyBar,
-  MORPH_RANGE,
+  nextPlace,
+  STOPPED_AFTER,
 } from './buy-bar';
+
+/** The place after a run of gaps, all at one speed. */
+function follow(gaps: number[], speed = 0): BarPlace['state'][] {
+  const [first = 0, ...rest] = gaps;
+  let place: BarPlace = {
+    state: first <= EDGE ? 'stuck' : 'settled',
+    turn: first,
+  };
+  return rest.map((gap) => {
+    place = nextPlace(place, gap, speed);
+    return place.state;
+  });
+}
+
+describe('nextPlace', () => {
+  it('changes at the bottom edge on a slow drag, both ways', () => {
+    expect(follow([200, 120, 40, 20, 11])).toEqual([
+      'settled',
+      'settled',
+      'settled',
+      'stuck',
+    ]);
+    expect(follow([-100, -2, 3, 8])).toEqual(['stuck', 'stuck', 'settled']);
+  });
+
+  it('starts early on a flick toward the edge, up to the longest look-ahead', () => {
+    expect(follow([600, 400, 250], 2.5)).toEqual(['settled', 'stuck']);
+    expect(follow([600, 300], 20)).toEqual(['settled']);
+  });
+
+  it('takes no speed away from the edge as look-ahead', () => {
+    expect(follow([100, 80], -2)).toEqual(['settled']);
+  });
+
+  it('keeps its state while a finger trembles at the edge', () => {
+    expect(follow([200, 8, 16, 7, 15])).toEqual([
+      'stuck',
+      'stuck',
+      'stuck',
+      'stuck',
+    ]);
+    expect(follow([-50, 14, 6, 12, 4])).toEqual([
+      'settled',
+      'settled',
+      'settled',
+      'settled',
+    ]);
+  });
+});
 
 const BAR_HTML = `
   <div data-product-order>
     <div data-product-bar="compact" data-bar-state="stuck"></div>
-    <div data-bar-strip><span data-bar-land></span></div>
+    <div data-bar-land></div>
   </div>`;
 
-/** An order box whose compact row lands `gap` px above the bottom edge of the screen. */
-function makeRoot(gap: number) {
+/** An order box whose bar's place ends `gap` px above the bottom edge of the screen, and a fake environment. */
+function setUp(gap: number, overrides: Partial<BuyBarEnv> = {}) {
   document.body.innerHTML = BAR_HTML;
   const root = document.querySelector('[data-product-order]') as HTMLElement;
-  const place = { gap };
+  const bar = root.querySelector('[data-product-bar]') as HTMLElement;
+  const at = { gap, y: 1000, t: 0 };
   const land = root.querySelector('[data-bar-land]') as HTMLElement;
   land.getBoundingClientRect = () =>
-    ({ bottom: window.innerHeight - place.gap }) as DOMRect;
-  const bar = root.querySelector('[data-product-bar]') as HTMLElement;
-  return {
-    root,
-    place,
-    progress: () => root.style.getPropertyValue('--bar-p'),
-    state: () => bar.dataset.barState,
-  };
-}
-
-/** A fake environment: the test moves the page, and the spring records what it is asked. */
-function makeEnv(overrides: Partial<BuyBarEnv> = {}) {
+    ({ top: window.innerHeight - at.gap }) as DOMRect;
   let change: () => void = () => undefined;
   const stop = vi.fn();
-  const sets: number[] = [];
-  const destroy = vi.fn();
-  let update: (value: number) => void = () => undefined;
   const env: BuyBarEnv = {
     watch: (onChange) => {
       change = onChange;
       return stop;
     },
-    spring: (_initial, onUpdate) => {
-      update = onUpdate;
-      return {
-        set: (value) => sets.push(value),
-        jump: () => undefined,
-        destroy,
-      };
-    },
+    scrollY: () => at.y,
+    now: () => at.t,
     scripting: () => true,
-    phone: () => true,
     reducedMotion: () => false,
     ...overrides,
   };
   return {
+    root,
     env,
-    sets,
     stop,
-    destroy,
-    scroll: () => change(),
-    update: (value: number) => update(value),
+    state: () => bar.dataset.barState,
+    animates: () => bar.dataset.barAnimate !== undefined,
+    /** Scrolls back up by `by` px in one frame, which brings the bar's place that much closer to the edge. */
+    up: (by: number) => {
+      at.gap -= by;
+      at.y -= by;
+      at.t += 16;
+      change();
+    },
   };
 }
 
 afterEach(() => {
   document.body.innerHTML = '';
-});
-
-describe('barProgress', () => {
-  it('runs from the labeled bar to the compact row as the row comes down to the edge', () => {
-    expect(barProgress(-500)).toBe(1);
-    expect(barProgress(0)).toBe(1);
-    expect(barProgress(MORPH_RANGE / 4)).toBe(0.75);
-    expect(barProgress(MORPH_RANGE)).toBe(0);
-    expect(barProgress(MORPH_RANGE + 500)).toBe(0);
-  });
+  vi.useRealTimers();
 });
 
 describe('initBuyBar', () => {
-  it('draws the first position at once, springs to the next ones and draws what the spring says', () => {
-    const page = makeRoot(MORPH_RANGE / 2);
-    const test = makeEnv();
-    const stop = initBuyBar(page.root, test.env);
-    // Opened halfway: it starts in a full layout.
-    expect([page.progress(), page.state()]).toEqual(['0', 'settled']);
-    page.place.gap = MORPH_RANGE;
-    test.scroll();
-    expect(test.sets).toEqual([0]);
-    test.update(0.5);
-    expect([page.progress(), page.state()]).toEqual(['0.5', 'moving']);
-    test.update(-0.01);
-    expect([page.progress(), page.state()]).toEqual(['0', 'settled']);
-    test.update(1);
-    expect([page.progress(), page.state()]).toEqual(['1', 'stuck']);
+  it('draws where the page was opened, and stops watching when asked', () => {
+    const page = setUp(300);
+    const stop = initBuyBar(page.root, page.env);
+    expect([page.state(), page.animates()]).toEqual(['settled', true]);
     stop();
-    expect(test.stop).toHaveBeenCalledTimes(1);
-    expect(test.destroy).toHaveBeenCalledTimes(1);
-    expect(page.progress()).toBe('');
+    expect(page.stop).toHaveBeenCalledTimes(1);
+    expect([page.state(), page.animates()]).toEqual(['stuck', false]);
   });
 
-  it('finishes the change by itself when the page stops halfway', () => {
+  it('changes early on a fast approach and changes back once when it stops short', () => {
     vi.useFakeTimers();
-    const page = makeRoot(MORPH_RANGE);
-    const test = makeEnv();
-    initBuyBar(page.root, test.env);
-    page.place.gap = MORPH_RANGE / 2;
-    test.scroll();
-    vi.runAllTimers();
-    expect(test.sets).toEqual([0.5, 0]);
-    page.place.gap = MORPH_RANGE / 10;
-    test.scroll();
-    vi.runAllTimers();
-    expect(test.sets).toEqual([0.5, 0, 0.9, 1]);
-    vi.useRealTimers();
+    const page = setUp(500);
+    initBuyBar(page.root, page.env);
+    page.up(40);
+    page.up(40);
+    page.up(40);
+    expect(page.state()).toBe('settled');
+    page.up(160);
+    expect(page.state()).toBe('stuck');
+    vi.advanceTimersByTime(STOPPED_AFTER);
+    expect(page.state()).toBe('settled');
   });
 
-  it('has only the two layouts, with no spring, for a visitor who asked for reduced motion', () => {
-    const page = makeRoot(1);
-    const test = makeEnv({ reducedMotion: () => true });
-    initBuyBar(page.root, test.env);
-    expect([page.progress(), page.state()]).toEqual(['0', 'settled']);
-    page.place.gap = 0;
-    test.scroll();
-    expect([page.progress(), page.state()]).toEqual(['1', 'stuck']);
-    expect(test.sets).toEqual([]);
+  it('has no look-ahead for a visitor who asked for reduced motion', () => {
+    const page = setUp(500, { reducedMotion: () => true });
+    initBuyBar(page.root, page.env);
+    page.up(200);
+    page.up(200);
+    expect(page.state()).toBe('settled');
+    page.up(100);
+    expect(page.state()).toBe('stuck');
   });
 
   it('leaves the labeled bar alone where the compact layouts are not drawn', () => {
-    const page = makeRoot(MORPH_RANGE);
-    const test = makeEnv({ scripting: () => false });
-    initBuyBar(page.root, test.env);
-    test.scroll();
-    expect([page.progress(), page.state()]).toEqual(['', 'stuck']);
-    expect(test.sets).toEqual([]);
+    const page = setUp(300, { scripting: () => false });
+    initBuyBar(page.root, page.env);
+    expect([page.state(), page.animates()]).toEqual(['stuck', false]);
   });
 
-  it('follows the real scroll events with the real spring', async () => {
-    const page = makeRoot(MORPH_RANGE);
-    const stop = initBuyBar(page.root, {
-      scripting: () => true,
-      phone: () => true,
-    });
-    expect(page.progress()).toBe('0');
-    page.place.gap = 0;
+  it('follows the real scroll events', () => {
+    const page = setUp(300);
+    const stop = initBuyBar(page.root, { scripting: () => true });
+    expect(page.state()).toBe('settled');
+    const land = page.root.querySelector('[data-bar-land]') as HTMLElement;
+    land.getBoundingClientRect = () => ({ top: window.innerHeight }) as DOMRect;
     window.dispatchEvent(new Event('scroll'));
-    await expect.poll(page.progress, { timeout: 3000 }).toBe('1');
+    expect(page.state()).toBe('stuck');
     stop();
   });
 });

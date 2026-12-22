@@ -3,37 +3,42 @@
  * with a round WhatsApp button; in its own place in the page it is the labeled bar, with "Pedir por
  * WhatsApp" on its own row.
  *
- * The scroll position drives the change between the two. A progress from 0 (labeled) to 1 (compact row) says
- * how close the row's place in the page is to the bottom edge of the screen: it starts to rise while the
- * labeled bar is still well above the edge and reaches 1 where the row lands and sticks. A spring follows that
- * progress, so a hard flick, which crosses the whole range in a few frames, still reads as one motion, and a
- * slow drag follows the finger. When the page stops halfway the bar finishes the change by itself, so it never
- * rests between the two layouts. The script only writes `--bar-p`; the "buy bar" rules in global.css draw
- * every part from it, and the bar and the strip under it always add up to the same height, so nothing below
- * them moves and the script never feeds back into what it measures.
+ * The script only says which of the two the bar is (`data-bar-state`: `stuck` or `settled`); the "buy bar"
+ * rules in global.css draw them and animate from one to the other. It changes at the bottom edge of the
+ * screen. On the way down to the edge it looks ahead by the scroll speed, so a hard flick has the change well
+ * under way when the bar lands. The bar is the same height in both states, so nothing around it moves and the
+ * script never feeds back into what it measures.
  *
- * A visitor who asked for reduced motion gets the two layouts only, switched at once where the row lands.
+ * A visitor who asked for reduced motion gets the switch at once, with no look-ahead.
  */
-import { springValue } from 'motion';
-import { PHONE_QUERY } from '../motion/presets';
 
-/** The scroll distance, in CSS pixels, over which the labeled bar becomes the compact row. */
-export const MORPH_RANGE = 220;
+/** Settled to stuck: how close to the bottom edge the bar's place is, in CSS pixels, with no speed. */
+export const EDGE = 12;
 
-/** Critically damped (no bounce): soft enough to carry a flick on for about a quarter of a second. */
-const SPRING = { stiffness: 700, damping: 53, mass: 1 };
+/** The look-ahead is the distance the page covers in this many milliseconds at the current speed. */
+const LOOK_AHEAD_MS = 100;
 
-/** How long the page is still, in milliseconds, before a bar left halfway finishes the change. */
-const REST_AFTER = 120;
+/** The longest look-ahead, in CSS pixels. */
+const MAX_LOOK_AHEAD = 260;
+
+/** Stuck to settled: how far above the edge, in CSS pixels, the bar's place is before it counts as lifted. */
+const LIFT = 4;
+
+/** A change of direction travels this far, in CSS pixels, before it changes the state. */
+const TURN = 12;
 
 /**
- * The progress above which a bar left halfway becomes the compact row. Below it the whole labeled bar fits
- * above the bottom edge of the screen, so it grows back.
+ * With no movement for this long, in milliseconds, a bar that changed early and stopped short changes back, if
+ * it stopped more than `EDGE + TURN` above the edge. Closer than that it stays, so a slow drag that pauses
+ * there does not change it twice.
  */
-const REST_COMPACT_FROM = 0.8;
+export const STOPPED_AFTER = 200;
 
-/** A change of progress this small (about half a pixel) is rounding, not a scroll. */
-const SAME_PLACE = 0.002;
+/** The scroll speed is read over the movements of the last milliseconds. */
+const SPEED_WINDOW = 100;
+
+/** Two scroll events can arrive a millisecond apart; a speed is never read over less than a frame. */
+const FRAME = 16;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -43,23 +48,49 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
  */
 const SCRIPTING_QUERY = '(scripting: enabled)';
 
-/** The part of a motion value the bar uses: `set` springs to a value, `jump` goes there at once. */
-interface Spring {
-  set: (value: number) => void;
-  jump: (value: number) => void;
-  destroy: () => void;
+type BarState = 'stuck' | 'settled';
+
+export interface BarPlace {
+  state: BarState;
+  /**
+   * Where a change of direction is measured from: the gap closest to the edge since the bar stuck, or the
+   * furthest from it since the bar settled.
+   */
+  turn: number;
 }
 
-/** What the bar reads from the page and how it animates; a test replaces each of them. */
+/**
+ * The state for a `gap`, the distance from the bar's place in the page up to the bottom edge of the screen
+ * (0 or less while the bar is stuck), moving toward the edge at `speed` px/ms (negative when moving away).
+ */
+export function nextPlace(
+  { state, turn }: BarPlace,
+  gap: number,
+  speed: number,
+): BarPlace {
+  if (state === 'stuck') {
+    const closest = Math.min(turn, gap);
+    return gap > LIFT && gap - closest >= TURN
+      ? { state: 'settled', turn: gap }
+      : { state, turn: closest };
+  }
+  const furthest = Math.max(turn, gap);
+  const ahead = Math.min(MAX_LOOK_AHEAD, Math.max(0, speed) * LOOK_AHEAD_MS);
+  return gap <= 0 || (gap <= EDGE + ahead && furthest - gap >= TURN)
+    ? { state: 'stuck', turn: gap }
+    : { state, turn: furthest };
+}
+
+/** What the bar reads from the page; a test replaces each of them. */
 export interface BuyBarEnv {
   /** Calls `onChange` on every scroll, resize and change of the page's height. Returns a function that stops. */
   watch: (onChange: () => void) => () => void;
-  /** A spring at `initial` that calls `onUpdate` with each new value. */
-  spring: (initial: number, onUpdate: (value: number) => void) => Spring;
+  /** How far the page is scrolled, in CSS pixels. */
+  scrollY: () => number;
+  /** A clock in milliseconds. */
+  now: () => number;
   /** Whether the browser applies the compact layouts (the stylesheet gates them on scripting being enabled). */
   scripting: () => boolean;
-  /** Whether the screen is a phone (below md). */
-  phone: () => boolean;
   /** Whether the visitor asked for reduced motion. */
   reducedMotion: () => boolean;
 }
@@ -86,40 +117,13 @@ function watchPage(onChange: () => void): () => void {
   };
 }
 
-function pageSpring(
-  initial: number,
-  onUpdate: (value: number) => void,
-): Spring {
-  const value = springValue(initial, SPRING);
-  value.on('change', onUpdate);
-  return value;
-}
-
 const REAL: BuyBarEnv = {
   watch: watchPage,
-  spring: pageSpring,
+  scrollY: () => window.scrollY,
+  now: () => performance.now(),
   scripting: () => matches(SCRIPTING_QUERY),
-  phone: () => matches(PHONE_QUERY),
   reducedMotion: () => matches(REDUCED_MOTION_QUERY),
 };
-
-/**
- * The progress for a gap between the bottom edge of the screen and the bottom of the compact row's place in
- * the page: 1 once the place is at or under the edge (the row is stuck), 0 from `MORPH_RANGE` above it.
- */
-export function barProgress(gap: number): number {
-  return Math.min(1, Math.max(0, 1 - gap / MORPH_RANGE));
-}
-
-/** The full layout a bar rests in when the page stops at a progress. */
-function restProgress(progress: number): 0 | 1 {
-  return progress >= REST_COMPACT_FROM ? 1 : 0;
-}
-
-function stateOf(progress: number): 'stuck' | 'settled' | 'moving' {
-  if (progress >= 0.999) return 'stuck';
-  return progress <= 0.001 ? 'settled' : 'moving';
-}
 
 /**
  * Wires the compact bar of one order box (the element with data-product-order). Does nothing when the box
@@ -131,52 +135,61 @@ export function initBuyBar(
   overrides: Partial<BuyBarEnv> = {},
 ): () => void {
   const bar = root.querySelector<HTMLElement>('[data-product-bar="compact"]');
-  // A 1 px mark where the bottom of the compact row is when the bar is in its place; it does not stick.
+  // An empty mark right after the bar: where the bar's bottom is in the page. It does not stick.
   const land = root.querySelector<HTMLElement>('[data-bar-land]');
   if (!bar || !land) return () => undefined;
   const env: BuyBarEnv = { ...REAL, ...overrides };
   if (!env.scripting()) return () => undefined;
 
-  const draw = (value: number): void => {
-    const progress = Math.round(Math.min(1, Math.max(0, value)) * 1000) / 1000;
-    root.style.setProperty('--bar-p', String(progress));
-    bar.dataset.barState = stateOf(progress);
+  const gapNow = (): number =>
+    window.innerHeight - land.getBoundingClientRect().top;
+
+  let gap = gapNow();
+  let place: BarPlace = {
+    state: gap <= EDGE ? 'stuck' : 'settled',
+    turn: gap,
   };
+  let samples = [{ y: env.scrollY(), t: env.now() }];
+  let stopped: ReturnType<typeof setTimeout> | undefined;
 
-  const target = (): number =>
-    barProgress(window.innerHeight - land.getBoundingClientRect().bottom);
-
-  const first = env.reducedMotion()
-    ? Math.floor(target())
-    : restProgress(target());
-  const spring = env.spring(first, draw);
-  const place = (progress: number): void => {
-    spring.jump(progress);
-    draw(progress);
+  const draw = (next: BarPlace): void => {
+    place = next;
+    if (bar.dataset.barState !== next.state) bar.dataset.barState = next.state;
   };
-  place(first);
+  draw(place);
+  // The first position is drawn without an animation: the styles are read before animating is turned on.
+  void bar.offsetWidth;
+  bar.dataset.barAnimate = '';
 
-  let rest: ReturnType<typeof setTimeout> | undefined;
-  let last = target();
   const stop = env.watch(() => {
-    const next = target();
-    // The change of layout itself can report a resize; only a move of the bar's place counts.
-    if (Math.abs(next - last) < SAME_PLACE) return;
-    last = next;
-    if (env.reducedMotion()) place(Math.floor(next));
-    else if (!env.phone()) place(next);
-    else {
-      spring.set(next);
-      clearTimeout(rest);
-      rest = setTimeout(() => spring.set(restProgress(next)), REST_AFTER);
+    const y = env.scrollY();
+    const next = gapNow();
+    const last = samples[samples.length - 1];
+    if (next === gap && y === last?.y) return;
+    gap = next;
+    const t = env.now();
+    samples = samples.filter((sample) => t - sample.t <= SPEED_WINDOW);
+    // Read from the scroll position, not the gap: a resize or a layout change is not speed.
+    const from = samples[0];
+    const speed =
+      from && !env.reducedMotion()
+        ? (from.y - y) / Math.max(FRAME, t - from.t)
+        : 0;
+    samples.push({ y, t });
+    draw(nextPlace(place, gap, speed));
+    clearTimeout(stopped);
+    if (place.state === 'stuck' && gap > EDGE + TURN) {
+      stopped = setTimeout(
+        () => draw({ state: 'settled', turn: gap }),
+        STOPPED_AFTER,
+      );
     }
   });
 
   return () => {
     stop();
-    clearTimeout(rest);
-    spring.destroy();
-    root.style.removeProperty('--bar-p');
+    clearTimeout(stopped);
+    delete bar.dataset.barAnimate;
     bar.dataset.barState = 'stuck';
   };
 }
