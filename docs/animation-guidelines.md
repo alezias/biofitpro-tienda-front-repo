@@ -15,17 +15,26 @@ Rules of thumb for any animation in this store, learned while building the revea
 - **The more often it is seen, the less it moves.** Controls a visitor uses again and again get short feedback, not a show.
 - **Move blocks, not items.** A section's heading, then its whole grid. Card by card looks busy and takes longer.
 - **One rhythm on every page.** Here: the first block at once, everything else 100 ms later. More steps on one page make it feel slower than the others.
-- **Keep the frame still:** header, footer, breadcrumbs, and anything with its own motion (buy bar, drawers).
+- **Keep the frame still:** header, footer, breadcrumbs, anything with its own motion (buy bar, drawers), and the controls a visitor keeps coming back to, such as a search bar and category chips. Move what changed: the list.
+- **Move the card, not only what is in it.** A frame that stands still while its contents grow looks broken.
 
 ## Values
 
 | Choice | Rule of thumb | The reveal |
 | --- | --- | --- |
-| Size change | The bigger the thing, the smaller the change it needs | From 85% (50% was too much) |
+| Size change | The bigger the thing, the smaller the change it needs | From 90% (50% was too much; 85% too, on a large screen) |
 | Fade | Never from invisible for a reveal: the page looks empty and slow | From 35% |
 | Duration | Feedback 100 to 200 ms; menus and drawers 200 to 500 ms; large reveals 600 to 900 ms | 700 ms (300 ms was abrupt for big blocks) |
 | Curve | Ease out for things that arrive; never ease in | `cubic-bezier(0.22, 1, 0.36, 1)` |
 | Origin | The middle, so no empty edge opens. A tall block: from its part on the screen | `50% min(50%, 30vh)` |
+
+## Press feedback
+
+- Answer at once and ease back: shrink with no transition, return in about 200 ms. A quick tap on a phone is too short for an eased press to be seen.
+- The bigger the thing, the less it shrinks: 95% for buttons and chips, 97% full width, 97.5% for a card.
+- A card answers to its own link only; a button inside it answers for itself.
+- Where only part of a button is drawn, shrink around that part.
+- Use `scale`, so a hover lift on `translate` or `transform` still works.
 
 ## The first screen
 

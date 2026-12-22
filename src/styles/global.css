@@ -309,6 +309,13 @@ body.nav-open {
   [data-product-bar="compact"] [data-order-whatsapp] {
     position: relative;
   }
+  /* A stuck button is pressed around what is left of it, so what is drawn does not slide. */
+  [data-bar-state="stuck"] [data-add-to-cart] button {
+    transform-origin: calc(50% - var(--buy-bar-room) / 2) 50%;
+  }
+  [data-bar-state="stuck"] [data-order-whatsapp] a {
+    transform-origin: calc(100% - var(--buy-bar-row) / 2) 50%;
+  }
   /* The page's own color over the row's background, where the bar cannot be told from the page. */
   [data-bar-sheet]::before {
     content: "";
@@ -440,18 +447,65 @@ body.nav-open {
     box-shadow: var(--shadow-card);
   }
   .motion-btn:not(:disabled):not([aria-disabled="true"]):active {
-    transform: translateY(0) scale(0.98);
+    transform: translateY(0);
   }
 }
 
-/* Things arrive in blocks: a section's heading, then its whole grid, each growing from 85% of its size
+/* Press: a button, a chip (data-press="chip") or a clickable card (data-press="card") shrinks a little while
+   it is held, at once, and eases back, so even a quick tap is seen. The bigger the thing, the less it
+   shrinks. A card answers to its own link only: a button inside it answers for itself. `scale` is its own
+   property, so the hover lift stays. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    [data-press]
+  ) {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, filter,
+      transform, translate, scale;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-soft);
+  }
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    [data-press="chip"]
+  ):active {
+    scale: 0.95;
+    transition-duration: 0s;
+  }
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"])
+  ).w-full:active {
+    scale: 0.97;
+  }
+  [data-press="card"]:has([data-card-link]:active),
+  a[data-press="card"]:active {
+    scale: 0.975;
+    transition-duration: 0s;
+  }
+  /* What is drawn of a stuck button of the buy bar is small, so it shrinks as a chip does. */
+  @media (width < 48rem) {
+    [data-product-bar="compact"][data-bar-state="stuck"]
+      :is(
+        [data-add-to-cart] button,
+        [data-order-whatsapp] a
+      ).motion-btn:active {
+      scale: 0.95;
+    }
+  }
+}
+
+/* Things arrive in blocks: a section's heading, then its whole grid, each growing from 90% of its size
    with a light fade. The fade starts part way, so a waiting block is seen and the page never looks empty.
    Every data-grow block grows from the first paint, with no script and no pause. The first screen has two
    beats on every page, data-grow="1" and then all the rest, on a curve that starts softly so the move is not spent while the page is still loading. src/lib/ui/grow.ts holds the blocks below the screen
    (data-grow-state) until they scroll in. */
 @media screen and (prefers-reduced-motion: no-preference) {
   :root {
-    --grow-scale: 0.85;
+    --grow-scale: 0.9;
     --grow-opacity: 0.35;
   }
   [data-grow] {

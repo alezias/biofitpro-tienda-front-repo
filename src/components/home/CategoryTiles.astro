@@ -52,6 +52,7 @@ const COUNT: Record<Accent, string> = {
       tiles.map((tile) => (
         <li>
           <a
+            data-press="card"
             href={tile.href}
             class:list={[
               'group flex min-h-[76px] items-center gap-2 rounded-card border p-2.5 pr-3 shadow-card md:gap-3 md:p-3 md:pr-4',

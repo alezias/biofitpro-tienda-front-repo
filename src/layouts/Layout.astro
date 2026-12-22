@@ -162,6 +162,8 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
       import { trackPageView } from '../lib/analytics/calls';
 
       initGrow();
+      // iOS shows a press only on a page that listens for touches.
+      document.addEventListener('touchstart', () => {}, { passive: true });
       initTouchPrefetch(prefetch);
       // Off unless <body> carries data-analytics.
       trackPageView();

@@ -21,9 +21,11 @@ interface Props {
   /** Whether the listing shows its own count line. On by default; a page that shows the count in its own line turns it off. */
   showCount?: boolean;
   copy: Page<'collection'>;
+  /** Whether the sort row and then the grid grow in as the page opens. Off where the page moves the whole listing. */
+  reveal?: boolean;
 }
 
-const { products, emptyText = '', showCount = true, copy } = Astro.props;
+const { products, emptyText = '', showCount = true, copy, reveal = false } = Astro.props;
 const total = products.length;
 ---
 
@@ -39,7 +41,7 @@ const total = products.length;
           }
         </style>
       </noscript>
-      <div class="flex items-center justify-between gap-3 sm:gap-4">
+      <div data-grow={reveal ? '1' : undefined} class="flex items-center justify-between gap-3 sm:gap-4">
         <div class="flex min-w-0 grow flex-wrap items-center gap-x-4 gap-y-2">
           <slot name="summary" />
           {
@@ -68,7 +70,7 @@ const total = products.length;
         </div>
       </div>
 
-      <div data-listing-grid class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
+      <div data-listing-grid data-grow={reveal ? '' : undefined} class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-5">
         {products.map((product, index) => (
           <div
             data-listing-card
