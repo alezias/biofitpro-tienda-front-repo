@@ -7,6 +7,8 @@ import {
   initBuyBar,
   nextPlace,
   STOPPED_AFTER,
+  TOP_REST,
+  timing,
 } from './buy-bar';
 
 /** The place after a run of gaps, all at one speed. */
@@ -17,10 +19,25 @@ function follow(gaps: number[], speed = 0): BarPlace['state'][] {
     turn: first,
   };
   return rest.map((gap) => {
-    place = nextPlace(place, gap, speed);
+    place = nextPlace(place, gap, speed, 780);
     return place.state;
   });
 }
+
+describe('timing', () => {
+  it('blends from the slow change into the fast one with no step', () => {
+    expect(timing(0.6)).toEqual({
+      time: '420ms',
+      ease: 'cubic-bezier(0.4, 0.05, 0.2, 1)',
+    });
+    expect(timing(1.01).time).toBe('420ms');
+    expect(timing(-1.6).time).toBe('325ms');
+    expect(timing(2.5)).toEqual({
+      time: '230ms',
+      ease: 'cubic-bezier(0.2, 0.55, 0.3, 1)',
+    });
+  });
+});
 
 describe('nextPlace', () => {
   it('changes at the bottom edge on a slow drag, both ways', () => {
@@ -33,9 +50,23 @@ describe('nextPlace', () => {
     expect(follow([-100, -2, 3, 8])).toEqual(['stuck', 'stuck', 'settled']);
   });
 
-  it('starts early on a flick toward the edge, up to the longest look-ahead', () => {
-    expect(follow([600, 400, 250], 2.5)).toEqual(['settled', 'stuck']);
-    expect(follow([600, 300], 20)).toEqual(['settled']);
+  it('keeps the short look-ahead up to 1 px/ms', () => {
+    expect(follow([600, 113], 1)).toEqual(['settled']);
+    expect(follow([600, 112], 1)).toEqual(['stuck']);
+  });
+
+  it('starts much earlier on a flick, up to a share of the screen', () => {
+    expect(follow([900, 470], 2.6)).toEqual(['stuck']);
+    expect(follow([900, 490], 20)).toEqual(['settled']);
+  });
+
+  it('changes back before the lift only on a fast scroll, and waits for a turn back to stick again', () => {
+    expect(follow([-500, -100], -1)).toEqual(['stuck']);
+    expect(follow([-500, -100], -2.5)).toEqual(['settled']);
+    let place: BarPlace = { state: 'settled', turn: -100 };
+    place = nextPlace(place, -60, 0, 780);
+    expect(place.state).toBe('settled');
+    expect(nextPlace(place, -75, 0, 780).state).toBe('stuck');
   });
 
   it('takes no speed away from the edge as look-ahead', () => {
@@ -119,16 +150,28 @@ describe('initBuyBar', () => {
 
   it('changes early on a fast approach and changes back once when it stops short', () => {
     vi.useFakeTimers();
-    const page = setUp(500);
+    const page = setUp(900);
     initBuyBar(page.root, page.env);
     page.up(40);
     page.up(40);
     page.up(40);
     expect(page.state()).toBe('settled');
-    page.up(160);
+    page.up(400);
     expect(page.state()).toBe('stuck');
     vi.advanceTimersByTime(STOPPED_AFTER);
     expect(page.state()).toBe('settled');
+  });
+
+  it('holds back the overscroll stretch until the page has rested at the top', () => {
+    vi.useFakeTimers();
+    const page = setUp(500);
+    const marked = () => 'pageScrolled' in document.documentElement.dataset;
+    initBuyBar(page.root, page.env);
+    expect(marked()).toBe(true);
+    page.up(1000);
+    expect(marked()).toBe(true);
+    vi.advanceTimersByTime(TOP_REST);
+    expect(marked()).toBe(false);
   });
 
   it('has no look-ahead for a visitor who asked for reduced motion', () => {
