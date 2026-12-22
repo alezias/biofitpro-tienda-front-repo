@@ -207,8 +207,7 @@ function noop(): void {}
  * a function it returns is kept and called when the element leaves, and the element is watched
  * again; any other return value ends the watching of that element. An element reported above the
  * screen without ever being in view (a restored scroll position, a jump) goes to `skipped`: the
- * browser never reports it as in view. Written here, not imported, because the module is held to a
- * size budget and the import costs more than this does.
+ * browser never reports it as in view.
  */
 const inView: InViewFn = (elements, onStart, { margin, skipped }) => {
   const ends = new Map<Element, () => void>();

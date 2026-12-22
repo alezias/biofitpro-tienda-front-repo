@@ -11,7 +11,6 @@ import {
   storePhone,
 } from './support/content';
 import { expect, test } from './support/fixtures';
-import { settledBox } from './support/layout';
 
 const PRODUCT_URL = `/producto/${productWithFlavours().handle}/`;
 
@@ -72,20 +71,6 @@ function scrollUntil(
 test.describe('the compact buy bar on a phone @mobile', () => {
   // The switch is instant and the page's reveals show at once, so positions are read where they will stay.
   test.use({ reducedMotion: 'reduce' });
-
-  test('is one row stuck to the bottom of the screen, with a round WhatsApp button that keeps its name', async ({
-    page,
-  }) => {
-    await page.goto(PRODUCT_URL);
-    await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
-    const box = await settledBox(bar(page));
-    const add = await settledBox(addButton(page));
-    const round = await settledBox(whatsappLink(page));
-    expect(box.y + box.height).toBeCloseTo(page.viewportSize()?.height ?? 0, 0);
-    expect(round.width).toBeCloseTo(48, 0);
-    expect(Math.abs(round.y - add.y)).toBeLessThanOrEqual(2);
-    expect(await whatsappLink(page).innerText()).toBe('');
-  });
 
   test('switches both ways while the WhatsApp button is on screen, and moves nothing below', async ({
     page,

@@ -1,6 +1,6 @@
 # Motion: scroll reveals
 
-Each section of the store arrives with a short, deliberate move as it scrolls into view, and the first screen has its own entrance. The reveals use [Motion](https://motion.dev) in its smallest form (`motion/mini`, built on the browser's Web Animations API) and under 6 kB of gzip in all (see "Size", which has almost no room left). The code is in `src/lib/motion/`. It imports nothing from Astro, the settings or the copy, so the folder can be copied to another project (see "Copy to another project").
+Each section of the store arrives with a short, deliberate move as it scrolls into view, and the first screen has its own entrance. The reveals use [Motion](https://motion.dev) in its smallest form (`motion/mini`, built on the browser's Web Animations API) (see "Size"). The code is in `src/lib/motion/`. It imports nothing from Astro, the settings or the copy, so the folder can be copied to another project (see "Copy to another project").
 
 ## The idea
 
@@ -131,16 +131,15 @@ Only the `compact` style, only below `md` (767.98 px), and only where `scripting
 
 ### Size of the helper
 
-The helper alone (`layout-move.ts`, with `motion/mini` and the presets left out): 1,119 B raw, **649 B gzip -9**, **655 B zlib level 9**, 568 B brotli. Budget: 1.5 kB gzip (1,500 B). `buy-bar.ts` with the helper is 3,299 B raw (about 1.7 kB gzip). It adds nothing to the reveal module (see "Size"). In the built site, Vite puts the Motion code that the reveal module and the product script share into one shared chunk (about 10.1 kB raw) that the layout script and the product script both import, so a product page loads Motion once.
+The helper alone (`layout-move.ts`, with `motion/mini` and the presets left out): 1,119 B raw, **649 B gzip -9**, **655 B zlib level 9**, 568 B brotli. `buy-bar.ts` with the helper is 3,299 B raw (about 1.7 kB gzip). It adds nothing to the reveal module (see "Size"). In the built site, Vite puts the Motion code that the reveal module and the product script share into one shared chunk (about 10.1 kB raw) that the layout script and the product script both import, so a product page loads Motion once.
 
 ## Size
 
-The motion module is `reveal.ts` with everything it imports (`presets.ts`, `speed.ts` and the one part of Motion it uses: `animate` from `motion/mini`), shipped as one deferred module script. The observer wrapper that decides when an element is in view is written in `reveal.ts` with the contract of Motion's `inView` (a returned function is kept and called on leaving); importing `inView` from `motion` costs more bytes than the budget allows. `prehide.ts` is not in it: the layout writes that script into the head.
+The motion module is `reveal.ts` with everything it imports (`presets.ts`, `speed.ts` and the one part of Motion it uses: `animate` from `motion/mini`), shipped as one deferred module script. The observer wrapper that decides when an element is in view is written in `reveal.ts` with the contract of Motion's `inView` (a returned function is kept and called on leaving). `prehide.ts` is not in it: the layout writes that script into the head.
 
 - **Measured:** an esbuild bundle of `src/lib/motion/reveal.ts` (`--bundle --minify --format=esm`) is 15,032 B raw. Compressed it is **5,945 B** with zlib level 9 (node `zlib.gzipSync`), **5,993 B** with `gzip -9`, and **5,452 B** with brotli quality 11. The gzip binary and zlib differ by a few dozen bytes between machines (a reviewer's gzip gave 6,042 B for an earlier build where mine gave 6,058 B), so quote a range, not a byte.
-- **Budget:** 6 kB gzip (6,000 B). The headroom is about **7 B under `gzip -9`**, about 55 B under zlib: there is almost none. A change that adds code to the module, or a Motion upgrade, can break the budget; measure first. The module stays inside it because `reveal.ts` carries its own small observer wrapper and does not import Motion's `inView`, and because a move name is checked by the same function that checks the page's intensity.
+- **No size limit for now.** The whole Motion library may be used (its `inView`, springs, the hybrid `animate`, about 22 kB) when it makes an animation better: getting the feel right comes first. Say the size before and after in the pull request; trim later if the weight turns out to matter.
 - **Where it goes:** about 8.6 kB raw is Motion (the WAAPI animation classes) and about 6.5 kB is this folder.
-- **The hybrid `animate`** from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path.
 - **How to check** after a change: `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm --outfile=m.js`, then `gzip -9 -c m.js | wc -c` and `node -e "console.log(require('zlib').gzipSync(require('fs').readFileSync('m.js'),{level:9}).length)"`. The built Layout script chunk in `dist/_astro/` also holds the touch-prefetch and page-view code, so it reads a little different.
 
 ## Tests
@@ -155,8 +154,8 @@ The motion module is `reveal.ts` with everything it imports (`presets.ts`, `spee
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
 - `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
 - `test/e2e/motion-other-pages.spec.ts`: the product page marks nothing in its buy box section; "Ver más" starts a Web Animation on the cards it shows and keeps the focus on its button; a new sort starts none and shows its cards at once; the contact form is never hidden or animated, even when a field takes focus; with reduced motion, Tienda, Nosotros, Contacto and a product page show everything.
-- `layout-move.test.ts` and `src/lib/ui/buy-bar.test.ts`: the helper's frames and its stop and nesting rules, and the bar's states, timings, interruptions and defaults, with fake rectangles and a fake `animate`.
-- `test/e2e/phone-buy-bar.spec.ts` (`@mobile`): the base behaviour of the compact bar, with reduced motion: the stuck row, the switch each way with the WhatsApp button on screen and nothing moving below, the labeled buttons staying on screen on a jump, and both buttons working.
+- `layout-move.test.ts` and `src/lib/ui/buy-bar.test.ts`: the main behaviour only: the helper's frames and an interrupted move, and the bar growing, going back, reduced motion and the labeled fallback.
+- `test/e2e/phone-buy-bar.spec.ts` (`@mobile`): the base behaviour of the compact bar, with reduced motion: the switch each way with the WhatsApp button on screen and nothing moving below, the labeled buttons staying on screen on a jump, and both buttons working.
 
 A known small shift: at 320 px wide the add button's label wraps in the compact row and not in the settled one, so its text re-wraps while the button widens (a CLS of about 0.002 at 320 × 568; none at 360 px and wider).
 

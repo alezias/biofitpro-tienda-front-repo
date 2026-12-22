@@ -53,7 +53,7 @@ const PROPERTIES = ['width', 'height', 'transform'] as const;
 const running = new WeakMap<HTMLElement, Playback>();
 
 /** The box seen from `origin`: the same size, with the position measured from the origin's corner. */
-export function within(box: Box, origin: Box): Box {
+function within(box: Box, origin: Box): Box {
   return { ...box, x: box.x - origin.x, y: box.y - origin.y };
 }
 
@@ -72,7 +72,7 @@ export function moveFrames(first: Box, last: Box): MoveFrames | undefined {
 }
 
 /** Stops the move an element is in and removes what it wrote inline, so the stylesheet's box applies again. */
-export function stopMove(element: HTMLElement): void {
+function stopMove(element: HTMLElement): void {
   running.get(element)?.cancel?.();
   running.delete(element);
   for (const property of PROPERTIES) element.style.removeProperty(property);
