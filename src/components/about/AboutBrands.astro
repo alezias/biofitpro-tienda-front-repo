@@ -1,30 +1,38 @@
 ---
 /**
  * The brands the shop carries, as chips. Each chip is a link to the search results of its brand, so
- * "Herbalmax" lists the Herbalmax products.
+ * "Herbalmax" lists the Herbalmax products. On a phone only the first ones show, with a button that opens
+ * the rest; without scripts, and on wider screens, all of them show.
  */
 import { routes } from '../../lib/routes';
+import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
   eyebrow: string;
   title: string;
   brands: string[];
+  /** The label of the button that shows the rest of the brands on a phone. */
+  moreLabel: string;
 }
 
-const { eyebrow, title, brands } = Astro.props;
+/** How many brands a phone shows before the button. */
+const FIRST = 10;
+
+const { eyebrow, title, brands, moreLabel } = Astro.props;
 ---
 
-<section data-motion-move="cascade" class="page-container pb-6 pt-14 sm:pt-20">
+<section data-motion-move="cascade" class="page-container pb-6 pt-14 sm:pt-20 group/brands" data-brands>
   <div class="grid gap-8 rounded-card bg-surface-sage p-6 sm:p-10 md:grid-cols-2 md:items-center">
     <SectionHeading eyebrow={eyebrow} title={title} />
-    <ul class="-my-1 flex min-w-0 gap-2.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:my-0 sm:flex-wrap sm:overflow-visible sm:py-0">
+    <div>
+    <ul class="flex flex-wrap gap-2 sm:gap-2.5">
       {
-        brands.map((brand) => (
-          <li>
+        brands.map((brand, index) => (
+          <li class={index < FIRST ? undefined : '[@media(width<40rem)_and_(scripting:enabled)]:group-not-data-open/brands:hidden'}>
             <a
               href={routes.search(brand)}
-              class="inline-flex min-h-11 items-center rounded-pill border border-line bg-surface-raised px-4 text-[15px] font-semibold text-ink transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:shadow-focus"
+              class="inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border border-line bg-surface-raised px-3.5 text-[14px] sm:px-4 sm:text-[15px] font-semibold text-ink transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:shadow-focus"
             >
               {brand}
             </a>
@@ -32,5 +40,26 @@ const { eyebrow, title, brands } = Astro.props;
         ))
       }
     </ul>
+    {
+      brands.length > FIRST && (
+        <div data-brands-more class="mt-4 hidden [@media(width<40rem)_and_(scripting:enabled)]:group-not-data-open/brands:block">
+          <Button variant="secondary">{moreLabel}</Button>
+        </div>
+      )
+    }
+    </div>
   </div>
 </section>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLElement>('[data-brands-more] button')) {
+    button.addEventListener('click', () => {
+      const section = button.closest<HTMLElement>('[data-brands]');
+      if (!section) return;
+      const firstHidden = [...section.querySelectorAll<HTMLElement>('li')].find((item) => item.offsetParent === null);
+      section.dataset.open = '';
+      // The button goes away, so focus moves on to the first brand it showed.
+      firstHidden?.querySelector('a')?.focus({ preventScroll: true });
+    });
+  }
+</script>

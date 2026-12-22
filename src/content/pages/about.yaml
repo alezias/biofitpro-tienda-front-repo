@@ -33,6 +33,7 @@ values:
     text: "Productos para entrenar y cuidar tu bienestar."
 brandsEyebrow: "Marcas"
 brandsTitle: "Marcas que *encontrarás* en la tienda"
+brandsMoreLabel: "Ver todas las marcas"
 closing:
   title: "¿Listo para pedir?"
   shop:
