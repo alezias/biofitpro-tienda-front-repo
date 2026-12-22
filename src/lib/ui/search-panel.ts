@@ -558,6 +558,15 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     for (const listener of listeners) listener({ open: opened, restoreFocus });
   };
 
+  /**
+   * Writes the field's aria-expanded from the open state. It is the only writer: open and close call
+   * it, so every way of closing (Esc, a press or focus outside, a chosen result, leaving the page)
+   * reads as closed.
+   */
+  const setExpanded = (expanded: boolean): void => {
+    input.setAttribute('aria-expanded', String(expanded));
+  };
+
   const setActive = (position: number): void => {
     active = position;
     Array.from(list.children).forEach((option, at) => {
@@ -582,7 +591,6 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     sections.results.hidden = view.kind !== 'results';
     sections.empty.hidden = view.kind !== 'empty';
     clear.hidden = input.value === '';
-    input.setAttribute('aria-expanded', String(view.kind === 'results'));
     if (view.kind === 'hint') {
       sections.hint.textContent = minCharsMessage(copy, minChars);
     }
@@ -628,6 +636,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
   const open = (): void => {
     if (opened) return;
     opened = true;
+    setExpanded(true);
     surface.hidden = false;
     notify(false);
     void ensureIndex();
@@ -638,6 +647,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
   const close = (restoreFocus = false): void => {
     if (!opened) return;
     opened = false;
+    setExpanded(false);
     surface.hidden = true;
     clearTimeout(announceTimer);
     live.textContent = '';
@@ -696,13 +706,34 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
         if (target === null) return;
         event.preventDefault();
         reporter.flush();
+        close(false);
         navigate(target);
       }
     },
     { signal },
   );
 
-  viewAll.addEventListener('click', reporter.flush, { signal });
+  list.addEventListener(
+    'click',
+    (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('a') !== null
+      ) {
+        close(false);
+      }
+    },
+    { signal },
+  );
+
+  viewAll.addEventListener(
+    'click',
+    () => {
+      reporter.flush();
+      close(false);
+    },
+    { signal },
+  );
 
   clear.addEventListener(
     'click',

@@ -790,7 +790,7 @@ describe('initSearchPanel: opening and closing', () => {
     expect(m.q<HTMLElement>('[data-search-empty]').hidden).toBe(true);
     expect(m.q<HTMLElement>('[data-search-results]').hidden).toBe(true);
     expect(m.q<HTMLElement>('[data-search-clear]').hidden).toBe(true);
-    expect(m.input.getAttribute('aria-expanded')).toBe('false');
+    expect(m.input.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('empties the live region when it closes', async () => {
@@ -981,7 +981,7 @@ describe('initSearchPanel: typing', () => {
     expect(m.q('[data-search-hint]').textContent).toBe('Escribe 2 letras');
     expect(m.q<HTMLElement>('[data-search-idle]').hidden).toBe(true);
     expect(m.titles()).toEqual([]);
-    expect(m.input.getAttribute('aria-expanded')).toBe('false');
+    expect(m.input.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('shows the empty message with the typed text when nothing matches', async () => {
@@ -1642,5 +1642,51 @@ describe('createSearchReporter', () => {
     reporter.change('creatina');
     reporter.flush();
     expect(report.mock.calls).toEqual([['whey'], ['creatina']]);
+  });
+});
+
+describe('initSearchPanel: the field says "false" once the results are closed', () => {
+  const openWithResults = async (): Promise<Mounted> => {
+    const m = mount();
+    m.button.click();
+    await settle();
+    m.type('whey');
+    expect(m.input.getAttribute('aria-expanded')).toBe('true');
+    return m;
+  };
+
+  it('after the second Esc, which clears the text first', async () => {
+    const m = await openWithResults();
+    m.press('Escape');
+    expect(m.input.value).toBe('');
+    expect(m.input.getAttribute('aria-expanded')).toBe('true');
+    m.press('Escape');
+    expect(m.api.isOpen()).toBe(false);
+    expect(m.input.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('after a press outside the panel', async () => {
+    const m = await openWithResults();
+    document
+      .getElementById('other')
+      ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(m.api.isOpen()).toBe(false);
+    expect(m.input.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('after Enter chooses the active result', async () => {
+    const m = await openWithResults();
+    m.press('ArrowDown');
+    m.press('Enter');
+    expect(m.navigate).toHaveBeenCalledWith('/producto/whey-1/');
+    expect(m.api.isOpen()).toBe(false);
+    expect(m.input.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('after the page is left for the back/forward cache', async () => {
+    const m = await openWithResults();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(m.api.isOpen()).toBe(false);
+    expect(m.input.getAttribute('aria-expanded')).toBe('false');
   });
 });
