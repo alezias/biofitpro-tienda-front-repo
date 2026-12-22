@@ -80,12 +80,9 @@ describe('runsMove', () => {
     ['rich', ['rise', 'follow', 'cascade', 'pop']],
     ['calm', ['rise', 'follow', 'cascade']],
     ['quick', ['cascade']],
-  ] as const)('%s runs exactly %j and the plain rise', (intensity, moves) => {
-    const all: Move[] = ['rise', 'follow', 'cascade', 'pop', 'plain'];
-    expect(all.filter((move) => runsMove(intensity, move))).toEqual([
-      ...moves,
-      'plain',
-    ]);
+  ] as const)('%s runs exactly %j', (intensity, moves) => {
+    const all: Move[] = ['rise', 'follow', 'cascade', 'pop'];
+    expect(all.filter((move) => runsMove(intensity, move))).toEqual(moves);
     expect(INTENSITY_MOVES[intensity]).toEqual(moves);
   });
 
@@ -190,7 +187,7 @@ describe('planMove', () => {
   });
 
   it('gives the other moves no separate fade', () => {
-    for (const move of ['rise', 'follow', 'pop', 'plain'] as const)
+    for (const move of ['rise', 'follow', 'pop'] as const)
       expect(planMove(move, 'rich').fade).toBeUndefined();
   });
 
@@ -200,23 +197,6 @@ describe('planMove', () => {
       timing: { duration: 0.45, delay: 0.15, ease: EASE_POP },
     });
   });
-
-  it.each([
-    ['rich', 24, 0.6, EASE_EXPO_OUT],
-    ['calm', 12, 0.45, EASE_QUART_OUT],
-    ['quick', 0, 0.25, EASE_QUART_OUT],
-  ] as const)(
-    'maps the legacy fade on a %s page to %i px over %d s',
-    (intensity, distance, duration, ease) => {
-      expect(planMove('plain', intensity)).toEqual({
-        frames: {
-          opacity: [0, 1],
-          transform: [`translateY(${distance}px)`, 'none'],
-        },
-        timing: { duration, delay: 0, ease },
-      });
-    },
-  );
 
   describe('on a phone', () => {
     it('drops the clip of the unmask rise and keeps its distance and timing', () => {
@@ -230,7 +210,7 @@ describe('planMove', () => {
     });
 
     it('leaves every other move as it is', () => {
-      for (const move of ['follow', 'cascade', 'pop', 'plain'] as const)
+      for (const move of ['follow', 'cascade', 'pop'] as const)
         expect(
           planMove(move, 'rich', { phone: true, index: 1, count: 2 }),
         ).toEqual(planMove(move, 'rich', { index: 1, count: 2 }));
@@ -241,7 +221,7 @@ describe('planMove', () => {
     const CATCH_UP = { duration: 0.3, delay: 0, ease: EASE_QUART_OUT };
 
     it('takes 0.3 s on the quart curve with no delay, for every move and intensity', () => {
-      const moves: Move[] = ['rise', 'follow', 'cascade', 'pop', 'plain'];
+      const moves: Move[] = ['rise', 'follow', 'cascade', 'pop'];
       for (const intensity of INTENSITIES)
         for (const move of moves)
           expect(
@@ -269,9 +249,6 @@ describe('planMove', () => {
       expect(
         planMove('pop', 'rich', { catchUp: true }).frames.transform,
       ).toEqual(['scale(0.8)', 'none']);
-      expect(
-        planMove('plain', 'rich', { catchUp: true }).frames.transform,
-      ).toEqual(['translateY(12px)', 'none']);
     });
   });
 });

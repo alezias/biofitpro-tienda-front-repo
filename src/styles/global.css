@@ -403,8 +403,7 @@ body.nav-open {
    page sets its intensity on <main data-motion>; the moves and their numbers are in
    src/lib/motion/presets.ts and docs/motion.md. */
 .js-motion [data-motion-move]:not([data-motion-move="cascade"]),
-.js-motion [data-motion-move="cascade"] > *,
-.js-motion [data-reveal] {
+.js-motion [data-motion-move="cascade"] > * {
   opacity: 0;
 }
 
@@ -413,8 +412,7 @@ body.nav-open {
 @media print {
   [data-motion-move]:not([data-motion-move="cascade"]),
   [data-motion-move="cascade"] > *,
-  [data-motion-photo],
-  [data-reveal] {
+  [data-motion-photo] {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;

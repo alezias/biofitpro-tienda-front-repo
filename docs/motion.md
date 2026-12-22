@@ -33,7 +33,7 @@ The supporting line of the unmask rise (the eyebrow, the lead or the link that f
 
 Notes for markup:
 
-- A cascade is marked on the group (the `ul`, the grid), and its direct children move, not the group. To bring one block in as a card, put the cascade on a wrapper whose only child is the block.
+- A cascade is marked on the group (the `ul`, the grid), and its direct children move, not the group. To bring one block in as a card, put the cascade on a wrapper whose only child is the block. A band or a map is brought in this way, not with `rise`: a cascade child starts as it enters the screen (no margin), while a `rise` on a tall block starts 8% inside it, and at a 100 px wheel step up to about 130 px of the block show blank. So `rise` is for headings, which are short. Where the block is the only child of its section, the cascade goes on the section (the Nosotros bands, the map): the block moves and the section does not, which matters for a section that is a hash target. Forms are never animated (MOTION-SPEC section 6): no move on a form, its fields, or any wrapper around it.
 - Do not nest a move inside another that moves the same element. A badge inside a card that cascades is fine: the card and the badge are different elements.
 - `SectionHeading` takes `reveal` and marks its own parts: the heading rises, the eyebrow, lead and link follow, and the eyebrow dot becomes a real element that pops. Leave `reveal` off inside a block that reveals as a whole.
 - Every value is data in `presets.ts` with a unit test, so a change to a number is a change to one line.
@@ -54,11 +54,13 @@ The page's largest image or text is never hidden: only `transform` moves on the 
 
 | Value | Pages | What runs |
 |---|---|---|
-| `rich` | Inicio (and, once moved, Nosotros, Contacto, 404) | All four moves |
-| `calm` (the default) | Product | The unmask rise and follow on headings and the cascade; no photo settle or pop |
-| `quick` | Tienda, categories, search | The cascade only: 24 px, .45 s quart-out, 40 ms apart, cut to a 100 ms batch |
+| `rich` | Inicio, Nosotros, Contacto, 404 | All four moves, on the blocks below the title and the story (see below) |
+| `calm` (the default) | Product | Below the buy box only: the related products' heading (rise and follow) and their cascade; no photo settle or pop |
+| `quick` | Tienda, categories, search | The cascade only: 24 px, .45 s quart-out, 40 ms apart, cut to a 100 ms batch. The cards "Ver más" shows cascade too, and focus stays where it was. A new sort shows the cards it brings in at once, with no move |
 
 A move the page's intensity does not run is left alone: the element stays visible and still. A missing or unknown value counts as `calm`.
+
+What stays still in the first screen: the product page's buy box and gallery (never marked, whatever the intensity), the Nosotros story (its photo is the largest element, so it is never marked), the Contacto title and the 404 block (no move on them). Other marked blocks can be in the first screen as well, and on a taller or wider screen they reveal on load: at 390×664 the Contacto cards do, and at 768×1024 and 1920×1080 the Contacto cards and the Nosotros values heading do. The forms are never animated, so they are not on that list. A `rich` page's first screen is therefore not entirely still; the blocks that are in it are the ones named here.
 
 ## Catch-up and what was jumped past
 
@@ -71,6 +73,8 @@ A move the page's intensity does not run is left alone: the element stays visibl
 - **Focus.** When focus lands inside an element that is still hidden (Tab into the Offers button from the top of the page), that element and every hidden element before it are shown at once, with no animation. A field never holds focus while it is invisible.
 - **Jumped past.** When an element reveals, every earlier element in the document that is still waiting is shown at once, with no animation. A jump can also carry the visitor past targets that no observer ever reports as in view (a jump to the footer, a restored position, an anchor with no target at its destination): they go from below the screen to above it. Two things catch them. An element reported above the screen without ever having been in view (top above the screen, the way the first report of a restored position comes) is shown at once, with everything hidden before it. And when the scroll position moves by more than a screen in one step, one pass over what still waits shows the targets that are entirely above the screen (the pass reads each waiting target's box once, and only for such a jump; a run of small steps, however fast, never triggers it). An element with an empty box (not rendered) is never taken for one above the screen. Nothing animates, so scrolling back up finds nothing hidden.
 - **Once only.** Each element reveals once. Nothing replays on the way back up.
+- **A new sort.** A page that re-orders the cards it already shows dispatches `SHOW_AT_ONCE_EVENT` (`motion:show-at-once`) on the grid, with the cards on screen as `detail`. The module shows those that are still waiting at once, with no move: a sort brings in cards that were never on screen, and it is not a new arrival. "Ver más" and a new search do not send it, so their cards cascade.
+- **Page order.** The order of the cards is read from the page at each reveal, not once at load: a listing moves its cards in the DOM when it sorts or shows more. A batch staggers in reading order, and a reveal passes only the waiting cards that are displayed. A card a listing has not shown is not passed: it keeps its start state until it is shown, and then it cascades in.
 - **Clean-up.** When a move ends, the inline `opacity`, `transform` and `clip-path` it wrote are removed. A finished `clip-path` would crop the overhang of the italic headings and the descenders.
 
 ## What never moves
@@ -124,18 +128,14 @@ Only the `compact` style, only below `md` (767.98 px), and only where `scripting
 
 ### Size of the helper
 
-The helper alone (`layout-move.ts`, with `motion/mini` and the presets left out): 1,119 B raw, **649 B gzip -9**, **655 B zlib level 9**, 568 B brotli. Budget: 1.5 kB gzip (1,500 B). `buy-bar.ts` with the helper is 3,160 B raw (about 1.6 kB gzip). The reveal module is unchanged: an esbuild bundle of `reveal.ts` is still 15,120 B raw and **5,929 B** with zlib level 9. In the built site, Vite puts the Motion code that the reveal module and the product script share into one shared chunk (about 10.1 kB raw) that the layout script and the product script both import, so a product page loads Motion once.
-
-## The legacy `data-reveal` attribute
-
-Pages that have not moved to the attributes above keep `data-reveal`. The module maps it to a plain fade-and-rise: 24 px over .6 s on a `rich` page, 12 px over .45 s on a `calm` page, a .25 s fade on a `quick` page. New markup should use `data-motion-move`.
+The helper alone (`layout-move.ts`, with `motion/mini` and the presets left out): 1,119 B raw, **649 B gzip -9**, **655 B zlib level 9**, 568 B brotli. Budget: 1.5 kB gzip (1,500 B). `buy-bar.ts` with the helper is 3,160 B raw (about 1.6 kB gzip). It adds nothing to the reveal module (see "Size"). In the built site, Vite puts the Motion code that the reveal module and the product script share into one shared chunk (about 10.1 kB raw) that the layout script and the product script both import, so a product page loads Motion once.
 
 ## Size
 
 The motion module is `reveal.ts` with everything it imports (`presets.ts`, `speed.ts` and the one part of Motion it uses: `animate` from `motion/mini`), shipped as one deferred module script. The observer wrapper that decides when an element is in view is written in `reveal.ts` with the contract of Motion's `inView` (a returned function is kept and called on leaving); importing `inView` from `motion` costs more bytes than the budget allows. `prehide.ts` is not in it: the layout writes that script into the head.
 
-- **Measured:** an esbuild bundle of `src/lib/motion/reveal.ts` (`--bundle --minify --format=esm`) is 15,120 B raw. Compressed it is **5,929 B** with zlib level 9 (node `zlib.gzipSync`), **5,974 B** with `gzip -9`, and **5,419 B** with brotli quality 11. The gzip binary and zlib differ by a few dozen bytes between machines (a reviewer's gzip gave 6,042 B for an earlier build where mine gave 6,058 B), so quote a range, not a byte.
-- **Budget:** 6 kB gzip (6,000 B). The headroom is about **25 to 70 B (under 1%)**: there is almost none. A change that adds code to the module, or a Motion upgrade, can break the budget; measure first. The module stays inside it because `reveal.ts` carries its own small observer wrapper and does not import Motion's `inView`, and because a move name is checked by the same function that checks the page's intensity.
+- **Measured:** an esbuild bundle of `src/lib/motion/reveal.ts` (`--bundle --minify --format=esm`) is 15,032 B raw. Compressed it is **5,945 B** with zlib level 9 (node `zlib.gzipSync`), **5,993 B** with `gzip -9`, and **5,452 B** with brotli quality 11. The gzip binary and zlib differ by a few dozen bytes between machines (a reviewer's gzip gave 6,042 B for an earlier build where mine gave 6,058 B), so quote a range, not a byte.
+- **Budget:** 6 kB gzip (6,000 B). The headroom is about **7 B under `gzip -9`**, about 55 B under zlib: there is almost none. A change that adds code to the module, or a Motion upgrade, can break the budget; measure first. The module stays inside it because `reveal.ts` carries its own small observer wrapper and does not import Motion's `inView`, and because a move name is checked by the same function that checks the page's intensity.
 - **Where it goes:** about 8.6 kB raw is Motion (the WAAPI animation classes) and about 6.5 kB is this folder.
 - **The hybrid `animate`** from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path.
 - **How to check** after a change: `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm --outfile=m.js`, then `gzip -9 -c m.js | wc -c` and `node -e "console.log(require('zlib').gzipSync(require('fs').readFileSync('m.js'),{level:9}).length)"`. The built Layout script chunk in `dist/_astro/` also holds the touch-prefetch and page-view code, so it reads a little different.
@@ -145,12 +145,13 @@ The motion module is `reveal.ts` with everything it imports (`presets.ts`, `spee
 - `presets.test.ts`: every number of every move and intensity, the catch-up, and the stylesheet's tokens.
 - `speed.test.ts`: the scroll speed over the last 100 ms.
 - `prehide.test.ts`: the head script, its conditions and its 3 s timer.
-- `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade batches, the speed catch-up, the pre-show, jumps past targets, phones, focus, photos, intensities, the legacy attribute and the failure paths, with a fake `animate` and a fake observer, plus one test with the real Motion `animate` and a real observer.
+- `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade batches, the speed catch-up, the pre-show, jumps past targets, phones, focus, photos, intensities and the failure paths, with a fake `animate` and a fake observer, plus one test with the real Motion `animate` and a real observer.
 - `test/e2e/no-javascript.spec.ts`: with scripts off, nothing marked for a reveal is hidden.
 - `test/e2e/motion-jump.spec.ts`: a jump to the footer of Inicio on a short screen shows every target at once, and scrolling back up finds nothing hidden or moving.
 - `test/e2e/motion-fast-scroll.spec.ts`: after a fast flick on a phone and a laptop, nothing on the screen is left hidden.
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
 - `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
+- `test/e2e/motion-other-pages.spec.ts`: the product page marks nothing in its buy box section; "Ver más" starts a Web Animation on the cards it shows and keeps the focus on its button; a new sort starts none and shows its cards at once; the contact form is never hidden or animated, even when a field takes focus; with reduced motion, Tienda, Nosotros, Contacto and a product page show everything.
 - `layout-move.test.ts` and `src/lib/ui/buy-bar.test.ts`: the helper's frames and its stop and nesting rules, and the bar's states, timings, interruptions and defaults, with fake rectangles and a fake `animate`.
 - `test/e2e/phone-buy-bar-morph.spec.ts` (`@mobile`): the compact bar's morph on the phone project, with no layout shift, no flicker, focus and name kept, a CLS of 0 and the no-scripts layout. The buttons are checked with the animations held (`Element.prototype.animate` wrapped to start paused), each move put at nine moments of its course and a tap looked up at each, so the result does not depend on the speed of the machine.
 
@@ -168,8 +169,7 @@ The module needs `motion` and any framework that can write a script in the head.
 
      ```css
      .js-motion [data-motion-move]:not([data-motion-move="cascade"]),
-     .js-motion [data-motion-move="cascade"] > *,
-     .js-motion [data-reveal] {
+     .js-motion [data-motion-move="cascade"] > * {
        opacity: 0;
      }
      ```

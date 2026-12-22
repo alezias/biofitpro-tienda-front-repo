@@ -30,10 +30,13 @@ describe('Tienda pages: only the grid reveals', () => {
     },
   );
 
-  it('the listing marks only its grid for reveal', () => {
+  it('the listing marks only its grid, as a cascade, for the reveal', () => {
     const source = read('components/shop/ProductListing.astro');
-    expect(source.match(/data-reveal/g)).toHaveLength(1);
-    expect(source).toMatch(/<div data-listing-grid data-reveal /);
+    expect(source).not.toContain('data-reveal');
+    expect(source.match(/data-motion-move=/g)).toHaveLength(1);
+    expect(source).toMatch(
+      /<div data-listing-grid data-motion-move="cascade" /,
+    );
   });
 
   it('the sort menu is in place in the markup, and the listing has no search field', () => {
