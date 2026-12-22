@@ -1,6 +1,6 @@
 /**
- * Scroll reveals built on Motion: `animate` from motion/mini (the WAAPI build, no springs) and
- * `inView`. Mark an element with data-motion-move="rise" (a heading that unmasks), "follow" (the
+ * Scroll reveals built on Motion: `animate` from motion/mini (the WAAPI build, no springs), and a
+ * small IntersectionObserver wrapper with the contract of Motion's `inView`. Mark an element with data-motion-move="rise" (a heading that unmasks), "follow" (the
  * line under it), "pop" (a badge) or "cascade" (a group whose direct children arrive one by one),
  * and the image inside a cascading card with data-motion-photo. The page's intensity is read from
  * main[data-motion]. The move values are in presets.ts, and docs/motion.md lists them.
@@ -25,7 +25,6 @@
  * The legacy data-reveal attribute still works: it maps to the `plain` move until a page asks for
  * its own moves.
  */
-import { inView } from 'motion';
 import { animate } from 'motion/mini';
 import { createScrollSpeed } from './speed';
 import {
@@ -37,9 +36,11 @@ import {
   CATCH_UP_LINE,
   FAST_SCROLL_SPEED,
   MOTION_FLAG_CLASS,
+  PHONE_MAX_ANIMATING,
+  PHONE_QUERY,
+  PRESHOW_MARGIN,
   TRIGGER_MARGIN,
   isIntensity,
-  isMove,
   planMove,
   planPhoto,
   runsMove,
@@ -67,8 +68,13 @@ export type AnimateFn = (
 
 export type InViewFn = (
   elements: Element[],
-  onStart: (element: Element, entry: IntersectionObserverEntry) => void,
-  options: { margin: typeof TRIGGER_MARGIN | typeof CARD_MARGIN },
+  onStart: (
+    element: Element,
+    entry: IntersectionObserverEntry,
+  ) => void | (() => void),
+  options: {
+    margin: typeof TRIGGER_MARGIN | typeof CARD_MARGIN | typeof PRESHOW_MARGIN;
+  },
 ) => VoidFunction;
 
 /** The part of a MediaQueryList the module uses to hear the reduced-motion preference change. */
@@ -96,6 +102,8 @@ export interface MotionOptions {
    * microtask: the observers call back one after the other, with a microtask checkpoint between.
    */
   afterCallbacks?: (run: () => void) => void;
+  /** Whether the screen is a phone (below md). Read from matchMedia when omitted. */
+  phone?: boolean;
   /** The scroll speed in px/s over the last 100 ms. Measured from the window's scroll events when omitted. */
   scrollSpeed?: () => number;
   animate?: AnimateFn;
@@ -138,15 +146,15 @@ function intensityOf(root: ParentNode): Intensity {
 function collect(root: ParentNode, intensity: Intensity): Unit[] {
   const units: Unit[] = [];
   const add = (element: Element, move: Move, group?: Element): void => {
-    if (element instanceof HTMLElement && runsMove(intensity, move))
+    if (element instanceof HTMLElement)
       units.push({ element, move, group, waiting: true });
   };
   for (const element of root.querySelectorAll(TARGET_SELECTOR)) {
-    const move = element.getAttribute('data-motion-move');
-    if (move === null) add(element, 'plain');
-    else if (!isMove(move)) continue;
-    else if (move === 'cascade')
-      for (const child of element.children) add(child, 'cascade', element);
+    // The legacy data-reveal attribute has no move of its own: it is the plain rise.
+    const move = element.getAttribute('data-motion-move') ?? 'plain';
+    if (!runsMove(intensity, move)) continue;
+    if (move === 'cascade')
+      for (const child of element.children) add(child, move, element);
     else add(element, move);
   }
   return units.sort((a, b) =>
@@ -196,6 +204,35 @@ export function initMotion(options: MotionOptions = {}): () => void {
 
 function noop(): void {}
 
+/**
+ * Calls `onStart` once an element is in view (its top inside the margin). Like Motion's `inView`,
+ * a function it returns is kept and called when the element leaves, and the element is watched
+ * again; any other return value ends the watching of that element. Written here, not imported,
+ * because the module is held to a size budget and the import costs more than this does.
+ */
+const inView: InViewFn = (elements, onStart, { margin }) => {
+  const ends = new Map<Element, () => void>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const end = ends.get(entry.target);
+        if (entry.isIntersecting === Boolean(end)) continue;
+        if (!entry.isIntersecting) {
+          end?.();
+          ends.delete(entry.target);
+        } else {
+          const leave = onStart(entry.target, entry);
+          if (leave) ends.set(entry.target, leave);
+          else observer.unobserve(entry.target);
+        }
+      }
+    },
+    { rootMargin: margin },
+  );
+  for (const element of elements) observer.observe(element);
+  return () => observer.disconnect();
+};
+
 function observe(
   root: ParentNode,
   units: Unit[],
@@ -206,12 +243,15 @@ function observe(
   if (units.length === 0) return noop;
 
   const run = options.animate ?? animate;
-  const watch = options.inView ?? (inView as InViewFn);
+  const watch = options.inView ?? inView;
   const viewportHeight = options.viewportHeight ?? (() => window.innerHeight);
   const afterCallbacks =
     options.afterCallbacks ?? ((fn: () => void) => void setTimeout(fn, 0));
-  const tracking = options.scrollSpeed ? undefined : trackScrollSpeed();
-  const scrollSpeed = options.scrollSpeed ?? (() => tracking?.speed() ?? 0);
+  const phone = options.phone ?? matches(PHONE_QUERY);
+  const tracker = options.scrollSpeed ? undefined : createScrollSpeed();
+  const scrollSpeed =
+    options.scrollSpeed ?? (() => tracker?.speed(performance.now()) ?? 0);
+  let running = 0;
   const active = new Set<Playback>();
   let stopped = false;
   const unitOf = new Map<Element, Unit>();
@@ -219,7 +259,7 @@ function observe(
 
   for (const unit of units) {
     unitOf.set(unit.element, unit);
-    setStart(unit.element, planMove(unit.move, intensity).frames);
+    setStart(unit.element, planMove(unit.move, intensity, { phone }).frames);
     const photo = unit.group
       ? unit.element.querySelector<HTMLElement>(PHOTO_SELECTOR)
       : null;
@@ -230,11 +270,16 @@ function observe(
     }
   }
 
-  const play = (element: HTMLElement, plan: Plan): void => {
+  const play = (
+    element: HTMLElement,
+    plan: Plan,
+    settled?: () => void,
+  ): void => {
     const started: Playback[] = [];
     const done = (): void => {
       for (const playback of started) active.delete(playback);
       clearStyle(element);
+      settled?.();
     };
     try {
       const { opacity, ...rest } = plan.frames;
@@ -278,13 +323,21 @@ function observe(
     let place = 0;
     for (const { unit, entry } of arrivals) {
       showBefore(unit);
+      // On a phone only a few elements move at once; the rest of the batch is simply there.
+      if (phone && running >= PHONE_MAX_ANIMATING) {
+        show(unit);
+        continue;
+      }
       unit.waiting = false;
       const catchUp =
         fast || entry.boundingClientRect.top < viewportHeight() * CATCH_UP_LINE;
-      const index = { catchUp, index: place, count: cards };
+      const index = { catchUp, index: place, count: cards, phone };
       if (unit.group) place += 1;
       if (catchUp) clearStyle(unit.element);
-      play(unit.element, planMove(unit.move, intensity, index));
+      running += 1;
+      play(unit.element, planMove(unit.move, intensity, index), () => {
+        running -= 1;
+      });
       const photo = photoOf.get(unit);
       const photoPlan = planPhoto(intensity, index);
       if (photo && photoPlan) play(photo, photoPlan);
@@ -308,11 +361,43 @@ function observe(
       .map((unit) => unit.element);
   const cards = elementsOf(true);
   const others = elementsOf(false);
+  // Hidden elements within half a screen below the bottom edge. At normal speed they only wait. If
+  // the page is scrolling fast when one comes within reach, or the scroll speeds up while it is
+  // there, it is shown at once, so the flick never runs into a blank element.
+  const nearby = new Set<Unit>();
+  const showAtOnce = (unit: Unit): void => {
+    if (!unit.waiting) return;
+    showBefore(unit);
+    show(unit);
+  };
+  const preShow = (element: Element): (() => void) => {
+    const unit = unitOf.get(element);
+    if (!unit) return noop;
+    if (scrollSpeed() > FAST_SCROLL_SPEED) showAtOnce(unit);
+    else nearby.add(unit);
+    return () => void nearby.delete(unit);
+  };
+  const onScroll = (): void => {
+    tracker?.sample(window.scrollY, performance.now());
+    if (nearby.size > 0 && scrollSpeed() > FAST_SCROLL_SPEED) {
+      for (const unit of nearby) showAtOnce(unit);
+      nearby.clear();
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   const disconnects: VoidFunction[] = [];
   if (others.length > 0)
     disconnects.push(watch(others, arrive, { margin: TRIGGER_MARGIN }));
   if (cards.length > 0)
     disconnects.push(watch(cards, arrive, { margin: CARD_MARGIN }));
+  disconnects.push(
+    watch(
+      units.map((unit) => unit.element),
+      preShow,
+      { margin: PRESHOW_MARGIN },
+    ),
+  );
 
   // Focus lands only in what the visitor can see: a hidden field that took focus would be an
   // invisible caret. The element and everything hidden before it are shown at once.
@@ -339,7 +424,8 @@ function observe(
     for (const disconnect of disconnects) disconnect();
     root.removeEventListener('focusin', onFocus);
     query?.removeEventListener('change', onPreference);
-    tracking?.dispose();
+    window.removeEventListener('scroll', onScroll);
+    nearby.clear();
     for (const playback of active) playback.cancel?.();
     active.clear();
     batch = [];
@@ -354,16 +440,4 @@ function observe(
   }
   query?.addEventListener('change', onPreference);
   return stop;
-}
-
-/** Follows the window's scroll with one passive listener and answers with the speed over the last 100 ms. */
-function trackScrollSpeed(): { speed(): number; dispose(): void } {
-  const tracker = createScrollSpeed();
-  const onScroll = (): void =>
-    tracker.sample(window.scrollY, performance.now());
-  window.addEventListener('scroll', onScroll, { passive: true });
-  return {
-    speed: () => tracker.speed(performance.now()),
-    dispose: () => window.removeEventListener('scroll', onScroll),
-  };
 }

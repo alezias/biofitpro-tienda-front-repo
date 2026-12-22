@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOTION_FLAG_CLASS } from './prehide';
 import {
   CARD_MARGIN,
+  PRESHOW_MARGIN,
   EASE_EXPO_OUT,
   EASE_QUART_OUT,
   type Frames,
@@ -45,30 +46,51 @@ function fakeAnimate(): {
   return { animate, calls, fades, cancelled };
 }
 
-/** A fake inView that keeps the callback, so a test reports elements in any order. */
+/**
+ * A fake inView. `report` delivers an element to the observer that watches it for its move, the
+ * way the browser does; `near` delivers it to the pre-show observer, and `leave` ends that visit.
+ * `seen` lists the move observers only; the pre-show observer is in `nearSeen`.
+ */
 function fakeInView(): {
   inView: InViewFn;
   seen: { elements: Element[]; margin: string }[];
+  nearSeen: Element[][];
   report: (element: Element, top: number) => void;
+  near: (element: Element) => void;
+  leave: (element: Element) => void;
   disconnected: string[];
 } {
   const seen: { elements: Element[]; margin: string }[] = [];
+  const nearSeen: Element[][] = [];
   const disconnected: string[] = [];
-  const callbacks = new Map<
-    Element,
-    (element: Element, entry: IntersectionObserverEntry) => void
-  >();
+  type Callback = Parameters<InViewFn>[1];
+  const moves = new Map<Element, Callback>();
+  const nears = new Map<Element, Callback>();
+  const ends = new Map<Element, () => void>();
   const inView: InViewFn = (elements, callback, options) => {
-    seen.push({ elements, margin: options.margin });
-    for (const element of elements) callbacks.set(element, callback);
+    const isNear = options.margin === PRESHOW_MARGIN;
+    if (isNear) nearSeen.push(elements);
+    else seen.push({ elements, margin: options.margin });
+    for (const element of elements)
+      (isNear ? nears : moves).set(element, callback);
     return () => void disconnected.push(options.margin);
   };
   const report = (element: Element, top: number): void => {
-    callbacks.get(element)?.(element, {
+    moves.get(element)?.(element, {
       boundingClientRect: { top },
     } as IntersectionObserverEntry);
   };
-  return { inView, seen, report, disconnected };
+  const near = (element: Element): void => {
+    const end = nears.get(element)?.(element, {
+      boundingClientRect: { top: 1000 },
+    } as IntersectionObserverEntry);
+    if (end) ends.set(element, end);
+  };
+  const leave = (element: Element): void => {
+    ends.get(element)?.();
+    ends.delete(element);
+  };
+  return { inView, seen, nearSeen, report, near, leave, disconnected };
 }
 
 interface Page {
@@ -108,6 +130,7 @@ function start(page: Page, extra: Parameters<typeof initMotion>[0] = {}) {
     flagElement: page.flag,
     reducedMotion: false,
     printing: false,
+    phone: false,
     viewportHeight: () => VIEWPORT,
     scrollSpeed: () => 0,
     animate: animation.animate,
@@ -669,7 +692,11 @@ describe('reduced motion turned on while the page is open', () => {
       reducedMotionQuery: query,
     });
     query.set(true);
-    expect(disconnected.sort()).toEqual(['0px', '0px 0px -8% 0px']);
+    expect(disconnected.sort()).toEqual([
+      '0px',
+      '0px 0px -8% 0px',
+      PRESHOW_MARGIN,
+    ]);
     report(get(page, '#a'), 900);
     await flush();
     expect(calls).toEqual([]);
@@ -727,7 +754,7 @@ describe('reduced motion turned on while the page is open', () => {
     const { stop, disconnected } = start(page, { reducedMotionQuery: query });
     stop();
     stop();
-    expect(disconnected).toHaveLength(2);
+    expect(disconnected).toHaveLength(3);
     expect(inlineStyle(get(page, '#h'))).toBe('');
     expect(query.listeners.size).toBe(0);
   });
@@ -815,6 +842,259 @@ describe('stopping twice, and stopping after the page changed its mind', () => {
   });
 });
 
+describe('the pre-show of a fast scroll', () => {
+  const PAGE = `<h2 data-motion-move="rise" id="h"></h2>
+    <ul data-motion-move="cascade">
+      <li id="a"><i data-motion-move="pop" id="pop"></i></li><li id="b"></li><li id="c"></li>
+    </ul>`;
+
+  it('watches every element that will move, from half a screen below the edge', () => {
+    const page = makePage(PAGE);
+    const { nearSeen } = start(page);
+    expect(nearSeen).toHaveLength(1);
+    expect(nearSeen[0]?.map((element) => element.id)).toEqual([
+      'h',
+      'a',
+      'pop',
+      'b',
+      'c',
+    ]);
+    expect(PRESHOW_MARGIN).toBe('0px 0px 50% 0px');
+  });
+
+  it('does nothing at normal speed: the move still starts inside the screen', async () => {
+    const page = makePage(PAGE);
+    const { near, report, calls } = start(page, { scrollSpeed: () => 800 });
+    near(get(page, '#h'));
+    near(get(page, '#b'));
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    expect(style(get(page, '#b'), 'opacity')).toBe('0');
+    report(get(page, '#b'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['b']);
+  });
+
+  it('shows an element at once, with no animation, when it comes within reach during a fast scroll', async () => {
+    const page = makePage(PAGE);
+    const { near, report, calls, fades } = start(page, {
+      scrollSpeed: () => 801,
+    });
+    near(get(page, '#c'));
+    expect(inlineStyle(get(page, '#c'))).toBe('');
+    report(get(page, '#c'), 900);
+    await flush();
+    expect(calls).toEqual([]);
+    expect(fades).toEqual([]);
+  });
+
+  it('shows every hidden element before it too, in document order', () => {
+    const page = makePage(PAGE);
+    const { near } = start(page, { scrollSpeed: () => 2000 });
+    near(get(page, '#b'));
+    for (const id of ['#h', '#a', '#pop', '#b'])
+      expect(inlineStyle(get(page, id))).toBe('');
+    expect(style(get(page, '#c'), 'opacity')).toBe('0');
+  });
+
+  it('shows the photo of a card at its size with the card', () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="a"><img data-motion-photo id="img"></li></ul>',
+    );
+    const { near } = start(page, { scrollSpeed: () => 2000 });
+    expect(style(get(page, '#img'), 'transform')).toBe('scale(1.08)');
+    near(get(page, '#a'));
+    expect(inlineStyle(get(page, '#img'))).toBe('');
+  });
+
+  it('shows what is already within reach when the scroll speeds up', () => {
+    const page = makePage(PAGE);
+    let speed = 0;
+    const { near } = start(page, { scrollSpeed: () => speed });
+    near(get(page, '#b'));
+    near(get(page, '#c'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(style(get(page, '#b'), 'opacity')).toBe('0');
+    speed = 801;
+    window.dispatchEvent(new Event('scroll'));
+    expect(inlineStyle(get(page, '#b'))).toBe('');
+    expect(inlineStyle(get(page, '#c'))).toBe('');
+  });
+
+  it('does not show what has left the reach again', () => {
+    const page = makePage(PAGE);
+    let speed = 0;
+    const { near, leave } = start(page, { scrollSpeed: () => speed });
+    near(get(page, '#c'));
+    leave(get(page, '#c'));
+    speed = 5000;
+    window.dispatchEvent(new Event('scroll'));
+    expect(style(get(page, '#c'), 'opacity')).toBe('0');
+  });
+
+  it('does not play an element the batch was about to play, once it was shown', async () => {
+    const page = makePage(PAGE);
+    let speed = 0;
+    const { near, report, calls } = start(page, { scrollSpeed: () => speed });
+    report(get(page, '#a'), 900);
+    speed = 900;
+    near(get(page, '#a'));
+    await flush();
+    expect(calls).toEqual([]);
+  });
+
+  it('leaves the card to its own batch when only its badge comes within reach at normal speed', async () => {
+    const page = makePage(PAGE);
+    const { near, report, calls } = start(page, { scrollSpeed: () => 0 });
+    near(get(page, '#pop'));
+    report(get(page, '#pop'), 900);
+    await Promise.resolve();
+    report(get(page, '#a'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id).sort()).toEqual(['a', 'pop']);
+  });
+
+  it('is disconnected, and stops listening to the scroll, with the others', () => {
+    const page = makePage(PAGE);
+    let speed = 0;
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const { near, stop, disconnected } = start(page, {
+      scrollSpeed: () => speed,
+    });
+    near(get(page, '#c'));
+    stop();
+    expect(disconnected).toContain(PRESHOW_MARGIN);
+    expect(removed.mock.calls.map(([type]) => type)).toContain('scroll');
+    speed = 5000;
+    window.dispatchEvent(new Event('scroll'));
+    expect(inlineStyle(get(page, '#c'))).toBe('');
+  });
+
+  it('is not triggered by a scroll with nothing within reach', () => {
+    const page = makePage(PAGE);
+    start(page, { scrollSpeed: () => 5000 });
+    window.dispatchEvent(new Event('scroll'));
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+  });
+});
+
+describe('phones', () => {
+  const CARDS = `<ul data-motion-move="cascade">
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<li id="c${i}"></li>`).join('')}
+  </ul>`;
+
+  it('drops the clip of the unmask rise: rise and fade only', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls } = start(page, { phone: true });
+    expect(style(get(page, '#h'), 'clip-path')).toBe('');
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    expect(style(get(page, '#h'), 'transform')).toBe('translateY(28px)');
+    report(get(page, '#h'), 900);
+    await flush();
+    expect(calls[0]?.frames).toEqual({
+      opacity: [0.001, 1],
+      transform: ['translateY(28px)', 'none'],
+    });
+    expect(calls[0]?.options.duration).toBe(0.75);
+  });
+
+  it('is read from the md breakpoint when it is not given', () => {
+    const queries: string[] = [];
+    vi.stubGlobal('matchMedia', (query: string) => {
+      queries.push(query);
+      return {
+        matches: query === '(max-width: 767.98px)',
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      };
+    });
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      reducedMotion: false,
+      printing: false,
+      scrollSpeed: () => 0,
+      animate: fakeAnimate().animate,
+      inView: fakeInView().inView,
+    });
+    expect(queries).toContain('(max-width: 767.98px)');
+    expect(style(get(page, '#h'), 'clip-path')).toBe('');
+  });
+
+  it('plays at most 6 elements at once and shows the rest at once', async () => {
+    const page = makePage(CARDS);
+    const { report, calls } = start(page, { phone: true });
+    for (let i = 0; i < 8; i++) report(get(page, `#c${i}`), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual([
+      'c0',
+      'c1',
+      'c2',
+      'c3',
+      'c4',
+      'c5',
+    ]);
+    expect(inlineStyle(get(page, '#c6'))).toBe('');
+    expect(inlineStyle(get(page, '#c7'))).toBe('');
+    expect(style(get(page, '#c0'), 'opacity')).toBe('0');
+  });
+
+  it('staggers only the six that play', async () => {
+    const page = makePage(CARDS);
+    const { report, calls } = start(page, { phone: true });
+    for (let i = 0; i < 8; i++) report(get(page, `#c${i}`), 900);
+    await flush();
+    expect(calls).toHaveLength(6);
+    expect(calls.map((call) => call.options.delay).at(-1)).toBeCloseTo(
+      0.0714,
+      3,
+    );
+  });
+
+  it('lets a later batch play once earlier elements have finished', async () => {
+    const page = makePage(CARDS);
+    const { report, calls, fades } = start(page, { phone: true });
+    for (let i = 0; i < 6; i++) report(get(page, `#c${i}`), 900);
+    await flush();
+    report(get(page, '#c6'), 900);
+    await flush();
+    expect(inlineStyle(get(page, '#c6'))).toBe('');
+    expect(calls).toHaveLength(6);
+    calls[0]?.finish();
+    fades[0]?.finish();
+    await flush();
+    report(get(page, '#c7'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toContain('c7');
+  });
+
+  it('does not limit a screen that is not a phone', async () => {
+    const page = makePage(CARDS);
+    const { report, calls } = start(page, { phone: false });
+    for (let i = 0; i < 8; i++) report(get(page, `#c${i}`), 900);
+    await flush();
+    expect(calls).toHaveLength(8);
+  });
+
+  it('counts a heading with the cards, and frees its place when it fails to start', async () => {
+    const page = makePage(`<h2 data-motion-move="rise" id="h"></h2>${CARDS}`);
+    let first = true;
+    const animation = fakeAnimate();
+    const animate: AnimateFn = (element, frames, options) => {
+      if (first) {
+        first = false;
+        throw new Error('no animations');
+      }
+      return animation.animate(element, frames, options);
+    };
+    const { report } = start(page, { phone: true, animate });
+    report(get(page, '#h'), 900);
+    for (let i = 0; i < 6; i++) report(get(page, `#c${i}`), 900);
+    await flush();
+    expect(animation.calls).toHaveLength(6);
+  });
+});
+
 describe('the fade of a cascading card', () => {
   const PAIR = `<ul data-motion-move="cascade"><li id="a"></li><li id="b"></li><li id="c"></li></ul>`;
 
@@ -894,9 +1174,9 @@ describe('a fast scroll', () => {
     <li id="c0"></li><li id="c1"></li><li id="c2"></li>
   </ul><h2 data-motion-move="rise" id="h"></h2>`;
 
-  it('plays the catch-up for a whole batch that triggers above 1000 px/s, with no stagger', async () => {
+  it('plays the catch-up for a whole batch that triggers above 800 px/s, with no stagger', async () => {
     const page = makePage(GRID);
-    const { report, calls } = start(page, { scrollSpeed: () => 1001 });
+    const { report, calls } = start(page, { scrollSpeed: () => 801 });
     for (const id of ['c0', 'c1', 'c2']) report(get(page, `#${id}`), 900);
     await flush();
     expect(calls.map((call) => call.options)).toEqual([
@@ -907,9 +1187,9 @@ describe('a fast scroll', () => {
     expect(calls[0]?.frames.transform).toEqual(['translateY(20px)', 'none']);
   });
 
-  it('plays the full move at 1000 px/s and below', async () => {
+  it('plays the full move at 800 px/s and below', async () => {
     const page = makePage(GRID);
-    const { report, calls } = start(page, { scrollSpeed: () => 1000 });
+    const { report, calls } = start(page, { scrollSpeed: () => 800 });
     for (const id of ['c0', 'c1', 'c2']) report(get(page, `#${id}`), 900);
     await flush();
     expect(calls.map((call) => call.options.duration)).toEqual([
@@ -985,7 +1265,7 @@ describe('a fast scroll', () => {
     });
     for (const [time, y] of [
       [0, 0],
-      [100, 90],
+      [100, 60],
     ] as const) {
       now = time;
       vi.stubGlobal('scrollY', y);

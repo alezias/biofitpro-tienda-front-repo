@@ -58,10 +58,22 @@ export const CARD_MARGIN = '0px';
 /** An element first seen with its top above this share of the screen height plays the catch-up version. */
 export const CATCH_UP_LINE = 0.5;
 
-/** A batch that triggers while the page scrolls faster than this (px/s) plays the catch-up. */
-export const FAST_SCROLL_SPEED = 1000;
+/**
+ * The margin of the pre-show observer: it sees a hidden element while it is still half a screen
+ * below the bottom edge, so a fast scroll can show it before it enters.
+ */
+export const PRESHOW_MARGIN = '0px 0px 50% 0px';
+/**
+ * A batch that triggers, or a hidden element that comes within PRESHOW_MARGIN, while the page
+ * scrolls faster than this (px/s): the batch plays the catch-up, and the element is shown at once.
+ */
+export const FAST_SCROLL_SPEED = 800;
 /** The span of time the scroll speed is measured over, in milliseconds. */
 export const FAST_SCROLL_WINDOW_MS = 100;
+
+/** Below the md breakpoint (48rem): the rise has no clip, and few elements animate at once. */
+export const PHONE_QUERY = '(max-width: 767.98px)';
+export const PHONE_MAX_ANIMATING = 6;
 
 /** The longest a head-script flag may hide content, in milliseconds. */
 export const SAFETY_NET_MS = 3000;
@@ -136,19 +148,12 @@ export function isIntensity(value: string | undefined): value is Intensity {
   return value !== undefined && Object.hasOwn(INTENSITY_MOVES, value);
 }
 
-export function isMove(value: string | undefined): value is Move {
-  return (
-    value === 'rise' ||
-    value === 'follow' ||
-    value === 'cascade' ||
-    value === 'pop' ||
-    value === 'plain'
-  );
-}
-
 /** Whether this intensity runs the move. A move it does not run leaves the element visible and still. */
-export function runsMove(intensity: Intensity, move: Move): boolean {
-  return move === 'plain' || INTENSITY_MOVES[intensity].includes(move);
+export function runsMove(intensity: Intensity, move: string): move is Move {
+  return (
+    move === 'plain' ||
+    (INTENSITY_MOVES[intensity] as readonly string[]).includes(move)
+  );
 }
 
 /**
@@ -176,6 +181,8 @@ export interface PlanOptions {
   index?: number;
   /** How many cards are in the batch. Ignored by the other moves. */
   count?: number;
+  /** A phone: the rise drops its clip, which is painted on the main thread. */
+  phone?: boolean;
 }
 
 /**
@@ -186,7 +193,7 @@ export interface PlanOptions {
 export function planMove(
   move: Move,
   intensity: Intensity,
-  { catchUp = false, index = 0, count = 1 }: PlanOptions = {},
+  { catchUp = false, index = 0, count = 1, phone = false }: PlanOptions = {},
 ): Plan {
   switch (move) {
     case 'rise':
@@ -194,7 +201,7 @@ export function planMove(
         frames: {
           opacity: [0.001, 1],
           transform: [translate(catchUp ? 14 : 28), 'none'],
-          ...(catchUp
+          ...(catchUp || phone
             ? {}
             : {
                 clipPath: [
