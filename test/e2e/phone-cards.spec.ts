@@ -15,6 +15,8 @@ async function readCards(page: Page): Promise<
     tooTall: string[];
   }[]
 > {
+  // Line counts depend on the font, so wait for it.
+  await page.evaluate(() => document.fonts.ready);
   return page.locator('article[data-handle]').evaluateAll(
     (cards, limit) =>
       cards.map((card) => {
@@ -39,6 +41,9 @@ async function readCards(page: Page): Promise<
 }
 
 test.describe('cards on a phone @mobile', () => {
+  // Reveals show at once, so the cards are measured in place.
+  test.use({ reducedMotion: 'reduce' });
+
   test('on the combos page every card shows its brand, or the store name when it has none', async ({
     page,
   }) => {

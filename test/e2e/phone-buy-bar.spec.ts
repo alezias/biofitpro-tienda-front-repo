@@ -5,12 +5,14 @@
 import type { Locator, Page } from '@playwright/test';
 import { productPageCopy, productWithFlavours } from './support/content';
 import { expect, test } from './support/fixtures';
+import { settledBox } from './support/layout';
 import { COMPACT_ORIGIN } from './support/sites';
 
 const MAX_ROW = 72;
 
 test.describe('the compact buy bar on a phone @mobile', () => {
-  test.use({ baseURL: COMPACT_ORIGIN });
+  // Reveals show at once, so the bar is never measured while its section is still sliding in.
+  test.use({ baseURL: COMPACT_ORIGIN, reducedMotion: 'reduce' });
 
   const bar = (page: Page): Locator =>
     page.locator('[data-product-bar="compact"]');
@@ -30,8 +32,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     page,
   }) => {
     await page.goto(`/producto/${productWithFlavours().handle}/`);
-    const box = await bar(page).boundingBox();
-    if (!box) throw new Error('The compact bar is not on the page');
+    const box = await settledBox(bar(page));
     const inset = await bottomInset(page);
     const viewport = page.viewportSize();
     expect(box.height).toBeLessThanOrEqual(MAX_ROW + inset);
@@ -44,8 +45,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
       bar(page).locator('[data-order-whatsapp]'),
     ];
     for (const control of controls) {
-      const rect = await control.boundingBox();
-      if (!rect) throw new Error('A control of the bar is not displayed');
+      const rect = await settledBox(control);
       expect(rect.y).toBeGreaterThanOrEqual(box.y);
       expect(rect.y + rect.height).toBeLessThanOrEqual(box.y + box.height);
       expect(rect.height).toBeLessThanOrEqual(MAX_ROW);
@@ -60,34 +60,29 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     const control = bar(page).getByRole('link', { name: label, exact: true });
     await expect(control).toBeVisible();
     // Icon only: a round control with no written text beside it.
-    const box = await control.boundingBox();
-    expect(box?.width).toBeLessThanOrEqual(56);
+    const box = await settledBox(control);
+    expect(box.width).toBeLessThanOrEqual(56);
     expect(await control.innerText()).toBe('');
   });
 
-  test('leaves the last related product uncovered at the end of the page', async ({
+  test('leaves the last related product uncovered when it is at the bottom of the screen', async ({
     page,
   }) => {
     await page.goto(`/producto/${productWithFlavours().handle}/`);
     const lastCard = page.locator('article[data-handle]:visible').last();
     await expect(lastCard).toBeAttached();
-    await lastCard.scrollIntoViewIfNeeded();
-    await page.evaluate(() => {
-      window.scrollTo({ top: document.documentElement.scrollHeight });
+    // The card's bottom edge on the bottom edge of the screen, where a bar stuck to the screen would cover it. The
+    // bar belongs to the product column and scrolls away before the related products.
+    await lastCard.evaluate((card) => {
+      card.scrollIntoView({ block: 'end', behavior: 'instant' });
     });
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            Math.ceil(window.scrollY + window.innerHeight) >=
-            document.documentElement.scrollHeight,
-        ),
-      )
-      .toBe(true);
 
-    const card = await lastCard.boundingBox();
-    const row = await bar(page).boundingBox();
-    if (!card || !row) throw new Error('The card or the bar is not displayed');
+    const card = await settledBox(lastCard);
+    const row = await settledBox(bar(page));
+    expect(card.y + card.height).toBeCloseTo(
+      page.viewportSize()?.height ?? 0,
+      0,
+    );
     // The bar and the card do not overlap: one ends before the other starts.
     const apart =
       row.y + row.height <= card.y + 1 || card.y + card.height <= row.y + 1;
