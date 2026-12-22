@@ -66,6 +66,9 @@ export const FAST_SCROLL_WINDOW_MS = 100;
 /** The longest a head-script flag may hide content, in milliseconds. */
 export const SAFETY_NET_MS = 3000;
 
+/** The class on <html> that hides the marked elements until the reveal module takes over. */
+export const MOTION_FLAG_CLASS = 'js-motion';
+
 /** The fade of a cascading card: quick, so the card is more than half visible on the first frame after its animation starts. */
 const FADE: Timing = { duration: 0.12, delay: 0, ease: EASE_QUART_OUT };
 const CATCH_UP: Timing = { duration: 0.3, delay: 0, ease: EASE_QUART_OUT };

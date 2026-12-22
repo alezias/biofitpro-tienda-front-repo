@@ -27,7 +27,6 @@
  */
 import { inView } from 'motion';
 import { animate } from 'motion/mini';
-import { MOTION_FLAG_CLASS } from './prehide';
 import { createScrollSpeed } from './speed';
 import {
   type Frames,
@@ -37,6 +36,7 @@ import {
   CARD_MARGIN,
   CATCH_UP_LINE,
   FAST_SCROLL_SPEED,
+  MOTION_FLAG_CLASS,
   TRIGGER_MARGIN,
   isIntensity,
   isMove,
