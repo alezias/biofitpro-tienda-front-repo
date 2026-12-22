@@ -100,7 +100,7 @@ jobs:
 
   e2e:
     name: e2e and browser
-    # Pinned: `playwright install --with-deps` could not find its font packages on ubuntu 26.04 (2026-12).
+    # Pinned: the browser runs on the system packages this image ships, with none added.
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -114,7 +114,7 @@ jobs:
       - name: Install Chromium, when the project uses Playwright
         run: |
           if node -e "require.resolve('playwright')" 2>/dev/null; then
-            npx playwright install --with-deps chromium
+            npx playwright install chromium
             echo "CHROME_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
           fi
       # The output of every suite goes to e2e-output/ (the failure diagnostics). shell: bash sets pipefail.
