@@ -32,7 +32,7 @@ const ids = searchIds(idPrefix);
       <div data-search-panel data-mode="inline" data-id-prefix={idPrefix} data-copy={copy} class="relative print:hidden">
         <SearchField idPrefix={idPrefix} inline />
         <p id={ids.live} data-search-live role="status" aria-live="polite" class="sr-only" />
-        <div id={ids.panel} data-search-popover hidden class="search-panel-card absolute inset-x-0 top-full z-30 mt-2 max-h-[min(28rem,calc(100dvh-14rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5">
+        <div id={ids.panel} data-search-popover hidden class="search-panel-card absolute inset-x-0 top-full z-30 mt-2 max-h-[min(var(--search-popover-max,28rem),calc(100dvh-14rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5">
           <SearchBody idPrefix={idPrefix} />
         </div>
       </div>
