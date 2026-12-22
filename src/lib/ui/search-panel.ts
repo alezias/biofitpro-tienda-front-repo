@@ -25,13 +25,6 @@ import {
 import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
 import { fill } from '../text';
-import { POPOVER_MIN_PX, popoverMaxHeight } from './search-popover-cap';
-
-/** The custom property the inline popover reads as its height cap (see SearchBox.astro). */
-const POPOVER_CAP_PROPERTY = '--search-popover-max';
-
-/** The popover's maximum height in rem, the same as its CSS cap on a large screen. */
-const POPOVER_MAX_REM = 28;
 
 /** The copy the panel script needs, written by the component into a data attribute. */
 export interface SearchPanelCopy {
@@ -516,42 +509,6 @@ function closeOnLeave(
 }
 
 /**
- * Caps the inline popover to the area the visitor can see, while it is open. The cap is recomputed
- * from the visual viewport on its `resize` and `scroll` events, at most once a frame, by one listener
- * for both. Without `visualViewport` the popover keeps its CSS cap. Returns the function that stops
- * the listener and removes the cap.
- */
-function fitPopover(bar: HTMLElement, popover: HTMLElement): () => void {
-  const visual = window.visualViewport;
-  if (!visual) return () => {};
-  const rootPx =
-    parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const limits = { minPx: POPOVER_MIN_PX, maxPx: POPOVER_MAX_REM * rootPx };
-  let frame = 0;
-  const applyCap = (): void => {
-    frame = 0;
-    const cap = popoverMaxHeight(
-      { offsetTop: visual.offsetTop, height: visual.height },
-      bar.getBoundingClientRect().bottom,
-      limits,
-    );
-    popover.style.setProperty(POPOVER_CAP_PROPERTY, `${cap}px`);
-  };
-  const schedule = (): void => {
-    if (frame === 0) frame = requestAnimationFrame(applyCap);
-  };
-  visual.addEventListener('resize', schedule);
-  visual.addEventListener('scroll', schedule);
-  applyCap();
-  return () => {
-    visual.removeEventListener('resize', schedule);
-    visual.removeEventListener('scroll', schedule);
-    if (frame !== 0) cancelAnimationFrame(frame);
-    popover.style.removeProperty(POPOVER_CAP_PROPERTY);
-  };
-}
-
-/**
  * The search field with its results: the ARIA combobox over a listbox, the keys, the rows, the
  * hints, the live region and the way to the full results. It does not decide where it is shown:
  * `attachDisclosure` puts a toggle button on a `dropdown` box, and an `inline` box opens and closes
@@ -595,7 +552,6 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
   let announceTimer: ReturnType<typeof setTimeout> | undefined;
   let opened = false;
   let refocusing = false;
-  let stopFit: (() => void) | undefined;
 
   const notify = (restoreFocus: boolean): void => {
     for (const listener of listeners) listener({ open: opened, restoreFocus });
@@ -672,7 +628,6 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     if (opened) return;
     opened = true;
     surface.hidden = false;
-    if (inline) stopFit = fitPopover(root, surface);
     notify(false);
     void ensureIndex();
     render();
@@ -683,8 +638,6 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     if (!opened) return;
     opened = false;
     surface.hidden = true;
-    stopFit?.();
-    stopFit = undefined;
     clearTimeout(announceTimer);
     live.textContent = '';
     notify(restoreFocus);
@@ -796,7 +749,6 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     },
     destroy: () => {
       stop.abort();
-      stopFit?.();
       listeners.clear();
       clearTimeout(announceTimer);
       reporter.cancel();
