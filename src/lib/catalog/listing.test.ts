@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   comboProducts,
+  firstCategories,
   handlesFromDetail,
   isSortMode,
   itemsByHandles,
@@ -334,5 +335,45 @@ describe('resultCountText', () => {
         { shown: 1, total: 2 },
       ),
     ).toBe('1 $& {n} 2');
+  });
+});
+
+describe('firstCategories', () => {
+  const collection = (handle: string) => ({ handle });
+
+  it('takes the first categories in catalog order', () => {
+    const collections = ['a', 'b', 'c', 'd', 'e'].map(collection);
+    expect(firstCategories(collections, 4).map((c) => c.handle)).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+    ]);
+  });
+
+  it('leaves the frontpage collection out, and does not count it', () => {
+    const collections = ['frontpage', 'a', 'b', 'c', 'd', 'e'].map(collection);
+    expect(firstCategories(collections, 4).map((c) => c.handle)).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+    ]);
+  });
+
+  it('gives every category when there are fewer than the count', () => {
+    const collections = ['frontpage', 'a', 'b'].map(collection);
+    expect(firstCategories(collections, 4).map((c) => c.handle)).toEqual([
+      'a',
+      'b',
+    ]);
+  });
+
+  it('keeps a category whose handle only looks like the frontpage one', () => {
+    const collections = ['Frontpage', 'frontpage-2'].map(collection);
+    expect(firstCategories(collections, 4).map((c) => c.handle)).toEqual([
+      'Frontpage',
+      'frontpage-2',
+    ]);
   });
 });

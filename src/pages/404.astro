@@ -4,6 +4,7 @@ import CategoryChips from '../components/shop/CategoryChips.astro';
 import SearchBox from '../components/site/SearchBox.astro';
 import Layout from '../layouts/Layout.astro';
 import { commerce } from '../lib/commerce';
+import { firstCategories } from '../lib/catalog/listing';
 import { getPage } from '../lib/pages';
 import { assertCatalogLinks } from '../lib/pages/catalog-links';
 import { fillStore, getStoreValues } from '../lib/settings';
@@ -20,8 +21,7 @@ assertCatalogLinks(
   },
   'src/content/pages/not-found.yaml',
 );
-// The first four categories in catalog order, the home page's frontpage collection left out.
-const categories = collections.filter((c) => c.handle !== 'frontpage').slice(0, 4);
+const categories = firstCategories(collections, 4);
 ---
 
 <Layout motion="rich" noindex title={fillStore(T.meta.title ?? '', values)}>

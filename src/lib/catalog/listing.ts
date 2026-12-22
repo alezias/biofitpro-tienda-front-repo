@@ -157,3 +157,19 @@ export function resultCountText(
     total: state.total,
   });
 }
+
+/** The handle of the collection the home page is built on. It is not a category to offer on a page. */
+const FRONTPAGE_HANDLE = 'frontpage';
+
+/**
+ * The first `count` categories, in catalog order, leaving out the frontpage collection. The 404 page
+ * offers these, so a visitor who mistyped an address can pick a category.
+ */
+export function firstCategories<T extends HandleItem>(
+  collections: readonly T[],
+  count: number,
+): T[] {
+  return collections
+    .filter((collection) => collection.handle !== FRONTPAGE_HANDLE)
+    .slice(0, count);
+}
