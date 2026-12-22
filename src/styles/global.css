@@ -444,14 +444,14 @@ body.nav-open {
   }
 }
 
-/* Things arrive in blocks: a section's heading, then its whole grid, each growing from 80% of its size
+/* Things arrive in blocks: a section's heading, then its whole grid, each growing from 84% of its size
    with a light fade. The fade starts part way, so a waiting block is seen and the page never looks empty.
-   Every data-grow block grows from the first paint, with no script and no pause; its number is its turn on
-   the first screen, on a curve that starts softly so the move is not spent while the page is still loading. src/lib/ui/grow.ts holds the blocks below the screen
+   Every data-grow block grows from the first paint, with no script and no pause. The first screen has two
+   beats on every page, data-grow="1" and then all the rest, on a curve that starts softly so the move is not spent while the page is still loading. src/lib/ui/grow.ts holds the blocks below the screen
    (data-grow-state) until they scroll in. */
 @media screen and (prefers-reduced-motion: no-preference) {
   :root {
-    --grow-scale: 0.8;
+    --grow-scale: 0.84;
     --grow-opacity: 0.35;
   }
   [data-grow] {
@@ -460,18 +460,12 @@ body.nav-open {
   [data-grow="1"] {
     --grow-delay: 0ms;
   }
-  [data-grow="3"] {
-    --grow-delay: 200ms;
-  }
-  [data-grow="4"] {
-    --grow-delay: 300ms;
-  }
   [data-grow]:not([data-grow-state]) {
-    animation: grow 900ms cubic-bezier(0.4, 0, 0.2, 1) var(--grow-delay)
+    animation: grow 720ms cubic-bezier(0.4, 0, 0.2, 1) var(--grow-delay)
       backwards;
   }
   [data-grow-state="growing"] {
-    animation: grow 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--grow-delay)
+    animation: grow 720ms cubic-bezier(0.22, 1, 0.36, 1) var(--grow-delay)
       backwards;
   }
   [data-grow-state="waiting"] {
@@ -487,7 +481,7 @@ body.nav-open {
 /* On a phone the buy bar has its own motion and stays still. From md up it arrives with the product's details. */
 @media screen and (width >= 48rem) and (prefers-reduced-motion: no-preference) {
   [data-product-bar] {
-    animation: grow 900ms cubic-bezier(0.4, 0, 0.2, 1) 300ms backwards;
+    animation: grow 720ms cubic-bezier(0.4, 0, 0.2, 1) 100ms backwards;
   }
 }
 @keyframes grow {
