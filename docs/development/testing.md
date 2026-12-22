@@ -57,6 +57,9 @@ A file can score well only through other files' tests and still have no direct t
 - A flaky test is a bug. Re-run once; a second failure is real. Never add a retry or a longer timeout without finding the cause.
 - **The browser suite (Playwright, Chromium only).** The specs are in `test/e2e/`, the config in `tooling/playwright.config.ts`. They run against the built site: `npm run build`, then `npm run test:e2e` (the config starts `astro preview` on port 4399). `npm run check -- --e2e` runs the fast gates, then both. Install the browser once per machine with `npx playwright install chromium`; without it the check step is skipped locally and fails on CI. Add a spec only for what only a real browser shows, a few tests per file, one file per page or behaviour.
 - Rules for these specs: locators by role and label, not by classes (an id is fine where an element has no role); expected texts, prices, the phone number and the product to use are read from the content and settings files through `test/e2e/support/content.ts`, never written as literals, so a CMS edit does not break a spec; no screenshot comparisons; no retries. The `test` from `test/e2e/support/fixtures.ts` aborts every request that leaves the preview server and records it, so a spec can never reach WhatsApp, an analytics service or a font host. A spec that presses an order button must assert the recorded `wa.me` address and never let it load. The fixture also fails a test that makes a request on a scheme that could open an app (`whatsapp:`, `intent:`, `tel:`).
+- **The phone project.** A second Playwright project, `mobile`, emulates a Pixel 7 (touch, mobile viewport rules, 390 × 664) and runs only the specs tagged `@mobile`; the desktop project skips them. Tag a describe block, `test.describe('… @mobile', …)`, and the whole block moves. Run only the phone specs with `npx playwright test -c tooling/playwright.config.ts --project=mobile`. A fake DOM cannot show what a phone's browser does (layout at 390 px, the back/forward cache, a sticky header), so this is where those checks live; keep it small, since every phone spec adds to the CI time. The specs are `phone-back`, `phone-cards`, `phone-buy-bar`, `phone-header` and `phone-first-screen`.
+  - **A real back/forward cache.** Playwright starts Chromium with the cache off, and its default headless shell never uses it. The mobile project drops the switch (`ignoreDefaultArgs`) and runs the full browser (`channel: 'chromium'`, installed by `playwright install chromium`). A spec that depends on a restored page first asserts that `pageshow` reported `persisted === true`, so it cannot pass on a page that loaded again. Go back with `history.back()` from the page, not `page.goBack()`, which waits for a new load.
+  - **A second build for the compact buy bar.** The shipped product page setting is `mobileBar: "labeled"`, and a built page cannot switch style. `tooling/e2e-compact-bar-site.ts` copies the sources into `reports/e2e/` (git-ignored), changes that one line in the copy, builds it and serves it on port 4398 (`test/e2e/support/sites.ts`); the Playwright config starts it beside the normal preview. A spec aims `baseURL` at it with `test.use({ baseURL: COMPACT_ORIGIN })`. It adds one extra site build to every run (about 15 s warm, up to a minute cold). The repository's own files are not touched.
 - Astro: render real `.astro` components through the container API (`experimental_AstroContainer`) instead of mocking the renderer. It can change in any Astro release, so keep its use in one helper.
 
 ## 8. Mutation testing (Stryker)
@@ -81,6 +84,38 @@ Stryker runs in CI, not in your task. See [ci-pipeline.md](ci-pipeline.md). The 
   - A brief names the targeted specs and whether mutation applies; if it does not, ask the Lead.
 - **Never wait with a fixed `sleep N`.** It overshoots, and the dead time adds up (one project measured 47 to 75 minutes of a 2 to 3 hour task). Start a long command in the background and wait for its exit notice; if you must poll, wait for an end marker with an overall timeout: `until grep -q '<end marker>' out.txt; do sleep 15; done`. Start the next independent job while it runs.
 - `node -e` and heredocs mangle `\n` and backslashes. Use the Edit or Write tools to change test files, and use absolute paths.
+
+## 10. Manual phone checks
+
+What the phone project cannot reproduce: a real on-screen keyboard, Safari's own back/forward cache, a screen with a notch or a gesture bar, and how motion feels. The owner runs this list on a real phone (an Android with Chrome, and an iPhone with Safari when one is at hand) against the staging site, before each release pull request. Never press the final send in WhatsApp: open the chat, read the prefilled text, go back.
+
+**Keyboard and the search bar**
+
+- [ ] Tienda, at the top of the page: tap the search field. The header stays whole (the logo is not cut off), the bar sits just under it, and at least two result rows show above the keyboard after typing "proteina". Repeat from five scroll positions.
+- [ ] The header's search button: the panel opens, the keyboard does not hide the field, and the results can be tapped.
+- [ ] Contacto: tap each field of the form. The field stays visible above the keyboard, and the page does not jump sideways.
+
+**Back and the cache**
+
+- [ ] Tienda → menu → Contacto → Back: Tienda comes back with the menu closed, and a tap on the page works. Android and iPhone.
+- [ ] Tienda → search a word → tap a result → Back: the results are closed, on the Tienda bar and on the header's panel.
+- [ ] Add a product, send the order (stop in WhatsApp), return to the browser: the cart still shows "Pedido enviado".
+
+**Screen edges**
+
+- [ ] A product page with the compact bar, and again with the labeled bar (flip `mobileBar` in the CMS and rebuild the preview): the bar sits above the home indicator, every button is easy to tap, and the last related product is not under the bar at the end of the page.
+- [ ] The cart drawer and the menu: nothing is cut off at the bottom or by a notch, in portrait and in landscape.
+
+**Motion**
+
+- [ ] Scroll Inicio, Tienda and a product page at a normal pace on a mid-range phone: the sections appear as they come into view, with no blank gap and no stutter.
+- [ ] With the phone's reduced-motion setting on: content shows at once, with no sliding.
+- [ ] The cart drawer, the menu and the product photo zoom open and close smoothly.
+
+**Things headless Chromium cannot show**
+
+- [ ] Contacto: the map shows a pin at the store's address, and "Cómo llegar" opens the route in the Maps app or the browser.
+- [ ] Every WhatsApp button (cart, product page, Contacto, ofertas) opens the chat with the right number and the prefilled text.
 
 ## Checklist for a new test file
 
