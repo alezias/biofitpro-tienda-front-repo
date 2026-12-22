@@ -713,24 +713,31 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     { signal },
   );
 
+  // The browser opens a followed link itself, so these listeners only close the popover and never
+  // prevent the default. A middle click sends `auxclick` with button 1 and no `click`; a click with
+  // Ctrl or Meta sends `click`. A right click (button 2) only opens the menu, so it keeps the popover.
+  const chooseResult = (event: MouseEvent): void => {
+    if (event.target instanceof Element && event.target.closest('a') !== null) {
+      close(false);
+    }
+  };
+  const chooseAll = (): void => {
+    reporter.flush();
+    close(false);
+  };
+  list.addEventListener('click', chooseResult, { signal });
   list.addEventListener(
-    'click',
+    'auxclick',
     (event) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest('a') !== null
-      ) {
-        close(false);
-      }
+      if (event.button === 1) chooseResult(event);
     },
     { signal },
   );
-
+  viewAll.addEventListener('click', chooseAll, { signal });
   viewAll.addEventListener(
-    'click',
-    () => {
-      reporter.flush();
-      close(false);
+    'auxclick',
+    (event) => {
+      if (event.button === 1) chooseAll();
     },
     { signal },
   );

@@ -1425,6 +1425,82 @@ describe.each(['inline', 'header'] as const)(
       expect(f.input.getAttribute('aria-expanded')).toBe('false');
     });
 
+    const linkIn = (root: HTMLElement, selector: string): HTMLAnchorElement => {
+      const found = root.querySelector<HTMLAnchorElement>(selector);
+      if (found === null) throw new Error(`missing ${selector}`);
+      return found;
+    };
+
+    it('after a middle click on a result, which the browser opens in a background tab', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      const event = new MouseEvent('auxclick', {
+        button: 1,
+        bubbles: true,
+        cancelable: true,
+      });
+      linkIn(f.root, '[role="option"] a').dispatchEvent(event);
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+      expect(event.defaultPrevented).toBe(false);
+      expect(f.navigate).not.toHaveBeenCalled();
+    });
+
+    it('after a middle click on the link to all the results, which the browser opens', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      const event = new MouseEvent('auxclick', {
+        button: 1,
+        bubbles: true,
+        cancelable: true,
+      });
+      linkIn(f.root, '[data-search-view-all]').dispatchEvent(event);
+      expect(f.box.isOpen()).toBe(false);
+      expect(f.input.getAttribute('aria-expanded')).toBe('false');
+      expect(event.defaultPrevented).toBe(false);
+      expect(f.navigate).not.toHaveBeenCalled();
+    });
+
+    it.each(['ctrlKey', 'metaKey'] as const)(
+      'after a click with %s on a result, which the browser opens',
+      async (modifier) => {
+        const f = await open();
+        typeInto(f.input, 'whey');
+        await settle();
+        const init: MouseEventInit = {
+          bubbles: true,
+          cancelable: true,
+          [modifier]: true,
+        };
+        const event = new MouseEvent('click', init);
+        linkIn(f.root, '[role="option"] a').dispatchEvent(event);
+        expect(f.box.isOpen()).toBe(false);
+        expect(f.input.getAttribute('aria-expanded')).toBe('false');
+        expect(event.defaultPrevented).toBe(false);
+        expect(f.navigate).not.toHaveBeenCalled();
+      },
+    );
+
+    it('keeps the popover open on a right click, which only opens the menu', async () => {
+      const f = await open();
+      typeInto(f.input, 'whey');
+      await settle();
+      for (const selector of ['[role="option"] a', '[data-search-view-all]']) {
+        const event = new MouseEvent('auxclick', {
+          button: 2,
+          bubbles: true,
+          cancelable: true,
+        });
+        linkIn(f.root, selector).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(f.box.isOpen()).toBe(true);
+      expect(f.input.getAttribute('aria-expanded')).toBe('true');
+      expect(f.navigate).not.toHaveBeenCalled();
+    });
+
     it('after the page is left for the back/forward cache', async () => {
       const f = await open();
       typeInto(f.input, 'whey');
