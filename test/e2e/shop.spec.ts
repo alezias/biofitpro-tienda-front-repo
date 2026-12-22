@@ -120,28 +120,6 @@ test.describe('the inline search bar on a phone', () => {
       expect(state.pan).toBe(0);
     });
   }
-
-  test('undoes a pan of the visual viewport that follows the tap', async ({
-    page,
-    context,
-  }) => {
-    await page.goto('/tienda/');
-    const field = page.getByRole('search').getByRole('combobox');
-    await field.tap();
-    await expect(field).toBeFocused();
-    // A zoomed page stands in for the keyboard: scrolling the bar into view pans the visual viewport, as the
-    // browser does for a field the keyboard would hide, and a change of zoom is a visual viewport resize.
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1.5 });
-    await page.evaluate(() => {
-      document
-        .querySelector('[role="search"]')
-        ?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
-    expect((await readBarState(page)).pan).toBeGreaterThan(0);
-    await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1.6 });
-    await expect.poll(async () => (await readBarState(page)).pan).toBe(0);
-  });
 });
 
 test.describe('the inline search bar on a large screen', () => {

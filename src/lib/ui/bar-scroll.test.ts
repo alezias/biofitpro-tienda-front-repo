@@ -165,6 +165,38 @@ describe('scrollBarUnderHeader', () => {
     });
   });
 
+  it('leaves a panned visual viewport alone from xl up', () => {
+    const bar = boxAt(184, 48);
+    const header = boxAt(0, HEADER_HEIGHT);
+    const visual = new EventTarget();
+    const add = vi.spyOn(visual, 'addEventListener');
+    const env = envWith({
+      visual,
+      viewportWidth: () => 1366,
+      panOffset: () => 72,
+    });
+    scrollBarUnderHeader(bar, header, env);
+    visual.dispatchEvent(new Event('resize'));
+    expect(add).not.toHaveBeenCalled();
+    expect(header.scrollIntoView).not.toHaveBeenCalled();
+    expect(env.scrollBy).not.toHaveBeenCalled();
+  });
+
+  it('leaves a panned visual viewport alone when the window grows to xl while focused', () => {
+    const bar = boxAt(73, 48);
+    const header = boxAt(0, HEADER_HEIGHT);
+    const visual = new EventTarget();
+    let width = 390;
+    scrollBarUnderHeader(
+      bar,
+      header,
+      envWith({ visual, viewportWidth: () => width, panOffset: () => 72 }),
+    );
+    width = 1366;
+    visual.dispatchEvent(new Event('resize'));
+    expect(header.scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it('drops its listener at the first resize after focus has gone', () => {
     const bar = boxAt(73, 48);
     const header = boxAt(0, HEADER_HEIGHT);

@@ -60,7 +60,8 @@ const listeners = new WeakMap<HTMLElement, () => void>();
  * the header, at once. Then, on each resize of the visual viewport while the field has focus (the keyboard
  * opening), if the visual viewport is panned below the top of the page, it scrolls the header into view,
  * which undoes the pan, and places the bar again. Scrolling the window alone does not undo the pan, and
- * scrolling the bar into view again does not either. The listener goes at the first resize after the field
+ * scrolling the bar into view again does not either. From xl up there is no listener, and the pan is left
+ * alone. The listener goes at the first resize after the field
  * loses focus.
  */
 export function scrollBarUnderHeader(
@@ -77,7 +78,7 @@ export function scrollBarUnderHeader(
   };
   place();
   const visual = env.visual;
-  if (visual === null) return;
+  if (visual === null || !isBelowXl(env.viewportWidth())) return;
   listeners.get(bar)?.();
   const stop = (): void => {
     visual.removeEventListener('resize', onResize);
@@ -88,7 +89,7 @@ export function scrollBarUnderHeader(
       stop();
       return;
     }
-    if (env.panOffset() <= 0) return;
+    if (!isBelowXl(env.viewportWidth()) || env.panOffset() <= 0) return;
     header.scrollIntoView({ block: 'start', behavior: 'instant' });
     place();
   };
