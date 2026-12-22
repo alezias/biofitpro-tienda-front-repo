@@ -63,7 +63,10 @@ function unitPriceHtml(line: CartLine, copy: CartCopy): string {
 
 /** The text under a line's name: the variant and the product's size, such as "Chocolate · 4 lb"; each part is left out when the line has none. */
 function variantText(line: CartLine): string {
-  return [variantLabel(line.variantTitle), line.size?.trim()]
+  return [
+    variantLabel(line.variantTitle),
+    typeof line.size === 'string' ? line.size.trim() : undefined,
+  ]
     .filter((part): part is string => Boolean(part))
     .join(' · ');
 }

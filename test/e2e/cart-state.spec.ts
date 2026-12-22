@@ -95,6 +95,20 @@ test('an empty cart shows the empty state instead of the bar, the totals and the
   await expect(drawer.locator('#cart-orders')).toBeHidden();
 });
 
+test('on a short screen the empty state keeps its button at full height and scrolls', async ({
+  page,
+}) => {
+  const drawer = cartDrawer(page);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto('/');
+  await cartButton(page).click();
+  await expectCartOpen(page);
+  const shop = drawer.getByRole('link', { name: cartCopy().emptyButtonLabel });
+  await shop.scrollIntoViewIfNeeded();
+  const box = await shop.boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+});
+
 test('the empty state switches with the lines, with no reload', async ({
   page,
 }) => {

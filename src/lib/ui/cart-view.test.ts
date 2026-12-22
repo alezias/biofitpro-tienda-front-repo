@@ -981,6 +981,13 @@ describe('lineHtml', () => {
     );
   });
 
+  it('ignores a size that is not text, such as one hand-edited into storage', () => {
+    const odd = { ...line('a', 19), size: 4 } as unknown as Parameters<
+      typeof lineHtml
+    >[0];
+    expect(lineHtml(odd, copy)).toContain('>Chocolate</p>');
+  });
+
   it('writes the size as text, never as markup', () => {
     const html = lineHtml({ ...line('a', 19), size: '<b>4 lb</b>' }, copy);
     expect(html).not.toContain('<b>');

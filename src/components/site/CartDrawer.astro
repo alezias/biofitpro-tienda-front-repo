@@ -67,21 +67,21 @@ const categories = (await commerce.listCollections())
 
   <div id="cart-lines" class="min-h-0 flex-1 overflow-y-auto px-6 pt-2"></div>
 
-  <div id="cart-empty" class="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-6 text-center" hidden>
+  <div id="cart-empty" class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-6 text-center [&>:first-child]:mt-auto [&>:last-child]:mb-auto" hidden>
     <span class="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
       <Icon name="cart" size={30} />
     </span>
-    <p class="mt-4 text-[20px] font-extrabold text-ink">{cart.emptyLine1}</p>
-    <p class="mt-1.5 text-[15px] text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>
+    <p class="mt-4 shrink-0 text-[20px] font-extrabold text-ink">{cart.emptyLine1}</p>
+    <p class="mt-1.5 shrink-0 text-[15px] text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>
     <a
       href={routes.shop()}
-      class="mt-5 flex h-[52px] w-full items-center justify-center rounded-pill bg-primary px-6 text-[15px] font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
+      class="mt-5 flex h-[52px] w-full shrink-0 items-center justify-center rounded-pill bg-primary px-6 text-[15px] font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
     >
       {cart.emptyButtonLabel}
     </a>
     {
       categories.length > 0 && (
-        <ul class="mt-5 flex flex-wrap justify-center gap-2">
+        <ul class="mt-5 flex shrink-0 flex-wrap justify-center gap-2">
           {categories.map((category) => (
             <li>
               <a
