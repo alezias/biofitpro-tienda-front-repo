@@ -135,6 +135,8 @@ export const whatsapp = (): WhatsAppSettings => {
  * WhatsApp settings' own number (empty when they name none). A spec compares the order link with these, so
  * it does not agree with a broken resolver.
  */
+export const storeHours = (): string =>
+  readYaml<{ hours: string }>(join(CONTENT, 'settings', 'store.yaml')).hours;
 export const storePhone = (): string =>
   readYaml<{ phone: string }>(join(CONTENT, 'settings', 'store.yaml')).phone;
 export const ownWhatsAppPhone = (): string =>
@@ -153,6 +155,11 @@ export const storeLocation = (): { lat: number; lng: number } | undefined =>
 export const storeMapEmbedFallback = (): string =>
   readYaml<{ mapEmbedUrl: string }>(join(CONTENT, 'settings', 'store.yaml'))
     .mapEmbedUrl;
+/** The text a card shows in its brand line when the product has no brand ("{store}" unless the settings say otherwise). */
+export const brandFallback = (): string =>
+  readYaml<{ brandFallback?: string }>(
+    join(CONTENT, 'settings', 'product-card.yaml'),
+  ).brandFallback ?? '';
 export const headerCopy = (): HeaderCopy =>
   readYaml(join(CONTENT, 'settings', 'header.yaml'));
 export const searchCopy = (): SearchCopy =>
