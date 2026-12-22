@@ -104,7 +104,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
     <Heading class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
       <a href={routes.product(product.handle)} data-card-link data-astro-prefetch="hover" class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">{product.title}</a>
     </Heading>
-    {meta && <p class="mt-1 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
+    {meta && <p class="mt-1 line-clamp-2 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
     <div class="mt-auto flex flex-col items-stretch gap-2.5 pt-3 @[16rem]:flex-row @[16rem]:items-center @[16rem]:justify-between">
       <Price value={usd(product.price.amount)} fromLabel={priceIsFrom(product) ? T.fromLabel : undefined} />

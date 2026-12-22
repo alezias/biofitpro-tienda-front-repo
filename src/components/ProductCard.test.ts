@@ -204,6 +204,21 @@ describe('ProductCard action pill', () => {
   });
 });
 
+describe('ProductCard meta line', () => {
+  it('clamps the meta line of a combo to two lines, with its text in full in the markup', async () => {
+    const html = await render(
+      makeProduct({
+        isCombo: true,
+        size: '4 lb',
+        includes: ['Chupapanza', 'Seven-Lax', 'Bloom', 'Fibra'],
+      }),
+    );
+    expect(html).toContain(
+      '<p class="mt-1 line-clamp-2 text-[14px] font-medium leading-5 text-ink-muted">4 lb · Chupapanza · Seven-Lax · Bloom +1</p>',
+    );
+  });
+});
+
 describe('ProductCard photo', () => {
   it('is decorative next to the title link, and the cart line keeps the alt text', async () => {
     const html = await render(
