@@ -49,7 +49,11 @@ function idsOf(html: string): string[] {
   return [...html.matchAll(/ id="([^"]*)"/g)].map((m) => m[1] as string);
 }
 
-async function renderHeader(withBar: boolean, className?: string) {
+async function renderHeader(
+  withBar: boolean,
+  className?: string,
+  description?: string,
+) {
   const container = await AstroContainer.create();
   const bar = withBar
     ? await container.renderToString(SearchBox, {
@@ -61,32 +65,33 @@ async function renderHeader(withBar: boolean, className?: string) {
       title: 'Tienda',
       badge: 'Envío gratis desde $30',
       class: className,
+      description,
     },
     slots: bar === undefined ? {} : { search: bar },
   });
 }
 
 describe('CategoryHeader without a search bar', () => {
-  it('is the band in a one-column grid, with no row placement', async () => {
+  it('is the band in a one-column grid, with no search box', async () => {
     const html = await renderHeader(false, 'mt-5');
     expect(openingTag(html, /^<div/)).toBe(
       '<div class="grid grid-cols-1 gap-3 mt-5">',
     );
     expect(openingTag(html, /^<header/)).toBe(
-      '<header class="flex flex-col gap-5 rounded-card bg-primary px-6 py-7 text-on-primary sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-10">',
+      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-4">',
     );
     expect(html).not.toContain('data-search-panel');
   });
 });
 
 describe('CategoryHeader with the search bar in its slot', () => {
-  it('puts the band in the second row on a phone and the bar in the first', async () => {
+  it('puts the bar inside the band, full width below xl and 320 px wide from xl', async () => {
     const html = await renderHeader(true, 'mt-5');
     expect(openingTag(html, /^<header/)).toBe(
-      '<header class="flex flex-col gap-5 rounded-card bg-primary px-6 py-7 text-on-primary sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-10 col-start-1 row-start-2 xl:row-start-1 xl:pr-94">',
+      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-4">',
     );
-    expect(openingTag(html, /col-start-1 row-start-1/)).toBe(
-      '<div class="col-start-1 row-start-1 xl:mb-10 xl:mr-10 xl:w-80 xl:justify-self-end xl:self-end">',
+    expect(openingTag(html, /^<div class="w-full/)).toBe(
+      '<div class="w-full xl:w-80 xl:shrink-0">',
     );
   });
 
@@ -96,7 +101,7 @@ describe('CategoryHeader with the search bar in its slot', () => {
     expect(html.indexOf('Envío gratis desde $30')).toBeLessThan(
       html.indexOf('</header>'),
     );
-    expect(html.indexOf('</header>')).toBeLessThan(
+    expect(html.indexOf('</header>')).toBeGreaterThan(
       html.indexOf('data-search-panel'),
     );
     expect(openingTag(html, /^<div data-search-panel/)).toContain(
@@ -120,5 +125,22 @@ describe('CategoryHeader with the search bar in its slot', () => {
       'shop-search-listbox',
     ]);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('CategoryHeader description', () => {
+  it('sits below the band as one muted line clamped to two', async () => {
+    const html = await renderHeader(false, undefined, 'Suplementos originales');
+    expect(html.indexOf('</header>')).toBeLessThan(
+      html.indexOf('Suplementos originales'),
+    );
+    expect(openingTag(html, /^<p/)).toBe(
+      '<p class="line-clamp-2 max-w-[68ch] text-[15px] leading-6 text-ink-muted">',
+    );
+  });
+
+  it('is left out when the page has none', async () => {
+    const html = await renderHeader(false);
+    expect(html).not.toContain('line-clamp-2');
   });
 });

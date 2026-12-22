@@ -1,13 +1,14 @@
 ---
 /**
- * The title block of a listing page: the name of the category, the Tienda or the combos, its
- * description and the free-shipping badge. `headingLevel` sets the heading tag (1 on a page); the
- * block is a band of the primary color, with its text in the theme's on-primary color.
+ * The title block of a listing page: the name of the category, the Tienda or the combos and the
+ * free-shipping badge. `headingLevel` sets the heading tag (1 on a page); the block is a band of the
+ * primary color, with its text in the theme's on-primary color. The description is one muted line,
+ * clamped to two, below the band.
  *
- * The `search` slot takes the page's inline search bar. Below the `xl` width the bar is a row of its
- * own above the band. From `xl` it sits in the band's title row, on the right, 320 px wide, so the
- * band keeps its height and the longest titles still fit beside the badge. The band comes first in
- * the markup, so the title is read first and Tab reaches the bar before the chips.
+ * The `search` slot takes the page's inline search bar. Below the `xl` width it sits inside the band,
+ * under the title row, full width. From `xl` it sits in the band's title row, on the right, 320 px wide,
+ * so the band stays one row high. The band comes first in the markup, so the title is read first and
+ * Tab reaches the bar before the chips.
  */
 interface Props {
   title: string;
@@ -24,32 +25,27 @@ const hasSearch = Astro.slots.has('search');
 ---
 
 <div class:list={['grid grid-cols-1 gap-3', className]}>
-  <header
-    class:list={[
-      'flex flex-col gap-5 rounded-card bg-primary px-6 py-7 text-on-primary sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-10',
-      hasSearch && 'col-start-1 row-start-2 xl:row-start-1 xl:pr-94',
-    ]}
-  >
-    <div class="min-w-0">
-      <Heading class="font-heading text-[34px] font-medium italic leading-10 tracking-[-0.01em] break-words md:text-h1 md:leading-(--text-h1--line-height)">
+  <header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-4">
+    <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+      <Heading class="min-w-0 font-heading text-[28px] font-medium italic leading-9 tracking-[-0.01em] break-words md:text-h1 md:leading-(--text-h1--line-height)">
         {title}
       </Heading>
-      {description && <p class="mt-3 max-w-[52ch] text-[16px] leading-6 opacity-90">{description}</p>}
+      {
+        badge && (
+          <span class="inline-flex h-8 w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-surface-raised px-3 text-xs font-bold uppercase leading-4 tracking-[0.04em] text-ink">
+            <span aria-hidden="true" class="size-1.5 rounded-pill bg-offer" />
+            {badge}
+          </span>
+        )
+      }
     </div>
     {
-      badge && (
-        <span class="inline-flex h-8 w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-surface-raised px-3 text-xs font-bold uppercase leading-4 tracking-[0.04em] text-ink">
-          <span aria-hidden="true" class="size-1.5 rounded-pill bg-offer" />
-          {badge}
-        </span>
+      hasSearch && (
+        <div class="w-full xl:w-80 xl:shrink-0">
+          <slot name="search" />
+        </div>
       )
     }
   </header>
-  {
-    hasSearch && (
-      <div class="col-start-1 row-start-1 xl:mb-10 xl:mr-10 xl:w-80 xl:justify-self-end xl:self-end">
-        <slot name="search" />
-      </div>
-    )
-  }
+  {description && <p class="line-clamp-2 max-w-[68ch] text-[15px] leading-6 text-ink-muted">{description}</p>}
 </div>
