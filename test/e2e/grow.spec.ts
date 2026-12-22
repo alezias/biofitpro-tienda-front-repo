@@ -20,7 +20,7 @@ test.describe('things grow in @mobile', () => {
       page,
     }) => {
       await page.goto(path);
-      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.85, 2);
+      await expect.poll(() => drawnSize(page)).toBeCloseTo(0.9, 2);
       await page
         .locator('main article[data-handle]:visible')
         .last()
@@ -55,4 +55,14 @@ test.describe('every block of a page ends at full size @mobile', () => {
       }
     });
   }
+});
+
+test('on Tienda the search bar, the banner and the chips stay still @mobile', async ({
+  page,
+}) => {
+  await page.goto('/tienda/');
+  await expect(page.locator('main [data-grow]')).toHaveCount(2);
+  await expect(
+    page.locator('main [data-grow] :is([role="search"], h1, nav)'),
+  ).toHaveCount(0);
 });

@@ -132,6 +132,7 @@ const PHONE_ICON: Record<PhoneLayout, string> = {
       const compact = card.layout !== 'primary';
       return (
         <li
+          data-press={card.href ? 'card' : undefined}
           class:list={[
             'group relative flex flex-col rounded-card p-5 has-[a:focus-visible]:shadow-[var(--shadow-focus)]',
             card.highlight ? 'bg-whatsapp' : 'border border-line bg-surface-raised',

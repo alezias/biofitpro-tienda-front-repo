@@ -46,7 +46,7 @@ const ADD_CLASS =
           const cartLine = variant && JSON.stringify(productCartLine(order, variant, 1));
           const contents = comboContents(product.includes ?? [], T.counts.more);
           return (
-            <li class="group relative flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
+            <li data-press="card" class="group relative flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
               <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
                 {image?.source && (
                   <Image
