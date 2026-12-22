@@ -528,7 +528,7 @@ function fitPopover(bar: HTMLElement, popover: HTMLElement): () => void {
     parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const limits = { minPx: POPOVER_MIN_PX, maxPx: POPOVER_MAX_REM * rootPx };
   let frame = 0;
-  const fit = (): void => {
+  const applyCap = (): void => {
     frame = 0;
     const cap = popoverMaxHeight(
       { offsetTop: visual.offsetTop, height: visual.height },
@@ -538,11 +538,11 @@ function fitPopover(bar: HTMLElement, popover: HTMLElement): () => void {
     popover.style.setProperty(POPOVER_CAP_PROPERTY, `${cap}px`);
   };
   const schedule = (): void => {
-    if (frame === 0) frame = requestAnimationFrame(fit);
+    if (frame === 0) frame = requestAnimationFrame(applyCap);
   };
   visual.addEventListener('resize', schedule);
   visual.addEventListener('scroll', schedule);
-  fit();
+  applyCap();
   return () => {
     visual.removeEventListener('resize', schedule);
     visual.removeEventListener('scroll', schedule);
