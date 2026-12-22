@@ -77,10 +77,10 @@ describe('productSchema', () => {
     ).toBe(false);
   });
 
-  it('draws the labeled bar when the style is missing', () => {
+  it('draws the compact bar when the style is missing', () => {
     const file: Record<string, unknown> = { ...makeProduct() };
     delete file.mobileBar;
-    expect(productSchema().parse(file).mobileBar).toBe('labeled');
+    expect(productSchema().parse(file).mobileBar).toBe('compact');
   });
 
   it.each(['labeled', 'compact'])('accepts the %s bar', (mobileBar) => {

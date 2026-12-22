@@ -2,12 +2,9 @@
 // Run it with `npm run test:e2e`, or as the end-to-end step of `npm run check -- --e2e`. The setup and the rules are
 // in docs/development/testing.md, section 7. No retries: a flaky spec is a bug to fix, not to hide.
 import { defineConfig, devices } from '@playwright/test';
-import {
-  COMPACT_ORIGIN,
-  COMPACT_PORT,
-  LABELED_ORIGIN as ORIGIN,
-  LABELED_PORT as PORT,
-} from '../test/e2e/support/sites.ts';
+
+const PORT = 4399;
+const ORIGIN = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
   testDir: '../test/e2e',
@@ -47,21 +44,11 @@ export default defineConfig({
       },
     },
   ],
-  webServer: [
-    {
-      command: `npx astro preview --host 127.0.0.1 --port ${PORT}`,
-      cwd: '..',
-      url: ORIGIN,
-      reuseExistingServer: false,
-      timeout: 60_000,
-    },
-    {
-      command: `node tooling/e2e-compact-bar-site.ts ${COMPACT_PORT}`,
-      cwd: '..',
-      url: COMPACT_ORIGIN,
-      reuseExistingServer: false,
-      // A cold build of the copy: the images are processed again.
-      timeout: 240_000,
-    },
-  ],
+  webServer: {
+    command: `npx astro preview --host 127.0.0.1 --port ${PORT}`,
+    cwd: '..',
+    url: ORIGIN,
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
 });

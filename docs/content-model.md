@@ -318,7 +318,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `quantityIncrease` | text | Accessible name of the plus button of the quantity control, e.g. "Sumar uno". | Accesible: sumar |
 | `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
 | `orderWhatsapp` | text | Button that opens a WhatsApp chat with the order filled in. | Botón pedir por WhatsApp |
-| `mobileBar` | choice `labeled` or `compact` (default `labeled`) | Style of the fixed buy bar at the bottom of the phone screen. `labeled`: two rows with the written buttons. `compact`: one short row with the quantity, "Agregar al carrito" and a round WhatsApp button that shows only its icon (its accessible name is `orderWhatsapp`). Desktop is not affected. | Barra de compra en el móvil |
+| `mobileBar` | choice `labeled` or `compact` (default `compact`) | Style of the fixed buy bar at the bottom of the phone screen. `labeled`: two rows with the written buttons. `compact`: one short row with the quantity, "Agregar al carrito" and a round WhatsApp button that shows only its icon (its accessible name is `orderWhatsapp`), which grows into the labeled bar where the page reaches its place. Desktop is not affected. | Barra de compra en el móvil |
 | `freeShippingBadge` | text | Badge on the photo. `{threshold}` becomes the free-shipping amount. | Insignia de envío gratis |
 | `imageZoom` | yes/no (default yes) | Show the zoom button on the product photo. No: no button and no zoom script. Products without a photo never get it. | Zoom de la foto |
 | `zoomInLabel` | text | Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto". | Nombre: ampliar |

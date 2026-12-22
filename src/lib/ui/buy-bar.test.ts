@@ -23,7 +23,7 @@ const BAR_HTML = `
         <a><span data-bar-glyph><span data-bar-icon></span><span data-bar-label>Pedir</span></span></a>
       </div>
     </div>
-    <div data-bar-strip><span data-bar-marker></span></div>
+    <div data-bar-strip><span data-bar-marker="land"></span><span data-bar-marker="leave"></span></div>
   </div>`;
 
 function makeRoot(): HTMLElement {
@@ -70,7 +70,7 @@ function makeEnv(overrides: Partial<BuyBarEnv> = {}) {
       change();
       return Promise.resolve();
     },
-    watch: (_marker, callback) => {
+    watch: (_markers, callback) => {
       report = callback;
       return stop;
     },
@@ -124,7 +124,8 @@ describe('initBuyBar', () => {
 
   it('does nothing when a part of the bar is missing', () => {
     const root = makeRoot();
-    root.querySelector('[data-bar-marker]')?.remove();
+    for (const marker of root.querySelectorAll('[data-bar-marker]'))
+      marker.remove();
     const test = makeEnv();
     initBuyBar(root, test.env);
     test.report(true);
@@ -532,7 +533,7 @@ describe('initBuyBar with the real defaults', () => {
     };
   }
 
-  it('watches the marker with an IntersectionObserver and follows its latest entry', () => {
+  it('watches both markers with one IntersectionObserver: any one coming on screen settles the bar, any one leaving shrinks it', () => {
     const root = makeRoot();
     const observer = stubObserver();
     const moved: (MoveTiming | undefined)[] = [];
@@ -544,14 +545,20 @@ describe('initBuyBar with the real defaults', () => {
         return Promise.resolve();
       },
     });
-    expect(observer.observe).toHaveBeenCalledWith(
-      part(root, '[data-bar-marker]'),
-    );
-    // Two entries in one report: the later one counts.
-    observer.report(false, true);
-    expect(stateOf(root)).toBe('settled');
+    expect(observer.watched).toHaveLength(1);
+    expect(observer.observe.mock.calls).toEqual([
+      [part(root, '[data-bar-marker="land"]')],
+      [part(root, '[data-bar-marker="leave"]')],
+    ]);
+    // The first report has both markers, and one of them is on screen.
     observer.report(true, false);
+    expect(stateOf(root)).toBe('settled');
     expect(moved[0]).toBeUndefined();
+    // Later reports have only the marker that changed.
+    observer.report(false);
+    expect(stateOf(root)).toBe('stuck');
+    observer.report(true);
+    expect(stateOf(root)).toBe('settled');
     stop();
     expect(observer.disconnect).toHaveBeenCalledTimes(1);
   });

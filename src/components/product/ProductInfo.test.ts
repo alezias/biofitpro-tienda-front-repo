@@ -157,7 +157,11 @@ describe('ProductInfo mobile bar style', () => {
     const strip = doc.querySelector('[data-bar-strip]');
     expect(strip?.previousElementSibling).toBe(bar);
     expect(strip?.getAttribute('aria-hidden')).toBe('true');
-    expect(strip?.querySelectorAll('[data-bar-marker]').length).toBe(1);
+    expect(
+      [...(strip?.querySelectorAll('[data-bar-marker]') ?? [])].map((marker) =>
+        marker.getAttribute('data-bar-marker'),
+      ),
+    ).toEqual(['land', 'leave']);
   });
 
   it('keeps the name on the compact WhatsApp link and draws its icon and label as separate parts', async () => {

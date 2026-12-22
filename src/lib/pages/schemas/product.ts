@@ -110,7 +110,7 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Button that opens a WhatsApp chat with the order filled in, e.g. "Pedir por WhatsApp".',
     }),
-    mobileBar: t(z.enum(MOBILE_BARS).default('labeled'), {
+    mobileBar: t(z.enum(MOBILE_BARS).default('compact'), {
       es: [
         'Barra de compra en el móvil',
         'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos, como hasta ahora) o compact (una sola fila baja: cantidad, "Agregar al carrito" y un botón redondo de WhatsApp solo con el ícono). En computadora no cambia nada.',
