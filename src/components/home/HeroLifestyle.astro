@@ -3,7 +3,9 @@
  * Top banner of the home page, the lifestyle variant: a full-width photo with the headline on its
  * calm left side. From the laptop width up a product card sits on the photo; on the phone the
  * photo is a band across the top, its face clear of any scrim, and the bottom of the band fades
- * into the dark ground where the copy starts. The card is hidden on the phone.
+ * into the dark ground where the copy starts. The card is hidden on the phone. The list leaves 64 px
+ * under each section; on the phone this hero gives back 36 px of it, so the next section starts 28 px
+ * below the hero, and its lead runs three lines at 15 px rather than four at 18 px.
  */
 import { Image } from 'astro:assets';
 import type { SectionProps } from '../../lib/pages/sections';
@@ -31,7 +33,7 @@ const productImage = product?.images[0];
 const productMeta = product && cardMeta(product, (await getSettings('product-card')).counts);
 ---
 
-<section id={copy.anchor} class="page-container scroll-mt-24 pt-4 md:pt-8 [--hero-band:200px]">
+<section id={copy.anchor} class="page-container scroll-mt-24 pt-4 md:pt-8 max-md:-mb-9 [--hero-band:200px]">
   <div class="relative isolate overflow-hidden rounded-[28px] bg-surface-inverse text-on-inverse">
     {
       photo && copy.image && (
@@ -59,13 +61,14 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
     />
 
     <div class="motion-hero-copy relative flex flex-col justify-end gap-3 px-6 pb-6 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+      {/* On phones the lead is 15 px on 22 px, so the copy runs three lines under the headline. */}
       <SectionHeading
         level="h1"
         inverse
         eyebrow={copy.eyebrow}
         title={copy.headline}
         lead={copy.lead}
-        class="max-w-[560px]"
+        class="max-w-[560px] max-md:[&_p:last-child]:text-[15px] max-md:[&_p:last-child]:leading-[22px]"
       />
       <div class="flex flex-wrap gap-2 md:gap-3">
         {/* The phone uses the md button size so both buttons fit above the fold; md and up keep lg. */}
