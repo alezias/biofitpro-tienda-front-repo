@@ -282,7 +282,8 @@ body.nav-open {
    src/lib/ui/buy-bar.ts. "stuck" is one 48 px row stuck to the bottom of the screen with a round
    WhatsApp button; "settled" is the labeled bar, in the page, with the WhatsApp button on its own row.
    The bar and the empty strip after it always add up to the labeled bar's height, so the switch moves
-   nothing below it, and the marker sits where the stuck row lands (a 1 px element the script watches).
+   nothing below it. The strip holds two 1 px markers the script watches: where the stuck row lands, and a
+   little under the labeled bar, where the way back to the row starts.
    Without scripting the bar keeps the labeled layout its classes give it. */
 @media (width < 48rem) and (scripting: enabled) {
   [data-product-order] {
@@ -332,9 +333,11 @@ body.nav-open {
     position: absolute;
     visibility: hidden;
   }
-  /* Settled, the bar is part of the page: it does not stick and its frosted background is gone. */
+  /* Settled, the frosted background is gone. The bar still sticks to the bottom of the screen, so its buttons
+     never leave it before the bar is compact again; the page's own color keeps what is behind it from showing
+     between them then, and in its own place it cannot be told from the page. */
   [data-product-bar="compact"][data-bar-state="settled"] {
-    position: relative;
+    background-color: var(--color-surface);
   }
   [data-product-bar="compact"][data-bar-state="settled"] [data-bar-backdrop] {
     opacity: 0;
@@ -363,9 +366,15 @@ body.nav-open {
   [data-bar-marker] {
     position: absolute;
     left: 0;
-    bottom: var(--buy-bar-strip);
     width: 1px;
     height: 1px;
+  }
+  /* Both are measured from the foot of the strip, which is the same place in the two layouts. */
+  [data-bar-marker="land"] {
+    bottom: var(--buy-bar-strip);
+  }
+  [data-bar-marker="leave"] {
+    bottom: calc(var(--spacing) * -4);
   }
 }
 

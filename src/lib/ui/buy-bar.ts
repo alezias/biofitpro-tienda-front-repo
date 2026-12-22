@@ -5,10 +5,14 @@
  * back up reverses it. The stylesheet draws both layouts from `data-bar-state` on the bar ("stuck" or
  * "settled"); this script decides which one applies and moves the parts between them.
  *
- * The state comes from a 1 px marker that sits where the bar lands, watched with an IntersectionObserver.
- * The marker does not move when the layout switches (the bar and the strip under it always add up to the
- * same height), so the observer never feeds back into itself, and a scroll of one pixel at a time cannot
- * make the state flicker. It is never taken from the bar's own stuck state, which changes as the bar grows.
+ * The state comes from two 1 px markers under the bar, watched with one IntersectionObserver: the bar settles
+ * when either comes on screen and goes compact when either leaves it. The first sits where the stuck row lands,
+ * the second a little under the bottom of the labeled bar. So going down the page the bar grows as the row
+ * lands, and going back up it starts to shrink while the whole labeled bar is still on screen. The labeled
+ * bar also sticks to the bottom of the screen, so a fast flick or a late report cannot carry its buttons under
+ * the edge before the move. The markers do not move when the layout switches (the bar and the strip under it
+ * always add up to the same height), so the observer never feeds back into itself. The state is never taken
+ * from the bar's own stuck state, which changes as the bar grows.
  * The first report sets the state at once; later ones are animated, except for a visitor who asked for
  * reduced motion and on a screen that is not a phone, where the layout just switches.
  */
@@ -74,10 +78,13 @@ export interface BuyBarEnv {
   /** Switches the layout and moves the parts to their new boxes. */
   move: typeof moveLayout;
   /**
-   * Calls `report` with whether the marker is on the screen: once when it starts to be watched, then at each
-   * change. Returns a function that stops watching.
+   * Calls `report` once when the markers start to be watched, with whether any is on the screen, then when one
+   * changes, with whether it came onto the screen. Returns a function that stops watching.
    */
-  watch: (marker: Element, report: (near: boolean) => void) => () => void;
+  watch: (
+    markers: readonly Element[],
+    report: (near: boolean) => void,
+  ) => () => void;
   /** Whether the browser applies the compact layouts (the stylesheet gates them on scripting being enabled). */
   scripting: () => boolean;
   /** Whether the screen is a phone (below md). */
@@ -92,30 +99,31 @@ function matches(query: string): boolean {
   );
 }
 
-/** The real watcher: an IntersectionObserver on the marker. Without one the bar stays the compact row. */
-function watchMarker(
-  marker: Element,
+/** The real watcher: one IntersectionObserver on the markers. Without one the bar stays the compact row. */
+function watchMarkers(
+  markers: readonly Element[],
   report: (near: boolean) => void,
 ): () => void {
   if (typeof IntersectionObserver !== 'function') return () => undefined;
   const observer = new IntersectionObserver((entries) => {
-    const latest = entries.at(-1);
-    if (latest) report(latest.isIntersecting);
+    // The first report has every marker; a later one has only those that changed, all the same way.
+    if (entries.length > 0)
+      report(entries.some((entry) => entry.isIntersecting));
   });
-  observer.observe(marker);
+  for (const marker of markers) observer.observe(marker);
   return () => observer.disconnect();
 }
 
 const REAL: BuyBarEnv = {
   fade: (element, keyframes, timing) => animate(element, keyframes, timing),
   move: moveLayout,
-  watch: watchMarker,
+  watch: watchMarkers,
   scripting: () => matches(SCRIPTING_QUERY),
   phone: () => matches(PHONE_QUERY),
   reducedMotion: () => matches(REDUCED_MOTION_QUERY),
 };
 
-/** The state a marker report asks for: the bar settles when its marker is on the screen. */
+/** The state a marker report asks for: the bar settles when a marker is on the screen. */
 export function stateFor(markerOnScreen: boolean): BarState {
   return markerOnScreen ? 'settled' : 'stuck';
 }
@@ -134,10 +142,11 @@ export function initBuyBar(
   overrides: Partial<BuyBarEnv> = {},
 ): () => void {
   const bar = root.querySelector<HTMLElement>('[data-product-bar="compact"]');
-  const marker = root.querySelector<HTMLElement>('[data-bar-marker]');
+  const markers = [...root.querySelectorAll<HTMLElement>('[data-bar-marker]')];
   const backdrop = bar?.querySelector<HTMLElement>('[data-bar-backdrop]');
   const label = bar?.querySelector<HTMLElement>('[data-bar-label]');
-  if (!bar || !marker || !backdrop || !label) return () => undefined;
+  if (!bar || markers.length === 0 || !backdrop || !label)
+    return () => undefined;
   const env: BuyBarEnv = { ...REAL, ...overrides };
   if (!env.scripting()) return () => undefined;
   const parts = [
@@ -242,7 +251,7 @@ export function initBuyBar(
     else collapse(turn);
   };
 
-  const stop = env.watch(marker, (onScreen) => {
+  const stop = env.watch(markers, (onScreen) => {
     // The first report sets the state with no move: `seen` is still false while it is handled.
     request(stateFor(onScreen));
     seen = true;

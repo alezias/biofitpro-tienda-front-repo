@@ -20,7 +20,6 @@ import {
   storeValues,
 } from './support/content';
 import { expect, test } from './support/fixtures';
-import { BAR_STYLES } from './support/sites';
 
 /** The parts that belong to a cart with lines: the free-shipping bar, the totals and the send button. */
 const linePartIds = ['cart-shipping', 'cart-totals', 'cart-checkout'];
@@ -110,57 +109,50 @@ test('on a short screen the empty state keeps its button at full height and scro
   expect(box?.height).toBeGreaterThanOrEqual(44);
 });
 
-for (const { style, origin } of BAR_STYLES)
-  test.describe(`with the ${style} buy bar`, () => {
-    test.use({ baseURL: origin });
+test('the empty state switches with the lines, with no reload', async ({
+  page,
+}) => {
+  const cart = cartCopy();
+  const drawer = cartDrawer(page);
+  const product = productWithFlavours();
+  const variant = product.variants[0];
+  if (!variant) throw new Error('The product has no variant');
 
-    test('the empty state switches with the lines, with no reload', async ({
-      page,
-    }) => {
-      const cart = cartCopy();
-      const drawer = cartDrawer(page);
-      const product = productWithFlavours();
-      const variant = product.variants[0];
-      if (!variant) throw new Error('The product has no variant');
+  await addProduct(page, product, variant, 0);
+  await expect(drawer.locator('#cart-empty')).toBeHidden();
+  for (const id of linePartIds)
+    await expect(drawer.locator(`#${id}`)).toBeVisible();
+  await expect(clearButton(page)).toBeVisible();
 
-      await addProduct(page, product, variant, 0);
-      await expect(drawer.locator('#cart-empty')).toBeHidden();
-      for (const id of linePartIds)
-        await expect(drawer.locator(`#${id}`)).toBeVisible();
-      await expect(clearButton(page)).toBeVisible();
-
-      // The last line goes: the empty state shows on the same page load.
-      const marker = await page.evaluate(() => {
-        const mark = String(Math.random());
-        (window as unknown as { loadMark: string }).loadMark = mark;
-        return mark;
-      });
-      await drawer
-        .getByRole('button', {
-          name: fill(cart.ariaRemove, { title: product.title }),
-        })
-        .click();
-      await expect(drawer.locator('#cart-empty')).toBeVisible();
-      for (const id of linePartIds)
-        await expect(drawer.locator(`#${id}`)).toBeHidden();
-      await expect(clearButtonElement(page)).toBeHidden();
-
-      // A line is added again from the page behind the drawer: the lines come back.
-      await drawer.getByRole('button', { name: cart.ariaClose }).click();
-      await page
-        .getByRole('button', { name: productPageCopy().addToCart })
-        .click();
-      await expectCartOpen(page);
-      await expect(drawer.locator('#cart-empty')).toBeHidden();
-      for (const id of linePartIds)
-        await expect(drawer.locator(`#${id}`)).toBeVisible();
-      expect(
-        await page.evaluate(
-          () => (window as unknown as { loadMark?: string }).loadMark,
-        ),
-      ).toBe(marker);
-    });
+  // The last line goes: the empty state shows on the same page load.
+  const marker = await page.evaluate(() => {
+    const mark = String(Math.random());
+    (window as unknown as { loadMark: string }).loadMark = mark;
+    return mark;
   });
+  await drawer
+    .getByRole('button', {
+      name: fill(cart.ariaRemove, { title: product.title }),
+    })
+    .click();
+  await expect(drawer.locator('#cart-empty')).toBeVisible();
+  for (const id of linePartIds)
+    await expect(drawer.locator(`#${id}`)).toBeHidden();
+  await expect(clearButtonElement(page)).toBeHidden();
+
+  // A line is added again from the page behind the drawer: the lines come back.
+  await drawer.getByRole('button', { name: cart.ariaClose }).click();
+  await page.getByRole('button', { name: productPageCopy().addToCart }).click();
+  await expectCartOpen(page);
+  await expect(drawer.locator('#cart-empty')).toBeHidden();
+  for (const id of linePartIds)
+    await expect(drawer.locator(`#${id}`)).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { loadMark?: string }).loadMark,
+    ),
+  ).toBe(marker);
+});
 
 test('the order history is one collapsed row that opens, and stays in the empty state', async ({
   page,
@@ -189,53 +181,46 @@ test('the order history is one collapsed row that opens, and stays in the empty 
   await expect(drawer.locator('[data-order]')).toBeHidden();
 });
 
-for (const { style, origin } of BAR_STYLES)
-  test.describe(`with the ${style} buy bar`, () => {
-    test.use({ baseURL: origin });
+test('the lines survive a page change and a reload, and "Vaciar" empties them', async ({
+  page,
+}) => {
+  const cart = cartCopy();
+  const product = productWithFlavours();
+  const variant = product.variants[0];
+  if (!variant) throw new Error('The product has no variant');
+  const line = cartDrawer(page).locator(`[data-line="${variant.id}"]`);
 
-    test('the lines survive a page change and a reload, and "Vaciar" empties them', async ({
-      page,
-    }) => {
-      const cart = cartCopy();
-      const product = productWithFlavours();
-      const variant = product.variants[0];
-      if (!variant) throw new Error('The product has no variant');
-      const line = cartDrawer(page).locator(`[data-line="${variant.id}"]`);
+  await addProduct(page, product, variant, 0);
+  await expect(clearButton(page)).toBeVisible();
+  await expect(line).toContainText(product.title);
+  await cartDrawer(page).getByRole('button', { name: cart.ariaClose }).click();
+  await expect(cartButton(page)).toHaveText('1');
 
-      await addProduct(page, product, variant, 0);
-      await expect(clearButton(page)).toBeVisible();
-      await expect(line).toContainText(product.title);
-      await cartDrawer(page)
-        .getByRole('button', { name: cart.ariaClose })
-        .click();
-      await expect(cartButton(page)).toHaveText('1');
+  // Another page: the count and the line are still there.
+  await page
+    .getByRole('banner')
+    .getByRole('link', { name: headerCopy().nav.contact })
+    .click();
+  await expect(page).toHaveURL(/\/contacto\/$/);
+  await expect(cartButton(page)).toHaveText('1');
+  await cartButton(page).click();
+  await expectCartOpen(page);
+  await expect(line).toContainText(product.title);
 
-      // Another page: the count and the line are still there.
-      await page
-        .getByRole('banner')
-        .getByRole('link', { name: headerCopy().nav.contact })
-        .click();
-      await expect(page).toHaveURL(/\/contacto\/$/);
-      await expect(cartButton(page)).toHaveText('1');
-      await cartButton(page).click();
-      await expectCartOpen(page);
-      await expect(line).toContainText(product.title);
+  // A reload: the same.
+  await page.reload();
+  await expect(cartButton(page)).toHaveText('1');
+  await cartButton(page).click();
+  await expectCartOpen(page);
+  await expect(line).toContainText(product.title);
+  await expect(clearButton(page)).toBeVisible();
 
-      // A reload: the same.
-      await page.reload();
-      await expect(cartButton(page)).toHaveText('1');
-      await cartButton(page).click();
-      await expectCartOpen(page);
-      await expect(line).toContainText(product.title);
-      await expect(clearButton(page)).toBeVisible();
-
-      // "Vaciar" empties the cart, hides itself and moves focus to the close button.
-      await clearButton(page).click();
-      await expect(cartDrawer(page).getByText(cart.emptyLine1)).toBeVisible();
-      await expect(clearButtonElement(page)).toBeHidden();
-      await expect(
-        cartDrawer(page).getByRole('button', { name: cart.ariaClose }),
-      ).toBeFocused();
-      await expect(line).toHaveCount(0);
-    });
-  });
+  // "Vaciar" empties the cart, hides itself and moves focus to the close button.
+  await clearButton(page).click();
+  await expect(cartDrawer(page).getByText(cart.emptyLine1)).toBeVisible();
+  await expect(clearButtonElement(page)).toBeHidden();
+  await expect(
+    cartDrawer(page).getByRole('button', { name: cart.ariaClose }),
+  ).toBeFocused();
+  await expect(line).toHaveCount(0);
+});
