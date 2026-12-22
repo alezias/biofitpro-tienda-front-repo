@@ -20,15 +20,16 @@ They are in `@theme` in `src/styles/global.css` (Tailwind gets `ease-expo-out` a
 
 ## The moves
 
-The four signature moves are the unmask rise, the cascade, the photo settle and the pop; the follow is the rise's supporting line.
+The four signature moves are the unmask rise, the cascade, the photo settle and the pop.
 
 | Move | Attribute | What it does | Values |
 |---|---|---|---|
 | Unmask rise | `data-motion-move="rise"` | A heading rises into place while a clip opens from the top | `translateY(28px)` to none, `clip-path: inset(0 0 100% 0)` to `inset(0 0 0 0)`, opacity .001 to 1 over .75 s expo-out |
-| Follow | `data-motion-move="follow"` | The eyebrow, the lead or the link under a heading comes 90 ms later | `translateY(16px)` to none, opacity 0 to 1 over .6 s expo-out, 90 ms delay |
-| Cascade | `data-motion-move="cascade"` on the group | The direct children arrive in reading order | Each child `translateY(40px)` to none, opacity 0 to 1 over .65 s expo-out, 70 ms apart, at most 6 steps (cards beyond six share the last delay) |
+| Cascade | `data-motion-move="cascade"` on the group | The direct children arrive in reading order | Each child `translateY(40px)` to none, opacity 0 to 1 over .65 s expo-out, 70 ms apart, cut so a batch never waits over 100 ms in all (see "Cascades") |
 | Photo settle | `data-motion-photo` on the image inside a cascading card | The photo eases in from slightly larger | `scale(1.08)` to none over .9 s expo-out, with its card's delay |
 | Pop | `data-motion-move="pop"` | A badge or dot lands with a slight overshoot | `scale(.6)` to none, opacity 0 to 1 over .45 s `--ease-pop`, 150 ms delay |
+
+The supporting line of the unmask rise (the eyebrow, the lead or the link that follows a heading) is not a fifth move: it is the rise's own attribute, `data-motion-move="follow"`. It comes 90 ms after the heading with a 16 px rise (`translateY(16px)` to none, opacity 0 to 1 over .6 s expo-out). It triggers on its own, like the heading, at -8%.
 
 Notes for markup:
 
@@ -55,14 +56,17 @@ The page's largest image or text is never hidden: only `transform` moves on the 
 |---|---|---|
 | `rich` | Inicio (and, once moved, Nosotros, Contacto, 404) | All four moves |
 | `calm` (the default) | Product | The unmask rise and follow on headings and the cascade; no photo settle or pop |
-| `quick` | Tienda, categories, search | The cascade only: 24 px, .45 s quart-out, 40 ms apart, at most 4 steps |
+| `quick` | Tienda, categories, search | The cascade only: 24 px, .45 s quart-out, 40 ms apart, cut to a 100 ms batch |
 
 A move the page's intensity does not run is left alone: the element stays visible and still. A missing or unknown value counts as `calm`.
 
 ## Catch-up and what was jumped past
 
-- **Trigger.** An element reveals when its top is 8% inside the bottom of the screen (`TRIGGER_MARGIN`, `0px 0px -8% 0px`).
-- **Catch-up.** An element first seen with its top above the middle of the screen (a fast scroll, a jump) plays a shorter version: .3 s quart-out, half the distance, no stagger, no clip and no photo settle.
+- **Trigger.** A heading, a supporting line or a badge reveals when its top is 8% inside the bottom of the screen (`TRIGGER_MARGIN`, `0px 0px -8% 0px`), so the visitor sees its move begin.
+- **Cascades.** Each cascading card is observed on its own with no margin (`CARD_MARGIN`), so it starts as it enters; a tall card is never left blank while more of it scrolls into view. The cards that trigger in the same frame form one batch, whichever group they belong to, and stagger in reading order with a step of `min(70 ms, 100 ms / (n - 1))`, so a batch of `n` never waits more than 100 ms in all (`min(40 ms, 100 ms / (n - 1))` on a `quick` page). A batch of one has no delay. Cards that trigger in a later frame are a new batch.
+- **Catch-up.** An element first seen with its top above the middle of the screen (a jump) plays a shorter version: .3 s quart-out, half the distance, no stagger, no clip and no photo settle.
+- **Speed catch-up.** One passive scroll listener (`speed.ts`) keeps the last 100 ms of scroll positions; there is no work per frame. When a batch triggers while the page scrolled faster than 1000 px/s over those 100 ms, the whole batch plays the catch-up, with no stagger.
+- **Focus.** When focus lands inside an element that is still hidden (Tab into the offers form from the top of the page), that element and every hidden element before it are shown at once, with no animation. A field never holds focus while it is invisible.
 - **Jumped past.** When an element reveals, every earlier element in the document that is still waiting is shown at once, with no animation. This covers an anchor link such as `#preguntas` and a restored scroll position, where the browser never reports the elements the visitor skipped.
 - **Once only.** Each element reveals once. Nothing replays on the way back up.
 - **Clean-up.** When a move ends, the inline `opacity`, `transform` and `clip-path` it wrote are removed. A finished `clip-path` would crop the overhang of the italic headings and the descenders.
@@ -91,9 +95,11 @@ The module (`reveal.ts`, `presets.ts` and the parts of Motion they use: `animate
 ## Tests
 
 - `presets.test.ts`: every number of every move and intensity, the catch-up, and the stylesheet's tokens.
+- `speed.test.ts`: the scroll speed over the last 100 ms.
 - `prehide.test.ts`: the head script, its conditions and its 3 s timer.
-- `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade stagger, photos, intensities, the legacy attribute and the failure paths, with a fake `animate` and `inView`, plus one test with the real Motion functions.
+- `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade batches, the speed catch-up, focus, photos, intensities, the legacy attribute and the failure paths, with a fake `animate` and `inView`, plus one test with the real Motion functions.
 - `test/e2e/no-javascript.spec.ts`: with scripts off, nothing marked for a reveal is hidden.
+- `test/e2e/motion-focus.spec.ts`: Tab into the offers form from the top of Inicio, and the field is visible at once.
 
 ## Copy to another project
 

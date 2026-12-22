@@ -5,11 +5,14 @@
  * and the image inside a cascading card with data-motion-photo. The page's intensity is read from
  * main[data-motion]. The move values are in presets.ts, and docs/motion.md lists them.
  *
- * Each element reveals once, when its top is 8% inside the screen. One first seen high on the
- * screen (a fast scroll, an anchor jump) plays the short catch-up instead, and when an element
- * reveals, every earlier one still waiting is shown at once, so nothing the visitor jumped past
- * stays blank or replays. Finished elements lose the inline style the move set, so a clip never
- * crops an italic overhang afterwards.
+ * Each element reveals once. A heading, a line or a badge starts when its top is 8% inside the
+ * screen. A cascading card is observed on its own and starts as it enters, and the cards that
+ * trigger in the same frame stagger in reading order within 100 ms in all. One first seen high on
+ * the screen, or in a batch that triggers while the page scrolls faster than 1000 px/s, plays the
+ * short catch-up instead. When an element reveals, or takes focus, every earlier one still waiting
+ * is shown at once, so nothing the visitor jumped past stays blank or replays, and a hidden field
+ * never holds focus. Finished elements lose the inline style the move set, so a clip never crops
+ * an italic overhang afterwards.
  *
  * The markup ships visible. The inline head script (prehide.ts) sets MOTION_FLAG_CLASS on <html>, and the
  * stylesheet hides the marked elements while it is on. This module takes over: it writes each
@@ -23,12 +26,15 @@
 import { inView } from 'motion';
 import { animate } from 'motion/mini';
 import { MOTION_FLAG_CLASS } from './prehide';
+import { createScrollSpeed } from './speed';
 import {
   type Frames,
   type Intensity,
   type Move,
   type Plan,
+  CARD_MARGIN,
   CATCH_UP_LINE,
+  FAST_SCROLL_SPEED,
   TRIGGER_MARGIN,
   isIntensity,
   isMove,
@@ -59,7 +65,7 @@ export type AnimateFn = (
 export type InViewFn = (
   elements: Element[],
   onStart: (element: Element, entry: IntersectionObserverEntry) => void,
-  options: { margin: typeof TRIGGER_MARGIN },
+  options: { margin: typeof TRIGGER_MARGIN | typeof CARD_MARGIN },
 ) => VoidFunction;
 
 export interface MotionOptions {
@@ -73,6 +79,8 @@ export interface MotionOptions {
   printing?: boolean;
   /** The height of the screen, for the catch-up line. The window's inner height when omitted. */
   viewportHeight?: () => number;
+  /** The scroll speed in px/s over the last 100 ms. Measured from the window's scroll events when omitted. */
+  scrollSpeed?: () => number;
   animate?: AnimateFn;
   inView?: InViewFn;
 }
@@ -179,6 +187,7 @@ function observe(
   const run = options.animate ?? animate;
   const watch = options.inView ?? (inView as InViewFn);
   const viewportHeight = options.viewportHeight ?? (() => window.innerHeight);
+  const scrollSpeed = options.scrollSpeed ?? trackScrollSpeed();
   const unitOf = new Map<Element, Unit>();
   const photoOf = new Map<Unit, HTMLElement>();
 
@@ -222,18 +231,19 @@ function observe(
 
   let batch: Arrival[] = [];
   const flush = (): void => {
-    const arrivals = batch;
+    const arrivals = batch.filter(({ unit }) => unit.waiting);
     batch = [];
-    const places = new Map<Element, number>();
+    // The cards that trigger in the same frame are one batch, whichever group they belong to.
+    const cards = arrivals.filter(({ unit }) => unit.group).length;
+    const fast = arrivals.length > 0 && scrollSpeed() > FAST_SCROLL_SPEED;
+    let place = 0;
     for (const { unit, entry } of arrivals) {
-      if (!unit.waiting) continue;
       showBefore(unit);
       unit.waiting = false;
       const catchUp =
-        entry.boundingClientRect.top < viewportHeight() * CATCH_UP_LINE;
-      const place = unit.group ? (places.get(unit.group) ?? 0) : 0;
-      if (unit.group) places.set(unit.group, place + 1);
-      const index = { catchUp, index: place };
+        fast || entry.boundingClientRect.top < viewportHeight() * CATCH_UP_LINE;
+      const index = { catchUp, index: place, count: cards };
+      if (unit.group) place += 1;
       if (catchUp) clearStyle(unit.element);
       play(unit.element, planMove(unit.move, intensity, index));
       const photo = photoOf.get(unit);
@@ -245,15 +255,41 @@ function observe(
 
   // inView calls back once per element as the browser reports it, all in one task. The microtask
   // runs after the last of them, so the cards of one moment stagger together, in document order.
-  watch(
-    units.map((unit) => unit.element),
-    (element, entry) => {
-      const unit = unitOf.get(element);
-      if (!unit) return;
-      if (batch.length === 0) queueMicrotask(flush);
-      batch.push({ unit, entry });
-      batch.sort((a, b) => units.indexOf(a.unit) - units.indexOf(b.unit));
-    },
-    { margin: TRIGGER_MARGIN },
+  const arrive = (element: Element, entry: IntersectionObserverEntry): void => {
+    const unit = unitOf.get(element);
+    if (!unit) return;
+    if (batch.length === 0) queueMicrotask(flush);
+    batch.push({ unit, entry });
+    batch.sort((a, b) => units.indexOf(a.unit) - units.indexOf(b.unit));
+  };
+  const elementsOf = (cards: boolean): HTMLElement[] =>
+    units
+      .filter((unit) => Boolean(unit.group) === cards)
+      .map((unit) => unit.element);
+  const cards = elementsOf(true);
+  const others = elementsOf(false);
+  if (others.length > 0) watch(others, arrive, { margin: TRIGGER_MARGIN });
+  if (cards.length > 0) watch(cards, arrive, { margin: CARD_MARGIN });
+
+  // Focus lands only in what the visitor can see: a hidden field that took focus would be an
+  // invisible caret. The element and everything hidden before it are shown at once.
+  root.addEventListener('focusin', (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    let last = -1;
+    for (const [index, unit] of units.entries())
+      if (unit.waiting && unit.element.contains(target)) last = index;
+    for (const unit of units.slice(0, last + 1)) if (unit.waiting) show(unit);
+  });
+}
+
+/** Follows the window's scroll with one passive listener and answers with the speed over the last 100 ms. */
+function trackScrollSpeed(): () => number {
+  const tracker = createScrollSpeed();
+  window.addEventListener(
+    'scroll',
+    () => tracker.sample(window.scrollY, performance.now()),
+    { passive: true },
   );
+  return () => tracker.speed(performance.now());
 }

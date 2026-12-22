@@ -262,3 +262,15 @@ export function joinMessage(parts: string[]): string {
     .join('\n')
     .trim();
 }
+
+/** The label of the offers band's button on Inicio, from the home page's own file. */
+export function offersButtonLabel(): string {
+  const home = readYaml<{ sections: { type: string; buttonLabel?: string }[] }>(
+    join(CONTENT, 'pages', 'home.yaml'),
+  );
+  const label = home.sections.find(
+    (section) => section.type === 'offers',
+  )?.buttonLabel;
+  if (!label) throw new Error('home.yaml has no offers section with a button');
+  return label;
+}

@@ -44,8 +44,18 @@ export interface Plan {
 
 /** The trigger: an element reveals once its top is 8% inside the bottom of the screen. */
 export const TRIGGER_MARGIN = '0px 0px -8% 0px';
+/**
+ * The trigger of a cascading card: it starts as it enters the screen, so a tall card is not left
+ * blank while more of it scrolls into view. Headings and badges keep TRIGGER_MARGIN.
+ */
+export const CARD_MARGIN = '0px';
 /** An element first seen with its top above this share of the screen height plays the catch-up version. */
 export const CATCH_UP_LINE = 0.5;
+
+/** A batch that triggers while the page scrolls faster than this (px/s) plays the catch-up. */
+export const FAST_SCROLL_SPEED = 1000;
+/** The span of time the scroll speed is measured over, in milliseconds. */
+export const FAST_SCROLL_WINDOW_MS = 100;
 
 /** The longest a head-script flag may hide content, in milliseconds. */
 export const SAFETY_NET_MS = 3000;
@@ -70,11 +80,12 @@ interface Cascade {
   distance: number;
   duration: number;
   ease: Bezier;
-  /** Seconds between two cards. */
+  /** The most seconds between two cards of a batch. */
   stagger: number;
-  /** The most steps a group grows to; cards beyond it share the last delay. */
-  steps: number;
 }
+
+/** The most seconds the last card of a batch may wait: a batch never holds a card back longer. */
+const BATCH_WINDOW = 0.1;
 
 const CASCADE: Record<Intensity, Cascade> = {
   rich: {
@@ -82,21 +93,18 @@ const CASCADE: Record<Intensity, Cascade> = {
     duration: 0.65,
     ease: EASE_EXPO_OUT,
     stagger: 0.07,
-    steps: 6,
   },
   calm: {
     distance: 40,
     duration: 0.65,
     ease: EASE_EXPO_OUT,
     stagger: 0.07,
-    steps: 6,
   },
   quick: {
     distance: 24,
     duration: 0.45,
     ease: EASE_QUART_OUT,
     stagger: 0.04,
-    steps: 4,
   },
 };
 
@@ -132,10 +140,18 @@ export function runsMove(intensity: Intensity, move: Move): boolean {
   return move === 'plain' || INTENSITY_MOVES[intensity].includes(move);
 }
 
-/** The seconds a card waits in a cascade: one stagger per place in the group, capped at the last step. */
-export function cascadeDelay(intensity: Intensity, index: number): number {
-  const { stagger, steps } = CASCADE[intensity];
-  return Math.min(index, steps - 1) * stagger;
+/**
+ * The seconds a card waits in a batch of `count` cards that trigger in the same frame: one stagger
+ * per place in reading order, with the step cut so the last card never waits more than 100 ms.
+ */
+export function cascadeDelay(
+  intensity: Intensity,
+  index: number,
+  count = 1,
+): number {
+  if (count < 2) return 0;
+  const step = Math.min(CASCADE[intensity].stagger, BATCH_WINDOW / (count - 1));
+  return index * step;
 }
 
 function translate(distance: number): string {
@@ -145,8 +161,10 @@ function translate(distance: number): string {
 export interface PlanOptions {
   /** The element is already high on the screen when first seen: the shorter, plainer version. */
   catchUp?: boolean;
-  /** Place of the card in its cascade group, counted from 0. Ignored by the other moves. */
+  /** Place of the card in its batch, counted from 0. Ignored by the other moves. */
   index?: number;
+  /** How many cards are in the batch. Ignored by the other moves. */
+  count?: number;
 }
 
 /**
@@ -157,7 +175,7 @@ export interface PlanOptions {
 export function planMove(
   move: Move,
   intensity: Intensity,
-  { catchUp = false, index = 0 }: PlanOptions = {},
+  { catchUp = false, index = 0, count = 1 }: PlanOptions = {},
 ): Plan {
   switch (move) {
     case 'rise':
@@ -197,7 +215,7 @@ export function planMove(
         },
         timing: catchUp
           ? CATCH_UP
-          : { duration, delay: cascadeDelay(intensity, index), ease },
+          : { duration, delay: cascadeDelay(intensity, index, count), ease },
       };
     }
     case 'pop':
@@ -229,14 +247,14 @@ export function planMove(
  */
 export function planPhoto(
   intensity: Intensity,
-  { catchUp = false, index = 0 }: PlanOptions = {},
+  { catchUp = false, index = 0, count = 1 }: PlanOptions = {},
 ): Plan | undefined {
   if (catchUp || !INTENSITY_PHOTO[intensity]) return undefined;
   return {
     frames: { transform: [`scale(${PHOTO_SCALE})`, 'none'] },
     timing: {
       duration: PHOTO_DURATION,
-      delay: cascadeDelay(intensity, index),
+      delay: cascadeDelay(intensity, index, count),
       ease: EASE_EXPO_OUT,
     },
   };

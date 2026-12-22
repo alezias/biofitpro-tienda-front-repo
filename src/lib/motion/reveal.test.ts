@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOTION_FLAG_CLASS } from './prehide';
 import {
+  CARD_MARGIN,
   EASE_EXPO_OUT,
   EASE_QUART_OUT,
   type Frames,
@@ -42,15 +43,17 @@ function fakeInView(): {
   report: (element: Element, top: number) => void;
 } {
   const seen: { elements: Element[]; margin: string }[] = [];
-  let onStart: (element: Element, entry: IntersectionObserverEntry) => void =
-    () => undefined;
+  const callbacks = new Map<
+    Element,
+    (element: Element, entry: IntersectionObserverEntry) => void
+  >();
   const inView: InViewFn = (elements, callback, options) => {
     seen.push({ elements, margin: options.margin });
-    onStart = callback;
+    for (const element of elements) callbacks.set(element, callback);
     return () => undefined;
   };
   const report = (element: Element, top: number): void => {
-    onStart(element, {
+    callbacks.get(element)?.(element, {
       boundingClientRect: { top },
     } as IntersectionObserverEntry);
   };
@@ -95,6 +98,7 @@ function start(page: Page, extra: Parameters<typeof initMotion>[0] = {}) {
     reducedMotion: false,
     printing: false,
     viewportHeight: () => VIEWPORT,
+    scrollSpeed: () => 0,
     animate: animation.animate,
     inView: watching.inView,
     ...extra,
@@ -130,6 +134,20 @@ describe('the hand-over from the head script', () => {
     expect(seen[0]?.elements).toEqual([get(page, '#h'), get(page, '#p')]);
     expect(seen[0]?.margin).toBe(TRIGGER_MARGIN);
     expect(TRIGGER_MARGIN).toBe('0px 0px -8% 0px');
+  });
+
+  it('watches the cascading cards on their own, with no margin, apart from the headings', () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2><ul data-motion-move="cascade"><li id="a"></li><li id="b"></li></ul>',
+    );
+    const { seen } = start(page);
+    expect(
+      seen.map((call) => [call.margin, call.elements.map((el) => el.id)]),
+    ).toEqual([
+      [TRIGGER_MARGIN, ['h']],
+      [CARD_MARGIN, ['a', 'b']],
+    ]);
+    expect(CARD_MARGIN).toBe('0px');
   });
 
   it('does nothing when the flag is already gone (the 3 s safety net, or the head script held back)', () => {
@@ -399,22 +417,44 @@ describe('a cascade', () => {
       ]),
     ).toEqual([
       ['card0', 0],
-      ['card1', 70],
-      ['card2', 140],
+      ['card1', 50],
+      ['card2', 100],
     ]);
   });
 
-  it('shares the last delay among the cards beyond six', async () => {
-    const page = makePage(GRID);
+  it('keeps the step at 70 ms for a batch of two, and cuts it so no batch waits over 100 ms', async () => {
+    const delays = async (count: number): Promise<number[]> => {
+      const page = makePage(GRID);
+      const { report, calls } = start(page);
+      for (let i = 0; i < count; i++) report(get(page, `#card${i}`), 900);
+      await flush();
+      return calls.map((call) => Math.round(call.options.delay * 1000));
+    };
+    expect(await delays(1)).toEqual([0]);
+    expect(await delays(2)).toEqual([0, 70]);
+    expect(await delays(3)).toEqual([0, 50, 100]);
+    expect(await delays(4)).toEqual([0, 33, 67, 100]);
+    expect(await delays(8)).toEqual([0, 14, 29, 43, 57, 71, 86, 100]);
+  });
+
+  it('cuts the step to 40 ms on a quick page, and to the 100 ms window for a big batch', async () => {
+    const page = makePage(GRID, 'quick');
     const { report, calls } = start(page);
-    for (let i = 0; i < 8; i++) report(get(page, `#card${i}`), 900);
+    for (let i = 0; i < 3; i++) report(get(page, `#card${i}`), 900);
     await flush();
     expect(calls.map((call) => Math.round(call.options.delay * 1000))).toEqual([
-      0, 70, 140, 210, 280, 350, 350, 350,
+      0, 40, 80,
     ]);
+    const crowded = makePage(GRID, 'quick');
+    const second = start(crowded);
+    for (let i = 0; i < 8; i++) second.report(get(crowded, `#card${i}`), 900);
+    await flush();
+    expect(
+      second.calls.map((call) => Math.round(call.options.delay * 1000)),
+    ).toEqual([0, 14, 29, 43, 57, 71, 86, 100]);
   });
 
-  it('starts the count again for a row that arrives in a later moment', async () => {
+  it('starts the count again for a row that arrives in a later frame', async () => {
     const page = makePage(GRID);
     const { report, calls } = start(page);
     report(get(page, '#card0'), 900);
@@ -427,12 +467,12 @@ describe('a cascade', () => {
     ]);
   });
 
-  it('counts each group on its own', async () => {
+  it('counts the cards of every group that trigger in the same frame as one batch', async () => {
     const page = makePage(
       '<ul data-motion-move="cascade"><li id="a0"></li><li id="a1"></li></ul><ul data-motion-move="cascade"><li id="b0"></li></ul>',
     );
     const { report, calls } = start(page);
-    for (const id of ['a0', 'a1', 'b0']) report(get(page, `#${id}`), 900);
+    for (const id of ['b0', 'a1', 'a0']) report(get(page, `#${id}`), 900);
     await flush();
     expect(
       calls.map((call) => [
@@ -441,8 +481,27 @@ describe('a cascade', () => {
       ]),
     ).toEqual([
       ['a0', 0],
-      ['a1', 70],
-      ['b0', 0],
+      ['a1', 50],
+      ['b0', 100],
+    ]);
+  });
+
+  it('does not count a heading that triggers in the same frame among the cards', async () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2><ul data-motion-move="cascade"><li id="a"></li><li id="b"></li></ul>',
+    );
+    const { report, calls } = start(page);
+    for (const id of ['h', 'a', 'b']) report(get(page, `#${id}`), 900);
+    await flush();
+    expect(
+      calls.map((call) => [
+        call.element.id,
+        Math.round(call.options.delay * 1000),
+      ]),
+    ).toEqual([
+      ['h', 0],
+      ['a', 0],
+      ['b', 70],
     ]);
   });
 
@@ -466,6 +525,185 @@ describe('a cascade', () => {
   });
 });
 
+describe('a fast scroll', () => {
+  const GRID = `<ul data-motion-move="cascade">
+    <li id="c0"></li><li id="c1"></li><li id="c2"></li>
+  </ul><h2 data-motion-move="rise" id="h"></h2>`;
+
+  it('plays the catch-up for a whole batch that triggers above 1000 px/s, with no stagger', async () => {
+    const page = makePage(GRID);
+    const { report, calls } = start(page, { scrollSpeed: () => 1001 });
+    for (const id of ['c0', 'c1', 'c2']) report(get(page, `#${id}`), 900);
+    await flush();
+    expect(calls.map((call) => call.options)).toEqual([
+      { duration: 0.3, delay: 0, ease: EASE_QUART_OUT },
+      { duration: 0.3, delay: 0, ease: EASE_QUART_OUT },
+      { duration: 0.3, delay: 0, ease: EASE_QUART_OUT },
+    ]);
+    expect(calls[0]?.frames.transform).toEqual(['translateY(20px)', 'none']);
+  });
+
+  it('plays the full move at 1000 px/s and below', async () => {
+    const page = makePage(GRID);
+    const { report, calls } = start(page, { scrollSpeed: () => 1000 });
+    for (const id of ['c0', 'c1', 'c2']) report(get(page, `#${id}`), 900);
+    await flush();
+    expect(calls.map((call) => call.options.duration)).toEqual([
+      0.65, 0.65, 0.65,
+    ]);
+    expect(calls.map((call) => Math.round(call.options.delay * 1000))).toEqual([
+      0, 50, 100,
+    ]);
+  });
+
+  it('plays the catch-up for a heading too', async () => {
+    const page = makePage(GRID);
+    const { report, calls } = start(page, { scrollSpeed: () => 5000 });
+    report(get(page, '#h'), 900);
+    await flush();
+    expect(calls[0]?.options).toEqual({
+      duration: 0.3,
+      delay: 0,
+      ease: EASE_QUART_OUT,
+    });
+    expect(calls[0]?.frames.clipPath).toBeUndefined();
+  });
+
+  it("is measured from the window's passive scroll events when no speed is given", async () => {
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.stubGlobal('scrollY', 0);
+    const addEventListener = vi.spyOn(window, 'addEventListener');
+    const page = makePage(GRID);
+    const animation = fakeAnimate();
+    const watching = fakeInView();
+    initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      reducedMotion: false,
+      printing: false,
+      viewportHeight: () => VIEWPORT,
+      animate: animation.animate,
+      inView: watching.inView,
+    });
+    const scroll = addEventListener.mock.calls.find(
+      ([type]) => type === 'scroll',
+    );
+    expect(scroll?.[2]).toEqual({ passive: true });
+    for (const [time, y] of [
+      [0, 0],
+      [50, 65],
+      [100, 130],
+    ] as const) {
+      now = time;
+      vi.stubGlobal('scrollY', y);
+      window.dispatchEvent(new Event('scroll'));
+    }
+    watching.report(get(page, '#c0'), 900);
+    await flush();
+    expect(animation.calls[0]?.options.duration).toBe(0.3);
+  });
+
+  it('plays the full move when the real scroll is slow', async () => {
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const page = makePage(GRID);
+    const animation = fakeAnimate();
+    const watching = fakeInView();
+    initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      reducedMotion: false,
+      printing: false,
+      viewportHeight: () => VIEWPORT,
+      animate: animation.animate,
+      inView: watching.inView,
+    });
+    for (const [time, y] of [
+      [0, 0],
+      [100, 90],
+    ] as const) {
+      now = time;
+      vi.stubGlobal('scrollY', y);
+      window.dispatchEvent(new Event('scroll'));
+    }
+    watching.report(get(page, '#c0'), 900);
+    await flush();
+    expect(animation.calls[0]?.options.duration).toBe(0.65);
+  });
+});
+
+describe('focus', () => {
+  const PAGE = `<h2 data-motion-move="rise" id="h"></h2>
+    <ul data-motion-move="cascade">
+      <li id="a"><a href="#" id="link">uno</a></li>
+      <li id="b"><input id="field"></li>
+      <li id="c"><input id="late"></li>
+    </ul>`;
+
+  function focus(page: Page, id: string): void {
+    get(page, id).dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  }
+
+  it('shows a hidden element that takes focus, and every hidden one before it, at once', () => {
+    const page = makePage(PAGE);
+    const { calls } = start(page);
+    focus(page, '#field');
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(inlineStyle(get(page, '#a'))).toBe('');
+    expect(inlineStyle(get(page, '#b'))).toBe('');
+    expect(calls).toEqual([]);
+  });
+
+  it('leaves the elements after it hidden, and animates them when they come', async () => {
+    const page = makePage(PAGE);
+    const { report, calls } = start(page);
+    focus(page, '#field');
+    expect(style(get(page, '#c'), 'opacity')).toBe('0');
+    report(get(page, '#c'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['c']);
+  });
+
+  it('does not play an element again once focus has shown it', async () => {
+    const page = makePage(PAGE);
+    const { report, calls } = start(page);
+    focus(page, '#field');
+    report(get(page, '#b'), 900);
+    await flush();
+    expect(calls).toEqual([]);
+  });
+
+  it('does nothing for focus outside the marked elements', () => {
+    const page = makePage(`${PAGE}<button id="outside"></button>`);
+    start(page);
+    focus(page, '#outside');
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    expect(style(get(page, '#c'), 'opacity')).toBe('0');
+  });
+
+  it('shows the whole path to a nested element: a hidden card that holds the focused badge', () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="a"><i data-motion-move="pop" id="pop"><button id="inner"></button></i></li><li id="b"></li></ul>',
+    );
+    start(page);
+    focus(page, '#inner');
+    expect(inlineStyle(get(page, '#a'))).toBe('');
+    expect(inlineStyle(get(page, '#pop'))).toBe('');
+    expect(style(get(page, '#b'), 'opacity')).toBe('0');
+  });
+
+  it('also shows a photo that settled with its card', () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="a"><img data-motion-photo id="img"><button id="inner"></button></li></ul>',
+    );
+    start(page);
+    expect(style(get(page, '#img'), 'transform')).toBe('scale(1.08)');
+    focus(page, '#inner');
+    expect(inlineStyle(get(page, '#img'))).toBe('');
+  });
+});
+
 describe('the photo of a cascading card', () => {
   const CARDS = `<ul data-motion-move="cascade">
     <li id="c0"><img data-motion-photo id="p0"></li>
@@ -486,6 +724,8 @@ describe('the photo of a cascading card', () => {
       delay: 0.07,
       ease: EASE_EXPO_OUT,
     });
+    const card = calls.find((call) => call.element.id === 'c1');
+    expect(card?.options.delay).toBe(photo?.options.delay);
     photo?.finish();
     await flush();
     expect(inlineStyle(get(page, '#p1'))).toBe('');
@@ -651,7 +891,12 @@ describe('document order', () => {
       '<ul data-motion-move="cascade"><li id="c0"><i data-motion-move="pop" id="pop0"></i></li><li id="c1"></li></ul>',
     );
     const { seen, report, calls } = start(page);
-    expect(seen[0]?.elements.map((el) => el.id)).toEqual(['c0', 'pop0', 'c1']);
+    expect(
+      seen.map((call) => [call.margin, call.elements.map((el) => el.id)]),
+    ).toEqual([
+      [TRIGGER_MARGIN, ['pop0']],
+      [CARD_MARGIN, ['c0', 'c1']],
+    ]);
     report(get(page, '#c1'), 900);
     await flush();
     expect(inlineStyle(get(page, '#pop0'))).toBe('');

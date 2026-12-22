@@ -91,20 +91,30 @@ describe('runsMove', () => {
 });
 
 describe('cascadeDelay', () => {
-  it('steps 70 ms per card up to six steps, then holds the last delay', () => {
-    const delays = [0, 1, 2, 3, 4, 5, 6, 7, 20].map((i) =>
-      cascadeDelay('rich', i),
+  const ms = (intensity: Intensity, count: number): number[] =>
+    Array.from({ length: count }, (_, i) =>
+      Math.round(cascadeDelay(intensity, i, count) * 1000),
     );
-    expect(delays.map((d) => Math.round(d * 1000))).toEqual([
-      0, 70, 140, 210, 280, 350, 350, 350, 350,
-    ]);
+
+  it('keeps 70 ms between two cards, and cuts the step so the last card never waits over 100 ms', () => {
+    expect(ms('rich', 1)).toEqual([0]);
+    expect(ms('rich', 2)).toEqual([0, 70]);
+    expect(ms('rich', 3)).toEqual([0, 50, 100]);
+    expect(ms('rich', 4)).toEqual([0, 33, 67, 100]);
+    expect(ms('rich', 8)).toEqual([0, 14, 29, 43, 57, 71, 86, 100]);
+    expect(ms('calm', 3)).toEqual([0, 50, 100]);
   });
 
-  it('steps 40 ms per card up to four steps on a quick page', () => {
-    const delays = [0, 1, 2, 3, 4, 9].map((i) => cascadeDelay('quick', i));
-    expect(delays.map((d) => Math.round(d * 1000))).toEqual([
-      0, 40, 80, 120, 120, 120,
-    ]);
+  it('keeps 40 ms between cards on a quick page, up to the same 100 ms', () => {
+    expect(ms('quick', 2)).toEqual([0, 40]);
+    expect(ms('quick', 3)).toEqual([0, 40, 80]);
+    expect(ms('quick', 4)).toEqual([0, 33, 67, 100]);
+  });
+
+  it('is zero without a batch size, or with a batch of one', () => {
+    expect(cascadeDelay('rich', 0)).toBe(0);
+    expect(cascadeDelay('rich', 3)).toBe(0);
+    expect(cascadeDelay('rich', 3, 1)).toBe(0);
   });
 });
 
@@ -132,19 +142,21 @@ describe('planMove', () => {
       frames: { opacity: [0, 1], transform: ['translateY(40px)', 'none'] },
       timing: { duration: 0.65, delay: 0, ease: EASE_EXPO_OUT },
     });
-    expect(planMove('cascade', 'rich', { index: 3 }).timing.delay).toBeCloseTo(
-      0.21,
-      10,
-    );
-    expect(planMove('cascade', 'calm', { index: 2 }).timing).toEqual({
+    expect(
+      planMove('cascade', 'rich', { index: 1, count: 2 }).timing.delay,
+    ).toBeCloseTo(0.07, 10);
+    expect(
+      planMove('cascade', 'rich', { index: 2, count: 3 }).timing.delay,
+    ).toBeCloseTo(0.1, 10);
+    expect(planMove('cascade', 'calm', { index: 1, count: 3 }).timing).toEqual({
       duration: 0.65,
-      delay: 2 * 0.07,
+      delay: 0.05,
       ease: EASE_EXPO_OUT,
     });
   });
 
   it('gives the quick cascade 24 px over 0.45 s quart-out', () => {
-    expect(planMove('cascade', 'quick', { index: 1 })).toEqual({
+    expect(planMove('cascade', 'quick', { index: 1, count: 2 })).toEqual({
       frames: { opacity: [0, 1], transform: ['translateY(24px)', 'none'] },
       timing: { duration: 0.45, delay: 0.04, ease: EASE_QUART_OUT },
     });
@@ -219,7 +231,10 @@ describe('planPhoto', () => {
       frames: { transform: ['scale(1.08)', 'none'] },
       timing: { duration: 0.9, delay: 0, ease: EASE_EXPO_OUT },
     });
-    expect(planPhoto('rich', { index: 2 })?.timing.delay).toBeCloseTo(0.14, 10);
+    expect(planPhoto('rich', { index: 2, count: 3 })?.timing.delay).toBeCloseTo(
+      0.1,
+      10,
+    );
   });
 
   it('is left out of a catch-up and of every intensity but rich', () => {
