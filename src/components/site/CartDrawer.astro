@@ -6,10 +6,17 @@
  * layout writes them for the script). The cart state is in src/lib/cart.ts.
  */
 import Icon from '../icons/Icon.astro';
+import { commerce } from '../../lib/commerce';
+import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 
 const cart = await getSettings('cart');
 const values = await getStoreValues();
+// The empty state offers the first four categories in catalog order; the frontpage collection is not one.
+const EMPTY_CATEGORIES = 4;
+const categories = (await commerce.listCollections())
+  .filter((c) => c.handle !== 'frontpage')
+  .slice(0, EMPTY_CATEGORIES);
 ---
 
 <!-- ── Cart drawer ── -->
@@ -60,6 +67,36 @@ const values = await getStoreValues();
 
   <div id="cart-lines" class="min-h-0 flex-1 overflow-y-auto px-6 pt-2"></div>
 
+  <div id="cart-empty" class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-6 text-center [&>:first-child]:mt-auto [&>:last-child]:mb-auto" hidden>
+    <span class="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+      <Icon name="cart" size={30} />
+    </span>
+    <p class="mt-4 shrink-0 text-[20px] font-extrabold text-ink">{cart.emptyLine1}</p>
+    <p class="mt-1.5 shrink-0 text-[15px] text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>
+    <a
+      href={routes.shop()}
+      class="mt-5 flex h-[52px] w-full shrink-0 items-center justify-center rounded-pill bg-primary px-6 text-[15px] font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
+    >
+      {cart.emptyButtonLabel}
+    </a>
+    {
+      categories.length > 0 && (
+        <ul class="mt-5 flex shrink-0 flex-wrap justify-center gap-2">
+          {categories.map((category) => (
+            <li>
+              <a
+                href={routes.category(category.handle)}
+                class="inline-flex h-11 items-center whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus"
+              >
+                {category.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
   <div id="cart-sent" class="min-h-0 flex-1 overflow-y-auto px-6 pb-2 pt-3 text-center" hidden>
     <div class="flex items-center justify-center gap-2">
       <span class="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
@@ -88,7 +125,7 @@ const values = await getStoreValues();
 
   <p id="cart-live" class="sr-only" role="status"></p>
 
-  <div class="border-t border-line px-6 pb-4 pt-3 md:pb-6 md:pt-4">
+  <div id="cart-footer" class="border-t border-line px-6 pb-4 pt-3 md:pb-6 md:pt-4">
     <div id="cart-totals">
       <div id="cart-subtotal-row" class="mb-1 flex items-center justify-between text-[15px] md:mb-2">
         <span class="text-ink-muted">{cart.subtotalLabel}</span>
@@ -136,18 +173,17 @@ const values = await getStoreValues();
       {cart.continueLabel}
     </button>
     <div id="cart-orders" class="mt-2" hidden>
-      <div class="flex items-center justify-between px-0.5 pb-0.5 text-[11px] text-ink-muted">
-        <span id="cart-orders-heading">{cart.ordersHeading}</span>
-        <button
-          id="cart-orders-toggle"
-          type="button"
-          class="min-h-6 shrink-0 rounded-sm px-1 underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
-          aria-expanded="false"
-          aria-controls="cart-orders-list"
-          hidden
-        ></button>
-      </div>
-      <ul id="cart-orders-list" aria-labelledby="cart-orders-heading" class="rounded-md border border-line px-3 text-[12px]"></ul>
+      <button
+        id="cart-orders-toggle"
+        type="button"
+        class="group flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-line px-3 text-[12px] font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
+        aria-expanded="false"
+        aria-controls="cart-orders-list"
+      >
+        <span id="cart-orders-label"></span>
+        <Icon name="chevron" size={16} strokeWidth={2} class="transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+      </button>
+      <ul id="cart-orders-list" class="mt-1 rounded-md border border-line px-3 text-[12px]" hidden></ul>
     </div>
     <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-error"></p>
   </div>

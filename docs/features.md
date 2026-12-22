@@ -27,12 +27,17 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 2. The order is saved (`placeOrder`), the cart is emptied, WhatsApp opens in a new tab from the click, and the drawer shows the sent screen.
 3. A static site cannot know whether the customer pressed send. The loop closes in the chat: the store confirms stock, shipping and payment there.
 
+### 1.3a The empty cart and the line text
+
+- An empty cart hides the free-shipping bar, the totals, the send button and "Vaciar", and shows an icon, "Tu carrito está vacío", "Envío gratis desde {threshold}", a primary "Ver productos" button to `/tienda/` and four category chips (the first four categories in catalog order, `frontpage` excluded). It switches both ways without a reload when the last line is removed or a line is added. "Pedidos anteriores" stays visible under it when there is history.
+- A line shows its variant and the product's `size` as "Chocolate · 4 lb" (the size alone for the default variant, the variant alone when the product has no size). The size is saved in the line (`CartLine.size`), so a cart saved before it keeps the old text. The WhatsApp message does not change.
+
 ### 1.4 The sent screen and "Pedidos anteriores"
 
 - Sent screen: an inline check and "Pedido enviado a WhatsApp", the reference, an order summary box (up to 3 lines at 14 px, "y N más", Total; 12 px corners), "Abrir WhatsApp de nuevo" (the full message again), "¿No lo enviaste? Recuperar mi carrito" (puts the lines back and removes only that order), "Seguir comprando". Focus moves to the title and the live region announces it.
 - Past orders live in `lastOrders` under `biofitpro-orders`: newest first, at most 4 stored (`MAX_SAVED_ORDERS`), each valid for 24 hours (`LAST_ORDER_TTL_MS`), a date more than 5 minutes ahead of the clock is invalid, a malformed entry is dropped alone. An order saved under the old single key (`biofitpro-last-order`) is migrated once; the migration never stops the cart when the browser blocks storage.
 - The cap of 4 is final (owner, 2026-12-20): placing a 5th order drops the oldest.
-- The table "Pedidos anteriores" appears on the sent screen and in the normal cart: the newest 3 orders that are not the one on the sent screen, 1 row collapsed, "Ver N más" to expand, each row with the reference, the time and "Consultar pedido" (the status message).
+- "Pedidos anteriores (n)" appears on the sent screen, in the normal cart and in the empty state: one collapsed row (a button with `aria-expanded`) that opens the table of the newest 3 orders that are not the one on the sent screen, each row with the reference, the time and "Consultar pedido" (the status message). Collapsed, it does not push the send button up on a short screen.
 - A known quirk: placing a 4th order pushes the oldest out at once, and restoring the 4th does not bring the oldest back.
 
 ## 2. Product page

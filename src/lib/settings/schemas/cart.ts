@@ -58,15 +58,25 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       en: 'Screen-reader name of the plus button of a line.',
     }),
     emptyLine1: text({
-      es: ['Carrito vacío (línea 1)', 'Primera línea del carrito vacío.'],
-      en: 'First line of an empty cart.',
+      es: [
+        'Carrito vacío (título)',
+        'Título del carrito vacío, bajo el ícono.',
+      ],
+      en: 'Heading of an empty cart, under the icon.',
     }),
     emptyLine2: text({
       es: [
-        'Carrito vacío (línea 2)',
-        'Segunda línea del carrito vacío. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis.',
+        'Carrito vacío (envío gratis)',
+        'Línea bajo el título del carrito vacío. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis.',
       ],
-      en: 'Second line of an empty cart. Placeholder: {threshold}.',
+      en: 'Line under the heading of an empty cart. Placeholder: {threshold}.',
+    }),
+    emptyButtonLabel: text({
+      es: [
+        'Carrito vacío (botón)',
+        'Texto del botón del carrito vacío que lleva a la tienda. Bajo el botón se ven las primeras cuatro categorías.',
+      ],
+      en: 'Label of the button of an empty cart that goes to the shop. The first four categories show under it.',
     }),
     freeShippingDone: text({
       es: [
@@ -206,9 +216,9 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
     ordersHeading: text({
       es: [
         'Pedidos anteriores',
-        'Título pequeño sobre la tabla de pedidos anteriores bajo los botones del carrito (los tres más nuevos, cada uno 24 horas; en la pantalla de enviado no aparece el pedido que se acaba de enviar).',
+        'Texto de la fila que abre la tabla de pedidos anteriores bajo los botones del carrito; la tabla está cerrada al abrir el carrito (los tres más nuevos, cada uno 24 horas; en la pantalla de enviado no aparece el pedido que se acaba de enviar). Conserva {count}: el sitio lo reemplaza por cuántos pedidos hay.',
       ],
-      en: 'Small heading above the table of earlier orders under the cart buttons (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed).',
+      en: 'Text of the row that opens the table of earlier orders under the cart buttons; the table is closed when the cart opens (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed). Placeholder: {count}, how many orders there are.',
     }),
     orderStatusLabel: text({
       es: [
@@ -223,17 +233,6 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
         'Nombre del enlace de cada fila de pedido para lectores de pantalla. Conserva {ref}: el sitio lo reemplaza por la referencia del pedido.',
       ],
       en: 'Accessible name of each order-row link. Placeholder: {ref}, the order reference.',
-    }),
-    moreOrdersLabel: text({
-      es: [
-        'Ver más pedidos',
-        'Botón que lista las filas ocultas de pedidos anteriores. Conserva {count}: el sitio lo reemplaza por cuántas hay.',
-      ],
-      en: 'Button that lists the rows of the earlier orders that are hidden. Placeholder: {count}, how many there are.',
-    }),
-    fewerOrdersLabel: text({
-      es: ['Ver menos pedidos', 'Botón que vuelve a ocultar esas filas.'],
-      en: 'Button that hides those rows again.',
     }),
   });
 };

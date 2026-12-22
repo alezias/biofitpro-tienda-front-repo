@@ -44,7 +44,10 @@ export interface CartCopy {
   clearLabel: string;
   ariaClear: string;
   ariaClose: string;
+  ariaRemove: string;
   emptyLine1: string;
+  emptyLine2: string;
+  emptyButtonLabel: string;
   checkoutLabel: string;
   continueLabel: string;
   sentTitle: string;
@@ -68,6 +71,7 @@ export interface SearchCopy {
 export interface NavDrawerCopy {
   ariaDrawer: string;
   ariaClose: string;
+  ariaRemove: string;
 }
 
 export interface ProductPageCopy {

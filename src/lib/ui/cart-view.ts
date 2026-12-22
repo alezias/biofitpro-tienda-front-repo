@@ -61,10 +61,20 @@ function unitPriceHtml(line: CartLine, copy: CartCopy): string {
   return `<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">${label}</span>`;
 }
 
+/** The text under a line's name: the variant and the product's size, such as "Chocolate · 4 lb"; each part is left out when the line has none. */
+function variantText(line: CartLine): string {
+  return [
+    variantLabel(line.variantTitle),
+    typeof line.size === 'string' ? line.size.trim() : undefined,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(' · ');
+}
+
 /** One cart line as markup: thumbnail, title, variant, a row with the stepper, the unit price and the line total, and a remove button. */
 export function lineHtml(line: CartLine, copy: CartCopy): string {
   const title = escapeHtml(line.title);
-  const variant = escapeHtml(variantLabel(line.variantTitle));
+  const variant = escapeHtml(variantText(line));
   const money = escapeHtml(formatMoney(lineTotal(line), line.price.currency));
   const remove = escapeHtml(fill(copy.ariaRemove, { title: line.title }));
   return `
@@ -87,17 +97,6 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>`;
-}
-
-/** The empty-cart message. `compact` trims its padding, so the recent orders fit under it on a short screen. */
-function emptyHtml(
-  copy: CartCopy,
-  threshold: number,
-  compact: boolean,
-): string {
-  const line2 = fill(copy.emptyLine2, { threshold: thresholdText(threshold) });
-  const padding = compact ? 'py-3' : 'py-16';
-  return `<p class="${padding} text-center text-[15px] text-ink-muted">${escapeHtml(copy.emptyLine1)}<br />${escapeHtml(line2)}</p>`;
 }
 
 /** The element with the id. Throws when the drawer markup lacks it, so a missing part fails at once. */
@@ -164,8 +163,9 @@ function orderRowHtml(order: LastOrder, copy: CartCopy): string {
 }
 
 /**
- * Shows the order table under "Seguir comprando": a row for each order in `rows`, the first one when
- * collapsed, and the toggle that lists the rest (only with two or more rows). Hidden when there are no rows.
+ * Shows the order history under "Seguir comprando": one row, "Pedidos anteriores (n)", that is a button
+ * with aria-expanded. The table of the orders in `rows` shows only while `expanded`; the whole block is
+ * hidden when there are no rows.
  */
 function renderOrders(
   doc: Document,
@@ -174,17 +174,14 @@ function renderOrders(
   expanded: boolean,
 ): void {
   byId(doc, 'cart-orders').hidden = rows.length === 0;
-  const open = expanded && rows.length > 1;
-  byId(doc, 'cart-orders-list').innerHTML = rows
-    .slice(0, open ? rows.length : 1)
-    .map((order) => orderRowHtml(order, copy))
-    .join('');
-  const toggle = byId(doc, 'cart-orders-toggle');
-  toggle.hidden = rows.length < 2;
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.textContent = open
-    ? copy.fewerOrdersLabel
-    : fill(copy.moreOrdersLabel, { count: rows.length - 1 });
+  const open = expanded && rows.length > 0;
+  const list = byId(doc, 'cart-orders-list');
+  list.hidden = !open;
+  list.innerHTML = rows.map((order) => orderRowHtml(order, copy)).join('');
+  byId(doc, 'cart-orders-toggle').setAttribute('aria-expanded', String(open));
+  byId(doc, 'cart-orders-label').textContent = fill(copy.ordersHeading, {
+    count: rows.length,
+  });
 }
 
 /** One line of the sent summary, such as "2 × Creatina (Oreo)"; the variant is left out for the default one. */
@@ -220,9 +217,11 @@ function renderSummary(
 
 /**
  * Shows the cart: the header count, the lines, the free-shipping bar, the totals and the checkout button.
- * Right after an order was sent (`sentRef`, empty cart, that order saved) the sent panel and its button take
- * the place of the bar, the lines, the totals and the checkout button. The order table shows under
- * "Seguir comprando" on both screens: the newest three orders, without the one on the sent panel.
+ * An empty cart swaps the bar, the totals and the checkout button for the empty state (and drops
+ * "Seguir comprando", which its own button replaces). Right after an order was sent (`sentRef`, empty
+ * cart, that order saved) the sent panel and its button take the place of those instead. The order
+ * history shows under "Seguir comprando" on all three screens: the newest three orders, without the one
+ * on the sent panel, behind one collapsed row.
  */
 export function renderCart(
   doc: Document,
@@ -238,6 +237,7 @@ export function renderCart(
       ? orders.find((order) => order.ref === options.sentRef)
       : undefined;
   const sentView = sentOrder !== undefined;
+  const emptyView = empty && !sentView;
   const rows = tableOrders(orders, sentView ? options.sentRef : undefined);
 
   const count = byId(doc, 'cart-count');
@@ -245,9 +245,9 @@ export function renderCart(
   count.classList.toggle('hidden', totals.count === 0);
   byId(doc, 'cart-clear').classList.toggle('hidden', lines.length === 0);
 
-  byId(doc, 'cart-lines').innerHTML = lines.length
-    ? lines.map((line) => lineHtml(line, copy)).join('')
-    : emptyHtml(copy, threshold, rows.length > 0);
+  byId(doc, 'cart-lines').innerHTML = lines
+    .map((line) => lineHtml(line, copy))
+    .join('');
 
   byId(doc, 'cart-shipping-text').textContent = shippingBarText(totals, copy);
   byId(doc, 'cart-shipping-fill').style.width =
@@ -270,8 +270,12 @@ export function renderCart(
     'cart-totals',
     'cart-checkout',
   ]) {
-    byId(doc, id).hidden = sentView;
+    byId(doc, id).hidden = empty;
   }
+  byId(doc, 'cart-empty').hidden = !emptyView;
+  byId(doc, 'cart-continue').hidden = emptyView;
+  // The footer holds only the history in the empty state, so it goes when there is no history either.
+  byId(doc, 'cart-footer').hidden = emptyView && rows.length === 0;
   for (const id of ['cart-sent', 'cart-reopen']) {
     byId(doc, id).hidden = !sentView;
   }

@@ -34,6 +34,8 @@ export interface OrderProduct {
   handle: string;
   title: string;
   sku: string;
+  /** The net content as printed, such as "4 lb"; the cart line shows it after the variant. */
+  size?: string;
   image?: Pick<ProductImage, 'src' | 'alt'>;
   variants: OrderVariant[];
 }
@@ -45,6 +47,7 @@ export function orderProductOf(product: Product): OrderProduct {
     handle: product.handle,
     title: product.title,
     sku: product.sku,
+    size: product.size,
     image: image ? { src: image.src, alt: image.alt } : undefined,
     variants: product.variants.map(({ id, sku, title, price, available }) => ({
       id,
@@ -84,6 +87,7 @@ export function productCartLine(
     productHandle: product.handle,
     title: product.title,
     variantTitle: variant.title,
+    size: product.size,
     image: product.image,
     price: variant.price,
     quantity: clampQuantity(quantity),

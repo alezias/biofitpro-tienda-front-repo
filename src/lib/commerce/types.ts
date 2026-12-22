@@ -68,6 +68,7 @@ export interface CartLine {
   productHandle: string;
   title: string;
   variantTitle: string;
+  size?: string; // the product's net content, e.g. "4 lb" (optional: carts saved before it lack it)
   image?: ProductImage;
   price: Money;
   quantity: number;
