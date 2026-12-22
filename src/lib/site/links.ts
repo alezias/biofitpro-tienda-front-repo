@@ -23,10 +23,30 @@ export function navLinks(header: Settings<'header'>): SiteLink[] {
 }
 
 /**
- * The map link of the store's address: a Google Maps search for the street address and the city,
- * from the settings. The map embed on the contact page is an iframe source, not a place to link to.
+ * The map embed of the store: the pin on its coordinates when the settings give a location, else the
+ * embed link the settings hold. The embed needs no key. Pure: the component passes the settings.
  */
-export function storeMapUrl(address: string, city: string): string {
+export function storeMapEmbedUrl(
+  location: Settings<'store'>['location'],
+  fallback: string,
+): string {
+  return location
+    ? `https://www.google.com/maps?q=${location.lat},${location.lng}&output=embed`
+    : fallback;
+}
+
+/**
+ * The "Cómo llegar" link: directions to the store's coordinates when the settings give a location, else
+ * a Google Maps search for the street address and the city. The map embed on the contact page is an
+ * iframe source, not a place to link to.
+ */
+export function storeMapUrl(
+  address: string,
+  city: string,
+  location?: Settings<'store'>['location'],
+): string {
+  if (location)
+    return `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lng}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, ${city}`)}`;
 }
 

@@ -75,6 +75,7 @@ interface StoreFile {
   instagram: { url: string };
   linktree: string;
   reviewUrl?: string;
+  location?: { lat: number; lng: number };
 }
 
 /** The values to keep out of source files, from the settings files as they are now. */
@@ -90,6 +91,15 @@ function guardedValues(
     { label: 'the address', text: store.address },
     { label: 'the opening hours', text: store.hours },
     { label: 'the map link', text: store.mapEmbedUrl },
+    ...(store.location
+      ? [
+          { label: 'the map pin (latitude)', text: String(store.location.lat) },
+          {
+            label: 'the map pin (longitude)',
+            text: String(store.location.lng),
+          },
+        ]
+      : []),
     { label: 'the TikTok link', text: store.tiktok.url },
     { label: 'the Instagram link', text: store.instagram.url },
     { label: 'the Linktree link', text: store.linktree },
@@ -242,6 +252,18 @@ describe('the guarded values', () => {
         {},
       ).map((v) => v.label),
     ).toContain('the review link');
+  });
+
+  it('adds the map pin in its two coordinates when the store has a location', () => {
+    const labels = guardedValues(
+      {
+        ...store(),
+        location: { lat: -0.123863052834484, lng: -78.50218741618566 },
+      },
+      {},
+    ).map((v) => v.label);
+    expect(labels).toContain('the map pin (latitude)');
+    expect(labels).toContain('the map pin (longitude)');
   });
 
   it('skips a value shorter than six characters', () => {

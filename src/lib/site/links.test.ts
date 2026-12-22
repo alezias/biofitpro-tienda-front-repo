@@ -2,7 +2,12 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
-import { footerHelpLinks, navLinks, storeMapUrl } from './links';
+import {
+  footerHelpLinks,
+  navLinks,
+  storeMapEmbedUrl,
+  storeMapUrl,
+} from './links';
 
 /** The page file that serves each route, as a path under src/pages. */
 const PAGE_FILES = new Map<string, string>([
@@ -98,6 +103,42 @@ describe('storeMapUrl', () => {
     expect(storeMapUrl('A & B #1', 'Quito, Ecuador')).toBe(
       'https://www.google.com/maps/search/?api=1&query=A%20%26%20B%20%231%2C%20Quito%2C%20Ecuador',
     );
+  });
+
+  it('asks for the directions to the coordinates when the store has a location', () => {
+    expect(
+      storeMapUrl('Av. 10 de Agosto', 'Quito', {
+        lat: -0.123863052834484,
+        lng: -78.50218741618566,
+      }),
+    ).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=-0.123863052834484,-78.50218741618566',
+    );
+  });
+
+  it('searches for the address when the location is missing', () => {
+    expect(storeMapUrl('Av. 10 de Agosto', 'Quito', undefined)).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Av.%2010%20de%20Agosto%2C%20Quito',
+    );
+  });
+});
+
+describe('storeMapEmbedUrl', () => {
+  const FALLBACK = 'https://www.google.com/maps/embed?pb=1';
+
+  it('embeds the pin on the coordinates, with no key, when the store has a location', () => {
+    expect(
+      storeMapEmbedUrl(
+        { lat: -0.123863052834484, lng: -78.50218741618566 },
+        FALLBACK,
+      ),
+    ).toBe(
+      'https://www.google.com/maps?q=-0.123863052834484,-78.50218741618566&output=embed',
+    );
+  });
+
+  it('keeps the embed link of the settings when the location is missing', () => {
+    expect(storeMapEmbedUrl(undefined, FALLBACK)).toBe(FALLBACK);
   });
 });
 
