@@ -472,44 +472,29 @@ describe('initProductOrder: analytics', () => {
     expect(() => initProductOrder(root, WHATSAPP)).not.toThrow();
   });
 
-  it('hands a compact buy bar to the bar script, which watches its marker', () => {
+  it('hands a compact buy bar to the bar script, which draws where the page is', () => {
     const root = mountOrderBox();
     root.insertAdjacentHTML(
       'beforeend',
-      `<div data-product-bar="compact" data-bar-state="stuck"><span data-bar-backdrop></span><span data-bar-label></span></div>
-       <div data-bar-strip><span data-bar-marker></span></div>`,
-    );
-    const observe = vi.fn();
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        observe = observe;
-        disconnect = vi.fn();
-      },
+      `<div data-product-bar="compact" data-bar-state="stuck"></div>
+       <div data-bar-strip><span data-bar-land></span></div>`,
     );
     // The browser draws the compact layouts, so the script drives them.
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     try {
       initProductOrder(root, WHATSAPP, vi.fn());
-      expect(observe).toHaveBeenCalledTimes(1);
-      expect(observe).toHaveBeenCalledWith(el(root, '[data-bar-marker]'));
+      expect(root.style.getPropertyValue('--bar-p')).not.toBe('');
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
-  it('watches no marker for a box with no compact bar', () => {
+  it('leaves a box with no compact bar alone', () => {
     const root = mountOrderBox();
-    const observe = vi.fn();
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        observe = observe;
-      },
-    );
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
     try {
       initProductOrder(root, WHATSAPP, vi.fn());
-      expect(observe).not.toHaveBeenCalled();
+      expect(root.style.getPropertyValue('--bar-p')).toBe('');
     } finally {
       vi.unstubAllGlobals();
     }
