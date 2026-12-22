@@ -50,6 +50,27 @@ const tapTarget = (page: Page, x: number, y: number): Promise<string> =>
     [x, y] as const,
   );
 
+/**
+ * Presses two pixels inside the visible left edge of a button and lets go there. The button keeps its size under
+ * the press, so the release still lands on it; the press shows on the part that is drawn inside it.
+ */
+async function tapLeftEdge(page: Page, button: Locator): Promise<void> {
+  const at = await button.evaluate((element) => {
+    const drawn = element.querySelector('[data-bar-fill]') as Element;
+    const box = element.getBoundingClientRect();
+    const left = Math.max(box.left, drawn.getBoundingClientRect().left);
+    return { x: left + 2, y: box.top + box.height / 2 };
+  });
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await expect(button).toHaveCSS('scale', 'none');
+  await expect(button.locator('[data-bar-press]')).not.toHaveCSS(
+    'scale',
+    'none',
+  );
+  await page.mouse.up();
+}
+
 /** The bottom edge of the WhatsApp button and the height of the screen. */
 const buttonBottom = (
   page: Page,
@@ -215,5 +236,28 @@ test.describe('the compact buy bar on a phone @mobile', () => {
         sku: variant.sku,
       }),
     );
+  });
+
+  test('an edge tap on either button of the stuck bar works', async ({
+    page,
+    traffic,
+  }) => {
+    await page.goto(PRODUCT_URL);
+    await expect.poll(() => state(page)).toBe('stuck');
+    // Read once the bar has stopped moving.
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().map((a) => a.finished)),
+    );
+
+    await tapLeftEdge(page, addButton(page));
+    await expectCartOpen(page);
+    await cartDrawer(page)
+      .getByRole('button', { name: cartCopy().ariaClose })
+      .click();
+
+    // The fixture records the request and never sends it.
+    await tapLeftEdge(page, whatsappLink(page));
+    await expect.poll(() => traffic.whatsapp).toHaveLength(1);
+    expect(new URL(traffic.whatsapp[0] ?? '').host).toBe('wa.me');
   });
 });

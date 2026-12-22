@@ -49,12 +49,17 @@ test('a chip and a card shrink while pressed, and a button in a card shrinks alo
   });
 });
 
-/** The middle of what is drawn of a button of the buy bar: its color, where its own box lets it show. */
+/**
+ * The middle of what is drawn of a button of the buy bar: its color, within the part that a press shrinks and
+ * clips to what is visible.
+ */
 async function drawnMiddle(button: Locator): Promise<{ x: number; y: number }> {
   return button.evaluate((element) => {
-    const box = element.getBoundingClientRect();
+    const press = (element.querySelector('[data-bar-press]') ??
+      element) as Element;
+    const box = press.getBoundingClientRect();
     const color = (
-      element.querySelector('[data-bar-fill]') ?? element
+      press.querySelector('[data-bar-fill]') ?? press
     ).getBoundingClientRect();
     const left = Math.max(box.left, color.left);
     const right = Math.min(box.right, color.right);
@@ -79,7 +84,12 @@ test('a pressed button of the stuck buy bar does not slide @mobile', async ({
     // The pointer goes to the middle of what is drawn, kept clear of the screen's edge.
     await page.mouse.move(Math.min(before.x, screen - 30), before.y);
     await page.mouse.down();
-    await expect(button).not.toHaveCSS('scale', 'none');
+    // The button keeps its full size, so its tap area does not move; what is drawn inside it shrinks.
+    await expect(button).toHaveCSS('scale', 'none');
+    await expect(button.locator('[data-bar-press]')).not.toHaveCSS(
+      'scale',
+      'none',
+    );
     const pressed = await drawnMiddle(button);
     await page.mouse.move(0, 0);
     await page.mouse.up();
