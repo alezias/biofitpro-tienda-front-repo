@@ -52,6 +52,12 @@ const GONE_BELOW = 0.02;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
+/**
+ * The media feature the stylesheet gates the compact layouts on. A browser without it keeps the labeled bar its
+ * classes give it, so the script must not fade or move that bar either.
+ */
+const SCRIPTING_QUERY = '(scripting: enabled)';
+
 interface Playback {
   finished: Promise<unknown>;
   cancel?: () => void;
@@ -72,6 +78,8 @@ export interface BuyBarEnv {
    * change. Returns a function that stops watching.
    */
   watch: (marker: Element, report: (near: boolean) => void) => () => void;
+  /** Whether the browser applies the compact layouts (the stylesheet gates them on scripting being enabled). */
+  scripting: () => boolean;
   /** Whether the screen is a phone (below md). */
   phone: () => boolean;
   /** Whether the visitor asked for reduced motion. */
@@ -102,6 +110,7 @@ const REAL: BuyBarEnv = {
   fade: (element, keyframes, timing) => animate(element, keyframes, timing),
   move: moveLayout,
   watch: watchMarker,
+  scripting: () => matches(SCRIPTING_QUERY),
   phone: () => matches(PHONE_QUERY),
   reducedMotion: () => matches(REDUCED_MOTION_QUERY),
 };
@@ -118,7 +127,7 @@ function opacityOf(element: HTMLElement): number {
 
 /**
  * Wires the compact bar of one order box (the element with data-product-order). Does nothing when the box
- * has no compact bar. Returns a function that stops watching and ends what is moving.
+ * has no compact bar, or when the browser does not draw the compact layouts. Returns a function that stops watching and ends what is moving.
  */
 export function initBuyBar(
   root: HTMLElement,
@@ -130,6 +139,7 @@ export function initBuyBar(
   const label = bar?.querySelector<HTMLElement>('[data-bar-label]');
   if (!bar || !marker || !backdrop || !label) return () => undefined;
   const env: BuyBarEnv = { ...REAL, ...overrides };
+  if (!env.scripting()) return () => undefined;
   const parts = [
     backdrop,
     ...bar.querySelectorAll<HTMLElement>(

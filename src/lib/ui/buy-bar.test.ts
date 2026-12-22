@@ -74,6 +74,7 @@ function makeEnv(overrides: Partial<BuyBarEnv> = {}) {
       report = callback;
       return stop;
     },
+    scripting: () => true,
     phone: () => true,
     reducedMotion: () => false,
     ...overrides,
@@ -273,6 +274,23 @@ describe('initBuyBar', () => {
     expect(test.fades.map((f) => f.element)).toEqual([
       part(root, '[data-bar-backdrop]'),
     ]);
+  });
+
+  it('ends the fade of the label that is coming in when the bar goes back at once, so it cannot run on in the compact layout', () => {
+    const root = makeRoot();
+    const test = makeEnv();
+    initBuyBar(root, test.env);
+    test.report(false);
+    test.report(true);
+    // The expansion's label fade is the second one started (the frame's is the first).
+    const labelFade = test.fades.findIndex(
+      (fade) => fade.element === part(root, '[data-bar-label]'),
+    );
+    part(root, '[data-bar-label]').style.opacity = '0.01';
+    test.report(false);
+    expect(test.cancels[labelFade]).toHaveBeenCalledTimes(1);
+    expect(part(root, '[data-bar-label]').style.opacity).toBe('');
+    expect(stateOf(root)).toBe('stuck');
   });
 
   it('waits for a label that is just above the limit', () => {
@@ -519,6 +537,7 @@ describe('initBuyBar with the real defaults', () => {
     const observer = stubObserver();
     const moved: (MoveTiming | undefined)[] = [];
     const stop = initBuyBar(root, {
+      scripting: () => true,
       move: (_parts, change, timing) => {
         moved.push(timing);
         change();
@@ -540,7 +559,7 @@ describe('initBuyBar with the real defaults', () => {
   it('ignores a report with no entries', () => {
     const root = makeRoot();
     const observer = stubObserver();
-    initBuyBar(root);
+    initBuyBar(root, { scripting: () => true });
     observer.report();
     expect(stateOf(root)).toBe('stuck');
   });
@@ -548,12 +567,12 @@ describe('initBuyBar with the real defaults', () => {
   it('keeps the compact row on a page with no IntersectionObserver', () => {
     const root = makeRoot();
     vi.stubGlobal('IntersectionObserver', undefined);
-    const stop = initBuyBar(root);
+    const stop = initBuyBar(root, { scripting: () => true });
     expect(stateOf(root)).toBe('stuck');
     expect(stop()).toBeUndefined();
   });
 
-  it('reads the phone and the reduced-motion preference from matchMedia', () => {
+  it('reads scripting, the phone and the reduced-motion preference from matchMedia', () => {
     const root = makeRoot();
     const observer = stubObserver();
     const asked: string[] = [];
@@ -573,23 +592,49 @@ describe('initBuyBar with the real defaults', () => {
     observer.report(true);
     // Reduced motion matches, so the second report switches at once.
     expect(moves).toEqual([undefined]);
-    expect(asked).toEqual([PHONE_QUERY, '(prefers-reduced-motion: reduce)']);
+    expect(asked).toEqual([
+      '(scripting: enabled)',
+      PHONE_QUERY,
+      '(prefers-reduced-motion: reduce)',
+    ]);
   });
 
-  it('treats a page with no matchMedia as no phone and no preference', () => {
+  it('does nothing where the stylesheet does not draw the compact layouts: the labeled bar is left alone', () => {
     const root = makeRoot();
     const observer = stubObserver();
-    vi.stubGlobal('matchMedia', undefined);
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query !== '(scripting: enabled)',
+    }));
     const moves: (MoveTiming | undefined)[] = [];
-    initBuyBar(root, {
+    const stop = initBuyBar(root, {
       move: (_parts, change, timing) => {
         moves.push(timing);
         change();
         return Promise.resolve();
       },
     });
-    observer.report(false);
-    observer.report(true);
-    expect(moves).toEqual([undefined]);
+    // Nothing is watched, so no report can fade the label or the frame, or move a part.
+    expect(observer.observe).not.toHaveBeenCalled();
+    expect(moves).toEqual([]);
+    expect(stateOf(root)).toBe('stuck');
+    expect(stop()).toBeUndefined();
+  });
+
+  it('does not watch the marker when the scripting check says no', () => {
+    const root = makeRoot();
+    const test = makeEnv({ scripting: () => false });
+    initBuyBar(root, test.env);
+    test.report(true);
+    expect(test.moves).toEqual([]);
+    expect(test.fades).toEqual([]);
+    expect(stateOf(root)).toBe('stuck');
+  });
+
+  it('treats a page with no matchMedia as one that does not draw the compact layouts', () => {
+    const root = makeRoot();
+    const observer = stubObserver();
+    vi.stubGlobal('matchMedia', undefined);
+    initBuyBar(root);
+    expect(observer.observe).not.toHaveBeenCalled();
   });
 });

@@ -487,6 +487,8 @@ describe('initProductOrder: analytics', () => {
         disconnect = vi.fn();
       },
     );
+    // The browser draws the compact layouts, so the script drives them.
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
     try {
       initProductOrder(root, WHATSAPP, vi.fn());
       expect(observe).toHaveBeenCalledTimes(1);
