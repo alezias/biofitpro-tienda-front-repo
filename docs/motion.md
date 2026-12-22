@@ -15,7 +15,7 @@ A block starts at 90% of its size and 35% of its opacity, and grows to full in 7
 ## What else moves
 
 - **Hover.** Buttons, cards, tiles and chips use CSS transitions of 150 to 300 ms (`motion-safe:` utilities in the components, and `.motion-btn` in `src/styles/global.css`), with the soft ease `--ease-soft`.
-- **Press.** While held, a button or a chip shrinks to 95% (a full-width button to 97%) and a clickable card to 97.5%, at once, and eases back in 200 ms. Buttons take part by being buttons; a link takes part with `data-press="chip"` or `data-press="card"` ("Press" in `global.css`).
+- **Press.** While held, a button or a chip shrinks to 93% (a full-width button to 95%) and a clickable card or menu row to 96%, at once, and eases back in 200 ms. Buttons take part by being buttons; a link takes part with `data-press="chip"` or `data-press="card"` ("Press" in `global.css`).
 - **Drawers.** The cart and the menu slide in with a CSS transition; the cart's header count pops when a line is added.
 - **Search panel, FAQ and photo zoom.** The search panel fades in as it opens, the FAQ answer unfolds to its height and its plus turns into a minus, and the product photo zooms in with a transition.
 - **Prefetch.** Links are prefetched on hover, and on a screen with no hover the category chips are prefetched as they scroll into view (`src/lib/ui/touch-prefetch.ts`).

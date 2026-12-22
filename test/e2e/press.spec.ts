@@ -22,7 +22,7 @@ test('a chip and a card shrink while pressed, and a button in a card shrinks alo
 }) => {
   await page.goto('/tienda/');
   const chip = page.locator('main nav a[data-press="chip"]').first();
-  await whilePressed(page, chip, () => expect(chip).toHaveCSS('scale', '0.95'));
+  await whilePressed(page, chip, () => expect(chip).toHaveCSS('scale', '0.93'));
   await expect(chip).toHaveCSS('scale', 'none');
 
   const card = page
@@ -30,9 +30,7 @@ test('a chip and a card shrink while pressed, and a button in a card shrinks alo
     .filter({ has: page.locator('button[data-quick-add]:enabled') })
     .first();
   await card.scrollIntoViewIfNeeded();
-  await whilePressed(page, card, () =>
-    expect(card).toHaveCSS('scale', '0.975'),
-  );
+  await whilePressed(page, card, () => expect(card).toHaveCSS('scale', '0.96'));
 
   const add = card.locator('button[data-quick-add]');
   await whilePressed(page, add, async () => {
@@ -83,6 +81,13 @@ test('a flavour of a product shrinks while pressed', async ({ page }) => {
   await page.goto(`/producto/${productWithFlavours().handle}/`);
   const flavour = page.locator('button[data-variant-id]:enabled').first();
   await whilePressed(page, flavour, () =>
-    expect(flavour).toHaveCSS('scale', '0.95'),
+    expect(flavour).toHaveCSS('scale', '0.93'),
   );
+});
+
+test('a category of the empty cart shrinks while pressed', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#cart-button').click();
+  const chip = page.locator('#cart-empty a[data-press="chip"]').last();
+  await whilePressed(page, chip, () => expect(chip).toHaveCSS('scale', '0.93'));
 });
