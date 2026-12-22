@@ -75,7 +75,7 @@ A move the page's intensity does not run is left alone: the element stays visibl
 
 ## What never moves
 
-The header, the announcement bar, the breadcrumb and the footer; prices and quantities; the product page's buy box and gallery; the cart and its drawer, the menu drawer, the search panel; forms and their errors; chips and filters; the sticky buy bar; the photo zoom; toasts and live regions; hover and press states (they keep their own CSS transitions); anything a script draws after load, except the cards that "Ver más" appends to a listing. The module reads the page once when it loads, so what a script adds later is never touched.
+The header, the announcement bar, the breadcrumb and the footer; prices and quantities; the product page's buy box and gallery (the compact buy bar has its own move, below); the cart and its drawer, the menu drawer, the search panel; forms and their errors; chips and filters; the photo zoom; toasts and live regions; hover and press states (they keep their own CSS transitions); anything a script draws after load, except the cards that "Ver más" appends to a listing. The module reads the page once when it loads, so what a script adds later is never touched.
 
 ## Safe by default
 
@@ -85,6 +85,46 @@ The header, the announcement bar, the breadcrumb and the footer; prices and quan
 - **Reduced motion.** Nothing is hidden or moved, and the module observes nothing. If the visitor turns reduced motion on while the page is open, the module hears the `prefers-reduced-motion` change: everything still waiting is shown at once, running animations are cancelled, the observers are disconnected and its listeners are removed (`initMotion` returns the same function for a caller that wants to stop it). The hero keyframes are under `prefers-reduced-motion: no-preference`.
 - **Print.** The module does not run, and a print rule shows every target in its final state (`!important`, since the module writes inline styles).
 - **LCP.** The largest element of the first screen is never hidden or clipped. The e2e suite checks the no-JavaScript page, and the lab LCP of Inicio is part of each motion change's acceptance.
+
+## Moving a layout change: `layout-move.ts` and the compact buy bar
+
+Motion's mini build has no layout animation, so `src/lib/motion/layout-move.ts` adds the one thing the product page needs: it moves elements from the box they had to the box they have now, after a layout change that CSS cannot animate. It is **not** part of the reveal module above: the reveal module does not import it, and it imports nothing from the reveal module. Only `src/lib/ui/buy-bar.ts` (called by `product-order.ts`) imports it, so it loads on product pages only.
+
+### The helper
+
+`moveLayout(elements, change, timing)`:
+
+1. reads each element's box on the screen (the box it has now, including a move that is still running);
+2. stops the running moves and removes what they wrote inline;
+3. calls `change()`, which switches the layout (a data attribute that the stylesheet reads);
+4. reads the boxes again;
+5. animates each element from the old box to the new one with `animate` from `motion/mini`: the real `width` and `height` (a value that did not change is left out) and a `translate` for the position, **never a `scale`**, which would stretch an icon and the round ends. When a move ends, the inline values are removed, so the stylesheet's box applies again.
+
+An element inside another element of the list is measured from the outer one's corner, so the two moves add up to the path the inner element would have taken alone. A new move that starts while one runs begins from where the elements are on the screen: no snap. With no `timing` the layout just switches (reduced motion). `moveFrames(first, last)` and `within(box, origin)` are the pure parts.
+
+A browser counts a layout shift for an element that a growing box places (a centered icon in a button that widens). Lay such content out at the place it will have in the final layout, whatever the width of its box while it grows, and move it with a transform (see "The glyph rule"). The compact bar is held to a CLS of 0.
+
+### The compact buy bar
+
+Only the `compact` style, only below `md` (767.98 px), and only where `scripting` is enabled: without scripts the bar is the labeled bar. The bar has two layouts, chosen by `data-bar-state` on `[data-product-bar="compact"]`, and the stylesheet draws both (the "Buy bar" rules in `global.css`):
+
+| State | What shows |
+|---|---|
+| `stuck` | One 48 px row stuck to the bottom of the screen: `[− 1 +] [Agregar al carrito] (◯)`, with the frosted background and top border and the round WhatsApp button |
+| `settled` | The labeled bar in the page: the add button took the space of the round one, the WhatsApp button is on its own row with its label, and the frosted background is gone |
+
+- **The state** comes from a 1 px marker (`[data-bar-marker]`) that sits where the stuck row lands, watched with an IntersectionObserver. It is never taken from the bar's own stuck state, which changes as the bar grows. The marker does not move when the layout switches, so a scroll of one pixel at a time changes the state once each way, with no flicker. The first report sets the state at once; later reports are animated.
+- **No layout shift.** After the bar comes a strip (`[data-bar-strip]`) of the difference in height between the two layouts, so the bar and the strip always add up to the settled bar's height and nothing below them moves. The strip is empty and not read out; it shrinks to nothing when the bar settles. The marker is placed by CSS (`bottom: var(--buy-bar-strip)` inside the strip), so the trigger is where the stuck row lands and the empty strip is not shown.
+- **Parts.** The frosted background is its own element (`[data-bar-backdrop]`, behind the bar's content), so that it can grow and fade out. The helper moves the backdrop, the stepper, the add button, the WhatsApp button and the WhatsApp icon (`[data-bar-icon]`).
+- **The glyph rule.** The icon and the label sit in `[data-bar-glyph]`, positioned where the settled button will have them (`left: 50cqw`; the bar is a size container) or in the middle of the round button (`stuck`), so nothing inside the button changes position as it widens. The icon glides by a transform. The label stays laid out (hidden) while it is not shown, so the first switch does not pay for shaping its text.
+- **Timing** (`buy-bar.ts`, exported and tested): expanding, 0.55 s `--ease-expo-out`, and the label fades in over 0.3 s starting 150 ms later; going back, the label fades out first (0.12 s), then the move runs 0.35 s `--ease-quart-out`. The frame (the backdrop) fades with the move. A request that arrives while the label is fading out brings the label back; one that arrives mid-move starts from where things are.
+- **Where the layouts apply.** The script checks the same `(scripting: enabled)` media feature as the stylesheet and does nothing without it, so a browser that lacks it keeps the labeled bar still (no fade of the label or the frame).
+- **Overlap.** While the buttons change places they overlap for a moment; the add button is stacked above the WhatsApp button (`z-index: 1`), so a tap in the overlap adds to the cart and the pill slides out from beneath it.
+- **Reduced motion** and a screen that is not a phone switch at once. Both buttons are a real link and a real button and work at every moment. The accessible name of the WhatsApp link is "Pedir por WhatsApp" in both states (its `aria-label`), focus stays on the element, and a page with no IntersectionObserver keeps the compact row.
+
+### Size of the helper
+
+The helper alone (`layout-move.ts`, with `motion/mini` and the presets left out): 1,119 B raw, **649 B gzip -9**, **655 B zlib level 9**, 568 B brotli. Budget: 1.5 kB gzip (1,500 B). `buy-bar.ts` with the helper is 3,160 B raw (about 1.6 kB gzip). The reveal module is unchanged: an esbuild bundle of `reveal.ts` is still 15,120 B raw and **5,929 B** with zlib level 9. In the built site, Vite puts the Motion code that the reveal module and the product script share into one shared chunk (about 10.1 kB raw) that the layout script and the product script both import, so a product page loads Motion once.
 
 ## The legacy `data-reveal` attribute
 
@@ -111,13 +151,17 @@ The motion module is `reveal.ts` with everything it imports (`presets.ts`, `spee
 - `test/e2e/motion-fast-scroll.spec.ts`: after a fast flick on a phone and a laptop, nothing on the screen is left hidden.
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
 - `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
+- `layout-move.test.ts` and `src/lib/ui/buy-bar.test.ts`: the helper's frames and its stop and nesting rules, and the bar's states, timings, interruptions and defaults, with fake rectangles and a fake `animate`.
+- `test/e2e/phone-buy-bar-morph.spec.ts` (`@mobile`): the compact bar's morph on the phone project, with no layout shift, no flicker, focus and name kept, a CLS of 0 and the no-scripts layout. The buttons are checked with the animations held (`Element.prototype.animate` wrapped to start paused), each move put at nine moments of its course and a tap looked up at each, so the result does not depend on the speed of the machine.
+
+A known small shift: at 320 px wide the add button's label wraps in the compact row and not in the settled one, so its text re-wraps while the button widens (a CLS of about 0.002 at 320 × 568; none at 360 px and wider).
 
 ## Copy to another project
 
 The module needs `motion` and any framework that can write a script in the head. Four parts:
 
 1. **The dependency.** `npm install motion`.
-2. **The folder.** Copy `src/lib/motion/` (`presets.ts`, `speed.ts`, `prehide.ts`, `reveal.ts`, and their tests if the project has Vitest with happy-dom).
+2. **The folder.** Copy `src/lib/motion/` (`presets.ts`, `speed.ts`, `prehide.ts`, `reveal.ts`, and their tests if the project has Vitest with happy-dom). `layout-move.ts` is optional: copy it only if the project moves a layout change, and import it only where it is used.
 3. **The CSS.** Add to the stylesheet:
    - the three tokens in the theme: `--ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1)`, `--ease-quart-out: cubic-bezier(0.25, 1, 0.5, 1)`, `--ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1)`;
    - the hide rule, while the flag is on:
