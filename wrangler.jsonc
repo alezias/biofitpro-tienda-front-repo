@@ -12,7 +12,7 @@
     // Astro writes each page as <path>/index.html; /tienda and /tienda/ both reach it.
     "html_handling": "auto-trailing-slash"
   },
-  // The branch preview links, staging's among them. Without this line a deploy turns them off.
+  // Turns the branch preview links on, staging's among them ("Version URLs" in the dashboard).
   "preview_urls": true,
   "routes": [{ "pattern": "biofitproec.zirqi.com", "custom_domain": true }]
 }
