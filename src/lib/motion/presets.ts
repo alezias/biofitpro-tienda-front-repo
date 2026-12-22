@@ -92,13 +92,6 @@ export const INTENSITY_MOVES: Record<Intensity, readonly Move[]> = {
   quick: ['cascade'],
 };
 
-/** Only the rich intensity settles the photo inside a cascading card. */
-const INTENSITY_PHOTO: Record<Intensity, boolean> = {
-  rich: true,
-  calm: false,
-  quick: false,
-};
-
 interface Cascade {
   distance: number;
   duration: number;
@@ -110,19 +103,16 @@ interface Cascade {
 /** The most seconds the last card of a batch may wait: a batch never holds a card back longer. */
 const BATCH_WINDOW = 0.1;
 
+const RICH_CASCADE: Cascade = {
+  distance: 40,
+  duration: 0.65,
+  ease: EASE_EXPO_OUT,
+  stagger: 0.07,
+};
+
 const CASCADE: Record<Intensity, Cascade> = {
-  rich: {
-    distance: 40,
-    duration: 0.65,
-    ease: EASE_EXPO_OUT,
-    stagger: 0.07,
-  },
-  calm: {
-    distance: 40,
-    duration: 0.65,
-    ease: EASE_EXPO_OUT,
-    stagger: 0.07,
-  },
+  rich: RICH_CASCADE,
+  calm: RICH_CASCADE,
   quick: {
     distance: 24,
     duration: 0.45,
@@ -267,7 +257,8 @@ export function planPhoto(
   intensity: Intensity,
   { catchUp = false, index = 0, count = 1 }: PlanOptions = {},
 ): Plan | undefined {
-  if (catchUp || !INTENSITY_PHOTO[intensity]) return undefined;
+  // Only the rich intensity settles the photo inside a cascading card.
+  if (catchUp || intensity !== 'rich') return undefined;
   return {
     frames: { transform: [`scale(${PHOTO_SCALE})`, 'none'] },
     timing: {

@@ -74,6 +74,8 @@ export type InViewFn = (
   ) => void | (() => void),
   options: {
     margin: typeof TRIGGER_MARGIN | typeof CARD_MARGIN | typeof PRESHOW_MARGIN;
+    /** Called for an element that is entirely above the screen and was never in view: the visitor jumped past it. */
+    skipped?: (element: Element) => void;
   },
 ) => VoidFunction;
 
@@ -93,15 +95,8 @@ export interface MotionOptions {
   reducedMotion?: boolean;
   /** Whether the page is being printed. Read from matchMedia when omitted. */
   printing?: boolean;
-  /** The height of the screen, for the catch-up line. The window's inner height when omitted. */
-  viewportHeight?: () => number;
   /** The reduced-motion preference as a media query list, to hear it change. Read from matchMedia when omitted. */
   reducedMotionQuery?: PreferenceQuery;
-  /**
-   * Runs a function after every observer callback of the moment has been delivered. A task, not a
-   * microtask: the observers call back one after the other, with a microtask checkpoint between.
-   */
-  afterCallbacks?: (run: () => void) => void;
   /** Whether the screen is a phone (below md). Read from matchMedia when omitted. */
   phone?: boolean;
   /** The scroll speed in px/s over the last 100 ms. Measured from the window's scroll events when omitted. */
@@ -207,23 +202,25 @@ function noop(): void {}
 /**
  * Calls `onStart` once an element is in view (its top inside the margin). Like Motion's `inView`,
  * a function it returns is kept and called when the element leaves, and the element is watched
- * again; any other return value ends the watching of that element. Written here, not imported,
- * because the module is held to a size budget and the import costs more than this does.
+ * again; any other return value ends the watching of that element. An element reported above the
+ * screen without ever being in view (a restored scroll position, a jump) goes to `skipped`: the
+ * browser never reports it as in view. Written here, not imported, because the module is held to a
+ * size budget and the import costs more than this does.
  */
-const inView: InViewFn = (elements, onStart, { margin }) => {
+const inView: InViewFn = (elements, onStart, { margin, skipped }) => {
   const ends = new Map<Element, () => void>();
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        const end = ends.get(entry.target);
-        if (entry.isIntersecting === Boolean(end)) continue;
+        const { target } = entry;
         if (!entry.isIntersecting) {
-          end?.();
-          ends.delete(entry.target);
-        } else {
-          const leave = onStart(entry.target, entry);
-          if (leave) ends.set(entry.target, leave);
-          else observer.unobserve(entry.target);
+          if (entry.boundingClientRect.top < 0) skipped?.(target);
+          ends.get(target)?.();
+          ends.delete(target);
+        } else if (!ends.has(target)) {
+          const leave = onStart(target, entry);
+          if (leave) ends.set(target, leave);
+          else observer.unobserve(target);
         }
       }
     },
@@ -244,9 +241,6 @@ function observe(
 
   const run = options.animate ?? animate;
   const watch = options.inView ?? inView;
-  const viewportHeight = options.viewportHeight ?? (() => window.innerHeight);
-  const afterCallbacks =
-    options.afterCallbacks ?? ((fn: () => void) => void setTimeout(fn, 0));
   const phone = options.phone ?? matches(PHONE_QUERY);
   const tracker = options.scrollSpeed ? undefined : createScrollSpeed();
   const scrollSpeed =
@@ -330,7 +324,8 @@ function observe(
       }
       unit.waiting = false;
       const catchUp =
-        fast || entry.boundingClientRect.top < viewportHeight() * CATCH_UP_LINE;
+        fast ||
+        entry.boundingClientRect.top < window.innerHeight * CATCH_UP_LINE;
       const index = { catchUp, index: place, count: cards, phone };
       if (unit.group) place += 1;
       if (catchUp) clearStyle(unit.element);
@@ -345,13 +340,13 @@ function observe(
     }
   };
 
-  // The two observers (cards and the rest) call back one after the other, with a microtask checkpoint
-  // between. The flush waits for a later task, so a card and a badge inside it that first show
+  // The observers (cards, the rest, the pre-show) call back one after the other, with a microtask
+  // checkpoint between. The flush waits for a later task (a timer of zero), so a card and a badge inside it that first show
   // together are one batch, in document order, and the badge cannot show its card at once.
   const arrive = (element: Element, entry: IntersectionObserverEntry): void => {
     const unit = unitOf.get(element);
     if (!unit) return;
-    if (batch.length === 0) afterCallbacks(flush);
+    if (batch.length === 0) setTimeout(flush, 0);
     batch.push({ unit, entry });
     batch.sort((a, b) => units.indexOf(a.unit) - units.indexOf(b.unit));
   };
@@ -377,8 +372,19 @@ function observe(
     else nearby.add(unit);
     return () => void nearby.delete(unit);
   };
+  // A jump (an anchor, the footer, a restored position) can carry the visitor past targets without
+  // any observer reporting them: they go from below the screen to above it, never in view. When the
+  // position moves by more than a screen in one step, one pass over what still waits shows the
+  // targets that are entirely above the screen.
+  let lastY = window.scrollY;
   const onScroll = (): void => {
-    tracker?.sample(window.scrollY, performance.now());
+    const y = window.scrollY;
+    tracker?.sample(y, performance.now());
+    if (Math.abs(y - lastY) > window.innerHeight)
+      for (const unit of units)
+        if (unit.waiting && unit.element.getBoundingClientRect().bottom < 0)
+          showAtOnce(unit);
+    lastY = y;
     if (nearby.size > 0 && scrollSpeed() > FAST_SCROLL_SPEED) {
       for (const unit of nearby) showAtOnce(unit);
       nearby.clear();
@@ -386,16 +392,24 @@ function observe(
   };
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  // A target the visitor jumped past is reported above the screen and never in view: it is shown at
+  // once, with everything hidden before it, as if it had been scrolled through.
+  const skipped = (element: Element): void => {
+    const unit = unitOf.get(element);
+    if (unit) showAtOnce(unit);
+  };
   const disconnects: VoidFunction[] = [];
   if (others.length > 0)
-    disconnects.push(watch(others, arrive, { margin: TRIGGER_MARGIN }));
+    disconnects.push(
+      watch(others, arrive, { margin: TRIGGER_MARGIN, skipped }),
+    );
   if (cards.length > 0)
-    disconnects.push(watch(cards, arrive, { margin: CARD_MARGIN }));
+    disconnects.push(watch(cards, arrive, { margin: CARD_MARGIN, skipped }));
   disconnects.push(
     watch(
       units.map((unit) => unit.element),
       preShow,
-      { margin: PRESHOW_MARGIN },
+      { margin: PRESHOW_MARGIN, skipped },
     ),
   );
 

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MOTION_FLAG_CLASS } from './prehide';
 import {
   CARD_MARGIN,
@@ -58,6 +58,8 @@ function fakeInView(): {
   report: (element: Element, top: number) => void;
   near: (element: Element) => void;
   leave: (element: Element) => void;
+  /** Reports the element entirely above the screen and never in view, to every observer that watches it. */
+  above: (element: Element, only?: string) => void;
   disconnected: string[];
 } {
   const seen: { elements: Element[]; margin: string }[] = [];
@@ -67,7 +69,19 @@ function fakeInView(): {
   const moves = new Map<Element, Callback>();
   const nears = new Map<Element, Callback>();
   const ends = new Map<Element, () => void>();
+  const skips: {
+    margin: string;
+    element: Element;
+    skipped: (e: Element) => void;
+  }[] = [];
   const inView: InViewFn = (elements, callback, options) => {
+    if (options.skipped)
+      for (const element of elements)
+        skips.push({
+          margin: options.margin,
+          element,
+          skipped: options.skipped,
+        });
     const isNear = options.margin === PRESHOW_MARGIN;
     if (isNear) nearSeen.push(elements);
     else seen.push({ elements, margin: options.margin });
@@ -90,7 +104,15 @@ function fakeInView(): {
     ends.get(element)?.();
     ends.delete(element);
   };
-  return { inView, seen, nearSeen, report, near, leave, disconnected };
+  const above = (element: Element, only?: string): void => {
+    for (const skip of skips)
+      if (
+        skip.element === element &&
+        (only === undefined || skip.margin === only)
+      )
+        skip.skipped(element);
+  };
+  return { inView, seen, nearSeen, report, near, leave, above, disconnected };
 }
 
 interface Page {
@@ -131,7 +153,6 @@ function start(page: Page, extra: Parameters<typeof initMotion>[0] = {}) {
     reducedMotion: false,
     printing: false,
     phone: false,
-    viewportHeight: () => VIEWPORT,
     scrollSpeed: () => 0,
     animate: animation.animate,
     inView: watching.inView,
@@ -142,6 +163,10 @@ function start(page: Page, extra: Parameters<typeof initMotion>[0] = {}) {
 
 const flush = (): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve));
+
+beforeEach(() => {
+  vi.stubGlobal('innerHeight', VIEWPORT);
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -625,22 +650,23 @@ describe('observers that call back one after the other', () => {
     expect(calls.length).toBeGreaterThan(0);
   });
 
-  it('uses the injected scheduler to decide when the batch flushes', async () => {
-    const page = makePage(CARD);
-    const queue: (() => void)[] = [];
-    const { report, calls } = start(page, {
-      afterCallbacks: (run) => void queue.push(run),
-    });
-    report(get(page, '#pop0'), 900);
-    report(get(page, '#c0'), 900);
-    expect(queue).toHaveLength(1);
-    expect(calls).toEqual([]);
-    queue[0]?.();
-    expect(calls.map((call) => call.element.id).sort()).toEqual([
-      'c0',
-      'p0',
-      'pop0',
-    ]);
+  it('flushes with a timer of zero, after every callback of the moment', () => {
+    vi.useFakeTimers();
+    try {
+      const page = makePage(CARD);
+      const { report, calls } = start(page);
+      report(get(page, '#pop0'), 900);
+      report(get(page, '#c0'), 900);
+      expect(calls).toEqual([]);
+      vi.advanceTimersByTime(0);
+      expect(calls.map((call) => call.element.id).sort()).toEqual([
+        'c0',
+        'p0',
+        'pop0',
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -829,16 +855,217 @@ describe('stopping twice, and stopping after the page changed its mind', () => {
     expect(cancelled.map((element) => element.id)).toEqual(['h']);
   });
 
-  it('does not play what is reported after the stop, even if the flush was already scheduled', async () => {
-    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
-    const queue: (() => void)[] = [];
-    const { report, stop, calls } = start(page, {
-      afterCallbacks: (run) => void queue.push(run),
-    });
-    report(get(page, '#h'), 900);
-    stop();
-    queue[0]?.();
+  it('does not play what is reported after the stop, even if the flush was already scheduled', () => {
+    vi.useFakeTimers();
+    try {
+      const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+      const { report, stop, calls } = start(page);
+      report(get(page, '#h'), 900);
+      stop();
+      vi.advanceTimersByTime(0);
+      expect(calls).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('a jump past targets that were never in view', () => {
+  const PAGE = `<h2 data-motion-move="rise" id="h"></h2>
+    <ul data-motion-move="cascade">
+      <li id="a"><img data-motion-photo id="img"><i data-motion-move="pop" id="pop"></i></li><li id="b"></li>
+    </ul>
+    <p data-motion-move="follow" id="p"></p>`;
+  const ALL = ['#h', '#a', '#img', '#pop', '#b', '#p'];
+
+  it('shows every target at once when the destination has none: all of them are above the screen', async () => {
+    const page = makePage(PAGE);
+    const { above, report, calls, fades } = start(page);
+    for (const id of ['h', 'a', 'pop', 'b', 'p']) above(get(page, `#${id}`));
+    for (const id of ALL) expect(inlineStyle(get(page, id))).toBe('');
+    report(get(page, '#b'), -10);
+    await flush();
     expect(calls).toEqual([]);
+    expect(fades).toEqual([]);
+  });
+
+  it('shows only the targets above the screen, and animates the others when they come', async () => {
+    const page = makePage(PAGE);
+    const { above, report, calls } = start(page);
+    above(get(page, '#h'));
+    above(get(page, '#a'));
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(inlineStyle(get(page, '#a'))).toBe('');
+    expect(inlineStyle(get(page, '#img'))).toBe('');
+    expect(style(get(page, '#b'), 'opacity')).toBe('0');
+    expect(style(get(page, '#p'), 'opacity')).toBe('0');
+    report(get(page, '#b'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['b']);
+  });
+
+  it('shows what comes before the skipped target too, in document order, when only a later one is reported', () => {
+    const page = makePage(PAGE);
+    const { above } = start(page);
+    above(get(page, '#b'));
+    for (const id of ['#h', '#a', '#img', '#pop', '#b'])
+      expect(inlineStyle(get(page, id))).toBe('');
+    expect(style(get(page, '#p'), 'opacity')).toBe('0');
+  });
+
+  it.each([
+    [TRIGGER_MARGIN, '#h'],
+    [CARD_MARGIN, '#a'],
+    [PRESHOW_MARGIN, '#a'],
+  ])(
+    'is enough when only the observer with the margin %s reports it',
+    (margin, id) => {
+      const page = makePage(PAGE);
+      const { above } = start(page);
+      above(get(page, id), margin);
+      expect(inlineStyle(get(page, id))).toBe('');
+    },
+  );
+
+  it('does nothing for a target that was already shown or is playing', async () => {
+    const page = makePage(PAGE);
+    const { above, report, calls } = start(page);
+    report(get(page, '#h'), 900);
+    await flush();
+    above(get(page, '#h'));
+    expect(style(get(page, '#h'), 'transform')).toBe('translateY(28px)');
+    expect(calls).toHaveLength(1);
+  });
+
+  it('does not show a target that is below the screen', () => {
+    const page = makePage(PAGE);
+    start(page);
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+  });
+
+  it('is not reported again after the stop', () => {
+    const page = makePage(PAGE);
+    const { stop, above } = start(page);
+    stop();
+    above(get(page, '#b'));
+    expect(inlineStyle(get(page, '#b'))).toBe('');
+  });
+});
+
+describe('a jump of more than a screen', () => {
+  const PAGE = `<h2 data-motion-move="rise" id="h"></h2>
+    <ul data-motion-move="cascade">
+      <li id="a"><img data-motion-photo id="img"></li><li id="b"></li>
+    </ul>
+    <p data-motion-move="follow" id="p"></p>`;
+
+  /** Gives an element a box whose bottom is at `bottom`, and counts how often it is measured. */
+  function box(element: HTMLElement, bottom: number): { reads: () => number } {
+    let reads = 0;
+    element.getBoundingClientRect = () => {
+      reads += 1;
+      return { top: bottom - 100, bottom } as DOMRect;
+    };
+    return { reads: () => reads };
+  }
+  function jumpTo(y: number): void {
+    vi.stubGlobal('scrollY', y);
+    window.dispatchEvent(new Event('scroll'));
+  }
+
+  it('shows the targets entirely above the screen at once, with no animation, though no observer reported them', async () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    const { report, calls } = start(page);
+    for (const id of ['h', 'a', 'b', 'p']) box(get(page, `#${id}`), -50);
+    jumpTo(5000);
+    for (const id of ['#h', '#a', '#img', '#b', '#p'])
+      expect(inlineStyle(get(page, id))).toBe('');
+    report(get(page, '#p'), 900);
+    await flush();
+    expect(calls).toEqual([]);
+  });
+
+  it('leaves the targets below or on the screen to their observers', () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    start(page);
+    box(get(page, '#h'), -10);
+    box(get(page, '#a'), 300);
+    box(get(page, '#b'), 700);
+    box(get(page, '#p'), 1500);
+    jumpTo(-5000);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(style(get(page, '#a'), 'opacity')).toBe('0');
+    expect(style(get(page, '#b'), 'opacity')).toBe('0');
+    expect(style(get(page, '#p'), 'opacity')).toBe('0');
+  });
+
+  it('shows what comes before an element above the screen, even if that is still measured below', () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    start(page);
+    box(get(page, '#h'), 400);
+    box(get(page, '#a'), -20);
+    box(get(page, '#b'), 900);
+    box(get(page, '#p'), 1400);
+    jumpTo(3000);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(inlineStyle(get(page, '#a'))).toBe('');
+    expect(style(get(page, '#b'), 'opacity')).toBe('0');
+  });
+
+  it('does not take an element that is not rendered (an empty box at the top) for one above the screen', () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    start(page);
+    box(get(page, '#h'), 400);
+    get(page, '#p').getBoundingClientRect = () =>
+      ({ top: 0, bottom: 0 }) as DOMRect;
+    jumpTo(5000);
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    expect(style(get(page, '#p'), 'opacity')).toBe('0');
+  });
+
+  it('does not measure anything for a step of a screen or less', () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    start(page);
+    const heading = box(get(page, '#h'), -50);
+    jumpTo(VIEWPORT);
+    expect(heading.reads()).toBe(0);
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    jumpTo(VIEWPORT * 2 + 1);
+    expect(heading.reads()).toBe(1);
+  });
+
+  it('measures from where the last scroll left off, so a run of small steps never sweeps', () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    start(page);
+    const heading = box(get(page, '#h'), -50);
+    for (let y = 600; y <= 6000; y += 600) jumpTo(y);
+    expect(heading.reads()).toBe(0);
+  });
+
+  it('measures only what still waits', () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    start(page);
+    const heading = box(get(page, '#h'), -50);
+    jumpTo(5000);
+    jumpTo(10000);
+    expect(heading.reads()).toBe(1);
+  });
+
+  it('stops with the others: no sweep after the stop', () => {
+    vi.stubGlobal('scrollY', 0);
+    const page = makePage(PAGE);
+    const { stop } = start(page);
+    const heading = box(get(page, '#h'), -50);
+    stop();
+    jumpTo(5000);
+    expect(heading.reads()).toBe(0);
   });
 });
 
@@ -1226,7 +1453,6 @@ describe('a fast scroll', () => {
       flagElement: page.flag,
       reducedMotion: false,
       printing: false,
-      viewportHeight: () => VIEWPORT,
       animate: animation.animate,
       inView: watching.inView,
     });
@@ -1259,7 +1485,6 @@ describe('a fast scroll', () => {
       flagElement: page.flag,
       reducedMotion: false,
       printing: false,
-      viewportHeight: () => VIEWPORT,
       animate: animation.animate,
       inView: watching.inView,
     });
@@ -1549,6 +1774,122 @@ describe('document order', () => {
   });
 });
 
+describe('the observer wrapper of the module', () => {
+  class FakeObserver {
+    static all: FakeObserver[] = [];
+    readonly targets: Element[] = [];
+    unobserved: Element[] = [];
+    disconnects = 0;
+    constructor(
+      readonly callback: IntersectionObserverCallback,
+      readonly options?: IntersectionObserverInit,
+    ) {
+      FakeObserver.all.push(this);
+    }
+    observe(element: Element): void {
+      this.targets.push(element);
+    }
+    unobserve(element: Element): void {
+      this.unobserved.push(element);
+    }
+    disconnect(): void {
+      this.disconnects += 1;
+    }
+    deliver(target: Element, isIntersecting: boolean, top: number): void {
+      this.callback(
+        [
+          {
+            target,
+            isIntersecting,
+            boundingClientRect: { top },
+          } as unknown as IntersectionObserverEntry,
+        ],
+        this as unknown as IntersectionObserver,
+      );
+    }
+  }
+
+  function startReal(body: string) {
+    FakeObserver.all = [];
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    const page = makePage(body);
+    const animation = fakeAnimate();
+    initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      reducedMotion: false,
+      printing: false,
+      phone: false,
+      scrollSpeed: () => 0,
+      animate: animation.animate,
+    });
+    return { page, animation };
+  }
+
+  it('shows a target reported above the screen without ever being in view, whichever observer reports it', () => {
+    const { page } = startReal(
+      '<h2 data-motion-move="rise" id="h"></h2><p data-motion-move="follow" id="p"></p>',
+    );
+    expect(FakeObserver.all).toHaveLength(2);
+    FakeObserver.all[0]?.deliver(get(page, '#p'), false, -40);
+    expect(inlineStyle(get(page, '#p'))).toBe('');
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+  });
+
+  it('leaves a target below the screen, which the initial pass reports with a positive top', () => {
+    const { page } = startReal('<h2 data-motion-move="rise" id="h"></h2>');
+    FakeObserver.all[0]?.deliver(get(page, '#h'), false, 900);
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+  });
+
+  it('does not treat an element with an empty box at the top (not rendered) as jumped past', () => {
+    const { page } = startReal('<h2 data-motion-move="rise" id="h"></h2>');
+    FakeObserver.all[0]?.deliver(get(page, '#h'), false, 0);
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+  });
+
+  it('stops watching an element once it has been in view, and keeps the pre-show watching', async () => {
+    const { page, animation } = startReal(
+      '<h2 data-motion-move="rise" id="h"></h2>',
+    );
+    const [moves, near] = FakeObserver.all;
+    moves?.deliver(get(page, '#h'), true, 700);
+    await flush();
+    expect(animation.calls).toHaveLength(1);
+    expect(moves?.unobserved).toEqual([get(page, '#h')]);
+    expect(near?.unobserved).toEqual([]);
+  });
+
+  it('calls the end function of an element that leaves, and watches it again when it returns', () => {
+    const { page } = startReal('<h2 data-motion-move="rise" id="h"></h2>');
+    const near = FakeObserver.all[1];
+    near?.deliver(get(page, '#h'), true, 1000);
+    near?.deliver(get(page, '#h'), true, 1000);
+    near?.deliver(get(page, '#h'), false, 2000);
+    near?.deliver(get(page, '#h'), true, 1000);
+    expect(near?.unobserved).toEqual([]);
+  });
+
+  it('disconnects every observer when it stops', () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    FakeObserver.all = [];
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    const stop = initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      reducedMotion: false,
+      printing: false,
+      phone: false,
+      scrollSpeed: () => 0,
+      animate: fakeAnimate().animate,
+    });
+    stop();
+    expect(FakeObserver.all.map((observer) => observer.disconnects)).toEqual([
+      1, 1,
+    ]);
+  });
+});
+
 describe('the real Motion defaults', () => {
   it('observes with a real IntersectionObserver and animates with the Web Animations API', async () => {
     const created: {
@@ -1603,7 +1944,6 @@ describe('the real Motion defaults', () => {
         flagElement: page.flag,
         reducedMotion: false,
         printing: false,
-        viewportHeight: () => VIEWPORT,
       });
       const observer = created[0];
       expect(observer?.options?.rootMargin).toBe('0px 0px -8% 0px');
