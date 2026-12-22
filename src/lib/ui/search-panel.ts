@@ -742,6 +742,17 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     { signal },
   );
 
+  // Closed when the page is left for the back/forward cache, so the stored page never shows the
+  // results, and again when a page comes back from it. Closing with restoreFocus false moves no focus.
+  window.addEventListener('pagehide', () => close(false), { signal });
+  window.addEventListener(
+    'pageshow',
+    (event) => {
+      if (event.persisted) close(false);
+    },
+    { signal },
+  );
+
   return {
     root,
     open,
