@@ -134,7 +134,7 @@ describe('ProductInfo mobile bar style', () => {
     ).toContain('w-full');
   });
 
-  it('draws the compact bar stuck, with its own frosted background, a labeled link and its mark after it', async () => {
+  it('draws the compact bar stuck, with its own background, a labeled link and its mark after it', async () => {
     const doc = await renderInfo('compact');
     const bar = doc.querySelector('[data-product-bar]');
     expect(bar?.getAttribute('data-product-bar')).toBe('compact');

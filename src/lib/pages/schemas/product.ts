@@ -113,9 +113,9 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
     mobileBar: t(z.enum(MOBILE_BARS).default('compact'), {
       es: [
         'Barra de compra en el móvil',
-        'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos, como hasta ahora) o compact (una sola fila baja: cantidad, "Agregar al carrito" y un botón redondo de WhatsApp solo con el ícono). En computadora no cambia nada.',
+        'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos) o compact (el normal; una sola fila baja: cantidad, "Agregar al carrito" y un botón redondo de WhatsApp solo con el ícono). En computadora no cambia nada.',
       ],
-      en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons, as before) or compact (one short row: quantity, "Agregar al carrito" and a round icon-only WhatsApp button). Desktop is not affected.',
+      en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons) or compact (the default; one short row: quantity, "Agregar al carrito" and a round icon-only WhatsApp button). Desktop is not affected.',
     }),
     freeShippingBadge: text({
       es: [
