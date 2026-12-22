@@ -34,7 +34,7 @@ const ADD_CLASS =
       lead={copy.lead}
       link={copy.link}
     />
-    <ul class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
+    <ul data-grow-each class="mt-10 grid gap-5 md:grid-cols-3 md:gap-6">
       {
         products.map((product) => {
           const image = product.images[0];

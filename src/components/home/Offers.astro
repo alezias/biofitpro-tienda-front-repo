@@ -23,6 +23,7 @@ const offersHref = whatsappPhone(whatsapp.phone)
   <div class="grid gap-8 rounded-[28px] bg-primary-soft p-6 md:p-12 lg:grid-cols-2 lg:items-center lg:gap-16">
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
     <div class="flex flex-col gap-3">
+      <div data-grow>
       <Button
         variant="whatsapp"
         size="lg"
@@ -35,6 +36,7 @@ const offersHref = whatsappPhone(whatsapp.phone)
       >
         {copy.buttonLabel}
       </Button>
+      </div>
       <p class="text-[13px] leading-5 text-ink-muted">{copy.helper}</p>
     </div>
   </div>

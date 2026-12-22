@@ -444,6 +444,35 @@ body.nav-open {
   }
 }
 
+/* Things arrive by growing from half size, from their top edge, with no fade: at half size they are already
+   there, so the page never looks empty. data-grow (the element) and data-grow-each (its children) grow as
+   they scroll in: src/lib/ui/grow.ts sets data-grow-state. data-grow-now and data-grow-now-each are for the
+   first screen and grow on the first paint, with no script. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-grow-state] {
+    transform-origin: top;
+    transition: none;
+  }
+  [data-grow-state="waiting"] {
+    scale: 0.5;
+  }
+  [data-grow-state="growing"],
+  [data-grow-now],
+  [data-grow-now-each] > * {
+    transform-origin: top;
+    animation: grow 300ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--grow-delay, 0ms)
+      backwards;
+  }
+  [data-grow-now-each] > :nth-child(2) {
+    --grow-delay: 60ms;
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0.5;
+  }
+}
+
 /* Print hides the drawers and their backdrops. */
 @media print {
   #cart-backdrop,

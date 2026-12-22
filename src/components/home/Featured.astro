@@ -20,7 +20,7 @@ const { copy, products } = Astro.props;
       <Icon name="arrow" size={18} />
     </a>
   </div>
-  <ul class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+  <ul data-grow-each class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
     {
       products.map((product) => (
         <li>

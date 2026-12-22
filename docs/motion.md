@@ -1,8 +1,24 @@
 # Motion
 
-The store has no scroll reveals and no entrance animation: every page shows its content at once, with no script and no hidden start state. They were removed on purpose, and any new reveal starts from this clean page.
+Inicio and the product page have one reveal: things **grow in**. Every other page shows its content at once.
 
-## What still moves
+## Grow in
+
+An element starts at half size and grows to full size from its top edge in 300 ms, on `cubic-bezier(0.2, 0.7, 0.3, 1)`. It does not fade: at half size it is already there, so the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
+
+| Mark | What grows | When |
+| --- | --- | --- |
+| `data-grow` | The element | As it scrolls in |
+| `data-grow-each` | Each child, 50, 90 and 120 ms after the first | As it scrolls in |
+| `data-grow-now` | The element | On the first paint, with no script |
+| `data-grow-now-each` | Each child, the second 60 ms later | On the first paint, with no script |
+
+- **What grows.** Cards, tiles, photos, step numbers and buttons. Headings, text and whole sections stay still, and so does the buy area of the product page.
+- **When.** Once the element's top is 15% of the screen above the bottom edge (`LINE`), or 350 ms after it entered on a slow scroll (`LINGER_MS`). Each element grows once.
+- **Already on the screen.** What is on the screen when the script starts is left as it is. An element a jump has passed is shown at full size.
+- **Without scripts, with reduced motion and in print** everything is at full size.
+
+## What else moves
 
 - **Hover and press.** Buttons, cards, tiles and chips use CSS transitions of 150 to 300 ms (`motion-safe:` utilities in the components, and `.motion-btn` in `src/styles/global.css`), with the soft ease `--ease-soft`.
 - **Drawers.** The cart and the menu slide in with a CSS transition; the cart's header count pops when a line is added.
@@ -39,6 +55,7 @@ Stuck to the bottom of the screen the bar is one row, `[− 1 +] [Agregar al car
 
 ## Tests
 
+- `src/lib/ui/grow.test.ts` and `test/e2e/grow.spec.ts`: what waits, what makes it grow, and reduced motion.
 - `src/lib/ui/buy-bar.test.ts`: the choice of state (edge, look-ahead, trembling), the timing by speed, the overscroll mark, reduced motion and the labeled fallback.
 - `test/e2e/phone-buy-bar.spec.ts` (`@mobile`): labeled above the edge and compact once stuck with nothing moving below, the buttons staying on screen on a jump, and both buttons working.
 - `test/e2e/no-javascript.spec.ts`: with scripts off, every page shows its heading and its sections in full.
