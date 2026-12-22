@@ -2,10 +2,12 @@
 // Run it with `npm run test:e2e`, or as the end-to-end step of `npm run check -- --e2e`. The setup and the rules are
 // in docs/development/testing.md, section 7. No retries: a flaky spec is a bug to fix, not to hide.
 import { defineConfig, devices } from '@playwright/test';
-import { COMPACT_ORIGIN, COMPACT_PORT } from '../test/e2e/support/sites.ts';
-
-const PORT = 4399;
-const ORIGIN = `http://127.0.0.1:${PORT}`;
+import {
+  COMPACT_ORIGIN,
+  COMPACT_PORT,
+  LABELED_ORIGIN as ORIGIN,
+  LABELED_PORT as PORT,
+} from '../test/e2e/support/sites.ts';
 
 export default defineConfig({
   testDir: '../test/e2e',

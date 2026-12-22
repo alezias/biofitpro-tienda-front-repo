@@ -134,17 +134,60 @@ describe('ProductInfo mobile bar style', () => {
     ).toContain('w-full');
   });
 
-  it('draws the compact bar as one row with an icon-only round WhatsApp button', async () => {
+  it('draws the compact bar stuck, with its own frosted background, a labeled link and a strip with a marker after it', async () => {
     const doc = await renderInfo('compact');
     const bar = doc.querySelector('[data-product-bar]');
     expect(bar?.getAttribute('data-product-bar')).toBe('compact');
-    expect(bar?.className).toContain('max-md:flex-nowrap');
+    expect(bar?.getAttribute('data-bar-state')).toBe('stuck');
+    // Without scripts the classes are the labeled bar's: two rows, sticky, on a phone.
+    expect(bar?.className).toContain('flex-wrap');
+    expect(bar?.className).toContain('max-md:sticky');
+    expect(bar?.className).not.toContain('max-md:flex-nowrap');
+    // The frame is a part of its own, so that it can fade out; the bar has none.
+    expect(bar?.className).not.toContain('bg-surface-raised');
+    expect(bar?.className).not.toContain('max-md:border-t');
+    const backdrop = bar?.querySelector('[data-bar-backdrop]');
+    expect(backdrop?.getAttribute('aria-hidden')).toBe('true');
+    expect(backdrop?.className).toContain('bg-surface-raised/95');
+    expect(backdrop?.className).toContain('border-t');
+    expect(backdrop?.className).toContain('md:hidden');
+    expect(bar?.firstElementChild).toBe(backdrop);
 
+    // The strip and its marker follow the bar, outside it, and are not read out.
+    const strip = doc.querySelector('[data-bar-strip]');
+    expect(strip?.previousElementSibling).toBe(bar);
+    expect(strip?.getAttribute('aria-hidden')).toBe('true');
+    expect(strip?.querySelectorAll('[data-bar-marker]').length).toBe(1);
+  });
+
+  it('keeps the name on the compact WhatsApp link and draws its icon and label as separate parts', async () => {
+    const doc = await renderInfo('compact');
     const link = doc.querySelector('[data-order-whatsapp] a');
     expect(link?.getAttribute('aria-label')).toBe('Order by WhatsApp');
-    expect(link?.className).toContain('max-md:size-12');
-    // The label is hidden on a phone and still drawn from md up.
-    expect(link?.querySelector('span')?.className).toContain('max-md:hidden');
+    expect(link?.className).toContain('max-md:overflow-hidden');
+    expect(link?.className).toContain('relative');
+    expect(link?.className).not.toContain('max-md:size-12');
+    const glyph = link?.querySelector('[data-bar-glyph]');
+    expect(glyph?.querySelector('[data-bar-icon] svg')).not.toBeNull();
+    expect(glyph?.querySelector('[data-bar-label]')?.textContent).toBe(
+      'Order by WhatsApp',
+    );
+    expect(
+      doc.querySelector('[data-order-whatsapp]')?.className.split(' '),
+    ).toEqual(expect.arrayContaining(['flex', 'w-full']));
+  });
+
+  it('draws nothing of the morph for the labeled bar', async () => {
+    const doc = await renderInfo('labeled');
+    const bar = doc.querySelector('[data-product-bar]');
+    expect(bar?.hasAttribute('data-bar-state')).toBe(false);
+    expect(bar?.className).toContain('max-md:bg-surface-raised/95');
+    expect(bar?.className).toContain('max-md:border-t');
+    expect(bar?.className).toContain('max-md:backdrop-blur');
+    expect(doc.querySelector('[data-bar-backdrop]')).toBeNull();
+    expect(doc.querySelector('[data-bar-strip]')).toBeNull();
+    expect(doc.querySelector('[data-bar-marker]')).toBeNull();
+    expect(doc.querySelector('[data-bar-glyph]')).toBeNull();
   });
 
   it('gives both styles the same WhatsApp link, add button and stepper', async () => {

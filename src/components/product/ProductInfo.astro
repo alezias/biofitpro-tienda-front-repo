@@ -12,6 +12,7 @@ import { formatMoney } from '../../lib/money';
 import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
 import { getWhatsApp } from '../../lib/settings';
+import Icon from '../icons/Icon.astro';
 import BenefitList from '../ui/BenefitList.astro';
 import Button from '../ui/Button.astro';
 import Price from '../ui/Price.astro';
@@ -41,13 +42,16 @@ const addLineJson = JSON.stringify(productCartLine(order, selected, 1));
 const singleTitle = hasChoice ? '' : variantLabel(selected.title);
 const orderJson = JSON.stringify(order);
 
-// The phone bar is the same element in both styles; the compact one is a single short row, and the
-// WhatsApp button shows only its icon there. Desktop draws the same row of labeled buttons either way.
+// The phone bar is the same element in both styles. The labeled one is two rows. The compact one is a single
+// short row with an icon-only WhatsApp button while it is stuck to the bottom of the screen, and the labeled
+// layout once the page scrolls to the bar's own place (src/lib/ui/buy-bar.ts and the "buy bar" rules in
+// global.css). Its classes are the labeled bar's, so without scripts it is the labeled bar; its frosted
+// background is a part of its own (data-bar-backdrop) so that it can fade out. Desktop draws the same row of
+// labeled buttons either way.
 const compact = copy.mobileBar === 'compact';
 const BAR =
-  'mt-4 flex flex-wrap items-center gap-3 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:page-bleed max-md:border-t max-md:border-line max-md:bg-surface-raised/95 max-md:backdrop-blur md:mt-5';
-const BAR_LABELED = `${BAR} max-md:gap-x-2 max-md:gap-y-1.5 max-md:pb-[max(6px,env(safe-area-inset-bottom))] max-md:pt-1.5`;
-const BAR_COMPACT = `${BAR} max-md:flex-nowrap max-md:gap-2 max-md:pb-[calc(10px+env(safe-area-inset-bottom))] max-md:pt-2.5`;
+  'mt-4 flex flex-wrap items-center gap-3 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:page-bleed max-md:gap-x-2 max-md:gap-y-1.5 max-md:pb-[max(6px,env(safe-area-inset-bottom))] max-md:pt-1.5 md:mt-5';
+const BAR_LABELED = `${BAR} max-md:border-t max-md:border-line max-md:bg-surface-raised/95 max-md:backdrop-blur`;
 
 const CHIP =
   'inline-flex h-11 items-center rounded-pill border-[1.5px] border-border-input bg-surface-raised px-4 text-[15px] font-semibold text-ink motion-safe:transition motion-safe:duration-150 motion-safe:ease-[cubic-bezier(.2,.7,.2,1)] hover:border-ink focus-visible:outline-none focus-visible:shadow-focus aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:line-through';
@@ -106,7 +110,10 @@ const CHIP =
     )
   }
 
-  <div data-product-bar={compact ? 'compact' : 'labeled'} class={compact ? BAR_COMPACT : BAR_LABELED}>
+  <div data-product-bar={compact ? 'compact' : 'labeled'} data-bar-state={compact ? 'stuck' : undefined} class={compact ? BAR : BAR_LABELED}>
+    {compact && (
+      <span data-bar-backdrop aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 border-t border-line bg-surface-raised/95 backdrop-blur md:hidden"></span>
+    )}
     <div data-quantity>
       <QuantityStepper
         value={1}
@@ -119,11 +126,14 @@ const CHIP =
     <div data-add-to-cart data-quick-add data-cart-line={addLineJson} class="min-w-0 flex-1 md:min-w-[180px]">
       <Button type="button" size="md" block class:list={['max-md:px-2 md:h-14 md:text-base md:leading-6', compact && 'max-[359px]:whitespace-normal max-[359px]:text-[13px] max-[359px]:leading-4']} disabled={!selected.available}>{copy.addToCart}</Button>
     </div>
-    <div data-order-whatsapp class:list={[compact ? 'max-md:flex-none md:w-full' : 'w-full']}>
+    <div data-order-whatsapp class:list={[compact ? 'flex w-full' : 'w-full']}>
       {
         compact ? (
-          <Button variant="whatsapp" size="lg" block class="max-md:size-12 max-md:px-0" href={orderHref} icon="whatsapp" ariaLabel={copy.orderWhatsapp}>
-            <span class="max-md:hidden">{copy.orderWhatsapp}</span>
+          <Button variant="whatsapp" size="lg" block class="relative max-md:h-12 max-md:overflow-hidden max-md:px-0" href={orderHref} ariaLabel={copy.orderWhatsapp}>
+            <span data-bar-glyph class="inline-flex items-center gap-1.5">
+              <span data-bar-icon class="inline-flex"><Icon name="whatsapp" size={22} /></span>
+              <span data-bar-label>{copy.orderWhatsapp}</span>
+            </span>
           </Button>
         ) : (
           <Button variant="whatsapp" size="lg" block class="max-md:h-12" href={orderHref} icon="whatsapp">{copy.orderWhatsapp}</Button>
@@ -131,6 +141,13 @@ const CHIP =
       }
     </div>
   </div>
+  {
+    compact && (
+      <div data-bar-strip aria-hidden="true">
+        <span data-bar-marker></span>
+      </div>
+    )
+  }
 </div>
 
 <script>
