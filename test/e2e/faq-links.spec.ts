@@ -63,3 +63,44 @@ test('a second click on the footer link reopens the shipping question after it w
   await link.click();
   await expect(question).toHaveJSProperty('open', true);
 });
+
+/** The page's scroll position once it has stopped moving for ten frames. */
+const scrollStopped = (page: Page): Promise<number> =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let last = -1;
+        let still = 0;
+        const check = (): void => {
+          const y = window.scrollY;
+          still = y === last ? still + 1 : 0;
+          last = y;
+          if (still >= 10) resolve(y);
+          else requestAnimationFrame(check);
+        };
+        check();
+      }),
+  );
+
+test('a scroll of the visitor while the question lands is kept, and the question is not pulled back', async ({
+  page,
+}) => {
+  const help = footerHelpCopy();
+  await page.goto('/nosotros/');
+  await page.mouse.move(200, 300);
+  await page
+    .getByRole('contentinfo')
+    .getByRole('link', { name: help.shipping, exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/#faq-envios$/);
+
+  // The visitor scrolls on, away from the question, before the page has put it right.
+  await page.mouse.wheel(0, 800);
+  const kept = await scrollStopped(page);
+  // Long enough for the correction's window to pass: it must not move the page now.
+  await page.evaluate(
+    () => new Promise((resolve) => setTimeout(resolve, 2500)),
+  );
+  expect(await page.evaluate(() => window.scrollY)).toBe(kept);
+  expect(kept).toBeGreaterThan(0);
+});
