@@ -59,7 +59,7 @@ const CHIP =
 ---
 
 <div data-product-order data-product={orderJson} class="max-md:contents">
-  <div data-grow="2">
+  <div data-grow>
     {product.brand && (
       <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
     )}
@@ -80,7 +80,7 @@ const CHIP =
 
   {
     hasChoice && (
-      <fieldset data-grow="3" class="mt-4 md:mt-5 min-w-0 border-0 p-0">
+      <fieldset data-grow class="mt-4 md:mt-5 min-w-0 border-0 p-0">
         <legend class="text-[15px] font-semibold text-ink">
           {legend} · <span data-variant-current>{selected.title}</span>
         </legend>
@@ -104,7 +104,7 @@ const CHIP =
 
   {
     listed.length > 0 && (
-      <div data-grow="3" class="mt-4 md:mt-5">
+      <div data-grow class="mt-4 md:mt-5">
         <h2 class:list={[product.isCombo ? 'text-[15px] font-semibold text-ink' : 'sr-only']}>
           {product.isCombo ? copy.includesTitle : copy.benefitsTitle}
         </h2>
