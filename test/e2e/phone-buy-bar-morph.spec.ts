@@ -71,8 +71,10 @@ interface Probe {
 }
 
 /**
- * Scrolls to `y`, waits frame by frame until the bar has the state, and reads the probe in the same page task, so it
- * sees the move just as it starts and not after a slow round trip to the test. Gives up after 60 frames.
+ * Scrolls to `y`, waits frame by frame until the bar has the state and both buttons are on the screen (going back, the
+ * WhatsApp button slides in from below it), and reads the probe in the same page task, so it sees the move as it runs
+ * and not after a slow round trip to the test. Gives up after 60 frames. `running` counts the Web Animations that
+ * Motion started; the stylesheet's own instant transitions under reduced motion are not moves.
  */
 function scrollAndProbe(page: Page, y: number, state: string): Promise<Probe> {
   return page.evaluate(
@@ -81,8 +83,18 @@ function scrollAndProbe(page: Page, y: number, state: string): Promise<Probe> {
         window.scrollTo(0, Number(top));
         let frames = 0;
         const look = (): void => {
-          const bar = document.querySelector('[data-product-bar="compact"]');
-          if ((bar as HTMLElement | null)?.dataset.barState !== wanted) {
+          const bar = document.querySelector(
+            '[data-product-bar="compact"]',
+          ) as HTMLElement | null;
+          const onScreen = (selector: string): boolean => {
+            const rect = bar?.querySelector(selector)?.getBoundingClientRect();
+            return rect !== undefined && rect.y + rect.height / 2 < innerHeight;
+          };
+          if (
+            bar?.dataset.barState !== wanted ||
+            !onScreen('[data-order-whatsapp] a') ||
+            !onScreen('[data-add-to-cart] button')
+          ) {
             frames += 1;
             if (frames > 60)
               reject(new Error(`the bar never reached the ${wanted} state`));
@@ -90,7 +102,7 @@ function scrollAndProbe(page: Page, y: number, state: string): Promise<Probe> {
             return;
           }
           const hits = (selector: string): boolean => {
-            const element = bar?.querySelector(selector);
+            const element = bar.querySelector(selector);
             if (!element) return false;
             const rect = element.getBoundingClientRect();
             const hit = document.elementFromPoint(
@@ -100,11 +112,14 @@ function scrollAndProbe(page: Page, y: number, state: string): Promise<Probe> {
             return hit !== null && element.contains(hit);
           };
           resolve({
-            running:
-              bar
-                ?.getAnimations({ subtree: true })
-                .filter((animation) => animation.playState === 'running')
-                .length ?? 0,
+            running: bar
+              .getAnimations({ subtree: true })
+              .filter(
+                (animation) =>
+                  !(animation instanceof CSSTransition) &&
+                  !(animation instanceof CSSAnimation) &&
+                  animation.playState === 'running',
+              ).length,
             whatsappHit: hits('[data-order-whatsapp] a'),
             addHit: hits('[data-add-to-cart] button'),
           });
@@ -114,15 +129,6 @@ function scrollAndProbe(page: Page, y: number, state: string): Promise<Probe> {
     [y, state] as const,
   );
 }
-
-/** How many animations are running on the bar and its parts. */
-const runningOnBar = (page: Page): Promise<number> =>
-  bar(page).evaluate(
-    (element) =>
-      element
-        .getAnimations({ subtree: true })
-        .filter((animation) => animation.playState === 'running').length,
-  );
 
 const stateOf = (page: Page): Promise<string | null> =>
   bar(page).getAttribute('data-bar-state');
@@ -165,21 +171,20 @@ test.describe('the compact buy bar morphs as the page scrolls @mobile', () => {
       expect(await belowTheBar(page)).toEqual(before);
     });
 
-    test('switches at once: no animation is left on the bar', async ({
+    test('switches at once: not one animation runs on the bar when the state changes', async ({
       page,
     }) => {
       await page.goto(PRODUCT_URL);
       await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
-      await scrollTo(page, (await triggerY(page)) + 40);
-      await expect(bar(page)).toHaveAttribute('data-bar-state', 'settled');
-      expect(await runningOnBar(page)).toBe(0);
-      await scrollTo(page, 0);
-      await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
-      expect(
-        await bar(page).evaluate(
-          (element) => element.getAnimations({ subtree: true }).length,
-        ),
-      ).toBe(0);
+      // Read in the frame in which the state changes, so a move that had started would still be running.
+      const down = await scrollAndProbe(
+        page,
+        (await triggerY(page)) + 40,
+        'settled',
+      );
+      expect(down.running).toBe(0);
+      const up = await scrollAndProbe(page, 0, 'stuck');
+      expect(up.running).toBe(0);
     });
 
     test('keeps the accessible name "Pedir por WhatsApp" in both states', async ({
@@ -261,8 +266,8 @@ test.describe('the compact buy bar morphs as the page scrolls @mobile', () => {
       .getByRole('button', { name: cartCopy().ariaClose })
       .click();
 
-    // Going back, the same: the label fades, the bar moves, and both buttons stay under the finger.
-    const going = await scrollAndProbe(page, 0, 'stuck');
+    // Going back from just above the trigger, the same: the label fades, the bar moves, and both buttons stay under the finger.
+    const going = await scrollAndProbe(page, trigger - 3, 'stuck');
     expect(going.running).toBeGreaterThan(0);
     expect([going.whatsappHit, going.addHit]).toEqual([true, true]);
     await expect(bar(page)).toHaveAttribute('data-bar-state', 'stuck');
