@@ -90,7 +90,7 @@ Pages that have not moved to the attributes above keep `data-reveal`. The module
 
 ## Size
 
-The module (`reveal.ts`, `presets.ts` and the parts of Motion they use: `animate` from `motion/mini` and `inView`) is about 5.3 kB gzip as one deferred module script, with a budget of 6 kB. The hybrid `animate` from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path. Check the size after a change to the module, for example with `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm | gzip -9 | wc -c`.
+The module (`reveal.ts`, `presets.ts` and the parts of Motion they use: `animate` from `motion/mini` and `inView`) is about 5.8 kB gzip as one deferred module script, with a budget of 6 kB. The hybrid `animate` from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path. Check the size after a change to the module, for example with `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm | gzip -9 | wc -c`.
 
 ## Tests
 
