@@ -84,12 +84,13 @@ describe('initBuyBar', () => {
     const page = makeRoot(MORPH_RANGE / 2);
     const test = makeEnv();
     const stop = initBuyBar(page.root, test.env);
-    expect([page.progress(), page.state()]).toEqual(['0.5', 'moving']);
+    // Opened halfway: it starts in a full layout.
+    expect([page.progress(), page.state()]).toEqual(['0', 'settled']);
     page.place.gap = MORPH_RANGE;
     test.scroll();
     expect(test.sets).toEqual([0]);
-    // The page has moved; the bar waits for the spring.
-    expect(page.progress()).toBe('0.5');
+    test.update(0.5);
+    expect([page.progress(), page.state()]).toEqual(['0.5', 'moving']);
     test.update(-0.01);
     expect([page.progress(), page.state()]).toEqual(['0', 'settled']);
     test.update(1);
@@ -98,6 +99,22 @@ describe('initBuyBar', () => {
     expect(test.stop).toHaveBeenCalledTimes(1);
     expect(test.destroy).toHaveBeenCalledTimes(1);
     expect(page.progress()).toBe('');
+  });
+
+  it('finishes the change by itself when the page stops halfway', () => {
+    vi.useFakeTimers();
+    const page = makeRoot(MORPH_RANGE);
+    const test = makeEnv();
+    initBuyBar(page.root, test.env);
+    page.place.gap = MORPH_RANGE / 2;
+    test.scroll();
+    vi.runAllTimers();
+    expect(test.sets).toEqual([0.5, 0]);
+    page.place.gap = MORPH_RANGE / 10;
+    test.scroll();
+    vi.runAllTimers();
+    expect(test.sets).toEqual([0.5, 0, 0.9, 1]);
+    vi.useRealTimers();
   });
 
   it('has only the two layouts, with no spring, for a visitor who asked for reduced motion', () => {

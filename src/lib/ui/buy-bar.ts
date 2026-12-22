@@ -7,7 +7,8 @@
  * how close the row's place in the page is to the bottom edge of the screen: it starts to rise while the
  * labeled bar is still well above the edge and reaches 1 where the row lands and sticks. A spring follows that
  * progress, so a hard flick, which crosses the whole range in a few frames, still reads as one motion, and a
- * slow drag follows the finger. The script only writes `--bar-p`; the "buy bar" rules in global.css draw
+ * slow drag follows the finger. When the page stops halfway the bar finishes the change by itself, so it never
+ * rests between the two layouts. The script only writes `--bar-p`; the "buy bar" rules in global.css draw
  * every part from it, and the bar and the strip under it always add up to the same height, so nothing below
  * them moves and the script never feeds back into what it measures.
  *
@@ -21,6 +22,18 @@ export const MORPH_RANGE = 220;
 
 /** Critically damped (no bounce): soft enough to carry a flick on for about a quarter of a second. */
 const SPRING = { stiffness: 700, damping: 53, mass: 1 };
+
+/** How long the page is still, in milliseconds, before a bar left halfway finishes the change. */
+const REST_AFTER = 120;
+
+/**
+ * The progress above which a bar left halfway becomes the compact row. Below it the whole labeled bar fits
+ * above the bottom edge of the screen, so it grows back.
+ */
+const REST_COMPACT_FROM = 0.8;
+
+/** A change of progress this small (about half a pixel) is rounding, not a scroll. */
+const SAME_PLACE = 0.002;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -98,6 +111,11 @@ export function barProgress(gap: number): number {
   return Math.min(1, Math.max(0, 1 - gap / MORPH_RANGE));
 }
 
+/** The full layout a bar rests in when the page stops at a progress. */
+function restProgress(progress: number): 0 | 1 {
+  return progress >= REST_COMPACT_FROM ? 1 : 0;
+}
+
 function stateOf(progress: number): 'stuck' | 'settled' | 'moving' {
   if (progress >= 0.999) return 'stuck';
   return progress <= 0.001 ? 'settled' : 'moving';
@@ -128,23 +146,35 @@ export function initBuyBar(
   const target = (): number =>
     barProgress(window.innerHeight - land.getBoundingClientRect().bottom);
 
-  const first = target();
+  const first = env.reducedMotion()
+    ? Math.floor(target())
+    : restProgress(target());
   const spring = env.spring(first, draw);
   const place = (progress: number): void => {
     spring.jump(progress);
     draw(progress);
   };
-  place(env.reducedMotion() ? Math.floor(first) : first);
+  place(first);
 
+  let rest: ReturnType<typeof setTimeout> | undefined;
+  let last = target();
   const stop = env.watch(() => {
     const next = target();
+    // The change of layout itself can report a resize; only a move of the bar's place counts.
+    if (Math.abs(next - last) < SAME_PLACE) return;
+    last = next;
     if (env.reducedMotion()) place(Math.floor(next));
     else if (!env.phone()) place(next);
-    else spring.set(next);
+    else {
+      spring.set(next);
+      clearTimeout(rest);
+      rest = setTimeout(() => spring.set(restProgress(next)), REST_AFTER);
+    }
   });
 
   return () => {
     stop();
+    clearTimeout(rest);
     spring.destroy();
     root.style.removeProperty('--bar-p');
     bar.dataset.barState = 'stuck';

@@ -47,7 +47,7 @@ const buttonBottom = (
   }));
 
 test.describe('the compact buy bar on a phone @mobile', () => {
-  test('is partly changed above the edge and the compact row once stuck, and moves nothing below', async ({
+  test('is the labeled bar above the edge and the compact row once stuck, and moves nothing below', async ({
     page,
   }) => {
     await page.goto(PRODUCT_URL);
@@ -56,12 +56,8 @@ test.describe('the compact buy bar on a phone @mobile', () => {
       page.evaluate(() => document.documentElement.scrollHeight);
     const before = await height();
 
+    // Stopped halfway, it finishes the change by itself.
     await scrollToGap(page, 100);
-    await expect.poll(() => progress(page)).toBeGreaterThan(0.3);
-    await expect.poll(() => progress(page)).toBeLessThan(0.8);
-    expect(await height()).toBe(before);
-
-    await scrollToGap(page, 400);
     await expect.poll(() => progress(page)).toBe(0);
     expect(await height()).toBe(before);
 
