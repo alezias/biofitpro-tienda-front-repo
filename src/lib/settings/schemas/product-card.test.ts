@@ -13,6 +13,7 @@ const makeProductCard = (): Settings<'product-card'> => ({
   ariaChoose: 'Elegir opciones de {title}',
   ariaSoldOut: '{title}: agotado',
   fromLabel: 'Desde',
+  brandFallback: '{store}',
   badges: {
     combo: 'Combo',
     oferta: 'Oferta',
@@ -34,14 +35,24 @@ describe('productCardSchema', () => {
     );
   });
 
-  it('refuses a file that lacks any one of its keys', () => {
+  it('refuses a file that lacks any one of its keys, but the brand fallback', () => {
     const data = makeProductCard();
     const accepted = Object.keys(data).filter((key) => {
       const file: Record<string, unknown> = { ...data };
       delete file[key];
       return productCardSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual([]);
+    expect(accepted).toEqual(['brandFallback']);
+  });
+
+  it('fills a missing brand fallback with the store placeholder, and keeps an empty one', () => {
+    const file: Record<string, unknown> = { ...makeProductCard() };
+    delete file.brandFallback;
+    expect(productCardSchema().parse(file).brandFallback).toBe('{store}');
+    expect(
+      productCardSchema().parse({ ...makeProductCard(), brandFallback: '' })
+        .brandFallback,
+    ).toBe('');
   });
 
   it.each([

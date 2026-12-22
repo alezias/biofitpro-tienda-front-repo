@@ -584,6 +584,7 @@ The home and contact pages also describe the store to search engines and maps as
 | `ariaChoose` | text | Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: `{title}`. | Accesible: elegir opciones |
 | `ariaSoldOut` | text | Screen-reader name of a sold-out product. Placeholder: `{title}`. | Accesible: agotado |
 | `fromLabel` | text | Word before the price when the options cost more than the lowest price, e.g. "Desde". | Precio desde |
+| `brandFallback` | text, optional | Brand line of a card whose product has no brand (a combo). Default `"{store}"`, so the card shows the store name. Placeholder: `{store}`, the store name. Empty: the line stays empty. The product page and its structured data never use it. | Marca de respaldo |
 | `badges.combo`, `.oferta`, `.envio`, `.agotado` | text | Labels of the badges on the product photo. | Insignias |
 | `counts.flavor`, `.option`, `.product` | group | Counts in the line under a product name (flavors, options) and on the category tiles (products). Each has `one` and `many`; `{n}` becomes the number. | Conteos |
 | `counts.more` | text | Text after the first products of a combo on its card, with how many are left out, e.g. "+{n}" (the card shows the first 3 products). | Combo: productos de más |

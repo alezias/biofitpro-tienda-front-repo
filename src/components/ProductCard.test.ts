@@ -1,5 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Product, ProductVariant } from '../lib/commerce';
 import ProductCard from './ProductCard.astro';
 
@@ -13,6 +13,7 @@ const CARD = {
   ariaChoose: 'Elegir opciones de {title}',
   ariaSoldOut: '{title}: agotado',
   fromLabel: 'Desde',
+  brandFallback: '{store}',
   badges: {
     combo: 'Combo',
     oferta: 'Oferta',
@@ -27,10 +28,23 @@ const CARD = {
   },
 };
 
-vi.mock('../lib/settings', () => ({
-  getSettings: async () => CARD,
-  getStore: async () => ({ freeShippingThreshold: 1000 }),
-}));
+// The card's settings; a test changes the brand fallback here, and the brand line's describe puts it back.
+const setting = { brandFallback: CARD.brandFallback };
+
+vi.mock('../lib/settings', async () => {
+  const { fillStore } = await import('../lib/settings/values');
+  return {
+    fillStore,
+    getSettings: async () => ({ ...CARD, ...setting }),
+    getStore: async () => ({ freeShippingThreshold: 1000 }),
+    getStoreValues: async () => ({
+      store: 'BioFitPro',
+      city: 'Quito, Ecuador',
+      threshold: '$30',
+      surcharge: '6',
+    }),
+  };
+});
 
 const money = (amount: number) => ({ amount, currency: 'USD' });
 
@@ -230,5 +244,37 @@ describe('ProductCard photo', () => {
     expect(photo).toContain(' alt=""');
     expect(photo).not.toContain('Pote de creatina');
     expect(html).toContain('&quot;alt&quot;:&quot;Pote de creatina&quot;');
+  });
+});
+
+describe('ProductCard brand line', () => {
+  const BRAND_LINE =
+    'class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"';
+
+  afterEach(() => {
+    setting.brandFallback = CARD.brandFallback;
+  });
+
+  it('shows the store name in the brand line of a card with no brand', async () => {
+    const html = await render(makeProduct());
+    expect(html).toContain(`<p ${BRAND_LINE}>BioFitPro</p>`);
+  });
+
+  it('keeps the brand of a branded card, without the store name', async () => {
+    const html = await render(makeProduct({ brand: 'Optimum Nutrition' }));
+    expect(html).toContain(`<p ${BRAND_LINE}>Optimum Nutrition</p>`);
+    expect(html).not.toContain('BioFitPro');
+  });
+
+  it('fills the store placeholder of the brand fallback', async () => {
+    setting.brandFallback = 'Vendido por {store}';
+    const html = await render(makeProduct());
+    expect(html).toContain(`<p ${BRAND_LINE}>Vendido por BioFitPro</p>`);
+  });
+
+  it('keeps an empty brand line, hidden from screen readers, when the fallback is empty', async () => {
+    setting.brandFallback = '';
+    const html = await render(makeProduct());
+    expect(html).toContain(`<p ${BRAND_LINE} aria-hidden="true"></p>`);
   });
 });

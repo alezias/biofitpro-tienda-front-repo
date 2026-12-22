@@ -161,6 +161,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     ariaChoose: 'Elegir opciones de {title}',
     ariaSoldOut: '{title}: agotado',
     fromLabel: 'Desde',
+    brandFallback: '{store}',
     badges: {
       combo: 'Combo',
       oferta: 'Oferta',
@@ -222,6 +223,7 @@ describe('settingsSchema, one branch per group', () => {
       whatsapp: ['phone'],
       announcement: ['phoneText'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
+      'product-card': ['brandFallback'],
     };
     expect(accepted).toEqual(optional[kind] ?? []);
   });

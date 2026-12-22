@@ -6,7 +6,7 @@
  */
 import { Image } from 'astro:assets';
 import type { Product } from '../lib/commerce';
-import { getSettings, getStore } from '../lib/settings';
+import { fillStore, getSettings, getStore, getStoreValues } from '../lib/settings';
 import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
 import { cardBadges, cardMeta, hasChoices, priceIsFrom } from '../lib/catalog/card';
@@ -26,6 +26,9 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const T = await getSettings('product-card');
 const store = await getStore();
 const img = product.images[0];
+// A card with no brand shows the brand fallback (the store name by default) in its brand line, so the line keeps
+// its height and the titles of a row line up. The product page and its structured data never use it.
+const brand = product.brand || fillStore(T.brandFallback, await getStoreValues());
 const badges = cardBadges(product, store.freeShippingThreshold);
 const soldOut = badges.includes('agotado');
 const meta = cardMeta(product, T.counts);
@@ -100,7 +103,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
   </div>
 
   <div class="flex flex-1 flex-col px-2 pb-1 pt-3">
-    <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted" aria-hidden={product.brand ? undefined : 'true'}>{product.brand}</p>
+    <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted" aria-hidden={brand ? undefined : 'true'}>{brand}</p>
     <Heading class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
       <a href={routes.product(product.handle)} data-card-link data-astro-prefetch="hover" class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">{product.title}</a>
     </Heading>

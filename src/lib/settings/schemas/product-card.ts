@@ -63,6 +63,13 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Word before the price when the options cost more than the lowest price, e.g. "Desde".',
     }),
+    brandFallback: t(z.string().default('{store}'), {
+      es: [
+        'Marca de respaldo',
+        'Texto de la línea de marca de una tarjeta cuyo producto no tiene marca, por ejemplo un combo. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda. Vacío: la línea queda vacía.',
+      ],
+      en: 'Brand line of a card whose product has no brand, e.g. a combo. Placeholder: {store}, the store name. Empty: the line stays empty.',
+    }),
     badges: t(
       z.object({
         combo: text({
