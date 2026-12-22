@@ -471,4 +471,45 @@ describe('initProductOrder: analytics', () => {
     const root = mountOrderBox();
     expect(() => initProductOrder(root, WHATSAPP)).not.toThrow();
   });
+
+  it('hands a compact buy bar to the bar script, which watches its marker', () => {
+    const root = mountOrderBox();
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<div data-product-bar="compact" data-bar-state="stuck"><span data-bar-backdrop></span><span data-bar-label></span></div>
+       <div data-bar-strip><span data-bar-marker></span></div>`,
+    );
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = observe;
+        disconnect = vi.fn();
+      },
+    );
+    try {
+      initProductOrder(root, WHATSAPP, vi.fn());
+      expect(observe).toHaveBeenCalledTimes(1);
+      expect(observe).toHaveBeenCalledWith(el(root, '[data-bar-marker]'));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('watches no marker for a box with no compact bar', () => {
+    const root = mountOrderBox();
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = observe;
+      },
+    );
+    try {
+      initProductOrder(root, WHATSAPP, vi.fn());
+      expect(observe).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

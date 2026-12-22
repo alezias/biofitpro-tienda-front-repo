@@ -277,6 +277,92 @@ body.nav-open {
   overflow: hidden;
 }
 
+/* ── Buy bar (compact style, on a phone) ───────────────────────
+   The compact bar has two layouts, drawn from data-bar-state on the bar and switched by
+   src/lib/ui/buy-bar.ts. "stuck" is one 48 px row stuck to the bottom of the screen with a round
+   WhatsApp button; "settled" is the labeled bar, in the page, with the WhatsApp button on its own row.
+   The bar and the empty strip after it always add up to the labeled bar's height, so the switch moves
+   nothing below it, and the marker sits where the stuck row lands (a 1 px element the script watches).
+   Without scripting the bar keeps the labeled layout its classes give it. */
+@media (width < 48rem) and (scripting: enabled) {
+  [data-product-order] {
+    --buy-bar-row: calc(var(--spacing) * 12);
+    --buy-bar-stuck: calc(
+      var(--spacing) *
+      5 +
+      var(--buy-bar-row) +
+      env(safe-area-inset-bottom)
+    );
+    --buy-bar-settled: calc(
+      var(--spacing) *
+      3 +
+      var(--buy-bar-row) *
+      2 +
+      max(var(--spacing) * 1.5, env(safe-area-inset-bottom))
+    );
+    --buy-bar-strip: calc(var(--buy-bar-settled) - var(--buy-bar-stuck));
+  }
+  [data-product-bar="compact"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    height: var(--buy-bar-settled);
+    container-type: inline-size;
+  }
+  [data-product-bar="compact"] [data-order-whatsapp] {
+    grid-column: 1 / -1;
+  }
+  [data-product-bar="compact"][data-bar-state="stuck"] {
+    grid-template-columns: auto minmax(0, 1fr) var(--buy-bar-row);
+    height: var(--buy-bar-stuck);
+    padding-top: calc(var(--spacing) * 2.5);
+    padding-bottom: calc(var(--spacing) * 2.5 + env(safe-area-inset-bottom));
+  }
+  [data-product-bar="compact"][data-bar-state="stuck"] [data-order-whatsapp] {
+    grid-column: auto;
+  }
+  /* The label stays laid out (and its text shaped) while it is not shown, so the first switch does not
+     pay for it; it is out of the way of the round button's centered icon. */
+  [data-product-bar="compact"][data-bar-state="stuck"] [data-bar-label] {
+    position: absolute;
+    visibility: hidden;
+  }
+  /* Settled, the bar is part of the page: it does not stick and its frosted background is gone. */
+  [data-product-bar="compact"][data-bar-state="settled"] {
+    position: relative;
+  }
+  [data-product-bar="compact"][data-bar-state="settled"] [data-bar-backdrop] {
+    opacity: 0;
+  }
+  /* The icon and the label sit where the settled button will have them (its width is the bar's content
+     width, 100cqw) or in the middle of the round button, whatever width the button has while it grows, so
+     nothing inside it changes position as it widens; the icon is moved by a transform. */
+  [data-bar-glyph] {
+    position: absolute;
+    top: 50%;
+    left: 50cqw;
+    transform: translate(-50%, -50%);
+  }
+  [data-product-bar="compact"][data-bar-state="stuck"] [data-bar-glyph] {
+    left: calc(var(--buy-bar-row) / 2);
+  }
+  [data-bar-strip] {
+    display: block;
+    position: relative;
+    height: var(--buy-bar-strip);
+    pointer-events: none;
+  }
+  [data-product-bar="compact"][data-bar-state="settled"] + [data-bar-strip] {
+    height: 0;
+  }
+  [data-bar-marker] {
+    position: absolute;
+    left: 0;
+    bottom: var(--buy-bar-strip);
+    width: 1px;
+    height: 1px;
+  }
+}
+
 /* ── Motion ─────────────────────────────────────────────────────
    Hover and press are CSS: 150–200 ms and one soft ease. The hero is CSS keyframes, and the
    scroll reveals are the Motion module (src/lib/motion). Everything that moves lives under
