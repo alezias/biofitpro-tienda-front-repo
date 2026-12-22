@@ -1,0 +1,230 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import {
+  EASE_EXPO_OUT,
+  EASE_POP,
+  EASE_QUART_OUT,
+  INTENSITY_MOVES,
+  type Intensity,
+  type Move,
+  cascadeDelay,
+  isIntensity,
+  isMove,
+  planMove,
+  planPhoto,
+  runsMove,
+} from './presets';
+
+const INTENSITIES: Intensity[] = ['rich', 'calm', 'quick'];
+
+describe('the easing tokens', () => {
+  it('are the three curves of the design', () => {
+    expect(EASE_EXPO_OUT).toEqual([0.16, 1, 0.3, 1]);
+    expect(EASE_QUART_OUT).toEqual([0.25, 1, 0.5, 1]);
+    expect(EASE_POP).toEqual([0.34, 1.56, 0.64, 1]);
+  });
+
+  it('match the tokens in the stylesheet, which the CSS-only hero uses', () => {
+    const css = readFileSync(
+      fileURLToPath(new URL('../../styles/global.css', import.meta.url)),
+      'utf8',
+    );
+    const curve = (name: string): number[] => {
+      const match = css.match(
+        new RegExp(`--ease-${name}: cubic-bezier\\(([^)]*)\\);`),
+      );
+      if (!match?.[1]) throw new Error(`no --ease-${name} token`);
+      return match[1].split(',').map(Number);
+    };
+    expect(curve('expo-out')).toEqual(EASE_EXPO_OUT);
+    expect(curve('quart-out')).toEqual(EASE_QUART_OUT);
+    expect(curve('pop')).toEqual(EASE_POP);
+  });
+});
+
+describe('isIntensity and isMove', () => {
+  it.each(['rich', 'calm', 'quick'])('accepts the intensity %s', (value) => {
+    expect(isIntensity(value)).toBe(true);
+  });
+
+  it.each([
+    undefined,
+    '',
+    'Rich',
+    'rich ',
+    'constructor',
+    'toString',
+    '__proto__',
+  ])('rejects the intensity %j', (value) => {
+    expect(isIntensity(value)).toBe(false);
+  });
+
+  it.each(['rise', 'follow', 'cascade', 'pop', 'plain'])(
+    'accepts the move %s',
+    (value) => {
+      expect(isMove(value)).toBe(true);
+    },
+  );
+
+  it.each([undefined, '', 'Rise', 'cascades', 'constructor', '__proto__'])(
+    'rejects the move %j',
+    (value) => {
+      expect(isMove(value)).toBe(false);
+    },
+  );
+});
+
+describe('runsMove', () => {
+  it.each([
+    ['rich', ['rise', 'follow', 'cascade', 'pop']],
+    ['calm', ['rise', 'follow', 'cascade']],
+    ['quick', ['cascade']],
+  ] as const)('%s runs exactly %j and the plain rise', (intensity, moves) => {
+    const all: Move[] = ['rise', 'follow', 'cascade', 'pop', 'plain'];
+    expect(all.filter((move) => runsMove(intensity, move))).toEqual([
+      ...moves,
+      'plain',
+    ]);
+    expect(INTENSITY_MOVES[intensity]).toEqual(moves);
+  });
+});
+
+describe('cascadeDelay', () => {
+  it('steps 70 ms per card up to six steps, then holds the last delay', () => {
+    const delays = [0, 1, 2, 3, 4, 5, 6, 7, 20].map((i) =>
+      cascadeDelay('rich', i),
+    );
+    expect(delays.map((d) => Math.round(d * 1000))).toEqual([
+      0, 70, 140, 210, 280, 350, 350, 350, 350,
+    ]);
+  });
+
+  it('steps 40 ms per card up to four steps on a quick page', () => {
+    const delays = [0, 1, 2, 3, 4, 9].map((i) => cascadeDelay('quick', i));
+    expect(delays.map((d) => Math.round(d * 1000))).toEqual([
+      0, 40, 80, 120, 120, 120,
+    ]);
+  });
+});
+
+describe('planMove', () => {
+  it('unmasks a heading: a 28 px rise with the clip opening from the top, 0.75 s expo-out', () => {
+    expect(planMove('rise', 'rich')).toEqual({
+      frames: {
+        opacity: [0.001, 1],
+        transform: ['translateY(28px)', 'none'],
+        clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0 0)'],
+      },
+      timing: { duration: 0.75, delay: 0, ease: EASE_EXPO_OUT },
+    });
+  });
+
+  it('lets the line under a heading follow 90 ms later with a 16 px rise', () => {
+    expect(planMove('follow', 'rich')).toEqual({
+      frames: { opacity: [0, 1], transform: ['translateY(16px)', 'none'] },
+      timing: { duration: 0.6, delay: 0.09, ease: EASE_EXPO_OUT },
+    });
+  });
+
+  it('brings a card in with a 40 px rise over 0.65 s, delayed by its place in the group', () => {
+    expect(planMove('cascade', 'rich', { index: 0 })).toEqual({
+      frames: { opacity: [0, 1], transform: ['translateY(40px)', 'none'] },
+      timing: { duration: 0.65, delay: 0, ease: EASE_EXPO_OUT },
+    });
+    expect(planMove('cascade', 'rich', { index: 3 }).timing.delay).toBeCloseTo(
+      0.21,
+      10,
+    );
+    expect(planMove('cascade', 'calm', { index: 2 }).timing).toEqual({
+      duration: 0.65,
+      delay: 2 * 0.07,
+      ease: EASE_EXPO_OUT,
+    });
+  });
+
+  it('gives the quick cascade 24 px over 0.45 s quart-out', () => {
+    expect(planMove('cascade', 'quick', { index: 1 })).toEqual({
+      frames: { opacity: [0, 1], transform: ['translateY(24px)', 'none'] },
+      timing: { duration: 0.45, delay: 0.04, ease: EASE_QUART_OUT },
+    });
+  });
+
+  it('lands a badge from 60% with the overshoot curve, 150 ms after its heading', () => {
+    expect(planMove('pop', 'rich')).toEqual({
+      frames: { opacity: [0, 1], transform: ['scale(0.6)', 'none'] },
+      timing: { duration: 0.45, delay: 0.15, ease: EASE_POP },
+    });
+  });
+
+  it.each([
+    ['rich', 24, 0.6, EASE_EXPO_OUT],
+    ['calm', 12, 0.45, EASE_QUART_OUT],
+    ['quick', 0, 0.25, EASE_QUART_OUT],
+  ] as const)(
+    'maps the legacy fade on a %s page to %i px over %d s',
+    (intensity, distance, duration, ease) => {
+      expect(planMove('plain', intensity)).toEqual({
+        frames: {
+          opacity: [0, 1],
+          transform: [`translateY(${distance}px)`, 'none'],
+        },
+        timing: { duration, delay: 0, ease },
+      });
+    },
+  );
+
+  describe('as a catch-up', () => {
+    const CATCH_UP = { duration: 0.3, delay: 0, ease: EASE_QUART_OUT };
+
+    it('takes 0.3 s on the quart curve with no delay, for every move and intensity', () => {
+      const moves: Move[] = ['rise', 'follow', 'cascade', 'pop', 'plain'];
+      for (const intensity of INTENSITIES)
+        for (const move of moves)
+          expect(
+            planMove(move, intensity, { catchUp: true, index: 4 }).timing,
+          ).toEqual(CATCH_UP);
+    });
+
+    it('halves the distance and drops the clip of a heading', () => {
+      expect(planMove('rise', 'rich', { catchUp: true }).frames).toEqual({
+        opacity: [0.001, 1],
+        transform: ['translateY(14px)', 'none'],
+      });
+    });
+
+    it('halves the other distances and the pop scale', () => {
+      expect(
+        planMove('follow', 'rich', { catchUp: true }).frames.transform,
+      ).toEqual(['translateY(8px)', 'none']);
+      expect(
+        planMove('cascade', 'rich', { catchUp: true }).frames.transform,
+      ).toEqual(['translateY(20px)', 'none']);
+      expect(
+        planMove('cascade', 'quick', { catchUp: true }).frames.transform,
+      ).toEqual(['translateY(12px)', 'none']);
+      expect(
+        planMove('pop', 'rich', { catchUp: true }).frames.transform,
+      ).toEqual(['scale(0.8)', 'none']);
+      expect(
+        planMove('plain', 'rich', { catchUp: true }).frames.transform,
+      ).toEqual(['translateY(12px)', 'none']);
+    });
+  });
+});
+
+describe('planPhoto', () => {
+  it('eases the photo in from 108% over 0.9 s, starting with its card', () => {
+    expect(planPhoto('rich', { index: 0 })).toEqual({
+      frames: { transform: ['scale(1.08)', 'none'] },
+      timing: { duration: 0.9, delay: 0, ease: EASE_EXPO_OUT },
+    });
+    expect(planPhoto('rich', { index: 2 })?.timing.delay).toBeCloseTo(0.14, 10);
+  });
+
+  it('is left out of a catch-up and of every intensity but rich', () => {
+    expect(planPhoto('rich', { catchUp: true })).toBeUndefined();
+    expect(planPhoto('calm')).toBeUndefined();
+    expect(planPhoto('quick')).toBeUndefined();
+  });
+});

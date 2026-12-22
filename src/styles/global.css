@@ -135,6 +135,13 @@
 
   /* The one width of the page: the header, the footer and every section share it. */
   --container-page: 76rem;
+
+  /* Motion easings. The same three curves are in src/lib/motion/presets.ts for the scripted reveals;
+     a test keeps them equal. Expo-out for every reveal, quart-out for quick pages and catch-up, pop
+     for small accents (about 6% overshoot). */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Dark theme = re-mapped tokens; every bg-surface/text-ink utility follows. */
@@ -271,14 +278,13 @@ body.nav-open {
 }
 
 /* ── Motion ─────────────────────────────────────────────────────
-   CSS-only motion from the design handoff: 150–200 ms hover and press,
-   250–450 ms reveals, and one soft ease. Everything that moves lives under
-   prefers-reduced-motion: no-preference, so the reduced setting leaves the
-   page still. */
+   Hover and press are CSS: 150–200 ms and one soft ease. The hero is CSS keyframes, and the
+   scroll reveals are the Motion module (src/lib/motion). Everything that moves lives under
+   prefers-reduced-motion: no-preference, or in a module that does not run under the reduced
+   setting, so that setting leaves the page still. */
 :root {
   --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration-hover: 180ms;
-  --duration-reveal: 500ms;
 }
 
 /* Buttons lift 1 px with a stronger shadow on hover and press to .98. */
@@ -296,59 +302,35 @@ body.nav-open {
   }
 }
 
-/* Reveals: one fade-up for every page. The markup ships visible. A head script
-   sets the js-reveal flag on <html> only when scripting runs, the visitor has no
-   reduced-motion preference and IntersectionObserver exists; while the flag is
-   on, every reveal target that is not yet shown starts hidden, so nothing paints
-   and then vanishes. The reveal script then takes over: it marks elements
-   pending, then shown, as they come into view (the ones already in view on load
-   included) and removes the flag. The head script removes the flag after 3 s,
-   so a script that never runs leaves everything visible. Each page sets its
-   intensity on <main>: calm (product pages) moves 10 px over 350 ms, rich
-   (copy pages) 16 px over 450 ms, quick (the Tienda pages, where only the grid
-   reveals) fades over 250 ms with no movement. The delay of each element is set by the
-   script. */
-:root,
-[data-motion="calm"] {
-  --reveal-distance: 10px;
-  --reveal-duration: 350ms;
-}
-[data-motion="rich"] {
-  --reveal-distance: 16px;
-  --reveal-duration: 450ms;
-}
-[data-motion="quick"] {
-  --reveal-distance: 0px;
-  --reveal-duration: 250ms;
-}
-[data-reveal="pending"],
-.js-reveal [data-reveal]:not([data-reveal="shown"]),
-.js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
+/* Reveals. The markup ships visible. A head script sets the js-motion flag on <html> only when
+   scripting runs, the Web Animations API and IntersectionObserver exist and the visitor has no
+   reduced-motion preference. While the flag is on, the elements the reveal module will move start
+   hidden, so nothing paints and then vanishes; the module then writes each element's start state
+   inline and removes the flag. The head script removes the flag after 3 s, so a module that never
+   runs leaves everything visible. A cascade hides its direct children, not the group itself. Each
+   page sets its intensity on <main data-motion>; the moves and their numbers are in
+   src/lib/motion/presets.ts and docs/motion.md. */
+.js-motion [data-motion-move]:not([data-motion-move="cascade"]),
+.js-motion [data-motion-move="cascade"] > *,
+.js-motion [data-reveal] {
   opacity: 0;
-  transform: translateY(var(--reveal-distance));
-}
-[data-reveal="shown"] {
-  opacity: 1;
-  transform: none;
-  /* The reveal delay applies to the reveal only. The shadow keeps the hover duration, so a revealed
-     card still eases its hover and focus shadow. */
-  transition:
-    opacity var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
-    transform var(--reveal-duration) var(--ease-soft) var(--reveal-delay, 0ms),
-    box-shadow var(--duration-hover) var(--ease-soft);
 }
 
-/* Print shows every reveal target and every child of a reveal group in its final state, whatever the
-   flag or the pending state says. The two flagged selectors are repeated here with the same
-   specificity, so this rule wins by coming later, without !important. The drawers are never printed. */
+/* Print shows every target in its final state. The module has set start states inline, so the
+   print rule needs !important to win over them. */
 @media print {
-  [data-reveal],
-  [data-reveal-group] > *,
-  .js-reveal [data-reveal]:not([data-reveal="shown"]),
-  .js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  [data-motion-move]:not([data-motion-move="cascade"]),
+  [data-motion-move="cascade"] > *,
+  [data-motion-photo],
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .motion-hero-copy *,
+  .motion-hero-item,
+  .motion-hero-card {
+    animation: none !important;
   }
   #cart-backdrop,
   #cart-drawer,
@@ -358,14 +340,39 @@ body.nav-open {
   }
 }
 
-@keyframes rise-in {
+/* The hero is CSS only, with no script and no waiting. The headline unmasks (its clip opens from the
+   top while it rises), the line under it follows 90 ms later, the buttons and chips 180 ms later, and
+   the packshots settle from slightly larger. The fill is "backwards", so nothing stays clipped once
+   a move ends. The page's largest image or text is never hidden: only transform moves on the
+   packshots and the lifestyle photo, and their opacity is 1 from the first frame. */
+@keyframes hero-unmask {
+  from {
+    transform: translateY(28px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hero-rise {
   from {
     opacity: 0;
     transform: translateY(16px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
   }
 }
 
@@ -379,10 +386,23 @@ body.nav-open {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero packshots rise on load, staggered by the inline delay on each. */
+  .motion-hero-copy h1 {
+    animation: hero-unmask 800ms var(--ease-expo-out) backwards;
+  }
+  .motion-hero-copy h1 + p {
+    animation: hero-rise 600ms var(--ease-expo-out) 90ms backwards;
+  }
+  .motion-hero-copy > :nth-child(n + 2) {
+    animation: hero-rise 600ms var(--ease-expo-out) 180ms backwards;
+  }
+  /* The product card of the hero arrives last. */
+  .motion-hero-card {
+    animation: hero-rise 600ms var(--ease-expo-out) 260ms backwards;
+  }
+  /* Hero packshots settle on load, staggered by the inline delay on each. */
   .motion-hero-item {
-    animation: rise-in var(--duration-reveal) var(--ease-soft) both;
-    animation-delay: var(--hero-delay, 0ms);
+    animation: hero-settle 900ms var(--ease-expo-out) var(--hero-delay, 0ms)
+      backwards;
   }
   /* Lifestyle hero photo: a slow twelve-second zoom in. */
   .motion-lifestyle-photo {
@@ -434,15 +454,6 @@ body.nav-open {
     transition-duration: 0.01ms;
     transition-delay: 0ms;
     scroll-behavior: auto;
-  }
-  [data-reveal],
-  [data-reveal="pending"],
-  [data-reveal="shown"],
-  .js-reveal [data-reveal]:not([data-reveal="shown"]),
-  .js-reveal [data-reveal-group] > :not([data-reveal="shown"]) {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
   .faq-details::details-content,
   .faq-plus svg,

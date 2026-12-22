@@ -21,7 +21,7 @@ import {
   whatsappForBrowser,
 } from '../lib/settings';
 import { LANGUAGE, OG_LOCALE } from '../lib/locale';
-import { REVEAL_PREHIDE_SCRIPT } from '../lib/ui/reveal';
+import { MOTION_PREHIDE_SCRIPT } from '../lib/motion/prehide';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import { getImage } from 'astro:assets';
 import shareImage from '../assets/site/share-image.jpg';
@@ -40,7 +40,7 @@ interface Props {
   ogImage?: string;
   /** Text describing the `ogImage` override, for screen readers and link previews. Omitted: no alt text. The default image uses the store's `shareImageAlt`. */
   ogImageAlt?: string;
-  /** How far and how slowly the page's reveals move: rich for copy pages, calm (the default) for shop and product pages. */
+  /** Which moves the page's reveals run: rich (all four) for copy pages, calm (the default) below the product page's buy box, quick (the cascade only) for the Tienda pages. See docs/motion.md. */
   motion?: 'rich' | 'calm' | 'quick';
   /** Ask search engines not to index the page. The page also stays out of the sitemap. */
   noindex?: boolean;
@@ -132,8 +132,8 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <link rel="preload" href="/fonts/Manrope-Latin-Variable.woff2" as="font" type="font/woff2" crossorigin />
     {/* Restores the stored theme before the first paint; see src/lib/ui/theme.ts. */}
     <script is:inline set:html={THEME_RESTORE_SCRIPT} />
-    {/* Hides the reveal targets from the first paint and gives up after 3 s; see src/lib/ui/reveal.ts. */}
-    <script is:inline set:html={REVEAL_PREHIDE_SCRIPT} />
+    {/* Hides the reveal targets from the first paint and gives up after 3 s; see src/lib/motion/reveal.ts. */}
+    <script is:inline set:html={MOTION_PREHIDE_SCRIPT} />
     <slot name="head" />
   </head>
   <body
@@ -161,11 +161,11 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <NavDrawer />
     <script>
       import { prefetch } from 'astro:prefetch';
-      import { initReveal } from '../lib/ui/reveal';
+      import { initMotion } from '../lib/motion/reveal';
       import { initTouchPrefetch } from '../lib/ui/touch-prefetch';
       import { trackPageView } from '../lib/analytics/calls';
 
-      initReveal();
+      initMotion();
       initTouchPrefetch(prefetch);
       // Off unless <body> carries data-analytics.
       trackPageView();

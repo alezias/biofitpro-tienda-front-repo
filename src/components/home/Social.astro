@@ -41,10 +41,10 @@ const snapshotShown = snapshotClasses({
 <link rel="preconnect" href="https://www.tiktok.com" />
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
-  <div data-reveal>
-    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+  <div>
+    <SectionHeading reveal eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
   </div>
-  <div data-reveal class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+  <div data-motion-move="cascade" class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
     <article class="flex flex-col gap-5 rounded-card bg-surface-raised p-5 shadow-card md:p-6">
       <header class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-3">

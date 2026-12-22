@@ -1,0 +1,243 @@
+/**
+ * The motion presets as plain data: the easing tokens, the signature moves and the three page
+ * intensities. Nothing here touches the DOM, so every number can be tested and copied to another
+ * project with this folder. The same easing values live in the stylesheet's @theme block, which
+ * the CSS-only hero uses; a test keeps the two in step.
+ */
+
+/** A cubic Bezier curve as the four control values Motion's WAAPI animations accept. */
+export type Bezier = [number, number, number, number];
+
+export const EASE_EXPO_OUT: Bezier = [0.16, 1, 0.3, 1];
+export const EASE_QUART_OUT: Bezier = [0.25, 1, 0.5, 1];
+export const EASE_POP: Bezier = [0.34, 1.56, 0.64, 1];
+
+export type Intensity = 'rich' | 'calm' | 'quick';
+/**
+ * The moves a page can ask for with data-motion-move. `plain` is the single fade-and-rise that the
+ * legacy data-reveal attribute maps to; it has no value of its own on a page.
+ */
+export type Move = 'rise' | 'follow' | 'cascade' | 'pop' | 'plain';
+
+/** One animated value as a start and an end, in the order Motion's keyframes take. */
+type Span<T> = [T, T];
+
+/** What a move changes. The first value of each span is also the element's hidden starting state. */
+export type Frames = {
+  opacity?: Span<number>;
+  transform: Span<string>;
+  clipPath?: Span<string>;
+};
+
+interface Timing {
+  /** Seconds. */
+  duration: number;
+  /** Seconds. */
+  delay: number;
+  ease: Bezier;
+}
+
+export interface Plan {
+  frames: Frames;
+  timing: Timing;
+}
+
+/** The trigger: an element reveals once its top is 8% inside the bottom of the screen. */
+export const TRIGGER_MARGIN = '0px 0px -8% 0px';
+/** An element first seen with its top above this share of the screen height plays the catch-up version. */
+export const CATCH_UP_LINE = 0.5;
+
+/** The longest a head-script flag may hide content, in milliseconds. */
+export const SAFETY_NET_MS = 3000;
+
+const CATCH_UP: Timing = { duration: 0.3, delay: 0, ease: EASE_QUART_OUT };
+
+/** Moves each intensity runs; any other move on that page is left alone and shows at once. */
+export const INTENSITY_MOVES: Record<Intensity, readonly Move[]> = {
+  rich: ['rise', 'follow', 'cascade', 'pop'],
+  calm: ['rise', 'follow', 'cascade'],
+  quick: ['cascade'],
+};
+
+/** Only the rich intensity settles the photo inside a cascading card. */
+const INTENSITY_PHOTO: Record<Intensity, boolean> = {
+  rich: true,
+  calm: false,
+  quick: false,
+};
+
+interface Cascade {
+  distance: number;
+  duration: number;
+  ease: Bezier;
+  /** Seconds between two cards. */
+  stagger: number;
+  /** The most steps a group grows to; cards beyond it share the last delay. */
+  steps: number;
+}
+
+const CASCADE: Record<Intensity, Cascade> = {
+  rich: {
+    distance: 40,
+    duration: 0.65,
+    ease: EASE_EXPO_OUT,
+    stagger: 0.07,
+    steps: 6,
+  },
+  calm: {
+    distance: 40,
+    duration: 0.65,
+    ease: EASE_EXPO_OUT,
+    stagger: 0.07,
+    steps: 6,
+  },
+  quick: {
+    distance: 24,
+    duration: 0.45,
+    ease: EASE_QUART_OUT,
+    stagger: 0.04,
+    steps: 4,
+  },
+};
+
+/** The legacy single fade-and-rise, by intensity, until each page asks for its own moves. */
+const PLAIN: Record<
+  Intensity,
+  { distance: number; duration: number; ease: Bezier }
+> = {
+  rich: { distance: 24, duration: 0.6, ease: EASE_EXPO_OUT },
+  calm: { distance: 12, duration: 0.45, ease: EASE_QUART_OUT },
+  quick: { distance: 0, duration: 0.25, ease: EASE_QUART_OUT },
+};
+
+const PHOTO_SCALE = 1.08;
+const PHOTO_DURATION = 0.9;
+
+export function isIntensity(value: string | undefined): value is Intensity {
+  return value !== undefined && Object.hasOwn(INTENSITY_MOVES, value);
+}
+
+export function isMove(value: string | undefined): value is Move {
+  return (
+    value === 'rise' ||
+    value === 'follow' ||
+    value === 'cascade' ||
+    value === 'pop' ||
+    value === 'plain'
+  );
+}
+
+/** Whether this intensity runs the move. A move it does not run leaves the element visible and still. */
+export function runsMove(intensity: Intensity, move: Move): boolean {
+  return move === 'plain' || INTENSITY_MOVES[intensity].includes(move);
+}
+
+/** The seconds a card waits in a cascade: one stagger per place in the group, capped at the last step. */
+export function cascadeDelay(intensity: Intensity, index: number): number {
+  const { stagger, steps } = CASCADE[intensity];
+  return Math.min(index, steps - 1) * stagger;
+}
+
+function translate(distance: number): string {
+  return `translateY(${distance}px)`;
+}
+
+export interface PlanOptions {
+  /** The element is already high on the screen when first seen: the shorter, plainer version. */
+  catchUp?: boolean;
+  /** Place of the card in its cascade group, counted from 0. Ignored by the other moves. */
+  index?: number;
+}
+
+/**
+ * The frames and timing of one move on a page of this intensity. A catch-up halves the distance,
+ * takes 0.3 s on the quart curve and drops the stagger and the clip, so a visitor who scrolled fast
+ * is never held up.
+ */
+export function planMove(
+  move: Move,
+  intensity: Intensity,
+  { catchUp = false, index = 0 }: PlanOptions = {},
+): Plan {
+  switch (move) {
+    case 'rise':
+      return {
+        frames: {
+          opacity: [0.001, 1],
+          transform: [translate(catchUp ? 14 : 28), 'none'],
+          ...(catchUp
+            ? {}
+            : {
+                clipPath: [
+                  'inset(0 0 100% 0)',
+                  'inset(0 0 0 0)',
+                ] as Span<string>,
+              }),
+        },
+        timing: catchUp
+          ? CATCH_UP
+          : { duration: 0.75, delay: 0, ease: EASE_EXPO_OUT },
+      };
+    case 'follow':
+      return {
+        frames: {
+          opacity: [0, 1],
+          transform: [translate(catchUp ? 8 : 16), 'none'],
+        },
+        timing: catchUp
+          ? CATCH_UP
+          : { duration: 0.6, delay: 0.09, ease: EASE_EXPO_OUT },
+      };
+    case 'cascade': {
+      const { distance, duration, ease } = CASCADE[intensity];
+      return {
+        frames: {
+          opacity: [0, 1],
+          transform: [translate(catchUp ? distance / 2 : distance), 'none'],
+        },
+        timing: catchUp
+          ? CATCH_UP
+          : { duration, delay: cascadeDelay(intensity, index), ease },
+      };
+    }
+    case 'pop':
+      return {
+        frames: {
+          opacity: [0, 1],
+          transform: [catchUp ? 'scale(0.8)' : 'scale(0.6)', 'none'],
+        },
+        timing: catchUp
+          ? CATCH_UP
+          : { duration: 0.45, delay: 0.15, ease: EASE_POP },
+      };
+    case 'plain': {
+      const { distance, duration, ease } = PLAIN[intensity];
+      return {
+        frames: {
+          opacity: [0, 1],
+          transform: [translate(catchUp ? distance / 2 : distance), 'none'],
+        },
+        timing: catchUp ? CATCH_UP : { duration, delay: 0, ease },
+      };
+    }
+  }
+}
+
+/**
+ * The photo inside a cascading card eases in from slightly larger, starting with its card. A
+ * catch-up has no photo settle, and only the rich intensity has one at all.
+ */
+export function planPhoto(
+  intensity: Intensity,
+  { catchUp = false, index = 0 }: PlanOptions = {},
+): Plan | undefined {
+  if (catchUp || !INTENSITY_PHOTO[intensity]) return undefined;
+  return {
+    frames: { transform: [`scale(${PHOTO_SCALE})`, 'none'] },
+    timing: {
+      duration: PHOTO_DURATION,
+      delay: cascadeDelay(intensity, index),
+      ease: EASE_EXPO_OUT,
+    },
+  };
+}

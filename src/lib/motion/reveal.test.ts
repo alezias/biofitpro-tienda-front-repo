@@ -1,0 +1,739 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MOTION_FLAG_CLASS } from './prehide';
+import {
+  EASE_EXPO_OUT,
+  EASE_QUART_OUT,
+  type Frames,
+  TRIGGER_MARGIN,
+} from './presets';
+import { type AnimateFn, type InViewFn, initMotion } from './reveal';
+
+const VIEWPORT = 1000;
+
+interface Call {
+  element: HTMLElement;
+  frames: Frames;
+  options: { duration: number; delay: number; ease: number[] };
+  finish: () => void;
+  fail: () => void;
+}
+
+/** A fake animate that records each call and lets the test finish or fail it. */
+function fakeAnimate(): { animate: AnimateFn; calls: Call[] } {
+  const calls: Call[] = [];
+  const animate: AnimateFn = (element, frames, options) => {
+    let finish: () => void = () => undefined;
+    let fail: () => void = () => undefined;
+    const finished = new Promise<void>((resolve, reject) => {
+      finish = resolve;
+      fail = () => reject(new Error('cancelled'));
+    });
+    calls.push({ element, frames, options, finish, fail });
+    return { finished };
+  };
+  return { animate, calls };
+}
+
+/** A fake inView that keeps the callback, so a test reports elements in any order. */
+function fakeInView(): {
+  inView: InViewFn;
+  seen: { elements: Element[]; margin: string }[];
+  report: (element: Element, top: number) => void;
+} {
+  const seen: { elements: Element[]; margin: string }[] = [];
+  let onStart: (element: Element, entry: IntersectionObserverEntry) => void =
+    () => undefined;
+  const inView: InViewFn = (elements, callback, options) => {
+    seen.push({ elements, margin: options.margin });
+    onStart = callback;
+    return () => undefined;
+  };
+  const report = (element: Element, top: number): void => {
+    onStart(element, {
+      boundingClientRect: { top },
+    } as IntersectionObserverEntry);
+  };
+  return { inView, seen, report };
+}
+
+interface Page {
+  root: HTMLElement;
+  flag: HTMLElement;
+}
+
+/** A page with the flag on, `body` as the markup and the intensity on <main>. */
+function makePage(body: string, intensity = 'rich', flagged = true): Page {
+  const flag = document.createElement('html');
+  if (flagged) flag.classList.add(MOTION_FLAG_CLASS);
+  const root = document.createElement('div');
+  root.innerHTML = `<main data-motion="${intensity}">${body}</main>`;
+  return { root, flag };
+}
+
+function get(page: Page, selector: string): HTMLElement {
+  const element = page.root.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error(`no ${selector}`);
+  return element;
+}
+
+/** The style attribute as written, empty when it is absent or was emptied. */
+function inlineStyle(element: HTMLElement): string {
+  return element.getAttribute('style') ?? '';
+}
+
+function style(element: HTMLElement, property: string): string {
+  return element.style.getPropertyValue(property);
+}
+
+function start(page: Page, extra: Parameters<typeof initMotion>[0] = {}) {
+  const animation = fakeAnimate();
+  const watching = fakeInView();
+  initMotion({
+    root: page.root,
+    flagElement: page.flag,
+    reducedMotion: false,
+    printing: false,
+    viewportHeight: () => VIEWPORT,
+    animate: animation.animate,
+    inView: watching.inView,
+    ...extra,
+  });
+  return { ...animation, ...watching };
+}
+
+const flush = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('the hand-over from the head script', () => {
+  it('removes the flag once the elements wear their start state', () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h">Hola</h2>');
+    start(page);
+    expect(page.flag.classList.contains(MOTION_FLAG_CLASS)).toBe(false);
+    const heading = get(page, '#h');
+    expect(style(heading, 'opacity')).toBe('0.001');
+    expect(style(heading, 'transform')).toBe('translateY(28px)');
+    expect(style(heading, 'clip-path')).toBe('inset(0 0 100% 0)');
+  });
+
+  it('watches the elements with the trigger inside the bottom of the screen', () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2><p data-motion-move="follow" id="p"></p>',
+    );
+    const { seen } = start(page);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.elements).toEqual([get(page, '#h'), get(page, '#p')]);
+    expect(seen[0]?.margin).toBe(TRIGGER_MARGIN);
+    expect(TRIGGER_MARGIN).toBe('0px 0px -8% 0px');
+  });
+
+  it('does nothing when the flag is already gone (the 3 s safety net, or the head script held back)', () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2>',
+      'rich',
+      false,
+    );
+    const { seen, calls } = start(page);
+    expect(seen).toEqual([]);
+    expect(calls).toEqual([]);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+  });
+
+  it('does nothing under reduced motion, and still removes the flag', () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { seen } = start(page, { reducedMotion: true });
+    expect(seen).toEqual([]);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(page.flag.classList.contains(MOTION_FLAG_CLASS)).toBe(false);
+  });
+
+  it('does nothing while printing, and still removes the flag', () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { seen } = start(page, { printing: true });
+    expect(seen).toEqual([]);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(page.flag.classList.contains(MOTION_FLAG_CLASS)).toBe(false);
+  });
+
+  it('asks matchMedia for reduced motion and print when they are not given', () => {
+    const queries: string[] = [];
+    vi.stubGlobal('matchMedia', (query: string) => {
+      queries.push(query);
+      return { matches: query === '(prefers-reduced-motion: reduce)' };
+    });
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const animation = fakeAnimate();
+    const watching = fakeInView();
+    initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      animate: animation.animate,
+      inView: watching.inView,
+    });
+    expect(queries).toEqual(['(prefers-reduced-motion: reduce)', 'print']);
+    expect(watching.seen).toEqual([]);
+  });
+
+  it('removes the flag when the page has nothing to move', () => {
+    const page = makePage('<p>Nada</p>');
+    const { seen } = start(page);
+    expect(seen).toEqual([]);
+    expect(page.flag.classList.contains(MOTION_FLAG_CLASS)).toBe(false);
+  });
+
+  it('shows everything again and rethrows when the setup fails', () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2><ul data-motion-move="cascade"><li id="c"><img data-motion-photo id="img"></li></ul>',
+    );
+    const failing: InViewFn = () => {
+      throw new Error('no observer');
+    };
+    expect(() => start(page, { inView: failing })).toThrow('no observer');
+    for (const id of ['#h', '#c', '#img']) {
+      const element = get(page, id);
+      expect(style(element, 'opacity')).toBe('');
+      expect(style(element, 'transform')).toBe('');
+      expect(style(element, 'clip-path')).toBe('');
+    }
+    expect(page.flag.classList.contains(MOTION_FLAG_CLASS)).toBe(false);
+  });
+});
+
+describe('a reveal', () => {
+  it('plays the move of the element, with its timing', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls } = start(page);
+    report(get(page, '#h'), 900);
+    await flush();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.element).toBe(get(page, '#h'));
+    expect(calls[0]?.frames).toEqual({
+      opacity: [0.001, 1],
+      transform: ['translateY(28px)', 'none'],
+      clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0 0)'],
+    });
+    expect(calls[0]?.options).toEqual({
+      duration: 0.75,
+      delay: 0,
+      ease: EASE_EXPO_OUT,
+    });
+  });
+
+  it('keeps the start state until the animation has finished, then removes every inline style', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls } = start(page);
+    const heading = get(page, '#h');
+    report(heading, 900);
+    await flush();
+    expect(style(heading, 'clip-path')).toBe('inset(0 0 100% 0)');
+    calls[0]?.finish();
+    await flush();
+    expect(inlineStyle(heading)).toBe('');
+  });
+
+  it('removes the inline styles when the animation fails', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls } = start(page);
+    const heading = get(page, '#h');
+    report(heading, 900);
+    await flush();
+    calls[0]?.fail();
+    await flush();
+    expect(inlineStyle(heading)).toBe('');
+  });
+
+  it('removes the inline styles when the animation cannot start', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const broken: AnimateFn = () => {
+      throw new Error('no animations');
+    };
+    const { report } = start(page, { animate: broken });
+    const heading = get(page, '#h');
+    expect(() => report(heading, 900)).not.toThrow();
+    await flush();
+    expect(inlineStyle(heading)).toBe('');
+  });
+
+  it('plays each element once, however often it is reported', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls } = start(page);
+    report(get(page, '#h'), 900);
+    await flush();
+    report(get(page, '#h'), 900);
+    await flush();
+    expect(calls).toHaveLength(1);
+  });
+
+  it('ignores an element it does not know', async () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2><p id="other"></p>',
+    );
+    const { report, calls } = start(page);
+    report(get(page, '#other'), 900);
+    await flush();
+    expect(calls).toEqual([]);
+  });
+
+  it('plays the catch-up of an element first seen above the middle of the screen', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls } = start(page);
+    const heading = get(page, '#h');
+    report(heading, 499);
+    await flush();
+    expect(calls[0]?.frames).toEqual({
+      opacity: [0.001, 1],
+      transform: ['translateY(14px)', 'none'],
+    });
+    expect(calls[0]?.options).toEqual({
+      duration: 0.3,
+      delay: 0,
+      ease: EASE_QUART_OUT,
+    });
+    expect(style(heading, 'clip-path')).toBe('');
+  });
+
+  it('plays the full move at the middle of the screen and below', async () => {
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const { report, calls } = start(page);
+    report(get(page, '#h'), 500);
+    await flush();
+    expect(calls[0]?.options.duration).toBe(0.75);
+  });
+
+  it('reads the height of the screen from the window when none is given', async () => {
+    vi.stubGlobal('innerHeight', 400);
+    const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+    const animation = fakeAnimate();
+    const watching = fakeInView();
+    initMotion({
+      root: page.root,
+      flagElement: page.flag,
+      reducedMotion: false,
+      printing: false,
+      animate: animation.animate,
+      inView: watching.inView,
+    });
+    watching.report(get(page, '#h'), 250);
+    await flush();
+    expect(animation.calls[0]?.options.duration).toBe(0.75);
+    watching.report(get(page, '#h'), 100);
+  });
+});
+
+describe('what was jumped past', () => {
+  const MARKUP = `
+    <h2 data-motion-move="rise" id="a"></h2>
+    <h2 data-motion-move="rise" id="b"></h2>
+    <h2 data-motion-move="rise" id="c"></h2>`;
+
+  it('shows every earlier waiting element at once, with no animation', async () => {
+    const page = makePage(MARKUP);
+    const { report, calls } = start(page);
+    report(get(page, '#c'), 800);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['c']);
+    for (const id of ['#a', '#b']) expect(inlineStyle(get(page, id))).toBe('');
+  });
+
+  it('leaves the later elements hidden, and animates them when they come', async () => {
+    const page = makePage(MARKUP);
+    const { report, calls } = start(page);
+    report(get(page, '#b'), 800);
+    await flush();
+    expect(style(get(page, '#c'), 'opacity')).toBe('0.001');
+    report(get(page, '#c'), 800);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['b', 'c']);
+  });
+
+  it('does not show an element earlier in the same moment before it plays', async () => {
+    const page = makePage(MARKUP);
+    const { report, calls } = start(page);
+    report(get(page, '#b'), 800);
+    report(get(page, '#a'), 800);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['a', 'b']);
+  });
+
+  it('does not animate an element that was shown at once when it is reported later', async () => {
+    const page = makePage(MARKUP);
+    const { report, calls } = start(page);
+    report(get(page, '#c'), 800);
+    await flush();
+    report(get(page, '#a'), 800);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['c']);
+  });
+});
+
+describe('a cascade', () => {
+  const GRID = `<ul data-motion-move="cascade" id="grid">
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<li id="card${i}"></li>`).join('')}
+  </ul>`;
+
+  it('moves the direct children, not the group', () => {
+    const page = makePage(GRID);
+    const { seen } = start(page);
+    expect(seen[0]?.elements.map((el) => el.id)).toEqual(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `card${i}`),
+    );
+    expect(inlineStyle(get(page, '#grid'))).toBe('');
+    expect(style(get(page, '#card3'), 'opacity')).toBe('0');
+    expect(style(get(page, '#card3'), 'transform')).toBe('translateY(40px)');
+  });
+
+  it('staggers the cards that arrive together in reading order, whatever order they are reported in', async () => {
+    const page = makePage(GRID);
+    const { report, calls } = start(page);
+    for (const i of [2, 0, 1]) report(get(page, `#card${i}`), 900);
+    await flush();
+    expect(
+      calls.map((call) => [
+        call.element.id,
+        Math.round(call.options.delay * 1000),
+      ]),
+    ).toEqual([
+      ['card0', 0],
+      ['card1', 70],
+      ['card2', 140],
+    ]);
+  });
+
+  it('shares the last delay among the cards beyond six', async () => {
+    const page = makePage(GRID);
+    const { report, calls } = start(page);
+    for (let i = 0; i < 8; i++) report(get(page, `#card${i}`), 900);
+    await flush();
+    expect(calls.map((call) => Math.round(call.options.delay * 1000))).toEqual([
+      0, 70, 140, 210, 280, 350, 350, 350,
+    ]);
+  });
+
+  it('starts the count again for a row that arrives in a later moment', async () => {
+    const page = makePage(GRID);
+    const { report, calls } = start(page);
+    report(get(page, '#card0'), 900);
+    report(get(page, '#card1'), 900);
+    await flush();
+    report(get(page, '#card2'), 900);
+    await flush();
+    expect(calls.map((call) => Math.round(call.options.delay * 1000))).toEqual([
+      0, 70, 0,
+    ]);
+  });
+
+  it('counts each group on its own', async () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="a0"></li><li id="a1"></li></ul><ul data-motion-move="cascade"><li id="b0"></li></ul>',
+    );
+    const { report, calls } = start(page);
+    for (const id of ['a0', 'a1', 'b0']) report(get(page, `#${id}`), 900);
+    await flush();
+    expect(
+      calls.map((call) => [
+        call.element.id,
+        Math.round(call.options.delay * 1000),
+      ]),
+    ).toEqual([
+      ['a0', 0],
+      ['a1', 70],
+      ['b0', 0],
+    ]);
+  });
+
+  it('plays a card first seen high on the screen without a stagger', async () => {
+    const page = makePage(GRID);
+    const { report, calls } = start(page);
+    for (const i of [0, 1, 2]) report(get(page, `#card${i}`), 100);
+    await flush();
+    expect(calls.map((call) => call.options.delay)).toEqual([0, 0, 0]);
+    expect(calls.map((call) => call.options.duration)).toEqual([0.3, 0.3, 0.3]);
+  });
+
+  it('expands a lone child as a block, so a button or a list arrives as one piece', async () => {
+    const page = makePage(
+      '<div data-motion-move="cascade"><ul id="list"></ul></div>',
+    );
+    const { report, calls } = start(page);
+    report(get(page, '#list'), 900);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['list']);
+  });
+});
+
+describe('the photo of a cascading card', () => {
+  const CARDS = `<ul data-motion-move="cascade">
+    <li id="c0"><img data-motion-photo id="p0"></li>
+    <li id="c1"><img data-motion-photo id="p1"></li>
+  </ul>`;
+
+  it('starts at 108% and settles with its card, starting with the same delay', async () => {
+    const page = makePage(CARDS);
+    const { report, calls } = start(page);
+    expect(style(get(page, '#p1'), 'transform')).toBe('scale(1.08)');
+    report(get(page, '#c0'), 900);
+    report(get(page, '#c1'), 900);
+    await flush();
+    const photo = calls.find((call) => call.element.id === 'p1');
+    expect(photo?.frames).toEqual({ transform: ['scale(1.08)', 'none'] });
+    expect(photo?.options).toEqual({
+      duration: 0.9,
+      delay: 0.07,
+      ease: EASE_EXPO_OUT,
+    });
+    photo?.finish();
+    await flush();
+    expect(inlineStyle(get(page, '#p1'))).toBe('');
+  });
+
+  it('does not settle in a catch-up, and is shown at its size at once', async () => {
+    const page = makePage(CARDS);
+    const { report, calls } = start(page);
+    report(get(page, '#c0'), 100);
+    await flush();
+    expect(calls.map((call) => call.element.id)).toEqual(['c0']);
+    expect(style(get(page, '#p0'), 'transform')).toBe('');
+  });
+
+  it('is shown at its size when its card was jumped past', async () => {
+    const page = makePage(CARDS);
+    const { report } = start(page);
+    report(get(page, '#c1'), 900);
+    await flush();
+    expect(style(get(page, '#p0'), 'transform')).toBe('');
+  });
+
+  it('is left alone on a page that does not settle photos', () => {
+    const page = makePage(CARDS, 'calm');
+    start(page);
+    expect(inlineStyle(get(page, '#p0'))).toBe('');
+  });
+});
+
+describe('the intensity of the page', () => {
+  it('leaves a move the intensity does not run visible and still', async () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2><span data-motion-move="pop" id="pop"></span>',
+      'quick',
+    );
+    const { report, calls, seen } = start(page);
+    expect(seen).toEqual([]);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(inlineStyle(get(page, '#pop'))).toBe('');
+    expect(calls).toEqual([]);
+    report(get(page, '#h'), 900);
+  });
+
+  it('runs the cascade of a quick page with its own numbers', async () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="a"></li><li id="b"></li></ul>',
+      'quick',
+    );
+    const { report, calls } = start(page);
+    report(get(page, '#a'), 900);
+    report(get(page, '#b'), 900);
+    await flush();
+    expect(
+      calls.map((call) => [
+        call.options.duration,
+        Math.round(call.options.delay * 1000),
+      ]),
+    ).toEqual([
+      [0.45, 0],
+      [0.45, 40],
+    ]);
+  });
+
+  it('runs the headings and the cascade, but not the pop, on a calm page', () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" id="h"></h2><span data-motion-move="pop" id="pop"></span>',
+      'calm',
+    );
+    start(page);
+    expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    expect(inlineStyle(get(page, '#pop'))).toBe('');
+  });
+
+  it.each(['', 'extreme', 'constructor', '__proto__', 'toString'])(
+    'falls back to calm for the value "%s"',
+    async (value) => {
+      const page = makePage(
+        '<span data-motion-move="pop" id="pop"></span><h2 data-motion-move="rise" id="h"></h2>',
+        value,
+      );
+      start(page);
+      expect(inlineStyle(get(page, '#pop'))).toBe('');
+      expect(style(get(page, '#h'), 'opacity')).toBe('0.001');
+    },
+  );
+
+  it('falls back to calm when the page has no intensity at all', () => {
+    const flag = document.createElement('html');
+    flag.classList.add(MOTION_FLAG_CLASS);
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<span data-motion-move="pop" id="pop"></span><h2 data-motion-move="rise" id="h"></h2>';
+    const animation = fakeAnimate();
+    initMotion({
+      root,
+      flagElement: flag,
+      reducedMotion: false,
+      printing: false,
+      animate: animation.animate,
+      inView: fakeInView().inView,
+    });
+    expect(
+      root.querySelector<HTMLElement>('#pop')?.getAttribute('style'),
+    ).toBeNull();
+    expect(
+      root.querySelector<HTMLElement>('#h')?.style.getPropertyValue('opacity'),
+    ).toBe('0.001');
+  });
+});
+
+describe('the legacy attribute and unknown values', () => {
+  it('maps data-reveal to the plain rise of the page intensity', async () => {
+    const page = makePage('<section data-reveal id="s"></section>', 'calm');
+    const { report, calls } = start(page);
+    expect(style(get(page, '#s'), 'transform')).toBe('translateY(12px)');
+    report(get(page, '#s'), 900);
+    await flush();
+    expect(calls[0]?.frames).toEqual({
+      opacity: [0, 1],
+      transform: ['translateY(12px)', 'none'],
+    });
+    expect(calls[0]?.options).toEqual({
+      duration: 0.45,
+      delay: 0,
+      ease: EASE_QUART_OUT,
+    });
+  });
+
+  it('runs the plain rise on every intensity', () => {
+    for (const intensity of ['rich', 'calm', 'quick']) {
+      const page = makePage(
+        '<section data-reveal id="s"></section>',
+        intensity,
+      );
+      start(page);
+      expect(style(get(page, '#s'), 'opacity')).toBe('0');
+    }
+  });
+
+  it('ignores a move it does not know, leaving the element visible', () => {
+    const page = makePage(
+      '<h2 data-motion-move="spin" id="h"></h2><h2 data-motion-move="constructor" id="k"></h2>',
+    );
+    const { seen } = start(page);
+    expect(seen).toEqual([]);
+    expect(inlineStyle(get(page, '#h'))).toBe('');
+    expect(inlineStyle(get(page, '#k'))).toBe('');
+  });
+
+  it('lets data-motion-move win when an element carries both', () => {
+    const page = makePage(
+      '<h2 data-motion-move="rise" data-reveal id="h"></h2>',
+    );
+    const { seen } = start(page);
+    expect(seen[0]?.elements).toHaveLength(1);
+    expect(style(get(page, '#h'), 'clip-path')).toBe('inset(0 0 100% 0)');
+  });
+});
+
+describe('document order', () => {
+  it('puts a badge inside a card between the cards, not after all of them', async () => {
+    const page = makePage(
+      '<ul data-motion-move="cascade"><li id="c0"><i data-motion-move="pop" id="pop0"></i></li><li id="c1"></li></ul>',
+    );
+    const { seen, report, calls } = start(page);
+    expect(seen[0]?.elements.map((el) => el.id)).toEqual(['c0', 'pop0', 'c1']);
+    report(get(page, '#c1'), 900);
+    await flush();
+    expect(inlineStyle(get(page, '#pop0'))).toBe('');
+    expect(inlineStyle(get(page, '#c0'))).toBe('');
+    expect(calls.map((call) => call.element.id)).toEqual(['c1']);
+  });
+});
+
+describe('the real Motion defaults', () => {
+  it('observes with a real IntersectionObserver and animates with the Web Animations API', async () => {
+    const created: {
+      options: IntersectionObserverInit | undefined;
+      elements: Element[];
+      callback: IntersectionObserverCallback;
+    }[] = [];
+    class FakeObserver {
+      private readonly record: (typeof created)[number];
+      constructor(
+        callback: IntersectionObserverCallback,
+        options?: IntersectionObserverInit,
+      ) {
+        this.record = { options, elements: [], callback };
+        created.push(this.record);
+      }
+      observe(element: Element): void {
+        this.record.elements.push(element);
+      }
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    const animateSpy = vi.fn(() => {
+      const animation = {
+        onfinish: null as (() => void) | null,
+        finished: Promise.resolve(),
+        currentTime: 0,
+        playbackRate: 1,
+        playState: 'running',
+        effect: { getComputedTiming: () => ({ duration: 750 }) },
+        cancel: () => undefined,
+        pause: () => undefined,
+        play: () => undefined,
+        finish: () => undefined,
+      };
+      return animation;
+    });
+    // Motion tests its targets with instanceof EventTarget, and the Node global is not the one happy-dom's elements extend.
+    vi.stubGlobal(
+      'EventTarget',
+      Object.getPrototypeOf(Node.prototype).constructor,
+    );
+    Object.defineProperty(HTMLElement.prototype, 'animate', {
+      configurable: true,
+      value: animateSpy,
+    });
+    try {
+      const page = makePage('<h2 data-motion-move="rise" id="h"></h2>');
+      initMotion({
+        root: page.root,
+        flagElement: page.flag,
+        reducedMotion: false,
+        printing: false,
+        viewportHeight: () => VIEWPORT,
+      });
+      const observer = created[0];
+      expect(observer?.options?.rootMargin).toBe('0px 0px -8% 0px');
+      expect(observer?.elements).toEqual([get(page, '#h')]);
+      const heading = get(page, '#h');
+      observer?.callback(
+        [
+          {
+            target: heading,
+            isIntersecting: true,
+            boundingClientRect: { top: 900 },
+          } as unknown as IntersectionObserverEntry,
+        ],
+        observer as unknown as IntersectionObserver,
+      );
+      await flush();
+      expect(animateSpy).toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    }
+  });
+});

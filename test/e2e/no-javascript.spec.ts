@@ -1,4 +1,4 @@
-// Without JavaScript the page is complete: every section that reveals itself on scroll is shown in full, not
+// Without JavaScript the page is complete: every element that reveals itself on scroll is shown in full, not
 // left transparent. The reveal starts hidden only when a script runs, so a visitor without scripts, or a script
 // that never loads, still reads everything.
 import type { Page } from '@playwright/test';
@@ -7,7 +7,8 @@ import { expect, test } from './support/fixtures';
 
 test.use({ javaScriptEnabled: false });
 
-const REVEALED = '[data-reveal], [data-reveal-group] > *';
+const REVEALED =
+  '[data-motion-move], [data-motion-move="cascade"] > *, [data-reveal]';
 
 /** The revealed elements whose own opacity or visibility keeps them from showing. */
 async function hiddenRevealed(page: Page): Promise<string[]> {

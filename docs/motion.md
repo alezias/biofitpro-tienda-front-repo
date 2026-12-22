@@ -1,0 +1,120 @@
+# Motion: scroll reveals
+
+Each section of the store arrives with a short, deliberate move as it scrolls into view, and the first screen has its own entrance. The reveals use [Motion](https://motion.dev) in its smallest form (`motion/mini`, built on the browser's Web Animations API) and about 5 kB of gzip in all. The code is in `src/lib/motion/`. It imports nothing from Astro, the settings or the copy, so the folder can be copied to another project (see "Copy to another project").
+
+## The idea
+
+- **Quick, and seen.** An element is nearly in place after about 120 ms, and a long, soft settle follows. The move is large enough to read as a gesture, and it starts just inside the screen, so the visitor sees it begin.
+- **The page never waits and never repeats.** Nothing the visitor scrolled past animates, and each element reveals once per page view.
+- **The page works without any of it.** No JavaScript, reduced motion, print and a slow or blocked module all show the finished page.
+
+## The easing curves
+
+| Token | Value | Use |
+|---|---|---|
+| `--ease-expo-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Every reveal |
+| `--ease-quart-out` | `cubic-bezier(0.25, 1, 0.5, 1)` | Quick pages and the catch-up |
+| `--ease-pop` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small accents only (about 6% overshoot) |
+
+They are in `@theme` in `src/styles/global.css` (Tailwind gets `ease-expo-out` and the others) and in `src/lib/motion/presets.ts` for the scripts. `presets.test.ts` fails if the two differ.
+
+## The moves
+
+The four signature moves are the unmask rise, the cascade, the photo settle and the pop; the follow is the rise's supporting line.
+
+| Move | Attribute | What it does | Values |
+|---|---|---|---|
+| Unmask rise | `data-motion-move="rise"` | A heading rises into place while a clip opens from the top | `translateY(28px)` to none, `clip-path: inset(0 0 100% 0)` to `inset(0 0 0 0)`, opacity .001 to 1 over .75 s expo-out |
+| Follow | `data-motion-move="follow"` | The eyebrow, the lead or the link under a heading comes 90 ms later | `translateY(16px)` to none, opacity 0 to 1 over .6 s expo-out, 90 ms delay |
+| Cascade | `data-motion-move="cascade"` on the group | The direct children arrive in reading order | Each child `translateY(40px)` to none, opacity 0 to 1 over .65 s expo-out, 70 ms apart, at most 6 steps (cards beyond six share the last delay) |
+| Photo settle | `data-motion-photo` on the image inside a cascading card | The photo eases in from slightly larger | `scale(1.08)` to none over .9 s expo-out, with its card's delay |
+| Pop | `data-motion-move="pop"` | A badge or dot lands with a slight overshoot | `scale(.6)` to none, opacity 0 to 1 over .45 s `--ease-pop`, 150 ms delay |
+
+Notes for markup:
+
+- A cascade is marked on the group (the `ul`, the grid), and its direct children move, not the group. To bring one block in as a card, put the cascade on a wrapper whose only child is the block.
+- Do not nest a move inside another that moves the same element. A badge inside a card that cascades is fine: the card and the badge are different elements.
+- `SectionHeading` takes `reveal` and marks its own parts: the heading rises, the eyebrow, lead and link follow, and the eyebrow dot becomes a real element that pops. Leave `reveal` off inside a block that reveals as a whole.
+- Every value is data in `presets.ts` with a unit test, so a change to a number is a change to one line.
+
+## The hero
+
+The first screen uses CSS only, with no script and no waiting (`.motion-hero-*` in `global.css`):
+
+- the headline does the unmask rise (.8 s);
+- the line under it comes 90 ms later and the buttons and chips 180 ms later, each with a 16 px rise;
+- the packshots and the product card settle (the packshots from `scale(1.04)`, in 80 ms steps).
+
+The page's largest image or text is never hidden: only `transform` moves on the packshots and the photo, and their opacity is 1 from the first frame. The fill is "backwards", so no clip is left on once the entrance has ended.
+
+## Intensity per page
+
+`Layout.astro` takes a `motion` prop and writes it on `<main data-motion>`.
+
+| Value | Pages | What runs |
+|---|---|---|
+| `rich` | Inicio (and, once moved, Nosotros, Contacto, 404) | All four moves |
+| `calm` (the default) | Product | The unmask rise and follow on headings and the cascade; no photo settle or pop |
+| `quick` | Tienda, categories, search | The cascade only: 24 px, .45 s quart-out, 40 ms apart, at most 4 steps |
+
+A move the page's intensity does not run is left alone: the element stays visible and still. A missing or unknown value counts as `calm`.
+
+## Catch-up and what was jumped past
+
+- **Trigger.** An element reveals when its top is 8% inside the bottom of the screen (`TRIGGER_MARGIN`, `0px 0px -8% 0px`).
+- **Catch-up.** An element first seen with its top above the middle of the screen (a fast scroll, a jump) plays a shorter version: .3 s quart-out, half the distance, no stagger, no clip and no photo settle.
+- **Jumped past.** When an element reveals, every earlier element in the document that is still waiting is shown at once, with no animation. This covers an anchor link such as `#preguntas` and a restored scroll position, where the browser never reports the elements the visitor skipped.
+- **Once only.** Each element reveals once. Nothing replays on the way back up.
+- **Clean-up.** When a move ends, the inline `opacity`, `transform` and `clip-path` it wrote are removed. A finished `clip-path` would crop the overhang of the italic headings and the descenders.
+
+## What never moves
+
+The header, the announcement bar, the breadcrumb and the footer; prices and quantities; the product page's buy box and gallery; the cart and its drawer, the menu drawer, the search panel; forms and their errors; chips and filters; the sticky buy bar; the photo zoom; toasts and live regions; hover and press states (they keep their own CSS transitions); anything a script draws after load, except the cards that "Ver más" appends to a listing. The module reads the page once when it loads, so what a script adds later is never touched.
+
+## Safe by default
+
+- **No JavaScript.** The markup ships visible. The head script (`prehide.ts`) sets the `js-motion` flag on `<html>` only when scripting runs, `IntersectionObserver` and the Web Animations API exist and the visitor has no reduced-motion preference. While the flag is on, the stylesheet hides the marked elements, so nothing paints and then vanishes.
+- **Hand-over.** The module writes each element's start state inline and removes the flag in the same task, so the hand-over never paints. If setting up fails, every element is shown again and the error is rethrown.
+- **Safety net.** The head script removes the flag after 3 s. A module that loads later finds the flag gone and does nothing.
+- **Reduced motion.** Nothing is hidden or moved, and the module observes nothing. The hero keyframes are under `prefers-reduced-motion: no-preference`.
+- **Print.** The module does not run, and a print rule shows every target in its final state (`!important`, since the module writes inline styles).
+- **LCP.** The largest element of the first screen is never hidden or clipped. The e2e suite checks the no-JavaScript page, and the lab LCP of Inicio is part of each motion change's acceptance.
+
+## The legacy `data-reveal` attribute
+
+Pages that have not moved to the attributes above keep `data-reveal`. The module maps it to a plain fade-and-rise: 24 px over .6 s on a `rich` page, 12 px over .45 s on a `calm` page, a .25 s fade on a `quick` page. New markup should use `data-motion-move`.
+
+## Size
+
+The module (`reveal.ts`, `presets.ts` and the parts of Motion they use: `animate` from `motion/mini` and `inView`) is about 5.3 kB gzip as one deferred module script, with a budget of 6 kB. The hybrid `animate` from `motion` (about 22 kB) must not be imported: it has no place here, and `motion/mini` already covers opacity, transform and clip-path. Check the size after a change to the module, for example with `npx esbuild src/lib/motion/reveal.ts --bundle --minify --format=esm | gzip -9 | wc -c`.
+
+## Tests
+
+- `presets.test.ts`: every number of every move and intensity, the catch-up, and the stylesheet's tokens.
+- `prehide.test.ts`: the head script, its conditions and its 3 s timer.
+- `reveal.test.ts`: the hand-over, the trigger, catch-up, jumped-past elements, the cascade stagger, photos, intensities, the legacy attribute and the failure paths, with a fake `animate` and `inView`, plus one test with the real Motion functions.
+- `test/e2e/no-javascript.spec.ts`: with scripts off, nothing marked for a reveal is hidden.
+
+## Copy to another project
+
+The module needs `motion` and any framework that can write a script in the head. Four parts:
+
+1. **The dependency.** `npm install motion`.
+2. **The folder.** Copy `src/lib/motion/` (`presets.ts`, `prehide.ts`, `reveal.ts`, and their tests if the project has Vitest with happy-dom).
+3. **The CSS.** Add to the stylesheet:
+   - the three tokens in the theme: `--ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1)`, `--ease-quart-out: cubic-bezier(0.25, 1, 0.5, 1)`, `--ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1)`;
+   - the hide rule, while the flag is on:
+
+     ```css
+     .js-motion [data-motion-move]:not([data-motion-move="cascade"]),
+     .js-motion [data-motion-move="cascade"] > *,
+     .js-motion [data-reveal] {
+       opacity: 0;
+     }
+     ```
+
+   - the print rule that shows every target (`opacity: 1 !important; transform: none !important; clip-path: none !important;` on the same selectors, plus `[data-motion-photo]`);
+   - the hero keyframes, if the project wants the CSS-only entrance (`hero-unmask`, `hero-rise`, `hero-settle` and the `.motion-hero-*` rules).
+4. **The two scripts.** In the document head, before the content: the string `MOTION_PREHIDE_SCRIPT` from `prehide.ts`, written inline (in Astro: `<script is:inline set:html={MOTION_PREHIDE_SCRIPT} />`). At the end of the body, as a module script: `import { initMotion } from './lib/motion/reveal'; initMotion();`.
+
+Then mark the markup (`data-motion-move`, `data-motion-photo`) and put `data-motion="rich"`, `"calm"` or `"quick"` on `<main>`. To change a look, edit the numbers in `presets.ts` and, for the hero, the keyframes in the stylesheet.
