@@ -2,9 +2,9 @@
 // sits high and the first cards' photos are in view, and Contacto shows the opening hours with its form not far
 // below. The limits are the ones the pages were built to (each page task's "done when"), measured on the phone
 // viewport of the mobile project.
-import { storeHours } from './support/content';
+import { firstHomeCategoryTitle, storeHours } from './support/content';
 import { expect, test } from './support/fixtures';
-import { settledBox } from './support/layout';
+import { firstLineBox, settledBox } from './support/layout';
 
 test.describe('the first screen of a phone @mobile', () => {
   // Reveals show at once, so no section is measured while it is still sliding in.
@@ -18,6 +18,32 @@ test.describe('the first screen of a phone @mobile', () => {
       const heading = page.getByRole('heading', { level: 2 }).first();
       const rect = await settledBox(heading);
       expect(rect.y).toBeLessThan(844);
+    });
+
+    test('shows the top of the first category tile under the hero', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      const tile = page
+        .getByRole('main')
+        .getByRole('link', { name: firstHomeCategoryTitle() })
+        .first();
+      const rect = await settledBox(tile);
+      expect(rect.y).toBeLessThan(844);
+    });
+  });
+
+  test.describe('Inicio at 390 x 740', () => {
+    test.use({ viewport: { width: 390, height: 740 } });
+
+    test('shows the first line of the heading under the hero', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      const heading = page.getByRole('heading', { level: 2 }).first();
+      // The eyebrow sits above the heading, so a visible first line means the eyebrow is visible too.
+      const line = await firstLineBox(heading);
+      expect(line.y + line.height).toBeLessThanOrEqual(740);
     });
   });
 

@@ -26,6 +26,20 @@ async function render(): Promise<string> {
   });
 }
 
+describe('HeroProducto spacing', () => {
+  it('gives back 40 px under itself on phones, so the next section starts 24 px below it', async () => {
+    const html = await render();
+    const section = html.match(/<section\b[^>]*class="([^"]*)"/)?.[1] ?? '';
+    expect(section.split(' ')).toContain('max-md:-mb-10');
+  });
+
+  it('keeps the shared heading block, with no copy spacing of its own', async () => {
+    const html = await render();
+    expect(html).not.toContain('max-md:[&amp;_p:last-child]');
+    expect(html).not.toContain('max-md:[&amp;_h1]');
+  });
+});
+
 /** Each chip's class attribute and inner HTML, in order. */
 function chipItems(html: string): { classes: string; body: string }[] {
   return [...html.matchAll(/<li class="([^"]*)">([\s\S]*?)<\/li>/g)].map(
