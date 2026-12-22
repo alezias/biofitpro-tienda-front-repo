@@ -78,26 +78,35 @@ describe('CategoryHeader without a search bar', () => {
       '<div class="grid grid-cols-1 gap-3 mt-5">',
     );
     expect(openingTag(html, /^<header/)).toBe(
-      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-4">',
+      '<header class="grid grid-cols-1 gap-3 text-on-primary xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-center xl:gap-x-8 xl:rounded-card xl:bg-primary xl:px-10 xl:py-4">',
+    );
+    expect(openingTag(html, /^<div class="flex min-w-0/)).toBe(
+      '<div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-primary px-5 py-4 sm:px-8 xl:col-start-1 xl:row-start-1 xl:bg-transparent xl:p-0">',
     );
     expect(html).not.toContain('data-search-panel');
   });
 });
 
 describe('CategoryHeader with the search bar in its slot', () => {
-  it('puts the bar inside the band, full width below xl and 320 px wide from xl', async () => {
+  it('puts the bar above the band below xl, full width, and in the title row from xl, 320 px wide', async () => {
     const html = await renderHeader(true, 'mt-5');
     expect(openingTag(html, /^<header/)).toBe(
-      '<header class="flex flex-col gap-4 rounded-card bg-primary px-5 py-4 text-on-primary sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-8 xl:px-10 xl:py-4">',
+      '<header class="grid grid-cols-1 gap-3 text-on-primary xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-center xl:gap-x-8 xl:rounded-card xl:bg-primary xl:px-10 xl:py-4">',
     );
     expect(openingTag(html, /^<div class="w-full/)).toBe(
-      '<div class="w-full xl:w-80 xl:shrink-0">',
+      '<div class="w-full xl:col-start-2 xl:row-start-1">',
+    );
+    expect(openingTag(html, /^<div class="flex min-w-0/)).toContain(
+      'rounded-card bg-primary',
     );
   });
 
-  it('keeps the title and the badge in the band, and the bar after them in the markup', async () => {
+  it('puts the bar first in the markup, before the title and the badge', async () => {
     const html = await renderHeader(true);
-    expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('</header>'));
+    expect(html.indexOf('data-search-panel')).toBeLessThan(html.indexOf('<h1'));
+    expect(html.indexOf('<h1')).toBeLessThan(
+      html.indexOf('Envío gratis desde $30'),
+    );
     expect(html.indexOf('Envío gratis desde $30')).toBeLessThan(
       html.indexOf('</header>'),
     );
