@@ -295,6 +295,32 @@ describe('homeSchema', () => {
     );
   });
 
+  it.each([
+    'Preguntas',
+    'con espacio',
+    '-borde',
+    'doble--guion',
+    'fin-',
+    'bajo_guion',
+    'pagó',
+    '',
+  ])('refuses the question anchor "%s"', (anchor) => {
+    const { faq } = sectionsOfEachType();
+    const items = [{ ...faq.items[0], anchor }, faq.items[1], faq.items[2]];
+    expect(issuePaths(withSection({ ...faq, items }))).toEqual([
+      'sections.0.items.0.anchor',
+    ]);
+  });
+
+  it.each(['faq-pagos', 'a-b', 'faq2-demora', '1'])(
+    'accepts the question anchor "%s"',
+    (anchor) => {
+      const { faq } = sectionsOfEachType();
+      const items = [{ ...faq.items[0], anchor }, faq.items[1], faq.items[2]];
+      expect(issuePaths(withSection({ ...faq, items }))).toEqual([]);
+    },
+  );
+
   it('accepts an empty list, a repeated type and any order', () => {
     const { faq, hero } = sectionsOfEachType();
     const otherQuestions = {
