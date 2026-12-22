@@ -61,15 +61,25 @@ describe('HeroLifestyle phone band', () => {
 });
 
 describe('HeroLifestyle spacing', () => {
-  it('gives back 36 px under itself on phones, so the next section starts 28 px below it', async () => {
+  it('gives back 40 px under itself on phones, so the next section starts 24 px below it', async () => {
     const html = await render();
     const section = html.match(/<section\b[^>]*class="([^"]*)"/)?.[1] ?? '';
-    expect(section.split(' ')).toContain('max-md:-mb-9');
+    expect(section.split(' ')).toContain('max-md:-mb-10');
   });
 
-  it('sets the lead to 15 px on 22 px on phones', async () => {
+  it('tightens the copy column on phones and leaves its desktop spacing to md', async () => {
+    const copy = classesWith(await render(), 'motion-hero-copy');
+    expect(copy).toContain('gap-2');
+    expect(copy).toContain('pb-4');
+    expect(copy).toContain('md:gap-7');
+    expect(copy).toContain('md:p-14');
+  });
+
+  it('sets the lead to 15 px on 22 px and the heading block spacing on phones', async () => {
     // The rendered attribute escapes the ampersand of the selector as &amp;.
     const heading = classesWith(await render(), 'max-w-[560px]');
+    expect(heading).toContain('max-md:[&amp;_h1]:mt-2');
+    expect(heading).toContain('max-md:[&amp;_p:last-child]:mt-3');
     expect(heading).toContain('max-md:[&amp;_p:last-child]:text-[15px]');
     expect(heading).toContain('max-md:[&amp;_p:last-child]:leading-[22px]');
   });
