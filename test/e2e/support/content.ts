@@ -278,6 +278,21 @@ export function joinMessage(parts: string[]): string {
     .trim();
 }
 
+/** The primary button of Inicio's hero: its label and its link, as the home page's file holds them. */
+export function homeHeroButton(): { label: string; href: string } {
+  const home = readYaml<{
+    sections: {
+      type: string;
+      primaryButton?: { label: string; href: string };
+    }[];
+  }>(join(CONTENT, 'pages', 'home.yaml'));
+  const button = home.sections.find(
+    (section) => section.type === 'hero',
+  )?.primaryButton;
+  if (!button) throw new Error('home.yaml has no hero with a primary button');
+  return button;
+}
+
 /** The title of the first category tile on Inicio: the first handle of its section in the home page's file, read as a category. */
 export function firstHomeCategoryTitle(): string {
   const home = readYaml<{ sections: { type: string; handles?: string[] }[] }>(
