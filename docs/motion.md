@@ -18,6 +18,7 @@ A block starts at 90% of its size and 35% of its opacity, and grows to full in 7
 - **Press.** While held, a button or a chip shrinks to 93% (a full-width button to 95%) and a clickable card or menu row to 96%, at once, and eases back in 200 ms. Buttons take part by being buttons; a link takes part with `data-press="chip"` or `data-press="card"` ("Press" in `global.css`).
 - **Drawers.** The cart and the menu slide in with a CSS transition; the cart's header count pops when a line is added.
 - **Search panel, FAQ and photo zoom.** The search panel fades in as it opens, the FAQ answer unfolds to its height and its plus turns into a minus, and the product photo zooms in with a transition.
+- **The listing.** "Ver más productos" grows its new cards in together, from 90% size and 35% opacity, in 400 ms on `cubic-bezier(0.22, 1, 0.36, 1)`; the cards already shown stay still. A sort drops the grid to 35% opacity and brings it back in 200 ms on the soft ease, with no size change. Neither moves on the first load or when a search fills the list. They are played with the Web Animations API from `src/lib/ui/listing.ts`, not with the `data-grow` reveal, which the grid keeps.
 - **Prefetch.** Links are prefetched on hover, and on a screen with no hover the category chips are prefetched as they scroll into view (`src/lib/ui/touch-prefetch.ts`).
 - **The compact buy bar** on the product page, below.
 
@@ -51,6 +52,7 @@ Stuck to the bottom of the screen the bar is one row, `[− 1 +] [Agregar al car
 ## Tests
 
 - `src/lib/ui/grow.test.ts` and `test/e2e/grow.spec.ts`: what waits, what makes it grow, and reduced motion.
+- `src/lib/ui/listing.test.ts`: the grow-in of "Ver más" and the dip of a sort, that the first load and a search play nothing, and reduced motion.
 - `src/lib/ui/buy-bar.test.ts`: the choice of state (edge, look-ahead, trembling), the timing by speed, the overscroll mark, reduced motion and the labeled fallback.
 - `test/e2e/phone-buy-bar.spec.ts` (`@mobile`): labeled above the edge and compact once stuck with nothing moving below, the buttons staying on screen on a jump, and both buttons working.
 - `test/e2e/no-javascript.spec.ts`: with scripts off, every page shows its heading and its sections in full.
