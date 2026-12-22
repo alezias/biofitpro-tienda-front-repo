@@ -24,6 +24,9 @@ async function hiddenRevealed(page: Page): Promise<string[]> {
 
 for (const [name, path] of [
   ['Inicio', '/'],
+  ['Tienda', '/tienda/'],
+  ['Nosotros', '/nosotros/'],
+  ['Contacto', '/contacto/'],
   ['a product page', `/producto/${productWithFlavours().handle}/`],
 ] as const) {
   test(`${name}: every revealed section is shown`, async ({ page }) => {

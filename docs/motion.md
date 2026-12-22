@@ -33,7 +33,7 @@ The supporting line of the unmask rise (the eyebrow, the lead or the link that f
 
 Notes for markup:
 
-- A cascade is marked on the group (the `ul`, the grid), and its direct children move, not the group. To bring one block in as a card, put the cascade on a wrapper whose only child is the block.
+- A cascade is marked on the group (the `ul`, the grid), and its direct children move, not the group. To bring one block in as a card, put the cascade on a wrapper whose only child is the block. A band, a map or a form is brought in this way, not with `rise`: a cascade child starts as it enters the screen (no margin), while a `rise` on a tall block starts 8% inside it, and at a 100 px wheel step up to about 130 px of the block show blank. So `rise` is for headings, which are short. Where the block is the only child of its section, the cascade goes on the section (the Nosotros bands, the map): the block moves and the section does not, which matters for a section that is a hash target. Where the block must stay a grid item, the cascade goes on a `display: contents` wrapper in the page (the contact form).
 - Do not nest a move inside another that moves the same element. A badge inside a card that cascades is fine: the card and the badge are different elements.
 - `SectionHeading` takes `reveal` and marks its own parts: the heading rises, the eyebrow, lead and link follow, and the eyebrow dot becomes a real element that pops. Leave `reveal` off inside a block that reveals as a whole.
 - Every value is data in `presets.ts` with a unit test, so a change to a number is a change to one line.
@@ -54,11 +54,13 @@ The page's largest image or text is never hidden: only `transform` moves on the 
 
 | Value | Pages | What runs |
 |---|---|---|
-| `rich` | Inicio (and, once moved, Nosotros, Contacto, 404) | All four moves |
-| `calm` (the default) | Product | The unmask rise and follow on headings and the cascade; no photo settle or pop |
-| `quick` | Tienda, categories, search | The cascade only: 24 px, .45 s quart-out, 40 ms apart, cut to a 100 ms batch |
+| `rich` | Inicio, Nosotros, Contacto, 404 | All four moves, below the first screen |
+| `calm` (the default) | Product | Below the buy box only: the related products' heading (rise and follow) and their cascade; no photo settle or pop |
+| `quick` | Tienda, categories, search | The cascade only: 24 px, .45 s quart-out, 40 ms apart, cut to a 100 ms batch. The cards "Ver más" shows cascade too, and focus stays where it was |
 
 A move the page's intensity does not run is left alone: the element stays visible and still. A missing or unknown value counts as `calm`.
+
+The first screen of a page is not marked. On Nosotros the story block, on Contacto the page title and on 404 the whole block are above the fold: they stay still, so the largest element is never hidden (Nosotros' story photo is its LCP candidate). The product page's buy box and gallery are never marked, whatever the intensity.
 
 ## Catch-up and what was jumped past
 
@@ -88,7 +90,7 @@ The header, the announcement bar, the breadcrumb and the footer; prices and quan
 
 ## The legacy `data-reveal` attribute
 
-Pages that have not moved to the attributes above keep `data-reveal`. The module maps it to a plain fade-and-rise: 24 px over .6 s on a `rich` page, 12 px over .45 s on a `calm` page, a .25 s fade on a `quick` page. New markup should use `data-motion-move`.
+The module still maps `data-reveal` to a plain fade-and-rise: 24 px over .6 s on a `rich` page, 12 px over .45 s on a `calm` page, a .25 s fade on a `quick` page. No page uses it since 22.11a, so it is only a fallback for markup that is not yet moved to the attributes above. New markup should use `data-motion-move`.
 
 ## Size
 
@@ -111,6 +113,7 @@ The motion module is `reveal.ts` with everything it imports (`presets.ts`, `spee
 - `test/e2e/motion-fast-scroll.spec.ts`: after a fast flick on a phone and a laptop, nothing on the screen is left hidden.
 - `test/e2e/motion-reduced.spec.ts`: turning reduced motion on while Inicio is open shows everything at once.
 - `test/e2e/motion-focus.spec.ts`: Tab into the Offers button from the top of Inicio, and it is visible at once.
+- `test/e2e/motion-other-pages.spec.ts`: the product page marks nothing in its buy box section; "Ver más" cascades its cards and keeps the focus on its button; a field of the contact form is shown the moment it takes focus; with reduced motion, Tienda, Nosotros, Contacto and a product page show everything.
 
 ## Copy to another project
 

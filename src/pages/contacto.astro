@@ -12,13 +12,13 @@ const values = await getStoreValues();
 ---
 
 <Layout motion="rich" localBusiness title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
-  <section data-reveal class="page-container pt-8 sm:pt-14">
+  <section class="page-container pt-8 sm:pt-14">
     <SectionHeading level="h1" eyebrow={T.eyebrow} title={T.headline} lead={T.lead} />
   </section>
 
   <section class="page-container mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
     <ContactCards copy={T.cards} />
-    <ContactForm copy={T.form} />
+    <div data-motion-move="cascade" class="contents"><ContactForm copy={T.form} /></div>
   </section>
 
   <ContactMap copy={T.map} />
