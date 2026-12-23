@@ -37,7 +37,7 @@ Stuck to the bottom of the screen the bar is one row, `[Pedir ya] [Agregar al ca
   | --- | --- | --- |
   | Look-ahead coming down | 100 ms, at most 260 px | 210 ms, at most 60% of the screen's height |
   | Head start before a lift | none | 70 ms (`LIFT_AHEAD_MS`) |
-  | Duration | 420 ms | 230 ms |
+  | Duration | 340 ms | 200 ms |
   | Curve | `cubic-bezier(0.4, 0.05, 0.2, 1)`, starts slow | `cubic-bezier(0.2, 0.55, 0.3, 1)`, starts fast |
 
   The script writes the duration and the curve (`--buy-bar-time`, `--buy-bar-ease`) once per change, with the state.

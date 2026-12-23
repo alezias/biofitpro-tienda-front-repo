@@ -376,7 +376,7 @@ body.nav-open {
     /* What the add button gives up once it is there, so the two buttons share the row. */
     --buy-bar-trim: calc(var(--buy-bar-short) - var(--buy-bar-picker));
     /* The slow change; the script writes a shorter one for a fast scroll. */
-    --buy-bar-time: 420ms;
+    --buy-bar-time: 340ms;
     --buy-bar-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
     container-type: inline-size;
     /* The box above the compact row is see-through and lets taps reach the page. */

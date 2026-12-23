@@ -27,8 +27,8 @@ const FAST_AT = 2.2;
  * The slow change and the fast one. `ahead`: coming down, the look-ahead is the distance the page covers in this
  * many milliseconds at the current speed. `time` and `ease`: the animation.
  */
-const SLOW = { ahead: 100, time: 420, ease: [0.4, 0.05, 0.2, 1] };
-const FAST = { ahead: 210, time: 230, ease: [0.2, 0.55, 0.3, 1] };
+const SLOW = { ahead: 100, time: 340, ease: [0.4, 0.05, 0.2, 1] };
+const FAST = { ahead: 210, time: 200, ease: [0.2, 0.55, 0.3, 1] };
 
 /** The longest look-ahead, in CSS pixels, when slow; fast, this share of the screen's height. */
 const MAX_LOOK_AHEAD = 260;

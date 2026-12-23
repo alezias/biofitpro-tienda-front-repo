@@ -27,13 +27,13 @@ function follow(gaps: number[], speed = 0): BarPlace['state'][] {
 describe('timing', () => {
   it('blends from the slow change into the fast one with no step', () => {
     expect(timing(0.6)).toEqual({
-      time: '420ms',
+      time: '340ms',
       ease: 'cubic-bezier(0.4, 0.05, 0.2, 1)',
     });
-    expect(timing(1.01).time).toBe('420ms');
-    expect(timing(-1.6).time).toBe('325ms');
+    expect(timing(1.01).time).toBe('340ms');
+    expect(timing(-1.6).time).toBe('270ms');
     expect(timing(2.5)).toEqual({
-      time: '230ms',
+      time: '200ms',
       ease: 'cubic-bezier(0.2, 0.55, 0.3, 1)',
     });
   });
