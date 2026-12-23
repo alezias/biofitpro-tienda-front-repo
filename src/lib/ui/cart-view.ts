@@ -87,7 +87,7 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
         <p class="pr-8 text-[15px] font-semibold">${title}</p>
         ${variant ? `<p class="text-[13px] text-ink-muted">${variant}</p>` : ''}
         <div class="mt-1 flex items-center gap-2">
-          <div class="flex shrink-0 items-center rounded-full border border-line">
+          <div class="flex shrink-0 items-center rounded-pill border border-line">
             <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="-1" aria-label="${named(copy.ariaDecrease)}">−</button>
             <span class="min-w-6 text-center text-[14px]">${line.quantity}</span>
             <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="${named(copy.ariaIncrease)}">+</button>

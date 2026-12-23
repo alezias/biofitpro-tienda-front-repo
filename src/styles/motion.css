@@ -1,0 +1,284 @@
+/* ── Question before ordering one product ───────────────────────
+   A modal dialog over the whole screen (OrderAsk.astro): its shade fades and its panel slides up, on a phone
+   from the bottom edge. */
+[data-order-ask]::backdrop {
+  background: transparent;
+}
+body:has([data-order-ask][open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-order-ask] {
+    opacity: 0;
+    transition:
+      opacity var(--duration-shade),
+      display var(--duration-slide) allow-discrete,
+      overlay var(--duration-slide) allow-discrete;
+  }
+  [data-order-ask]:not([open]) {
+    pointer-events: none;
+  }
+  [data-order-ask] [data-ask-panel] {
+    transform: translateY(100%);
+    transition: transform var(--duration-slide) var(--ease-soft);
+  }
+  [data-order-ask][open] {
+    opacity: 1;
+  }
+  [data-order-ask][open] [data-ask-panel] {
+    transform: none;
+  }
+  @starting-style {
+    [data-order-ask][open] {
+      opacity: 0;
+    }
+    [data-order-ask][open] [data-ask-panel] {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────
+   Hover and press are CSS: 150–200 ms and one soft ease. Everything that moves lives under
+   prefers-reduced-motion: no-preference, or in a module that does not run under the reduced
+   setting, so that setting leaves the page still. The curves, times and amounts are tokens in theme.css. */
+
+/* Buttons lift 1 px with a stronger shadow on hover. Pressed, they shrink: see Press below. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-btn:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: translateY(-1px);
+  }
+  .motion-btn:not(:disabled):not([aria-disabled="true"]):hover:where(
+    :not(:focus-visible)
+  ) {
+    box-shadow: var(--shadow-card);
+  }
+  .motion-btn:not(:disabled):not([aria-disabled="true"]):active {
+    transform: translateY(0);
+  }
+}
+
+/* A button that looks small takes a tap of about 44 px: a layer past its edges, by as much as --tap says, which
+   stops short of the next control. The button must be positioned. */
+[data-tap]::after {
+  content: "";
+  position: absolute;
+  inset: var(--tap, -9px);
+}
+
+/* Press: a button, a chip (data-press="chip") or a clickable card (data-press="card") shrinks a little while
+   it is held, at once, and eases back, so even a quick tap is seen. The bigger the thing, the less it
+   shrinks: an FAQ question (data-press="row") shrinks least. A card answers to its own link only: a button
+   inside it answers for itself. `scale` is its own property, so the hover lift stays. A text link with no
+   shape to press dims instead (data-press="dim", below). */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    [data-press]:not([data-press="dim"])
+  ) {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, filter,
+      transform, translate, scale;
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--ease-soft);
+  }
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    [data-press="chip"]
+  ):active {
+    scale: var(--press-scale);
+    transition-duration: 0s;
+  }
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    [data-press="chip"]
+  ).w-full:active {
+    scale: var(--press-scale-wide);
+  }
+  /* An FAQ question is a full-width row, so it shrinks less than a chip. */
+  summary[data-press="row"]:active {
+    scale: var(--press-scale-row);
+    transition-duration: 0s;
+  }
+  /* A card whose photo is clipped presses its inner box, so its link keeps the full box that takes the click. */
+  [data-press="card"]:has([data-card-link]:active),
+  a[data-press="card"]:active,
+  span[data-press="card"]:active {
+    scale: var(--press-scale-card);
+    transition-duration: 0s;
+  }
+  /* The control shrinks under the pointer, so while it is held its hit area reaches past its first edge. A
+     control that clips its own box cannot use this, because the clip shrinks with it: it presses its inner box. */
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    a[data-press]:not([data-press="dim"]),
+    summary[data-press]
+  ):active::after {
+    content: "";
+    position: absolute;
+    inset: -8px -16px;
+  }
+  [data-card-link]:active::after {
+    inset: -16px;
+  }
+  /* A small button with a wider tap area of its own reaches further while held, so a tap on the edge of that area still lands. */
+  button[data-tap]:not(:disabled):active::after {
+    inset: -14px -16px;
+  }
+  /* A full-width control shrinks by a share of its width, so a very wide one needs a reach that grows with it. */
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    a[data-press]:not([data-press="dim"])
+  ).w-full:active::after {
+    inset-inline: min(-16px, -3%);
+  }
+  /* On a phone the buy bar's buttons keep their full size while held. The tap area is the layer under the
+     pointer, which a shrinking button would move away from it, so the press part inside the button shrinks
+     instead: the color, the label and the icon, around the middle of what is visible. */
+  @media (width < 48rem) {
+    [data-product-bar="compact"]
+      :is(
+        [data-add-to-cart] button,
+        [data-order-whatsapp] a
+      ).motion-btn:active {
+      scale: none;
+    }
+    [data-product-bar="compact"] [data-bar-press] {
+      transition-property: scale;
+      transition-duration: var(--duration-press);
+      transition-timing-function: var(--ease-soft);
+    }
+    [data-product-bar="compact"]
+      :is([data-add-to-cart] button, [data-order-whatsapp] a):active
+      [data-bar-press] {
+      scale: var(--press-scale-wide);
+      transition-duration: 0s;
+    }
+    /* What is drawn of a stuck button of the buy bar is small, so it shrinks as a chip does. */
+    [data-product-bar="compact"][data-bar-state="stuck"]
+      :is([data-add-to-cart] button, [data-order-whatsapp] a):active
+      [data-bar-press] {
+      scale: var(--press-scale);
+    }
+  }
+}
+
+/* A text link with no shape to press (the logo, the desktop menu, the breadcrumb, the footer) dims while it is
+   held instead of shrinking. Only its opacity moves, so its hover colors stay as they are. Its return is part of
+   the motion block; the dimming itself sits outside it, so reduced motion keeps it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-press="dim"] {
+    transition-property: opacity;
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--ease-soft);
+  }
+}
+[data-press="dim"]:active {
+  opacity: var(--press-dim);
+  transition-duration: 0s;
+}
+
+/* Things arrive in blocks: a section's heading, then its whole grid, each growing from --grow-scale of its size
+   with a light fade. The fade starts part way, so a waiting block is seen and the page never looks empty.
+   Every data-grow block grows from the first paint, with no script and no pause. The first screen has two
+   beats on every page, data-grow="1" and then all the rest, on a curve that starts softly so the move is not spent while the page is still loading. src/lib/ui/grow.ts holds the blocks below the screen
+   (data-grow-state) until they scroll in. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-grow] {
+    --grow-delay: var(--grow-step);
+  }
+  [data-grow="1"] {
+    --grow-delay: 0ms;
+  }
+  [data-grow]:not([data-grow-state]) {
+    animation: grow var(--duration-grow) var(--ease-grow) var(--grow-delay)
+      backwards;
+  }
+  [data-grow-state="growing"] {
+    animation: grow var(--duration-grow) var(--ease-grow-scroll)
+      var(--grow-delay) backwards;
+  }
+  [data-grow-state="waiting"] {
+    scale: var(--grow-scale);
+    opacity: var(--grow-opacity);
+  }
+  /* The middle of a short block. A tall one grows from its part on the screen, so its top does not travel.
+     The product photo keeps the middle, which its zoom grows from too. */
+  [data-grow]:not([data-zoom-stage]) {
+    transform-origin: 50% min(50%, 30vh);
+  }
+  /* Back to a listing: it is shown as it was left (src/lib/ui/listing.ts). */
+  [data-listing-restored] [data-grow] {
+    animation: none;
+  }
+}
+/* On a phone the buy bar has its own motion and stays still. From md up it arrives with the product's details. */
+@media screen and (width >= 48rem) and (prefers-reduced-motion: no-preference) {
+  [data-product-bar] {
+    animation: grow var(--duration-grow) var(--ease-grow) var(--grow-step)
+      backwards;
+  }
+}
+@keyframes grow {
+  from {
+    scale: var(--grow-scale);
+    opacity: var(--grow-opacity);
+  }
+}
+
+/* FAQ: the answer unfolds to its height and the plus rotates into a minus.
+   ::details-content and interpolate-size are Chromium-only; elsewhere the
+   FAQ opens without a height transition. */
+.faq-details {
+  interpolate-size: allow-keywords;
+}
+.faq-details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size var(--duration-unfold) var(--ease-soft),
+    content-visibility var(--duration-unfold) allow-discrete;
+}
+.faq-details[open]::details-content {
+  block-size: auto;
+}
+.faq-plus svg {
+  transition: transform var(--duration-turn) var(--ease-soft);
+}
+.faq-plus svg path:first-child {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--duration-turn) var(--ease-soft);
+}
+.faq-details[open] .faq-plus svg {
+  transform: rotate(180deg);
+}
+.faq-details[open] .faq-plus svg path:first-child {
+  transform: scaleY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0ms;
+    transition-duration: 0.01ms;
+    transition-delay: 0ms;
+    scroll-behavior: auto;
+  }
+  .faq-details::details-content,
+  .faq-plus svg,
+  .faq-plus svg path:first-child {
+    transition: none;
+  }
+}

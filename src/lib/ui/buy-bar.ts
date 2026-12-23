@@ -4,7 +4,7 @@
  * quantity picker and the long WhatsApp button on its own row.
  *
  * The script only says which of the two the bar is (`data-bar-state`: `stuck` or `settled`); the "buy bar"
- * rules in global.css draw them and animate from one to the other. It changes at the bottom edge of the
+ * rules in buy-bar.css draw them and animate from one to the other. It changes at the bottom edge of the
  * screen, looking ahead by the scroll speed. A slow or medium scroll gets a gentle change at the edge; from
  * about 1 px/ms it blends into an earlier, shorter one that starts fast, so a hard flick has it all but done
  * when the bar lands. The bar is the same height in both states, so nothing around it moves and the script never

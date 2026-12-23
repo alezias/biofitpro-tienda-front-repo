@@ -4,7 +4,7 @@ Every page has one reveal: blocks **grow in**. The rules behind it, for any anim
 
 ## Grow in
 
-A block starts at 90% of its size and 35% of its opacity, and grows to full in 700 ms: on `cubic-bezier(0.22, 1, 0.36, 1)` as it scrolls in, and on the softer-starting `cubic-bezier(0.4, 0, 0.2, 1)` on the first screen. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/global.css` ("Things arrive"), and the scroll part in `src/lib/ui/grow.ts`.
+A block starts at 90% of its size and 35% of its opacity, and grows to full in 700 ms: on `cubic-bezier(0.22, 1, 0.36, 1)` as it scrolls in, and on the softer-starting `cubic-bezier(0.4, 0, 0.2, 1)` on the first screen. The fade starts part way, so a waiting block can be seen and the page never looks empty. The look is in `src/styles/motion.css` ("Things arrive"), its amounts and curves in `src/styles/theme.css`, and the scroll part in `src/lib/ui/grow.ts`.
 
 - **What is a block.** A section's heading with its link, then its whole grid or list as one piece. Mark the group with `data-grow`, never each card in it. On the product page: the photo, the name with its price, the flavors, the benefits, the assurance row and the description. The buy bar stays still on a phone, where it has its own motion, and arrives with the details from `md` up. On the Tienda pages only the sort row and then the product grid grow: the search bar, the title banner and the category chips stay still. The header, the footer and the breadcrumb stay still.
 - **On the first screen.** The stylesheet alone grows the blocks, from the first paint. There is no pause, which would read as a freeze. Every page has the same two beats: the first block (`data-grow="1"`: the hero text, the product photo, the sort row, or the page title) moves at once, and every other block (`data-grow`) moves together 100 ms later. The curve starts softly, so the move is not spent while the page is still loading. A block with no number starts with the second.
@@ -14,19 +14,19 @@ A block starts at 90% of its size and 35% of its opacity, and grows to full in 7
 
 ## What else moves
 
-- **Hover.** Buttons, cards, tiles and chips use CSS transitions of 150 to 300 ms (`motion-safe:` utilities in the components, and `.motion-btn` in `src/styles/global.css`), with the soft ease `--ease-soft`.
-- **Press.** While held, a button or a chip shrinks to 93% (a full-width button to 95%), a clickable card or menu row to 96% and an FAQ question to 98%, at once, and eases back in 200 ms. Buttons take part by being buttons; a link takes part with `data-press="chip"` or `data-press="card"`, and a FAQ question with `data-press="row"`. A text link with no shape to press (the logo, the desktop menu, the breadcrumb, the footer) takes `data-press="dim"`: it dims to 60% at once instead, and returns in 200 ms ("Press" in `global.css`).
+- **Hover.** Buttons, cards, tiles and chips use CSS transitions of 150 to 300 ms (`motion-safe:` utilities in the components, and `.motion-btn` in `src/styles/motion.css`), with the soft ease `--ease-soft`.
+- **Press.** While held, a button or a chip shrinks to 93% (a full-width button to 95%), a clickable card or menu row to 96% and an FAQ question to 98%, at once, and eases back in 200 ms. Buttons take part by being buttons; a link takes part with `data-press="chip"` or `data-press="card"`, and a FAQ question with `data-press="row"`. A text link with no shape to press (the logo, the desktop menu, the breadcrumb, the footer) takes `data-press="dim"`: it dims to 60% at once instead, and returns in 200 ms ("Press" in `motion.css`; the sizes and the time are the `--press-*` and `--duration-press` tokens of `theme.css`).
 - **Drawers.** The cart and the menu slide in with a CSS transition; the cart's header count pops when a line is added.
 - **Search panel, FAQ and photo zoom.** The search panel fades in as it opens, the FAQ answer unfolds to its height and its plus turns into a minus, and the product photo zooms in with a transition.
 - **The listing.** "Ver más productos" grows its new cards in together, from 90% size and 35% opacity, in 400 ms on `cubic-bezier(0.22, 1, 0.36, 1)`; the cards already shown stay still. A sort grows in every card on screen the same way. Neither moves on the first load or when a search fills the list. Back to a Tienda page shows it as it was left: no grow-in, and no page reveal (`data-listing-restored`, set before the first paint). They are played with the Web Animations API from `src/lib/ui/listing.ts`, not with the `data-grow` reveal, which the grid keeps.
 - **Prefetch.** Links are prefetched on hover, and on a screen with no hover the category chips are prefetched as they scroll into view (`src/lib/ui/touch-prefetch.ts`).
 - **The compact buy bar** on the product page, below.
 
-All of it is under `prefers-reduced-motion: no-preference` or has a `motion-reduce` rule, and a catch-all rule at the end of `global.css` shortens every transition and animation for a visitor who asked for reduced motion.
+All of it is under `prefers-reduced-motion: no-preference` or has a `motion-reduce` rule, and a catch-all rule at the end of `motion.css` shortens every transition and animation for a visitor who asked for reduced motion.
 
 ## The compact buy bar
 
-Only the `compact` style of the product page, only below `md` (767.98 px), and only where `scripting` is enabled: without scripts the bar is the labeled bar. `src/lib/ui/buy-bar.ts` (called by `product-order.ts`) and the "Buy bar" rules in `global.css` are all of it. It uses no animation library.
+Only the `compact` style of the product page, only below `md` (767.98 px), and only where `scripting` is enabled: without scripts the bar is the labeled bar. `src/lib/ui/buy-bar.ts` (called by `product-order.ts`) and the "Buy bar" rules in `buy-bar.css` are all of it. It uses no animation library.
 
 Stuck to the bottom of the screen the bar is one row, `[Pedir ya] [Agregar al carrito]`; in its place in the page it is the quantity picker and the add button, with "Pedir solo este producto" on its own row. A quantity above one still counts when stuck, and the add button then says it ("Agregar 2 al carrito"). It has those **two states only** (`data-bar-state`: `stuck` or `settled`) and one animation between them, which happens at the bottom edge of the screen:
 

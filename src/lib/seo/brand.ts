@@ -1,6 +1,6 @@
 /**
  * The brand values that the document head, the web manifest and the icons share. Each hex value is a
- * theme token of src/styles/global.css: `--color-surface` for the two themes, `--color-primary` for the
+ * theme token of src/styles/theme.css: `--color-surface` for the two themes, `--color-primary` for the
  * icons. A test reads that file and fails when a value drifts from its token.
  */
 

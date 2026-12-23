@@ -1,0 +1,211 @@
+/* ── Buy bar (compact style, on a phone) ───────────────────────
+   One bar with two states, both as tall as the labeled bar, so nothing around it moves. data-bar-state
+   "settled" is the labeled layout its classes give it. "stuck" draws one row at the foot of that box: the
+   quantity picker fades out as it drops, the add button drops to the row, the background with it, and the
+   WhatsApp button narrows from its right end, its long text giving way to a short one. So the WhatsApp
+   button ends on the left and the add button on the right, and neither crosses the row. They share it so
+   that their labels have about the same space around them: the add button gives up, at its left end, the
+   width the short WhatsApp button has over the picker. A button
+   narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out. Only transform and opacity move, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
+   Without scripting the bar keeps the labeled layout. */
+@media (width < 48rem) and (scripting: enabled) {
+  [data-product-bar="compact"] {
+    --buy-bar-row: calc(var(--spacing) * 12);
+    /* A row and the space between the two rows. */
+    --buy-bar-drop: calc(var(--spacing) * 13.5);
+    --buy-bar-gap: calc(var(--spacing) * 2);
+    --buy-bar-picker: calc(var(--spacing) * 28.5);
+    /* The stuck WhatsApp button's share of the row. */
+    --buy-bar-short: calc((100cqw - var(--buy-bar-gap)) * 0.44);
+    /* What the add button gives up once it is there, so the two buttons share the row. */
+    --buy-bar-trim: calc(var(--buy-bar-short) - var(--buy-bar-picker));
+    /* The slow change; the script writes a shorter one for a fast scroll. */
+    --buy-bar-time: 340ms;
+    --buy-bar-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
+    container-type: inline-size;
+    /* The box above the compact row is see-through and lets taps reach the page. */
+    pointer-events: none;
+  }
+  /* A tap lands on what is drawn: a button takes it through its color, never where that has slid out. */
+  [data-product-bar="compact"] :is([data-quantity], [data-bar-fill]) {
+    pointer-events: auto;
+  }
+  /* A tap on the background, beside a button, must not reach the page hidden behind it. */
+  [data-bar-sheet] {
+    pointer-events: auto;
+  }
+  /* The buttons cross while they change places. The add button is on top, so a tap in the overlap adds to
+     the cart and does not open WhatsApp. */
+  [data-product-bar="compact"] :is([data-quantity], [data-add-to-cart]) {
+    position: relative;
+    z-index: 1;
+  }
+  [data-product-bar="compact"] [data-order-whatsapp] {
+    position: relative;
+  }
+  [data-product-bar="compact"] [data-quantity] [role="group"] {
+    width: var(--buy-bar-picker);
+    justify-content: space-between;
+  }
+  /* A stuck button is pressed around what is left of it, so what is drawn does not slide. */
+  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-press] {
+    transform-origin: calc(50% + var(--buy-bar-trim) / 2) 50%;
+  }
+  [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-press] {
+    transform-origin: calc(var(--buy-bar-short) / 2) 50%;
+  }
+  /* The page's own color over the row's background, where the bar cannot be told from the page. */
+  [data-bar-sheet]::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 0;
+    background-color: var(--color-surface);
+  }
+  [data-bar-add-label] {
+    display: inline-block;
+  }
+  /* The short label sits where the stuck button is drawn: the button's left end. */
+  [data-bar-short] {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--buy-bar-short);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1.5);
+  }
+  /* What a state does not show only fades: src/lib/ui/buy-bar.ts takes it out of reach and of the button's
+     name. A visibility transition would run on the main thread and make the whole change stutter. Each label
+     also moves to where the other one is drawn, so the two travel together with the button's middle. */
+  [data-bar-state="stuck"] [data-bar-glyph] {
+    transform: translateX(calc(var(--buy-bar-short) / 2 - 50cqw));
+    opacity: 0;
+  }
+  [data-bar-state="settled"] [data-bar-short] {
+    transform: translateX(calc(50cqw - var(--buy-bar-short) / 2));
+    opacity: 0;
+  }
+
+  /* Faded out over the WhatsApp button: it lets taps through also before the script has run. */
+  [data-bar-state="stuck"] [data-quantity] {
+    transform: translateY(var(--buy-bar-drop));
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-bar-state="stuck"] [data-add-to-cart] {
+    transform: translateY(var(--buy-bar-drop));
+  }
+  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-fill] {
+    transform: translateX(var(--buy-bar-trim));
+  }
+  /* The label stays in the middle of what is left. */
+  [data-bar-state="stuck"]
+    [data-add-to-cart]
+    :is([data-bar-add-label], [data-bar-add-count]) {
+    transform: translateX(calc(var(--buy-bar-trim) / 2));
+  }
+  [data-bar-state="stuck"]
+    [data-add-to-cart][data-bar-counted]
+    [data-bar-add-label] {
+    display: none;
+  }
+  [data-bar-state="stuck"]
+    [data-add-to-cart][data-bar-counted]
+    [data-bar-add-count] {
+    display: inline-block;
+  }
+  [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-fill] {
+    transform: translateX(calc(var(--buy-bar-short) - 100cqw));
+  }
+  [data-bar-state="stuck"] [data-bar-sheet] {
+    transform: translateY(var(--buy-bar-drop));
+  }
+  [data-bar-state="stuck"] [data-bar-sheet]::before {
+    opacity: 0;
+  }
+  /* A narrowed button's own shadow and tap highlight would outline its full width. */
+  [data-product-bar="compact"][data-bar-state="stuck"]
+    :is([data-add-to-cart] button, [data-order-whatsapp] a).motion-btn {
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* So the focus ring of a narrowed button is drawn around what is left of it. */
+  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after,
+  [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    height: var(--buy-bar-row);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-focus);
+    outline: 2px solid transparent;
+    pointer-events: none;
+  }
+  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after {
+    left: var(--buy-bar-trim);
+    right: 0;
+  }
+  [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
+    left: 0;
+    width: var(--buy-bar-short);
+  }
+}
+
+/* The change is animated once the script has placed the bar. All parts share one timing; only the fades are
+   shorter. The label that leaves fades at once; the one that arrives overlaps it, so the button is never
+   left without words. */
+@media (width < 48rem) and (scripting: enabled) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  [data-bar-animate]
+    :is(
+      [data-add-to-cart],
+      [data-bar-add-label],
+      [data-bar-add-count],
+      [data-bar-sheet]
+    ) {
+    transition: transform var(--buy-bar-time) var(--buy-bar-ease);
+  }
+  [data-bar-animate] [data-bar-sheet]::before {
+    transition: opacity var(--buy-bar-time) var(--buy-bar-ease);
+  }
+  [data-bar-animate] [data-bar-fill] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      background-color 150ms var(--ease-soft);
+  }
+  [data-bar-animate] [data-quantity] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.48) linear;
+  }
+  /* Going, the picker is out of the way early, before it reaches the green button. */
+  [data-bar-animate][data-bar-state="stuck"] [data-quantity] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.24) linear;
+  }
+  [data-bar-animate][data-bar-state="settled"] [data-bar-glyph],
+  [data-bar-animate][data-bar-state="stuck"] [data-bar-short] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.44) linear
+      calc(var(--buy-bar-time) * 0.24);
+  }
+  [data-bar-animate][data-bar-state="stuck"] [data-bar-glyph],
+  [data-bar-animate][data-bar-state="settled"] [data-bar-short] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.44) linear;
+  }
+}
+
+/* The overscroll stretch would push the stuck bar off the screen. src/lib/ui/buy-bar.ts marks the page while it
+   is scrolled or moving, so that pull to refresh still works from rest at the top. */
+@media (width < 48rem) {
+  html[data-page-scrolled] {
+    overscroll-behavior-y: none;
+  }
+}

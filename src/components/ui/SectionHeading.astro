@@ -2,7 +2,7 @@
 /**
  * Opening block of a section or page: an eyebrow, a heading and an optional lead and link.
  * The heading may hold one emphasized phrase written as *phrase*, parsed by parseEmphasis.
- * `inverse` swaps the colors for a dark band; the emphasis then reads in lime.
+ * `inverse` swaps the colors for a dark band; the emphasis then reads in the highlight color.
  */
 import { parseEmphasis } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
@@ -41,7 +41,7 @@ const HEADING_SIZE: Record<'h1' | 'h2', string> = {
   h1: 'text-[34px] leading-10 md:text-h1 md:leading-(--text-h1--line-height)',
   h2: 'text-[30px] leading-9 md:text-h2 md:leading-(--text-h2--line-height)',
 };
-const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
+const EMPHASIS_COLOR = inverse ? 'text-highlight' : 'text-primary';
 // The link pads itself to a 44 px target, and its margins take the padding back out of the layout so the
 // text keeps its place. Under the heading, the top margin spaces it and `self-start` keeps it from stretching
 // to the full width of the column. Beside the heading, the row's gap spaces it when the row wraps.
@@ -52,8 +52,8 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
     <p
       class:list={[
         'inline-flex items-center gap-2 text-eyebrow font-bold uppercase',
-        "before:size-2 before:rounded-pill before:bg-lime before:content-['']",
-        inverse ? 'text-lime' : 'text-primary',
+        "before:size-2 before:rounded-pill before:bg-highlight before:content-['']",
+        inverse ? 'text-highlight' : 'text-primary',
       ]}
     >
       {number && <span class:list={[inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>{number}</span>}
@@ -61,14 +61,14 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
     </p>
     <Heading
       class:list={[
-        'mt-3 font-heading font-medium italic tracking-[-0.01em]',
+        'mt-3 font-heading font-title heading-style tracking-[-0.01em]',
         HEADING_SIZE[level],
         inverse ? 'text-on-inverse' : 'text-ink',
       ]}
     >
       {
         parts.map((part) =>
-          part.emphasis ? <em class:list={['not-italic', EMPHASIS_COLOR]}>{part.text}</em> : part.text,
+          part.emphasis ? <em class:list={['heading-emphasis', EMPHASIS_COLOR]}>{part.text}</em> : part.text,
         )
       }
     </Heading>
@@ -84,7 +84,7 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
         class:list={[
           'inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
           beside ? '-mb-3' : 'mt-1 -mb-3 self-start',
-          inverse ? 'text-lime' : 'text-primary',
+          inverse ? 'text-highlight' : 'text-primary',
         ]}
         data-press="chip"
         href={link.href}

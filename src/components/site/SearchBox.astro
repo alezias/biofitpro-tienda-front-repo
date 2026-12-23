@@ -40,7 +40,7 @@ const ids = searchIds(idPrefix);
   ) : (
     <div id={ids.panel} data-search-panel data-mode="dropdown" data-id-prefix={idPrefix} data-copy={copy} hidden class="pointer-events-none absolute inset-x-0 top-full print:hidden">
       <div class="page-container pb-4 pt-2">
-        <div class="search-panel-card pointer-events-auto max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5 min-[821px]:max-h-[calc(100dvh-7rem)] min-[821px]:ml-auto min-[821px]:max-w-[682px]">
+        <div class="search-panel-card pointer-events-auto max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5 nav:max-h-[calc(100dvh-7rem)] nav:ml-auto nav:max-w-[682px]">
           <SearchField idPrefix={idPrefix} />
           <p id={ids.live} data-search-live role="status" aria-live="polite" class="sr-only" />
           <SearchBody idPrefix={idPrefix} class="mt-4" />

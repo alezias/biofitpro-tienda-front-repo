@@ -15,7 +15,7 @@ const { kind, label, class: className } = Astro.props;
 
 // Lime has no text token of its own; the dark ink used on the offer color is the same ink.
 const KIND_CLASS: Record<Kind, string> = {
-  nuevo: 'bg-lime text-on-offer',
+  nuevo: 'bg-highlight text-on-offer',
   oferta: 'bg-offer text-on-offer',
   envio:
     "border border-line bg-surface-raised text-ink before:size-1.5 before:rounded-pill before:bg-offer before:content-['']",
