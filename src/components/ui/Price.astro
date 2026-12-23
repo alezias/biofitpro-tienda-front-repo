@@ -16,16 +16,16 @@ interface Props {
 const { value, size = 'base', promo = false, fromLabel, class: className } = Astro.props;
 
 const SIZE: Record<'base' | 'lg', string> = {
-  base: 'text-[18px] leading-6 md:text-price',
-  lg: 'text-[30px] leading-10 tracking-[-0.01em] md:text-price-lg',
+  base: 'text-price-phone leading-6 md:text-price',
+  lg: 'text-price-lg-phone leading-10 tracking-[-0.01em] md:text-price-lg',
 };
 
 const classes = promo
-  ? 'inline-flex h-7 items-center rounded-pill bg-offer px-3 text-[14px] font-extrabold leading-4 tabular-nums text-on-offer'
+  ? 'inline-flex h-7 items-center rounded-pill bg-offer px-3 text-label font-extrabold leading-4 tabular-nums text-on-offer'
   : `font-body font-extrabold tabular-nums text-ink ${SIZE[size]}`;
 ---
 
 <span class:list={[classes, className]}>
-  {fromLabel && <span class="mr-1 text-[13px] font-medium leading-4 text-ink-muted">{fromLabel}</span>}
+  {fromLabel && <span class="mr-1 text-note font-medium leading-4 text-ink-muted">{fromLabel}</span>}
   {value}
 </span>

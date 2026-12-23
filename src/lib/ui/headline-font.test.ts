@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const GLOBAL_CSS = readFileSync(
-  fileURLToPath(new URL('../../styles/global.css', import.meta.url)),
+  fileURLToPath(new URL('../../styles/theme.css', import.meta.url)),
   'utf8',
 );
 

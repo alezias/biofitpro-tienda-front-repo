@@ -15,7 +15,7 @@ const MOBILE_BARS = ['labeled', 'compact'] as const;
  * fields existed (a restored build cache), which the schema never sees again.
  */
 export const BUY_TEXT_DEFAULTS = {
-  orderNow: 'Pedir ya',
+  orderNow: 'Pedir solo esto',
   addCountToCart: 'Agregar {count} al carrito',
   askTitle: {
     one: 'Ya tienes {count} producto en tu carrito',
@@ -124,16 +124,16 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
     orderWhatsapp: text({
       es: [
         'Botón pedir solo este producto',
-        'Botón verde que pide por WhatsApp solo este producto, con el pedido ya escrito. Si hay productos en el carrito, primero pregunta. Ej.: "Pedir solo este producto".',
+        'Botón verde que pide por WhatsApp solo este producto, con el pedido ya escrito. Si el carrito tiene otros productos u otro sabor, primero pregunta (salvo que este esté agotado y no esté en el carrito). Ej.: "Pedir solo este producto".',
       ],
-      en: 'Green button that orders this product alone in a WhatsApp chat; with products in the cart it asks first. E.g. "Pedir solo este producto".',
+      en: 'Green button that orders this product alone in a WhatsApp chat; with other products or another flavor in the cart it asks first (unless this one is sold out and not in the cart). E.g. "Pedir solo este producto".',
     }),
     orderNow: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
       es: [
         'Botón corto de WhatsApp (teléfono)',
-        'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir ya".',
+        'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir solo esto".',
       ],
-      en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir ya".',
+      en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir solo esto".',
     }),
     addCountToCart: t(
       z.string().min(1).default(BUY_TEXT_DEFAULTS.addCountToCart),
@@ -167,9 +167,9 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Pregunta: título',
-          'Título del panel que aparece al tocar el botón verde con productos en el carrito.',
+          'Título del panel que aparece al tocar el botón verde cuando el carrito tiene otros productos u otro sabor.',
         ],
-        en: 'Title of the panel shown when the green button is pressed with products in the cart.',
+        en: 'Title of the panel shown when the green button is pressed with other products or another flavor in the cart.',
       },
     ),
     askQuestion: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askQuestion), {

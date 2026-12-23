@@ -318,10 +318,10 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `quantityDecrease` | text | Accessible name of the minus button of the quantity control, e.g. "Restar uno". | Accesible: restar |
 | `quantityIncrease` | text | Accessible name of the plus button of the quantity control, e.g. "Sumar uno". | Accesible: sumar |
 | `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
-| `orderWhatsapp` | text | Green button that orders this product alone in a WhatsApp chat; with products in the cart it asks first. | Botón pedir solo este producto |
-| `orderNow` | text (default "Pedir ya") | The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short. | Botón corto de WhatsApp (teléfono) |
+| `orderWhatsapp` | text | Green button that orders this product alone in a WhatsApp chat; with other products or another flavor in the cart it asks first (unless this one is sold out and not in the cart). | Botón pedir solo este producto |
+| `orderNow` | text (default "Pedir solo esto") | The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short. | Botón corto de WhatsApp (teléfono) |
 | `addCountToCart` | text (default "Agregar {count} al carrito") | The add button while the bar is stuck and the quantity is 2 or more. `{count}` becomes the quantity. | Botón agregar varios (teléfono) |
-| `askTitle` | group | Title of the panel shown when the green button is pressed with products in the cart. Has `one` and `many`; `{count}` is filled in. | Pregunta: título |
+| `askTitle` | group | Title of the panel shown when the green button is pressed with other products or another flavor in the cart. Has `one` and `many`; `{count}` is filled in. | Pregunta: título |
 | `askTitle.one`, `askTitle.many` | text | For one product, and for any other number, e.g. "Ya tienes {count} productos en tu carrito". | Uno, varios |
 | `askQuestion` | text | Line under the panel's title. `{product}` becomes the product name. | Pregunta: texto |
 | `askAdd` | text | Choice that adds the product and opens the cart. | Pregunta: agregar |
@@ -478,7 +478,7 @@ The home and contact pages also describe the store to search engines and maps as
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `phone` | text, optional | The WhatsApp number that receives the orders: digits only, country code first, 8 to 15 digits. Leave empty to use the store's phone (`store.yaml` `phone`): empty and missing both mean "use the store's". Every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). `593986424406` is the test number and the only number in the repo. | Número de WhatsApp (opcional) |
+| `phone` | text, optional | The WhatsApp number that receives the orders: digits only, country code first, 8 to 15 digits. Leave empty to use the store's phone (`store.yaml` `phone`): empty and missing both mean "use the store's". Every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` instead, which is a constant in code (`TEST_WHATSAPP_PHONE`); a build of `main` fails if this resolves to it. | Número de WhatsApp (opcional) |
 | `header` | text | First line of the order message. Placeholder: `{store}`, the store name. | Saludo |
 | `orderRefTemplate` | text | Line after the header of a cart order, with its reference (`BF-MMDD-XXXX`). Placeholder: `{ref}`. May be empty: the message then has no reference line. | Línea del pedido |
 | `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{store}`, the store name, `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |

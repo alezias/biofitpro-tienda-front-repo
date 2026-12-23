@@ -164,6 +164,30 @@ describe('initBuyBar', () => {
     expect(page.state()).toBe('settled');
   });
 
+  it('stays stuck when the page goes on to the edge after an early change', () => {
+    vi.useFakeTimers();
+    const page = setUp(900);
+    initBuyBar(page.root, page.env);
+    page.up(40);
+    page.up(40);
+    page.up(40);
+    page.up(400);
+    page.up(400);
+    vi.advanceTimersByTime(STOPPED_AFTER);
+    expect(page.state()).toBe('stuck');
+  });
+
+  it('sticks again when a fast scroll down stops before the lift', () => {
+    vi.useFakeTimers();
+    const page = setUp(-300);
+    initBuyBar(page.root, page.env);
+    expect(page.state()).toBe('stuck');
+    for (let step = 0; step < 5; step += 1) page.up(-50);
+    expect(page.state()).toBe('settled');
+    vi.advanceTimersByTime(STOPPED_AFTER);
+    expect(page.state()).toBe('stuck');
+  });
+
   it('holds back the overscroll stretch until the page has rested at the top', () => {
     vi.useFakeTimers();
     const page = setUp(500);
@@ -174,6 +198,16 @@ describe('initBuyBar', () => {
     expect(marked()).toBe(true);
     vi.advanceTimersByTime(TOP_REST);
     expect(marked()).toBe(false);
+  });
+
+  it('keeps holding the stretch back when the page leaves the top before the rest is over', () => {
+    vi.useFakeTimers();
+    const page = setUp(500);
+    initBuyBar(page.root, page.env);
+    page.up(1000);
+    page.up(-50);
+    vi.advanceTimersByTime(TOP_REST);
+    expect('pageScrolled' in document.documentElement.dataset).toBe(true);
   });
 
   it('has no look-ahead for a visitor who asked for reduced motion', () => {
@@ -209,6 +243,20 @@ describe('initBuyBar', () => {
     const wide = setUp(300, { phone: () => false });
     initBuyBar(wide.root, wide.env);
     expect(wide.bar.querySelectorAll('[inert], [aria-hidden]')).toHaveLength(0);
+  });
+
+  it('takes the picker out of reach with the change itself, and gives it back past the phone width', () => {
+    let phone = true;
+    const page = setUp(100, { phone: () => phone });
+    const inert = () =>
+      page.bar.querySelector('[data-quantity]')?.hasAttribute('inert');
+    initBuyBar(page.root, page.env);
+    expect(inert()).toBe(false);
+    page.up(120);
+    expect([page.state(), inert()]).toEqual(['stuck', true]);
+    phone = false;
+    page.up(1);
+    expect(inert()).toBe(false);
   });
 
   it('follows the real scroll events', () => {

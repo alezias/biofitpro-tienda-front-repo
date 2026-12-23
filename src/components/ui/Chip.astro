@@ -1,0 +1,27 @@
+---
+/**
+ * The chip: a small outlined pill for a choice or a shortcut. It renders a link when it has an href and a
+ * button otherwise, and passes every other attribute through. A pressed button and the link of the current
+ * page are filled. A caller's class adds what only it needs, such as another height or hover color.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> & HTMLAttributes<'button'>;
+
+const { href, class: className, ...rest } = Astro.props;
+
+const CHIP =
+  'inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-label font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-on-primary';
+---
+
+{
+  href ? (
+    <a href={href} {...rest} class:list={[CHIP, className]}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" {...rest} class:list={[CHIP, className]}>
+      <slot />
+    </button>
+  )
+}

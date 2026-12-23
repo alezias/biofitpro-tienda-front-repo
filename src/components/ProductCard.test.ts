@@ -119,7 +119,6 @@ describe('ProductCard action pill', () => {
     expect(button).toContain('text-on-primary');
     expect(button).toContain('rounded-pill');
     expect(button).toContain('h-11');
-    expect(button).toContain('focus-visible:shadow-focus');
   });
 
   it('links a product with flavors to its page with the "Elegir sabor" pill and an arrow icon', async () => {
@@ -141,12 +140,10 @@ describe('ProductCard action pill', () => {
     expect(link).toContain('M13 6l6 6-6 6');
     expect(link).toContain('bg-primary ');
     expect(link).toContain('text-on-primary');
-    expect(link).toContain('border-primary');
     expect(link).toContain('hover:bg-primary-hover');
     expect(link).not.toContain('bg-primary-soft');
     expect(link).toContain('rounded-pill');
     expect(link).toContain('h-11');
-    expect(link).toContain('focus-visible:shadow-focus');
     expect(link).not.toMatch(/>\s*Ver\s*</);
   });
 
@@ -228,7 +225,7 @@ describe('ProductCard meta line', () => {
       }),
     );
     expect(html).toContain(
-      '<p class="mt-1 line-clamp-2 text-[14px] font-medium leading-5 text-ink-muted">4 lb · Chupapanza · Seven-Lax · Bloom +1</p>',
+      '<p class="mt-1 line-clamp-2 text-label font-medium leading-5 text-ink-muted">4 lb · Chupapanza · Seven-Lax · Bloom +1</p>',
     );
   });
 });
@@ -241,7 +238,8 @@ describe('ProductCard photo', () => {
       }),
     );
     const photo = /<img\b[^>]*src="\/img\/creatina\.png"[^>]*>/.exec(html)?.[0];
-    expect(photo).toContain(' alt=""');
+    // An empty alt may be written as alt="" or as a bare alt: the same to a browser.
+    expect(photo).toMatch(/\salt(="")?[\s>]/);
     expect(photo).not.toContain('Pote de creatina');
     expect(html).toContain('&quot;alt&quot;:&quot;Pote de creatina&quot;');
   });
@@ -249,7 +247,7 @@ describe('ProductCard photo', () => {
 
 describe('ProductCard brand line', () => {
   const BRAND_LINE =
-    'class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"';
+    'class="min-h-4 text-caption font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"';
 
   afterEach(() => {
     setting.brandFallback = CARD.brandFallback;

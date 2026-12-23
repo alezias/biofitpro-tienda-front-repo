@@ -22,7 +22,7 @@ const PHOTO = 'aspect-[4/3] w-full object-cover md:aspect-[4/5]';
     <SectionHeading level="h1" eyebrow={story.eyebrow} title={story.headline} lead={story.paragraphs[0]} />
     {
       story.paragraphs.slice(1).map((paragraph) => (
-        <p class="mt-4 max-w-[560px] text-lg leading-7 text-ink-muted">{paragraph}</p>
+        <p class="mt-4 max-w-[560px] text-lead leading-7 text-ink-muted">{paragraph}</p>
       ))
     }
     <div class="mt-8 flex flex-wrap gap-3">
@@ -37,7 +37,7 @@ const PHOTO = 'aspect-[4/3] w-full object-cover md:aspect-[4/5]';
   </div>
   {
     story.image && (
-      <div data-grow class="overflow-hidden rounded-card bg-surface-sage">
+      <div data-grow class="overflow-hidden rounded-card bg-surface-tint">
         {
           isImageMetadata(story.image.src) ? (
             <Image

@@ -144,7 +144,7 @@ describe('CategoryHeader description', () => {
       html.indexOf('Suplementos originales'),
     );
     expect(openingTag(html, /^<p/)).toBe(
-      '<p class="line-clamp-2 max-w-[68ch] text-[15px] leading-6 text-ink-muted">',
+      '<p class="line-clamp-2 max-w-[68ch] text-body leading-6 text-ink-muted">',
     );
   });
 

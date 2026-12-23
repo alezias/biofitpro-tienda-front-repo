@@ -177,7 +177,7 @@ describe('ProductInfo mobile bar style', () => {
     expect(glyph?.textContent?.trim()).toBe('Order by WhatsApp');
     // The content of this test has no short label, as content parsed before the field existed.
     expect(link?.querySelector('[data-bar-short]')?.textContent?.trim()).toBe(
-      'Pedir ya',
+      'Pedir solo esto',
     );
     expect(doc.querySelector('[data-order-ask]')?.textContent).toContain(
       '¿Cómo quieres pedir Whey?',
@@ -211,7 +211,7 @@ describe('ProductInfo desktop fold', () => {
   it('sets the title at 40/46 px from md up', async () => {
     const doc = await renderInfo();
     const classes = doc.querySelector('h1')?.className ?? '';
-    expect(classes).toContain('md:text-[40px]');
+    expect(classes).toContain('md:text-product-title-lg');
     expect(classes).toContain('md:leading-[46px]');
   });
 

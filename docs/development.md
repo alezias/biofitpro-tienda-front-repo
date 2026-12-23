@@ -54,7 +54,7 @@ Add one line here for every environment or framework surprise that cost more tha
 
 ## Staging
 
-`staging` is a permanent branch that collects a wave of tasks so the whole wave can be tested on one preview before it goes live. Cloudflare builds it as a preview (a branch other than `main`), never on the live domain; a preview build writes `noindex` on every page and a `robots.txt` that disallows everything (`isPreviewBuild`, which reads `WORKERS_CI_BRANCH`).
+`staging` is a permanent branch that collects a wave of tasks so the whole wave can be tested on one preview before it goes live. Cloudflare builds it as a preview (a branch other than `main`), never on the live domain; a preview build writes `noindex` on every page and a `robots.txt` that disallows everything (`isPreviewBuild`, which reads `WORKERS_CI_BRANCH`). Every WhatsApp button of a preview build opens the test number, `593986424406`, so an order can be sent from it without writing to the store; the phone card, its call link and the search data keep the store's phone. A build of `main` that would use the test number fails, and the version already published stays up.
 
 1. A task PR targets `staging` (`gh pr create --base staging`). The worktree is cut from `main`; if the task needs work already on `staging`, run `git rebase origin/staging` in the worktree first.
 2. Merge each cleared PR into `staging` and test the combined result on its preview link.

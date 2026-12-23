@@ -4,8 +4,8 @@
  */
 import type { SectionProps } from '../../lib/pages/sections';
 import ProductCard from '../ProductCard.astro';
+import ArrowLink from '../ui/ArrowLink.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
-import Icon from '../icons/Icon.astro';
 
 type Props = SectionProps<'featured'>;
 
@@ -15,10 +15,7 @@ const { copy, products } = Astro.props;
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div data-grow class="flex flex-wrap items-end justify-between gap-4">
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
-    <a href={copy.link.href} data-press="chip" class="-mb-2 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 text-primary">
-      {copy.link.label}
-      <Icon name="arrow" size={18} />
-    </a>
+    <ArrowLink href={copy.link.href} label={copy.link.label} class="-mb-2" />
   </div>
   <ul data-grow class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
     {

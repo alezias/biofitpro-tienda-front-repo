@@ -262,7 +262,7 @@ comfortably in Cloudflare's free tier.
   `src/data/components/*.json` (header, footer, drawers, cart, search) and
   `src/content/pages/*.yaml` (home, about, FAQ, product page, …). Rebrand the whole store —
   name, links, announcements, FAQ answers, legal pages — without touching a single component.
-- **Brand & colors** — design tokens in `src/styles/global.css` (`@theme` block, dark
+- **Brand & colors** — design tokens in `src/styles/theme.css` (`@theme` block, dark
   overrides in `.dark`). Swap the two logo files in `public/logo/`.
 - **Catalog** — `src/content/products/` and `src/content/categories/` + photos in `src/assets/products/`, or connect Shopify.
 - **Layout & sections** — plain `.astro` files: header/footer/drawers in

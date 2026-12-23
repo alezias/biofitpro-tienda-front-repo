@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPreviewBuild } from './preview';
+import { isPreviewBuild, isProductionBuild } from './preview';
 
 describe('isPreviewBuild', () => {
   it('is false for a local or CI build, which has no Cloudflare branch', () => {
@@ -15,5 +15,14 @@ describe('isPreviewBuild', () => {
   it('is true for the staging branch and for task branches', () => {
     expect(isPreviewBuild({ WORKERS_CI_BRANCH: 'staging' })).toBe(true);
     expect(isPreviewBuild({ WORKERS_CI_BRANCH: 'task/1.2a-x' })).toBe(true);
+  });
+});
+
+describe('isProductionBuild', () => {
+  it('is true only for the branch that is published', () => {
+    expect(isProductionBuild({ WORKERS_CI_BRANCH: 'main' })).toBe(true);
+    expect(isProductionBuild({ WORKERS_CI_BRANCH: 'staging' })).toBe(false);
+    expect(isProductionBuild({ WORKERS_CI_BRANCH: '' })).toBe(false);
+    expect(isProductionBuild({})).toBe(false);
   });
 });

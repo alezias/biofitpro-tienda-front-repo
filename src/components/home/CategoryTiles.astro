@@ -8,6 +8,7 @@ import { countLabel } from '../../lib/catalog/card';
 import type { Accent } from '../../lib/home/catalog';
 import { getSettings } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
+import ArrowLink from '../ui/ArrowLink.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 type Props = SectionProps<'categories'>;
@@ -42,10 +43,7 @@ const COUNT: Record<Accent, string> = {
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div data-grow class="flex flex-wrap items-end justify-between gap-4">
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
-    <a href={copy.link.href} data-press="chip" class="-mb-2 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 text-primary">
-      {copy.link.label}
-      <Icon name="arrow" size={18} />
-    </a>
+    <ArrowLink href={copy.link.href} label={copy.link.label} class="-mb-2" />
   </div>
   <ul data-grow class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
     {
@@ -64,10 +62,10 @@ const COUNT: Record<Accent, string> = {
               <Icon name={tile.icon} size={20} class="md:size-[22px]" />
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block text-[15px] font-bold leading-5 text-ink">{tile.title}</span>
-              <span class:list={['mt-0.5 block whitespace-nowrap text-[13px] leading-4 motion-safe:transition-colors motion-safe:duration-200', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
+              <span class="block text-body font-bold leading-5 text-ink">{tile.title}</span>
+              <span class:list={['mt-0.5 block whitespace-nowrap text-note leading-4 motion-safe:transition-colors motion-safe:duration-200', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
             </span>
-            <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.2,.7,.2,1)] motion-safe:group-hover:translate-x-1 md:block" />
+            <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-soft motion-safe:group-hover:translate-x-1 md:block" />
           </a>
         </li>
       ))

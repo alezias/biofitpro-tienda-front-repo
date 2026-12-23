@@ -2,10 +2,10 @@
 /**
  * Opening block of a section or page: an eyebrow, a heading and an optional lead and link.
  * The heading may hold one emphasized phrase written as *phrase*, parsed by parseEmphasis.
- * `inverse` swaps the colors for a dark band; the emphasis then reads in lime.
+ * `inverse` swaps the colors for a dark band; the emphasis then reads in the highlight color.
  */
 import { parseEmphasis } from '../../lib/text';
-import Icon from '../icons/Icon.astro';
+import ArrowLink from './ArrowLink.astro';
 
 interface Props {
   eyebrow: string;
@@ -38,13 +38,13 @@ const Heading = level;
 const parts = parseEmphasis(title);
 
 const HEADING_SIZE: Record<'h1' | 'h2', string> = {
-  h1: 'text-[34px] leading-10 md:text-h1 md:leading-(--text-h1--line-height)',
-  h2: 'text-[30px] leading-9 md:text-h2 md:leading-(--text-h2--line-height)',
+  h1: 'text-h1-phone leading-10 md:text-h1 md:leading-(--text-h1--line-height)',
+  h2: 'text-h2-phone leading-9 md:text-h2 md:leading-(--text-h2--line-height)',
 };
-const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
-// The link pads itself to a 44 px target, and its margins take the padding back out of the layout so the
-// text keeps its place. Under the heading, the top margin spaces it and `self-start` keeps it from stretching
-// to the full width of the column. Beside the heading, the row's gap spaces it when the row wraps.
+const EMPHASIS_COLOR = inverse ? 'text-highlight' : 'text-primary';
+// The margins of the link take its padding back out of the layout so the text keeps its place. Under the
+// heading, the top margin spaces it and `self-start` keeps it from stretching to the full width of the
+// column. Beside the heading, the row's gap spaces it when the row wraps.
 ---
 
 <div class:list={['flex flex-col', beside && 'flex-row flex-wrap items-end justify-between gap-x-4 gap-y-1', className]}>
@@ -52,8 +52,8 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
     <p
       class:list={[
         'inline-flex items-center gap-2 text-eyebrow font-bold uppercase',
-        "before:size-2 before:rounded-pill before:bg-lime before:content-['']",
-        inverse ? 'text-lime' : 'text-primary',
+        "before:size-2 before:rounded-pill before:bg-highlight before:content-['']",
+        inverse ? 'text-highlight' : 'text-primary',
       ]}
     >
       {number && <span class:list={[inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>{number}</span>}
@@ -61,37 +61,31 @@ const EMPHASIS_COLOR = inverse ? 'text-lime' : 'text-primary';
     </p>
     <Heading
       class:list={[
-        'mt-3 font-heading font-medium italic tracking-[-0.01em]',
+        'mt-3 font-heading font-title heading-style tracking-[-0.01em]',
         HEADING_SIZE[level],
         inverse ? 'text-on-inverse' : 'text-ink',
       ]}
     >
       {
         parts.map((part) =>
-          part.emphasis ? <em class:list={['not-italic', EMPHASIS_COLOR]}>{part.text}</em> : part.text,
+          part.emphasis ? <em class:list={['heading-emphasis', EMPHASIS_COLOR]}>{part.text}</em> : part.text,
         )
       }
     </Heading>
     {lead && (
-      <p class:list={['mt-4 max-w-[560px] text-lg leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
+      <p class:list={['mt-4 max-w-[560px] text-lead leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
         {lead}
       </p>
     )}
   </div>
   {
     link && (
-      <a
-        class:list={[
-          'inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
-          beside ? '-mb-3' : 'mt-1 -mb-3 self-start',
-          inverse ? 'text-lime' : 'text-primary',
-        ]}
-        data-press="chip"
+      <ArrowLink
         href={link.href}
-      >
-        {link.label}
-        <Icon name="arrow" size={18} />
-      </a>
+        label={link.label}
+        inverse={inverse}
+        class={beside ? '-mb-3' : 'mt-1 -mb-3 self-start'}
+      />
     )
   }
 </div>

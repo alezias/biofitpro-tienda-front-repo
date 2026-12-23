@@ -35,17 +35,17 @@ const { copy } = Astro.props;
                   class="size-full object-cover"
                 />
               )}
-              <span class="absolute left-3 top-3 rounded-pill bg-surface-raised px-2.5 py-1 text-[13px] font-bold leading-4 text-ink">
+              <span class="absolute left-3 top-3 rounded-pill bg-surface-raised px-2.5 py-1 text-note font-bold leading-4 text-ink">
                 {item.number}
               </span>
             </div>
             <div class="flex flex-1 flex-col gap-2 px-2 pb-2 pt-5">
-              <h3 class="font-heading text-h3 font-medium italic text-ink">{item.title}</h3>
-              <p class="text-[15px] leading-6 text-ink-muted">{item.text}</p>
+              <h3 class="font-heading text-h3 font-title heading-style text-ink">{item.title}</h3>
+              <p class="text-body leading-6 text-ink-muted">{item.text}</p>
               <a
                 data-card-link
                 href={item.link.href}
-                class="mt-auto inline-flex items-center gap-2 pb-2 -mb-2 pt-4 text-[15px] font-bold leading-5 text-primary after:absolute after:inset-0 group-hover:underline underline-offset-4 focus-visible:shadow-none"
+                class="mt-auto inline-flex items-center gap-2 pb-2 -mb-2 pt-4 text-body font-bold leading-5 text-primary after:absolute after:inset-0 group-hover:underline underline-offset-4 focus-visible:shadow-none"
               >
                 {item.link.label}
                 <Icon name="arrow" size={18} />

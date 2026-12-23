@@ -17,14 +17,14 @@ interface Props {
 }
 
 const { items, ariaLabel, phoneTrail = false, class: className } = Astro.props;
-const LINK = 'rounded-sm hover:text-ink hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-focus';
+const LINK = 'rounded-sm hover:text-ink hover:underline underline-offset-4';
 const trail = phoneTrail ? phoneTrailOf(items) : [];
 ---
 
-<nav aria-label={ariaLabel} class:list={['text-[14px] leading-5 text-ink-muted', className]}>
+<nav aria-label={ariaLabel} class:list={['text-label leading-5 text-ink-muted', className]}>
   {
     trail.length > 0 && (
-      <ol class="-my-3 -ml-2 flex items-center whitespace-nowrap text-[15px] font-semibold text-ink md:hidden">
+      <ol class="-my-3 -ml-2 flex items-center whitespace-nowrap text-body font-semibold text-ink md:hidden">
         {trail.map((item, index) => (
           <li class:list={['flex items-center', index === 0 ? 'shrink-0' : 'min-w-0']}>
             {index > 0 && (

@@ -20,7 +20,7 @@ interface Props {
 const { value, label, decreaseLabel, increaseLabel, class: className } = Astro.props;
 
 const STEP_BUTTON =
-  'grid size-11 cursor-pointer place-items-center rounded-pill bg-transparent text-ink hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:shadow-focus';
+  'grid size-11 cursor-pointer place-items-center rounded-pill bg-transparent text-ink hover:bg-primary-soft hover:text-primary';
 ---
 
 <div
@@ -34,7 +34,7 @@ const STEP_BUTTON =
   <button type="button" class={STEP_BUTTON} aria-label={decreaseLabel}>
     <Icon name="minus" size={18} />
   </button>
-  <output class="min-w-8 text-center font-body text-base font-bold leading-6 tabular-nums text-ink"
+  <output class="min-w-8 text-center font-body text-lead font-bold leading-6 tabular-nums text-ink"
     >{value}</output
   >
   <button type="button" class={STEP_BUTTON} aria-label={increaseLabel}>

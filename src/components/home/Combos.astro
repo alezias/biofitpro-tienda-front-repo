@@ -4,7 +4,6 @@
  * and has the same main action as every other card: "Agregar" adds the combo to the cart. The
  * WhatsApp order of a combo stays on its product page.
  */
-import { Image } from 'astro:assets';
 import { comboContents } from '../../lib/catalog/card';
 import { defaultVariant, orderProductOf, productCartLine } from '../../lib/catalog/variant';
 import { usd } from '../../lib/money';
@@ -13,16 +12,15 @@ import type { SectionProps } from '../../lib/pages/sections';
 import { getSettings } from '../../lib/settings';
 import { fill } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
+import Button from '../ui/Button.astro';
 import Price from '../ui/Price.astro';
+import ProductPhoto from '../ui/ProductPhoto.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 type Props = SectionProps<'combos'>;
 
 const { copy, products } = Astro.props;
 const T = await getSettings('product-card');
-// The pill of the main action, the same size and colours as the one on a product card.
-const ADD_CLASS =
-  'relative z-10 inline-flex h-11 min-w-28 shrink-0 items-center justify-center gap-1.5 rounded-pill border border-primary bg-primary px-4 text-[14px] font-bold leading-5 text-on-primary motion-safe:transition motion-safe:duration-200 hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ink-muted';
 ---
 
 <section id={copy.anchor} class="scroll-mt-24 w-full bg-surface-inverse text-on-inverse">
@@ -47,39 +45,30 @@ const ADD_CLASS =
           const contents = comboContents(product.includes ?? [], T.counts.more);
           return (
             <li data-press="card" class="group relative flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
-              <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
-                {image?.source && (
-                  <Image
-                    src={image.source}
-                    alt=""
-                    widths={[320, 480]}
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    class="absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain"
-                  />
-                )}
-              </div>
+              <ProductPhoto image={image} place="combo" />
               <div class="flex flex-1 flex-col gap-4 px-2 pb-2 pt-4">
                 <div class="flex flex-col gap-2">
-                  <h3 class="font-heading text-[24px] font-medium italic leading-7 text-ink">
+                  <h3 class="text-combo-title font-bold leading-7 text-ink">
                     <a href={routes.product(product.handle)} data-card-link class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">
                       {product.title}
                     </a>
                   </h3>
-                  {contents && <p class="text-[14px] font-medium leading-5 text-ink-muted">{contents}</p>}
+                  {contents && <p class="text-label font-medium leading-5 text-ink-muted">{contents}</p>}
                 </div>
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
                   <Price value={usd(product.price.amount)} />
-                  <button
-                    type="button"
+                  <Button
+                    size="card"
+                    flat
                     data-cart-line={cartLine}
                     data-quick-add
                     disabled={soldOut}
-                    aria-label={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
-                    class={ADD_CLASS}
+                    ariaLabel={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
+                    class="relative z-10 min-w-28 shrink-0"
                   >
                     {soldOut ? T.badges.agotado : T.addLabel}
                     {!soldOut && <Icon name="plus" size={16} strokeWidth={2.2} />}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </li>

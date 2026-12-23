@@ -35,36 +35,36 @@ const legal = fillStore(footer.legalLine, await getStoreValues(), { year: new Da
 // wide desktop width (where two columns of the longest names fit) it shows every link, in two columns.
 const PHONE_SHOP_LINKS = 6;
 // The ::before layer makes each link a 44 px target without padding or a negative margin, so the rows keep their 32 px spacing and no column break can drop a margin.
-const LINK = 'relative block w-fit rounded-sm text-[15px] leading-6 text-on-inverse-muted hover:text-on-inverse before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[""]';
+const LINK = 'relative block w-fit rounded-sm text-body leading-6 text-on-inverse-muted hover:text-on-inverse before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[""]';
 ---
 
-<footer class="mt-24 bg-surface-inverse text-on-inverse max-[820px]:mt-14">
-  <div class="page-container pb-8 pt-16 min-[821px]:pt-[72px]">
-    <div class="grid grid-cols-2 gap-x-4 gap-y-10 min-[821px]:grid-cols-[1.5fr_1fr_1fr_1.2fr] min-[821px]:gap-12 min-[1024px]:grid-cols-[1.25fr_2.4fr_1fr_1.15fr] min-[1024px]:gap-x-6 min-[1200px]:grid-cols-[1.3fr_2.2fr_1fr_1.2fr] min-[1200px]:gap-x-12">
-      <div class="col-span-2 min-[821px]:col-span-1">
-        <p class="font-display text-[32px] font-semibold italic leading-9">{site.name}</p>
-        <p class="mt-3 max-w-[300px] text-[15px] leading-6 text-on-inverse-muted">{footer.tagline}</p>
+<footer class="mt-24 bg-surface-inverse text-on-inverse below-nav:mt-14">
+  <div class="page-container pb-8 pt-16 nav:pt-[72px]">
+    <div class="grid grid-cols-2 gap-x-4 gap-y-10 nav:grid-cols-[1.5fr_1fr_1fr_1.2fr] nav:gap-12 min-[1024px]:grid-cols-[1.25fr_2.4fr_1fr_1.15fr] min-[1024px]:gap-x-6 min-[1200px]:grid-cols-[1.3fr_2.2fr_1fr_1.2fr] min-[1200px]:gap-x-12">
+      <div class="col-span-2 nav:col-span-1">
+        <p class="font-display text-brand font-semibold heading-style leading-9">{site.name}</p>
+        <p class="mt-3 max-w-[300px] text-body leading-6 text-on-inverse-muted">{footer.tagline}</p>
         <div class="mt-5">
           <Button variant="whatsapp" size="sm" href={whatsappHref} icon="whatsapp" class="min-h-11">{footer.whatsappButton}</Button>
         </div>
       </div>
 
       <nav aria-label={footer.shopTitle}>
-        <h2 class="mb-4 text-[12px] font-bold uppercase leading-4 tracking-[0.16em] text-lime">{footer.shopTitle}</h2>
+        <h2 class="mb-4 text-eyebrow font-bold uppercase leading-4 tracking-[0.16em] text-highlight">{footer.shopTitle}</h2>
         <ul class="min-[1024px]:columns-2 min-[1024px]:gap-x-6 min-[1200px]:gap-x-8">
           {categories.map((c, i) => (
-            <li class:list={['break-inside-avoid pb-2', i >= PHONE_SHOP_LINKS && 'max-[820px]:hidden']}>
+            <li class:list={['break-inside-avoid pb-2', i >= PHONE_SHOP_LINKS && 'below-nav:hidden']}>
               <a href={routes.category(c.handle)} data-press="dim" class={LINK}>{c.title}</a>
             </li>
           ))}
-          <li class="break-inside-avoid pb-2 min-[821px]:hidden">
+          <li class="break-inside-avoid pb-2 nav:hidden">
             <a href={routes.shop()} data-press="dim" class={LINK}>{footer.shopAllLabel}</a>
           </li>
         </ul>
       </nav>
 
       <nav aria-label={footer.helpTitle}>
-        <h2 class="mb-4 text-[12px] font-bold uppercase leading-4 tracking-[0.16em] text-lime">{footer.helpTitle}</h2>
+        <h2 class="mb-4 text-eyebrow font-bold uppercase leading-4 tracking-[0.16em] text-highlight">{footer.helpTitle}</h2>
         <ul class="flex flex-col gap-2">
           {helpLinks.map((link) => (
             <li><a href={link.href} data-press="dim" class={LINK}>{link.label}</a></li>
@@ -72,9 +72,9 @@ const LINK = 'relative block w-fit rounded-sm text-[15px] leading-6 text-on-inve
         </ul>
       </nav>
 
-      <div class="col-span-2 min-[821px]:col-span-1">
-        <h2 class="mb-4 text-[12px] font-bold uppercase leading-4 tracking-[0.16em] text-lime">{footer.contactTitle}</h2>
-        <ul class="flex flex-col gap-2 text-[15px] leading-6 text-on-inverse-muted">
+      <div class="col-span-2 nav:col-span-1">
+        <h2 class="mb-4 text-eyebrow font-bold uppercase leading-4 tracking-[0.16em] text-highlight">{footer.contactTitle}</h2>
+        <ul class="flex flex-col gap-2 text-body leading-6 text-on-inverse-muted">
           <li>
             <a href={whatsappHref} target="_blank" rel="noopener" data-press="dim" class={LINK}>{footer.whatsappLabel}: {formatPhoneDisplay(whatsapp.phone)}<span class="sr-only"> {site.newTabHint}</span></a>
           </li>
@@ -93,7 +93,7 @@ const LINK = 'relative block w-fit rounded-sm text-[15px] leading-6 text-on-inve
       </div>
     </div>
 
-    <div class="mt-14 flex flex-wrap justify-between gap-6 border-t border-on-inverse/15 pt-6 text-[13px] leading-5 text-on-inverse-muted">
+    <div class="mt-14 flex flex-wrap justify-between gap-6 border-t border-on-inverse/15 pt-6 text-note leading-5 text-on-inverse-muted">
       <span>{legal}</span>
       <span>{store.healthDisclaimer}</span>
     </div>

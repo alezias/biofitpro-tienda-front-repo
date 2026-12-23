@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { resolveWhatsAppPhone } from './whatsapp-phone';
+import {
+  resolveWhatsAppPhone,
+  TEST_WHATSAPP_PHONE,
+  whatsAppPhoneForBuild,
+} from './whatsapp-phone';
 
 const STORE = { phone: '593999999999' };
 
@@ -26,5 +30,32 @@ describe('resolveWhatsAppPhone', () => {
 
   it('gives an empty text when neither names a number, so the order link reports it', () => {
     expect(resolveWhatsAppPhone({}, { phone: '' })).toBe('');
+  });
+});
+
+describe('whatsAppPhoneForBuild', () => {
+  const PREVIEW = { preview: true, production: false };
+  const PRODUCTION = { preview: false, production: true };
+  const LOCAL = { preview: false, production: false };
+
+  it('sends the orders of a preview to the test number', () => {
+    expect(whatsAppPhoneForBuild(STORE.phone, PREVIEW)).toBe('593986424406');
+  });
+
+  it.each([
+    ['production', PRODUCTION],
+    ['local', LOCAL],
+  ])('keeps the store number in a %s build', (_name, build) => {
+    expect(whatsAppPhoneForBuild(STORE.phone, build)).toBe(STORE.phone);
+  });
+
+  it('keeps a missing number missing on a preview', () => {
+    expect(whatsAppPhoneForBuild('', PREVIEW)).toBe('');
+  });
+
+  it('stops a production build that has the test number', () => {
+    expect(() =>
+      whatsAppPhoneForBuild(TEST_WHATSAPP_PHONE, PRODUCTION),
+    ).toThrow('test WhatsApp number');
   });
 });

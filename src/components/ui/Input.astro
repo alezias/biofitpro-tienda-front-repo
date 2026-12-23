@@ -48,11 +48,11 @@ const message = error ?? help;
 const messageClass = error ? 'text-error' : 'text-ink-muted';
 const borderClass = error ? 'border-error' : 'border-border-input';
 const FIELD =
-  'box-border w-full rounded-md border-[1.5px] bg-surface-raised px-4 font-medium text-base leading-6 text-ink placeholder:text-ink-muted hover:border-primary focus-visible:border-primary focus-visible:shadow-focus focus-visible:outline-none';
+  'box-border w-full rounded-md border-[1.5px] bg-surface-raised px-4 font-medium text-field leading-6 text-ink placeholder:text-ink-muted hover:border-primary focus-visible:border-primary';
 ---
 
 <div class:list={['flex min-w-0 flex-col gap-1.5', className]}>
-  <label for={id} class="text-sm font-semibold leading-5 text-ink">{label}</label>
+  <label for={id} class="text-label font-semibold leading-5 text-ink">{label}</label>
   {
     control === 'select' ? (
       <div class="relative">
@@ -101,7 +101,7 @@ const FIELD =
   }
   {
     message && (
-      <p id={messageId} class:list={['text-[13px] font-medium leading-[18px]', messageClass]}>
+      <p id={messageId} class:list={['text-note font-medium leading-[18px]', messageClass]}>
         {message}
       </p>
     )

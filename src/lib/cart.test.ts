@@ -876,6 +876,12 @@ describe('undoing a removal', () => {
     ]);
   });
 
+  it('names the product that was removed, not another one of the cart', () => {
+    addLine({ ...line('a', 10), title: 'Whey' });
+    addLine({ ...line('b', 5), title: 'Creatina' });
+    expect(removeLine('b')?.title).toBe('Creatina');
+  });
+
   it('puts an emptied cart back', () => {
     addThree();
     const removal = emptyCart();
@@ -900,5 +906,8 @@ describe('undoing a removal', () => {
   it('has nothing to undo for an unknown line or an empty cart', () => {
     expect(removeLine('a')).toBeUndefined();
     expect(emptyCart()).toBeUndefined();
+    addLine(line('a', 10));
+    expect(removeLine('z')).toBeUndefined();
+    expect(ids()).toEqual([['a', 1]]);
   });
 });

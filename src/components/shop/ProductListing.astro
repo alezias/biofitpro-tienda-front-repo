@@ -50,7 +50,7 @@ const total = products.length;
           <slot name="summary" />
           {
             showCount && (
-              <p data-listing-count aria-live="polite" class="whitespace-nowrap text-sm text-ink-muted sm:text-[15px]">
+              <p data-listing-count aria-live="polite" class="whitespace-nowrap text-label leading-5 text-ink-muted sm:text-body sm:leading-[calc(1.25/0.875)]">
                 {resultCountText(copy.resultCount, { shown: total, total })}
               </p>
             )
@@ -58,13 +58,13 @@ const total = products.length;
         </div>
         <div data-listing-sort-field class={showCount ? 'min-w-0' : 'shrink-0'}>
           <div class="flex min-w-0 items-center gap-3">
-            <label for="listing-sort" class="sr-only text-[15px] font-medium text-ink sm:not-sr-only">
+            <label for="listing-sort" class="sr-only text-body font-medium text-ink sm:not-sr-only">
               {copy.sortLabel}
             </label>
             <select
               id="listing-sort"
               data-listing-sort
-              class="h-9 w-full min-w-0 rounded-pill border border-border-input bg-surface-raised px-3.5 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:shadow-focus sm:h-9 sm:min-w-[220px] sm:rounded-md sm:px-3 sm:text-[15px] sm:font-normal"
+              class="h-9 w-full min-w-0 rounded-pill border border-border-input bg-surface-raised px-3.5 text-label leading-5 font-semibold text-ink sm:h-9 sm:min-w-[220px] sm:rounded-md sm:px-3 sm:text-body sm:leading-[calc(1.25/0.875)] sm:font-normal"
             >
               {copy.sortOptions.map((option) => (
                 <option value={option.value}>{option.label}</option>

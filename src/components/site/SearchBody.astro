@@ -7,6 +7,7 @@
 import { routes } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { searchIds } from '../../lib/ui/search-panel';
+import Button from '../ui/Button.astro';
 import SearchIdle from './SearchIdle.astro';
 
 interface Props {
@@ -21,8 +22,8 @@ const ids = searchIds(idPrefix);
 ---
 
 <div class={wrapperClass}>
-  <p data-search-hint hidden class="pb-4 pt-2 text-[15px] font-medium text-ink-muted"></p>
-  <p data-search-empty hidden class="break-words pb-4 pt-2 text-[15px] font-medium text-ink"></p>
+  <p data-search-hint hidden class="pb-4 pt-2 text-body font-medium text-ink-muted"></p>
+  <p data-search-empty hidden class="break-words pb-4 pt-2 text-body font-medium text-ink"></p>
 
   <div data-search-idle class="grid gap-5">
     <SearchIdle terms="buttons" />
@@ -31,39 +32,46 @@ const ids = searchIds(idPrefix);
 
   <div data-search-results hidden class="max-w-[640px]">
     <div class="mb-2 flex items-center justify-between gap-3">
-      <p data-search-count class="text-[13px] font-semibold text-ink-muted"></p>
-      <a
+      <p data-search-count class="text-note font-semibold text-ink-muted"></p>
+      <Button
+        variant="outline"
+        size="card"
+        flat
         data-search-view-top
         data-press="chip"
         href={routes.shop()}
         hidden
-        class="inline-flex h-11 shrink-0 items-center rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold text-primary transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus"
-      >{search.viewAllTopLabel ?? search.viewAllBaseLabel}</a>
+        class="shrink-0"
+      >{search.viewAllTopLabel ?? search.viewAllBaseLabel}</Button>
     </div>
     <ul id={ids.listbox} role="listbox" data-search-list aria-label={search.resultsLabel} class="grid gap-1"></ul>
-    <a
+    <Button
+      variant="outline"
+      size="card"
+      flat
+      block
       data-search-view-all
       data-press="chip"
       href={routes.shop()}
       hidden
-      class="mt-3 inline-flex h-11 w-full items-center justify-center rounded-pill border border-border-input bg-surface-raised px-5 text-sm font-semibold text-primary transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus"
-    >{search.viewAllBaseLabel}</a>
+      class="mt-3"
+    >{search.viewAllBaseLabel}</Button>
   </div>
 </div>
 
 <template data-search-option>
   <li role="option" aria-selected="false" class="rounded-md hover:bg-primary-soft aria-selected:bg-primary-soft">
-    <a href="/" tabindex="-1" class="flex min-h-16 items-center gap-3 rounded-md p-2 text-ink focus-visible:outline-none focus-visible:shadow-focus">
+    <a href="/" tabindex="-1" class="flex min-h-16 items-center gap-3 rounded-md p-2 text-ink">
       <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-plinth">
         <img alt="" width="56" height="56" loading="lazy" decoding="async" class="size-full object-contain" />
       </span>
       <span class="min-w-0 flex-1">
-        <span data-brand class="block truncate text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"></span>
-        <span data-title class="block line-clamp-2 text-[15px] font-bold leading-5"></span>
+        <span data-brand class="block truncate text-caption font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"></span>
+        <span data-title class="block line-clamp-2 text-body font-bold leading-5"></span>
       </span>
       <span class="shrink-0 text-right">
-        <span data-from class="mr-1 text-[13px] font-medium leading-4 text-ink-muted"></span>
-        <span data-price class="font-body text-[16px] font-extrabold leading-6 tabular-nums"></span>
+        <span data-from class="mr-1 text-note font-medium leading-4 text-ink-muted"></span>
+        <span data-price class="font-body text-price-sm font-extrabold leading-6 tabular-nums"></span>
       </span>
     </a>
   </li>

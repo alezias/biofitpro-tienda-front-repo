@@ -72,6 +72,18 @@ describe('openQuestionAt', () => {
     expect(doc.body.innerHTML).toBe(before);
   });
 
+  it('shows the block of the question at full size, even before it has grown in', () => {
+    const doc = makePage();
+    const question = doc.getElementById('faq-envios') as HTMLDetailsElement;
+    const block = doc.createElement('div');
+    block.setAttribute('data-grow', '');
+    block.setAttribute('data-grow-state', 'waiting');
+    question.replaceWith(block);
+    block.append(question);
+    openQuestionAt(doc, '#faq-envios');
+    expect(block.getAttribute('data-grow-state')).toBe('done');
+  });
+
   it('leaves a question that is already open open', () => {
     const doc = makePage();
     expect(openQuestionAt(doc, '#faq-pagos')?.open).toBe(true);

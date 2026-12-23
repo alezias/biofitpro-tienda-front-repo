@@ -6,6 +6,8 @@
  * layout writes them for the script). The cart state is in src/lib/cart.ts.
  */
 import Icon from '../icons/Icon.astro';
+import Button from '../ui/Button.astro';
+import Chip from '../ui/Chip.astro';
 import { commerce } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
@@ -31,15 +33,15 @@ const categories = (await commerce.listCollections())
   role="dialog"
   aria-modal="true"
   aria-label={cart.ariaDrawer}
-  class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] invisible translate-y-full flex-col overflow-hidden rounded-t-3xl bg-surface-raised shadow-lift transition-[translate,visibility] duration-[300ms,0s] delay-[0s,300ms] motion-reduce:transition-none [body.cart-open_&]:visible [body.cart-open_&]:delay-0 [body.cart-open_&]:translate-y-0 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:translate-x-full md:translate-y-0 md:rounded-none md:[body.cart-open_&]:translate-x-0"
+  class="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] invisible translate-y-full flex-col overflow-hidden rounded-t-sheet bg-surface-raised shadow-lift transition-[translate,visibility] duration-[300ms,0s] delay-[0s,300ms] motion-reduce:transition-none [body.cart-open_&]:visible [body.cart-open_&]:delay-0 [body.cart-open_&]:translate-y-0 md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:translate-x-full md:translate-y-0 md:rounded-none md:[body.cart-open_&]:translate-x-0"
 >
   <div class="flex items-center justify-between gap-3 px-6 pb-2 pt-4 md:pb-3 md:pt-6">
     <div class="flex min-w-0 items-center gap-3">
-      <h2 class="font-display text-h3 font-medium italic text-ink">{cart.title}</h2>
+      <h2 class="font-display text-h3 font-title heading-style text-ink">{cart.title}</h2>
       <button
         id="cart-clear"
         type="button"
-        class="relative hidden h-8 shrink-0 rounded-pill border-[1.5px] border-line px-3 text-[13px] font-semibold text-ink [--tap:-8px_0] hover:border-ink focus-visible:outline-none focus-visible:shadow-focus"
+        class="relative hidden h-8 shrink-0 rounded-pill border-[1.5px] border-line px-3 text-note font-semibold text-ink [--tap:-8px_0] hover:border-ink"
         data-tap
         aria-label={cart.ariaClear}
       >
@@ -49,14 +51,14 @@ const categories = (await commerce.listCollections())
     <button
       id="cart-close"
       type="button"
-      class="-my-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
+      class="-my-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-icon-button border border-line text-ink hover:border-ink"
       aria-label={cart.ariaClose}
     >
       <Icon name="close" size={16} />
     </button>
   </div>
 
-  <div id="cart-shipping" class="mx-6 flex items-center gap-3 rounded-xl bg-success-soft px-3 py-2 text-[13px] font-semibold text-success max-[360px]:text-[12px]">
+  <div id="cart-shipping" class="mx-6 flex items-center gap-3 rounded-xl bg-success-soft px-3 py-2 text-note font-semibold text-success max-[360px]:text-caption">
     <p id="cart-shipping-text" class="min-w-0 shrink"></p>
     <div class="h-2 min-w-[25%] flex-1 overflow-hidden rounded-full bg-surface-raised">
       <div
@@ -73,27 +75,19 @@ const categories = (await commerce.listCollections())
     <span class="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
       <Icon name="cart" size={30} />
     </span>
-    <p class="mt-4 shrink-0 text-[20px] font-extrabold text-ink">{cart.emptyLine1}</p>
-    <p class="mt-1.5 shrink-0 text-[15px] text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>
-    <a
-      href={routes.shop()}
-      data-press="chip"
-      class="mt-5 flex h-[52px] w-full shrink-0 items-center justify-center rounded-pill bg-primary px-6 text-[15px] font-bold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
-    >
+    <p class="mt-4 shrink-0 text-cart-empty font-extrabold text-ink">{cart.emptyLine1}</p>
+    <p class="mt-1.5 shrink-0 text-body text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>
+    <Button flat block href={routes.shop()} data-press="chip" class="mt-5 min-h-[52px] shrink-0">
       {cart.emptyButtonLabel}
-    </a>
+    </Button>
     {
       categories.length > 0 && (
         <ul class="mt-5 flex shrink-0 flex-wrap justify-center gap-2">
           {categories.map((category) => (
             <li>
-              <a
-                href={routes.category(category.handle)}
-                data-press="chip"
-                class="inline-flex h-11 items-center whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus"
-              >
+              <Chip href={routes.category(category.handle)} data-press="chip">
                 {category.title}
-              </a>
+              </Chip>
             </li>
           ))}
         </ul>
@@ -106,10 +100,10 @@ const categories = (await commerce.listCollections())
       <span class="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
         <Icon name="check" size={14} strokeWidth={2.4} />
       </span>
-      <h3 id="cart-sent-title" tabindex="-1" class="text-[17px] font-bold text-ink focus-visible:outline-none">{cart.sentTitle}</h3>
+      <h3 id="cart-sent-title" tabindex="-1" class="text-lead font-bold text-ink focus-visible:outline-none">{cart.sentTitle}</h3>
     </div>
-    <p id="cart-sent-ref" class="mt-2 inline-block rounded-md bg-plinth px-2 py-0.5 font-mono text-[13px] font-bold text-ink"></p>
-    <div class="mt-2 rounded-md bg-plinth px-3 py-2 text-left text-[14px] text-ink">
+    <p id="cart-sent-ref" class="mt-2 inline-block rounded-md bg-plinth px-2 py-0.5 font-mono text-note font-bold text-ink"></p>
+    <div class="mt-2 rounded-md bg-plinth px-3 py-2 text-left text-label text-ink">
       <ul id="cart-sent-lines"></ul>
       <p id="cart-sent-more" class="text-ink-muted" hidden></p>
       <div class="mt-1 flex items-center justify-between border-t border-line pt-1 font-bold">
@@ -117,11 +111,11 @@ const categories = (await commerce.listCollections())
         <span id="cart-sent-total"></span>
       </div>
     </div>
-    <p class="mt-2 text-[13px] leading-snug text-ink-muted">{cart.sentBody}</p>
+    <p class="mt-2 text-note leading-snug text-ink-muted">{cart.sentBody}</p>
     <button
       id="cart-restore"
       type="button"
-      class="mx-auto mt-1 block min-h-6 rounded-sm px-2 py-1 text-[13px] text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
+      class="mx-auto mt-1 block min-h-6 rounded-sm px-2 py-1 text-note text-ink-muted underline underline-offset-4 hover:text-ink"
     >
       {cart.sentRestoreLabel}
     </button>
@@ -129,42 +123,42 @@ const categories = (await commerce.listCollections())
 
   <p id="cart-live" class="sr-only" role="status"></p>
 
-  <div id="cart-undo" class="mx-6 my-2 flex shrink-0 items-center justify-between gap-3 rounded-xl bg-plinth pl-3 pr-1 text-[13px] text-ink" hidden>
+  <div id="cart-undo" class="mx-6 my-2 flex shrink-0 items-center justify-between gap-3 rounded-xl bg-plinth pl-3 pr-1 text-note text-ink" hidden>
     <p id="cart-undo-text" class="min-w-0 py-2"></p>
     <button
       id="cart-undo-button"
       type="button"
-      class="min-h-11 shrink-0 rounded-md px-2 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus"
+      class="min-h-11 shrink-0 rounded-md px-2 font-bold text-primary underline underline-offset-4 hover:text-primary-hover"
     ></button>
   </div>
 
   <div id="cart-footer" class="border-t border-line px-6 pb-4 pt-3 md:pb-6 md:pt-4">
     <div id="cart-totals">
-      <div id="cart-subtotal-row" class="mb-1 flex items-center justify-between text-[15px] md:mb-2">
+      <div id="cart-subtotal-row" class="mb-1 flex items-center justify-between text-body md:mb-2">
         <span class="text-ink-muted">{cart.subtotalLabel}</span>
         <span id="cart-subtotal" class="font-medium"></span>
       </div>
-      <div class="flex items-center justify-between text-[15px]">
+      <div class="flex items-center justify-between text-body">
         <span class="text-ink-muted">{cart.shippingLabel}</span>
         <span id="cart-shipping-value" class="font-medium"></span>
       </div>
       <div
         class:list={[
-          'flex items-center justify-between text-[20px] font-bold',
+          'flex items-center justify-between text-price-total font-bold',
           cart.showSubtotal ? 'mt-2 border-t border-line pt-2 md:mt-3 md:pt-3' : 'mt-1',
         ]}
       >
         <span>{cart.totalLabel}</span>
         <span id="cart-total"></span>
       </div>
-      <p id="cart-payment-note" class="mt-1 text-center text-balance text-[12px] leading-snug text-ink-muted">
+      <p id="cart-payment-note" class="mt-1 text-center text-balance text-caption leading-snug text-ink-muted">
         {fillStore(cart.paymentNote, values)}
       </p>
     </div>
     <button
       id="cart-checkout"
       type="button"
-      class="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-[15px] font-bold text-on-whatsapp transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 md:mt-4 md:py-3.5"
+      class="mt-3 flex w-full items-center justify-center gap-2 rounded-pill bg-whatsapp px-6 py-3 text-body font-bold text-on-whatsapp transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 md:mt-4 md:py-3.5"
     >
       <Icon name="whatsapp" size={22} />
       <span id="cart-checkout-label">{cart.checkoutLabel}</span>
@@ -172,7 +166,7 @@ const categories = (await commerce.listCollections())
     <button
       id="cart-reopen"
       type="button"
-      class="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 text-[15px] font-bold text-on-whatsapp transition hover:brightness-95"
+      class="mt-4 flex w-full items-center justify-center gap-2 rounded-pill bg-whatsapp px-6 py-3.5 text-body font-bold text-on-whatsapp transition hover:brightness-95"
       hidden
     >
       <Icon name="whatsapp" size={22} />
@@ -181,7 +175,7 @@ const categories = (await commerce.listCollections())
     <button
       id="cart-continue"
       type="button"
-      class="mt-1 w-full rounded-full py-2.5 text-[15px] font-semibold text-ink hover:underline md:mt-2 md:py-3"
+      class="mt-1 w-full rounded-pill py-2.5 text-body font-semibold text-ink hover:underline md:mt-2 md:py-3"
     >
       {cart.continueLabel}
     </button>
@@ -189,16 +183,16 @@ const categories = (await commerce.listCollections())
       <button
         id="cart-orders-toggle"
         type="button"
-        class="group flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-line px-3 text-[12px] font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:shadow-focus"
+        class="group flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-line px-3 text-caption font-semibold text-ink-muted hover:text-ink"
         aria-expanded="false"
         aria-controls="cart-orders-list"
       >
         <span id="cart-orders-label"></span>
         <Icon name="chevron" size={16} strokeWidth={2} class="transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       </button>
-      <ul id="cart-orders-list" class="mt-1 rounded-md border border-line px-3 text-[12px]" hidden></ul>
+      <ul id="cart-orders-list" class="mt-1 rounded-md border border-line px-3 text-caption" hidden></ul>
     </div>
-    <p id="cart-note" class="mt-2 hidden text-center text-[13px] text-error"></p>
+    <p id="cart-note" class="mt-2 hidden text-center text-note text-error"></p>
   </div>
 </aside>
 

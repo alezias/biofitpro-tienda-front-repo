@@ -56,7 +56,7 @@ describe('ProductGallery main photo', () => {
     expect(attr(photo, 'fetchpriority')).toBe('high');
   });
 
-  it('renders no img for a product without a photo (the drawn jar)', async () => {
+  it('renders no img for a product without a photo (the drawing for no photo)', async () => {
     const html = await render(undefined);
     expect(html).not.toMatch(/<img\b/);
     expect(html).toContain('<svg');

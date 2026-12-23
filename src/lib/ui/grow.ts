@@ -1,5 +1,5 @@
 /**
- * The scroll reveal. The stylesheet ("Things arrive" in global.css) grows every marked block on the first
+ * The scroll reveal. The stylesheet ("Things arrive" in motion.css) grows every marked block on the first
  * paint. This holds the blocks that are still below the screen, a little smaller and fainter, and grows each
  * one as it comes in. What is on the first screen is left to the stylesheet, so nothing is drawn twice.
  * Without scripts, or with reduced motion, nothing is held back.

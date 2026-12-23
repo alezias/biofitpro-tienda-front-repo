@@ -1,0 +1,116 @@
+.dark img {
+  filter: brightness(0.92);
+}
+
+/* The logo in dark mode: the same dimming, plus a light halo so its dark wordmark reads. */
+.dark img[data-logo] {
+  filter: brightness(0.92)
+    drop-shadow(
+      0 0 2px color-mix(in srgb, var(--color-on-inverse) 45%, transparent)
+    );
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Back to a listing: the browser puts the page at its old place at once, with no glide from the top. */
+html:has([data-listing-restored]) {
+  scroll-behavior: auto;
+}
+
+/* Tailwind v4 preflight makes buttons cursor:default — restore pointer
+   on everything interactive (disabled stays default). */
+button:not(:disabled),
+[role="button"]:not(:disabled),
+select,
+summary,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+/* One focus style for every control: the ring the components use, on keyboard focus only. It sits
+   in a layer, so a component's own focus utility still wins. The forced-colors rule below keeps an
+   outline for Windows high contrast, where the shadow is not drawn. */
+@layer base {
+  :where(
+    a,
+    button,
+    summary,
+    [role="button"],
+    input,
+    select,
+    textarea
+  ):focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(
+    a,
+    button,
+    summary,
+    [role="button"],
+    input,
+    select,
+    textarea
+  ):focus-visible {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+}
+
+/* The one content container of the site: centred, at most --container-page wide, with a 16 px
+   gutter on the phone and 24 px from the sm width up (the --page-gutter value). Header, footer, sections and pages all use
+   it, so the left and right edges are the same on every page. Vertical padding is set by each
+   user of the container. */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-page);
+  --page-gutter: calc(var(--spacing) * 4);
+  padding-inline: var(--page-gutter);
+  @variant sm {
+    --page-gutter: calc(var(--spacing) * 6);
+  }
+}
+
+/* An element inside the container that runs to the edges of the screen, such as a row that scrolls
+   sideways or a bar fixed to the bottom, keeping its own content on the container's gutter. */
+@utility page-bleed {
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
+}
+
+/* Drawer open state: the cart and nav drawers are styled with utilities in their components. */
+body.cart-open,
+body.nav-open {
+  overflow: hidden;
+}
+
+/* A heading's slant, and its highlighted word's (tokens in theme.css). */
+@utility heading-style {
+  font-style: var(--heading-style);
+}
+@utility heading-emphasis {
+  font-style: var(--heading-emphasis-style);
+}
+
+/* Below the switch point of the header: every width that nav: does not take. */
+@custom-variant below-nav (
+  /* biome-ignore lint/correctness/noUnknownFunction: Tailwind reads the breakpoint token at build time */
+  @media (width < theme(--breakpoint-nav))
+);
+
+/* Print hides the drawers and their backdrops. */
+@media print {
+  #cart-backdrop,
+  #cart-drawer,
+  #nav-backdrop,
+  #nav-drawer {
+    display: none;
+  }
+}

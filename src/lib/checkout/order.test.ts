@@ -11,6 +11,7 @@ import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
 import {
   browserRandomBytes,
+  newWhatsAppOrder,
   ORDER_REF_ALPHABET,
   orderLinkFor,
   orderRef,
@@ -144,6 +145,32 @@ describe('placeWhatsAppOrder', () => {
   beforeEach(() => {
     clearCart();
     lastOrders.set([]);
+  });
+
+  it('gives a direct order its number and shipping line, and saves and empties nothing', () => {
+    addLine(line('c', 9));
+    const order = newWhatsAppOrder(
+      [line('a', 20)],
+      whatsapp(),
+      NOW,
+      bytes(0, 1, 2, 3),
+    );
+    expect(order).toEqual({
+      ref: 'BF-1219-ABCD',
+      url: whatsappTextUrl(
+        '593986424406',
+        [
+          'Hola:',
+          'Pedido: BF-1219-ABCD',
+          '- 1 × Producto a — $20.00 · SKU-a',
+          'Envío: se confirma por WhatsApp',
+          'Total: $20.00',
+          '¡Gracias!',
+        ].join('\n'),
+      ),
+    });
+    expect(cartLines.get()).toEqual([line('c', 9)]);
+    expect(lastOrders.get()).toEqual([]);
   });
 
   it('builds the link with the reference, saves the order and empties the cart', () => {
