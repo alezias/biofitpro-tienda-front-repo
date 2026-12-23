@@ -5,14 +5,18 @@
  * add button carries the current line as data-cart-line with data-quick-add; the cart's click handler
  * adds that line and opens the drawer. Lines and messages both come from productCartLine. The box also
  * reports the page view of the product and the WhatsApp order of the order link to the analytics layer.
- * With products in the cart the order link first opens a panel (OrderAsk.astro): add the product to the
- * cart, order it alone, or cancel. An order is reported only when a link opens WhatsApp.
+ *
+ * What the order link does, first match wins: with an empty cart it opens WhatsApp; with the chosen variant
+ * already in the cart it opens the cart, raising that line to the picker's number when that is higher and the
+ * variant can still be bought; with other lines and a sold-out variant it opens WhatsApp; otherwise it opens a
+ * panel (OrderAsk.astro): add the product to the cart, order it alone, or cancel. An order is reported only
+ * when a link opens WhatsApp.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  */
 
 import { track } from '../analytics';
 import { itemsData } from '../analytics/items';
-import { cartLines } from '../cart';
+import { cartLines, setQuantity } from '../cart';
 import {
   clampQuantity,
   defaultVariant,
@@ -80,7 +84,6 @@ export function initProductOrder(
   const ask = root.querySelector<HTMLDialogElement>('[data-order-ask]');
   const askTitle = ask?.querySelector<HTMLElement>('[data-ask-title]');
   const askAdd = ask?.querySelector<HTMLButtonElement>('[data-ask-add] button');
-  const askAddLabel = ask?.querySelector<HTMLElement>('[data-ask-add-label]');
   const askLink = ask?.querySelector<HTMLAnchorElement>('[data-ask-order] a');
 
   let selected: OrderVariant = start;
@@ -115,19 +118,17 @@ export function initProductOrder(
     }
   };
 
-  const inCart = (): boolean =>
-    readCart().some((line) => line.variantId === selected.id);
+  /** Opens the cart as the header's button does, with the line never lowered and never summed. */
+  const showCart = (held: CartLine): void => {
+    if (selected.available && quantity > held.quantity)
+      setQuantity(held.variantId, quantity);
+    document.getElementById('cart-button')?.click();
+  };
 
   const openAsk = (dialog: HTMLDialogElement, count: number): void => {
     const template =
       count === 1 ? dialog.dataset.titleOne : dialog.dataset.titleMany;
     if (askTitle) askTitle.textContent = fill(template ?? '', { count });
-    const listed = inCart();
-    if (askAddLabel) {
-      askAddLabel.textContent =
-        (listed ? askAddLabel.dataset.view : askAddLabel.dataset.add) ?? '';
-    }
-    if (askAdd) askAdd.disabled = !listed && !selected.available;
     if (askLink) askLink.href = whatsappCheckoutUrl([currentLine()], whatsapp);
     dialog.showModal();
   };
@@ -150,8 +151,16 @@ export function initProductOrder(
   });
 
   orderLink?.addEventListener('click', (event) => {
-    const count = readCart().reduce((sum, line) => sum + line.quantity, 0);
-    if (ask && count > 0) {
+    const lines = readCart();
+    const held = lines.find((line) => line.variantId === selected.id);
+    if (held) {
+      event.preventDefault();
+      showCart(held);
+      return;
+    }
+    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+    // A sold-out variant cannot be added, so there is nothing to ask.
+    if (ask && count > 0 && selected.available) {
       event.preventDefault();
       openAsk(ask, count);
       return;
@@ -172,12 +181,10 @@ export function initProductOrder(
       ask.close();
     });
     askAdd?.addEventListener('click', () => {
-      const listed = inCart();
       // Closed first, so that the drawer takes the focus and the page is not behind a modal dialog.
       ask.close();
       // The cart's own handlers add the line and open the drawer.
-      if (listed) document.getElementById('cart-button')?.click();
-      else addButton?.click();
+      addButton?.click();
     });
     // The page kept for Back must not come back with the panel open.
     window.addEventListener('pagehide', () => ask.close());

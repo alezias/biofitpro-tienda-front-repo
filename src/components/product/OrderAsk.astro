@@ -1,9 +1,9 @@
 ---
 /**
- * The panel asked before one product is ordered while the cart already has products: add it to the cart,
- * order it alone, or cancel. It is a modal dialog, so Escape and the phone's Back close it. Its title and
- * the first choice depend on the cart, so src/lib/ui/product-order.ts writes them as it opens it; the same
- * script closes it and sets the WhatsApp link.
+ * The panel asked before one product is ordered when the intent is not clear: the cart has other products, or
+ * this one only in another flavor, and the chosen one can be bought. Add it to the cart, order it alone, or
+ * cancel. It is a modal dialog, so Escape and the phone's Back close it. Its title depends on the cart, so
+ * src/lib/ui/product-order.ts writes it as it opens it; the same script closes it and sets the WhatsApp link.
  * The dialog clips and never scrolls (the panel scrolls inside itself): opening it focuses a button of the
  * panel, still below the screen, and a dialog that can scroll would jump to it and cancel the slide.
  */
@@ -38,9 +38,7 @@ const { text, orderLabel, productTitle, orderHref } = Astro.props;
     <p id="order-ask-question" class="mt-0.5 text-label text-ink-muted">{fill(text.askQuestion, { product: productTitle })}</p>
     <div class="mt-3.5 grid gap-2">
       <div data-ask-add>
-        <Button block>
-          <span data-ask-add-label data-add={text.askAdd} data-view={text.askViewCart}>{text.askAdd}</span>
-        </Button>
+        <Button block>{text.askAdd}</Button>
       </div>
       <div data-ask-order>
         <Button variant="whatsapp" block href={orderHref}>

@@ -91,7 +91,6 @@ export interface ProductPageCopy {
   orderWhatsapp: string;
   orderNow: string;
   askAdd: string;
-  askViewCart: string;
   askCancel: string;
 }
 

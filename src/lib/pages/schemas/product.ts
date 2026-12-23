@@ -23,7 +23,6 @@ export const BUY_TEXT_DEFAULTS = {
   },
   askQuestion: '¿Cómo quieres pedir {product}?',
   askAdd: 'Agregarlo a mi carrito',
-  askViewCart: 'Ver mi carrito',
   askCancel: 'Cancelar',
 };
 
@@ -124,9 +123,9 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
     orderWhatsapp: text({
       es: [
         'Botón pedir solo este producto',
-        'Botón verde que pide por WhatsApp solo este producto, con el pedido ya escrito. Si hay productos en el carrito, primero pregunta. Ej.: "Pedir solo este producto".',
+        'Botón verde que pide por WhatsApp solo este producto, con el pedido ya escrito. Si ese sabor ya está en el carrito, abre el carrito; si el carrito tiene otra cosa y este se puede comprar, primero pregunta. Ej.: "Pedir solo este producto".',
       ],
-      en: 'Green button that orders this product alone in a WhatsApp chat; with products in the cart it asks first. E.g. "Pedir solo este producto".',
+      en: 'Green button that orders this product alone in a WhatsApp chat; with that flavor already in the cart it opens the cart instead, and with other products in it (and this one in stock) it asks first. E.g. "Pedir solo este producto".',
     }),
     orderNow: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
       es: [
@@ -167,9 +166,9 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Pregunta: título',
-          'Título del panel que aparece al tocar el botón verde con productos en el carrito.',
+          'Título del panel que pregunta cómo pedir, cuando el carrito tiene otros productos o sabores.',
         ],
-        en: 'Title of the panel shown when the green button is pressed with products in the cart.',
+        en: 'Title of the panel that asks how to order, when the cart has other products or flavors.',
       },
     ),
     askQuestion: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askQuestion), {
@@ -185,13 +184,6 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
         'Opción que agrega el producto y abre el carrito. Ej.: "Agregarlo a mi carrito".',
       ],
       en: 'Choice that adds the product and opens the cart, e.g. "Agregarlo a mi carrito".',
-    }),
-    askViewCart: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askViewCart), {
-      es: [
-        'Pregunta: ver carrito',
-        'Reemplaza a la opción de agregar cuando ese producto y sabor ya están en el carrito. Ej.: "Ver mi carrito".',
-      ],
-      en: 'Replaces the add choice when this product and flavor are already in the cart, e.g. "Ver mi carrito".',
     }),
     askCancel: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askCancel), {
       es: [

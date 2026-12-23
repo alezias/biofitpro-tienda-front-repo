@@ -4,7 +4,9 @@ import type { Page } from '@playwright/test';
 import { addProduct, cartButton, expectCartOpen } from './support/cart';
 import {
   headerCopy,
+  money,
   navDrawerCopy,
+  productPageCopy,
   productWithFlavours,
 } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -80,6 +82,34 @@ test.describe('on a phone', () => {
     await expect(menu).toBeFocused();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   });
+});
+
+test('with the chosen flavour in the cart the green button opens the cart, with no question', async ({
+  page,
+  traffic,
+}) => {
+  const product = productWithFlavours();
+  const variant = product.variants.find((each) => each.available);
+  if (!variant) throw new Error('The product has no flavour to buy');
+  await addProduct(page, product, variant, 0);
+  await page.keyboard.press('Escape');
+  const more = page.getByRole('button', {
+    name: productPageCopy().quantityIncrease,
+  });
+  await more.click();
+  await more.click();
+
+  await page.locator('[data-order-whatsapp] a').click();
+  await expectCartOpen(page);
+  await expect(
+    page.locator(`#cart-drawer [data-line="${variant.id}"]`),
+  ).toContainText(money(variant.price.amount * 3));
+  await expect(page.locator('[data-order-ask]')).toBeHidden();
+  expect(traffic.whatsapp).toHaveLength(0);
+
+  // The same return as after the header's button.
+  await page.keyboard.press('Escape');
+  await expect(cartButton(page)).toBeFocused();
 });
 
 test('the closed cart is not shown while the window changes width', async ({
@@ -181,6 +211,12 @@ for (const { device, viewport, axis } of [
     await addProduct(page, product, variant, 0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#cart-drawer')).toBeHidden();
+    // With the chosen flavour in the cart the button opens the cart, so another one is chosen.
+    const other = product.variants.find(
+      (each) => each.available && each.id !== variant.id,
+    );
+    if (!other) throw new Error('The product needs two flavours to buy');
+    await page.getByRole('button', { name: other.title, exact: true }).click();
     const question = { panel: '[data-ask-panel]', moves: 'transform' } as const;
 
     const opening = await readSlide(page, {

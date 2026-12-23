@@ -318,14 +318,13 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `quantityDecrease` | text | Accessible name of the minus button of the quantity control, e.g. "Restar uno". | Accesible: restar |
 | `quantityIncrease` | text | Accessible name of the plus button of the quantity control, e.g. "Sumar uno". | Accesible: sumar |
 | `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
-| `orderWhatsapp` | text | Green button that orders this product alone in a WhatsApp chat; with products in the cart it asks first. | Botón pedir solo este producto |
+| `orderWhatsapp` | text | Green button that orders this product alone in a WhatsApp chat. If the cart already has this product in the chosen flavor, it opens the cart instead (raising that line to the picker's number, never lowering it). If the cart has other products or flavors and the chosen one is in stock, it asks first. | Botón pedir solo este producto |
 | `orderNow` | text (default "Pedir ya") | The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short. | Botón corto de WhatsApp (teléfono) |
 | `addCountToCart` | text (default "Agregar {count} al carrito") | The add button while the bar is stuck and the quantity is 2 or more. `{count}` becomes the quantity. | Botón agregar varios (teléfono) |
-| `askTitle` | group | Title of the panel shown when the green button is pressed with products in the cart. Has `one` and `many`; `{count}` is filled in. | Pregunta: título |
+| `askTitle` | group | Title of the panel that asks how to order, when the cart has other products or flavors. Has `one` and `many`; `{count}` is filled in. | Pregunta: título |
 | `askTitle.one`, `askTitle.many` | text | For one product, and for any other number, e.g. "Ya tienes {count} productos en tu carrito". | Uno, varios |
 | `askQuestion` | text | Line under the panel's title. `{product}` becomes the product name. | Pregunta: texto |
 | `askAdd` | text | Choice that adds the product and opens the cart. | Pregunta: agregar |
-| `askViewCart` | text | Replaces the add choice when this product and flavor are already in the cart. | Pregunta: ver carrito |
 | `askCancel` | text | Closes the panel and does nothing. | Pregunta: cancelar |
 | `mobileBar` | choice `labeled` or `compact` (default `compact`) | Style of the fixed buy bar at the bottom of the phone screen. `labeled`: two rows with the written buttons. `compact`: one short row with "Agregar al carrito" and a short WhatsApp button (`orderNow`), which grows into the labeled bar where the page reaches its place. Desktop is not affected. | Barra de compra en el móvil |
 | `freeShippingBadge` | text | Badge on the photo. `{threshold}` becomes the free-shipping amount. | Insignia de envío gratis |

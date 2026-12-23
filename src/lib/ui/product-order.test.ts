@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cartLines } from '../cart';
 import type { OrderProduct } from '../catalog/variant';
 import { whatsappTextUrl } from '../checkout/whatsapp';
 import type { CartLine } from '../commerce/types';
@@ -392,9 +393,10 @@ describe('initProductOrder', () => {
   });
 });
 
-describe('initProductOrder: the question before ordering one product', () => {
+describe('initProductOrder: the order link with products in the cart', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
+    cartLines.set([]);
   });
 
   const line = (variantId: string, quantity: number): CartLine => ({
@@ -407,6 +409,11 @@ describe('initProductOrder: the question before ordering one product', () => {
     quantity,
   });
 
+  const SOLD_OUT: OrderProduct = {
+    ...PRODUCT,
+    variants: PRODUCT.variants.map((v) => ({ ...v, available: false })),
+  };
+
   /** The box with the panel, wired to a cart that holds `cart`. */
   function mountAsk(cart: CartLine[], product: OrderProduct = PRODUCT) {
     const root = mountOrderBox(product);
@@ -415,7 +422,7 @@ describe('initProductOrder: the question before ordering one product', () => {
       `<dialog data-order-ask data-title-one="{count} producto" data-title-many="{count} productos">
         <div>
           <h2 data-ask-title></h2>
-          <div data-ask-add><button type="button"><span data-ask-add-label data-add="Agregar" data-view="Ver carrito"></span></button></div>
+          <div data-ask-add><button type="button">Agregar</button></div>
           <div data-ask-order><a href="https://wa.me/593986424406">Pedir solo</a></div>
           <div data-ask-cancel><button type="button">Cancelar</button></div>
         </div>
@@ -451,7 +458,6 @@ describe('initProductOrder: the question before ordering one product', () => {
     expect(press()).toBe(false);
     expect(dialog.open).toBe(true);
     expect(el(root, '[data-ask-title]').textContent).toBe('3 productos');
-    expect(el(root, '[data-ask-add-label]').textContent).toBe('Agregar');
     expect(report).not.toHaveBeenCalled();
   });
 
@@ -465,18 +471,69 @@ describe('initProductOrder: the question before ordering one product', () => {
     expect(report).not.toHaveBeenCalled();
   });
 
-  it('only shows the cart when the chosen flavor is already in it', () => {
-    const { root, press, added } = mountAsk([line('a', 1), line('v-choc', 1)]);
-    const cartButton = document.createElement('button');
-    cartButton.id = 'cart-button';
-    document.body.appendChild(cartButton);
+  /** The header's cart button, with a spy on its clicks. */
+  function mountCartButton() {
+    const button = document.createElement('button');
+    button.id = 'cart-button';
+    document.body.appendChild(button);
     const opened = vi.fn();
-    cartButton.addEventListener('click', opened);
-    press();
-    expect(el(root, '[data-ask-add-label]').textContent).toBe('Ver carrito');
-    el<HTMLButtonElement>(root, '[data-ask-add] button').click();
+    button.addEventListener('click', opened);
+    return opened;
+  }
+
+  /** The units the saved cart holds of each variant. */
+  const units = (): [string, number][] =>
+    cartLines.get().map((l) => [l.variantId, l.quantity]);
+
+  it.each([
+    ['raises a smaller line to the picker', 1, 3, 3],
+    ['never lowers a larger line', 3, 1, 3],
+    ['never adds the two', 2, 3, 3],
+  ])(
+    'with the chosen flavor in the cart it only opens the cart, and %s',
+    (_case, held, picked, expected) => {
+      cartLines.set([line('a', 1), line('v-choc', held)]);
+      const { root, dialog, press, report, added } = mountAsk(cartLines.get());
+      const opened = mountCartButton();
+      for (let i = 1; i < picked; i += 1)
+        el<HTMLButtonElement>(
+          root,
+          '[data-quantity] button:last-of-type',
+        ).click();
+      expect(press()).toBe(false);
+      expect(opened).toHaveBeenCalledTimes(1);
+      expect(units()).toEqual([
+        ['a', 1],
+        ['v-choc', expected],
+      ]);
+      expect(dialog.open).toBe(false);
+      expect(added).not.toHaveBeenCalled();
+      expect(report).not.toHaveBeenCalled();
+    },
+  );
+
+  it('opens the cart without raising a line that has since sold out', () => {
+    cartLines.set([line('v-choc', 1)]);
+    const { root, press } = mountAsk(cartLines.get(), SOLD_OUT);
+    const opened = mountCartButton();
+    el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
+    expect(press()).toBe(false);
     expect(opened).toHaveBeenCalledTimes(1);
-    expect(added).not.toHaveBeenCalled();
+    expect(units()).toEqual([['v-choc', 1]]);
+  });
+
+  it('asks when the cart has this product only in another flavor', () => {
+    const { dialog, press, report } = mountAsk([line('v-vain', 1)]);
+    expect(press()).toBe(false);
+    expect(dialog.open).toBe(true);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('opens WhatsApp for a sold-out product with other lines in the cart, and counts the order', () => {
+    const { dialog, press, report } = mountAsk([line('a', 1)], SOLD_OUT);
+    expect(press()).toBe(true);
+    expect(dialog.open).toBe(false);
+    expect(report.mock.calls.map(([name]) => name)).toEqual(['order_sent']);
   });
 
   it('orders the one product with the chosen quantity on the second choice, and counts it', () => {
@@ -499,20 +556,6 @@ describe('initProductOrder: the question before ordering one product', () => {
         }),
       ],
     ]);
-  });
-
-  it.each([
-    ['cannot be added', 'a', true],
-    ['in the cart can still be seen there', 'v-choc', false],
-  ])('a sold-out product %s', (_case, inCart, disabled) => {
-    const { root, press } = mountAsk([line(inCart, 1)], {
-      ...PRODUCT,
-      variants: PRODUCT.variants.map((v) => ({ ...v, available: false })),
-    });
-    press();
-    expect(el<HTMLButtonElement>(root, '[data-ask-add] button').disabled).toBe(
-      disabled,
-    );
   });
 
   it('is closed when the page is left, so Back does not show it open', () => {
