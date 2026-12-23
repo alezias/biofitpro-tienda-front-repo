@@ -74,10 +74,10 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         lead={copy.lead}
         class="max-w-[560px] max-md:[&_h1]:mt-2 max-md:[&_p:last-child]:mt-3 max-md:[&_p:last-child]:text-[15px] max-md:[&_p:last-child]:leading-[22px] md:[&_p:last-child]:text-on-inverse"
       />
-      <div class="flex flex-wrap gap-2 md:gap-3">
+      <div class="grid grid-cols-2 gap-2 max-md:mt-3 md:flex md:flex-wrap md:gap-3">
         {/* The phone uses the md button size so both buttons fit on one row; md and up keep lg. The phone shows the short label; the full one is the name for screen readers. */}
-        <Button variant="inverse" size="md" class="md:h-14 md:px-8 md:text-base" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
-        <Button variant="whatsapp" size="md" class="md:h-14 md:px-8 md:text-base" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} ariaLabel={copy.whatsappButtonLabel}>
+        <Button variant="inverse" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-base" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
+        <Button variant="whatsapp" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-base" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} ariaLabel={copy.whatsappButtonLabel}>
           <span class="max-md:hidden">{copy.whatsappButtonLabel}</span>
           <span class="md:hidden">{copy.whatsappButtonShortLabel || copy.whatsappButtonLabel}</span>
         </Button>

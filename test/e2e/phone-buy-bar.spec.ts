@@ -173,7 +173,14 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     const screen = page.viewportSize();
     if (!add || !screen) throw new Error('The add button is not drawn');
     const middle = add.y + add.height / 2;
-    const beside = add.x + add.width;
+    // The add button's color stops short of its box: the gap is beside what is drawn.
+    const color = await bar(page)
+      .locator('[data-add-to-cart] [data-bar-fill]')
+      .first()
+      .boundingBox();
+    if (!color) throw new Error('The add button has no color');
+    const beside = color.x + color.width;
+    expect(await tapTarget(page, beside - 3, middle)).toBe('add');
     expect({
       left: await tapTarget(page, 3, middle),
       between: await tapTarget(page, beside + 3, middle),
