@@ -589,6 +589,14 @@ body.nav-open {
   [data-card-link]:active::after {
     inset: -16px;
   }
+  /* A full-width control shrinks by a share of its width, so a very wide one needs a reach that grows with it. */
+  :is(
+    button:not(:disabled),
+    a.motion-btn:not([aria-disabled="true"]),
+    a[data-press]:not([data-press="dim"])
+  ).w-full:active::after {
+    inset-inline: min(-16px, -3%);
+  }
   /* On a phone the buy bar's buttons keep their full size while held. The tap area is the layer under the
      pointer, which a shrinking button would move away from it, so the press part inside the button shrinks
      instead: the color, the label and the icon, around the middle of what is visible. */

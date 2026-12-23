@@ -2,15 +2,15 @@
 // text link dims. Only a browser shows what is pressed, so it is checked here. The pointer leaves before it is let
 // go, so nothing is clicked, except in the last test, which lets go on a control and checks what the click does.
 import type { Locator, Page } from '@playwright/test';
-import { expectCartOpen, cartDrawer } from './support/cart';
+import { cartDrawer, expectCartOpen } from './support/cart';
 import {
   headerCopy,
   homeHeroButton,
   homeSectionLink,
   ownWhatsAppPhone,
   productPageCopy,
-  productWithFlavours,
   products,
+  productWithFlavours,
   storePhone,
 } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -203,4 +203,17 @@ test('an FAQ question, an arrow link and a text link each answer a press in thei
     await expect(shop).toHaveCSS('opacity', '0.6');
     await expect(shop).toHaveCSS('scale', 'none');
   });
+});
+
+test('a press near the left edge of a very wide button works', async ({
+  page,
+  traffic,
+}) => {
+  // Below two columns the offers button runs the whole width of its panel.
+  await page.setViewportSize({ width: 1023, height: 768 });
+  await page.goto('/');
+  const offers = page.locator('main a.motion-btn.w-full[href*="wa.me"]');
+  await offers.scrollIntoViewIfNeeded();
+  await pressNearLeftEdge(page, offers);
+  await expect.poll(() => traffic.whatsapp).toHaveLength(1);
 });
