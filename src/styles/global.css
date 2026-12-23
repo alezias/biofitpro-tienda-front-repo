@@ -444,9 +444,11 @@ body.nav-open {
     opacity: 0;
   }
 
+  /* Faded out over the WhatsApp button: it lets taps through also before the script has run. */
   [data-bar-state="stuck"] [data-quantity] {
     transform: translateY(var(--buy-bar-drop));
     opacity: 0;
+    pointer-events: none;
   }
   [data-bar-state="stuck"] [data-add-to-cart] {
     transform: translateY(var(--buy-bar-drop));

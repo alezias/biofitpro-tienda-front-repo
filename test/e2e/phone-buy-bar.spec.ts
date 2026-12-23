@@ -197,6 +197,24 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     expect(await tapTarget(page, screen.width / 2, add.y - 20)).toBe('page');
   });
 
+  test('before its script has run, a tap on the stuck WhatsApp button is not taken by the hidden picker', async ({
+    page,
+  }) => {
+    await page.route('**/*.js', (route) => route.abort());
+    await page.goto(PRODUCT_URL);
+    // The script has not run: it has not taken the picker out of reach.
+    await expect(bar(page).locator('[data-quantity]')).not.toHaveAttribute(
+      'inert',
+    );
+    const label = await bar(page).locator('[data-bar-short]').boundingBox();
+    if (!label) throw new Error('The short label is not drawn');
+    const middle = label.y + label.height / 2;
+    for (const share of [0.1, 0.5, 0.9])
+      expect(await tapTarget(page, label.x + label.width * share, middle)).toBe(
+        'whatsapp',
+      );
+  });
+
   test('with products in the cart the green button asks first, and each choice does what it says', async ({
     page,
     traffic,
