@@ -310,10 +310,10 @@ body.nav-open {
     position: relative;
   }
   /* A stuck button is pressed around what is left of it, so what is drawn does not slide. */
-  [data-bar-state="stuck"] [data-add-to-cart] button {
+  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-press] {
     transform-origin: calc(50% - var(--buy-bar-room) / 2) 50%;
   }
-  [data-bar-state="stuck"] [data-order-whatsapp] a {
+  [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-press] {
     transform-origin: calc(100% - var(--buy-bar-row) / 2) 50%;
   }
   /* The page's own color over the row's background, where the bar cannot be told from the page. */
@@ -503,13 +503,32 @@ body.nav-open {
   [data-card-link]:active::after {
     inset: -16px;
   }
-  /* What is drawn of a stuck button of the buy bar is small, so it shrinks as a chip does. */
+  /* On a phone the buy bar's buttons keep their full size while held. The tap area is the layer under the
+     pointer, which a shrinking button would move away from it, so the press part inside the button shrinks
+     instead: the color, the label and the icon, around the middle of what is visible. */
   @media (width < 48rem) {
-    [data-product-bar="compact"][data-bar-state="stuck"]
+    [data-product-bar="compact"]
       :is(
         [data-add-to-cart] button,
         [data-order-whatsapp] a
       ).motion-btn:active {
+      scale: none;
+    }
+    [data-product-bar="compact"] [data-bar-press] {
+      transition-property: scale;
+      transition-duration: 200ms;
+      transition-timing-function: var(--ease-soft);
+    }
+    [data-product-bar="compact"]
+      :is([data-add-to-cart] button, [data-order-whatsapp] a):active
+      [data-bar-press] {
+      scale: 0.95;
+      transition-duration: 0s;
+    }
+    /* What is drawn of a stuck button of the buy bar is small, so it shrinks as a chip does. */
+    [data-product-bar="compact"][data-bar-state="stuck"]
+      :is([data-add-to-cart] button, [data-order-whatsapp] a):active
+      [data-bar-press] {
       scale: 0.93;
     }
   }
