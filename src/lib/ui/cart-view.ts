@@ -5,7 +5,7 @@
  * before they reach markup.
  */
 
-import type { LastOrder } from '../cart';
+import type { CartRemoval, LastOrder } from '../cart';
 import { variantLabel } from '../catalog/variant';
 import type { CartCopy } from '../checkout/browser-config';
 import { type CartTotals, cartTotals, lineTotal } from '../checkout/totals';
@@ -27,6 +27,8 @@ export interface CartViewOptions {
   sentRef?: string;
   /** True while every row of the order table is listed, not only the first. It is not saved: the drawer starts collapsed. */
   ordersExpanded?: boolean;
+  /** The last removal; its message and "Deshacer" show while the lines are still the ones it left. */
+  removal?: CartRemoval;
   /** Whether the Subtotal row shows above Shipping and Total (a cart setting). */
   showSubtotal: boolean;
   /** Whether the payment note shows under the Total (a cart setting). */
@@ -76,7 +78,8 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
   const title = escapeHtml(line.title);
   const variant = escapeHtml(variantText(line));
   const money = escapeHtml(formatMoney(lineTotal(line), line.price.currency));
-  const remove = escapeHtml(fill(copy.ariaRemove, { title: line.title }));
+  const named = (text: string): string =>
+    escapeHtml(fill(text, { title: line.title }));
   return `
     <div class="relative flex gap-3 border-b border-line py-2.5" data-line="${escapeHtml(line.variantId)}">
       ${lineImageHtml(line)}
@@ -85,15 +88,15 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
         ${variant ? `<p class="text-[13px] text-ink-muted">${variant}</p>` : ''}
         <div class="mt-1 flex items-center gap-2">
           <div class="flex shrink-0 items-center rounded-full border border-line">
-            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="${escapeHtml(copy.ariaDecrease)}">−</button>
+            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="-1" aria-label="${named(copy.ariaDecrease)}">−</button>
             <span class="min-w-6 text-center text-[14px]">${line.quantity}</span>
-            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="${escapeHtml(copy.ariaIncrease)}">+</button>
+            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="${named(copy.ariaIncrease)}">+</button>
           </div>
           ${unitPriceHtml(line, copy)}
           <p class="ml-auto shrink-0 text-[15px] font-bold">${money}</p>
         </div>
       </div>
-      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-remove aria-label="${remove}">
+      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-tap data-remove aria-label="${named(copy.ariaRemove)}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>`;
@@ -281,11 +284,33 @@ export function renderCart(
   }
   byId(doc, 'cart-sent-ref').textContent = sentOrder?.ref ?? '';
   renderSummary(doc, sentOrder, copy, threshold);
-  byId(doc, 'cart-live').textContent = sentOrder
-    ? `${copy.sentTitle} ${sentOrder.ref}`
-    : '';
+  const removed = removalText(lines, options.removal, copy);
+  renderUndo(doc, removed, copy);
+  // The live region reads the change out. It is written only when it differs, so another render does not repeat it.
+  const said = sentOrder ? `${copy.sentTitle} ${sentOrder.ref}` : removed;
+  const live = byId(doc, 'cart-live');
+  if (live.textContent !== said) live.textContent = said;
 
   renderOrders(doc, rows, copy, options.ordersExpanded ?? false);
+}
+
+/** The line that says what was just removed, or nothing when there is no removal to take back. */
+function removalText(
+  lines: readonly CartLine[],
+  removal: CartRemoval | undefined,
+  copy: CartCopy,
+): string {
+  if (!removal || removal.after !== lines) return '';
+  return removal.title === undefined
+    ? copy.undoCleared
+    : fill(copy.undoRemoved, { title: removal.title });
+}
+
+/** Shows the removal message with its "Deshacer" button, or hides both. */
+function renderUndo(doc: Document, message: string, copy: CartCopy): void {
+  byId(doc, 'cart-undo').hidden = message === '';
+  byId(doc, 'cart-undo-text').textContent = message;
+  byId(doc, 'cart-undo-button').textContent = copy.undoLabel;
 }
 
 /** Moves focus to the sent panel's title, so a screen reader reads it where the lines were. */

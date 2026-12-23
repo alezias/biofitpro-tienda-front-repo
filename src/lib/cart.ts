@@ -30,6 +30,39 @@ export function clearCart() {
   cartLines.set([]);
 }
 
+/**
+ * A removal that "Deshacer" can take back: the cart before it and after it, and the name of the product
+ * removed (none when the whole cart was emptied). It holds only while the cart is still `after`, so any
+ * later change, from this page or another tab, ends it.
+ */
+export interface CartRemoval {
+  title: string | undefined;
+  before: CartLine[];
+  after: CartLine[];
+}
+
+/** Takes one line out of the cart. Undefined when the cart has no such line. */
+export function removeLine(variantId: string): CartRemoval | undefined {
+  const before = cartLines.get();
+  const line = before.find((l) => l.variantId === variantId);
+  if (!line) return undefined;
+  setQuantity(variantId, 0);
+  return { title: line.title, before, after: cartLines.get() };
+}
+
+/** Empties the cart, keeping what it held. Undefined when it was already empty. */
+export function emptyCart(): CartRemoval | undefined {
+  const before = cartLines.get();
+  if (before.length === 0) return undefined;
+  clearCart();
+  return { title: undefined, before, after: cartLines.get() };
+}
+
+/** Puts the cart back as it was before the removal, unless it has changed since. */
+export function undoRemoval(removal: CartRemoval): void {
+  if (cartLines.get() === removal.after) cartLines.set(removal.before);
+}
+
 /** An order handed to WhatsApp: its reference, a copy of the cart lines and when it was sent (ms). */
 export interface LastOrder {
   ref: string;

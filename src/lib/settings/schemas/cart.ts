@@ -1,10 +1,26 @@
 /** The `cart` settings group: src/content/settings/cart.yaml. */
 import { z } from 'astro/zod';
-import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import {
+  DEFAULT_LANGUAGE,
+  type FieldText,
+  type Language,
+} from '../../content-text';
 import { fieldKit } from '../shared';
+
+/**
+ * The texts added after the first launch. A build can restore cart settings parsed before a text existed,
+ * so the schema and the layout both fall back to these.
+ */
+export const CART_TEXT_DEFAULTS = {
+  undoRemoved: 'Se quitó {title}',
+  undoCleared: 'Se vació el carrito',
+  undoLabel: 'Deshacer',
+} as const;
 
 export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, kind, text } = fieldKit(language);
+  const laterText = (key: keyof typeof CART_TEXT_DEFAULTS, field: FieldText) =>
+    t(z.string().min(1).default(CART_TEXT_DEFAULTS[key]), field);
   return z.object({
     kind: kind('cart'),
     title: text({
@@ -46,16 +62,37 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
     ariaDecrease: text({
       es: [
         'Accesible: restar',
-        'Nombre del botón menos de una línea, para lectores de pantalla.',
+        'Nombre del botón menos de una línea, para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
       ],
-      en: 'Screen-reader name of the minus button of a line.',
+      en: 'Screen-reader name of the minus button of a line. Placeholder: {title}.',
     }),
     ariaIncrease: text({
       es: [
         'Accesible: sumar',
-        'Nombre del botón más de una línea, para lectores de pantalla.',
+        'Nombre del botón más de una línea, para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
       ],
-      en: 'Screen-reader name of the plus button of a line.',
+      en: 'Screen-reader name of the plus button of a line. Placeholder: {title}.',
+    }),
+    undoRemoved: laterText('undoRemoved', {
+      es: [
+        'Producto quitado',
+        'Aviso tras quitar un producto del carrito, junto al botón de deshacer. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
+      ],
+      en: 'Line shown after a product is removed from the cart, beside the undo button. Placeholder: {title}.',
+    }),
+    undoCleared: laterText('undoCleared', {
+      es: [
+        'Carrito vaciado',
+        'Aviso tras vaciar el carrito, junto al botón de deshacer.',
+      ],
+      en: 'Line shown after the cart is emptied, beside the undo button.',
+    }),
+    undoLabel: laterText('undoLabel', {
+      es: [
+        'Deshacer',
+        'Texto del botón que devuelve al carrito lo que se acaba de quitar.',
+      ],
+      en: 'Label of the button that puts back what was just removed from the cart.',
     }),
     emptyLine1: text({
       es: [
