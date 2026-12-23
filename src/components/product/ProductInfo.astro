@@ -62,9 +62,10 @@ const BAR =
 const BAR_LABELED = `${BAR} max-md:border-t max-md:border-line max-md:bg-surface-raised/95 max-md:backdrop-blur`;
 
 // A flavor or option the store has none of is struck through; the others darken their outline under the
-// pointer, and the chosen one keeps its brand outline.
+// pointer, and the chosen one keeps its brand outline. Below lg a name too long for the row wraps inside its
+// chip, so it never widens the page.
 const VARIANT_CHIP =
-  'enabled:hover:border-ink aria-pressed:enabled:hover:border-primary disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:line-through';
+  'enabled:hover:border-ink aria-pressed:enabled:hover:border-primary disabled:cursor-not-allowed disabled:border-line disabled:text-ink-muted disabled:line-through max-lg:h-auto max-lg:min-h-11 max-lg:shrink max-lg:whitespace-normal max-lg:py-2 max-lg:text-left';
 ---
 
 <div data-product-order data-product={orderJson} class="max-md:contents">
