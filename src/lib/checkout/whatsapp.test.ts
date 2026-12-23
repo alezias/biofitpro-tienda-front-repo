@@ -364,6 +364,7 @@ describe('formatPhoneDisplay', () => {
     // Built from the one store number so no other number appears in the repo.
     [STORE_PHONE.slice(0, -1), `+${STORE_PHONE.slice(0, -1)}`],
     [`${STORE_PHONE}1`, `+${STORE_PHONE}1`],
+    [`1${STORE_PHONE}`, `+1${STORE_PHONE}`],
     [STORE_PHONE.replace(/^593/, '1'), `+${STORE_PHONE.replace(/^593/, '1')}`],
     ['', ''],
   ])('shows %j as %j', (phone, shown) => {
@@ -486,6 +487,14 @@ describe('orderStatusMessage', () => {
     expect(rows[1]).toBe(
       '- 2 × Whey Protein (Chocolate) — $56.00 · BFP-PRO-001-CHOC',
     );
+  });
+
+  it('starts with the detail, with no blank line, when the question is empty', () => {
+    const text = orderStatusMessage(order(), {
+      ...settings,
+      orderStatusTemplate: '',
+    });
+    expect(text.split('\n')[0]).toBe('Detalle del pedido:');
   });
 
   it('ends with the total when the footer is empty', () => {

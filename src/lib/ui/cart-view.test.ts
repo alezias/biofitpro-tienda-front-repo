@@ -1422,6 +1422,17 @@ describe('the removal line', () => {
     expect(text('cart-live')).toBe(message);
   });
 
+  it('is not written again by another render, which a screen reader would read out twice', () => {
+    document.body.innerHTML = MARKUP;
+    const after: CartLine[] = [];
+    const options = { ...view, removal: { title: 'Whey', before, after } };
+    renderCart(document, after, options);
+    const said = byId(document, 'cart-live').firstChild;
+    renderCart(document, after, options);
+    expect(said).not.toBeNull();
+    expect(byId(document, 'cart-live').firstChild).toBe(said);
+  });
+
   it('goes away once the lines are not the ones the removal left', () => {
     document.body.innerHTML = MARKUP;
     renderCart(document, [], {

@@ -408,8 +408,8 @@ describe('initProductOrder: the question before ordering one product', () => {
   });
 
   /** The box with the panel, wired to a cart that holds `cart`. */
-  function mountAsk(cart: CartLine[]) {
-    const root = mountOrderBox();
+  function mountAsk(cart: CartLine[], product: OrderProduct = PRODUCT) {
+    const root = mountOrderBox(product);
     root.insertAdjacentHTML(
       'beforeend',
       `<dialog data-order-ask data-title-one="{count} producto" data-title-many="{count} productos">
@@ -458,6 +458,7 @@ describe('initProductOrder: the question before ordering one product', () => {
   it('adds with the page add button on the first choice, and closes', () => {
     const { root, dialog, press, report, added } = mountAsk([line('a', 1)]);
     press();
+    expect(el(root, '[data-ask-title]').textContent).toBe('1 producto');
     el<HTMLButtonElement>(root, '[data-ask-add] button').click();
     expect(added).toHaveBeenCalledTimes(1);
     expect(dialog.open).toBe(false);
@@ -465,14 +466,13 @@ describe('initProductOrder: the question before ordering one product', () => {
   });
 
   it('only shows the cart when the chosen flavor is already in it', () => {
-    const { root, press, added } = mountAsk([line('v-choc', 1)]);
+    const { root, press, added } = mountAsk([line('a', 1), line('v-choc', 1)]);
     const cartButton = document.createElement('button');
     cartButton.id = 'cart-button';
     document.body.appendChild(cartButton);
     const opened = vi.fn();
     cartButton.addEventListener('click', opened);
     press();
-    expect(el(root, '[data-ask-title]').textContent).toBe('1 producto');
     expect(el(root, '[data-ask-add-label]').textContent).toBe('Ver carrito');
     el<HTMLButtonElement>(root, '[data-ask-add] button').click();
     expect(opened).toHaveBeenCalledTimes(1);
@@ -489,7 +489,37 @@ describe('initProductOrder: the question before ordering one product', () => {
     );
     expect(press(link)).toBe(true);
     expect(dialog.open).toBe(false);
-    expect(report.mock.calls.map(([name]) => name)).toEqual(['order_sent']);
+    expect(report.mock.calls).toEqual([
+      [
+        'order_sent',
+        expect.objectContaining({
+          items: [
+            expect.objectContaining({ id: 'BFP-PRO-001-CHOC', quantity: 2 }),
+          ],
+        }),
+      ],
+    ]);
+  });
+
+  it.each([
+    ['cannot be added', 'a', true],
+    ['in the cart can still be seen there', 'v-choc', false],
+  ])('a sold-out product %s', (_case, inCart, disabled) => {
+    const { root, press } = mountAsk([line(inCart, 1)], {
+      ...PRODUCT,
+      variants: PRODUCT.variants.map((v) => ({ ...v, available: false })),
+    });
+    press();
+    expect(el<HTMLButtonElement>(root, '[data-ask-add] button').disabled).toBe(
+      disabled,
+    );
+  });
+
+  it('is closed when the page is left, so Back does not show it open', () => {
+    const { dialog, press } = mountAsk([line('a', 1)]);
+    press();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(dialog.open).toBe(false);
   });
 
   it.each(['[data-ask-cancel] button', 'dialog'])(
