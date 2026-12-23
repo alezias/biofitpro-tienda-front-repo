@@ -11,6 +11,7 @@
 import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
 import { LISTING_PAGE_SIZE, resultCountText } from '../../lib/catalog/listing';
+import { LISTING_RESTORE_SCRIPT } from '../../lib/ui/listing';
 import ProductCard from '../ProductCard.astro';
 import Button from '../ui/Button.astro';
 
@@ -23,9 +24,11 @@ interface Props {
   copy: Page<'collection'>;
   /** Whether the sort row and then the grid grow in as the page opens. Off where the page moves the whole listing. */
   reveal?: boolean;
+  /** Whether Back shows as many products as before, with no grow-in. */
+  keepPlace?: boolean;
 }
 
-const { products, emptyText = '', showCount = true, copy, reveal = false } = Astro.props;
+const { products, emptyText = '', showCount = true, copy, reveal = false, keepPlace = false } = Astro.props;
 const total = products.length;
 ---
 
@@ -33,7 +36,8 @@ const total = products.length;
   total === 0 ? (
     <p class="py-10 text-center text-ink-muted sm:py-16">{copy.emptyCollection}</p>
   ) : (
-    <div data-listing data-page-size={LISTING_PAGE_SIZE} data-count-one={copy.resultCount.one} data-count-many={copy.resultCount.many}>
+    <div data-listing data-page-size={LISTING_PAGE_SIZE} data-count-one={copy.resultCount.one} data-count-many={copy.resultCount.many} data-listing-keep-place={keepPlace ? '' : undefined}>
+      {keepPlace && <script is:inline set:html={LISTING_RESTORE_SCRIPT} />}
       <noscript>
         <style is:inline>
           [data-listing-sort-field] {
@@ -46,7 +50,7 @@ const total = products.length;
           <slot name="summary" />
           {
             showCount && (
-              <p data-listing-count aria-live="polite" class="min-w-0 text-sm text-ink-muted sm:text-[15px]">
+              <p data-listing-count aria-live="polite" class="min-w-0 whitespace-nowrap text-sm text-ink-muted sm:text-[15px]">
                 {resultCountText(copy.resultCount, { shown: total, total })}
               </p>
             )

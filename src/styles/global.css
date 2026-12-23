@@ -277,6 +277,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Back to a listing: the browser puts the page at its old place at once, with no glide from the top. */
+html:has([data-listing-restored]) {
+  scroll-behavior: auto;
+}
+
 /* Tailwind v4 preflight makes buttons cursor:default — restore pointer
    on everything interactive (disabled stays default). */
 button:not(:disabled),
@@ -675,6 +680,10 @@ body.nav-open {
      The product photo keeps the middle, which its zoom grows from too. */
   [data-grow]:not([data-zoom-stage]) {
     transform-origin: 50% min(50%, 30vh);
+  }
+  /* Back to a listing: it is shown as it was left (src/lib/ui/listing.ts). */
+  [data-listing-restored] [data-grow] {
+    animation: none;
   }
 }
 /* On a phone the buy bar has its own motion and stays still. From md up it arrives with the product's details. */

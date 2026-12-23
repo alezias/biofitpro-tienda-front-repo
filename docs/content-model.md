@@ -296,7 +296,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `sortOptions[].value` | text | Internal value: `popular`, `price-asc` or `price-desc`. Keep as is. | Valor (interno) |
 | `sortOptions[].label` | text | Option text. | Texto |
 | `resultCount` | group | Count above the grid. Has `one` and `many`; `{shown}` and `{total}` are filled in. | Contador |
-| `resultCount.one`, `resultCount.many` | text | Text for exactly one product, and for any other number, e.g. "Mostrando {shown} de {total} producto" and "Mostrando {shown} de {total} productos". | Uno, varios |
+| `resultCount.one`, `resultCount.many` | text | Text for exactly one product, and for any other number, e.g. "{shown} de {total} producto" and "{shown} de {total} productos". | Uno, varios |
 | `loadMoreLabel` | text | Button under the grid that shows the next page of products, e.g. "Ver más productos". | Ver más |
 | `emptyCollection` | text | Shown when the list has no products. | Categoría vacía |
 

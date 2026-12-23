@@ -4,6 +4,10 @@
  * one as it comes in. What is on the first screen is left to the stylesheet, so nothing is drawn twice.
  * Without scripts, or with reduced motion, nothing is held back.
  */
+import { LISTING_RESTORED_ATTRIBUTE } from './listing';
+
+/** A listing the visitor came back to is shown as it was left: its blocks are not held back. */
+const RESTORED_SELECTOR = `[${LISTING_RESTORED_ATTRIBUTE}]`;
 
 /** The blocks that grow: a section's heading, and its grid as one piece. */
 const GROW_SELECTOR = '[data-grow]';
@@ -33,7 +37,9 @@ export function initGrow(root: ParentNode = document): void {
     return;
 
   const below = [...root.querySelectorAll<HTMLElement>(GROW_SELECTOR)].filter(
-    (el) => pageTop(el) - window.scrollY >= window.innerHeight,
+    (el) =>
+      pageTop(el) - window.scrollY >= window.innerHeight &&
+      !el.closest(RESTORED_SELECTOR),
   );
   // The page is on its way to what the address names, such as a question of the FAQ: it has to stay where it is.
   const named = document.getElementById(window.location.hash.slice(1));
