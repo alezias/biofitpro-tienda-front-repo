@@ -407,6 +407,11 @@ describe('initProductOrder: the question before ordering one product', () => {
     quantity,
   });
 
+  const SOLD_OUT: OrderProduct = {
+    ...PRODUCT,
+    variants: PRODUCT.variants.map((v) => ({ ...v, available: false })),
+  };
+
   /** The box with the panel, wired to a cart that holds `cart`. */
   function mountAsk(cart: CartLine[], product: OrderProduct = PRODUCT) {
     const root = mountOrderBox(product);
@@ -501,17 +506,38 @@ describe('initProductOrder: the question before ordering one product', () => {
     ]);
   });
 
-  it.each([
-    ['cannot be added', 'a', true],
-    ['in the cart can still be seen there', 'v-choc', false],
-  ])('a sold-out product %s', (_case, inCart, disabled) => {
-    const { root, press } = mountAsk([line(inCart, 1)], {
-      ...PRODUCT,
-      variants: PRODUCT.variants.map((v) => ({ ...v, available: false })),
-    });
-    press();
+  it('opens WhatsApp when the cart holds only this product in the chosen flavor', () => {
+    const { dialog, press, report } = mountAsk([line('v-choc', 2)]);
+    expect(press()).toBe(true);
+    expect(dialog.open).toBe(false);
+    expect(report.mock.calls.map(([name]) => name)).toEqual(['order_sent']);
+  });
+
+  it('asks when the cart has this product only in another flavor', () => {
+    const { root, dialog, press, report } = mountAsk([line('v-vain', 1)]);
+    expect(press()).toBe(false);
+    expect(dialog.open).toBe(true);
+    expect(el(root, '[data-ask-add-label]').textContent).toBe('Agregar');
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('opens WhatsApp for a sold-out product with other lines in the cart, and counts the order', () => {
+    const { dialog, press, report } = mountAsk([line('a', 1)], SOLD_OUT);
+    expect(press()).toBe(true);
+    expect(dialog.open).toBe(false);
+    expect(report.mock.calls.map(([name]) => name)).toEqual(['order_sent']);
+  });
+
+  it('still offers to see the cart for a sold-out product that is in it with others', () => {
+    const { root, dialog, press } = mountAsk(
+      [line('a', 1), line('v-choc', 1)],
+      SOLD_OUT,
+    );
+    expect(press()).toBe(false);
+    expect(dialog.open).toBe(true);
+    expect(el(root, '[data-ask-add-label]').textContent).toBe('Ver carrito');
     expect(el<HTMLButtonElement>(root, '[data-ask-add] button').disabled).toBe(
-      disabled,
+      false,
     );
   });
 

@@ -1,5 +1,5 @@
 // The product page's compact buy bar on a phone: the labeled bar anywhere above the bottom edge of the screen and
-// one row once it sticks there, and the question its green button asks when the cart already has products. Only what a real browser shows is checked here; the choice of state has its unit
+// one row once it sticks there, and what its green button does when the cart already has products. Only what a real browser shows is checked here; the choice of state has its unit
 // tests (src/lib/ui/buy-bar.test.ts).
 import type { Locator, Page } from '@playwright/test';
 import { addProduct, cartDrawer, expectCartOpen } from './support/cart';
@@ -36,6 +36,12 @@ const orderAlone = (page: Page): Locator =>
 
 const state = (page: Page): Promise<string | null> =>
   bar(page).getAttribute('data-bar-state');
+
+/** Waits until nothing on the page is moving: a press during the bar's change can miss. */
+const still = (page: Page): Promise<unknown> =>
+  page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
 
 /** Scrolls so that the bar's place in the page ends `gap` px above the bottom edge of the screen. */
 const scrollToGap = (page: Page, gap: number): Promise<void> =>
@@ -152,6 +158,10 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await cartDrawer(page)
       .getByRole('button', { name: cartCopy().ariaClose })
       .click();
+    const other = productWithFlavours().variants[1];
+    if (!other) throw new Error('The product needs two flavours');
+    await page.getByRole('button', { name: other.title, exact: true }).click();
+    await still(page);
 
     // The fixture records the request and never sends it.
     await whatsappLink(page).click();
@@ -215,7 +225,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
       );
   });
 
-  test('with products in the cart the green button asks first, and each choice does what it says', async ({
+  test('with something else in the cart the green button asks first, and each choice does what it says', async ({
     page,
     traffic,
   }) => {
@@ -228,6 +238,8 @@ test.describe('the compact buy bar on a phone @mobile', () => {
         .getByRole('button', { name: cartCopy().ariaClose })
         .click();
     await closeCart();
+    await page.getByRole('button', { name: second.title, exact: true }).click();
+    await still(page);
     const panel = page.getByRole('dialog').filter({ hasText: copy.askCancel });
     const choice = (name: string): Locator =>
       panel.getByRole('button', { name, exact: true });
@@ -239,16 +251,15 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
 
-    // Already in the cart: it is only shown.
-    await whatsappLink(page).click();
-    await choice(copy.askViewCart).click();
-    await expectCartOpen(page);
-    await expect(cartDrawer(page).locator('[data-line]')).toHaveCount(1);
-    await closeCart();
-
-    await page.getByRole('button', { name: second.title, exact: true }).click();
     await whatsappLink(page).click();
     await choice(copy.askAdd).click();
+    await expectCartOpen(page);
+    await expect(cartDrawer(page).locator('[data-line]')).toHaveCount(2);
+    await closeCart();
+
+    // Now in the cart with another flavour: it is only shown.
+    await whatsappLink(page).click();
+    await choice(copy.askViewCart).click();
     await expectCartOpen(page);
     await expect(cartDrawer(page).locator('[data-line]')).toHaveCount(2);
     await closeCart();
@@ -313,9 +324,10 @@ test.describe('the compact buy bar on a phone @mobile', () => {
       .getByRole('button', { name: cartCopy().ariaClose })
       .click();
 
-    // Adding to the cart keeps the choice, so the chat asks for the same two.
+    // Adding to the cart keeps the choice, and with only this in the cart the chat opens with no question,
+    // for the same two.
     await whatsappLink(page).click();
-    await orderAlone(page).click();
+    await expect(page.locator('[data-order-ask]')).toBeHidden();
     await expect.poll(() => traffic.whatsapp).toHaveLength(1);
     const message = new URL(traffic.whatsapp[0] ?? '').searchParams.get('text');
     expect(message).toContain(
@@ -336,9 +348,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await page.goto(PRODUCT_URL);
     await expect.poll(() => state(page)).toBe('stuck');
     // Read once the bar has stopped moving.
-    await page.evaluate(() =>
-      Promise.all(document.getAnimations().map((a) => a.finished)),
-    );
+    await still(page);
 
     await tapLeftEdge(page, addButton(page));
     await expectCartOpen(page);
@@ -348,7 +358,6 @@ test.describe('the compact buy bar on a phone @mobile', () => {
 
     // The fixture records the request and never sends it.
     await tapLeftEdge(page, whatsappLink(page));
-    await orderAlone(page).click();
     await expect.poll(() => traffic.whatsapp).toHaveLength(1);
     expect(new URL(traffic.whatsapp[0] ?? '').host).toBe('wa.me');
   });

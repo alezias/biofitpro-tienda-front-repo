@@ -5,8 +5,10 @@
  * add button carries the current line as data-cart-line with data-quick-add; the cart's click handler
  * adds that line and opens the drawer. Lines and messages both come from productCartLine. The box also
  * reports the page view of the product and the WhatsApp order of the order link to the analytics layer.
- * With products in the cart the order link first opens a panel (OrderAsk.astro): add the product to the
- * cart, order it alone, or cancel. An order is reported only when a link opens WhatsApp.
+ * With other products or another flavor in the cart the order link first opens a panel (OrderAsk.astro):
+ * add the product to the cart (or see the cart, when it is already there), order it alone, or cancel. A
+ * sold-out product that is not in the cart goes straight to WhatsApp. An order is reported only when a
+ * link opens WhatsApp.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  */
 
@@ -127,7 +129,6 @@ export function initProductOrder(
       askAddLabel.textContent =
         (listed ? askAddLabel.dataset.view : askAddLabel.dataset.add) ?? '';
     }
-    if (askAdd) askAdd.disabled = !listed && !selected.available;
     if (askLink) askLink.href = whatsappCheckoutUrl([currentLine()], whatsapp);
     dialog.showModal();
   };
@@ -150,8 +151,12 @@ export function initProductOrder(
   });
 
   orderLink?.addEventListener('click', (event) => {
-    const count = readCart().reduce((sum, line) => sum + line.quantity, 0);
-    if (ask && count > 0) {
+    const cart = readCart();
+    // The question reminds that the cart holds something else. A sold-out product that is not in the cart
+    // is not asked about: there is nothing to add and nothing of it to see.
+    const holdsOther = cart.some((line) => line.variantId !== selected.id);
+    if (ask && holdsOther && (selected.available || inCart())) {
+      const count = cart.reduce((sum, line) => sum + line.quantity, 0);
       event.preventDefault();
       openAsk(ask, count);
       return;

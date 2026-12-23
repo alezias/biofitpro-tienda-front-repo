@@ -181,6 +181,12 @@ for (const { device, viewport, axis } of [
     await addProduct(page, product, variant, 0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#cart-drawer')).toBeHidden();
+    // The question is asked only when the cart holds something else, so another flavour is chosen.
+    const other = product.variants.find(
+      (each) => each.available && each.id !== variant.id,
+    );
+    if (!other) throw new Error('The product needs two flavours to buy');
+    await page.getByRole('button', { name: other.title, exact: true }).click();
     const question = { panel: '[data-ask-panel]', moves: 'transform' } as const;
 
     const opening = await readSlide(page, {
