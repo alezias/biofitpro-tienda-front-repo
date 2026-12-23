@@ -49,7 +49,8 @@ export async function addProduct(
       );
   for (let i = 0; i < more; i += 1)
     await page.getByRole('button', { name: copy.quantityIncrease }).click();
-  await page.getByRole('button', { name: copy.addToCart }).click();
+  // By its place, not its name: stuck with more than one, the button says how many it adds.
+  await page.locator('[data-add-to-cart] button').click();
   await expectCartOpen(page);
 }
 
