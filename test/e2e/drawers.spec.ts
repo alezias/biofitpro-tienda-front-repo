@@ -1,6 +1,6 @@
 // The cart drawer and the navigation drawer: Escape closes, focus goes back to the button that opened it, and a
 // closed drawer is inert, so Tab and screen readers cannot reach it.
-import { cartButton, cartDrawer, expectCartOpen } from './support/cart';
+import { cartButton, expectCartOpen } from './support/cart';
 import { headerCopy, navDrawerCopy } from './support/content';
 import { expect, test } from './support/fixtures';
 
@@ -15,7 +15,8 @@ test('the cart drawer: Escape closes it, focus returns to the cart button, the c
   page,
 }) => {
   await page.goto('/');
-  const drawer = cartDrawer(page);
+  // By its id: the closed cart is hidden, and a hidden dialog has no role to be found by.
+  const drawer = page.locator('#cart-drawer');
   await expect(drawer).toHaveAttribute('inert', '');
 
   await cartButton(page).click();
@@ -74,4 +75,18 @@ test.describe('on a phone', () => {
     await expect(menu).toBeFocused();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   });
+});
+
+test('the closed cart is not shown while the window changes width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const cart = page.locator('#cart-drawer');
+  await expect(cart).toBeHidden();
+  // Read at once: the move from below to the side would still be under way.
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 664 });
+    expect(await cart.isVisible()).toBe(false);
+  }
 });
