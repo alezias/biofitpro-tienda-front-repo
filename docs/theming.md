@@ -31,6 +31,8 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 
 The BioFitPro look comes from the owner's design system. The `@theme` and `.dark` blocks of `theme.css` hold the same values in a different format. `base.css` adds one rule: `.dark img` dims images slightly.
 
+**Product and combo names are never italic.** On a card, a list or the cart they are Manrope Bold, at a size that suits the place. On the product page the title is Fraunces SemiBold, upright. Italic Fraunces is for the headings of pages and sections. This replaces the design system's italic for combo names and the product page title.
+
 ### Colors for one state
 
 - `--color-on-highlight`: the ink on the `--color-highlight` fill of the header's cart button (`Header.astro`). It stays dark in both themes, because `text-ink` turns light in dark mode.
@@ -80,9 +82,8 @@ The headings and prices keep their own sizes, because their steps are larger tha
 | `--text-price-sm` | 16 px | The compare-at price on the product page and the prices in the search |
 | `--text-price-phone`, `--text-price-lg-phone` | 18, 30 px | The prices on phones (`Price.astro`) |
 | `--text-price-detail`, `--text-price-total` | 28.5, 20 px | The price in the product page's detail, and the cart total |
+| `--text-combo-title` | 22 px | The name on a combo card on the home page |
 | `--text-cart-empty` | 20 px | The title of an empty cart, kept apart from the five sizes |
-
-The combo names on the home page take `text-h3` (26 px, from 24 px before), so they are the one heading that moved.
 
 ## Shared pieces
 

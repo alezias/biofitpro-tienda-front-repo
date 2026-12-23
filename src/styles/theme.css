@@ -245,6 +245,8 @@
   --text-h2-small: 28px;
   --text-product-title: clamp(32px, 4.5vw, 48px);
   --text-product-title-lg: 40px;
+  /* The name on a combo card: larger than a product card's, in the same interface font. */
+  --text-combo-title: 22px;
   --text-brand: 32px;
   --text-numeral: 44px;
   /* Prices. The desktop sizes of the price component are --text-price and --text-price-lg. */
