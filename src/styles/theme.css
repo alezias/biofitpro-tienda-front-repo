@@ -134,6 +134,8 @@
   --color-plinth: #eef2e6;
   --color-plinth-deep: #dfe8d3;
   --color-surface-inverse: #1e3318;
+  /* The shade over the page behind the open cart, menu and order question. Always darkens. */
+  --color-scrim: #1c241966;
   --color-ink: #1c2419;
   --color-ink-muted: #5b6656;
   --color-on-inverse: #ffffff;
@@ -270,6 +272,7 @@
   --color-plinth: #263323;
   --color-plinth-deep: #2e3d2a;
   --color-surface-inverse: #0c120b;
+  --color-scrim: #000000a6;
   --color-ink: #eef2e8;
   --color-ink-muted: #a9b5a2;
   --color-on-inverse: #eef2e8;
