@@ -60,9 +60,9 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     phone: t(phoneSchema, {
       es: [
         'Teléfono de la tienda (solo dígitos, con código de país)',
-        'Teléfono del negocio: solo dígitos, con el código de país primero, de 8 a 15 dígitos. Se muestra en la tarjeta de teléfono del contacto y en los datos para buscadores. También recibe los pedidos por WhatsApp, salvo que los ajustes de WhatsApp indiquen otro número.',
+        'Teléfono del negocio: solo dígitos, con el código de país primero (593…, no 09…), de 8 a 15 dígitos. Se muestra en la tarjeta de teléfono del contacto y en los datos para buscadores. También recibe los pedidos por WhatsApp, salvo que los ajustes de WhatsApp indiquen otro número.',
       ],
-      en: 'The business phone: digits only, country code first, 8 to 15 digits. Shown on the contact phone card and in the structured data for search engines. Also receives the WhatsApp orders, unless the WhatsApp settings name another number.',
+      en: 'The business phone: digits only, country code first (593…, not 09…), 8 to 15 digits. Shown on the contact phone card and in the structured data for search engines. Also receives the WhatsApp orders, unless the WhatsApp settings name another number.',
     }),
     address: text({
       es: [

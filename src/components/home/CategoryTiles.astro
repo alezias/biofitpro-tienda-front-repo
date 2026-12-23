@@ -18,25 +18,25 @@ const { counts } = await getSettings('product-card');
 
 const TILE: Record<Accent, string> = {
   default: 'border-line bg-surface-raised hover:border-primary hover:bg-primary-tint-strong',
-  kids: 'border-transparent bg-cat-kids-soft hover:bg-primary-tint-strong',
-  fem: 'border-transparent bg-cat-fem-soft hover:bg-primary-tint-strong',
-  masc: 'border-transparent bg-cat-masc-soft hover:bg-primary-tint-strong',
+  'accent-1': 'border-transparent bg-cat-accent-1-soft hover:bg-primary-tint-strong',
+  'accent-2': 'border-transparent bg-cat-accent-2-soft hover:bg-primary-tint-strong',
+  'accent-3': 'border-transparent bg-cat-accent-3-soft hover:bg-primary-tint-strong',
 };
 
 // On hover the tile takes the tint, so the primary-soft disc turns white to stay visible; the accent discs are white already.
 const ICON_BOX: Record<Accent, string> = {
   default: 'bg-primary-soft text-primary group-hover:bg-surface-raised',
-  kids: 'bg-surface-raised text-cat-kids',
-  fem: 'bg-surface-raised text-cat-fem',
-  masc: 'bg-surface-raised text-cat-masc',
+  'accent-1': 'bg-surface-raised text-cat-accent-1',
+  'accent-2': 'bg-surface-raised text-cat-accent-2',
+  'accent-3': 'bg-surface-raised text-cat-accent-3',
 };
 
 // Muted ink falls under 4.5:1 on the pink and blue tile grounds and on the hover tint, so those tiles use full ink for the count.
 const COUNT: Record<Accent, string> = {
   default: 'text-ink-muted group-hover:text-ink',
-  kids: 'text-ink',
-  fem: 'text-ink',
-  masc: 'text-ink',
+  'accent-1': 'text-ink',
+  'accent-2': 'text-ink',
+  'accent-3': 'text-ink',
 };
 ---
 

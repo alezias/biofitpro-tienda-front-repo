@@ -57,7 +57,7 @@ export interface Collection {
   title: string;
   description: string;
   image?: ProductImage;
-  accent?: 'default' | 'kids' | 'fem' | 'masc';
+  accent?: 'default' | 'accent-1' | 'accent-2' | 'accent-3';
   icon?: IconName;
   order?: number;
 }
