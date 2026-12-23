@@ -2,14 +2,17 @@
 /* Docs are prose for people: a class name written in them must not add CSS. */
 @source not "../../docs";
 
-/* Fraunces (48pt, SuperSoft) is self-hosted: copy the four files from the
-   fonts/ folder next to this file into the Astro project's public/fonts/. */
+/* Fraunces (48pt, SuperSoft) is self-hosted in public/fonts/, reduced to the Latin range Manrope uses
+   (below), with kerning and ligatures kept. Its licence is public/fonts/OFL.txt. */
 @font-face {
   font-family: "Fraunces";
   src: url("/fonts/Fraunces-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Fraunces";
@@ -17,6 +20,9 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Fraunces";
@@ -24,6 +30,9 @@
   font-weight: 500;
   font-style: italic;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Fraunces";
@@ -31,6 +40,74 @@
   font-weight: 600;
   font-style: italic;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Stand-ins for Fraunces while it loads, one per serif a visitor's browser may have: Georgia (Windows,
+   macOS, iOS), Times New Roman, and Noto Serif (Android's serif). Each is scaled to Fraunces' width, so a
+   headline keeps its line breaks when Fraunces arrives. Its ascent and descent overrides are the Fraunces
+   values divided by size-adjust, since the browser multiplies the overrides by it. Checked in Chromium. */
+@font-face {
+  font-family: "Fraunces Fallback Georgia";
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  font-style: italic;
+  font-weight: 500;
+  size-adjust: 96.94%;
+  ascent-override: 100.89%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Georgia";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 91.22%;
+  ascent-override: 107.21%;
+  descent-override: 27.95%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Times";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  font-style: italic;
+  font-weight: 500;
+  size-adjust: 108.4%;
+  ascent-override: 90.22%;
+  descent-override: 23.52%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Times";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 108.1%;
+  ascent-override: 90.47%;
+  descent-override: 23.59%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Noto";
+  src: local("Noto Serif Italic"), local("NotoSerif-Italic");
+  font-style: italic;
+  font-weight: 500;
+  size-adjust: 94.25%;
+  ascent-override: 103.77%;
+  descent-override: 27.06%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Noto";
+  src: local("Noto Serif Bold"), local("NotoSerif-Bold");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 93.44%;
+  ascent-override: 104.67%;
+  descent-override: 27.29%;
+  line-gap-override: 0%;
 }
 
 /* Manrope (the body face) is self-hosted: the Latin subset of the variable font, weights 400 to 800.
@@ -91,7 +168,9 @@
   --color-cat-masc: #364292;
   --color-cat-masc-soft: #b7c2ef;
 
-  --font-heading: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-heading:
+    "Fraunces", "Fraunces Fallback Georgia", "Fraunces Fallback Times",
+    "Fraunces Fallback Noto", Georgia, "Times New Roman", serif;
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-heading);
   --font-sans: var(--font-body);

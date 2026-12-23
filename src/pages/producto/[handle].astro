@@ -45,6 +45,7 @@ const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
   ogImage={product.images[0]?.src}
   ogImageAlt={product.images[0]?.alt}
 >
+  <link slot="head" rel="preload" href="/fonts/Fraunces-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
   <script
     slot="head"
     is:inline
