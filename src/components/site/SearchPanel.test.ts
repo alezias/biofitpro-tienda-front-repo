@@ -101,6 +101,7 @@ describe('SearchPanel', () => {
     'data-search-empty',
     'data-search-list',
     'data-search-count',
+    'data-search-view-top',
     'data-search-view-all',
     'data-search-option',
   ])('has the %s part the script looks for, once', async (hook) => {

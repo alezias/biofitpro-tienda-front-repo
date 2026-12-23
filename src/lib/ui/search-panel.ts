@@ -402,6 +402,7 @@ const HOOKS = {
   list: '[data-search-list]',
   count: '[data-search-count]',
   viewAll: '[data-search-view-all]',
+  viewTop: '[data-search-view-top]',
   template: '[data-search-option]',
   popover: '[data-search-popover]',
 } as const;
@@ -534,6 +535,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
   const list = part<HTMLElement>(root, HOOKS.list);
   const count = part<HTMLElement>(root, HOOKS.count);
   const viewAll = part<HTMLAnchorElement>(root, HOOKS.viewAll);
+  const viewTop = part<HTMLAnchorElement>(root, HOOKS.viewTop);
   const template = part<HTMLTemplateElement>(root, HOOKS.template);
   const load = sharedIndexLoader(
     options.indexUrl ?? routes.searchIndex(),
@@ -604,9 +606,12 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     );
     if (view.kind === 'results') {
       count.textContent = resultCountText(view.total, copy);
+      const moreHref = searchResultsUrl(input.value);
+      viewTop.hidden = !hasMoreResults(view);
+      viewTop.setAttribute('href', moreHref);
       viewAll.hidden = !hasMoreResults(view);
       viewAll.textContent = viewAllText(view.total, copy);
-      viewAll.setAttribute('href', searchResultsUrl(input.value));
+      viewAll.setAttribute('href', moreHref);
     }
     setActive(-1);
   };
@@ -733,14 +738,16 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     },
     { signal },
   );
-  viewAll.addEventListener('click', chooseAll, { signal });
-  viewAll.addEventListener(
-    'auxclick',
-    (event) => {
-      if (event.button === 1) chooseAll();
-    },
-    { signal },
-  );
+  for (const link of [viewAll, viewTop]) {
+    link.addEventListener('click', chooseAll, { signal });
+    link.addEventListener(
+      'auxclick',
+      (event) => {
+        if (event.button === 1) chooseAll();
+      },
+      { signal },
+    );
+  }
 
   clear.addEventListener(
     'click',

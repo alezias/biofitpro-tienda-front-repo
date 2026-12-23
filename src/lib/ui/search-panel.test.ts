@@ -545,6 +545,7 @@ const PANEL_HTML = `
   <p data-search-empty hidden></p>
   <div data-search-results hidden>
     <p data-search-count></p>
+    <a data-search-view-top href="/tienda/" hidden>Ver todos</a>
     <ul role="listbox" data-search-list></ul>
     <a data-search-view-all href="/tienda/" hidden>Ver todos</a>
   </div>
@@ -944,6 +945,29 @@ describe('initSearchPanel: typing', () => {
     expect(m.titles()).toHaveLength(6);
     expect(m.q<HTMLElement>('[data-search-view-all]').hidden).toBe(true);
     m.type('whey 1');
+    expect(m.q<HTMLElement>('[data-search-view-all]').hidden).toBe(true);
+  });
+
+  it('links "ver todos" at the top, beside the count and above the list, to the same page as the one at the end', async () => {
+    const m = mount();
+    m.api.open();
+    await settle();
+    m.type(' whey ');
+    const top = m.q<HTMLAnchorElement>('[data-search-view-top]');
+    expect(top.hidden).toBe(false);
+    expect(top.textContent).toBe('Ver todos');
+    expect(top.getAttribute('href')).toBe('/buscar/?q=whey');
+    expect(top.compareDocumentPosition(m.q('[data-search-list]'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('hides the link at the top with the one at the end when every match is shown', async () => {
+    const m = mount(wheys(6));
+    m.api.open();
+    await settle();
+    m.type('whey');
+    expect(m.q<HTMLElement>('[data-search-view-top]').hidden).toBe(true);
     expect(m.q<HTMLElement>('[data-search-view-all]').hidden).toBe(true);
   });
 

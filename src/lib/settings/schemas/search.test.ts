@@ -23,6 +23,7 @@ const makeSearch = (): Settings<'search'> => ({
   emptyText: 'No encontramos resultados para «{q}». Prueba con otra palabra.',
   resultCount: { one: '{n} resultado', many: '{n} resultados' },
   viewAllBaseLabel: 'Ver todos los resultados',
+  viewAllTopLabel: 'Ver todos',
   viewAllLabel: 'Ver todos los resultados ({n})',
   minCharsHint: 'Escribe al menos {min} letras',
 });
@@ -36,14 +37,26 @@ describe('searchSchema', () => {
     expect(searchSchema().parse(makeSearch())).toEqual(makeSearch());
   });
 
-  it('refuses a file that lacks any one of its keys', () => {
+  it('refuses a file that lacks any one of its keys, except the optional top link label', () => {
     const data = makeSearch();
     const accepted = Object.keys(data).filter((key) => {
       const file: Record<string, unknown> = { ...data };
       delete file[key];
       return searchSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual([]);
+    expect(accepted).toEqual(['viewAllTopLabel']);
+  });
+
+  it('accepts a file without the top link label, from a content cache made before it', () => {
+    const { viewAllTopLabel: _omitted, ...older } = makeSearch();
+    expect(searchSchema().parse(older).viewAllTopLabel).toBeUndefined();
+  });
+
+  it('refuses an empty top link label, which would leave the link without text', () => {
+    expect(
+      searchSchema().safeParse({ ...makeSearch(), viewAllTopLabel: '  ' })
+        .success,
+    ).toBe(false);
   });
 
   it('refuses an empty message for no results', () => {
