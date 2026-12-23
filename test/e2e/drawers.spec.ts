@@ -1,5 +1,6 @@
 // The cart drawer and the navigation drawer: Escape closes, focus goes back to the button that opened it, and a
 // closed drawer is inert, so Tab and screen readers cannot reach it.
+import type { Page } from '@playwright/test';
 import { cartButton, expectCartOpen } from './support/cart';
 import { headerCopy, navDrawerCopy } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -91,15 +92,61 @@ test('the closed cart is not shown while the window changes width', async ({
   }
 });
 
-test('the cart panel slides: its transition covers translate', async ({
-  page,
-}) => {
-  await page.goto('/');
-  // The panel moves with the `translate` property. A transition list without it moves the panel at once, with no slide.
-  const transition = await page
-    .locator('#cart-drawer')
-    .evaluate((panel) => getComputedStyle(panel).transitionProperty);
-  expect(transition.split(',').map((name) => name.trim())).toContain(
-    'translate',
-  );
-});
+/**
+ * Clicks an element that opens or closes the cart and reads the panel half way through its slide. The slide is
+ * stopped at its middle, so the result does not depend on the speed of the machine. A panel that jumps has no slide:
+ * `middle` is then null.
+ */
+function halfwaySlide(page: Page, clicked: string) {
+  return page.evaluate((selector) => {
+    const panel = document.querySelector<HTMLElement>('#cart-drawer');
+    const target = document.querySelector<HTMLElement>(selector);
+    if (!panel || !target) throw new Error('The cart is not on the page');
+    const place = () => {
+      const { x, y } = panel.getBoundingClientRect();
+      return { x, y };
+    };
+    const start = place();
+    target.click();
+    const slide = panel
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSTransition &&
+          animation.transitionProperty === 'translate',
+      );
+    if (!slide) return { start, middle: null, shown: false, end: place() };
+    slide.pause();
+    slide.currentTime = Number(slide.effect?.getComputedTiming().duration) / 2;
+    const middle = place();
+    const shown = getComputedStyle(panel).visibility === 'visible';
+    slide.finish();
+    return { start, middle, shown, end: place() };
+  }, clicked);
+}
+
+for (const { device, viewport, axis } of [
+  { device: 'phone', viewport: { width: 390, height: 664 }, axis: 'y' },
+  { device: 'computer', viewport: { width: 1280, height: 800 }, axis: 'x' },
+] as const) {
+  test(`the cart slides in and out on a ${device}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('#cart-drawer')).toHaveAttribute('inert', '');
+
+    const opening = await halfwaySlide(page, '#cart-button');
+    expect(opening.middle, 'the cart opens with no slide').not.toBeNull();
+    expect(opening.shown).toBe(true);
+    expect(opening.middle?.[axis]).toBeLessThan(opening.start[axis]);
+    expect(opening.middle?.[axis]).toBeGreaterThan(opening.end[axis]);
+    await expectCartOpen(page);
+
+    const closing = await halfwaySlide(page, '#cart-backdrop');
+    expect(closing.middle, 'the cart closes with no slide').not.toBeNull();
+    // Hidden too early, the panel would vanish instead of sliding out.
+    expect(closing.shown).toBe(true);
+    expect(closing.middle?.[axis]).toBeGreaterThan(closing.start[axis]);
+    expect(closing.middle?.[axis]).toBeLessThan(closing.end[axis]);
+    await expect(page.locator('#cart-drawer')).toBeHidden();
+  });
+}
