@@ -32,7 +32,7 @@ const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em
         {search.popular.map((term) => (
           <li>
             {terms === 'links' ? (
-              <a href={routes.search(term)} class={CHIP}>
+              <a href={routes.search(term)} class={CHIP} data-press="chip">
                 {term}
               </a>
             ) : (
@@ -53,7 +53,7 @@ const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em
       <ul class="flex flex-wrap gap-2">
         {categories.map((category) => (
           <li>
-            <a href={routes.category(category.handle)} class={CHIP}>
+            <a href={routes.category(category.handle)} class={CHIP} data-press="chip">
               {category.title}
             </a>
           </li>

@@ -17,8 +17,10 @@ const values = await getStoreValues();
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
-  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
-  <ol class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0">
+  <div data-grow>
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+  </div>
+  <ol data-grow class="mt-10 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0">
     {
       copy.steps.map((step) => (
         <li class="flex flex-col gap-2 lg:px-6 lg:first:pl-0 lg:last:pr-0">
@@ -29,7 +31,7 @@ const values = await getStoreValues();
       ))
     }
   </ol>
-  <div class="mt-10">
+  <div data-grow class="mt-10 w-fit">
     <Button variant="primary" href={routes.shop()}>
       {copy.button.label}
       <Icon name="arrow" size={18} />

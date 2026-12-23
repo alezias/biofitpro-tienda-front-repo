@@ -23,18 +23,18 @@ const askHref = whatsappPhone(whatsapp.phone)
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-    <div class="flex flex-col items-start gap-8">
+    <div data-grow class="flex flex-col items-start gap-8">
       <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={fillStore(copy.lead, values)} />
       <Button variant="secondary" icon="whatsapp" href={askHref} disabled={!askHref}>
         {copy.askLabel}
       </Button>
     </div>
-    <ul class="divide-y divide-line border-y border-line">
+    <ul data-grow class="divide-y divide-line border-y border-line">
       {
         copy.items.map((item, index) => (
           <li>
             <details id={item.anchor} class="faq-details group scroll-mt-24" open={index === 0}>
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-[17px] font-bold leading-6 text-ink focus-visible:outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden">
+              <summary data-press="row" class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-[17px] font-bold leading-6 text-ink focus-visible:outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <span class="faq-plus inline-flex shrink-0 text-primary">
                   <Icon name="plus" size={20} />

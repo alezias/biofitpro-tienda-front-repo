@@ -46,9 +46,11 @@ const orderJson = JSON.stringify(order);
 // short row with an icon-only WhatsApp button while it is stuck to the bottom of the screen, and the labeled
 // layout in the bar's own place in the page; src/lib/ui/buy-bar.ts says which and the "buy bar" rules in
 // global.css animate between them. Its classes are the labeled bar's, so without scripts it is the labeled bar; its
-// background is a part of its own (data-bar-backdrop) so that it can shrink to the compact row, and each
-// button's color is a part inside it (data-bar-fill) that slides to narrow the button. Desktop draws the same row of
-// labeled buttons either way.
+// background is a part of its own (data-bar-backdrop) so that it can shrink to the compact row. Each compact button
+// has a tap layer (data-bar-fill, with no background of its own) that the sliding moves, and a press part
+// (data-bar-press) that holds the drawn fill (data-bar-fill) and the label or icon. The button keeps its full size under a press, so the
+// tap layer stays under the pointer; the press part shrinks instead. Desktop draws the same row of labeled buttons
+// either way.
 const compact = copy.mobileBar === 'compact';
 const BAR =
   'mt-4 flex flex-wrap items-center gap-3 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:page-bleed max-md:gap-x-2 max-md:gap-y-1.5 max-md:pb-[max(6px,env(safe-area-inset-bottom))] max-md:pt-1.5 md:mt-5';
@@ -59,26 +61,28 @@ const CHIP =
 ---
 
 <div data-product-order data-product={orderJson} class="max-md:contents">
-  {product.brand && (
-    <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
-  )}
-  <h1 class="mt-1 md:mt-2 font-display text-[clamp(32px,4.5vw,48px)] font-bold leading-tight tracking-tight text-ink md:text-[40px] md:leading-[46px]">{product.title}</h1>
-
-  <div class="mt-2 md:mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-    {product.compareAtPrice && (
-      <s class="text-[16px] text-ink-muted">{formatMoney(product.compareAtPrice.amount, product.compareAtPrice.currency)}</s>
+  <div data-grow>
+    {product.brand && (
+      <p class="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted">{product.brand}</p>
     )}
-    <span data-product-price class="font-body text-[28.5px] font-extrabold leading-10 tracking-[-0.01em] tabular-nums text-ink md:text-[36px]">
-      {formatMoney(selected.price.amount, selected.price.currency)}
-    </span>
-    {facts && <span class="text-[14px] font-medium text-ink-muted">{facts}</span>}
+    <h1 class="mt-1 md:mt-2 font-display text-[clamp(32px,4.5vw,48px)] font-bold leading-tight tracking-tight text-ink md:text-[40px] md:leading-[46px]">{product.title}</h1>
+
+    <div class="mt-2 md:mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      {product.compareAtPrice && (
+        <s class="text-[16px] text-ink-muted">{formatMoney(product.compareAtPrice.amount, product.compareAtPrice.currency)}</s>
+      )}
+      <span data-product-price class="font-body text-[28.5px] font-extrabold leading-10 tracking-[-0.01em] tabular-nums text-ink md:text-[36px]">
+        {formatMoney(selected.price.amount, selected.price.currency)}
+      </span>
+      {facts && <span class="text-[14px] font-medium text-ink-muted">{facts}</span>}
+    </div>
+    {singleTitle && <p class="mt-2 text-[15px] font-medium text-ink">{singleTitle}</p>}
+    {product.promo && <Price value={product.promo} promo class="mt-3" />}
   </div>
-  {singleTitle && <p class="mt-2 text-[15px] font-medium text-ink">{singleTitle}</p>}
-  {product.promo && <Price value={product.promo} promo class="mt-3" />}
 
   {
     hasChoice && (
-      <fieldset class="mt-4 md:mt-5 min-w-0 border-0 p-0">
+      <fieldset data-grow class="mt-4 md:mt-5 min-w-0 border-0 p-0">
         <legend class="text-[15px] font-semibold text-ink">
           {legend} · <span data-variant-current>{selected.title}</span>
         </legend>
@@ -102,7 +106,7 @@ const CHIP =
 
   {
     listed.length > 0 && (
-      <div class="mt-4 md:mt-5">
+      <div data-grow class="mt-4 md:mt-5">
         <h2 class:list={[product.isCombo ? 'text-[15px] font-semibold text-ink' : 'sr-only']}>
           {product.isCombo ? copy.includesTitle : copy.benefitsTitle}
         </h2>
@@ -126,20 +130,32 @@ const CHIP =
         class:list={['md:h-14', compact && 'max-md:[&_output]:min-w-6']}
       />
     </div>
-    <div data-add-to-cart data-quick-add data-cart-line={addLineJson} class="min-w-0 flex-1 md:min-w-[180px]">
+    <div data-add-to-cart data-quick-add data-cart-line={addLineJson} class:list={['min-w-0 flex-1 md:min-w-[180px]', compact && 'max-md:flex']}>
       <Button type="button" size="md" block class:list={['max-md:px-2 md:h-14 md:text-base md:leading-6', compact && 'group relative max-md:overflow-hidden max-md:border-0 max-md:bg-transparent max-md:hover:bg-transparent max-[359px]:whitespace-normal max-[359px]:text-[13px] max-[359px]:leading-4']} disabled={!selected.available}>
-        {compact && <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill bg-primary transition-colors group-hover:bg-primary-hover md:hidden" />}
-        {compact ? <span data-bar-add-label class="relative inline-block max-[359px]:max-w-[calc(100%-(var(--spacing)*14))]">{copy.addToCart}</span> : copy.addToCart}
+        {compact && <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill md:hidden" />}
+        {
+          compact ? (
+            <span data-bar-press class="max-md:absolute max-md:inset-0 max-md:flex max-md:items-center max-md:justify-center max-md:overflow-hidden max-md:rounded-pill max-md:px-2 md:contents">
+              <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill bg-primary transition-colors group-hover:bg-primary-hover md:hidden" />
+              <span data-bar-add-label class="relative inline-block max-[359px]:max-w-[calc(100%-(var(--spacing)*14))]">{copy.addToCart}</span>
+            </span>
+          ) : (
+            copy.addToCart
+          )
+        }
       </Button>
     </div>
     <div data-order-whatsapp class:list={[compact ? 'flex w-full' : 'w-full']}>
       {
         compact ? (
           <Button variant="whatsapp" size="lg" block class="relative max-md:h-12 max-md:overflow-hidden max-md:border-0 max-md:bg-transparent max-md:px-0" href={orderHref} ariaLabel={copy.orderWhatsapp}>
-            <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill bg-whatsapp md:hidden"></span>
-            <span data-bar-glyph class="relative inline-flex items-center gap-1.5">
-              <Icon name="whatsapp" size={22} />
-              <span data-bar-label>{copy.orderWhatsapp}</span>
+            <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill md:hidden"></span>
+            <span data-bar-press class="max-md:absolute max-md:inset-0 max-md:flex max-md:items-center max-md:justify-center max-md:overflow-hidden max-md:rounded-pill md:contents">
+              <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill bg-whatsapp md:hidden"></span>
+              <span data-bar-glyph class="relative inline-flex items-center gap-1.5">
+                <Icon name="whatsapp" size={22} />
+                <span data-bar-label>{copy.orderWhatsapp}</span>
+              </span>
             </span>
           </Button>
         ) : (

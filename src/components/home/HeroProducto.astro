@@ -31,7 +31,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
 
 <section id={copy.anchor} class="page-container scroll-mt-24 pt-6 md:pt-8 max-md:-mb-7">
   <div class="grid gap-6 overflow-hidden rounded-[28px] bg-surface-sage px-6 pb-7 pt-9 md:grid-cols-[1.05fr_1fr] md:items-center md:rounded-[40px] md:px-16 md:py-[72px]">
-    <div class="flex flex-col gap-7">
+    <div data-grow="1" class="flex flex-col gap-7">
       <SectionHeading
         level="h1"
         eyebrow={copy.eyebrow}
@@ -58,7 +58,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       </ul>
     </div>
 
-    <div class="relative h-[390px] md:h-[480px]">
+    <div data-grow class="relative h-[390px] md:h-[480px]">
       <div
         aria-hidden="true"
         class="absolute left-1/2 top-2.5 size-[300px] -translate-x-1/2 rounded-full bg-plinth md:left-auto md:right-4 md:top-4 md:size-[448px] md:translate-x-0"
@@ -88,6 +88,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       {
         product && (
           <a
+            data-press="card"
             href={routes.product(product.handle)}
             class="absolute inset-x-0 bottom-0 z-[4] flex items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus md:inset-x-auto md:bottom-2 md:left-0 md:w-[360px] md:p-3 md:pr-4"
           >

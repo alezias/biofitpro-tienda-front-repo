@@ -57,7 +57,7 @@ const chips: { label: string; href: string; state: ActiveChip }[] = [
       chips.map((chip) => {
         const on = isActive(chip.state);
         return (
-          <a href={chip.href} data-astro-prefetch="hover" aria-current={on ? 'page' : undefined} class:list={[CHIP, on ? ON : OFF]}>
+          <a href={chip.href} data-press="chip" data-astro-prefetch="hover" aria-current={on ? 'page' : undefined} class:list={[CHIP, on ? ON : OFF]}>
             {chip.label}
             {on && <span class="font-medium opacity-90">{count}</span>}
           </a>

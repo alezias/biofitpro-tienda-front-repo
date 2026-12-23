@@ -67,7 +67,7 @@ const CARD_PHOTO_SIZES =
 const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]';
 ---
 
-<article data-handle={product.handle} class="@container group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[[data-card-link]:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1">
+<article data-press="card" data-handle={product.handle} class="@container group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[[data-card-link]:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1">
   <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
     <span aria-hidden="true" class="absolute bottom-[8%] left-1/2 h-[6%] w-[56%] -translate-x-1/2 rounded-[50%] bg-plinth-deep opacity-70"></span>
     {
@@ -113,7 +113,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
       <Price value={usd(product.price.amount)} fromLabel={priceIsFrom(product) ? T.fromLabel : undefined} />
       {
         opensProduct ? (
-          <a href={routes.product(product.handle)} aria-label={fill(T.ariaChoose, { title: product.title })} class={CHOOSE_CLASS}>
+          <a href={routes.product(product.handle)} aria-label={fill(T.ariaChoose, { title: product.title })} data-press="chip" class={CHOOSE_CLASS}>
             <span class="@[16rem]:hidden">{T.chooseShortLabel}</span>
             <span class="hidden @[16rem]:inline">{chooseText}</span>
             <Icon name="arrow" size={16} strokeWidth={2.2} />

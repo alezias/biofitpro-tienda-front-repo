@@ -168,10 +168,10 @@ describe('ProductInfo mobile bar style', () => {
     expect(link?.className).toContain('max-md:overflow-hidden');
     expect(link?.className).toContain('relative');
     expect(link?.className).not.toContain('max-md:size-12');
-    // Each button's color is a part inside it, which slides to narrow the button on a phone.
+    // Each button has a tap layer and a color, both data-bar-fill, and the sliding moves both.
     expect(
       doc.querySelectorAll('[data-product-bar] [data-bar-fill]'),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
     const glyph = link?.querySelector('[data-bar-glyph]');
     expect(glyph?.querySelector('svg')).not.toBeNull();
     expect(glyph?.querySelector('[data-bar-label]')?.textContent).toBe(
@@ -180,6 +180,25 @@ describe('ProductInfo mobile bar style', () => {
     expect(
       doc.querySelector('[data-order-whatsapp]')?.className.split(' '),
     ).toEqual(expect.arrayContaining(['flex', 'w-full']));
+  });
+});
+
+describe('ProductInfo compact press parts', () => {
+  it('keeps the tap layer outside the press part, which holds the color and the label or icon', async () => {
+    const doc = await renderInfo('compact');
+    const buttons = [
+      doc.querySelector('[data-add-to-cart] button'),
+      doc.querySelector('[data-order-whatsapp] a'),
+    ];
+    for (const button of buttons) {
+      const tapLayer = button?.querySelector('[data-bar-fill]');
+      const press = button?.querySelector('[data-bar-press]');
+      expect(tapLayer?.parentElement).toBe(button);
+      expect(press?.querySelector('[data-bar-fill]')).not.toBeNull();
+      expect(
+        press?.querySelector('[data-bar-add-label], [data-bar-glyph]'),
+      ).not.toBeNull();
+    }
   });
 });
 

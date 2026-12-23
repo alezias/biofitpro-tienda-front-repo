@@ -14,8 +14,10 @@ const { eyebrow, title, values } = Astro.props;
 ---
 
 <section class="page-container pt-14 sm:pt-20">
-  <SectionHeading eyebrow={eyebrow} title={title} />
-  <ul class:list={['mt-8 grid grid-cols-2 gap-3 sm:gap-4', columnClasses(values.length, 2, 4)]}>
+  <div data-grow>
+    <SectionHeading eyebrow={eyebrow} title={title} />
+  </div>
+  <ul data-grow class:list={['mt-8 grid grid-cols-2 gap-3 sm:gap-4', columnClasses(values.length, 2, 4)]}>
     {
       values.map((value) => (
         <li class="rounded-card border border-line bg-surface-raised p-4 sm:p-6">
