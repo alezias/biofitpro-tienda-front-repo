@@ -15,7 +15,8 @@ const COPY = {
   headline: 'Titular',
   lead: 'Texto',
   primaryButton: { label: 'Ver tienda', href: '/tienda' },
-  whatsappButtonLabel: 'Pedir por WhatsApp',
+  whatsappButtonLabel: 'Consultar por WhatsApp',
+  whatsappButtonShortLabel: 'Consultar',
   chips: [],
   image: {
     src: { src: '/hero.jpg', width: 1280, height: 720, format: 'jpg' },
@@ -92,6 +93,11 @@ async function renderChips(chips: string[]): Promise<string> {
   });
 }
 
+/** The class names of the first list (`ul`) in the markup. */
+function listClasses(html: string): string[] {
+  return (html.match(/<ul\b[^>]*class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+}
+
 /** Each chip's class attribute and inner HTML, in order. */
 function chipItems(html: string): { classes: string; body: string }[] {
   return [...html.matchAll(/<li class="([^"]*)">([\s\S]*?)<\/li>/g)].map(
@@ -103,14 +109,10 @@ function chipItems(html: string): { classes: string; body: string }[] {
 }
 
 describe('HeroLifestyle chips', () => {
-  it('shows the chips as one line of small text on phones, with a dot after each but the last', async () => {
-    const items = chipItems(
-      await renderChips(['Envío gratis desde $30', 'Marcas reconocidas']),
-    );
-    expect(items).toHaveLength(2);
-    expect(items[0]?.classes).toContain("max-md:after:content-['·']");
-    expect(items[0]?.classes).toContain('max-md:h-auto');
-    expect(items[1]?.classes).toContain('max-md:last:after:content-none');
+  it('does not show the line of chips on phones, and shows it from md', async () => {
+    const list = listClasses(await renderChips(['Envío gratis desde $30']));
+    expect(list).toContain('max-md:hidden');
+    expect(list).toContain('flex');
   });
 
   it('keeps the pills from md up', async () => {
@@ -133,15 +135,49 @@ describe('HeroLifestyle chips', () => {
     ]);
   });
 
-  it('hides the icons on phones and keeps their text in order', async () => {
+  it('keeps the text of each chip in order', async () => {
     const items = chipItems(
       await renderChips(['Envío gratis desde $30', 'Marcas reconocidas']),
     );
     expect(
-      items.map((item) => item.body.match(/<svg class="([^"]*)"/)?.[1]),
-    ).toEqual(['shrink-0 max-md:hidden', 'shrink-0 max-md:hidden']);
-    expect(
       items.map((item) => item.body.replace(/<svg[\s\S]*?<\/svg>/, '').trim()),
     ).toEqual(['Envío gratis desde $30', 'Marcas reconocidas']);
+  });
+});
+
+describe('HeroLifestyle WhatsApp button', () => {
+  it('shows the short label on phones, with the full label as its name', async () => {
+    const html = await render();
+    expect(html).toContain('aria-label="Consultar por WhatsApp"');
+    expect(html).toContain('<span class="md:hidden">Consultar</span>');
+    expect(html).toContain(
+      '<span class="max-md:hidden">Consultar por WhatsApp</span>',
+    );
+  });
+
+  it('shows the full label on phones when the short one is missing', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(HeroLifestyle, {
+      props: {
+        copy: { ...COPY, whatsappButtonShortLabel: undefined },
+        product: undefined,
+        packshots: [],
+      },
+    });
+    expect(html).toContain(
+      '<span class="md:hidden">Consultar por WhatsApp</span>',
+    );
+  });
+});
+
+describe('HeroLifestyle contrast from md', () => {
+  it('brightens the lead and deepens the shade behind the text', async () => {
+    const html = await render();
+    expect(classesWith(html, 'max-w-[560px]')).toContain(
+      'md:[&amp;_p:last-child]:text-on-inverse',
+    );
+    expect(classesWith(html, 'via-surface-inverse/90')).toContain(
+      'to-surface-inverse/30',
+    );
   });
 });

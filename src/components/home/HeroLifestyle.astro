@@ -6,9 +6,10 @@
  * into the dark ground where the copy starts. The card is hidden on the phone. On the phone the copy
  * closes up so the next section shows its first line at the foot of a 740 px screen: the lead is 15 px
  * on 22 px and runs three lines, the copy's gaps and bottom padding are smaller, and the heading sits
- * closer to its eyebrow. The list leaves 64 px under each section; on the phone this hero gives back
- * 28 px of it, so the next section starts 36 px below the hero. Only this hero changes the shared
- * spacing, so the heading component keeps its defaults.
+ * closer to its eyebrow. On the phone the two buttons share one row, the WhatsApp one with its short
+ * label, and the line of chips is not shown. The list leaves 64 px under each section; on the phone this
+ * hero gives back 28 px of it, so the next section starts 36 px below the hero. Only this hero changes
+ * the shared spacing, so the heading component keeps its defaults.
  */
 import { Image } from 'astro:assets';
 import type { SectionProps } from '../../lib/pages/sections';
@@ -55,7 +56,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
     }
     <div
       aria-hidden="true"
-      class="absolute inset-0 -z-10 bg-gradient-to-r from-surface-inverse via-surface-inverse/80 to-surface-inverse/15 max-md:hidden"
+      class="absolute inset-0 -z-10 bg-gradient-to-r from-surface-inverse via-surface-inverse/90 to-surface-inverse/30 max-md:hidden"
     />
     {/* 3px past the band, so its solid end covers the band's bottom edge at fractional pixels. The stops stay at the band's own size, so the fade is unchanged. */}
     <div
@@ -71,21 +72,22 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         eyebrow={copy.eyebrow}
         title={copy.headline}
         lead={copy.lead}
-        class="max-w-[560px] max-md:[&_h1]:mt-2 max-md:[&_p:last-child]:mt-3 max-md:[&_p:last-child]:text-[15px] max-md:[&_p:last-child]:leading-[22px]"
+        class="max-w-[560px] max-md:[&_h1]:mt-2 max-md:[&_p:last-child]:mt-3 max-md:[&_p:last-child]:text-[15px] max-md:[&_p:last-child]:leading-[22px] md:[&_p:last-child]:text-on-inverse"
       />
       <div class="flex flex-wrap gap-2 md:gap-3">
-        {/* The phone uses the md button size so both buttons fit above the fold; md and up keep lg. */}
+        {/* The phone uses the md button size so both buttons fit on one row; md and up keep lg. The phone shows the short label; the full one is the name for screen readers. */}
         <Button variant="inverse" size="md" class="md:h-14 md:px-8 md:text-base" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
-        <Button variant="whatsapp" size="md" class="md:h-14 md:px-8 md:text-base" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref}>
-          {copy.whatsappButtonLabel}
+        <Button variant="whatsapp" size="md" class="md:h-14 md:px-8 md:text-base" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} ariaLabel={copy.whatsappButtonLabel}>
+          <span class="max-md:hidden">{copy.whatsappButtonLabel}</span>
+          <span class="md:hidden">{copy.whatsappButtonShortLabel || copy.whatsappButtonLabel}</span>
         </Button>
       </div>
-      {/* On phones the chips are one line of small text under the buttons, joined by a dot; from md they stay pills. */}
-      <ul class="flex flex-wrap gap-2">
+      {/* On phones the line of chips is not shown; from md it is a row of pills under the buttons. */}
+      <ul class="flex flex-wrap gap-2 max-md:hidden">
         {
           copy.chips.map((chip, index) => (
-            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse max-md:h-auto max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:content-['·'] max-md:last:after:content-none">
-              <Icon name={index === 0 ? 'truck' : 'check'} size={16} class="max-md:hidden" />
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse">
+              <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
               {fillStore(chip, values)}
             </li>
           ))

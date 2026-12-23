@@ -252,9 +252,9 @@ export function catalogSchemas({
     isCombo: t(z.boolean().default(false), {
       es: [
         'Es combo',
-        'Marca un combo: la insignia de combo, la página Combos y "Arma tu combo".',
+        'Marca un combo: la insignia de combo, la página Combos y "Combos listos".',
       ],
-      en: 'Marks a combo: the combo badge, the Combos page and "Arma tu combo".',
+      en: 'Marks a combo: the combo badge, the Combos page and "Combos listos".',
     }),
     promo: t(z.string().optional(), {
       es: [

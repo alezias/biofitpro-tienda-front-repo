@@ -57,7 +57,7 @@ function sectionsOfEachType() {
     howToOrder: {
       type: 'howToOrder' as const,
       ...head,
-      steps: repeat(4, (index) => ({
+      steps: repeat(3, (index) => ({
         number: `0${index + 1}`,
         title: 'Paso',
         text: 'Texto.',
