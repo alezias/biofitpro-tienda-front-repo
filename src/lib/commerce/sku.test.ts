@@ -132,6 +132,18 @@ describe('checkCatalogSkus', () => {
     );
   });
 
+  it("lets one variant share the product's SKU, and flags the second", () => {
+    const errors = check([
+      product('whey', 'BFP-PRO-001', [
+        ['Chocolate', 'BFP-PRO-001'],
+        ['Vainilla', 'BFP-PRO-001'],
+      ]),
+    ]);
+    expect(errors).toEqual([
+      'SKU "BFP-PRO-001" is used by product whey and whey (variant Vainilla). Next free: BFP-PRO-002.',
+    ]);
+  });
+
   it("flags a SKU whose category code is not the product category's", () => {
     const errors = check([
       product('creatina', 'BFP-PRO-007', [['Default', 'BFP-PRO-007']], {
