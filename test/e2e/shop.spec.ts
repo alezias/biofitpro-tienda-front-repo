@@ -135,3 +135,21 @@ test.describe('the inline search bar on a large screen', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
+
+test('the count does not run under the sort menu on a narrow phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 664 });
+  await page.goto('/tienda/');
+  const sort = page.locator('[data-listing-sort]');
+  const gap = await sort.evaluate((menu) => {
+    const range = document.createRange();
+    range.selectNodeContents(
+      document.querySelector('[data-listing-count]') as Element,
+    );
+    return (
+      menu.getBoundingClientRect().left - range.getBoundingClientRect().right
+    );
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+});
