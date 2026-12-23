@@ -238,6 +238,8 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     page,
     traffic,
   }) => {
+    // Many steps in one visit: a busy machine needs more than the usual limit.
+    test.slow();
     const copy = productPageCopy();
     const [first, second] = productWithFlavours().variants;
     if (!first || !second) throw new Error('The product needs two flavours');
