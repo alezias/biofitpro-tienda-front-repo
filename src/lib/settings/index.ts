@@ -4,15 +4,16 @@
  * pages call these in their frontmatter; no other module reads the files.
  */
 import { getEntry } from 'astro:content';
+import { isPreviewBuild, isProductionBuild } from '../seo/preview';
+import { fill } from '../text';
 import type {
   ResolvedWhatsApp,
   Settings,
   SettingsKind,
   WhatsAppSettings,
 } from './schema';
-import { fill } from '../text';
 import { type StoreValues, storeValues } from './values';
-import { resolveWhatsAppPhone } from './whatsapp-phone';
+import { resolveWhatsAppPhone, whatsAppPhoneForBuild } from './whatsapp-phone';
 
 export { fillStore, type StoreValues } from './values';
 
@@ -50,7 +51,8 @@ export async function getAnalytics(): Promise<Settings<'analytics'>> {
  * so a rebrand changes `name` in the site settings and nothing else. Only `{store}` is filled here;
  * the other placeholders ({ref}, {qty}, {threshold}...) stay for the module that builds each message,
  * which knows their values. Every reader of the messages gets the filled text. The number is the
- * resolved one: the WhatsApp settings' own, else the store's phone.
+ * resolved one: the WhatsApp settings' own, else the store's phone; a preview of a branch gets the test
+ * number instead.
  */
 export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
   const whatsapp = await getSettings('whatsapp');
@@ -62,7 +64,13 @@ export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
       typeof value === 'string' ? fill(value, { store: name }) : value,
     ]),
   ) as Settings<'whatsapp'>;
-  return { ...filled, phone: resolveWhatsAppPhone(filled, store) };
+  return {
+    ...filled,
+    phone: whatsAppPhoneForBuild(resolveWhatsAppPhone(filled, store), {
+      preview: isPreviewBuild(),
+      production: isProductionBuild(),
+    }),
+  };
 }
 
 /** The values copy names by placeholder ({store}, {threshold}, {surcharge}), read for this render. */

@@ -148,6 +148,15 @@ describe('getWhatsApp', () => {
     ]);
   });
 
+  it('gives the test number on a preview of a branch, and the store number on the live site', async () => {
+    mockFiles(makeWhatsApp());
+    vi.stubEnv('WORKERS_CI_BRANCH', 'staging');
+    expect((await getWhatsApp()).phone).toBe('593986424406');
+    vi.stubEnv('WORKERS_CI_BRANCH', 'main');
+    expect((await getWhatsApp()).phone).toBe('593999999999');
+    vi.unstubAllEnvs();
+  });
+
   it('fills {store} with the store name in every text that holds it', async () => {
     mockFiles(
       {

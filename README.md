@@ -101,7 +101,7 @@ To replace the CMS content once while the source is `"cms"`, pass `--overwrite-c
 
 **Checkout.** `CHECKOUT_PROVIDER=whatsapp` (the default with `content`) opens a WhatsApp message with the order, sent to the number in `phone`. `CHECKOUT_PROVIDER=shopify` uses Shopify's checkout, and is an error without `COMMERCE_PROVIDER=shopify`. `CHECKOUT_PROVIDER=none` shows that checkout is not available.
 
-**WhatsApp number.** The only WhatsApp number in the repo is the test number, `593986424406` (shown as `0986424406`). To change it, edit `phone` in `src/content/settings/whatsapp.yaml`, or change the `phone` field of the `whatsapp` document in the CMS. Use digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from this value.
+**WhatsApp number.** Orders go to the store's phone, `phone` in `src/content/settings/store.yaml`, unless `phone` in `src/content/settings/whatsapp.yaml` names another number. Both can be changed in the CMS. Use digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from this value, except on staging and branch previews, where they open the test number `593986424406`; a build of `main` with the test number fails.
 
 ## Home page sections
 
