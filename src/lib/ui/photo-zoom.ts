@@ -72,7 +72,7 @@ export function zoomView(open: boolean, labels: ZoomLabels): ZoomView {
 
 /**
  * The labels the page draws the zoom button with, or undefined when it draws none: the flag is
- * off, or the product has no photo (the drawn jar is not zoomed).
+ * off, or the product has no photo (the drawing for no photo is not zoomed).
  */
 export function resolveZoom(
   enabled: boolean,

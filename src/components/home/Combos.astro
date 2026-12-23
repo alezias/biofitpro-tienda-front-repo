@@ -4,7 +4,6 @@
  * and has the same main action as every other card: "Agregar" adds the combo to the cart. The
  * WhatsApp order of a combo stays on its product page.
  */
-import { Image } from 'astro:assets';
 import { comboContents } from '../../lib/catalog/card';
 import { defaultVariant, orderProductOf, productCartLine } from '../../lib/catalog/variant';
 import { usd } from '../../lib/money';
@@ -15,6 +14,7 @@ import { fill } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
 import Price from '../ui/Price.astro';
+import ProductPhoto from '../ui/ProductPhoto.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 type Props = SectionProps<'combos'>;
@@ -45,17 +45,7 @@ const T = await getSettings('product-card');
           const contents = comboContents(product.includes ?? [], T.counts.more);
           return (
             <li data-press="card" class="group relative flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
-              <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
-                {image?.source && (
-                  <Image
-                    src={image.source}
-                    alt=""
-                    widths={[320, 480]}
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    class="absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain"
-                  />
-                )}
-              </div>
+              <ProductPhoto image={image} place="combo" />
               <div class="flex flex-1 flex-col gap-4 px-2 pb-2 pt-4">
                 <div class="flex flex-col gap-2">
                   <h3 class="font-heading text-[24px] font-title heading-style leading-7 text-ink">

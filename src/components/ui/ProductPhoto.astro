@@ -1,0 +1,162 @@
+---
+/**
+ * The photo of a product, in every place that shows it: the product card, the combo card, the
+ * product page and the small box of a hero's card. The theme picks one of two styles for the whole
+ * store: a cut-out on a plinth, or a photo that fills its frame (src/lib/photo-theme.ts). A
+ * product without a photo shows one neutral drawing. What sits on top of the photo (badges, the
+ * zoom button) is the slot.
+ */
+import { Image } from 'astro:assets';
+import type { ProductImage } from '../../lib/commerce';
+import { photoTheme } from '../../lib/photo-theme';
+
+interface Props {
+  image?: ProductImage | undefined;
+  place: 'card' | 'combo' | 'page' | 'thumb';
+  /** The product page's zoom: the frame gets the state, and the photo the layer the script scales. */
+  zoom?: boolean;
+}
+
+const { image, place, zoom = false } = Astro.props;
+const { style, shape } = photoTheme();
+const fill = style === 'fill';
+
+// Card and combo frames take the theme's shape. A filling photo also reaches the edges of its card, over the
+// card's padding.
+const TILE = 'relative aspect-(--photo-shape) overflow-hidden bg-plinth';
+// The product page. A cut-out frame has a set height, and on a phone the open frame is 1.4 times as tall (the
+// photo's height is a share of it, so the photo grows too). A filling frame takes the theme's shape, no taller
+// on desktop than the cut-out one. The classes are written out in full: Tailwind reads class names, not built strings.
+const PAGE_CUTOUT = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(560px,calc(100svh-200px))]';
+const PAGE_FILL = 'relative mx-auto aspect-(--photo-shape) w-full overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:w-[min(100%,calc(min(560px,100svh-200px)*var(--photo-shape)))]';
+const PAGE_GROWS = 'max-md:data-[zoom=open]:h-[calc(clamp(184px,30vh,230px)*1.4)] max-md:motion-safe:transition-[height] max-md:motion-safe:duration-300';
+const THUMB = 'flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth';
+
+const FRAME = {
+  card: fill ? `${TILE} -mx-2 -mt-2 rounded-t-card` : `${TILE} rounded-plinth`,
+  combo: fill ? `${TILE} -mx-3 -mt-3 rounded-t-card` : `${TILE} rounded-plinth`,
+  page: [
+    fill ? PAGE_FILL : PAGE_CUTOUT,
+    zoom && 'group/frame',
+    zoom && !fill && PAGE_GROWS,
+  ],
+  thumb: fill ? `${THUMB} overflow-hidden` : THUMB,
+}[place];
+
+// The layer the zoom scales. A cut-out frame grows on a phone, so its layer scales only from md up; a filling
+// frame keeps its size, so its layer scales at every width.
+const STAGE_CUTOUT = 'absolute inset-0 flex flex-col items-center justify-center';
+const STAGE_FILL = 'absolute inset-0';
+const stageZoom = fill
+  ? 'group-data-[zoom=open]/frame:scale-140 motion-safe:transition-transform motion-safe:duration-200'
+  : 'md:group-data-[zoom=open]/frame:scale-140 md:motion-safe:transition-transform md:motion-safe:duration-200';
+const stageClass = [fill ? STAGE_FILL : STAGE_CUTOUT, zoom && stageZoom];
+
+const HOVER = 'motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]';
+const COVER = 'absolute inset-0 size-full object-cover';
+// A cut-out sits at 78% of its plinth, centered, so the square keeps its size whatever the image.
+const CENTERED = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain';
+// Product page, cut-out: on a phone the free-shipping badge covers the top 32 px of the photo area, so the stack
+// starts 40 px down; the margin moves it inside the plinth. The photo's max height is a share of the plinth, so
+// the taller phone plinth makes it about 15% taller; the width is what makes it wider.
+const ON_PLINTH = 'relative z-10 max-h-[70%] w-[90%] max-md:mt-10 md:w-[78%] md:max-h-[78%] object-contain';
+
+const PHOTO = {
+  card: `${fill ? COVER : CENTERED} ${HOVER}`,
+  combo: fill ? COVER : CENTERED,
+  // With the zoom, a click on the photo toggles it, so the pointer says so.
+  page: [
+    fill ? 'size-full object-cover' : ON_PLINTH,
+    zoom && 'cursor-zoom-in group-data-[zoom=open]/frame:cursor-zoom-out',
+  ],
+  thumb: fill ? 'size-full object-cover' : 'size-14 object-contain',
+}[place];
+
+// The widths the photo is drawn at, for the browser's choice of file: the widest it gets in each range. A cut-out
+// card photo is 78% of the card less its padding; a filling one is the whole card. On the product page a cut-out is
+// 90% of the frame below md and 78% from md, where the frame is one of two columns and stops growing at about
+// 1216 px; a filling photo is the whole frame.
+const CARD_SIZES = fill
+  ? '(min-width: 1024px) 277px, (min-width: 768px) 229px, (min-width: 640px) 352px, calc(50vw - 1.5rem)'
+  : '(min-width: 1024px) 204px, (min-width: 768px) 166px, (min-width: 640px) 262px, calc(39vw - 1.95rem)';
+const PAGE_SIZES = fill
+  ? `(min-width: 768px) min(calc(50vw - 3.25rem), calc(560px * ${shape})), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)`
+  : '(min-width: 1216px) 434px, (min-width: 768px) calc(39vw - 2.535rem), (min-width: 640px) calc(90vw - 2.7rem), calc(90vw - 1.8rem)';
+
+// The product page's photo is the largest element above the fold, so it loads first: not lazy, high priority.
+const eager = place === 'page' ? ({ loading: 'eager', fetchpriority: 'high' } as const) : undefined;
+const sized = {
+  card: { widths: [240, 320, 480, 640], sizes: CARD_SIZES, loading: 'lazy' as const },
+  combo: { widths: fill ? [320, 480, 640, 960] : [320, 480], sizes: '(min-width: 768px) 33vw, 100vw' },
+  page: { widths: [480, 640, 960], sizes: PAGE_SIZES, ...eager },
+  thumb: { width: 64, height: 64 },
+}[place];
+// The product page names its photo; elsewhere the title beside it does.
+const alt = place === 'page' ? (image?.alt ?? '') : '';
+const zoomAttrs = zoom ? { 'data-zoom-photo': '' } : {};
+const Frame = place === 'thumb' ? 'span' : 'div';
+---
+
+<Frame
+  class:list={FRAME}
+  {...(zoom ? { 'data-photo-zoom': '', 'data-zoom': 'closed' } : {})}
+>
+  {
+    place === 'card' && image && !fill && (
+      <span aria-hidden="true" class="absolute bottom-[8%] left-1/2 h-[6%] w-[56%] -translate-x-1/2 rounded-[50%] bg-plinth-deep opacity-70" />
+    )
+  }
+  {
+    image &&
+      (() => {
+        const photo = image.source ? (
+          <Image src={image.source} alt={alt} class:list={PHOTO} {...sized} {...zoomAttrs} />
+        ) : (
+          <img
+            src={image.src}
+            alt={alt}
+            loading={eager?.loading ?? 'lazy'}
+            fetchpriority={eager?.fetchpriority}
+            decoding="async"
+            class:list={PHOTO}
+            {...zoomAttrs}
+          />
+        );
+        return place === 'page' ? (
+          <div data-grow="1" class:list={stageClass} {...(zoom ? { 'data-zoom-stage': '' } : {})}>
+            {photo}
+            {/* The floor shadow sits right under the photo, so a tall plinth does not leave it far below. */}
+            {!fill && <span aria-hidden="true" class="-mt-3 h-4 w-[56%] shrink-0 rounded-[50%] bg-plinth-deep opacity-70 md:-mt-4 md:h-6" />}
+          </div>
+        ) : (
+          photo
+        );
+      })()
+  }
+  {
+    !image && (
+      <svg
+        data-no-photo
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class:list={[
+          'text-photo-placeholder',
+          place === 'thumb' ? 'size-10' : 'absolute left-1/2 top-1/2 size-[46%] -translate-x-1/2 -translate-y-1/2',
+          // Clear of the product page's badge on a phone.
+          place === 'page' && !fill && 'max-md:top-[calc(50%_+_20px)]',
+        ]}
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2.5" />
+        <circle cx="8.5" cy="9.5" r="1.5" />
+        <path d="m4 17 5-5 4 4 3-3 4 4" />
+      </svg>
+    )
+  }
+  <slot />
+</Frame>

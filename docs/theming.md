@@ -17,6 +17,7 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 | Motion amounts and times | `--press-*`, `--grow-*` and `--duration-*` in `:root` | The rules in `motion.css`. The timings of the buy bar (`src/lib/ui/buy-bar.ts`), the listing (`listing.ts`) and the scroll reveal's waits (`grow.ts`) stay in their scripts |
 | Shadows | `--shadow-*` in `@theme`, remapped in `.dark` | `shadow-card`, `shadow-focus` |
 | Outline shadows | `--drop-shadow-*` in `@theme` (`packshot`: the shadow under a cut-out product photo) | `drop-shadow-packshot` |
+| Product photos | `--photo-style` (`cutout` or `fill`) and `--photo-shape` in `:root` | `src/components/ui/ProductPhoto.astro`; see [Product photos](#product-photos) |
 | Type scale | `--text-*` (size and line height) in `@theme` | `text-h1`, `text-eyebrow` |
 | Fonts, names | `--font-heading` (Fraunces), `--font-body` (Manrope) in `@theme` | `font-heading`, `font-body`, `font-display` |
 | Fraunces files | `public/fonts/` (four woff2, reduced to the Latin range Manrope uses, kerning and ligatures kept), declared by `@font-face` in `theme.css`. Stand-ins for Georgia, Times New Roman and Noto Serif sized to Fraunces in the same block, and `--font-heading` lists them. `Fraunces-SemiBold` is preloaded in `src/pages/producto/[handle].astro` (its head slot) | Heading font, self-hosted |
@@ -56,6 +57,16 @@ A repeated control is written once; restyle it in its file.
 - **ArrowLink** (`src/components/ui/ArrowLink.astro`): the section link with an arrow.
 - **Button** (`src/components/ui/Button.astro`): every pill button. `size="card"` is the pill of a product and combo card, `variant="outline"` the quiet pill of the search, and `flat` drops the hover lift.
 
+## Product photos
+
+One piece, `src/components/ui/ProductPhoto.astro`, draws the product photo on the product card, the combo card, the product page and the small box of a hero's card. A store picks how, for all of them, with two tokens in the `:root` block of `theme.css`:
+
+- `--photo-style: cutout` (BioFitPro): a packshot with a transparent background, contained on a plinth.
+- `--photo-style: fill`: a photo with its own background, such as clothing, covers its frame edge to edge and is cropped to it.
+- `--photo-shape`: the frame of a card's photo, written as `1 / 1` (square) or `4 / 5` (tall). In `fill` the product page's frame takes it too; in `cutout` that frame keeps its set height.
+
+The build reads both (`src/lib/photo-theme.ts`), because the image width asked for depends on the style, and stops on a missing or misspelled value. A product with no photo shows one neutral drawing in either style. The large packshots of the `HeroProducto` home hero and the banner of `HeroLifestyle` are composed pictures and do not follow these tokens.
+
 ## Category accents and icons
 
 - The accent is a content field. Its values are fixed by the schema (`src/lib/commerce/schema.ts`): `default`, `kids`, `fem`, `masc`. Each accent has a color token pair: `--color-cat-kids` and `-soft`, and so on. `CategoryTiles.astro` maps the accent to the tokens.
@@ -70,7 +81,8 @@ A repeated control is written once; restyle it in its file.
    - `src/content/pages`: the `about.yaml` paragraphs, the `contacts.yaml` map title and the alt texts of the Inicio pictures in `home.yaml`. See [content-model.md](content-model.md).
    - The WhatsApp messages (`whatsapp.yaml`, `home.yaml` `askMessage`, `contacts.yaml` `prefill`) write `{store}`, so they follow `name` with nothing to edit.
 5. **Category accents and icons.** Set the `--color-cat-*` values in both blocks. To rename an accent or an icon, change the enum in `src/lib/commerce/schema.ts` and the type or list it comes from, then the content files that use it. Keep the names where you can.
-6. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts` (no color literal outside the theme), then `npm run build`. Look at the home page and one product page at 390 and 1440 pixels, in light and dark.
+6. **Product photos.** Set `--photo-style` and `--photo-shape` to suit the store's pictures; see [Product photos](#product-photos).
+7. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts` (no color literal outside the theme), then `npm run build`. Look at the home page and one product page at 390 and 1440 pixels, in light and dark.
 
 ## What the guard does not cover
 

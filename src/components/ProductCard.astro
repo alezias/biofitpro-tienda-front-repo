@@ -1,10 +1,8 @@
 ---
 /**
- * The product card of Inicio, Tienda and Producto: a photo on a plinth (or a drawn jar when the
- * product has no photo), badges, brand, title, meta line, price and the add button. The text and
- * the badge rules are in src/lib/catalog/card.ts.
+ * The product card of Inicio, Tienda and Producto: photo, badges, brand, title, meta line, price and
+ * the add button. The text and the badge rules are in src/lib/catalog/card.ts.
  */
-import { Image } from 'astro:assets';
 import type { Product } from '../lib/commerce';
 import { fillStore, getSettings, getStore, getStoreValues } from '../lib/settings';
 import { routes } from '../lib/routes';
@@ -14,6 +12,7 @@ import { usd } from '../lib/money';
 import Badge from './ui/Badge.astro';
 import Button from './ui/Button.astro';
 import Price from './ui/Price.astro';
+import ProductPhoto from './ui/ProductPhoto.astro';
 import Icon from './icons/Icon.astro';
 
 interface Props {
@@ -56,39 +55,10 @@ const cartLine = JSON.stringify({
   price: product.price,
   quantity: 1,
 });
-
-// The width the photo is drawn at, for the browser's choice of file: 78% of the card less its padding, and the
-// cards per row change with the breakpoints. Each step is the widest the photo gets in its range.
-const CARD_PHOTO_SIZES =
-  '(min-width: 1024px) 204px, (min-width: 768px) 166px, (min-width: 640px) 262px, calc(39vw - 1.95rem)';
-// The photo sits at 78% of the plinth, centered, so the square keeps its size whatever the image.
-const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]';
 ---
 
 <article data-press="card" data-handle={product.handle} class="@container group relative flex h-full flex-col rounded-card bg-surface-raised p-2 shadow-card has-[[data-card-link]:focus-visible]:shadow-focus motion-safe:transition motion-safe:duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1">
-  <div class="relative aspect-square overflow-hidden rounded-plinth bg-plinth">
-    <span aria-hidden="true" class="absolute bottom-[8%] left-1/2 h-[6%] w-[56%] -translate-x-1/2 rounded-[50%] bg-plinth-deep opacity-70"></span>
-    {
-      img?.source ? (
-        <Image
-          src={img.source}
-          alt=""
-          widths={[240, 320, 480, 640]}
-          sizes={CARD_PHOTO_SIZES}
-          loading="lazy"
-          class={PHOTO}
-        />
-      ) : img ? (
-        <img src={img.src} alt="" loading="lazy" decoding="async" class={PHOTO} />
-      ) : (
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 100 120" class="absolute left-1/2 top-1/2 h-[78%] w-[62%] -translate-x-1/2 -translate-y-1/2 text-photo-placeholder">
-          <rect x="34" y="6" width="32" height="14" rx="3" fill="currentColor" />
-          <rect x="24" y="18" width="52" height="96" rx="12" fill="currentColor" />
-          <rect x="32" y="46" width="36" height="46" rx="6" class="fill-surface-raised" />
-          <path d="M50 84c-11 0-16-8-15-16 9 0 15 6 15 16Zm0 0c11 0 16-8 15-16-9 0-15 6-15 16Z" class="fill-primary" />
-        </svg>
-      )
-    }
+  <ProductPhoto image={img} place="card">
     {
       badges.length > 0 && (
         <div class="pointer-events-none absolute left-2.5 top-2.5 z-[1] flex flex-col items-start gap-1.5">
@@ -98,7 +68,7 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
         </div>
       )
     }
-  </div>
+  </ProductPhoto>
 
   <div class="flex flex-1 flex-col px-2 pb-1 pt-3">
     <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted" aria-hidden={brand ? undefined : 'true'}>{brand}</p>
