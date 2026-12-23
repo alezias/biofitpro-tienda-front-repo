@@ -478,7 +478,7 @@ The home and contact pages also describe the store to search engines and maps as
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `phone` | text, optional | The WhatsApp number that receives the orders: digits only, country code first, 8 to 15 digits. Leave empty to use the store's phone (`store.yaml` `phone`): empty and missing both mean "use the store's". Every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). `593986424406` is the test number and the only number in the repo. | Número de WhatsApp (opcional) |
+| `phone` | text, optional | The WhatsApp number that receives the orders: digits only, country code first, 8 to 15 digits. Leave empty to use the store's phone (`store.yaml` `phone`): empty and missing both mean "use the store's". Every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` instead, which is a constant in code (`TEST_WHATSAPP_PHONE`); a build of `main` fails if this resolves to it. | Número de WhatsApp (opcional) |
 | `header` | text | First line of the order message. Placeholder: `{store}`, the store name. | Saludo |
 | `orderRefTemplate` | text | Line after the header of a cart order, with its reference (`BF-MMDD-XXXX`). Placeholder: `{ref}`. May be empty: the message then has no reference line. | Línea del pedido |
 | `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{store}`, the store name, `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |

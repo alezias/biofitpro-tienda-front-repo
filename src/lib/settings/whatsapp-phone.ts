@@ -11,3 +11,27 @@ export function resolveWhatsAppPhone(
 ): string {
   return whatsapp.phone || store.phone;
 }
+
+/**
+ * The number that receives the orders sent from a preview, so that an order can be tried whole without
+ * writing to the store. It lives in code and not in the settings, so a release cannot carry it to the live site.
+ */
+export const TEST_WHATSAPP_PHONE = '593986424406';
+
+/**
+ * The number this build puts behind every WhatsApp button: the test number on a preview, else the resolved
+ * one. No number stays no number, so a preview still shows that it is missing. A production build that
+ * resolves to the test number throws: the build fails and the version already published stays up.
+ */
+export function whatsAppPhoneForBuild(
+  phone: string,
+  build: { readonly preview: boolean; readonly production: boolean },
+): string {
+  if (build.preview && phone) return TEST_WHATSAPP_PHONE;
+  if (build.production && phone === TEST_WHATSAPP_PHONE) {
+    throw new Error(
+      `The live site cannot send its orders to the test WhatsApp number ${TEST_WHATSAPP_PHONE}. Set the store's number in src/content/settings/store.yaml or whatsapp.yaml (phone).`,
+    );
+  }
+  return phone;
+}
