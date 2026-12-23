@@ -27,8 +27,8 @@ const FAST_AT = 2.2;
  * The slow change and the fast one. `ahead`: coming down, the look-ahead is the distance the page covers in this
  * many milliseconds at the current speed. `time` and `ease`: the animation.
  */
-const SLOW = { ahead: 100, time: 420, ease: [0.4, 0.05, 0.2, 1] };
-const FAST = { ahead: 210, time: 230, ease: [0.2, 0.55, 0.3, 1] };
+const SLOW = { ahead: 100, time: 340, ease: [0.4, 0.05, 0.2, 1] };
+const FAST = { ahead: 210, time: 200, ease: [0.2, 0.55, 0.3, 1] };
 
 /** The longest look-ahead, in CSS pixels, when slow; fast, this share of the screen's height. */
 const MAX_LOOK_AHEAD = 260;
@@ -66,6 +66,9 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
  * classes give it, so the script must leave that bar alone too.
  */
 const SCRIPTING_QUERY = '(scripting: enabled)';
+
+/** The widths that draw the compact layouts, as in the stylesheet. */
+const PHONE_QUERY = '(width < 48rem)';
 
 type BarState = 'stuck' | 'settled';
 
@@ -147,6 +150,8 @@ export interface BuyBarEnv {
   scripting: () => boolean;
   /** Whether the visitor asked for reduced motion. */
   reducedMotion: () => boolean;
+  /** Whether the screen is narrow enough for the compact layouts, as the stylesheet reads it. */
+  phone: () => boolean;
 }
 
 function matches(query: string): boolean {
@@ -177,7 +182,27 @@ const REAL: BuyBarEnv = {
   now: () => performance.now(),
   scripting: () => matches(SCRIPTING_QUERY),
   reducedMotion: () => matches(REDUCED_MOTION_QUERY),
+  phone: () => matches(PHONE_QUERY),
 };
+
+/**
+ * What a state does not show is only faded by the stylesheet. Here it leaves reach and the buttons' names at
+ * once: the quantity picker of the stuck bar, and the WhatsApp label of the other state. From md up both
+ * labels' rules do not apply, and nothing is taken out.
+ */
+function reflect(bar: HTMLElement, phone: boolean): void {
+  const stuck = phone && bar.dataset.barState === 'stuck';
+  bar.querySelector('[data-quantity]')?.toggleAttribute('inert', stuck);
+  const hidden: [string, boolean][] = [
+    ['[data-bar-glyph]', stuck],
+    ['[data-bar-short]', phone && !stuck],
+  ];
+  for (const [selector, hide] of hidden) {
+    const label = bar.querySelector(selector);
+    if (hide) label?.setAttribute('aria-hidden', 'true');
+    else label?.removeAttribute('aria-hidden');
+  }
+}
 
 /**
  * Wires the compact bar of one order box (the element with data-product-order). Does nothing when the box
@@ -214,6 +239,7 @@ export function initBuyBar(
     bar.style.setProperty('--buy-bar-time', time);
     bar.style.setProperty('--buy-bar-ease', ease);
     bar.dataset.barState = next.state;
+    reflect(bar, env.phone());
   };
 
   const page = document.documentElement;
@@ -226,12 +252,15 @@ export function initBuyBar(
 
   holdOverscroll();
   draw(place, 0);
+  reflect(bar, env.phone());
   // The first position is drawn without an animation: the styles are read before animating is turned on.
   void bar.offsetWidth;
   bar.dataset.barAnimate = '';
 
   const stop = env.watch(() => {
     holdOverscroll();
+    // The window may have crossed the width where the layouts change.
+    reflect(bar, env.phone());
     const y = env.scrollY();
     const next = gapNow();
     const last = samples[samples.length - 1];
@@ -264,5 +293,6 @@ export function initBuyBar(
     delete page.dataset.pageScrolled;
     delete bar.dataset.barAnimate;
     bar.dataset.barState = 'stuck';
+    reflect(bar, env.phone());
   };
 }

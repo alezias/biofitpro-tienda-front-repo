@@ -108,7 +108,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await scrollToGap(page, -20);
     await expect.poll(() => state(page)).toBe('stuck');
     expect(await height()).toBe(before);
-    // Stuck, the button is short: a tap to its left is not a tap on it.
+    // Stuck, the button is short: a tap to its right is not a tap on it.
     const hit = await whatsappLink(page).evaluate(async (link) => {
       await Promise.all(document.getAnimations().map((a) => a.finished));
       const box = link.getBoundingClientRect();
@@ -118,7 +118,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
         right: link.contains(document.elementFromPoint(box.right - 24, y)),
       };
     });
-    expect(hit).toEqual({ left: false, right: true });
+    expect(hit).toEqual({ left: true, right: false });
   });
 
   test('keeps the buttons on screen on a jump back up, before the bar has changed', async ({
@@ -168,27 +168,51 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await page.goto(PRODUCT_URL);
     await expect.poll(() => state(page)).toBe('stuck');
     // The picker is gone from the stuck row.
-    await expect(bar(page).locator('[data-quantity]')).toBeHidden();
+    await expect(bar(page).locator('[data-quantity]')).toHaveAttribute(
+      'inert',
+      '',
+    );
+    await expect(bar(page).locator('[data-quantity]')).toHaveCSS(
+      'opacity',
+      '0',
+    );
     const add = await addButton(page).boundingBox();
     const screen = page.viewportSize();
     if (!add || !screen) throw new Error('The add button is not drawn');
     const middle = add.y + add.height / 2;
-    // The add button's color stops short of its box: the gap is beside what is drawn.
+    // The add button's color starts inside its box: the gap is beside what is drawn.
     const color = await bar(page)
       .locator('[data-add-to-cart] [data-bar-fill]')
       .first()
       .boundingBox();
     if (!color) throw new Error('The add button has no color');
-    const beside = color.x + color.width;
-    expect(await tapTarget(page, beside - 3, middle)).toBe('add');
+    expect(await tapTarget(page, color.x + 3, middle)).toBe('add');
     expect({
       left: await tapTarget(page, 3, middle),
-      between: await tapTarget(page, beside + 3, middle),
+      between: await tapTarget(page, color.x - 3, middle),
       above: await tapTarget(page, screen.width / 2, add.y - 3),
       below: await tapTarget(page, screen.width / 2, screen.height - 2),
     }).toEqual({ left: 'bar', between: 'bar', above: 'bar', below: 'bar' });
     // The see-through part over the row still lets a tap reach what the visitor sees there.
     expect(await tapTarget(page, screen.width / 2, add.y - 20)).toBe('page');
+  });
+
+  test('before its script has run, a tap on the stuck WhatsApp button is not taken by the hidden picker', async ({
+    page,
+  }) => {
+    await page.route('**/*.js', (route) => route.abort());
+    await page.goto(PRODUCT_URL);
+    // The script has not run: it has not taken the picker out of reach.
+    await expect(bar(page).locator('[data-quantity]')).not.toHaveAttribute(
+      'inert',
+    );
+    const label = await bar(page).locator('[data-bar-short]').boundingBox();
+    if (!label) throw new Error('The short label is not drawn');
+    const middle = label.y + label.height / 2;
+    for (const share of [0.1, 0.5, 0.9])
+      expect(await tapTarget(page, label.x + label.width * share, middle)).toBe(
+        'whatsapp',
+      );
   });
 
   test('with products in the cart the green button asks first, and each choice does what it says', async ({
@@ -259,11 +283,15 @@ test.describe('the compact buy bar on a phone @mobile', () => {
         ).getBoundingClientRect();
       const add = box('data-add-to-cart');
       const whatsapp = box('data-order-whatsapp');
+      const left = Math.max(add.left, whatsapp.left);
+      const right = Math.min(add.right, whatsapp.right);
+      const top = Math.max(add.top, whatsapp.top);
+      const bottom = Math.min(add.bottom, whatsapp.bottom);
       return {
-        height: add.bottom - whatsapp.top,
-        width: add.right - whatsapp.left,
-        x: (add.right + whatsapp.left) / 2,
-        y: (add.bottom + whatsapp.top) / 2,
+        height: bottom - top,
+        width: right - left,
+        x: (left + right) / 2,
+        y: (top + bottom) / 2,
       };
     });
     expect(Math.min(overlap.height, overlap.width)).toBeGreaterThan(0);
