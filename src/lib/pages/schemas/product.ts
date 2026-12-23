@@ -128,20 +128,23 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Green button that orders this product alone in a WhatsApp chat; with products in the cart it asks first. E.g. "Pedir solo este producto".',
     }),
-    orderNow: t(z.string().default(BUY_TEXT_DEFAULTS.orderNow), {
+    orderNow: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
       es: [
         'Botón corto de WhatsApp (teléfono)',
         'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir ya".',
       ],
       en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir ya".',
     }),
-    addCountToCart: t(z.string().default(BUY_TEXT_DEFAULTS.addCountToCart), {
-      es: [
-        'Botón agregar varios (teléfono)',
-        'El botón de agregar mientras la barra está pegada abajo y la cantidad es 2 o más. Conserva {count}: el sitio lo reemplaza por la cantidad. Ej.: "Agregar {count} al carrito".',
-      ],
-      en: 'The add button while the bar is stuck and the quantity is 2 or more. {count} becomes the quantity, e.g. "Agregar {count} al carrito".',
-    }),
+    addCountToCart: t(
+      z.string().min(1).default(BUY_TEXT_DEFAULTS.addCountToCart),
+      {
+        es: [
+          'Botón agregar varios (teléfono)',
+          'El botón de agregar mientras la barra está pegada abajo y la cantidad es 2 o más. Conserva {count}: el sitio lo reemplaza por la cantidad. Ej.: "Agregar {count} al carrito".',
+        ],
+        en: 'The add button while the bar is stuck and the quantity is 2 or more. {count} becomes the quantity, e.g. "Agregar {count} al carrito".',
+      },
+    ),
     askTitle: t(
       z
         .object({
@@ -169,28 +172,28 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Title of the panel shown when the green button is pressed with products in the cart.',
       },
     ),
-    askQuestion: t(z.string().default(BUY_TEXT_DEFAULTS.askQuestion), {
+    askQuestion: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askQuestion), {
       es: [
         'Pregunta: texto',
         'Línea bajo el título del panel. Conserva {product}: el sitio lo reemplaza por el nombre del producto. Ej.: "¿Cómo quieres pedir {product}?".',
       ],
       en: 'Line under the panel\'s title. {product} becomes the product name, e.g. "¿Cómo quieres pedir {product}?".',
     }),
-    askAdd: t(z.string().default(BUY_TEXT_DEFAULTS.askAdd), {
+    askAdd: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askAdd), {
       es: [
         'Pregunta: agregar',
         'Opción que agrega el producto y abre el carrito. Ej.: "Agregarlo a mi carrito".',
       ],
       en: 'Choice that adds the product and opens the cart, e.g. "Agregarlo a mi carrito".',
     }),
-    askViewCart: t(z.string().default(BUY_TEXT_DEFAULTS.askViewCart), {
+    askViewCart: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askViewCart), {
       es: [
         'Pregunta: ver carrito',
         'Reemplaza a la opción de agregar cuando ese producto y sabor ya están en el carrito. Ej.: "Ver mi carrito".',
       ],
       en: 'Replaces the add choice when this product and flavor are already in the cart, e.g. "Ver mi carrito".',
     }),
-    askCancel: t(z.string().default(BUY_TEXT_DEFAULTS.askCancel), {
+    askCancel: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askCancel), {
       es: [
         'Pregunta: cancelar',
         'Cierra el panel sin hacer nada. Ej.: "Cancelar".',
