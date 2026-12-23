@@ -1,6 +1,6 @@
 /**
- * The order reference and the WhatsApp hand-off of a cart order. Browser-safe: the cart drawer's
- * client script calls it with the settings that the layout writes into <body>.
+ * The order reference and the WhatsApp hand-off of an order. Browser-safe: the client scripts of the
+ * cart drawer and the product page call it with the settings that the layout writes into <body>.
  */
 
 import { type LastOrder, placeOrder } from '../cart';
@@ -43,6 +43,17 @@ export function orderRef(
   return `BF-${twoDigits(date.getMonth() + 1)}${twoDigits(date.getDate())}-${suffix}`;
 }
 
+/** A new order of these lines: its reference and the WhatsApp link with the full message. Saves nothing. */
+export function newWhatsAppOrder(
+  lines: CartLine[],
+  whatsapp: WhatsAppBrowserSettings,
+  now: number = Date.now(),
+  random: RandomBytes = browserRandomBytes,
+): { ref: string; url: string } {
+  const ref = orderRef(new Date(now), random);
+  return { ref, url: cartCheckoutUrl(lines, whatsapp, ref) };
+}
+
 /**
  * Hands the cart over to WhatsApp: gives it a reference, builds the link, then saves the order and
  * empties the cart. The link is built first, so when it fails (no store number) nothing is saved
@@ -54,10 +65,9 @@ export function placeWhatsAppOrder(
   now: number = Date.now(),
   random: RandomBytes = browserRandomBytes,
 ): { ref: string; url: string } {
-  const ref = orderRef(new Date(now), random);
-  const url = cartCheckoutUrl(lines, whatsapp, ref);
-  placeOrder(lines, ref, now);
-  return { ref, url };
+  const order = newWhatsAppOrder(lines, whatsapp, now, random);
+  placeOrder(lines, order.ref, now);
+  return order;
 }
 
 /**

@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrderProduct } from '../catalog/variant';
+import { cartLines, lastOrders } from '../cart';
 import { whatsappTextUrl } from '../checkout/whatsapp';
 import type { CartLine } from '../commerce/types';
-import type { WhatsAppSettings } from '../settings/schema';
+import type { WhatsAppBrowserSettings } from '../settings';
 import { initProductOrder } from './product-order';
 
-const WHATSAPP: WhatsAppSettings = {
+const WHATSAPP: WhatsAppBrowserSettings = {
   phone: '593986424406',
   header: 'Hola',
   orderRefTemplate: 'Pedido: {ref}',
@@ -24,6 +25,7 @@ const WHATSAPP: WhatsAppSettings = {
   offersTemplate: 'Ofertas',
   footer: 'Gracias',
   missingPhoneMessage: 'Falta el número',
+  freeShippingThreshold: 40,
 };
 
 const PRODUCT: OrderProduct = {
@@ -93,12 +95,19 @@ const el = <T extends Element>(root: HTMLElement, selector: string): T => {
 };
 
 /** The message in a wa.me link, decoded. */
+const textOf = (link: HTMLAnchorElement): string =>
+  decodeURIComponent(link.href.split('?text=')[1] ?? '');
+
+/** The order reference a link's message names. */
+const refOf = (link: HTMLAnchorElement): string =>
+  /BF-\d{4}-[A-Z2-9]{4}/.exec(textOf(link))?.[0] ?? '';
+
+const greenLink = (root: HTMLElement): HTMLAnchorElement =>
+  el<HTMLAnchorElement>(root, '[data-order-whatsapp] a');
+
+/** The message of the order link, its random reference written as REF. */
 const messageOf = (root: HTMLElement): string =>
-  decodeURIComponent(
-    el<HTMLAnchorElement>(root, '[data-order-whatsapp] a').href.split(
-      '?text=',
-    )[1] ?? '',
-  );
+  textOf(greenLink(root)).replace(refOf(greenLink(root)), 'REF');
 
 /** The cart line the add button carries for the cart's click handler, as parsed JSON. */
 const cartLineOf = (root: HTMLElement): unknown =>
@@ -119,7 +128,7 @@ describe('initProductOrder', () => {
     expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
     expect(el(root, '[data-quantity] output').textContent).toBe('1');
     expect(messageOf(root)).toBe(
-      'Hola\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nTotal: $45.00\nGracias',
+      'Hola\nPedido: REF\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nEnvío gratis\nTotal: $45.00\nGracias',
     );
     expect(cartLineOf(root)).toEqual({
       variantId: 'v-choc',
@@ -143,7 +152,7 @@ describe('initProductOrder', () => {
     ).toBe(
       whatsappTextUrl(
         '593986424406',
-        'Hola\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nTotal: $45.00\nGracias',
+        `Hola\nPedido: ${refOf(greenLink(root))}\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nEnvío gratis\nTotal: $45.00\nGracias`,
       ),
     );
   });
@@ -161,7 +170,7 @@ describe('initProductOrder', () => {
       el(root, '[data-variant-id="v-choc"]').getAttribute('aria-pressed'),
     ).toBe('false');
     expect(messageOf(root)).toBe(
-      'Hola\n- 1 × Whey Protein (Vainilla) — $38.00 · BFP-PRO-001-VAIN\nTotal: $38.00\nGracias',
+      'Hola\nPedido: REF\n- 1 × Whey Protein (Vainilla) — $38.00 · BFP-PRO-001-VAIN\nEnvío por confirmar\nTotal: $38.00\nGracias',
     );
   });
 
@@ -180,7 +189,7 @@ describe('initProductOrder', () => {
     el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
     expect(el(root, '[data-quantity] output').textContent).toBe('3');
     expect(messageOf(root)).toBe(
-      'Hola\n- 3 × Whey Protein (Chocolate) — $135.00 · BFP-PRO-001-CHOC\nTotal: $135.00\nGracias',
+      'Hola\nPedido: REF\n- 3 × Whey Protein (Chocolate) — $135.00 · BFP-PRO-001-CHOC\nEnvío gratis\nTotal: $135.00\nGracias',
     );
     expect(cartLineOf(root)).toMatchObject({
       variantId: 'v-choc',
@@ -235,7 +244,7 @@ describe('initProductOrder', () => {
     const root = mountOrderBox();
     initProductOrder(root);
     expect(messageOf(root)).toBe(
-      'Hola\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nTotal: $45.00\nGracias',
+      'Hola\nPedido: REF\n- 1 × Whey Protein (Chocolate) — $45.00 · BFP-PRO-001-CHOC\nEnvío gratis\nTotal: $45.00\nGracias',
     );
   });
 
@@ -315,7 +324,7 @@ describe('initProductOrder', () => {
       el(root, '[data-variant-id="v-oreo"]').getAttribute('aria-pressed'),
     ).toBe('false');
     expect(messageOf(root)).toBe(
-      'Hola\n- 1 × Whey Protein (Vainilla) — $38.00 · BFP-PRO-001-VAIN\nTotal: $38.00\nGracias',
+      'Hola\nPedido: REF\n- 1 × Whey Protein (Vainilla) — $38.00 · BFP-PRO-001-VAIN\nEnvío por confirmar\nTotal: $38.00\nGracias',
     );
   });
 
@@ -339,7 +348,7 @@ describe('initProductOrder', () => {
     expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
     expect(el(root, '[data-quantity] output').textContent).toBe('2');
     expect(messageOf(root)).toBe(
-      'Hola\n- 2 × Whey Protein (Chocolate) — $90.00 · BFP-PRO-001-CHOC\nTotal: $90.00\nGracias',
+      'Hola\nPedido: REF\n- 2 × Whey Protein (Chocolate) — $90.00 · BFP-PRO-001-CHOC\nEnvío gratis\nTotal: $90.00\nGracias',
     );
   });
 
@@ -374,7 +383,7 @@ describe('initProductOrder', () => {
     el<HTMLButtonElement>(root, '[data-quantity] button:first-of-type').click();
     expect(el(root, '[data-quantity] output').textContent).toBe('2');
     expect(messageOf(root)).toBe(
-      'Hola\n- 2 × Whey Protein (Chocolate) — $90.00 · BFP-PRO-001-CHOC\nTotal: $90.00\nGracias',
+      'Hola\nPedido: REF\n- 2 × Whey Protein (Chocolate) — $90.00 · BFP-PRO-001-CHOC\nEnvío gratis\nTotal: $90.00\nGracias',
     );
     expect(cartLineOf(root)).toMatchObject({ quantity: 2 });
   });
@@ -687,4 +696,126 @@ describe('initProductOrder: analytics', () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+describe('initProductOrder: a direct order is saved', () => {
+  const inCart: CartLine = {
+    variantId: 'a',
+    sku: 'a',
+    productHandle: 'other',
+    title: 'Other',
+    variantTitle: 'Other',
+    price: { amount: 1, currency: 'USD' },
+    quantity: 1,
+  };
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    cartLines.set([inCart]);
+    lastOrders.set([]);
+  });
+
+  /** The box with no question panel, so the green link opens WhatsApp at once. */
+  function mount() {
+    const root = mountOrderBox();
+    const report = vi.fn();
+    initProductOrder(root, WHATSAPP, report);
+    report.mockClear();
+    const press = (): void => {
+      greenLink(root).click();
+    };
+    const plus = el<HTMLButtonElement>(
+      root,
+      '[data-quantity] button:last-of-type',
+    );
+    const minus = el<HTMLButtonElement>(
+      root,
+      '[data-quantity] button:first-of-type',
+    );
+    return { root, report, press, plus, minus };
+  }
+
+  it('saves nothing until the link opens WhatsApp', () => {
+    mount();
+    expect(lastOrders.get()).toEqual([]);
+  });
+
+  it('saves the order under the number of its message, and leaves the cart alone', () => {
+    const { root, press } = mount();
+    const ref = refOf(greenLink(root));
+    press();
+    expect(ref).not.toBe('');
+    expect(lastOrders.get()).toEqual([
+      {
+        ref,
+        lines: [expect.objectContaining({ variantId: 'v-choc', quantity: 1 })],
+        createdAt: expect.any(Number),
+      },
+    ]);
+    expect(cartLines.get()).toEqual([inCart]);
+  });
+
+  it('keeps the number for the same flavor and quantity, also after choosing another', () => {
+    const { root, press, plus, minus } = mount();
+    const first = refOf(greenLink(root));
+    press();
+    press();
+    plus.click();
+    const second = refOf(greenLink(root));
+    minus.click();
+    press();
+    expect(second).not.toBe(first);
+    expect(lastOrders.get().map((order) => order.ref)).toEqual([first]);
+  });
+
+  it('makes a new order for another quantity and for another flavor', () => {
+    const { root, press, plus } = mount();
+    press();
+    plus.click();
+    press();
+    el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+    press();
+    const saved = lastOrders.get();
+    expect(new Set(saved.map((order) => order.ref)).size).toBe(3);
+    expect(
+      saved.map((o) => [o.lines[0]?.variantId, o.lines[0]?.quantity]),
+    ).toEqual([
+      ['v-vain', 2],
+      ['v-choc', 2],
+      ['v-choc', 1],
+    ]);
+  });
+
+  it.each([
+    [1, 1],
+    [2, 0],
+  ])('on mouse button %i counts and saves %i orders', (button, times) => {
+    const { root, report } = mount();
+    greenLink(root).dispatchEvent(
+      new MouseEvent('auxclick', { bubbles: true, button }),
+    );
+    expect(lastOrders.get()).toHaveLength(times);
+    expect(report).toHaveBeenCalledTimes(times);
+  });
+
+  it.each(['click', 'auxclick'])(
+    'saves nothing when the question opens, and saves on a %s of its own link',
+    (type) => {
+      const root = mountOrderBox();
+      root.insertAdjacentHTML(
+        'beforeend',
+        '<dialog data-order-ask><div data-ask-order><a href="https://wa.me/593986424406">Pedir solo</a></div></dialog>',
+      );
+      const report = vi.fn();
+      initProductOrder(root, WHATSAPP, report);
+      report.mockClear();
+      greenLink(root).click();
+      expect(lastOrders.get()).toEqual([]);
+      const link = el<HTMLAnchorElement>(root, '[data-ask-order] a');
+      link.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 1 }));
+      expect(lastOrders.get().map((order) => order.ref)).toEqual([refOf(link)]);
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(el<HTMLDialogElement>(root, 'dialog').open).toBe(false);
+    },
+  );
 });
