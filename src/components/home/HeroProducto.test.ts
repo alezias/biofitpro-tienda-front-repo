@@ -15,7 +15,8 @@ const COPY = {
   headline: 'Titular',
   lead: 'Texto',
   primaryButton: { label: 'Ver tienda', href: '/tienda' },
-  whatsappButtonLabel: 'Pedir por WhatsApp',
+  whatsappButtonLabel: 'Consultar por WhatsApp',
+  whatsappButtonShortLabel: 'Consultar',
   chips: ['Envío gratis desde $30', 'Marcas reconocidas'],
 };
 
@@ -51,12 +52,17 @@ function chipItems(html: string): { classes: string; body: string }[] {
 }
 
 describe('HeroProducto chips', () => {
-  it('shows the chips as one line of small text on phones, with a dot after each but the last', async () => {
-    const items = chipItems(await render());
-    expect(items).toHaveLength(2);
-    expect(items[0]?.classes).toContain("max-md:after:content-['·']");
-    expect(items[0]?.classes).toContain('max-md:h-auto');
-    expect(items[1]?.classes).toContain('max-md:last:after:content-none');
+  it('does not show the line of chips on phones, and shows it from md', async () => {
+    const html = await render();
+    const list = html.match(/<ul\b[^>]*class="([^"]*)"/)?.[1]?.split(' ') ?? [];
+    expect(list).toContain('max-md:hidden');
+    expect(list).toContain('flex');
+  });
+
+  it('shows the short label on phones, with the full label as its name', async () => {
+    const html = await render();
+    expect(html).toContain('aria-label="Consultar por WhatsApp"');
+    expect(html).toContain('<span class="md:hidden">Consultar</span>');
   });
 
   it('keeps the pills from md up', async () => {
@@ -79,11 +85,8 @@ describe('HeroProducto chips', () => {
     ]);
   });
 
-  it('hides the icons on phones and keeps their text in order', async () => {
+  it('keeps the text of each chip in order', async () => {
     const items = chipItems(await render());
-    expect(
-      items.map((item) => item.body.match(/<svg class="([^"]*)"/)?.[1]),
-    ).toEqual(['shrink-0 max-md:hidden', 'shrink-0 max-md:hidden']);
     expect(
       items.map((item) => item.body.replace(/<svg[\s\S]*?<\/svg>/, '').trim()),
     ).toEqual(['Envío gratis desde $30', 'Marcas reconocidas']);

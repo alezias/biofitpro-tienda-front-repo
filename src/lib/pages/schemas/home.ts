@@ -166,6 +166,13 @@ export function homeSchema(
         ],
         en: 'Text of the button that opens WhatsApp. The number comes from the settings.',
       }),
+      whatsappButtonShortLabel: text({
+        es: [
+          'Botón de WhatsApp en el teléfono',
+          'Texto corto del botón de WhatsApp en el teléfono, p. ej. "Consultar". Vacío: el teléfono muestra el texto completo. El texto completo sigue siendo el nombre del botón para lectores de pantalla.',
+        ],
+        en: 'Short text of the WhatsApp button on a phone, e.g. "Consultar". Empty: the phone shows the full text. The full text stays the name of the button for screen readers.',
+      }).optional(),
       chips: t(
         z
           .array(
@@ -182,9 +189,9 @@ export function homeSchema(
         {
           es: [
             'Etiquetas',
-            'De una a tres insignias pequeñas, p. ej. el aviso de envío gratis. La primera lleva un camión; las demás, un visto.',
+            'De una a tres insignias pequeñas, p. ej. el aviso de envío gratis. La primera lleva un camión; las demás, un visto. En el teléfono la línea de etiquetas no se muestra; desde md (tableta y pantallas anchas) sí.',
           ],
-          en: 'One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check.',
+          en: 'One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. On a phone the line of badges is not shown; from md (tablets and wide screens) it is.',
         },
       ),
       featuredProduct: text({
