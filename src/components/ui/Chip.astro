@@ -11,7 +11,7 @@ type Props = HTMLAttributes<'a'> & HTMLAttributes<'button'>;
 const { href, class: className, ...rest } = Astro.props;
 
 const CHIP =
-  'inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-on-primary';
+  'inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-label font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-on-primary';
 ---
 
 {

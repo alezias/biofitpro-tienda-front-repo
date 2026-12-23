@@ -52,8 +52,8 @@ const snapshotShown = snapshotClasses({
             <Icon name="instagram" size={22} />
           </span>
           <div class="min-w-0">
-            <p class="text-[16px] font-bold leading-5 text-ink">{copy.instagram.name}</p>
-            <p class="truncate text-[13px] leading-5 text-ink-muted">{store.instagram.handle}</p>
+            <p class="text-lead font-bold leading-5 text-ink">{copy.instagram.name}</p>
+            <p class="truncate text-note leading-5 text-ink-muted">{store.instagram.handle}</p>
           </div>
         </div>
         <Button variant="secondary" size="sm" href={store.instagram.url}>
@@ -109,8 +109,8 @@ const snapshotShown = snapshotClasses({
             <Icon name="tiktok" size={22} />
           </span>
           <div class="min-w-0">
-            <p class="text-[16px] font-bold leading-5 text-ink">{copy.tiktok.name}</p>
-            <p class="truncate text-[13px] leading-5 text-ink-muted">{store.tiktok.handle}</p>
+            <p class="text-lead font-bold leading-5 text-ink">{copy.tiktok.name}</p>
+            <p class="truncate text-note leading-5 text-ink-muted">{store.tiktok.handle}</p>
           </div>
         </div>
         <Button variant="primary" size="sm" href={store.tiktok.url}>{copy.tiktok.followLabel}</Button>
@@ -175,7 +175,7 @@ const snapshotShown = snapshotClasses({
           <span class:list={['absolute inset-0 flex-col gap-4 bg-surface-raised', snapshotShown.fallback]}>
             <span class="flex items-center gap-3">
               <span class="size-14 shrink-0 rounded-pill bg-plinth"></span>
-              <span class="min-w-0 text-[16px] font-bold leading-5 text-ink">{store.tiktok.handle}</span>
+              <span class="min-w-0 text-lead font-bold leading-5 text-ink">{store.tiktok.handle}</span>
             </span>
             <span class="grid flex-1 auto-rows-fr grid-cols-3 gap-1">
               {

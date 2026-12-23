@@ -1,6 +1,6 @@
 # Theming
 
-Every color, font, radius and shadow the site shows is a token in one file, `src/styles/theme.css`. A new store edits that file and no component. Page code (`src/components`, `src/layouts`, `src/pages`) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`, and never a color literal. A test fails on one (`src/lib/ui/color-literals.test.ts`), so a rebrand changes one file and the pages follow.
+Every color, font, radius and shadow the site shows is a token in one file, `src/styles/theme.css`. A new store edits that file and no component. Page code (`src/components`, `src/layouts`, `src/pages`) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`, and never a color literal. A test fails on one (`src/lib/ui/color-literals.test.ts`), so a rebrand changes one file and the pages follow. Text sizes follow the same rule: every size is a token, and a second test (`src/lib/ui/text-size-literals.test.ts`) fails on a literal size anywhere in `src/` (see [Type sizes](#type-sizes)).
 
 `src/styles/global.css` only imports the four style files, and their order is the cascade's: `theme.css` (fonts and tokens, no rules), `base.css` (element rules, focus, the container, print), `buy-bar.css` (the compact buy bar) and `motion.css` (reveal, press, FAQ, the order question, reduced motion).
 
@@ -18,7 +18,7 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 | Shadows | `--shadow-*` in `@theme`, remapped in `.dark` | `shadow-card`, `shadow-focus` |
 | Outline shadows | `--drop-shadow-*` in `@theme` (`packshot`: the shadow under a cut-out product photo) | `drop-shadow-packshot` |
 | Product photos | `--photo-style` (`cutout` or `fill`) and `--photo-shape` in `:root` | `src/components/ui/ProductPhoto.astro`; see [Product photos](#product-photos) |
-| Type scale | `--text-*` (size and line height) in `@theme` | `text-h1`, `text-eyebrow` |
+| Type sizes | `--text-*` in `@theme`: the five interface sizes, the heading and price sizes; see [Type sizes](#type-sizes) | `text-label leading-5`, `text-h1`, `text-eyebrow` |
 | Fonts, names | `--font-heading` (Fraunces), `--font-body` (Manrope) in `@theme` | `font-heading`, `font-body`, `font-display` |
 | Fraunces files | `public/fonts/` (four woff2, reduced to the Latin range Manrope uses, kerning and ligatures kept), declared by `@font-face` in `theme.css`. Stand-ins for Georgia, Times New Roman and Noto Serif sized to Fraunces in the same block, and `--font-heading` lists them. `Fraunces-SemiBold` is preloaded in `src/pages/producto/[handle].astro` (its head slot) | Heading font, self-hosted |
 | Manrope | `public/fonts/Manrope-Latin-Variable.woff2`, declared by `@font-face` in `theme.css`, preloaded in `src/layouts/Layout.astro` | Body font, self-hosted |
@@ -47,7 +47,42 @@ The BioFitPro look comes from the owner's design system. The `@theme` and `.dark
 - **One reveal.** Blocks grow in on every page; the header and the footer stay still. [motion.md](motion.md) lists what moves, and [animation-guidelines.md](animation-guidelines.md) the rules for it. The sort menu on the Tienda pages is rendered in place, so it does not move the page when the script wires it; a `<noscript>` rule in `ProductListing.astro` hides it when scripts are off.
 - **Prefetch.** `astro.config.mjs` turns prefetch on with `prefetchAll: false`: a link is prefetched only when it carries `data-astro-prefetch`. The category chips, the header menu and the product cards use `hover`; the links in the menu drawer use `viewport`, so they load when the drawer opens. On a screen with no hover (`src/lib/ui/touch-prefetch.ts`) the chips are prefetched as they scroll into view, the ones on screen only. WhatsApp, cart and other external links never carry the attribute, and Astro skips other origins, and data-saver and slow connections. Do not add `ClientRouter` or view transitions: they re-run the cart, menu and search scripts on every page.
 - **Tokens only.** Components take color, radius and shadow from the tokens, never a color literal; `src/lib/ui/color-literals.test.ts` enforces it.
-- **Type: tokens for headings and prices, literals for the interface.** The headings and the prices take their size and line height from `--text-h1`, `--text-h2`, `--text-h3`, `--text-price`, `--text-price-lg` and `--text-eyebrow` (the `text-h1` family of classes). The phone sizes of the headings (30 and 34 px) and every size with no token (labels, buttons, rows, notes, card titles) are written as literals in each component, so a theme that changes those sizes edits those components. The display size (64 px) is defined in `theme.css` and no component uses it yet.
+- **Type: every size is a token.** No page code writes a text size. The interface uses five sizes and the headings and prices have their own tokens; see [Type sizes](#type-sizes). The display size (64 px) is defined in `theme.css` and no component uses it yet.
+
+## Type sizes
+
+Every text size is a token in the `@theme` block of `src/styles/theme.css`, named by its role. Page code uses the utility `text-<name>` and sets the line height with a `leading-*` class beside it (`text-label leading-5`). The tokens set no line height of their own, except the existing heading and price tokens (`--text-h1--line-height` and the like), which keep theirs.
+
+The interface uses five sizes, so one change moves every text of that role:
+
+| Token | Size | Used for |
+| --- | --- | --- |
+| `--text-caption` | 12 px | Badges on photos, counters in the header and the menu, small print in the cart |
+| `--text-note` | 13 px | Fine print, the "from" label of a price, helper lines |
+| `--text-label` | 14 px | Form labels, chips, the small button, the promo pill, the breadcrumb |
+| `--text-body` | 15 px | Rows of the benefit list, the medium button, the listing's count |
+| `--text-lead` | 17 px | Lead paragraphs, the large button, the names of the social section |
+| `--text-field` | 16 px | Text inputs. It stays at 16 px or more, so iOS does not zoom when a field gets focus |
+
+The headings and prices keep their own sizes, because their steps are larger than the scale above:
+
+| Token | Size | Used for |
+| --- | --- | --- |
+| `--text-display` | 64 px | Reserved; no component uses it yet |
+| `--text-h1`, `--text-h2`, `--text-h3` | 48, 38, 26 px | Headings on desktop, with `--text-*--line-height` |
+| `--text-h1-phone`, `--text-h2-phone` | 34, 30 px | Headings on phones |
+| `--text-h1-small`, `--text-h2-small` | 26, 28 px | The heading of the category header (26 px); the closing of About and the contact form's heading (28 px) |
+| `--text-product-title`, `--text-product-title-lg` | 32 to 48 px (fluid), 40 px | The product page's title, from `md` |
+| `--text-brand` | 32 px | The brand name in the footer |
+| `--text-numeral` | 44 px | The large figure of How to order |
+| `--text-eyebrow` | 12 px, tracked | Small capital labels: the footer's column titles, the section eyebrows |
+| `--text-price`, `--text-price-lg` | 20, 36 px | Prices on desktop (`Price.astro`) |
+| `--text-price-sm` | 16 px | The compare-at price on the product page and the prices in the search |
+| `--text-price-phone`, `--text-price-lg-phone` | 18, 30 px | The prices on phones (`Price.astro`) |
+| `--text-price-detail`, `--text-price-total` | 28.5, 20 px | The price in the product page's detail, and the cart total |
+| `--text-cart-empty` | 20 px | The title of an empty cart, kept apart from the five sizes |
+
+The combo names on the home page take `text-h3` (26 px, from 24 px before), so they are the one heading that moved.
 
 ## Shared pieces
 
@@ -76,16 +111,25 @@ The build reads both (`src/lib/photo-theme.ts`), because the image width asked f
 
 1. **Palette.** In `src/styles/theme.css`, change the values of the `--color-*` tokens in the `@theme` block and in the `.dark` block. Keep the names: components use them. `--shadow-focus` holds no literal colors: it is a 2 px gap of `--color-focus-gap` and a 4 px ring of `--color-primary`, so it follows the primary. Set `--color-focus-gap` in each block to the color the ring sits on (white in light, the page color in dark). A new color needs a token here first, then its utility.
 2. **Fonts.** Put the new font files in `public/fonts/`, and add their licence to `public/fonts/OFL.txt`. Update the `@font-face` rules and `--font-heading` / `--font-body`, and the `<link rel="preload">` for each face that shows above the fold: the body face in `src/layouts/Layout.astro`, a headline face in the head slot of the page that needs it at once. Do not preload a headline face on the home page (it delays LCP); size a stand-in to it instead. A new headline face needs stand-ins too: a fallback `@font-face` per serif, with `size-adjust` set to the width ratio and `ascent-override` and `descent-override` set to the face's metrics divided by `size-adjust`. Fonts are not loaded from Google Fonts or any other host.
-3. **Logo and favicon.** Replace `src/assets/site/logo.png`, or change the two `Image` imports (`Header.astro`, `NavDrawer.astro`). Keep the shown size (68 by 52, and a file at least 204 by 156 for 3x screens) or change the `width` and `height` in those two components. Keep `data-logo` on the image so the dark-mode halo applies, and adjust `.dark img[data-logo]` in `base.css` if the new logo needs a different one. The icons in `public/` are the leaf-and-person mark, white on the primary tile. They are not generated by a repo script: redraw them, and keep `THEME_COLOR` and `BRAND_COLOR` in `src/lib/seo/brand.ts` equal to the tokens in `theme.css` (`npx vitest run src/lib/seo`). The default share image is `src/assets/site/share-image.jpg`, 1200 by 630: the full logo on the page color, with the alt text in `shareImageAlt`.
-4. **Name and titles.** Change `name`, `titleSeparator`, `defaultTitle`, `defaultDescription` and `shareImageAlt` in `src/content/settings/site.yaml`. The footer's brand line shows `name`. Every page title is "<page> — <name>" (the separator and the name come from `site.yaml`; the home page uses `defaultTitle`), and the footer's `legalLine` and the header's `aria.logo` name the store with `{store}`, so they follow. The name is still written out in prose and picture texts, so change them too:
+3. **Type sizes.** Change the `--text-*` values in the `@theme` block of `theme.css`, keeping the names; the table in [Type sizes](#type-sizes) says what each one sets. A change moves every text of that role, so check the 320 px and 390 px screens for wrapping, the header and the cart being the tightest. A new size needs a token with a use on a page, not a literal in a component.
+4. **Logo and favicon.** Replace `src/assets/site/logo.png`, or change the two `Image` imports (`Header.astro`, `NavDrawer.astro`). Keep the shown size (68 by 52, and a file at least 204 by 156 for 3x screens) or change the `width` and `height` in those two components. Keep `data-logo` on the image so the dark-mode halo applies, and adjust `.dark img[data-logo]` in `base.css` if the new logo needs a different one. The icons in `public/` are the leaf-and-person mark, white on the primary tile. They are not generated by a repo script: redraw them, and keep `THEME_COLOR` and `BRAND_COLOR` in `src/lib/seo/brand.ts` equal to the tokens in `theme.css` (`npx vitest run src/lib/seo`). The default share image is `src/assets/site/share-image.jpg`, 1200 by 630: the full logo on the page color, with the alt text in `shareImageAlt`.
+5. **Name and titles.** Change `name`, `titleSeparator`, `defaultTitle`, `defaultDescription` and `shareImageAlt` in `src/content/settings/site.yaml`. The footer's brand line shows `name`. Every page title is "<page> — <name>" (the separator and the name come from `site.yaml`; the home page uses `defaultTitle`), and the footer's `legalLine` and the header's `aria.logo` name the store with `{store}`, so they follow. The name is still written out in prose and picture texts, so change them too:
    - `src/content/pages`: the `about.yaml` paragraphs, the `contacts.yaml` map title and the alt texts of the Inicio pictures in `home.yaml`. See [content-model.md](content-model.md).
    - The WhatsApp messages (`whatsapp.yaml`, `home.yaml` `askMessage`, `contacts.yaml` `prefill`) write `{store}`, so they follow `name` with nothing to edit.
-5. **Category accents and icons.** Set the `--color-cat-*` values in both blocks. To rename an accent or an icon, change the enum in `src/lib/commerce/schema.ts` and the type or list it comes from, then the content files that use it. Keep the names where you can.
-6. **Product photos.** Set `--photo-style` and `--photo-shape` to suit the store's pictures; see [Product photos](#product-photos).
-7. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts` (no color literal outside the theme), then `npm run build`. Look at the home page and one product page at 390 and 1440 pixels, in light and dark.
+6. **Category accents and icons.** Set the `--color-cat-*` values in both blocks. To rename an accent or an icon, change the enum in `src/lib/commerce/schema.ts` and the type or list it comes from, then the content files that use it. Keep the names where you can.
+7. **Product photos.** Set `--photo-style` and `--photo-shape` to suit the store's pictures; see [Product photos](#product-photos).
+8. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts` (no color literal outside the theme) and `npx vitest run src/lib/ui/text-size-literals.test.ts` (no text size literal), then `npm run build`. Look at the home page and one product page at 390 and 1440 pixels, in light and dark.
 
 ## What the guard does not cover
 
 - It scans `src/components`, `src/layouts` and `src/pages`, the `.astro`, `.ts`, `.tsx`, `.js`, `.mjs` and `.css` files in them. It does not scan `src/styles`, `src/data`, `src/content` or `public/`, so the favicon is outside it.
 - It catches hex colors of 3, 4, 6 or 8 digits, the functions `rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(`, `color(` and `color-mix(` (also with a space before the parenthesis, or after an underscore or hyphen, as in `drop-shadow-[0_2px_rgba(…)]`), and `[#…]` arbitrary values. It does not catch named colors such as `white` or `black`, or `bg-white`. Tailwind's default palette (`bg-red-500`, `text-gray-700`) is not guarded either, because Tailwind still provides it next to the theme's colors. Use the theme tokens for brand colors.
 - It reads text, so a comment that contains a color literal fails it too, and so does visible copy with a `#` followed by 3, 4, 6 or 8 hex digits, such as the order number `#1234`.
+
+## What the text-size guard covers
+
+`src/lib/ui/text-size-literals.test.ts` reads every `.astro`, `.ts`, `.tsx`, `.js`, `.mjs` and `.css` file of `src/`, except its own two files, because they describe the literals. It is wider than the color guard, which reads the page folders only.
+
+- It catches an arbitrary size (`text-[13px]`, `md:text-[40px]`, `text-[1.125rem]`, `text-[clamp(…)]`, `text-[calc(…)]`), the Tailwind scale names (`text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl` to `text-9xl`), and a `font-size` declaration or a `fontSize` key whose value is not a `var(…)` token.
+- It does not catch a size built while the page runs (`'text-' + size`), the `font` shorthand (`font: 14px/1.5 …`), or an arbitrary value with a type hint (`text-[length:13px]`). Look for those by reading the change.
+- It does not catch a token name that does not exist: `text-foo` is not a size and not a literal. The build then emits no rule for it, so the text falls back to the inherited size. Check the name against the table in [Type sizes](#type-sizes).

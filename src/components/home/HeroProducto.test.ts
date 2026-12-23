@@ -79,7 +79,7 @@ describe('HeroProducto chips', () => {
       'border-line',
       'bg-surface-raised',
       'px-3.5',
-      'text-[13px]',
+      'text-note',
       'font-semibold',
       'text-ink',
     ]);

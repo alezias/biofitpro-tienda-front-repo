@@ -211,7 +211,7 @@ describe('ProductInfo desktop fold', () => {
   it('sets the title at 40/46 px from md up', async () => {
     const doc = await renderInfo();
     const classes = doc.querySelector('h1')?.className ?? '';
-    expect(classes).toContain('md:text-[40px]');
+    expect(classes).toContain('md:text-product-title-lg');
     expect(classes).toContain('md:leading-[46px]');
   });
 

@@ -225,7 +225,7 @@ describe('ProductCard meta line', () => {
       }),
     );
     expect(html).toContain(
-      '<p class="mt-1 line-clamp-2 text-[14px] font-medium leading-5 text-ink-muted">4 lb · Chupapanza · Seven-Lax · Bloom +1</p>',
+      '<p class="mt-1 line-clamp-2 text-label font-medium leading-5 text-ink-muted">4 lb · Chupapanza · Seven-Lax · Bloom +1</p>',
     );
   });
 });
@@ -247,7 +247,7 @@ describe('ProductCard photo', () => {
 
 describe('ProductCard brand line', () => {
   const BRAND_LINE =
-    'class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"';
+    'class="min-h-4 text-caption font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"';
 
   afterEach(() => {
     setting.brandFallback = CARD.brandFallback;

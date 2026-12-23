@@ -60,7 +60,7 @@ function unitPriceHtml(line: CartLine, copy: CartCopy): string {
   if (line.quantity < 2) return '';
   const price = formatMoney(line.price.amount, line.price.currency);
   const label = escapeHtml(fill(copy.unitPriceLabel, { price }));
-  return `<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">${label}</span>`;
+  return `<span data-unit-price class="min-w-0 truncate text-caption text-ink-muted max-[360px]:text-caption">${label}</span>`;
 }
 
 /** The text under a line's name: the variant and the product's size, such as "Chocolate · 4 lb"; each part is left out when the line has none. */
@@ -84,16 +84,16 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
     <div class="relative flex gap-3 border-b border-line py-2.5" data-line="${escapeHtml(line.variantId)}">
       ${lineImageHtml(line)}
       <div class="min-w-0 flex-1">
-        <p class="pr-8 text-[15px] font-semibold">${title}</p>
-        ${variant ? `<p class="text-[13px] text-ink-muted">${variant}</p>` : ''}
+        <p class="pr-8 text-body font-semibold">${title}</p>
+        ${variant ? `<p class="text-note text-ink-muted">${variant}</p>` : ''}
         <div class="mt-1 flex items-center gap-2">
           <div class="flex shrink-0 items-center rounded-pill border border-line">
             <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="-1" aria-label="${named(copy.ariaDecrease)}">−</button>
-            <span class="min-w-6 text-center text-[14px]">${line.quantity}</span>
+            <span class="min-w-6 text-center text-label">${line.quantity}</span>
             <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="${named(copy.ariaIncrease)}">+</button>
           </div>
           ${unitPriceHtml(line, copy)}
-          <p class="ml-auto shrink-0 text-[15px] font-bold">${money}</p>
+          <p class="ml-auto shrink-0 text-body font-bold">${money}</p>
         </div>
       </div>
       <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-tap data-remove aria-label="${named(copy.ariaRemove)}">
@@ -160,7 +160,7 @@ function orderRowHtml(order: LastOrder, copy: CartCopy): string {
   const name = escapeHtml(fill(copy.ariaOrderStatus, { ref: order.ref }));
   return `
     <li class="flex items-center justify-between gap-x-2 py-0.5" data-order="${ref}">
-      <span class="min-w-0"><span class="font-mono text-[11.5px] font-bold text-ink">${ref}</span> <span class="ml-1 text-ink-muted">${escapeHtml(orderTime(order.createdAt))}</span></span>
+      <span class="min-w-0"><span class="font-mono text-caption font-bold text-ink">${ref}</span> <span class="ml-1 text-ink-muted">${escapeHtml(orderTime(order.createdAt))}</span></span>
       <button type="button" class="${REOPEN_CLASS}" data-reopen="${ref}" aria-label="${name}">${escapeHtml(copy.orderStatusLabel)}</button>
     </li>`;
 }

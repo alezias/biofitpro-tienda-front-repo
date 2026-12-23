@@ -73,7 +73,7 @@ const hasPhone = whatsappPhone(whatsapp.phone) !== '';
 </script>
 
 <section data-grow class="rounded-card border border-line bg-surface-raised p-6 shadow-card sm:p-8 lg:flex lg:flex-col lg:self-stretch">
-  <h2 class="font-heading text-[28px] leading-8 font-title heading-style tracking-[-0.01em] text-ink">
+  <h2 class="font-heading text-h2-small leading-8 font-title heading-style tracking-[-0.01em] text-ink">
     {copy.title}
   </h2>
   <form
@@ -101,13 +101,13 @@ const hasPhone = whatsappPhone(whatsapp.phone) !== '';
         placeholder={copy.messagePlaceholder}
         required
       />
-      <p id="contact-message-error" data-error-for="message" role="alert" hidden class="text-[13px] font-medium leading-[18px] text-error">
+      <p id="contact-message-error" data-error-for="message" role="alert" hidden class="text-note font-medium leading-[18px] text-error">
         {copy.errors.message}
       </p>
     </div>
     <div class="flex flex-col gap-3">
       <Button type="submit" variant="whatsapp" size="lg" block icon="whatsapp" disabled={!hasPhone}>{copy.submitLabel}</Button>
-      <p class="text-[13px] leading-5 text-ink-muted">{copy.note}</p>
+      <p class="text-note leading-5 text-ink-muted">{copy.note}</p>
     </div>
   </form>
 </section>

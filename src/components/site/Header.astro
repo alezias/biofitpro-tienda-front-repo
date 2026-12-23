@@ -43,7 +43,7 @@ const currentHref = currentNavHref(
       <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="h-[42px] w-auto nav:h-[52px]" data-logo />
     </a>
 
-    <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-[15px] font-semibold nav:flex min-[901px]:gap-7">
+    <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-body font-semibold nav:flex min-[901px]:gap-7">
       {links.map((link) => {
         const current = link.href === currentHref;
         return (
@@ -89,7 +89,7 @@ const currentHref = currentNavHref(
         <Icon name="cart" size={19} />
         <span
           id="cart-count"
-          class="absolute -right-1 -top-1 hidden min-w-5 rounded-full bg-offer px-1.5 py-0.5 text-center text-[11px] font-extrabold leading-none text-on-offer ring-2 ring-surface-raised"
+          class="absolute -right-1 -top-1 hidden min-w-5 rounded-full bg-offer px-1.5 py-0.5 text-center text-caption font-extrabold leading-none text-on-offer ring-2 ring-surface-raised"
         ></span>
       </button>
       <button

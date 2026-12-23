@@ -62,8 +62,8 @@ const COUNT: Record<Accent, string> = {
               <Icon name={tile.icon} size={20} class="md:size-[22px]" />
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block text-[15px] font-bold leading-5 text-ink">{tile.title}</span>
-              <span class:list={['mt-0.5 block whitespace-nowrap text-[13px] leading-4 motion-safe:transition-colors motion-safe:duration-200', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
+              <span class="block text-body font-bold leading-5 text-ink">{tile.title}</span>
+              <span class:list={['mt-0.5 block whitespace-nowrap text-note leading-4 motion-safe:transition-colors motion-safe:duration-200', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
             </span>
             <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-soft motion-safe:group-hover:translate-x-1 md:block" />
           </a>

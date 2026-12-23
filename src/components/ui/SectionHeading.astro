@@ -38,8 +38,8 @@ const Heading = level;
 const parts = parseEmphasis(title);
 
 const HEADING_SIZE: Record<'h1' | 'h2', string> = {
-  h1: 'text-[34px] leading-10 md:text-h1 md:leading-(--text-h1--line-height)',
-  h2: 'text-[30px] leading-9 md:text-h2 md:leading-(--text-h2--line-height)',
+  h1: 'text-h1-phone leading-10 md:text-h1 md:leading-(--text-h1--line-height)',
+  h2: 'text-h2-phone leading-9 md:text-h2 md:leading-(--text-h2--line-height)',
 };
 const EMPHASIS_COLOR = inverse ? 'text-highlight' : 'text-primary';
 // The margins of the link take its padding back out of the layout so the text keeps its place. Under the
@@ -73,7 +73,7 @@ const EMPHASIS_COLOR = inverse ? 'text-highlight' : 'text-primary';
       }
     </Heading>
     {lead && (
-      <p class:list={['mt-4 max-w-[560px] text-lg leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
+      <p class:list={['mt-4 max-w-[560px] text-lead leading-7', inverse ? 'text-on-inverse-muted' : 'text-ink-muted']}>
         {lead}
       </p>
     )}
