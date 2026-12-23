@@ -293,6 +293,16 @@ export function homeHeroButton(): { label: string; href: string } {
   return button;
 }
 
+/** The link under a section of Inicio of this type, such as the combos' "Ver todos los combos": its label and its link. */
+export function homeSectionLink(type: string): { label: string; href: string } {
+  const home = readYaml<{
+    sections: { type: string; link?: { label: string; href: string } }[];
+  }>(join(CONTENT, 'pages', 'home.yaml'));
+  const link = home.sections.find((section) => section.type === type)?.link;
+  if (!link) throw new Error(`home.yaml has no ${type} section with a link`);
+  return link;
+}
+
 /** The title of the first category tile on Inicio: the first handle of its section in the home page's file, read as a category. */
 export function firstHomeCategoryTitle(): string {
   const home = readYaml<{ sections: { type: string; handles?: string[] }[] }>(

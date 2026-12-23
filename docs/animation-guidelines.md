@@ -31,7 +31,8 @@ Rules of thumb for any animation in this store, learned while building the revea
 ## Press feedback
 
 - Answer at once and ease back: shrink with no transition, return in about 200 ms. A quick tap on a phone is too short for an eased press to be seen.
-- The bigger the thing, the less it shrinks: 93% for buttons and chips, 95% full width, 96% for a card (a subtler 95% went unnoticed on small chips).
+- The bigger the thing, the less it shrinks: 93% for buttons, chips and arrow links, 95% full width, 96% for a card (a subtler 95% went unnoticed on small chips), 98% for an FAQ question, a full-width row.
+- A text link with no shape to press (the logo, the desktop menu, the breadcrumb, the footer) does not shrink: it dims to 60% at once and returns in 200 ms.
 - A card answers to its own link only; a button inside it answers for itself.
 - Where only part of a button is drawn, shrink around that part.
 - Use `scale`, so a hover lift on `translate` or `transform` still works.

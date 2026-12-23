@@ -15,7 +15,7 @@ const { copy, products } = Astro.props;
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div data-grow class="flex flex-wrap items-end justify-between gap-4">
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
-    <a href={copy.link.href} class="-mb-2 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 text-primary">
+    <a href={copy.link.href} data-press="chip" class="-mb-2 inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 text-primary">
       {copy.link.label}
       <Icon name="arrow" size={18} />
     </a>

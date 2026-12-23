@@ -1,10 +1,12 @@
-// Press feedback: a button, a chip or a clickable card shrinks a little while it is held. Only a browser shows
-// what is pressed, so it is checked here. The pointer leaves before it is let go, so nothing is clicked, except in
-// the last test, which lets go on a control and checks what the click does.
+// Press feedback: a button, a chip, a clickable card or an FAQ question shrinks a little while it is held, and a
+// text link dims. Only a browser shows what is pressed, so it is checked here. The pointer leaves before it is let
+// go, so nothing is clicked, except in the last test, which lets go on a control and checks what the click does.
 import type { Locator, Page } from '@playwright/test';
 import { expectCartOpen, cartDrawer } from './support/cart';
 import {
+  headerCopy,
   homeHeroButton,
+  homeSectionLink,
   ownWhatsAppPhone,
   productPageCopy,
   productWithFlavours,
@@ -171,4 +173,34 @@ test('a press near the left edge does what a press in the middle does', async ({
   const link = new URL(traffic.whatsapp[0] ?? '');
   expect(link.host).toBe('wa.me');
   expect(link.pathname).toBe(`/${ownWhatsAppPhone() || storePhone()}`);
+});
+
+test('an FAQ question, an arrow link and a text link each answer a press in their own way', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  // A question is a full-width row: it shrinks less than a chip.
+  const question = page.locator('#faq-envios summary');
+  await whilePressed(page, question, () =>
+    expect(question).toHaveCSS('scale', '0.98'),
+  );
+
+  // A section link with an arrow takes the chip press.
+  const combos = homeSectionLink('combos');
+  const arrow = page
+    .getByRole('main')
+    .getByRole('link', { name: combos.label, exact: true });
+  await whilePressed(page, arrow, () =>
+    expect(arrow).toHaveCSS('scale', '0.93'),
+  );
+
+  // A text link of the header does not shrink: it dims.
+  const shop = page
+    .getByRole('banner')
+    .getByRole('link', { name: headerCopy().nav.shop, exact: true });
+  await whilePressed(page, shop, async () => {
+    await expect(shop).toHaveCSS('opacity', '0.6');
+    await expect(shop).toHaveCSS('scale', 'none');
+  });
 });
