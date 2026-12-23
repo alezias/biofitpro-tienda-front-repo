@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { undescribedFields } from '../../pages/shared';
 import type { Settings } from '../schema';
-import { cartSchema } from './cart';
+import { CART_TEXT_DEFAULTS, cartSchema } from './cart';
 
 const makeCart = (): Settings<'cart'> => ({
   kind: 'cart',
@@ -11,8 +11,11 @@ const makeCart = (): Settings<'cart'> => ({
   ariaClear: 'Vaciar carrito',
   ariaClose: 'Cerrar carrito',
   ariaRemove: 'Quitar {title} del carrito',
-  ariaDecrease: 'Reducir cantidad',
-  ariaIncrease: 'Aumentar cantidad',
+  ariaDecrease: 'Reducir cantidad de {title}',
+  ariaIncrease: 'Aumentar cantidad de {title}',
+  undoRemoved: 'Se quitó {title}',
+  undoCleared: 'Se vació el carrito',
+  undoLabel: 'Deshacer',
   emptyLine1: 'Tu carrito está vacío',
   emptyLine2: 'Envío gratis desde {threshold}',
   emptyButtonLabel: 'Ver productos',
@@ -52,12 +55,13 @@ describe('cartSchema', () => {
     expect(cartSchema().parse(makeCart())).toEqual(makeCart());
   });
 
-  it('refuses a file that lacks any one of its keys', () => {
+  it('refuses a file that lacks any key, except the texts with a default', () => {
     const data = makeCart();
     const accepted = Object.keys(data).filter(
       (key) => cartSchema().safeParse(without(data, key)).success,
     );
-    expect(accepted).toEqual([]);
+    expect(accepted).toEqual(Object.keys(CART_TEXT_DEFAULTS));
+    expect(cartSchema().parse(without(data, 'undoLabel'))).toEqual(data);
   });
 
   it('refuses a file without a kind', () => {

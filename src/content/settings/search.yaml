@@ -20,5 +20,6 @@ resultCount:
   one: "{n} resultado"
   many: "{n} resultados"
 viewAllBaseLabel: "Ver todos los resultados"
+viewAllTopLabel: "Ver todos"
 viewAllLabel: "Ver todos los resultados ({n})"
 minCharsHint: "Escribe al menos {min} letras"

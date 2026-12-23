@@ -34,7 +34,7 @@ vi.mock('../../lib/settings', () => ({
 const COPY = {
   anchor: 'combos',
   eyebrow: 'Combos',
-  title: 'Arma tu combo',
+  title: 'Combos listos',
   lead: 'Texto',
   link: { label: 'Ver todos', href: '/tienda/combos' },
 };

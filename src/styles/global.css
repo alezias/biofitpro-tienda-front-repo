@@ -277,6 +277,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Back to a listing: the browser puts the page at its old place at once, with no glide from the top. */
+html:has([data-listing-restored]) {
+  scroll-behavior: auto;
+}
+
 /* Tailwind v4 preflight makes buttons cursor:default — restore pointer
    on everything interactive (disabled stays default). */
 button:not(:disabled),
@@ -352,20 +357,26 @@ body.nav-open {
 /* ── Buy bar (compact style, on a phone) ───────────────────────
    One bar with two states, both as tall as the labeled bar, so nothing around it moves. data-bar-state
    "settled" is the labeled layout its classes give it. "stuck" draws one row at the foot of that box: the
-   stepper and the add button drop onto the WhatsApp button's row, and the background drops to the row. A
-   button narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out: the
-   add button gives up room on its right, the WhatsApp button becomes a circle. Only transform and opacity
-   change, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
+   quantity picker fades out as it drops, the add button drops to the row, the background with it, and the
+   WhatsApp button narrows from its right end, its long text giving way to a short one. So the WhatsApp
+   button ends on the left and the add button on the right, and neither crosses the row. They share it so
+   that their labels have about the same space around them: the add button gives up, at its left end, the
+   width the short WhatsApp button has over the picker. A button
+   narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out. Only transform and opacity move, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
    Without scripting the bar keeps the labeled layout. */
 @media (width < 48rem) and (scripting: enabled) {
   [data-product-bar="compact"] {
     --buy-bar-row: calc(var(--spacing) * 12);
     /* A row and the space between the two rows. */
     --buy-bar-drop: calc(var(--spacing) * 13.5);
-    /* The row and the space beside it: what the add button gives up to the round button. */
-    --buy-bar-room: calc(var(--spacing) * 14);
+    --buy-bar-gap: calc(var(--spacing) * 2);
+    --buy-bar-picker: calc(var(--spacing) * 28.5);
+    /* The stuck WhatsApp button's share of the row. */
+    --buy-bar-short: calc((100cqw - var(--buy-bar-gap)) * 0.44);
+    /* What the add button gives up once it is there, so the two buttons share the row. */
+    --buy-bar-trim: calc(var(--buy-bar-short) - var(--buy-bar-picker));
     /* The slow change; the script writes a shorter one for a fast scroll. */
-    --buy-bar-time: 420ms;
+    --buy-bar-time: 340ms;
     --buy-bar-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
     container-type: inline-size;
     /* The box above the compact row is see-through and lets taps reach the page. */
@@ -388,12 +399,16 @@ body.nav-open {
   [data-product-bar="compact"] [data-order-whatsapp] {
     position: relative;
   }
+  [data-product-bar="compact"] [data-quantity] [role="group"] {
+    width: var(--buy-bar-picker);
+    justify-content: space-between;
+  }
   /* A stuck button is pressed around what is left of it, so what is drawn does not slide. */
   [data-bar-state="stuck"] [data-add-to-cart] [data-bar-press] {
-    transform-origin: calc(50% - var(--buy-bar-room) / 2) 50%;
+    transform-origin: calc(50% + var(--buy-bar-trim) / 2) 50%;
   }
   [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-press] {
-    transform-origin: calc(100% - var(--buy-bar-row) / 2) 50%;
+    transform-origin: calc(var(--buy-bar-short) / 2) 50%;
   }
   /* The page's own color over the row's background, where the bar cannot be told from the page. */
   [data-bar-sheet]::before {
@@ -405,32 +420,60 @@ body.nav-open {
   [data-bar-add-label] {
     display: inline-block;
   }
-  /* The icon and the label are centered in the WhatsApp button. Stuck, the icon (22 px) is in the middle of
-     the round button, which is the button's right end. */
-  [data-bar-glyph] {
+  /* The short label sits where the stuck button is drawn: the button's left end. */
+  [data-bar-short] {
     position: absolute;
-    top: 50%;
-    left: 50cqw;
-    transform: translate(-50%, -50%);
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--buy-bar-short);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1.5);
+  }
+  /* What a state does not show only fades: src/lib/ui/buy-bar.ts takes it out of reach and of the button's
+     name. A visibility transition would run on the main thread and make the whole change stutter. Each label
+     also moves to where the other one is drawn, so the two travel together with the button's middle. */
+  [data-bar-state="stuck"] [data-bar-glyph] {
+    transform: translateX(calc(var(--buy-bar-short) / 2 - 50cqw));
+    opacity: 0;
+  }
+  [data-bar-state="settled"] [data-bar-short] {
+    transform: translateX(calc(50cqw - var(--buy-bar-short) / 2));
+    opacity: 0;
   }
 
-  [data-bar-state="stuck"] :is([data-quantity], [data-add-to-cart]) {
+  /* Faded out over the WhatsApp button: it lets taps through also before the script has run. */
+  [data-bar-state="stuck"] [data-quantity] {
+    transform: translateY(var(--buy-bar-drop));
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-bar-state="stuck"] [data-add-to-cart] {
     transform: translateY(var(--buy-bar-drop));
   }
   [data-bar-state="stuck"] [data-add-to-cart] [data-bar-fill] {
-    transform: translateX(calc(var(--buy-bar-room) * -1));
+    transform: translateX(var(--buy-bar-trim));
   }
-  [data-bar-state="stuck"] [data-bar-add-label] {
-    transform: translateX(calc(var(--buy-bar-room) / -2));
+  /* The label stays in the middle of what is left. */
+  [data-bar-state="stuck"]
+    [data-add-to-cart]
+    :is([data-bar-add-label], [data-bar-add-count]) {
+    transform: translateX(calc(var(--buy-bar-trim) / 2));
+  }
+  [data-bar-state="stuck"]
+    [data-add-to-cart][data-bar-counted]
+    [data-bar-add-label] {
+    display: none;
+  }
+  [data-bar-state="stuck"]
+    [data-add-to-cart][data-bar-counted]
+    [data-bar-add-count] {
+    display: inline-block;
   }
   [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-fill] {
-    transform: translateX(calc(100cqw - var(--buy-bar-row)));
-  }
-  [data-bar-state="stuck"] [data-bar-glyph] {
-    transform: translate(calc(50cqw - var(--buy-bar-row) / 2 - 11px), -50%);
-  }
-  [data-bar-state="stuck"] [data-bar-label] {
-    opacity: 0;
+    transform: translateX(calc(var(--buy-bar-short) - 100cqw));
   }
   [data-bar-state="stuck"] [data-bar-sheet] {
     transform: translateY(var(--buy-bar-drop));
@@ -450,7 +493,6 @@ body.nav-open {
     content: "";
     position: absolute;
     top: 0;
-    right: 0;
     height: var(--buy-bar-row);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-focus);
@@ -458,25 +500,26 @@ body.nav-open {
     pointer-events: none;
   }
   [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after {
-    left: 0;
-    right: var(--buy-bar-room);
+    left: var(--buy-bar-trim);
+    right: 0;
   }
   [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
-    width: var(--buy-bar-row);
+    left: 0;
+    width: var(--buy-bar-short);
   }
 }
 
-/* The change is animated once the script has placed the bar. All parts share one timing; only the label's
-   fade is shorter, and it comes back once the button has room for it. */
+/* The change is animated once the script has placed the bar. All parts share one timing; only the fades are
+   shorter. The label that leaves fades at once; the one that arrives overlaps it, so the button is never
+   left without words. */
 @media (width < 48rem) and (scripting: enabled) and (
     prefers-reduced-motion: no-preference
   ) {
   [data-bar-animate]
     :is(
-      [data-quantity],
       [data-add-to-cart],
       [data-bar-add-label],
-      [data-bar-glyph],
+      [data-bar-add-count],
       [data-bar-sheet]
     ) {
     transition: transform var(--buy-bar-time) var(--buy-bar-ease);
@@ -489,12 +532,29 @@ body.nav-open {
       transform var(--buy-bar-time) var(--buy-bar-ease),
       background-color 150ms var(--ease-soft);
   }
-  [data-bar-animate] [data-bar-label] {
-    transition: opacity calc(var(--buy-bar-time) * 0.52) linear
-      calc(var(--buy-bar-time) * 0.38);
+  [data-bar-animate] [data-quantity] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.48) linear;
   }
-  [data-bar-animate][data-bar-state="stuck"] [data-bar-label] {
-    transition: opacity calc(var(--buy-bar-time) * 0.36) linear;
+  /* Going, the picker is out of the way early, before it reaches the green button. */
+  [data-bar-animate][data-bar-state="stuck"] [data-quantity] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.24) linear;
+  }
+  [data-bar-animate][data-bar-state="settled"] [data-bar-glyph],
+  [data-bar-animate][data-bar-state="stuck"] [data-bar-short] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.44) linear
+      calc(var(--buy-bar-time) * 0.24);
+  }
+  [data-bar-animate][data-bar-state="stuck"] [data-bar-glyph],
+  [data-bar-animate][data-bar-state="settled"] [data-bar-short] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.44) linear;
   }
 }
 
@@ -503,6 +563,46 @@ body.nav-open {
 @media (width < 48rem) {
   html[data-page-scrolled] {
     overscroll-behavior-y: none;
+  }
+}
+
+/* ── Question before ordering one product ───────────────────────
+   A modal dialog over the whole screen (OrderAsk.astro): its shade fades and its panel slides up, on a phone
+   from the bottom edge. */
+[data-order-ask]::backdrop {
+  background: transparent;
+}
+body:has([data-order-ask][open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-order-ask] {
+    opacity: 0;
+    transition:
+      opacity 200ms,
+      display 300ms allow-discrete,
+      overlay 300ms allow-discrete;
+  }
+  [data-order-ask]:not([open]) {
+    pointer-events: none;
+  }
+  [data-order-ask] [data-ask-panel] {
+    transform: translateY(100%);
+    transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-order-ask][open] {
+    opacity: 1;
+  }
+  [data-order-ask][open] [data-ask-panel] {
+    transform: none;
+  }
+  @starting-style {
+    [data-order-ask][open] {
+      opacity: 0;
+    }
+    [data-order-ask][open] [data-ask-panel] {
+      transform: translateY(100%);
+    }
   }
 }
 
@@ -528,6 +628,14 @@ body.nav-open {
   .motion-btn:not(:disabled):not([aria-disabled="true"]):active {
     transform: translateY(0);
   }
+}
+
+/* A button that looks small takes a tap of about 44 px: a layer past its edges, by as much as --tap says, which
+   stops short of the next control. The button must be positioned. */
+[data-tap]::after {
+  content: "";
+  position: absolute;
+  inset: var(--tap, -9px);
 }
 
 /* Press: a button, a chip (data-press="chip") or a clickable card (data-press="card") shrinks a little while
@@ -588,6 +696,10 @@ body.nav-open {
   }
   [data-card-link]:active::after {
     inset: -16px;
+  }
+  /* A small button with a wider tap area of its own reaches further while held, so a tap on the edge of that area still lands. */
+  button[data-tap]:not(:disabled):active::after {
+    inset: -14px -16px;
   }
   /* A full-width control shrinks by a share of its width, so a very wide one needs a reach that grows with it. */
   :is(
@@ -675,6 +787,10 @@ body.nav-open {
      The product photo keeps the middle, which its zoom grows from too. */
   [data-grow]:not([data-zoom-stage]) {
     transform-origin: 50% min(50%, 30vh);
+  }
+  /* Back to a listing: it is shown as it was left (src/lib/ui/listing.ts). */
+  [data-listing-restored] [data-grow] {
+    animation: none;
   }
 }
 /* On a phone the buy bar has its own motion and stays still. From md up it arrives with the product's details. */

@@ -103,7 +103,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
 | `benefits` | list of text | default `[]` | Benefits listed on the product page, one per item. | Beneficios |
 | `includes` | list of text | default `[]` | Items of a combo, in order. | Incluye (combos) |
-| `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Arma tu combo". | Es combo |
+| `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Combos listos". | Es combo |
 | `promo` | text | – | Offer label shown as an orange pill, e.g. "3 x $50.00". | Promoción |
 | `featured` | yes/no | default no | Shown in the "Destacados" section of the home page. | Destacado |
 | `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
@@ -194,7 +194,8 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `hero.lead` | text | Paragraph under the headline. | Texto |
 | `hero.primaryButton` | link | Main button. | Botón principal |
 | `hero.whatsappButtonLabel` | text | Text of the button that opens WhatsApp. The number comes from the settings. | Botón de WhatsApp |
-| `hero.chips` | list of text (1 to 3) | One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Etiquetas |
+| `hero.whatsappButtonShortLabel` | text (optional) | Short text of the WhatsApp button on a phone, e.g. "Consultar". Empty: the phone shows the full text. The full text stays the name of the button for screen readers. | Botón de WhatsApp en el teléfono |
+| `hero.chips` | list of text (1 to 3) | One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. On a phone the line of badges is not shown; from md (tablets and wide screens) it is. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Etiquetas |
 | `hero.featuredProduct` | text (optional) | Handle of the product whose card sits on the picture (its file name in `src/content/products/`). | Producto de la tarjeta |
 | `hero.packshots` | list of text (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. Required by that variant; the lifestyle variant does not show them. | Productos de portada |
 | `hero.packshots[]` | text | Handle of one packshot: its file name in `src/content/products/`. The first is the large one; the second overlaps it. | Producto |
@@ -296,7 +297,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `sortOptions[].value` | text | Internal value: `popular`, `price-asc` or `price-desc`. Keep as is. | Valor (interno) |
 | `sortOptions[].label` | text | Option text. | Texto |
 | `resultCount` | group | Count above the grid. Has `one` and `many`; `{shown}` and `{total}` are filled in. | Contador |
-| `resultCount.one`, `resultCount.many` | text | Text for exactly one product, and for any other number, e.g. "Mostrando {shown} de {total} producto" and "Mostrando {shown} de {total} productos". | Uno, varios |
+| `resultCount.one`, `resultCount.many` | text | Text for exactly one product, and for any other number, e.g. "{shown} de {total} producto" and "{shown} de {total} productos". | Uno, varios |
 | `loadMoreLabel` | text | Button under the grid that shows the next page of products, e.g. "Ver más productos". | Ver más |
 | `emptyCollection` | text | Shown when the list has no products. | Categoría vacía |
 
@@ -317,8 +318,16 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `quantityDecrease` | text | Accessible name of the minus button of the quantity control, e.g. "Restar uno". | Accesible: restar |
 | `quantityIncrease` | text | Accessible name of the plus button of the quantity control, e.g. "Sumar uno". | Accesible: sumar |
 | `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
-| `orderWhatsapp` | text | Button that opens a WhatsApp chat with the order filled in. | Botón pedir por WhatsApp |
-| `mobileBar` | choice `labeled` or `compact` (default `compact`) | Style of the fixed buy bar at the bottom of the phone screen. `labeled`: two rows with the written buttons. `compact`: one short row with the quantity, "Agregar al carrito" and a round WhatsApp button that shows only its icon (its accessible name is `orderWhatsapp`), which grows into the labeled bar where the page reaches its place. Desktop is not affected. | Barra de compra en el móvil |
+| `orderWhatsapp` | text | Green button that orders this product alone in a WhatsApp chat; with products in the cart it asks first. | Botón pedir solo este producto |
+| `orderNow` | text (default "Pedir ya") | The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short. | Botón corto de WhatsApp (teléfono) |
+| `addCountToCart` | text (default "Agregar {count} al carrito") | The add button while the bar is stuck and the quantity is 2 or more. `{count}` becomes the quantity. | Botón agregar varios (teléfono) |
+| `askTitle` | group | Title of the panel shown when the green button is pressed with products in the cart. Has `one` and `many`; `{count}` is filled in. | Pregunta: título |
+| `askTitle.one`, `askTitle.many` | text | For one product, and for any other number, e.g. "Ya tienes {count} productos en tu carrito". | Uno, varios |
+| `askQuestion` | text | Line under the panel's title. `{product}` becomes the product name. | Pregunta: texto |
+| `askAdd` | text | Choice that adds the product and opens the cart. | Pregunta: agregar |
+| `askViewCart` | text | Replaces the add choice when this product and flavor are already in the cart. | Pregunta: ver carrito |
+| `askCancel` | text | Closes the panel and does nothing. | Pregunta: cancelar |
+| `mobileBar` | choice `labeled` or `compact` (default `compact`) | Style of the fixed buy bar at the bottom of the phone screen. `labeled`: two rows with the written buttons. `compact`: one short row with "Agregar al carrito" and a short WhatsApp button (`orderNow`), which grows into the labeled bar where the page reaches its place. Desktop is not affected. | Barra de compra en el móvil |
 | `freeShippingBadge` | text | Badge on the photo. `{threshold}` becomes the free-shipping amount. | Insignia de envío gratis |
 | `imageZoom` | yes/no (default yes) | Show the zoom button on the product photo. No: no button and no zoom script. Products without a photo never get it. | Zoom de la foto |
 | `zoomInLabel` | text | Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto". | Nombre: ampliar |
@@ -554,7 +563,8 @@ The home and contact pages also describe the store to search engines and maps as
 | `ariaClear` | text | Screen-reader name of the empty-cart button. | Accesible: vaciar |
 | `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
 | `ariaRemove` | text | Screen-reader name of the remove button of a line. Placeholder: `{title}`. | Accesible: quitar |
-| `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. | Accesible: cantidad |
+| `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. Placeholder: `{title}`. | Accesible: restar · Accesible: sumar |
+| `undoRemoved`, `undoCleared`, `undoLabel` | text | The line shown after a product is removed (placeholder: `{title}`) or the cart is emptied, and its undo button. It goes with the next cart change or when the cart closes. A missing value falls back to the Spanish default. | Producto quitado · Carrito vaciado · Deshacer |
 | `emptyLine1` | text | Heading of an empty cart, under the icon. | Carrito vacío (título) |
 | `emptyLine2` | text | Line under the heading of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (envío gratis) |
 | `emptyButtonLabel` | text | Label of the button of an empty cart that goes to the shop. The first four categories show under it as chips. | Carrito vacío (botón) |
@@ -619,6 +629,7 @@ The "Envío gratis" badge (`badges.envio`) appears on its own on products whose 
 | `resultCount` | group | Result count in the heading of the results. Each has `one` and `many`; `{n}` becomes the number. | Conteo de resultados |
 | `resultCount.one`, `resultCount.many` | text | Text for exactly one, and for any other number, e.g. "{n} resultado" and "{n} resultados". | Uno, varios |
 | `viewAllBaseLabel` | text | Text of the link to the full list before the number of results is known. No placeholder: the site swaps it for `viewAllLabel` once there are results, e.g. "Ver todos los resultados". A new or changed settings field needs the CMS bundle rebuilt. | Enlace: ver todos (sin cantidad) |
+| `viewAllTopLabel` | text, optional | Link beside the result count, at the top of the results, to the full list. Shown only when more results match than the list holds. Left out or missing: the site uses `viewAllBaseLabel`. A new or changed settings field needs the CMS bundle rebuilt. | Enlace: ver todos junto al conteo |
 | `viewAllLabel` | text | Link under the results to the full list. Placeholder: `{n}`, the number of results, e.g. "Ver todos los resultados ({n})". | Enlace: ver todos |
 | `minCharsHint` | text | Hint shown while fewer letters than the minimum are typed. Placeholder: `{min}`, the minimum, e.g. "Escribe al menos {min} letras". | Pista: escribe más letras |
 

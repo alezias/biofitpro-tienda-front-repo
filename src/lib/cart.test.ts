@@ -4,6 +4,7 @@ import {
   addLine,
   cartLines,
   clearCart,
+  emptyCart,
   forgetExpiredOrders,
   freshOrderByRef,
   freshOrders,
@@ -18,8 +19,10 @@ import {
   parseLastOrder,
   parseLastOrders,
   placeOrder,
+  removeLine,
   restoreLastOrder,
   setQuantity,
+  undoRemoval,
 } from './cart';
 import { cartSubtotal, cartUnits } from './checkout/totals';
 import type { CartLine } from './commerce/types';
@@ -844,5 +847,58 @@ describe('migrateLegacyOrder', () => {
     );
     migrateLegacyOrder();
     expect(lastOrders.get()).toEqual([]);
+  });
+});
+
+describe('undoing a removal', () => {
+  beforeEach(() => clearCart());
+
+  const ids = () => cartLines.get().map((l) => [l.variantId, l.quantity]);
+  const addThree = () => {
+    addLine(line('a', 10));
+    addLine(line('b', 5, 3));
+    addLine(line('c', 2));
+  };
+
+  it('puts a removed line back in its place with its quantity', () => {
+    addThree();
+    const removal = removeLine('b');
+    expect(removal?.title).toBe('T');
+    expect(ids()).toEqual([
+      ['a', 1],
+      ['c', 1],
+    ]);
+    if (removal) undoRemoval(removal);
+    expect(ids()).toEqual([
+      ['a', 1],
+      ['b', 3],
+      ['c', 1],
+    ]);
+  });
+
+  it('puts an emptied cart back', () => {
+    addThree();
+    const removal = emptyCart();
+    expect(removal?.title).toBeUndefined();
+    expect(ids()).toEqual([]);
+    if (removal) undoRemoval(removal);
+    expect(ids()).toHaveLength(3);
+  });
+
+  it('does nothing once the cart has changed again', () => {
+    addThree();
+    const removal = removeLine('b');
+    addLine(line('d', 1));
+    if (removal) undoRemoval(removal);
+    expect(ids()).toEqual([
+      ['a', 1],
+      ['c', 1],
+      ['d', 1],
+    ]);
+  });
+
+  it('has nothing to undo for an unknown line or an empty cart', () => {
+    expect(removeLine('a')).toBeUndefined();
+    expect(emptyCart()).toBeUndefined();
   });
 });

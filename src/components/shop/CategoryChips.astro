@@ -3,6 +3,9 @@
  * The chips above a listing: "Todos", "Combos" and one chip per category, in catalog order. Each
  * chip is a link. The active chip shows the count of its list; the others show none. Without
  * `shopChips` only the category chips show, and no chip is marked (the 404 page uses that).
+ *
+ * On a phone the chips are one row that scrolls sideways. The inline script after it moves that row, not the
+ * page, so the active chip is in view from the first paint.
  */
 import type { Collection } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
@@ -66,3 +69,25 @@ const chips: { label: string; href: string; state: ActiveChip }[] = [
     }
   </div>
 </nav>
+{
+  active && (
+    <script is:inline>
+      {
+        const row = document.currentScript.previousElementSibling;
+        const chip = row.querySelector('a[aria-current]');
+        const place = () => {
+          const view = row.getBoundingClientRect();
+          const box = chip.getBoundingClientRect();
+          if (box.left < view.left || box.right > view.right) {
+            row.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2);
+          }
+        };
+        if (chip) {
+          place();
+          // The chips change width when the font arrives, which can push the active one out again.
+          document.fonts?.ready.then(place);
+        }
+      }
+    </script>
+  )
+}

@@ -3,7 +3,8 @@
  * Top banner of the home page, the producto variant: a light panel with the copy on the left and
  * the packshots on the right, the featured product's card in front of them. From the laptop width
  * up the packshots sit beside the copy; on the phone they sit under it and the card spans the width.
- * The first packshot is the large one; the second overlaps it.
+ * The first packshot is the large one; the second overlaps it. On the phone the buttons share one row
+ * and the line of chips is not shown, as in the lifestyle variant.
  */
 import { Image } from 'astro:assets';
 import type { SectionProps } from '../../lib/pages/sections';
@@ -39,18 +40,20 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         lead={copy.lead}
         class="max-w-[560px]"
       />
-      <div class="flex flex-wrap gap-3">
-        <Button variant="primary" size="lg" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
-        <Button variant="whatsapp" size="lg" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref}>
-          {copy.whatsappButtonLabel}
+      {/* The phone uses the md button size so both buttons fit on one row; md and up keep lg. The phone shows the short label; the full one is the name for screen readers. */}
+      <div class="grid grid-cols-2 gap-2 max-md:mt-3 md:flex md:flex-wrap md:gap-3">
+        <Button variant="primary" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-base" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
+        <Button variant="whatsapp" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-base" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} ariaLabel={copy.whatsappButtonLabel}>
+          <span class="max-md:hidden">{copy.whatsappButtonLabel}</span>
+          <span class="md:hidden">{copy.whatsappButtonShortLabel || copy.whatsappButtonLabel}</span>
         </Button>
       </div>
-      {/* On phones the chips are one line of small text under the buttons, joined by a dot; from md they stay pills. */}
-      <ul class="flex flex-wrap gap-2">
+      {/* On phones the line of chips is not shown; from md it is a row of pills under the buttons. */}
+      <ul class="flex flex-wrap gap-2 max-md:hidden">
         {
           copy.chips.map((chip, index) => (
-            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-line bg-surface-raised px-3.5 text-[13px] font-semibold text-ink max-md:h-auto max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:after:content-['·'] max-md:last:after:content-none">
-              <Icon name={index === 0 ? 'truck' : 'check'} size={16} class="max-md:hidden" />
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-line bg-surface-raised px-3.5 text-[13px] font-semibold text-ink">
+              <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
               {fillStore(chip, values)}
             </li>
           ))

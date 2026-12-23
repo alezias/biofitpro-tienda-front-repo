@@ -50,6 +50,11 @@ export interface CartCopy {
   ariaClear: string;
   ariaClose: string;
   ariaRemove: string;
+  ariaDecrease: string;
+  ariaIncrease: string;
+  undoRemoved: string;
+  undoCleared: string;
+  undoLabel: string;
   emptyLine1: string;
   emptyLine2: string;
   emptyButtonLabel: string;
@@ -71,6 +76,7 @@ export interface HeaderCopy {
 export interface SearchCopy {
   openLabel: string;
   inputLabel: string;
+  viewAllTopLabel: string;
 }
 
 export interface NavDrawerCopy {
@@ -83,6 +89,10 @@ export interface ProductPageCopy {
   quantityIncrease: string;
   addToCart: string;
   orderWhatsapp: string;
+  orderNow: string;
+  askAdd: string;
+  askViewCart: string;
+  askCancel: string;
 }
 
 export interface CollectionCopy {

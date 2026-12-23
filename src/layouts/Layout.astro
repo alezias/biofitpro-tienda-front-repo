@@ -6,6 +6,7 @@ import AnnouncementBar from '../components/site/AnnouncementBar.astro';
 import Header from '../components/site/Header.astro';
 import NavDrawer from '../components/site/NavDrawer.astro';
 import CartDrawer from '../components/site/CartDrawer.astro';
+import { CART_TEXT_DEFAULTS } from '../lib/settings/schemas/cart';
 import Footer from '../components/site/Footer.astro';
 import { analyticsConfigFor } from '../lib/analytics/config';
 import { analyticsSwitch } from '../lib/analytics/env';
@@ -87,7 +88,7 @@ const businessJsonLd = localBusiness
 const whatsappData = JSON.stringify(
   whatsappForBrowser(await getWhatsApp(), store),
 );
-const cartCopyData = JSON.stringify(valuesOf(cart));
+const cartCopyData = JSON.stringify({ ...CART_TEXT_DEFAULTS, ...valuesOf(cart) });
 // Written only when the build has ANALYTICS=on and a service has an ID: without it the page carries no trace of the layer.
 const analyticsConfig = analyticsConfigFor(await getAnalytics(), analyticsSwitch());
 const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);

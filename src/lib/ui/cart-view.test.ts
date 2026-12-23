@@ -30,8 +30,11 @@ const copy: CartCopy = {
   ariaClear: 'Vaciar carrito',
   ariaClose: 'Cerrar carrito',
   ariaRemove: 'Quitar {title} del carrito',
-  ariaDecrease: 'Reducir cantidad',
-  ariaIncrease: 'Aumentar cantidad',
+  ariaDecrease: 'Reducir cantidad de {title}',
+  ariaIncrease: 'Aumentar cantidad de {title}',
+  undoRemoved: 'Se quitó {title}',
+  undoCleared: 'Se vació el carrito',
+  undoLabel: 'Deshacer',
   emptyLine1: 'Tu carrito está vacío',
   emptyLine2: 'Envío gratis desde {threshold}',
   emptyButtonLabel: 'Ver productos',
@@ -82,6 +85,7 @@ const MARKUP = `
     <button id="cart-restore" type="button"></button>
   </div>
   <p id="cart-live" role="status"></p>
+  <div id="cart-undo" hidden><p id="cart-undo-text"></p><button id="cart-undo-button" type="button"></button></div>
   <div id="cart-totals">
     <div id="cart-subtotal-row"><span id="cart-subtotal"></span></div>
     <span id="cart-shipping-value"></span>
@@ -1008,16 +1012,16 @@ describe('lineHtml', () => {
         '        <p class="text-[13px] text-ink-muted">Chocolate</p>',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-full border border-line">',
-        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="-1" aria-label="Reducir cantidad de Whey">−</button>',
         '            <span class="min-w-6 text-center text-[14px]">2</span>',
-        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="Aumentar cantidad de Whey">+</button>',
         '          </div>',
         '          <span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">$19.00 c/u</span>',
         '          <p class="ml-auto shrink-0 text-[15px] font-bold">$38.00</p>',
         '        </div>',
         '      </div>',
-        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
-        '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-tap data-remove aria-label="Quitar Whey del carrito">',
+        '        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
         '      </button>',
         '    </div>',
       ].join('\n'),
@@ -1035,16 +1039,16 @@ describe('lineHtml', () => {
         '        ',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-full border border-line">',
-        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="-1" aria-label="Reducir cantidad">−</button>',
+        '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="-1" aria-label="Reducir cantidad de Whey">−</button>',
         '            <span class="min-w-6 text-center text-[14px]">1</span>',
-        '            <button type="button" class="h-8 min-w-9 px-3 leading-5 text-ink-muted hover:text-ink" data-qty="1" aria-label="Aumentar cantidad">+</button>',
+        '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="Aumentar cantidad de Whey">+</button>',
         '          </div>',
         '          ',
         '          <p class="ml-auto shrink-0 text-[15px] font-bold">$19.00</p>',
         '        </div>',
         '      </div>',
-        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-remove aria-label="Quitar Whey del carrito">',
-        '        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-tap data-remove aria-label="Quitar Whey del carrito">',
+        '        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
         '      </button>',
         '    </div>',
       ].join('\n'),
@@ -1383,5 +1387,48 @@ describe('unit price on a line', () => {
       '<p class="pr-8 text-[15px] font-semibold">Whey</p>',
     );
     expect(html.match(/pr-8/g)).toHaveLength(1);
+  });
+});
+
+describe('the removal line', () => {
+  const before = [line('a', 10, 1, 'Whey <1>')];
+
+  it('names the product on each of its buttons', () => {
+    document.body.innerHTML = lineHtml(line('a', 10, 1, 'Whey <1>'), copy);
+    expect(
+      Array.from(document.querySelectorAll('button'), (b) =>
+        b.getAttribute('aria-label'),
+      ),
+    ).toEqual([
+      'Reducir cantidad de Whey <1>',
+      'Aumentar cantidad de Whey <1>',
+      'Quitar Whey <1> del carrito',
+    ]);
+  });
+
+  it.each([
+    ['Whey <1>', 'Se quitó Whey <1>'],
+    [undefined, 'Se vació el carrito'],
+  ])('says what happened and offers to undo it (%s)', (title, message) => {
+    document.body.innerHTML = MARKUP;
+    const after: CartLine[] = [];
+    renderCart(document, after, {
+      ...view,
+      removal: { title, before, after },
+    });
+    expect(byId(document, 'cart-undo').hidden).toBe(false);
+    expect(text('cart-undo-text')).toBe(message);
+    expect(text('cart-undo-button')).toBe('Deshacer');
+    expect(text('cart-live')).toBe(message);
+  });
+
+  it('goes away once the lines are not the ones the removal left', () => {
+    document.body.innerHTML = MARKUP;
+    renderCart(document, [], {
+      ...view,
+      removal: { title: 'Whey', before, after: [] },
+    });
+    expect(byId(document, 'cart-undo').hidden).toBe(true);
+    expect(text('cart-live')).toBe('');
   });
 });

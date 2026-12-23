@@ -40,9 +40,17 @@ export async function addProduct(
   const chip = page.getByRole('button', { name: variant.title, exact: true });
   await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  // On a phone the quantity picker shows only where the buy bar is in its own place in the page.
+  if (more > 0)
+    await page
+      .locator('[data-product-bar] + *')
+      .evaluate((after) =>
+        after.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      );
   for (let i = 0; i < more; i += 1)
     await page.getByRole('button', { name: copy.quantityIncrease }).click();
-  await page.getByRole('button', { name: copy.addToCart }).click();
+  // By its place, not its name: stuck with more than one, the button says how many it adds.
+  await page.locator('[data-add-to-cart] button').click();
   await expectCartOpen(page);
 }
 

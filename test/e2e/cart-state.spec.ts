@@ -20,6 +20,7 @@ import {
   storeValues,
 } from './support/content';
 import { expect, test } from './support/fixtures';
+import { settledBox } from './support/layout';
 
 /** The parts that belong to a cart with lines: the free-shipping bar, the totals and the send button. */
 const linePartIds = ['cart-shipping', 'cart-totals', 'cart-checkout'];
@@ -223,4 +224,74 @@ test('the lines survive a page change and a reload, and "Vaciar" empties them', 
     cartDrawer(page).getByRole('button', { name: cart.ariaClose }),
   ).toBeFocused();
   await expect(line).toHaveCount(0);
+});
+
+test('a removed line and an emptied cart come back with "Deshacer", until the cart closes', async ({
+  page,
+}) => {
+  const cart = cartCopy();
+  const drawer = cartDrawer(page);
+  const product = productWithFlavours();
+  const [first, second] = product.variants;
+  if (!first || !second) throw new Error('The product needs two variants');
+  await addProduct(page, product, first, 1);
+  await addProduct(page, product, second, 0);
+  const lines = drawer.locator('[data-line]');
+  await expect(lines).toHaveCount(2);
+  const texts = await lines.allTextContents();
+  const undo = drawer.getByRole('button', { name: cart.undoLabel });
+
+  // The drawer slides in: the taps are measured once it has stopped.
+  await settledBox(drawer);
+
+  // Each button takes a tap 21 px from its middle, up, down and to the sides.
+  const buttons = [
+    clearButton(page),
+    ...(await lines.first().getByRole('button').all()),
+  ];
+  for (const button of buttons) {
+    expect(
+      await button.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        return [
+          [x - 21, y],
+          [x + 21, y],
+          [x, y - 21],
+          [x, y + 21],
+        ].every(
+          ([px = 0, py = 0]) =>
+            document.elementFromPoint(px, py)?.closest('button') === element,
+        );
+      }),
+    ).toBe(true);
+  }
+
+  // Lowering 1 to 0 counts as removing.
+  await lines
+    .nth(1)
+    .getByRole('button', {
+      name: fill(cart.ariaDecrease, { title: product.title }),
+    })
+    .click();
+  await expect(lines).toHaveCount(1);
+  await expect(drawer.getByRole('status')).toHaveText(
+    fill(cart.undoRemoved, { title: product.title }),
+  );
+  await undo.click();
+  await expect(lines).toHaveText(texts);
+
+  await clearButton(page).click();
+  await expect(drawer.getByRole('status')).toHaveText(cart.undoCleared);
+  await undo.click();
+  await expect(lines).toHaveText(texts);
+
+  await clearButton(page).click();
+  await expect(undo).toBeVisible();
+  await drawer.getByRole('button', { name: cart.ariaClose }).click();
+  await cartButton(page).click();
+  await expectCartOpen(page);
+  await expect(undo).toBeHidden();
+  await expect(lines).toHaveCount(0);
 });

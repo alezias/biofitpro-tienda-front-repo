@@ -30,7 +30,16 @@ const ids = searchIds(idPrefix);
 
 
   <div data-search-results hidden class="max-w-[640px]">
-    <p data-search-count class="mb-2 text-[13px] font-semibold text-ink-muted"></p>
+    <div class="mb-2 flex items-center justify-between gap-3">
+      <p data-search-count class="text-[13px] font-semibold text-ink-muted"></p>
+      <a
+        data-search-view-top
+        data-press="chip"
+        href={routes.shop()}
+        hidden
+        class="inline-flex h-11 shrink-0 items-center rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold text-primary transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus"
+      >{search.viewAllTopLabel ?? search.viewAllBaseLabel}</a>
+    </div>
     <ul id={ids.listbox} role="listbox" data-search-list aria-label={search.resultsLabel} class="grid gap-1"></ul>
     <a
       data-search-view-all

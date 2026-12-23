@@ -9,6 +9,24 @@ const ASSURANCE_ICONS = ['truck', 'clock', 'shield', 'check', 'phone'] as const;
 /** The two styles of the phone's buy bar: with the labeled buttons, or in one compact row. */
 const MOBILE_BARS = ['labeled', 'compact'] as const;
 
+/**
+ * The texts of the short buy bar and of the question asked before ordering one product with a filled cart.
+ * The schema uses them for a file without these fields, and the product page for content parsed before the
+ * fields existed (a restored build cache), which the schema never sees again.
+ */
+export const BUY_TEXT_DEFAULTS = {
+  orderNow: 'Pedir ya',
+  addCountToCart: 'Agregar {count} al carrito',
+  askTitle: {
+    one: 'Ya tienes {count} producto en tu carrito',
+    many: 'Ya tienes {count} productos en tu carrito',
+  },
+  askQuestion: '¿Cómo quieres pedir {product}?',
+  askAdd: 'Agregarlo a mi carrito',
+  askViewCart: 'Ver mi carrito',
+  askCancel: 'Cancelar',
+};
+
 export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, text } = sharedFields(language);
   return z.object({
@@ -105,17 +123,89 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
     }),
     orderWhatsapp: text({
       es: [
-        'Botón pedir por WhatsApp',
-        'Botón que abre un chat de WhatsApp con el pedido ya escrito. Ej.: "Pedir por WhatsApp".',
+        'Botón pedir solo este producto',
+        'Botón verde que pide por WhatsApp solo este producto, con el pedido ya escrito. Si hay productos en el carrito, primero pregunta. Ej.: "Pedir solo este producto".',
       ],
-      en: 'Button that opens a WhatsApp chat with the order filled in, e.g. "Pedir por WhatsApp".',
+      en: 'Green button that orders this product alone in a WhatsApp chat; with products in the cart it asks first. E.g. "Pedir solo este producto".',
+    }),
+    orderNow: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
+      es: [
+        'Botón corto de WhatsApp (teléfono)',
+        'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir ya".',
+      ],
+      en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir ya".',
+    }),
+    addCountToCart: t(
+      z.string().min(1).default(BUY_TEXT_DEFAULTS.addCountToCart),
+      {
+        es: [
+          'Botón agregar varios (teléfono)',
+          'El botón de agregar mientras la barra está pegada abajo y la cantidad es 2 o más. Conserva {count}: el sitio lo reemplaza por la cantidad. Ej.: "Agregar {count} al carrito".',
+        ],
+        en: 'The add button while the bar is stuck and the quantity is 2 or more. {count} becomes the quantity, e.g. "Agregar {count} al carrito".',
+      },
+    ),
+    askTitle: t(
+      z
+        .object({
+          one: text({
+            es: [
+              'Uno',
+              'Cuando hay un producto en el carrito. Conserva {count}: el sitio lo rellena. Ej.: "Ya tienes {count} producto en tu carrito".',
+            ],
+            en: 'For one product in the cart. {count} is filled in, e.g. "Ya tienes {count} producto en tu carrito".',
+          }),
+          many: text({
+            es: [
+              'Varios',
+              'Para cualquier otra cantidad. Conserva {count}: el sitio lo rellena. Ej.: "Ya tienes {count} productos en tu carrito".',
+            ],
+            en: 'For any other number. {count} is filled in, e.g. "Ya tienes {count} productos en tu carrito".',
+          }),
+        })
+        .default(BUY_TEXT_DEFAULTS.askTitle),
+      {
+        es: [
+          'Pregunta: título',
+          'Título del panel que aparece al tocar el botón verde con productos en el carrito.',
+        ],
+        en: 'Title of the panel shown when the green button is pressed with products in the cart.',
+      },
+    ),
+    askQuestion: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askQuestion), {
+      es: [
+        'Pregunta: texto',
+        'Línea bajo el título del panel. Conserva {product}: el sitio lo reemplaza por el nombre del producto. Ej.: "¿Cómo quieres pedir {product}?".',
+      ],
+      en: 'Line under the panel\'s title. {product} becomes the product name, e.g. "¿Cómo quieres pedir {product}?".',
+    }),
+    askAdd: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askAdd), {
+      es: [
+        'Pregunta: agregar',
+        'Opción que agrega el producto y abre el carrito. Ej.: "Agregarlo a mi carrito".',
+      ],
+      en: 'Choice that adds the product and opens the cart, e.g. "Agregarlo a mi carrito".',
+    }),
+    askViewCart: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askViewCart), {
+      es: [
+        'Pregunta: ver carrito',
+        'Reemplaza a la opción de agregar cuando ese producto y sabor ya están en el carrito. Ej.: "Ver mi carrito".',
+      ],
+      en: 'Replaces the add choice when this product and flavor are already in the cart, e.g. "Ver mi carrito".',
+    }),
+    askCancel: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askCancel), {
+      es: [
+        'Pregunta: cancelar',
+        'Cierra el panel sin hacer nada. Ej.: "Cancelar".',
+      ],
+      en: 'Closes the panel and does nothing, e.g. "Cancelar".',
     }),
     mobileBar: t(z.enum(MOBILE_BARS).default('compact'), {
       es: [
         'Barra de compra en el móvil',
-        'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos) o compact (el normal; una sola fila baja: cantidad, "Agregar al carrito" y un botón redondo de WhatsApp solo con el ícono). En computadora no cambia nada.',
+        'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos) o compact (el normal; una sola fila baja: "Agregar al carrito" y un botón corto de WhatsApp). En computadora no cambia nada.',
       ],
-      en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons) or compact (the default; one short row: quantity, "Agregar al carrito" and a round icon-only WhatsApp button). Desktop is not affected.',
+      en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons) or compact (the default; one short row: "Agregar al carrito" and a short WhatsApp button). Desktop is not affected.',
     }),
     freeShippingBadge: text({
       es: [

@@ -144,7 +144,7 @@ export interface ResultCountCopy {
 }
 
 /**
- * The count above the grid, "Mostrando {shown} de {total} productos" in the copy of the page:
+ * The count above the grid, such as "{shown} de {total} productos" in the copy of the page:
  * `copy.one` when the list has exactly one product, else `copy.many`, with `{shown}` and `{total}`
  * filled in.
  */

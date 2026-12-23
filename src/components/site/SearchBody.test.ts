@@ -1,6 +1,9 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import SearchBody from './SearchBody.astro';
+
+/** Settings values a test changes for one render (a top label, or one left out of the cached file). */
+let searchOverrides: Record<string, unknown> = {};
 
 const SEARCH = {
   kind: 'search',
@@ -24,7 +27,8 @@ const SEARCH = {
 const CARD = { kind: 'product-card', fromLabel: 'Desde' };
 
 vi.mock('../../lib/settings', () => ({
-  getSettings: async (kind: string) => (kind === 'search' ? SEARCH : CARD),
+  getSettings: async (kind: string) =>
+    kind === 'search' ? { ...SEARCH, ...searchOverrides } : CARD,
 }));
 
 vi.mock('../../lib/commerce', () => ({
@@ -61,6 +65,10 @@ async function render(
 }
 
 describe('SearchBody', () => {
+  afterEach(() => {
+    searchOverrides = {};
+  });
+
   it('has the listbox with the prefix in its id, and the parts the script looks for once', async () => {
     const html = await render('shop-search');
     const list = openingTag(html, /^<ul id=/);
@@ -74,6 +82,7 @@ describe('SearchBody', () => {
       'data-search-results',
       'data-search-list',
       'data-search-count',
+      'data-search-view-top',
       'data-search-view-all',
       'data-search-option',
     ]) {
@@ -91,6 +100,26 @@ describe('SearchBody', () => {
     expect(link?.[0]).toContain('href="/tienda/"');
     expect(link?.[0]).toContain('hidden');
     expect(html).not.toContain('{n}');
+  });
+
+  it('renders the link at the top, beside the count and above the list, hidden until the script shows it', async () => {
+    const html = await render('x');
+    const link = html.match(/<a[^>]* data-search-view-top[^>]*>([^<]*)<\/a>/);
+    expect(link?.[1]).toBe('Ver todos');
+    expect(link?.[0]).toContain('href="/tienda/"');
+    expect(link?.[0]).toContain('hidden');
+    expect(link?.[0]).toContain('data-press="chip"');
+    const count = html.indexOf('data-search-count');
+    const top = html.indexOf('data-search-view-top');
+    expect(top).toBeGreaterThan(count);
+    expect(top).toBeLessThan(html.indexOf('data-search-list'));
+  });
+
+  it('uses the top label from the settings, and the base label when that one is missing', async () => {
+    searchOverrides = { viewAllTopLabel: 'Ver resultados' };
+    expect(await render('x')).toContain('>Ver resultados</a>');
+    searchOverrides = { viewAllTopLabel: undefined };
+    expect(await render('x')).toContain('>Ver todos</a>');
   });
 
   it('keeps the results to a column of 640 pixels, and the idle sections the full width', async () => {

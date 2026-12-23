@@ -116,7 +116,7 @@ describe('ProductListing', () => {
     );
     expect(html.indexOf('data-search-summary')).toBeGreaterThan(-1);
     expect(html.indexOf('data-search-summary')).toBeLessThan(
-      html.indexOf('<div data-listing-sort-field>'),
+      html.indexOf('<div data-listing-sort-field'),
     );
   });
 
@@ -144,10 +144,10 @@ describe('ProductListing', () => {
   it('puts the count before the sort menu, on the same row', async () => {
     const html = await render();
     expect(html.indexOf('data-listing-count')).toBeLessThan(
-      html.indexOf('<div data-listing-sort-field>'),
+      html.indexOf('<div data-listing-sort-field'),
     );
     expect(html).toContain(
-      '<p data-listing-count aria-live="polite" class="min-w-0 text-sm text-ink-muted sm:text-[15px]">',
+      '<p data-listing-count aria-live="polite" class="whitespace-nowrap text-sm text-ink-muted sm:text-[15px]">',
     );
   });
 

@@ -5,11 +5,14 @@
  * add button carries the current line as data-cart-line with data-quick-add; the cart's click handler
  * adds that line and opens the drawer. Lines and messages both come from productCartLine. The box also
  * reports the page view of the product and the WhatsApp order of the order link to the analytics layer.
+ * With products in the cart the order link first opens a panel (OrderAsk.astro): add the product to the
+ * cart, order it alone, or cancel. An order is reported only when a link opens WhatsApp.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  */
 
 import { track } from '../analytics';
 import { itemsData } from '../analytics/items';
+import { cartLines } from '../cart';
 import {
   clampQuantity,
   defaultVariant,
@@ -19,8 +22,10 @@ import {
 } from '../catalog/variant';
 import { parseWhatsAppSettings } from '../checkout/browser-config';
 import { whatsappCheckoutUrl } from '../checkout/whatsapp';
+import type { CartLine } from '../commerce/types';
 import { formatMoney } from '../money';
 import type { WhatsAppSettings } from '../settings/schema';
+import { fill } from '../text';
 import { initBuyBar } from './buy-bar';
 
 /** Reads a JSON attribute the page wrote; undefined when the attribute is missing or is not JSON. */
@@ -43,6 +48,7 @@ export function initProductOrder(
     document.body.dataset.whatsapp,
   ),
   report: typeof track = track,
+  readCart: () => readonly CartLine[] = () => cartLines.get(),
 ): void {
   const product = readJson<OrderProduct>(root.dataset.product);
   if (!product || !Array.isArray(product.variants)) return;
@@ -70,6 +76,13 @@ export function initProductOrder(
     '[data-add-to-cart] button',
   );
 
+  const addCount = root.querySelector<HTMLElement>('[data-bar-add-count]');
+  const ask = root.querySelector<HTMLDialogElement>('[data-order-ask]');
+  const askTitle = ask?.querySelector<HTMLElement>('[data-ask-title]');
+  const askAdd = ask?.querySelector<HTMLButtonElement>('[data-ask-add] button');
+  const askAddLabel = ask?.querySelector<HTMLElement>('[data-ask-add-label]');
+  const askLink = ask?.querySelector<HTMLAnchorElement>('[data-ask-order] a');
+
   let selected: OrderVariant = start;
   let quantity = 1;
 
@@ -93,6 +106,30 @@ export function initProductOrder(
     if (orderLink) orderLink.href = whatsappCheckoutUrl([line], whatsapp);
     if (addTarget) addTarget.dataset.cartLine = JSON.stringify(line);
     if (addButton) addButton.disabled = !selected.available;
+    // The stuck bar has no picker, so its add button says how many it adds.
+    if (addCount) {
+      addCount.textContent = fill(addCount.dataset.template ?? '', {
+        count: quantity,
+      });
+      addTarget?.toggleAttribute('data-bar-counted', quantity > 1);
+    }
+  };
+
+  const inCart = (): boolean =>
+    readCart().some((line) => line.variantId === selected.id);
+
+  const openAsk = (dialog: HTMLDialogElement, count: number): void => {
+    const template =
+      count === 1 ? dialog.dataset.titleOne : dialog.dataset.titleMany;
+    if (askTitle) askTitle.textContent = fill(template ?? '', { count });
+    const listed = inCart();
+    if (askAddLabel) {
+      askAddLabel.textContent =
+        (listed ? askAddLabel.dataset.view : askAddLabel.dataset.add) ?? '';
+    }
+    if (askAdd) askAdd.disabled = !listed && !selected.available;
+    if (askLink) askLink.href = whatsappCheckoutUrl([currentLine()], whatsapp);
+    dialog.showModal();
   };
 
   for (const chip of chips) {
@@ -112,9 +149,39 @@ export function initProductOrder(
     render();
   });
 
-  orderLink?.addEventListener('click', () => {
+  orderLink?.addEventListener('click', (event) => {
+    const count = readCart().reduce((sum, line) => sum + line.quantity, 0);
+    if (ask && count > 0) {
+      event.preventDefault();
+      openAsk(ask, count);
+      return;
+    }
     report('order_sent', itemsData([currentLine()]));
   });
+
+  if (ask) {
+    // The dialog fills the screen, so a tap on it and not on the panel inside is a tap outside.
+    ask.addEventListener('click', (event) => {
+      if (event.target === ask) ask.close();
+    });
+    ask
+      .querySelector('[data-ask-cancel] button')
+      ?.addEventListener('click', () => ask.close());
+    askLink?.addEventListener('click', () => {
+      report('order_sent', itemsData([currentLine()]));
+      ask.close();
+    });
+    askAdd?.addEventListener('click', () => {
+      const listed = inCart();
+      // Closed first, so that the drawer takes the focus and the page is not behind a modal dialog.
+      ask.close();
+      // The cart's own handlers add the line and open the drawer.
+      if (listed) document.getElementById('cart-button')?.click();
+      else addButton?.click();
+    });
+    // The page kept for Back must not come back with the panel open.
+    window.addEventListener('pagehide', () => ask.close());
+  }
 
   initBuyBar(root);
   render();

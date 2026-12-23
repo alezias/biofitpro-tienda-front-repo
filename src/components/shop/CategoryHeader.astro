@@ -1,7 +1,7 @@
 ---
 /**
  * The title block of a listing page: the name of the category, the Tienda or the combos and the
- * free-shipping badge. `headingLevel` sets the heading tag (1 on a page). The band is a primary-color
+ * free-shipping badge, which shows from `md` up (on a phone the top bar already says it). `headingLevel` sets the heading tag (1 on a page). The band is a primary-color
  * block with its text in the theme's on-primary color, and it holds the title and the badge on one row.
  * The description is one muted line, clamped to two, below the band.
  *
@@ -25,7 +25,7 @@ const hasSearch = Astro.slots.has('search');
 ---
 
 <div class:list={['grid grid-cols-1 gap-3', className]}>
-  <header class="grid grid-cols-1 gap-3 text-on-primary xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-center xl:gap-x-8 xl:rounded-card xl:bg-primary xl:px-10 xl:py-4">
+  <header class="grid grid-cols-1 gap-3 text-on-primary xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-center xl:gap-x-8 xl:rounded-card xl:bg-primary xl:px-10 xl:py-3">
     {
       hasSearch && (
         <div class="w-full xl:col-start-2 xl:row-start-1">
@@ -33,13 +33,13 @@ const hasSearch = Astro.slots.has('search');
         </div>
       )
     }
-    <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-primary px-5 py-4 sm:px-8 xl:col-start-1 xl:row-start-1 xl:bg-transparent xl:p-0">
-      <Heading class="min-w-0 font-heading text-[28px] font-medium italic leading-9 tracking-[-0.01em] break-words md:text-h1 md:leading-(--text-h1--line-height)">
+    <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-primary px-5 py-2.5 sm:px-8 md:py-3 xl:col-start-1 xl:row-start-1 xl:bg-transparent xl:p-0">
+      <Heading class="min-w-0 font-heading text-[26px] font-medium italic leading-7 tracking-[-0.01em] break-words md:text-h1 md:leading-(--text-h1--line-height)">
         {title}
       </Heading>
       {
         badge && (
-          <span class="inline-flex h-8 w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-surface-raised px-3 text-xs font-bold uppercase leading-4 tracking-[0.04em] text-ink">
+          <span class="hidden h-8 w-fit md:inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-surface-raised px-3 text-xs font-bold uppercase leading-4 tracking-[0.04em] text-ink">
             <span aria-hidden="true" class="size-1.5 rounded-pill bg-offer" />
             {badge}
           </span>
