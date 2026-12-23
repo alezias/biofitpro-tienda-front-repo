@@ -4,6 +4,8 @@
  * order it alone, or cancel. It is a modal dialog, so Escape and the phone's Back close it. Its title and
  * the first choice depend on the cart, so src/lib/ui/product-order.ts writes them as it opens it; the same
  * script closes it and sets the WhatsApp link.
+ * The dialog clips and never scrolls (the panel scrolls inside itself): opening it focuses a button of the
+ * panel, still below the screen, and a dialog that can scroll would jump to it and cancel the slide.
  */
 import { BUY_TEXT_DEFAULTS } from '../../lib/pages/schemas/product';
 import { fill } from '../../lib/text';
@@ -26,7 +28,7 @@ const { text, orderLabel, productTitle, orderHref } = Astro.props;
   aria-describedby="order-ask-question"
   data-title-one={text.askTitle.one}
   data-title-many={text.askTitle.many}
-  class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col justify-end border-0 bg-ink/40 p-0 text-ink open:flex md:items-center md:justify-center"
+  class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col justify-end overflow-clip border-0 bg-ink/40 p-0 text-ink open:flex md:items-center md:justify-center"
 >
   <div
     data-ask-panel
