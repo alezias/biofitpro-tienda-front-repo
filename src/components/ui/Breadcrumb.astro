@@ -32,7 +32,7 @@ const trail = phoneTrail ? phoneTrailOf(items) : [];
                 /
               </span>
             )}
-            <a href={item.href} class:list={[LINK, 'inline-flex min-h-11 min-w-0 items-center gap-1 px-2']}>
+            <a href={item.href} data-press="dim" class:list={[LINK, 'inline-flex min-h-11 min-w-0 items-center gap-1 px-2']}>
               {index === 0 && <Icon name="chevron" size={16} strokeWidth={2} class="rotate-90" />}
               <span class="truncate">{item.label}</span>
             </a>
@@ -51,7 +51,7 @@ const trail = phoneTrail ? phoneTrailOf(items) : [];
             </span>
           )}
           {item.href ? (
-            <a href={item.href} class={LINK}>
+            <a href={item.href} data-press="dim" class={LINK}>
               {item.label}
             </a>
           ) : (

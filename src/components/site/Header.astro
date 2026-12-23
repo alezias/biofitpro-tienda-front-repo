@@ -39,7 +39,7 @@ const currentHref = currentNavHref(
   class="sticky top-0 z-40 border-b border-transparent bg-surface-raised/95 backdrop-blur transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(.2,.7,.2,1)] data-[scrolled=true]:border-line data-[scrolled=true]:shadow-sm"
 >
   <div class="page-container flex h-16 items-center gap-3 min-[821px]:h-[76px] min-[901px]:gap-6 min-[1024px]:gap-8">
-    <a href={routes.home()} aria-label={logoLabel} class="shrink-0 min-[821px]:mr-auto">
+    <a href={routes.home()} aria-label={logoLabel} data-press="dim" class="shrink-0 min-[821px]:mr-auto">
       <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="h-[42px] w-auto min-[821px]:h-[52px]" data-logo />
     </a>
 
@@ -50,6 +50,7 @@ const currentHref = currentNavHref(
           <a
             href={link.href}
             data-astro-prefetch="hover"
+            data-press="dim"
             aria-current={current ? 'page' : undefined}
             class:list={[
               'border-b-2 px-0.5 py-2 text-ink hover:text-primary',

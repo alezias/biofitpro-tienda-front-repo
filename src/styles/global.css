@@ -532,13 +532,14 @@ body.nav-open {
 
 /* Press: a button, a chip (data-press="chip") or a clickable card (data-press="card") shrinks a little while
    it is held, at once, and eases back, so even a quick tap is seen. The bigger the thing, the less it
-   shrinks. A card answers to its own link only: a button inside it answers for itself. `scale` is its own
-   property, so the hover lift stays. */
+   shrinks: an FAQ question (data-press="row") shrinks least. A card answers to its own link only: a button
+   inside it answers for itself. `scale` is its own property, so the hover lift stays. A text link with no
+   shape to press dims instead (data-press="dim", below). */
 @media (prefers-reduced-motion: no-preference) {
   :is(
     button:not(:disabled),
     a.motion-btn:not([aria-disabled="true"]),
-    [data-press]
+    [data-press]:not([data-press="dim"])
   ) {
     transition-property:
       color, background-color, border-color, box-shadow, opacity, filter,
@@ -561,6 +562,11 @@ body.nav-open {
   ).w-full:active {
     scale: 0.95;
   }
+  /* An FAQ question is a full-width row, so it shrinks less than a chip. */
+  summary[data-press="row"]:active {
+    scale: 0.98;
+    transition-duration: 0s;
+  }
   /* A card whose photo is clipped presses its inner box, so its link keeps the full box that takes the click. */
   [data-press="card"]:has([data-card-link]:active),
   a[data-press="card"]:active,
@@ -573,7 +579,8 @@ body.nav-open {
   :is(
     button:not(:disabled),
     a.motion-btn:not([aria-disabled="true"]),
-    a[data-press]
+    a[data-press]:not([data-press="dim"]),
+    summary[data-press]
   ):active::after {
     content: "";
     position: absolute;
@@ -611,6 +618,21 @@ body.nav-open {
       scale: 0.93;
     }
   }
+}
+
+/* A text link with no shape to press (the logo, the desktop menu, the breadcrumb, the footer) dims while it is
+   held instead of shrinking. Only its opacity moves, so its hover colors stay as they are. Its return is part of
+   the motion block; the dimming itself sits outside it, so reduced motion keeps it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-press="dim"] {
+    transition-property: opacity;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-soft);
+  }
+}
+[data-press="dim"]:active {
+  opacity: 0.6;
+  transition-duration: 0s;
 }
 
 /* Things arrive in blocks: a section's heading, then its whole grid, each growing from 90% of its size

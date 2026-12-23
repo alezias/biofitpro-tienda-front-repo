@@ -108,7 +108,7 @@ describe('SectionHeading', () => {
     });
     expect(openingTag(html, /^<div/)).toBe('<div class="flex flex-col">');
     expect(openingTag(html, /^<a/)).toBe(
-      '<a class="inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 mt-1 -mb-3 self-start text-primary" href="/tienda/">',
+      '<a class="inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 mt-1 -mb-3 self-start text-primary" data-press="chip" href="/tienda/">',
     );
   });
 
@@ -123,7 +123,7 @@ describe('SectionHeading', () => {
       '<div class="flex flex-col flex-row flex-wrap items-end justify-between gap-x-4 gap-y-1">',
     );
     expect(openingTag(html, /^<a/)).toBe(
-      '<a class="inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 -mb-3 text-primary" href="/tienda/">',
+      '<a class="inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5 -mb-3 text-primary" data-press="chip" href="/tienda/">',
     );
   });
 
