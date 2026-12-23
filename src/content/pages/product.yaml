@@ -13,7 +13,7 @@ quantityDecrease: "Restar uno"
 quantityIncrease: "Sumar uno"
 addToCart: "Agregar al carrito"
 orderWhatsapp: "Pedir solo este producto"
-orderNow: "Pedir ya"
+orderNow: "Pedir solo esto"
 addCountToCart: "Agregar {count} al carrito"
 askTitle:
   one: "Ya tienes {count} producto en tu carrito"

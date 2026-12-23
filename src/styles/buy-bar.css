@@ -3,9 +3,8 @@
    "settled" is the labeled layout its classes give it. "stuck" draws one row at the foot of that box: the
    quantity picker fades out as it drops, the add button drops to the row, the background with it, and the
    WhatsApp button narrows from its right end, its long text giving way to a short one. So the WhatsApp
-   button ends on the left and the add button on the right, and neither crosses the row. They share it so
-   that their labels have about the same space around them: the add button gives up, at its left end, the
-   width the short WhatsApp button has over the picker. A button
+   button ends on the left and the add button on the right, and neither crosses the row. Each takes half
+   of it: the add button gives up, at its left end, the width the short WhatsApp button has over the picker. A button
    narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out. Only transform and opacity move, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
    Without scripting the bar keeps the labeled layout. */
 @media (width < 48rem) and (scripting: enabled) {
@@ -15,8 +14,8 @@
     --buy-bar-drop: calc(var(--spacing) * 13.5);
     --buy-bar-gap: calc(var(--spacing) * 2);
     --buy-bar-picker: calc(var(--spacing) * 28.5);
-    /* The stuck WhatsApp button's share of the row. */
-    --buy-bar-short: calc((100cqw - var(--buy-bar-gap)) * 0.44);
+    /* The stuck WhatsApp button takes half of the row, so both stuck buttons are the same width. */
+    --buy-bar-short: calc((100cqw - var(--buy-bar-gap)) / 2);
     /* What the add button gives up once it is there, so the two buttons share the row. */
     --buy-bar-trim: calc(var(--buy-bar-short) - var(--buy-bar-picker));
     /* The slow change; the script writes a shorter one for a fast scroll. */

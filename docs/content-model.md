@@ -319,7 +319,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `quantityIncrease` | text | Accessible name of the plus button of the quantity control, e.g. "Sumar uno". | Accesible: sumar |
 | `addToCart` | text | Button that adds the chosen option and quantity to the cart. | Botón agregar al carrito |
 | `orderWhatsapp` | text | Green button that orders this product alone in a WhatsApp chat; with other products or another flavor in the cart it asks first (unless this one is sold out and not in the cart). | Botón pedir solo este producto |
-| `orderNow` | text (default "Pedir ya") | The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short. | Botón corto de WhatsApp (teléfono) |
+| `orderNow` | text (default "Pedir solo esto") | The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short. | Botón corto de WhatsApp (teléfono) |
 | `addCountToCart` | text (default "Agregar {count} al carrito") | The add button while the bar is stuck and the quantity is 2 or more. `{count}` becomes the quantity. | Botón agregar varios (teléfono) |
 | `askTitle` | group | Title of the panel shown when the green button is pressed with other products or another flavor in the cart. Has `one` and `many`; `{count}` is filled in. | Pregunta: título |
 | `askTitle.one`, `askTitle.many` | text | For one product, and for any other number, e.g. "Ya tienes {count} productos en tu carrito". | Uno, varios |
