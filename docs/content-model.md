@@ -103,7 +103,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
 | `benefits` | list of text | default `[]` | Benefits listed on the product page, one per item. | Beneficios |
 | `includes` | list of text | default `[]` | Items of a combo, in order. | Incluye (combos) |
-| `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Arma tu combo". | Es combo |
+| `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Combos listos". | Es combo |
 | `promo` | text | – | Offer label shown as an orange pill, e.g. "3 x $50.00". | Promoción |
 | `featured` | yes/no | default no | Shown in the "Destacados" section of the home page. | Destacado |
 | `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
@@ -194,7 +194,8 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `hero.lead` | text | Paragraph under the headline. | Texto |
 | `hero.primaryButton` | link | Main button. | Botón principal |
 | `hero.whatsappButtonLabel` | text | Text of the button that opens WhatsApp. The number comes from the settings. | Botón de WhatsApp |
-| `hero.chips` | list of text (1 to 3) | One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Etiquetas |
+| `hero.whatsappButtonShortLabel` | text (optional) | Short text of the WhatsApp button on a phone, e.g. "Consultar". Empty: the phone shows the full text. The full text stays the name of the button for screen readers. | Botón de WhatsApp en el teléfono |
+| `hero.chips` | list of text (1 to 3) | One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. On a phone the line of badges is not shown; from md (tablets and wide screens) it is. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Etiquetas |
 | `hero.featuredProduct` | text (optional) | Handle of the product whose card sits on the picture (its file name in `src/content/products/`). | Producto de la tarjeta |
 | `hero.packshots` | list of text (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. Required by that variant; the lifestyle variant does not show them. | Productos de portada |
 | `hero.packshots[]` | text | Handle of one packshot: its file name in `src/content/products/`. The first is the large one; the second overlaps it. | Producto |
@@ -627,6 +628,7 @@ The "Envío gratis" badge (`badges.envio`) appears on its own on products whose 
 | `resultCount` | group | Result count in the heading of the results. Each has `one` and `many`; `{n}` becomes the number. | Conteo de resultados |
 | `resultCount.one`, `resultCount.many` | text | Text for exactly one, and for any other number, e.g. "{n} resultado" and "{n} resultados". | Uno, varios |
 | `viewAllBaseLabel` | text | Text of the link to the full list before the number of results is known. No placeholder: the site swaps it for `viewAllLabel` once there are results, e.g. "Ver todos los resultados". A new or changed settings field needs the CMS bundle rebuilt. | Enlace: ver todos (sin cantidad) |
+| `viewAllTopLabel` | text, optional | Link beside the result count, at the top of the results, to the full list. Shown only when more results match than the list holds. Left out or missing: the site uses `viewAllBaseLabel`. A new or changed settings field needs the CMS bundle rebuilt. | Enlace: ver todos junto al conteo |
 | `viewAllLabel` | text | Link under the results to the full list. Placeholder: `{n}`, the number of results, e.g. "Ver todos los resultados ({n})". | Enlace: ver todos |
 | `minCharsHint` | text | Hint shown while fewer letters than the minimum are typed. Placeholder: `{min}`, the minimum, e.g. "Escribe al menos {min} letras". | Pista: escribe más letras |
 

@@ -9,6 +9,7 @@ import {
   searchPageCopy,
 } from './support/content';
 import { expect, test } from './support/fixtures';
+import { settledBox } from './support/layout';
 
 const QUERY = 'proteina';
 
@@ -74,4 +75,31 @@ test('the results page lists the matches of the text in its address', async ({
     await expect(
       page.getByRole('heading', { name: title, exact: true }),
     ).toBeVisible();
+});
+
+test('on a phone "Ver todos" sits above the results, beside the count, and opens the full results @mobile', async ({
+  page,
+}) => {
+  const search = searchCopy();
+  // More matches than the list holds, so the link is shown.
+  const many = 'vitamina';
+  expect(matches(many).length).toBeGreaterThan(6);
+  await page.goto('/');
+  await page.getByRole('button', { name: search.openLabel }).click();
+  const box = page.getByRole('combobox', { name: search.inputLabel });
+  await box.pressSequentially(many);
+  const first = page.getByRole('option').first();
+  await expect(first).toBeVisible();
+
+  const link = page
+    .locator('#search-panel')
+    .getByRole('link', { name: search.viewAllTopLabel, exact: true });
+  await expect(link).toBeVisible();
+  const linkBox = await settledBox(link);
+  const firstBox = await settledBox(first);
+  // Above the first row, so a keyboard that covers the rows below does not cover it.
+  expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(firstBox.y);
+
+  await link.click();
+  await expect(page).toHaveURL(`/buscar/?q=${many}`);
 });
