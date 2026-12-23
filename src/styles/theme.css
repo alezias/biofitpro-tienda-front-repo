@@ -230,6 +230,31 @@
   --text-price--line-height: 24px;
   --text-price-lg: 36px;
   --text-price-lg--line-height: 40px;
+  /* Interface text: five sizes. No line height here; the class sets it with leading-*. */
+  --text-caption: 12px;
+  --text-note: 13px;
+  --text-label: 14px;
+  --text-body: 15px;
+  --text-lead: 17px;
+  /* Text inputs: 16 px, so iOS does not zoom when a field is focused. */
+  --text-field: 16px;
+  /* Headings with no desktop token of their own: the sizes on phones, and two that stay. */
+  --text-h1-phone: 34px;
+  --text-h1-small: 26px;
+  --text-h2-phone: 30px;
+  --text-h2-small: 28px;
+  --text-product-title: clamp(32px, 4.5vw, 48px);
+  --text-product-title-lg: 40px;
+  --text-brand: 32px;
+  --text-numeral: 44px;
+  /* Prices. The desktop sizes of the price component are --text-price and --text-price-lg. */
+  --text-price-sm: 16px;
+  --text-price-phone: 18px;
+  --text-price-lg-phone: 30px;
+  --text-price-detail: 28.5px;
+  --text-price-total: 20px;
+  /* The one interface size too far from the five to join them. */
+  --text-cart-empty: 20px;
 
   /* The one width of the page: the header, the footer and every section share it. */
   --container-page: 76rem;

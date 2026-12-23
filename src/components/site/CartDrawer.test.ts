@@ -47,7 +47,7 @@ describe('CartDrawer markup', () => {
   it('shows the sent order reference on the plinth surface', async () => {
     const html = await renderDrawer();
     expect(classOf(html, /<p id="cart-sent-ref" class="([^"]*)">/)).toBe(
-      'mt-2 inline-block rounded-md bg-plinth px-2 py-0.5 font-mono text-[13px] font-bold text-ink',
+      'mt-2 inline-block rounded-md bg-plinth px-2 py-0.5 font-mono text-note font-bold text-ink',
     );
   });
 
@@ -55,9 +55,7 @@ describe('CartDrawer markup', () => {
     const html = await renderDrawer();
     expect(
       classOf(html, /<div class="([^"]*)">\s*<ul id="cart-sent-lines">/),
-    ).toBe(
-      'mt-2 rounded-md bg-plinth px-3 py-2 text-left text-[14px] text-ink',
-    );
+    ).toBe('mt-2 rounded-md bg-plinth px-3 py-2 text-left text-label text-ink');
   });
 
   it('holds the empty state, hidden, with the copy, the shop button and the totals outside it', async () => {

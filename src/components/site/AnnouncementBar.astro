@@ -15,7 +15,7 @@ const parts = parseEmphasis(fillStore(announcement.text, values));
 const phoneParts = parseEmphasis(fillStore(announcement.phoneText || announcement.text, values));
 ---
 
-<p class="bg-surface-inverse px-4 py-1.5 text-center text-[12px] font-semibold leading-4 tracking-[0.02em] text-on-inverse md:py-2 md:text-[13px] md:leading-5">
+<p class="bg-surface-inverse px-4 py-1.5 text-center text-caption font-semibold leading-4 tracking-[0.02em] text-on-inverse md:py-2 md:text-note md:leading-5">
   <span class="md:hidden">
     {phoneParts.map((part) => (part.emphasis ? <strong class="text-highlight">{part.text}</strong> : part.text))}
   </span>

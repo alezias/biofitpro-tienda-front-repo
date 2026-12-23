@@ -968,18 +968,16 @@ describe('lineHtml', () => {
 
   it('adds the product size after the variant, "Chocolate · 4 lb"', () => {
     expect(lineHtml({ ...line('a', 19), size: '4 lb' }, copy)).toContain(
-      '<p class="text-[13px] text-ink-muted">Chocolate · 4 lb</p>',
+      '<p class="text-note text-ink-muted">Chocolate · 4 lb</p>',
     );
   });
 
   it('shows the size alone for the default variant, and nothing for a blank size', () => {
     const plain = { ...line('a', 19), variantTitle: 'Default Title' };
     expect(lineHtml({ ...plain, size: '4 lb' }, copy)).toContain(
-      '<p class="text-[13px] text-ink-muted">4 lb</p>',
+      '<p class="text-note text-ink-muted">4 lb</p>',
     );
-    expect(lineHtml({ ...plain, size: ' ' }, copy)).not.toContain(
-      'text-[13px]',
-    );
+    expect(lineHtml({ ...plain, size: ' ' }, copy)).not.toContain('text-note');
     expect(lineHtml({ ...line('a', 19), size: '' }, copy)).toContain(
       '>Chocolate</p>',
     );
@@ -1008,16 +1006,16 @@ describe('lineHtml', () => {
         '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
         '      <img src="/img/whey.webp" alt="" class="size-19 shrink-0 rounded-lg bg-plinth object-cover" />',
         '      <div class="min-w-0 flex-1">',
-        '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
-        '        <p class="text-[13px] text-ink-muted">Chocolate</p>',
+        '        <p class="pr-8 text-body font-semibold">Whey</p>',
+        '        <p class="text-note text-ink-muted">Chocolate</p>',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-pill border border-line">',
         '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="-1" aria-label="Reducir cantidad de Whey">−</button>',
-        '            <span class="min-w-6 text-center text-[14px]">2</span>',
+        '            <span class="min-w-6 text-center text-label">2</span>',
         '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="Aumentar cantidad de Whey">+</button>',
         '          </div>',
-        '          <span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">$19.00 c/u</span>',
-        '          <p class="ml-auto shrink-0 text-[15px] font-bold">$38.00</p>',
+        '          <span data-unit-price class="min-w-0 truncate text-caption text-ink-muted">$19.00 c/u</span>',
+        '          <p class="ml-auto shrink-0 text-body font-bold">$38.00</p>',
         '        </div>',
         '      </div>',
         '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-tap data-remove aria-label="Quitar Whey del carrito">',
@@ -1035,16 +1033,16 @@ describe('lineHtml', () => {
         '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
         '      <span class="size-19 shrink-0 rounded-lg bg-plinth" aria-hidden="true"></span>',
         '      <div class="min-w-0 flex-1">',
-        '        <p class="pr-8 text-[15px] font-semibold">Whey</p>',
+        '        <p class="pr-8 text-body font-semibold">Whey</p>',
         '        ',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-pill border border-line">',
         '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="-1" aria-label="Reducir cantidad de Whey">−</button>',
-        '            <span class="min-w-6 text-center text-[14px]">1</span>',
+        '            <span class="min-w-6 text-center text-label">1</span>',
         '            <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="Aumentar cantidad de Whey">+</button>',
         '          </div>',
         '          ',
-        '          <p class="ml-auto shrink-0 text-[15px] font-bold">$19.00</p>',
+        '          <p class="ml-auto shrink-0 text-body font-bold">$19.00</p>',
         '        </div>',
         '      </div>',
         '      <button type="button" class="absolute right-0 top-1.5 rounded-md p-1.5 text-ink-muted hover:bg-plinth hover:text-ink" data-tap data-remove aria-label="Quitar Whey del carrito">',
@@ -1374,18 +1372,16 @@ describe('unit price on a line', () => {
   it('truncates the price instead of wrapping it, and keeps the total on the row', () => {
     const html = lineHtml(line('a', 129.99, 3), copy);
     expect(html).toContain(
-      '<span data-unit-price class="min-w-0 truncate text-[12px] text-ink-muted max-[360px]:text-[11px]">$129.99 c/u</span>',
+      '<span data-unit-price class="min-w-0 truncate text-caption text-ink-muted">$129.99 c/u</span>',
     );
     expect(html).toContain(
-      '<p class="ml-auto shrink-0 text-[15px] font-bold">$389.97</p>',
+      '<p class="ml-auto shrink-0 text-body font-bold">$389.97</p>',
     );
   });
 
   it('keeps the room for the remove button on the name only', () => {
     const html = lineHtml(line('a', 19, 2), copy);
-    expect(html).toContain(
-      '<p class="pr-8 text-[15px] font-semibold">Whey</p>',
-    );
+    expect(html).toContain('<p class="pr-8 text-body font-semibold">Whey</p>');
     expect(html.match(/pr-8/g)).toHaveLength(1);
   });
 });

@@ -109,7 +109,7 @@ describe('Combos', () => {
       makeCombo({ includes: ['Chupapanza', 'Seven-Lax', 'Bloom', 'Fibra'] }),
     ]);
     expect(html).toContain(
-      '<p class="text-[14px] font-medium leading-5 text-ink-muted">Chupapanza · Seven-Lax · Bloom +1</p>',
+      '<p class="text-label font-medium leading-5 text-ink-muted">Chupapanza · Seven-Lax · Bloom +1</p>',
     );
     expect(html.indexOf('Combo Uno')).toBeLessThan(html.indexOf('Chupapanza'));
     expect(html).not.toContain('Fibra');

@@ -71,11 +71,11 @@ const cartLine = JSON.stringify({
   </ProductPhoto>
 
   <div class="flex flex-1 flex-col px-2 pb-1 pt-3">
-    <p class="min-h-4 text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted" aria-hidden={brand ? undefined : 'true'}>{brand}</p>
-    <Heading class="mt-1 line-clamp-2 text-[17px] font-bold leading-[22px] text-ink">
+    <p class="min-h-4 text-caption font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted" aria-hidden={brand ? undefined : 'true'}>{brand}</p>
+    <Heading class="mt-1 line-clamp-2 text-lead font-bold leading-[22px] text-ink">
       <a href={routes.product(product.handle)} data-card-link data-astro-prefetch="hover" class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">{product.title}</a>
     </Heading>
-    {meta && <p class="mt-1 line-clamp-2 text-[14px] font-medium leading-5 text-ink-muted">{meta}</p>}
+    {meta && <p class="mt-1 line-clamp-2 text-label font-medium leading-5 text-ink-muted">{meta}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
     <div class="mt-auto flex flex-col items-stretch gap-2.5 pt-3 @[16rem]:flex-row @[16rem]:items-center @[16rem]:justify-between">
       <Price value={usd(product.price.amount)} fromLabel={priceIsFrom(product) ? T.fromLabel : undefined} />

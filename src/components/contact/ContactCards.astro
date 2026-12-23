@@ -163,8 +163,8 @@ const PHONE_ICON: Record<PhoneLayout, string> = {
             {card.href ? (
               <a
                 class:list={[
-                  'mt-1 w-fit rounded-sm text-[17px] font-bold leading-6 underline-offset-4 group-hover:underline focus-visible:shadow-none after:absolute after:inset-0 after:rounded-card max-sm:mt-0',
-                  compact ? 'max-sm:text-[15px] max-sm:leading-5' : '',
+                  'mt-1 w-fit rounded-sm text-lead font-bold leading-6 underline-offset-4 group-hover:underline focus-visible:shadow-none after:absolute after:inset-0 after:rounded-card max-sm:mt-0',
+                  compact ? 'max-sm:text-body max-sm:leading-5' : '',
                   card.layout === 'chip' ? 'max-sm:after:rounded-pill' : '',
                   isRow(card.layout) ? 'max-sm:after:rounded-none' : '',
                   tone,
@@ -178,11 +178,11 @@ const PHONE_ICON: Record<PhoneLayout, string> = {
                 {card.value}
               </a>
             ) : (
-              <p class:list={['mt-1 text-[17px] font-bold leading-6 max-sm:mt-0', compact ? 'max-sm:text-[15px] max-sm:leading-5' : '', tone]}>
+              <p class:list={['mt-1 text-lead font-bold leading-6 max-sm:mt-0', compact ? 'max-sm:text-body max-sm:leading-5' : '', tone]}>
                 {card.value}
               </p>
             )}
-            <p class:list={['mt-1 text-sm leading-5 max-sm:mt-0', compact ? 'max-sm:hidden' : '', muted]}>{card.helper}</p>
+            <p class:list={['mt-1 text-label leading-5 max-sm:mt-0', compact ? 'max-sm:hidden' : '', muted]}>{card.helper}</p>
           </div>
         </li>
       );

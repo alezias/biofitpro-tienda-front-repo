@@ -58,7 +58,7 @@ const currentHref = currentNavHref(
           data-astro-prefetch="viewport"
           aria-current={current ? 'page' : undefined}
           class:list={[
-            'block rounded-md px-3 py-3 text-[16px] font-semibold hover:bg-primary-soft',
+            'block rounded-md px-3 py-3 text-lead leading-6 font-semibold hover:bg-primary-soft',
             current && 'bg-primary-soft text-primary',
           ]}
         >
@@ -73,7 +73,7 @@ const currentHref = currentNavHref(
       {navDrawer.cartLabel}
       <span
         id="nav-cart-count"
-        class="hidden min-w-5 rounded-full bg-offer px-1.5 py-0.5 text-center text-[11px] font-extrabold leading-none text-on-offer"
+        class="hidden min-w-5 rounded-full bg-offer px-1.5 py-0.5 text-center text-caption font-extrabold leading-none text-on-offer"
       ></span>
     </Button>
     <Button variant="whatsapp" block href={whatsappHref} icon="whatsapp">{header.whatsappLabel}</Button>

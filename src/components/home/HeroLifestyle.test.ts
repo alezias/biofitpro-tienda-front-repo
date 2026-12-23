@@ -81,7 +81,7 @@ describe('HeroLifestyle spacing', () => {
     const heading = classesWith(await render(), 'max-w-[560px]');
     expect(heading).toContain('max-md:[&amp;_h1]:mt-2');
     expect(heading).toContain('max-md:[&amp;_p:last-child]:mt-3');
-    expect(heading).toContain('max-md:[&amp;_p:last-child]:text-[15px]');
+    expect(heading).toContain('max-md:[&amp;_p:last-child]:text-body');
     expect(heading).toContain('max-md:[&amp;_p:last-child]:leading-[22px]');
   });
 });
@@ -129,7 +129,7 @@ describe('HeroLifestyle chips', () => {
       'border-on-inverse/25',
       'bg-on-inverse/10',
       'px-3.5',
-      'text-[13px]',
+      'text-note',
       'font-semibold',
       'text-on-inverse',
     ]);

@@ -73,12 +73,12 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         eyebrow={copy.eyebrow}
         title={copy.headline}
         lead={copy.lead}
-        class="max-w-[560px] max-md:[&_h1]:mt-2 max-md:[&_p:last-child]:mt-3 max-md:[&_p:last-child]:text-[15px] max-md:[&_p:last-child]:leading-[22px] md:[&_p:last-child]:text-on-inverse"
+        class="max-w-[560px] max-md:[&_h1]:mt-2 max-md:[&_p:last-child]:mt-3 max-md:[&_p:last-child]:text-body max-md:[&_p:last-child]:leading-[22px] md:[&_p:last-child]:text-on-inverse"
       />
       <div class="grid grid-cols-2 gap-2 max-md:mt-3 md:flex md:flex-wrap md:gap-3">
         {/* The phone uses the md button size so both buttons fit on one row; md and up keep lg. The phone shows the short label; the full one is the name for screen readers. */}
-        <Button variant="inverse" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-base" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
-        <Button variant="whatsapp" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-base" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} ariaLabel={copy.whatsappButtonLabel}>
+        <Button variant="inverse" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-lead" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
+        <Button variant="whatsapp" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-lead" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} ariaLabel={copy.whatsappButtonLabel}>
           <span class="max-md:hidden">{copy.whatsappButtonLabel}</span>
           <span class="md:hidden">{copy.whatsappButtonShortLabel || copy.whatsappButtonLabel}</span>
         </Button>
@@ -87,7 +87,7 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       <ul class="flex flex-wrap gap-2 max-md:hidden">
         {
           copy.chips.map((chip, index) => (
-            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-[13px] font-semibold text-on-inverse">
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-note font-semibold text-on-inverse">
               <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
               {fillStore(chip, values)}
             </li>
@@ -105,10 +105,10 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
         >
           <ProductPhoto image={productImage} place="thumb" />
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-[15px] font-bold leading-5">{product.title}</span>
-            {productMeta && <span class="block truncate text-[13px] leading-5 text-ink-muted">{productMeta}</span>}
+            <span class="block truncate text-body font-bold leading-5">{product.title}</span>
+            {productMeta && <span class="block truncate text-note leading-5 text-ink-muted">{productMeta}</span>}
           </span>
-          <span class="shrink-0 rounded-pill bg-primary px-4 py-2 text-[15px] font-bold leading-5 text-on-primary">
+          <span class="shrink-0 rounded-pill bg-primary px-4 py-2 text-body font-bold leading-5 text-on-primary">
             {usd(product.price.amount)}
           </span>
         </a>

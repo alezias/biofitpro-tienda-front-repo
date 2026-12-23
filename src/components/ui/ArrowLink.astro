@@ -18,7 +18,7 @@ const { href, label, inverse = false, class: className } = Astro.props;
 
 <a
   class:list={[
-    'inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
+    'inline-flex items-center gap-2 py-3 text-body font-bold leading-5',
     inverse ? 'text-highlight' : 'text-primary',
     className,
   ]}
