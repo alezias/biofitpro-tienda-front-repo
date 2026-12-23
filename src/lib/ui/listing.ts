@@ -12,11 +12,16 @@
  * product again. Each render dispatches LISTING_COUNT_EVENT on the root, with what is shown. Once the
  * listing is wired the root has `data-listing-ready` and says so with LISTING_READY_EVENT.
  *
+ * A listing marked data-listing-keep-place keeps the number of pages shown in the history entry, so Back
+ * shows as many products as before and the browser puts the page at the same place. A normal visit is a new
+ * entry and starts with the first page. On such a return nothing grows in (LISTING_RESTORE_SCRIPT).
+ *
  * The sort menu is rendered visible, so it holds its space. Without JavaScript every product is shown, and
  * the markup hides the sort menu.
  *
  * Two of the visitor's actions move: "Ver más productos" grows the cards it shows in together, and a sort
- * grows in every card on screen the same way. The first load and a list of handles do not move, and nothing moves under reduced motion.
+ * grows in every card on screen the same way. A press of "Ver más productos" from the keyboard also moves the
+ * focus to the first new product. The first load and a list of handles do not move, and nothing moves under reduced motion.
  * The moves go through ListingMotion, so a test can record them.
  */
 import {
@@ -57,6 +62,21 @@ export const LISTING_READY_EVENT = 'listing:ready';
  * products are on screen, and how many the listing lists in all.
  */
 export const LISTING_COUNT_EVENT = 'listing:count';
+
+/** The attribute of a listing that keeps its place in the history entry. */
+const KEEP_PLACE_ATTRIBUTE = 'data-listing-keep-place';
+
+/** The key of the history state that holds how many pages the listing showed. */
+const LISTING_PAGES_STATE = 'listingPages';
+
+/** The attribute of a listing the visitor came back to: the page reveal does not play on it. */
+export const LISTING_RESTORED_ATTRIBUTE = 'data-listing-restored';
+
+/**
+ * Runs inline as the first child of a listing that keeps its place, before its blocks are painted: it marks a
+ * listing whose history entry was seen before, so nothing on it grows in again.
+ */
+export const LISTING_RESTORE_SCRIPT = `if(history.state&&history.state.${LISTING_PAGES_STATE})document.currentScript.parentElement.setAttribute('${LISTING_RESTORED_ATTRIBUTE}','')`;
 
 /** What a listing shows: the products on screen, and the products it lists in all. */
 export interface ListingCount {
@@ -99,6 +119,21 @@ function pageSizeOf(raw: string | undefined): number {
   return Number.isInteger(size) && size > 0 ? size : LISTING_PAGE_SIZE;
 }
 
+/** The history state as an object, whatever another script left there. */
+function stateObject(state: unknown): Record<string, unknown> {
+  return typeof state === 'object' && state !== null
+    ? (state as Record<string, unknown>)
+    : {};
+}
+
+/** The pages the history entry says were shown, or the first page. */
+function pagesFromState(state: unknown): number {
+  const pages = stateObject(state)[LISTING_PAGES_STATE];
+  return typeof pages === 'number' && Number.isInteger(pages) && pages > 0
+    ? pages
+    : 1;
+}
+
 /** Wires one listing (the element with data-listing) to its controls. Runs once per listing. */
 export function initListing(
   root: HTMLElement,
@@ -132,7 +167,8 @@ export function initListing(
 
   let mode: SortMode = sortFromQuery(env.location.search);
   let handles: string[] | null = null;
-  let pages = 1;
+  const keepsPlace = root.hasAttribute(KEEP_PLACE_ATTRIBUTE);
+  let pages = keepsPlace ? pagesFromState(env.history.state) : 1;
   let onScreen = new Set<HTMLElement>();
 
   /**
@@ -177,6 +213,15 @@ export function initListing(
       motion.play(card, GROW_IN_FRAMES, GROW_IN_TIMING);
   };
 
+  /** Writes the number of pages into the history entry, where Back finds it. */
+  const keepPlace = (): void => {
+    if (!keepsPlace) return;
+    env.history.replaceState(
+      { ...stateObject(env.history.state), [LISTING_PAGES_STATE]: pages },
+      '',
+    );
+  };
+
   if (select) {
     select.value = mode;
     select.addEventListener('change', () => {
@@ -197,12 +242,18 @@ export function initListing(
     pages = 1;
     render();
   });
-  more?.addEventListener('click', () => {
+  more?.addEventListener('click', (event) => {
     pages += 1;
-    growIn(render());
+    keepPlace();
+    const arrived = render();
+    growIn(arrived);
+    // A click with no pointer count comes from the keyboard or a screen reader.
+    if (event.detail === 0)
+      arrived[0]?.querySelector<HTMLElement>('a[href]')?.focus();
   });
 
   render();
+  keepPlace();
   root.setAttribute(LISTING_READY_ATTRIBUTE, '');
   root.dispatchEvent(new CustomEvent(LISTING_READY_EVENT));
 }

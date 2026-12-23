@@ -125,8 +125,8 @@ describe('src/content/pages/collection.yaml', () => {
       ),
     );
     expect(copy.resultCount).toEqual({
-      one: 'Mostrando {shown} de {total} producto',
-      many: 'Mostrando {shown} de {total} productos',
+      one: '{shown} de {total} producto',
+      many: '{shown} de {total} productos',
     });
   });
 });

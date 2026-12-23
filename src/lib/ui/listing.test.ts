@@ -52,7 +52,7 @@ function listingMarkup(prices: readonly number[], pageSize?: string): string {
   const cards = prices
     .map(
       (price, index) =>
-        `<div data-listing-card data-index="${index}" data-price="${price}"><article data-handle="${handleOf(index)}"><span>Producto ${index}</span></article></div>`,
+        `<div data-listing-card data-index="${index}" data-price="${price}"><article data-handle="${handleOf(index)}"><a href="#p${index}">Producto ${index}</a></article></div>`,
     )
     .join('');
   const options = OPTIONS.map(
@@ -750,5 +750,65 @@ describe('initListing: the ready signal', () => {
     initListing(root);
     expect(heard).not.toHaveBeenCalled();
     expect(root.hasAttribute(LISTING_READY_ATTRIBUTE)).toBe(false);
+  });
+});
+
+describe('initListing: keeping the place for Back', () => {
+  const keeping = (): HTMLElement => {
+    const root = mountListing(PRICES, '4');
+    root.setAttribute('data-listing-keep-place', '');
+    return root;
+  };
+
+  it('shows as many products as the history entry says, and keeps what else it holds', () => {
+    window.history.replaceState({ other: 1 }, '');
+    const first = keeping();
+    initListing(first);
+    clickMore(first);
+    expect(window.history.state).toEqual({ other: 1, listingPages: 2 });
+
+    const back = keeping();
+    initListing(back);
+    expect(visibleOrder(back)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it('starts from the first page without the mark, and writes nothing', () => {
+    window.history.replaceState({ listingPages: 3 }, '');
+    const root = mountListing(PRICES, '4');
+    initListing(root);
+    expect(visibleOrder(root)).toEqual([0, 1, 2, 3]);
+    clickMore(root);
+    expect(window.history.state).toEqual({ listingPages: 3 });
+  });
+
+  it.each([
+    null,
+    'x',
+    { listingPages: '2' },
+    { listingPages: 0 },
+    { listingPages: 1.5 },
+  ])('starts from the first page for the state %j', (state) => {
+    window.history.replaceState(state, '');
+    const root = keeping();
+    initListing(root);
+    expect(visibleOrder(root)).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('initListing: "Ver más" from the keyboard', () => {
+  it('moves the focus to the first new product', () => {
+    const root = mountListing(PRICES, '4');
+    initListing(root);
+    clickMore(root);
+    expect(document.activeElement?.textContent).toBe('Producto 4');
+  });
+
+  it('leaves the focus alone for a pointer click', () => {
+    const root = mountListing(PRICES, '4');
+    initListing(root);
+    root
+      .querySelector('[data-listing-more] button')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(document.activeElement).toBe(document.body);
   });
 });

@@ -147,7 +147,7 @@ describe('ProductListing', () => {
       html.indexOf('<div data-listing-sort-field>'),
     );
     expect(html).toContain(
-      '<p data-listing-count aria-live="polite" class="min-w-0 text-sm text-ink-muted sm:text-[15px]">',
+      '<p data-listing-count aria-live="polite" class="min-w-0 whitespace-nowrap text-sm text-ink-muted sm:text-[15px]">',
     );
   });
 

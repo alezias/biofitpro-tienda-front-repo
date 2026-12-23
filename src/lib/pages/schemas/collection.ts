@@ -55,9 +55,9 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
     freeShippingBadge: text({
       es: [
         'Envío gratis',
-        'Insignia en el encabezado de la página. Conserva {threshold}: el sitio lo reemplaza por el monto de envío gratis. Ej.: "Envío gratis desde {threshold}".',
+        'Insignia en el encabezado de la página. Conserva {threshold}: el sitio lo reemplaza por el monto de envío gratis. En el teléfono no se muestra: ya lo dice la barra superior. Ej.: "Envío gratis desde {threshold}".',
       ],
-      en: 'Badge in the page header. {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
+      en: 'Badge in the page header, hidden on phones (the top bar already says it). {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
     }),
     sortLabel: text({
       es: [
@@ -98,16 +98,16 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
         one: text({
           es: [
             'Uno',
-            'Contador sobre la lista cuando hay exactamente un producto. Conserva {shown} y {total}: el sitio los rellena. Ej.: "Mostrando {shown} de {total} producto".',
+            'Contador sobre la lista cuando hay exactamente un producto. Conserva {shown} y {total}: el sitio los rellena. Ej.: "{shown} de {total} producto".',
           ],
-          en: 'Count above the grid for exactly one product. {shown} and {total} are filled in, e.g. "Mostrando {shown} de {total} producto".',
+          en: 'Count above the grid for exactly one product. {shown} and {total} are filled in, e.g. "{shown} de {total} producto".',
         }),
         many: text({
           es: [
             'Varios',
-            'Contador sobre la lista para cualquier otra cantidad. Conserva {shown} y {total}: el sitio los rellena. Ej.: "Mostrando {shown} de {total} productos".',
+            'Contador sobre la lista para cualquier otra cantidad. Conserva {shown} y {total}: el sitio los rellena. Ej.: "{shown} de {total} productos".',
           ],
-          en: 'Count above the grid for any other number. {shown} and {total} are filled in, e.g. "Mostrando {shown} de {total} productos".',
+          en: 'Count above the grid for any other number. {shown} and {total} are filled in, e.g. "{shown} de {total} productos".',
         }),
       }),
       {
