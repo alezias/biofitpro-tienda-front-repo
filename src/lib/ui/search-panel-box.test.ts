@@ -67,6 +67,7 @@ const body = (prefix: string): string => `
   <p data-search-empty hidden></p>
   <div data-search-results hidden>
     <p data-search-count></p>
+    <a data-search-view-top href="/tienda/" hidden>Ver todos</a>
     <ul id="${prefix}-listbox" role="listbox" data-search-list></ul>
     <a data-search-view-all href="/tienda/" hidden>Ver todos</a>
   </div>
