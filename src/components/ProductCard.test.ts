@@ -238,7 +238,8 @@ describe('ProductCard photo', () => {
       }),
     );
     const photo = /<img\b[^>]*src="\/img\/creatina\.png"[^>]*>/.exec(html)?.[0];
-    expect(photo).toContain(' alt=""');
+    // An empty alt may be written as alt="" or as a bare alt: the same to a browser.
+    expect(photo).toMatch(/\salt(="")?[\s>]/);
     expect(photo).not.toContain('Pote de creatina');
     expect(html).toContain('&quot;alt&quot;:&quot;Pote de creatina&quot;');
   });

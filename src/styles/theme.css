@@ -299,6 +299,12 @@
   --duration-grow: 700ms;
   --grow-step: 100ms;
 
+  /* Product photos, in every place. Style: cutout (a packshot on a plinth) or fill (the photo covers its frame
+     edge to edge, for photos with their own background). Shape: the frame of a card's photo, and of the product
+     page's photo when it fills; 1 / 1 is square, 4 / 5 tall. */
+  --photo-style: cutout;
+  --photo-shape: 1 / 1;
+
   /* The FAQ answer unfolding and its plus turning; the order question's shade fading and its panel sliding. */
   --duration-unfold: 250ms;
   --duration-turn: 200ms;
