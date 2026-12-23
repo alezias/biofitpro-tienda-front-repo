@@ -3,8 +3,11 @@ import { z } from 'astro/zod';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { fieldKit } from '../shared';
 
-/** Digits only, country code first. 8 to 15 digits is the E.164 range, so 15 is the top. */
-export const phoneSchema = z.string().regex(/^\d{8,15}$/);
+/**
+ * Digits only, country code first. 8 to 15 digits is the E.164 range, so 15 is the top. No country code starts
+ * with 0: a local number such as 0986424406 would break every WhatsApp link.
+ */
+export const phoneSchema = z.string().regex(/^[1-9]\d{7,14}$/);
 
 export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, kind, text } = fieldKit(language);
@@ -13,9 +16,9 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
     phone: t(z.union([z.literal(''), phoneSchema]).optional(), {
       es: [
         'Número de WhatsApp (opcional)',
-        'Déjalo vacío para usar el teléfono de la tienda. Si lo llenas: solo dígitos, con el código de país primero, de 8 a 15 dígitos. Todos los enlaces de WhatsApp se arman con él.',
+        'Déjalo vacío para usar el teléfono de la tienda. Si lo llenas: solo dígitos, con el código de país primero (593…, no 09…), de 8 a 15 dígitos. Todos los enlaces de WhatsApp se arman con él.',
       ],
-      en: "Leave empty to use the store's phone. If set: digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from it.",
+      en: "Leave empty to use the store's phone. If set: digits only, country code first (593…, not 09…), 8 to 15 digits. Every WhatsApp link is built from it.",
     }),
     header: text({
       es: [

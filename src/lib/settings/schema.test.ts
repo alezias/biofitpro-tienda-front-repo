@@ -264,6 +264,7 @@ describe('phoneSchema', () => {
     ['593 986 424 406', 'spaces'],
     ['593-986-424-406', 'dashes'],
     ['593986424406\n', 'a trailing newline'],
+    ['0986424406', 'a local number with no country code'],
     ['', 'nothing'],
   ])('refuses %j (%s)', (phone) => {
     expect(phoneSchema.safeParse(phone).success).toBe(false);

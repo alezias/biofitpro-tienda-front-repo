@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OrderProduct } from '../catalog/variant';
 import { cartLines, lastOrders } from '../cart';
+import type { OrderProduct } from '../catalog/variant';
 import { whatsappTextUrl } from '../checkout/whatsapp';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
@@ -816,6 +816,28 @@ describe('initProductOrder: a direct order is saved', () => {
       expect(lastOrders.get().map((order) => order.ref)).toEqual([refOf(link)]);
       expect(report).toHaveBeenCalledTimes(1);
       expect(el<HTMLDialogElement>(root, 'dialog').open).toBe(false);
+    },
+  );
+
+  it.each(['click', 'auxclick'])(
+    'closes the question on a %s before the order is counted and saved, so a full storage cannot keep it open',
+    (type) => {
+      const root = mountOrderBox();
+      root.insertAdjacentHTML(
+        'beforeend',
+        '<dialog data-order-ask><div data-ask-order><a href="https://wa.me/593986424406">Pedir solo</a></div></dialog>',
+      );
+      const dialog = el<HTMLDialogElement>(root, 'dialog');
+      const openWhenCounted: boolean[] = [];
+      initProductOrder(root, WHATSAPP, (name) => {
+        if (name === 'order_sent') openWhenCounted.push(dialog.open);
+      });
+      greenLink(root).click();
+      expect(dialog.open).toBe(true);
+      el<HTMLAnchorElement>(root, '[data-ask-order] a').dispatchEvent(
+        new MouseEvent(type, { bubbles: true, button: 1 }),
+      );
+      expect(openWhenCounted).toEqual([false]);
     },
   );
 });

@@ -333,7 +333,7 @@ describe('toCollection', () => {
       data: {
         title: 'Vitaminas para Niños',
         description: 'd',
-        accent: 'kids',
+        accent: 'accent-1',
         icon: 'smile',
         order: 9,
       },
@@ -344,7 +344,7 @@ describe('toCollection', () => {
       title: 'Vitaminas para Niños',
       description: 'd',
       image: undefined,
-      accent: 'kids',
+      accent: 'accent-1',
       icon: 'smile',
       order: 9,
     });

@@ -529,7 +529,7 @@ describe('mapCategory', () => {
       title: 'Vitaminas para Niños',
       skuCode: 'KID',
       order: 10,
-      accent: 'kids',
+      accent: 'accent-1',
       icon: 'smile',
     });
     expect(
@@ -538,14 +538,14 @@ describe('mapCategory', () => {
         title: 'Cuidado Femenino',
         order: 12,
       }),
-    ).toMatchObject({ accent: 'fem', icon: 'heart' });
+    ).toMatchObject({ accent: 'accent-2', icon: 'heart' });
     expect(
       mapCategory({
         handle: 'potencia-masculina',
         title: 'Potencia Masculina',
         order: 13,
       }),
-    ).toMatchObject({ accent: 'masc', icon: 'shield' });
+    ).toMatchObject({ accent: 'accent-3', icon: 'shield' });
   });
 
   it('gives the other categories the default accent and their own icon', () => {
@@ -681,7 +681,7 @@ Escoge sabor.
     ).toBe(`title: "Vitaminas para Niños"
 skuCode: "KID"
 order: 10
-accent: "kids"
+accent: "accent-1"
 icon: "smile"
 `);
   });

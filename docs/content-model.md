@@ -125,7 +125,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
 | `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
 | `order` | number | – | Position in listings, lower first. | Orden |
-| `accent` | choice | default `default` | Accent color of the category tile and chip: "default", "kids", "fem" or "masc". | Color de acento |
+| `accent` | choice | default `default` | Color of the category tile on the home page: "default" (the store color) or one of the three accent colors of the theme: "accent-1", "accent-2" or "accent-3". | Color de acento |
 | `icon` | choice | default `leaf` | Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf. | Ícono |
 
 ---
@@ -457,7 +457,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `city` | text | City line of the footer and the contact block; also what the placeholder `{city}` shows in copy. Address, city, locality and map link change together. | Ciudad |
 | `locality` | text, optional | The city alone (for example `Quito`), for the structured data that Google and maps read; empty uses `city`. Nothing on the site shows it. Address, city, locality and map link change together. | Localidad para buscadores |
 | `countryCode` | text, optional | Two-letter country code in capitals (`EC`), for the same structured data. Nothing on the site shows it. | Código de país |
-| `phone` | text | The business phone: digits only, country code first, 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
+| `phone` | text | The business phone: digits only, country code first (593…, not 09…), 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
 | `address` | text | Street address, in the footer and the contact block. Address, city, locality and map link change together. | Dirección |
 | `hours` | text | Opening hours line, in the contact block of the footer and on the contact page. | Horario |
 | `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
@@ -478,7 +478,7 @@ The home and contact pages also describe the store to search engines and maps as
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `phone` | text, optional | The WhatsApp number that receives the orders: digits only, country code first, 8 to 15 digits. Leave empty to use the store's phone (`store.yaml` `phone`): empty and missing both mean "use the store's". Every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` instead, which is a constant in code (`TEST_WHATSAPP_PHONE`); a build of `main` fails if this resolves to it. | Número de WhatsApp (opcional) |
+| `phone` | text, optional | The WhatsApp number that receives the orders: digits only, country code first (593…, not 09…), 8 to 15 digits. Leave empty to use the store's phone (`store.yaml` `phone`): empty and missing both mean "use the store's". Every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` instead, which is a constant in code (`TEST_WHATSAPP_PHONE`); a build of `main` fails if this resolves to it. | Número de WhatsApp (opcional) |
 | `header` | text | First line of the order message. Placeholder: `{store}`, the store name. | Saludo |
 | `orderRefTemplate` | text | Line after the header of a cart order, with its reference (`BF-MMDD-XXXX`). Placeholder: `{ref}`. May be empty: the message then has no reference line. | Línea del pedido |
 | `orderStatusTemplate` | text | First line of the message that asks about a past order (from the cart's recent-orders list); it says the order is not a new one. Placeholders: `{store}`, the store name, `{ref}`, the order reference, `{date}` (`dd/MM`) and `{time}` (`HH:mm`), local time of when it was sent. | Mensaje de consulta de pedido |
