@@ -358,19 +358,24 @@ body.nav-open {
    One bar with two states, both as tall as the labeled bar, so nothing around it moves. data-bar-state
    "settled" is the labeled layout its classes give it. "stuck" draws one row at the foot of that box: the
    quantity picker fades out as it drops, the add button drops and slides into its place, the background
-   drops to the row, and the WhatsApp button narrows from its left end to the picker's width, its long
-   text giving way to a short one. It narrows by sliding its color (data-bar-fill) inside its own pill, which
-   hides what slides out. Only transform and opacity move, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
+   drops to the row, and the WhatsApp button narrows from its left end, its long text giving way to a short
+   one. The two buttons share the row so that their labels have about the same space around them: the add
+   button gives up, at its right end, the width the short WhatsApp button has over the picker. A button
+   narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out. Only transform and opacity move, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
    Without scripting the bar keeps the labeled layout. */
 @media (width < 48rem) and (scripting: enabled) {
   [data-product-bar="compact"] {
     --buy-bar-row: calc(var(--spacing) * 12);
     /* A row and the space between the two rows. */
     --buy-bar-drop: calc(var(--spacing) * 13.5);
-    /* The width of the quantity picker and of the short WhatsApp button that takes its room. */
-    --buy-bar-short: calc(var(--spacing) * 28.5);
-    /* That and the space beside it: how far the add button slides. */
-    --buy-bar-room: calc(var(--buy-bar-short) + var(--spacing) * 2);
+    --buy-bar-gap: calc(var(--spacing) * 2);
+    --buy-bar-picker: calc(var(--spacing) * 28.5);
+    /* The stuck WhatsApp button's share of the row. */
+    --buy-bar-short: calc((100cqw - var(--buy-bar-gap)) * 0.44);
+    /* The picker and the space beside it: how far the add button slides. */
+    --buy-bar-room: calc(var(--buy-bar-picker) + var(--buy-bar-gap));
+    /* What the add button gives up once it is there, so the two buttons share the row. */
+    --buy-bar-trim: calc(var(--buy-bar-short) - var(--buy-bar-picker));
     /* The slow change; the script writes a shorter one for a fast scroll. */
     --buy-bar-time: 420ms;
     --buy-bar-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
@@ -396,10 +401,13 @@ body.nav-open {
     position: relative;
   }
   [data-product-bar="compact"] [data-quantity] [role="group"] {
-    width: var(--buy-bar-short);
+    width: var(--buy-bar-picker);
     justify-content: space-between;
   }
-  /* The stuck button is pressed around what is left of it, so what is drawn does not slide. */
+  /* A stuck button is pressed around what is left of it, so what is drawn does not slide. */
+  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-press] {
+    transform-origin: calc(50% - var(--buy-bar-trim) / 2) 50%;
+  }
   [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-press] {
     transform-origin: calc(100% - var(--buy-bar-short) / 2) 50%;
   }
@@ -440,6 +448,15 @@ body.nav-open {
   [data-bar-state="stuck"] [data-add-to-cart] {
     transform: translate(calc(var(--buy-bar-room) * -1), var(--buy-bar-drop));
   }
+  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-fill] {
+    transform: translateX(calc(var(--buy-bar-trim) * -1));
+  }
+  /* The label stays in the middle of what is left. */
+  [data-bar-state="stuck"]
+    [data-add-to-cart]
+    :is([data-bar-add-label], [data-bar-add-count]) {
+    transform: translateX(calc(var(--buy-bar-trim) / -2));
+  }
   [data-bar-state="stuck"]
     [data-add-to-cart][data-bar-counted]
     [data-bar-add-label] {
@@ -461,23 +478,29 @@ body.nav-open {
   }
   /* A narrowed button's own shadow and tap highlight would outline its full width. */
   [data-product-bar="compact"][data-bar-state="stuck"]
-    [data-order-whatsapp]
-    a.motion-btn {
+    :is([data-add-to-cart] button, [data-order-whatsapp] a).motion-btn {
     box-shadow: none;
     -webkit-tap-highlight-color: transparent;
   }
   /* So the focus ring of a narrowed button is drawn around what is left of it. */
+  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after,
   [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
-    width: var(--buy-bar-short);
     height: var(--buy-bar-row);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-focus);
     outline: 2px solid transparent;
     pointer-events: none;
+  }
+  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after {
+    left: 0;
+    right: var(--buy-bar-trim);
+  }
+  [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
+    width: var(--buy-bar-short);
   }
 }
 
@@ -486,7 +509,13 @@ body.nav-open {
 @media (width < 48rem) and (scripting: enabled) and (
     prefers-reduced-motion: no-preference
   ) {
-  [data-bar-animate] :is([data-add-to-cart], [data-bar-sheet]) {
+  [data-bar-animate]
+    :is(
+      [data-add-to-cart],
+      [data-bar-add-label],
+      [data-bar-add-count],
+      [data-bar-sheet]
+    ) {
     transition: transform var(--buy-bar-time) var(--buy-bar-ease);
   }
   [data-bar-animate] [data-bar-sheet]::before {
