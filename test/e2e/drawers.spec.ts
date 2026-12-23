@@ -90,3 +90,16 @@ test('the closed cart is not shown while the window changes width', async ({
     expect(await cart.isVisible()).toBe(false);
   }
 });
+
+test('the cart panel slides: its transition covers translate', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // The panel moves with the `translate` property. A transition list without it moves the panel at once, with no slide.
+  const transition = await page
+    .locator('#cart-drawer')
+    .evaluate((panel) => getComputedStyle(panel).transitionProperty);
+  expect(transition.split(',').map((name) => name.trim())).toContain(
+    'translate',
+  );
+});
