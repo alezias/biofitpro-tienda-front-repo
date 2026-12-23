@@ -651,10 +651,6 @@ describe('initListing: the moves of "Ver más" and the sort', () => {
     ],
     timing: { duration: 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
   };
-  const DIP = {
-    frames: [{ opacity: 0.35 }, { opacity: 1 }],
-    timing: { duration: 200, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
-  };
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -676,14 +672,19 @@ describe('initListing: the moves of "Ver más" and the sort', () => {
     ]);
   });
 
-  it('dims the grid to 35% and brings it back on a sort, with no card moved', () => {
+  it('grows in every card on screen on a sort, and no card that is hidden', () => {
     const root = mountListing(PRICES);
     const { motion, played } = recordingMotion();
     initListing(root, undefined, motion);
     choose(root, 'price-asc');
-    expect(played).toHaveLength(1);
-    expect(played[0].target).toBe(root.querySelector('[data-listing-grid]'));
-    expect({ frames: played[0].frames, timing: played[0].timing }).toEqual(DIP);
+    const shown = [
+      ...root.querySelectorAll('[data-listing-card]:not(.hidden)'),
+    ];
+    expect(shown.length).toBeLessThan(PRICES.length);
+    expect(new Set(played.map(({ target }) => target))).toEqual(new Set(shown));
+    expect(played).toHaveLength(shown.length);
+    for (const { frames, timing } of played)
+      expect({ frames, timing }).toEqual(GROW_IN);
   });
 
   it('plays nothing on the first load, or when a search fills the list', () => {
@@ -709,10 +710,11 @@ describe('initListing: the moves of "Ver más" and the sort', () => {
     const root = mountListing(PRICES);
     initListing(root);
     choose(root, 'price-asc');
-    expect(animate).toHaveBeenCalledWith(DIP.frames, DIP.timing);
+    expect(animate).toHaveBeenCalledWith(GROW_IN.frames, GROW_IN.timing);
+    const played = animate.mock.calls.length;
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     choose(root, 'popular');
-    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalledTimes(played);
   });
 });
 

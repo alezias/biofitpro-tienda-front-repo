@@ -16,7 +16,7 @@
  * the markup hides the sort menu.
  *
  * Two of the visitor's actions move: "Ver más productos" grows the cards it shows in together, and a sort
- * dims the grid. The first load and a list of handles do not move, and nothing moves under reduced motion.
+ * grows in every card on screen the same way. The first load and a list of handles do not move, and nothing moves under reduced motion.
  * The moves go through ListingMotion, so a test can record them.
  */
 import {
@@ -74,7 +74,7 @@ export interface ListingMotion {
   ) => void;
 }
 
-/** "Ver más productos": the new cards grow in together, from 90% size and 35% opacity. */
+/** How cards arrive after "Ver más productos" or a sort: together, from 90% size and 35% opacity. */
 const GROW_IN_FRAMES: Keyframe[] = [
   { scale: 0.9, opacity: 0.35 },
   { scale: 1, opacity: 1 },
@@ -82,13 +82,6 @@ const GROW_IN_FRAMES: Keyframe[] = [
 const GROW_IN_TIMING: KeyframeAnimationOptions = {
   duration: 400,
   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-};
-
-/** A sort: the grid drops to 35% opacity and comes back, with no size change. */
-const DIP_FRAMES: Keyframe[] = [{ opacity: 0.35 }, { opacity: 1 }];
-const DIP_TIMING: KeyframeAnimationOptions = {
-  duration: 200,
-  easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
 };
 
 /** The browser's own motion: the reduced-motion setting, and the Web Animations API. */
@@ -177,16 +170,11 @@ export function initListing(
     return arrived;
   };
 
-  /** "Ver más productos": the cards it has just shown grow in together. The cards already shown stay still. */
-  const growIn = (arrived: readonly HTMLElement[]): void => {
+  /** The given cards grow in together; the others stay still. */
+  const growIn = (arrived: Iterable<HTMLElement>): void => {
     if (motion.reduced()) return;
     for (const card of arrived)
       motion.play(card, GROW_IN_FRAMES, GROW_IN_TIMING);
-  };
-  /** A sort: the grid dips to 35% opacity and comes back. */
-  const dip = (): void => {
-    if (motion.reduced()) return;
-    motion.play(grid, DIP_FRAMES, DIP_TIMING);
   };
 
   if (select) {
@@ -200,7 +188,8 @@ export function initListing(
       else url.searchParams.set(ORDER_PARAM, value);
       env.history.replaceState(env.history.state, '', url);
       render();
-      dip();
+      // Every card on screen has a new place, so all of them arrive again.
+      growIn(onScreen);
     });
   }
   root.addEventListener(LISTING_HANDLES_EVENT, (event: Event) => {
