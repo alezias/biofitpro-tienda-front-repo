@@ -99,11 +99,10 @@ body.nav-open {
   font-style: var(--heading-emphasis-style);
 }
 
-/* Below the switch point of the header, less one more pixel: a window exactly one pixel narrower than the
-   switch gets neither this nor nav:, as the footer has always had. */
+/* Below the switch point of the header: every width that nav: does not take. */
 @custom-variant below-nav (
   /* biome-ignore lint/correctness/noUnknownFunction: Tailwind reads the breakpoint token at build time */
-  @media (width < calc(theme(--breakpoint-nav) - 1px))
+  @media (width < theme(--breakpoint-nav))
 );
 
 /* Print hides the drawers and their backdrops. */
