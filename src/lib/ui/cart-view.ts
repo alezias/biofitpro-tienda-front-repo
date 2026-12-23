@@ -60,7 +60,7 @@ function unitPriceHtml(line: CartLine, copy: CartCopy): string {
   if (line.quantity < 2) return '';
   const price = formatMoney(line.price.amount, line.price.currency);
   const label = escapeHtml(fill(copy.unitPriceLabel, { price }));
-  return `<span data-unit-price class="min-w-0 truncate text-caption text-ink-muted max-[360px]:text-caption">${label}</span>`;
+  return `<span data-unit-price class="min-w-0 truncate text-caption text-ink-muted">${label}</span>`;
 }
 
 /** The text under a line's name: the variant and the product's size, such as "Chocolate · 4 lb"; each part is left out when the line has none. */
