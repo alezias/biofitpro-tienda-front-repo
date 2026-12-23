@@ -433,9 +433,14 @@ body.nav-open {
     gap: calc(var(--spacing) * 1.5);
   }
   /* What a state does not show only fades: src/lib/ui/buy-bar.ts takes it out of reach and of the button's
-     name. A visibility transition would run on the main thread and make the whole change stutter. */
-  [data-bar-state="stuck"] [data-bar-glyph],
+     name. A visibility transition would run on the main thread and make the whole change stutter. Each label
+     also moves to where the other one is drawn, so the two travel together with the button's middle. */
+  [data-bar-state="stuck"] [data-bar-glyph] {
+    transform: translateX(calc(var(--buy-bar-short) / 2 - 50cqw));
+    opacity: 0;
+  }
   [data-bar-state="settled"] [data-bar-short] {
+    transform: translateX(calc(50cqw - var(--buy-bar-short) / 2));
     opacity: 0;
   }
 
@@ -503,7 +508,8 @@ body.nav-open {
 }
 
 /* The change is animated once the script has placed the bar. All parts share one timing; only the fades are
-   shorter. The label that leaves fades at once; the one that arrives waits for the button to reach its width. */
+   shorter. The label that leaves fades at once; the one that arrives overlaps it, so the button is never
+   left without words. */
 @media (width < 48rem) and (scripting: enabled) and (
     prefers-reduced-motion: no-preference
   ) {
@@ -537,12 +543,16 @@ body.nav-open {
   }
   [data-bar-animate][data-bar-state="settled"] [data-bar-glyph],
   [data-bar-animate][data-bar-state="stuck"] [data-bar-short] {
-    transition: opacity calc(var(--buy-bar-time) * 0.52) linear
-      calc(var(--buy-bar-time) * 0.38);
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.44) linear
+      calc(var(--buy-bar-time) * 0.24);
   }
   [data-bar-animate][data-bar-state="stuck"] [data-bar-glyph],
   [data-bar-animate][data-bar-state="settled"] [data-bar-short] {
-    transition: opacity calc(var(--buy-bar-time) * 0.36) linear;
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.44) linear;
   }
 }
 
