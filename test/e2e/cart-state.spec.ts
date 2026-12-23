@@ -20,6 +20,7 @@ import {
   storeValues,
 } from './support/content';
 import { expect, test } from './support/fixtures';
+import { settledBox } from './support/layout';
 
 /** The parts that belong to a cart with lines: the free-shipping bar, the totals and the send button. */
 const linePartIds = ['cart-shipping', 'cart-totals', 'cart-checkout'];
@@ -239,6 +240,9 @@ test('a removed line and an emptied cart come back with "Deshacer", until the ca
   await expect(lines).toHaveCount(2);
   const texts = await lines.allTextContents();
   const undo = drawer.getByRole('button', { name: cart.undoLabel });
+
+  // The drawer slides in: the taps are measured once it has stopped.
+  await settledBox(drawer);
 
   // Each button takes a tap 21 px from its middle, up, down and to the sides.
   const buttons = [
