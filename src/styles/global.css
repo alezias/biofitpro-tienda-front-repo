@@ -432,17 +432,16 @@ body.nav-open {
     justify-content: center;
     gap: calc(var(--spacing) * 1.5);
   }
-  /* The label that is not shown is also out of the button's name. */
+  /* What a state does not show only fades: src/lib/ui/buy-bar.ts takes it out of reach and of the button's
+     name. A visibility transition would run on the main thread and make the whole change stutter. */
   [data-bar-state="stuck"] [data-bar-glyph],
   [data-bar-state="settled"] [data-bar-short] {
     opacity: 0;
-    visibility: hidden;
   }
 
   [data-bar-state="stuck"] [data-quantity] {
     transform: translateY(var(--buy-bar-drop));
     opacity: 0;
-    visibility: hidden;
   }
   [data-bar-state="stuck"] [data-add-to-cart] {
     transform: translateY(var(--buy-bar-drop));
@@ -530,11 +529,11 @@ body.nav-open {
       transform var(--buy-bar-time) var(--buy-bar-ease),
       opacity calc(var(--buy-bar-time) * 0.48) linear;
   }
+  /* Going, the picker is out of the way early, before it reaches the green button. */
   [data-bar-animate][data-bar-state="stuck"] [data-quantity] {
     transition:
       transform var(--buy-bar-time) var(--buy-bar-ease),
-      opacity calc(var(--buy-bar-time) * 0.48) linear,
-      visibility 0s linear calc(var(--buy-bar-time) * 0.48);
+      opacity calc(var(--buy-bar-time) * 0.24) linear;
   }
   [data-bar-animate][data-bar-state="settled"] [data-bar-glyph],
   [data-bar-animate][data-bar-state="stuck"] [data-bar-short] {
@@ -543,9 +542,7 @@ body.nav-open {
   }
   [data-bar-animate][data-bar-state="stuck"] [data-bar-glyph],
   [data-bar-animate][data-bar-state="settled"] [data-bar-short] {
-    transition:
-      opacity calc(var(--buy-bar-time) * 0.36) linear,
-      visibility 0s linear calc(var(--buy-bar-time) * 0.36);
+    transition: opacity calc(var(--buy-bar-time) * 0.36) linear;
   }
 }
 

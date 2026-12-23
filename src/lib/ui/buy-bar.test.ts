@@ -91,7 +91,7 @@ describe('nextPlace', () => {
 
 const BAR_HTML = `
   <div data-product-order>
-    <div data-product-bar="compact" data-bar-state="stuck"></div>
+    <div data-product-bar="compact" data-bar-state="stuck"><div data-quantity></div><span data-bar-glyph></span><span data-bar-short></span></div>
     <div data-bar-land></div>
   </div>`;
 
@@ -115,11 +115,13 @@ function setUp(gap: number, overrides: Partial<BuyBarEnv> = {}) {
     now: () => at.t,
     scripting: () => true,
     reducedMotion: () => false,
+    phone: () => true,
     ...overrides,
   };
   return {
     root,
     env,
+    bar,
     stop,
     state: () => bar.dataset.barState,
     animates: () => bar.dataset.barAnimate !== undefined,
@@ -188,6 +190,25 @@ describe('initBuyBar', () => {
     const page = setUp(300, { scripting: () => false });
     initBuyBar(page.root, page.env);
     expect([page.state(), page.animates()]).toEqual(['stuck', false]);
+  });
+
+  it('takes what a state does not show out of reach and of the names, and only on a phone', () => {
+    const page = setUp(300);
+    const part = (name: string) =>
+      page.bar.querySelector(`[${name}]`) as Element;
+    const outOfReach = () => [
+      part('data-quantity').hasAttribute('inert'),
+      part('data-bar-glyph').getAttribute('aria-hidden'),
+      part('data-bar-short').getAttribute('aria-hidden'),
+    ];
+    const stop = initBuyBar(page.root, page.env);
+    expect(outOfReach()).toEqual([false, null, 'true']);
+    stop();
+    expect(outOfReach()).toEqual([true, 'true', null]);
+
+    const wide = setUp(300, { phone: () => false });
+    initBuyBar(wide.root, wide.env);
+    expect(wide.bar.querySelectorAll('[inert], [aria-hidden]')).toHaveLength(0);
   });
 
   it('follows the real scroll events', () => {

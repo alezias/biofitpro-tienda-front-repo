@@ -168,7 +168,14 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await page.goto(PRODUCT_URL);
     await expect.poll(() => state(page)).toBe('stuck');
     // The picker is gone from the stuck row.
-    await expect(bar(page).locator('[data-quantity]')).toBeHidden();
+    await expect(bar(page).locator('[data-quantity]')).toHaveAttribute(
+      'inert',
+      '',
+    );
+    await expect(bar(page).locator('[data-quantity]')).toHaveCSS(
+      'opacity',
+      '0',
+    );
     const add = await addButton(page).boundingBox();
     const screen = page.viewportSize();
     if (!add || !screen) throw new Error('The add button is not drawn');
