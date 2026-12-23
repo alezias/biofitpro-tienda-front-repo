@@ -19,13 +19,14 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 - Format: header line, `Pedido: BF-MMDD-XXXX`, one line per item `- {qty} × {title} ({variant}) — {lineTotal} · {sku}`, the shipping line, `Total`, footer. No blank lines.
 - The reference is `BF-MMDD-XXXX`: the month and day, then 4 characters from an alphabet without 0, O, 1 and I (`orderRef` in `src/lib/checkout/order.ts`).
 - The status message ("Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.") repeats the detail under "Detalle del pedido:" after one blank line, with no shipping line, so asking about an order can never place a second one.
-- The product page's "Pedir solo este producto" uses the same item-line format. A combo card on Inicio has the same "Agregar" button as every card: it adds the combo to the cart, and its contents line names the first 3 products and "+N" for the rest. The WhatsApp order of a combo is on its product page.
+- An order from a product page (the green button, or "Pedir solo este producto" in the question panel) has the same message as a cart order, with its own reference and the shipping line for its own total (`newWhatsAppOrder`). Without scripts the link's message has no reference and no shipping line. A combo card on Inicio has the same "Agregar" button as every card: it adds the combo to the cart, and its contents line names the first 3 products and "+N" for the rest. The WhatsApp order of a combo is on its product page.
 
 ### 1.3 What happens on the click
 
 1. The link is built first. If the store has no phone, nothing is saved or cleared and the note shows the error.
 2. The order is saved (`placeOrder`), the cart is emptied, WhatsApp opens in a new tab from the click, and the drawer shows the sent screen.
 3. A static site cannot know whether the customer pressed send. The loop closes in the chat: the store confirms stock, shipping and payment there.
+4. A direct order from a product page (`src/lib/ui/product-order.ts`) is saved with the past orders when its link opens WhatsApp (a click or a middle click). The cart is not emptied and the sent screen does not show. The same flavor and quantity keep their reference while the page stays loaded, so sending again does not add a copy. "Open in new tab" from the browser's own menu (long press or right click) tells the page nothing, so that opening is not saved.
 
 ### 1.3a The empty cart and the line text
 
@@ -87,7 +88,7 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
   | `view_item` | the product page opens | `view_item` | `ViewContent` | `ViewContent` |
   | `add_to_cart` | an add button is pressed, on a card, a search result or the product page | `add_to_cart` | `AddToCart` | `AddToCart` |
   | `search` | a search text of 2 or more letters stays unchanged for 1 s, or Enter or "Ver todos" is used; a text with an `@` or with 7 or more digits is not reported | `search` | `Search` | `Search` |
-  | `order_sent` | the WhatsApp order is opened from a real placement: "Enviar pedido por WhatsApp" in the cart, or "Pedir solo este producto" on a product page (where the panel opens, only its choice in the panel, not the button that opens the panel). Not when an order is reopened from "Pedidos anteriores" or the sent screen | `generate_lead` | `Lead` | `Contact` |
+  | `order_sent` | the WhatsApp order is opened from a real placement: "Enviar pedido por WhatsApp" in the cart, or the order link of a product page, by a click or a middle click (where the panel opens, only its choice in the panel, not the button that opens the panel). Not when an order is reopened from "Pedidos anteriores" or the sent screen | `generate_lead` | `Lead` | `Contact` |
 
   TikTok has no standard event called Lead (it is only a campaign objective); the standard event for a visitor who gets in touch is `Contact`. Values are in dollars with `currency: USD`; an item is the SKU, name, variant, unit price and quantity. `order_sent` is the "how many orders go out by WhatsApp" number: it counts the opening of WhatsApp, not a message that was sent.
 - **No personal data.** No event holds a phone number, a name, an address or contact-form text. The search text is the only free text sent. The contact form, the offers form and the hero WhatsApp buttons send no event.

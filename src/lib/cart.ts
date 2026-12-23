@@ -184,10 +184,10 @@ export function forgetExpiredOrders(now: number = Date.now()): void {
 }
 
 /**
- * Saves the lines as the newest order under `ref`, then empties the cart. The list keeps the newest
+ * Saves the lines as the newest order under `ref`; the cart is not touched. The list keeps the newest
  * four fresh orders; an older order with the same reference is replaced.
  */
-export function placeOrder(
+export function saveOrder(
   lines: readonly CartLine[],
   ref: string,
   now: number = Date.now(),
@@ -199,6 +199,15 @@ export function placeOrder(
   };
   const others = freshOrders(now).filter((o) => o.ref !== ref);
   lastOrders.set([order, ...others].slice(0, MAX_SAVED_ORDERS));
+}
+
+/** Saves the cart's order (see saveOrder), then empties the cart. */
+export function placeOrder(
+  lines: readonly CartLine[],
+  ref: string,
+  now: number = Date.now(),
+): void {
+  saveOrder(lines, ref, now);
   clearCart();
 }
 

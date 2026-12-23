@@ -7,14 +7,15 @@
  * reports the page view of the product and the WhatsApp order of the order link to the analytics layer.
  * With other products or another flavor in the cart the order link first opens a panel (OrderAsk.astro):
  * add the product to the cart (or see the cart, when it is already there), order it alone, or cancel. A
- * sold-out product that is not in the cart goes straight to WhatsApp. An order is reported only when a
- * link opens WhatsApp.
+ * sold-out product that is not in the cart goes straight to WhatsApp. An order is reported and saved with
+ * the past orders only when a link opens WhatsApp; the cart is left as it is. Its message is a cart
+ * order's, with a reference and the shipping line.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  */
 
 import { track } from '../analytics';
 import { itemsData } from '../analytics/items';
-import { cartLines } from '../cart';
+import { cartLines, saveOrder } from '../cart';
 import {
   clampQuantity,
   defaultVariant,
@@ -23,10 +24,10 @@ import {
   productCartLine,
 } from '../catalog/variant';
 import { parseWhatsAppSettings } from '../checkout/browser-config';
-import { whatsappCheckoutUrl } from '../checkout/whatsapp';
+import { newWhatsAppOrder } from '../checkout/order';
 import type { CartLine } from '../commerce/types';
 import { formatMoney } from '../money';
-import type { WhatsAppSettings } from '../settings/schema';
+import type { WhatsAppBrowserSettings } from '../settings';
 import { fill } from '../text';
 import { initBuyBar } from './buy-bar';
 
@@ -46,7 +47,7 @@ function readJson<T>(raw: string | undefined): T | undefined {
  */
 export function initProductOrder(
   root: HTMLElement,
-  whatsapp: WhatsAppSettings = parseWhatsAppSettings(
+  whatsapp: WhatsAppBrowserSettings = parseWhatsAppSettings(
     document.body.dataset.whatsapp,
   ),
   report: typeof track = track,
@@ -90,6 +91,26 @@ export function initProductOrder(
 
   const currentLine = () => productCartLine(product, selected, quantity);
 
+  // One order for each flavor and quantity while the page lasts: the link holds its reference before it
+  // is followed, and following it again saves the same order, not a copy.
+  const orders = new Map<string, ReturnType<typeof newWhatsAppOrder>>();
+  const currentOrder = () => {
+    const key = JSON.stringify([selected.id, quantity]);
+    let order = orders.get(key);
+    if (!order) {
+      order = newWhatsAppOrder([currentLine()], whatsapp);
+      orders.set(key, order);
+    }
+    return order;
+  };
+
+  /** A link is opening WhatsApp with this product's order: it is counted and saved. */
+  const sendOrder = (): void => {
+    const lines = [currentLine()];
+    report('order_sent', itemsData(lines));
+    saveOrder(lines, currentOrder().ref);
+  };
+
   const render = (): void => {
     const line = currentLine();
     for (const chip of chips) {
@@ -105,7 +126,7 @@ export function initProductOrder(
         selected.price.currency,
       );
     if (output) output.textContent = String(quantity);
-    if (orderLink) orderLink.href = whatsappCheckoutUrl([line], whatsapp);
+    if (orderLink) orderLink.href = currentOrder().url;
     if (addTarget) addTarget.dataset.cartLine = JSON.stringify(line);
     if (addButton) addButton.disabled = !selected.available;
     // The stuck bar has no picker, so its add button says how many it adds.
@@ -129,7 +150,7 @@ export function initProductOrder(
       askAddLabel.textContent =
         (listed ? askAddLabel.dataset.view : askAddLabel.dataset.add) ?? '';
     }
-    if (askLink) askLink.href = whatsappCheckoutUrl([currentLine()], whatsapp);
+    if (askLink) askLink.href = currentOrder().url;
     dialog.showModal();
   };
 
@@ -161,7 +182,11 @@ export function initProductOrder(
       openAsk(ask, count);
       return;
     }
-    report('order_sent', itemsData([currentLine()]));
+    sendOrder();
+  });
+  // A middle click opens the link in a new tab with no click event, and with no question.
+  orderLink?.addEventListener('auxclick', (event) => {
+    if (event.button === 1) sendOrder();
   });
 
   if (ask) {
@@ -173,7 +198,12 @@ export function initProductOrder(
       .querySelector('[data-ask-cancel] button')
       ?.addEventListener('click', () => ask.close());
     askLink?.addEventListener('click', () => {
-      report('order_sent', itemsData([currentLine()]));
+      sendOrder();
+      ask.close();
+    });
+    askLink?.addEventListener('auxclick', (event) => {
+      if (event.button !== 1) return;
+      sendOrder();
       ask.close();
     });
     askAdd?.addEventListener('click', () => {

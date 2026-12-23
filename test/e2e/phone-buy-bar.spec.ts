@@ -2,7 +2,12 @@
 // one row once it sticks there, and what its green button does when the cart already has products. Only what a real browser shows is checked here; the choice of state has its unit
 // tests (src/lib/ui/buy-bar.test.ts).
 import type { Locator, Page } from '@playwright/test';
-import { addProduct, cartDrawer, expectCartOpen } from './support/cart';
+import {
+  addProduct,
+  cartButton,
+  cartDrawer,
+  expectCartOpen,
+} from './support/cart';
 import {
   cartCopy,
   fill,
@@ -233,6 +238,8 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     page,
     traffic,
   }) => {
+    // Many steps in one visit: a busy machine needs more than the usual limit.
+    test.slow();
     const copy = productPageCopy();
     const [first, second] = productWithFlavours().variants;
     if (!first || !second) throw new Error('The product needs two flavours');
@@ -274,6 +281,24 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await orderAlone(page).click();
     await expect.poll(() => traffic.whatsapp).toHaveLength(1);
     await expect(panel).toBeHidden();
+
+    // Back from WhatsApp, the order is in the past orders and the cart is as it was.
+    const message = new URL(traffic.whatsapp[0] ?? '').searchParams.get('text');
+    const ref = /BF-\d{4}-[A-Z2-9]{4}/.exec(message ?? '')?.[0] ?? '';
+    expect(ref).not.toBe('');
+    // The page can come back from the browser's memory, which fires no load event.
+    await page.goBack({ waitUntil: 'commit' });
+    await cartButton(page).click();
+    await expectCartOpen(page);
+    await expect(cartDrawer(page).locator('[data-line]')).toHaveCount(2);
+    await cartDrawer(page)
+      .getByRole('button', {
+        name: fill(cartCopy().ordersHeading, { count: 1 }),
+      })
+      .click();
+    await expect(
+      cartDrawer(page).locator(`[data-order="${ref}"]`),
+    ).toBeVisible();
   });
 
   test('a tap where the buttons cross adds to the cart', async ({ page }) => {
