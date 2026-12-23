@@ -555,7 +555,8 @@ The home and contact pages also describe the store to search engines and maps as
 | `ariaClear` | text | Screen-reader name of the empty-cart button. | Accesible: vaciar |
 | `ariaClose` | text | Screen-reader name of the close button. | Accesible: cerrar |
 | `ariaRemove` | text | Screen-reader name of the remove button of a line. Placeholder: `{title}`. | Accesible: quitar |
-| `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. | Accesible: cantidad |
+| `ariaDecrease`, `ariaIncrease` | text | Screen-reader names of the minus and plus buttons of a line. Placeholder: `{title}`. | Accesible: restar · Accesible: sumar |
+| `undoRemoved`, `undoCleared`, `undoLabel` | text | The line shown after a product is removed (placeholder: `{title}`) or the cart is emptied, and its undo button. It goes with the next cart change or when the cart closes. A missing value falls back to the Spanish default. | Producto quitado · Carrito vaciado · Deshacer |
 | `emptyLine1` | text | Heading of an empty cart, under the icon. | Carrito vacío (título) |
 | `emptyLine2` | text | Line under the heading of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (envío gratis) |
 | `emptyButtonLabel` | text | Label of the button of an empty cart that goes to the shop. The first four categories show under it as chips. | Carrito vacío (botón) |

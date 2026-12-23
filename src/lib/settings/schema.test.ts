@@ -121,8 +121,11 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     ariaClear: 'Vaciar carrito',
     ariaClose: 'Cerrar carrito',
     ariaRemove: 'Quitar {title} del carrito',
-    ariaDecrease: 'Reducir cantidad',
-    ariaIncrease: 'Aumentar cantidad',
+    ariaDecrease: 'Reducir cantidad de {title}',
+    ariaIncrease: 'Aumentar cantidad de {title}',
+    undoRemoved: 'Se quitó {title}',
+    undoCleared: 'Se vació el carrito',
+    undoLabel: 'Deshacer',
     emptyLine1: 'Tu carrito está vacío',
     emptyLine2: 'Envío gratis desde {threshold}',
     emptyButtonLabel: 'Ver productos',
@@ -225,6 +228,7 @@ describe('settingsSchema, one branch per group', () => {
       announcement: ['phoneText'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
       'product-card': ['brandFallback'],
+      cart: ['undoRemoved', 'undoCleared', 'undoLabel'],
     };
     expect(accepted).toEqual(optional[kind] ?? []);
   });

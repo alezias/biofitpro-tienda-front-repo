@@ -50,6 +50,11 @@ export interface CartCopy {
   ariaClear: string;
   ariaClose: string;
   ariaRemove: string;
+  ariaDecrease: string;
+  ariaIncrease: string;
+  undoRemoved: string;
+  undoCleared: string;
+  undoLabel: string;
   emptyLine1: string;
   emptyLine2: string;
   emptyButtonLabel: string;
