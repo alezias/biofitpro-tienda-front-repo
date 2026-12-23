@@ -15,7 +15,7 @@ const MOBILE_BARS = ['labeled', 'compact'] as const;
  * fields existed (a restored build cache), which the schema never sees again.
  */
 export const BUY_TEXT_DEFAULTS = {
-  orderNow: 'Pedir ya',
+  orderNow: 'Pedir solo esto',
   addCountToCart: 'Agregar {count} al carrito',
   askTitle: {
     one: 'Ya tienes {count} producto en tu carrito',
@@ -131,9 +131,9 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
     orderNow: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
       es: [
         'Botón corto de WhatsApp (teléfono)',
-        'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir ya".',
+        'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir solo esto".',
       ],
-      en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir ya".',
+      en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir solo esto".',
     }),
     addCountToCart: t(
       z.string().min(1).default(BUY_TEXT_DEFAULTS.addCountToCart),

@@ -196,6 +196,10 @@ test.describe('the compact buy bar on a phone @mobile', () => {
       .first()
       .boundingBox();
     if (!color) throw new Error('The add button has no color');
+    // Both stuck buttons are the same width.
+    const green = await bar(page).locator('[data-bar-short]').boundingBox();
+    if (!green) throw new Error('The short label is not drawn');
+    expect(add.x + add.width - color.x).toBeCloseTo(green.width, 0);
     expect(await tapTarget(page, color.x + 3, middle)).toBe('add');
     expect({
       left: await tapTarget(page, 3, middle),
