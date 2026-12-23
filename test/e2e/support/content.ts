@@ -76,6 +76,7 @@ export interface HeaderCopy {
 export interface SearchCopy {
   openLabel: string;
   inputLabel: string;
+  viewAllTopLabel: string;
 }
 
 export interface NavDrawerCopy {

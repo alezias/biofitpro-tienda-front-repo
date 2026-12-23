@@ -5,11 +5,12 @@ sections:
     variant: "lifestyle"
     eyebrow: "Nutrición deportiva y bienestar"
     headline: "Tu mejor versión empieza *por dentro*"
-    lead: "Proteínas, creatinas, vitaminas y más, de marcas que confían los que entrenan. Elige, pide por WhatsApp y recíbelo en casa."
+    lead: "Proteínas, creatinas, vitaminas y más, de marcas en las que confían los que entrenan. Elige, pide por WhatsApp y recíbelo en casa."
     primaryButton:
       label: "Ver productos"
       href: "/tienda/"
-    whatsappButtonLabel: "Pedir por WhatsApp"
+    whatsappButtonLabel: "Consultar por WhatsApp"
+    whatsappButtonShortLabel: "Consultar"
     chips:
       - "Envío gratis desde {threshold}"
       - "Marcas reconocidas"
@@ -53,10 +54,7 @@ sections:
         text: "Con un toque se abre WhatsApp con tu pedido listo. Te confirmamos en minutos."
       - number: "03"
         title: "Paga y recibe"
-        text: "Efectivo, transferencia o tarjeta ({surcharge}% adicional con tarjeta o PayPal)."
-      - number: "04"
-        title: "Entrega rápida"
-        text: "Mismo día en Quito. En provincia, de 24 a 48 horas con Servientrega. Envío gratis desde {threshold}."
+        text: "Efectivo, transferencia o tarjeta ({surcharge}% adicional). En Quito el mismo día; en provincia, de 24 a 48 horas."
     button:
       label: "Empezar mi pedido"
   - type: "social"
@@ -137,8 +135,8 @@ sections:
           href: "/tienda/"
   - type: "combos"
     eyebrow: "Combos"
-    title: "Arma tu *combo*"
-    lead: "Combina productos que se potencian entre sí y paga menos que comprándolos por separado."
+    title: "Combos *listos*"
+    lead: "Productos que se potencian entre sí, por menos que comprándolos por separado."
     link:
       label: "Ver todos los combos"
       href: "/tienda/combos/"
