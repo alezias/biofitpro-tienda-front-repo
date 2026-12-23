@@ -9,6 +9,7 @@
  */
 import type { Collection } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
+import Chip from '../ui/Chip.astro';
 
 /** Which list is shown: every product, the combos, or one category. */
 type ActiveChip ={ kind: 'all' } | { kind: 'combos' } | { kind: 'category'; handle: string };
@@ -31,11 +32,8 @@ const isActive = (chip: ActiveChip): boolean => {
   return chip.kind !== 'category' || (active.kind === 'category' && chip.handle === active.handle);
 };
 
-const CHIP =
-  'inline-flex h-10 sm:h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill border px-4 text-sm font-semibold leading-5 transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus';
-const ON = 'border-primary bg-primary text-on-primary';
-const OFF =
-  'border-border-input bg-surface-raised text-ink hover:border-primary hover:bg-primary-tint-strong hover:text-primary-hover';
+// The row is lower than a chip from the sm width up, and its hover fills. The count shows on the current one.
+const ROW_CHIP = 'sm:h-9 hover:bg-primary-tint-strong hover:text-primary-hover';
 
 const shopItems: { label: string; href: string; state: ActiveChip }[] = shopChips
   ? [
@@ -60,10 +58,10 @@ const chips: { label: string; href: string; state: ActiveChip }[] = [
       chips.map((chip) => {
         const on = isActive(chip.state);
         return (
-          <a href={chip.href} data-press="chip" data-astro-prefetch="hover" aria-current={on ? 'page' : undefined} class:list={[CHIP, on ? ON : OFF]}>
+          <Chip href={chip.href} data-press="chip" data-astro-prefetch="hover" aria-current={on ? 'page' : undefined} class={ROW_CHIP}>
             {chip.label}
             {on && <span class="font-medium opacity-90">{count}</span>}
-          </a>
+          </Chip>
         );
       })
     }

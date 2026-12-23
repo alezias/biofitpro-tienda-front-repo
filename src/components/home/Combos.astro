@@ -13,6 +13,7 @@ import type { SectionProps } from '../../lib/pages/sections';
 import { getSettings } from '../../lib/settings';
 import { fill } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
+import Button from '../ui/Button.astro';
 import Price from '../ui/Price.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
@@ -20,9 +21,6 @@ type Props = SectionProps<'combos'>;
 
 const { copy, products } = Astro.props;
 const T = await getSettings('product-card');
-// The pill of the main action, the same size and colours as the one on a product card.
-const ADD_CLASS =
-  'relative z-10 inline-flex h-11 min-w-28 shrink-0 items-center justify-center gap-1.5 rounded-pill border border-primary bg-primary px-4 text-[14px] font-bold leading-5 text-on-primary motion-safe:transition motion-safe:duration-200 hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ink-muted';
 ---
 
 <section id={copy.anchor} class="scroll-mt-24 w-full bg-surface-inverse text-on-inverse">
@@ -69,17 +67,18 @@ const ADD_CLASS =
                 </div>
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
                   <Price value={usd(product.price.amount)} />
-                  <button
-                    type="button"
+                  <Button
+                    size="card"
+                    flat
                     data-cart-line={cartLine}
                     data-quick-add
                     disabled={soldOut}
-                    aria-label={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
-                    class={ADD_CLASS}
+                    ariaLabel={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
+                    class="relative z-10 min-w-28 shrink-0"
                   >
                     {soldOut ? T.badges.agotado : T.addLabel}
                     {!soldOut && <Icon name="plus" size={16} strokeWidth={2.2} />}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </li>

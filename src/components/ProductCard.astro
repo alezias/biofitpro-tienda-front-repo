@@ -12,6 +12,7 @@ import { fill } from '../lib/text';
 import { cardBadges, cardMeta, hasChoices, priceIsFrom } from '../lib/catalog/card';
 import { usd } from '../lib/money';
 import Badge from './ui/Badge.astro';
+import Button from './ui/Button.astro';
 import Price from './ui/Price.astro';
 import Icon from './icons/Icon.astro';
 
@@ -37,14 +38,11 @@ const firstAvailable = product.variants.find((v) => v.available) ?? product.vari
 const opensProduct = hasChoices(product) && !soldOut;
 // The choice names the kind of variant. Only an option reads as an option; any other kind is a flavor.
 const chooseText = product.variantKind === 'option' ? T.chooseOptionLabel : T.chooseFlavorLabel;
-// Both actions are pills of one size, so the bottom row of every card in a grid row lines up. The
+// Both actions are filled pills of one size, so the bottom row of every card in a grid row lines up. The
 // pill takes the full width under the price on a narrow card and sits beside it on a wide one, as wide
 // as its label needs (at least 7 rem).
-const PILL_BASE =
-  'relative z-10 inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-pill border px-4 text-[14px] font-bold leading-5 @[16rem]:w-auto @[16rem]:min-w-28 motion-safe:transition motion-safe:duration-200 focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ink-muted';
-const ADD_CLASS = `${PILL_BASE} border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover group-hover:border-primary-hover group-hover:bg-primary-hover`;
-// A product with choices has the same filled pill as "Agregar": one kind of main action on every card.
-const CHOOSE_CLASS = ADD_CLASS;
+const PILL =
+  'relative z-10 w-full shrink-0 @[16rem]:w-auto @[16rem]:min-w-28 group-hover:bg-primary-hover';
 
 const cartLine = JSON.stringify({
   variantId: firstAvailable?.id ?? product.id,
@@ -113,23 +111,24 @@ const PHOTO = 'absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -trans
       <Price value={usd(product.price.amount)} fromLabel={priceIsFrom(product) ? T.fromLabel : undefined} />
       {
         opensProduct ? (
-          <a href={routes.product(product.handle)} aria-label={fill(T.ariaChoose, { title: product.title })} data-press="chip" class={CHOOSE_CLASS}>
+          <Button size="card" flat href={routes.product(product.handle)} ariaLabel={fill(T.ariaChoose, { title: product.title })} data-press="chip" class={PILL}>
             <span class="@[16rem]:hidden">{T.chooseShortLabel}</span>
             <span class="hidden @[16rem]:inline">{chooseText}</span>
             <Icon name="arrow" size={16} strokeWidth={2.2} />
-          </a>
+          </Button>
         ) : (
-          <button
-            type="button"
+          <Button
+            size="card"
+            flat
             data-cart-line={cartLine}
             data-quick-add
             disabled={soldOut}
-            aria-label={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
-            class={ADD_CLASS}
+            ariaLabel={fill(soldOut ? T.ariaSoldOut : T.ariaAdd, { title: product.title })}
+            class={PILL}
           >
             {soldOut ? T.badges.agotado : T.addLabel}
             {!soldOut && <Icon name="plus" size={16} strokeWidth={2.2} />}
-          </button>
+          </Button>
         )
       }
     </div>

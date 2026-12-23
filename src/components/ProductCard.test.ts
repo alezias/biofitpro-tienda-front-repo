@@ -119,7 +119,6 @@ describe('ProductCard action pill', () => {
     expect(button).toContain('text-on-primary');
     expect(button).toContain('rounded-pill');
     expect(button).toContain('h-11');
-    expect(button).toContain('focus-visible:shadow-focus');
   });
 
   it('links a product with flavors to its page with the "Elegir sabor" pill and an arrow icon', async () => {
@@ -141,12 +140,10 @@ describe('ProductCard action pill', () => {
     expect(link).toContain('M13 6l6 6-6 6');
     expect(link).toContain('bg-primary ');
     expect(link).toContain('text-on-primary');
-    expect(link).toContain('border-primary');
     expect(link).toContain('hover:bg-primary-hover');
     expect(link).not.toContain('bg-primary-soft');
     expect(link).toContain('rounded-pill');
     expect(link).toContain('h-11');
-    expect(link).toContain('focus-visible:shadow-focus');
     expect(link).not.toMatch(/>\s*Ver\s*</);
   });
 

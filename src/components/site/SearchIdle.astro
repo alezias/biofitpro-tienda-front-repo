@@ -8,6 +8,7 @@
 import { commerce } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
+import Chip from '../ui/Chip.astro';
 
 interface Props {
   terms: 'buttons' | 'links';
@@ -19,8 +20,6 @@ const categories = (await commerce.listCollections()).filter(
   (c) => c.handle !== 'frontpage',
 );
 
-const CHIP =
-  'inline-flex h-11 items-center whitespace-nowrap rounded-pill border border-border-input bg-surface-raised px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:shadow-focus';
 const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em] text-ink-muted';
 ---
 
@@ -32,13 +31,13 @@ const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em
         {search.popular.map((term) => (
           <li>
             {terms === 'links' ? (
-              <a href={routes.search(term)} class={CHIP} data-press="chip">
+              <Chip href={routes.search(term)} data-press="chip">
                 {term}
-              </a>
+              </Chip>
             ) : (
-              <button type="button" data-search-term={term} class={CHIP}>
+              <Chip data-search-term={term}>
                 {term}
-              </button>
+              </Chip>
             )}
           </li>
         ))}
@@ -53,9 +52,9 @@ const HEADING = 'mb-2 text-[13px] font-bold uppercase leading-4 tracking-[0.04em
       <ul class="flex flex-wrap gap-2">
         {categories.map((category) => (
           <li>
-            <a href={routes.category(category.handle)} class={CHIP} data-press="chip">
+            <Chip href={routes.category(category.handle)} data-press="chip">
               {category.title}
-            </a>
+            </Chip>
           </li>
         ))}
       </ul>

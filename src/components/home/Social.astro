@@ -68,7 +68,7 @@ const snapshotShown = snapshotClasses({
               <li>
                 <a
                   href={store.instagram.url}
-                  class="group relative block aspect-square md:aspect-auto md:h-full rounded-card focus-visible:outline-none focus-visible:shadow-focus"
+                  class="group relative block aspect-square md:aspect-auto md:h-full rounded-card"
                 >
                   {/* The link keeps the whole tile, so it takes a click at its edge. The photo presses inside it and clips itself. */}
                   <span data-press="card" class="relative block size-full overflow-hidden rounded-card bg-plinth">
@@ -142,7 +142,7 @@ const snapshotShown = snapshotClasses({
           data-tiktok-placeholder
           href={store.tiktok.url}
           aria-label={`${copy.tiktok.fallbackLabel} (${store.tiktok.handle})`}
-          class="absolute inset-x-0 top-[18px] bottom-[18px] overflow-hidden rounded-card bg-white motion-safe:transition-[opacity,visibility] motion-safe:duration-300 group-data-[tiktok-ready]:invisible group-data-[tiktok-ready]:opacity-0 focus-visible:outline-none focus-visible:shadow-focus"
+          class="absolute inset-x-0 top-[18px] bottom-[18px] overflow-hidden rounded-card bg-white motion-safe:transition-[opacity,visibility] motion-safe:duration-300 group-data-[tiktok-ready]:invisible group-data-[tiktok-ready]:opacity-0"
         >
           {
             snapshotMobile && snapshots.mobile && (

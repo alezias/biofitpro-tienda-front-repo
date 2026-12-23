@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { items, ariaLabel, phoneTrail = false, class: className } = Astro.props;
-const LINK = 'rounded-sm hover:text-ink hover:underline underline-offset-4 focus-visible:outline-none focus-visible:shadow-focus';
+const LINK = 'rounded-sm hover:text-ink hover:underline underline-offset-4';
 const trail = phoneTrail ? phoneTrailOf(items) : [];
 ---
 
