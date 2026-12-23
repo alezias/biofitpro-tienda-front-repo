@@ -148,7 +148,7 @@ function tableOrders(
 
 /** The look of a reopen button: a link in the primary colour. */
 const REOPEN_CLASS =
-  'min-h-6 shrink-0 rounded-sm px-1 py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:shadow-focus';
+  'min-h-6 shrink-0 rounded-sm px-1 py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-hover';
 
 /**
  * One order as a table row: the reference in monospace, the time, and a button that opens WhatsApp

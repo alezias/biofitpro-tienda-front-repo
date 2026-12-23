@@ -6,6 +6,7 @@
  */
 import { routes } from '../../lib/routes';
 import Button from '../ui/Button.astro';
+import Chip from '../ui/Chip.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 interface Props {
@@ -30,13 +31,9 @@ const { eyebrow, title, brands, moreLabel } = Astro.props;
       {
         brands.map((brand, index) => (
           <li class={index < FIRST ? undefined : '[@media(width<40rem)_and_(scripting:enabled)]:group-not-data-open/brands:hidden'}>
-            <a
-              href={routes.search(brand)}
-              data-press="chip"
-              class="inline-flex min-h-11 items-center whitespace-nowrap rounded-pill border border-line bg-surface-raised px-3.5 text-[14px] sm:px-4 sm:text-[15px] font-semibold text-ink transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:shadow-focus"
-            >
+            <Chip href={routes.search(brand)} data-press="chip" class="hover:text-primary">
               {brand}
-            </a>
+            </Chip>
           </li>
         ))
       }

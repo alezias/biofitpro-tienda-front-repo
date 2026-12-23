@@ -34,7 +34,7 @@ const askHref = whatsappPhone(whatsapp.phone)
         copy.items.map((item, index) => (
           <li>
             <details id={item.anchor} class="faq-details group scroll-mt-24" open={index === 0}>
-              <summary data-press="row" class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-[17px] font-bold leading-6 text-ink focus-visible:outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden">
+              <summary data-press="row" class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-[17px] font-bold leading-6 text-ink [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <span class="faq-plus inline-flex shrink-0 text-primary">
                   <Icon name="plus" size={20} />

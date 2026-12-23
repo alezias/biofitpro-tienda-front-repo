@@ -1,0 +1,30 @@
+---
+/**
+ * The link of a section, with an arrow after its label. It pads itself to a 44 px target: the caller's
+ * class takes that padding back out of the layout with negative margins, so the text keeps its place.
+ */
+import Icon from '../icons/Icon.astro';
+
+interface Props {
+  href: string;
+  label: string;
+  /** For a dark band, where the link reads in the highlight color. */
+  inverse?: boolean;
+  class?: string;
+}
+
+const { href, label, inverse = false, class: className } = Astro.props;
+---
+
+<a
+  class:list={[
+    'inline-flex items-center gap-2 py-3 text-[15px] font-bold leading-5',
+    inverse ? 'text-highlight' : 'text-primary',
+    className,
+  ]}
+  data-press="chip"
+  href={href}
+>
+  {label}
+  <Icon name="arrow" size={18} />
+</a>

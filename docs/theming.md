@@ -33,7 +33,7 @@ The BioFitPro look comes from the owner's design system. The `@theme` and `.dark
 ### Colors for one state
 
 - `--color-on-highlight`: the ink on the `--color-highlight` fill of the header's cart button (`Header.astro`). It stays dark in both themes, because `text-ink` turns light in dark mode.
-- `--color-primary-tint-strong`: the hover fill of the category chips, the category tiles and the product card's choose button, one step deeper than `--color-primary-soft`. Primary-hover text on it stays above 4.5:1 in light, and primary-hover and ink-muted text stay above 4.5:1 in dark.
+- `--color-primary-tint-strong`: the hover fill of the category chips and the category tiles, one step deeper than `--color-primary-soft`. Primary-hover text on it stays above 4.5:1 in light, and primary-hover and ink-muted text stay above 4.5:1 in dark.
 
 ## Dark theme
 
@@ -42,11 +42,19 @@ The BioFitPro look comes from the owner's design system. The `@theme` and `.dark
 ## Layout and motion
 
 - **Container.** The `page-container` utility in `base.css` is the one content width: centred, at most `--container-page` (1216 px), with the `px-4` gutter (16 px) below the `sm` width and `px-6` (24 px) from it. The header, the footer, every section and every page use it. `page-bleed` is for an element inside it that must reach the screen edges, such as a row that scrolls sideways or a bar fixed to the bottom; it keeps its content on the same gutter.
-- **Focus.** One base rule in `base.css` gives links, buttons, `summary`, `[role="button"]`, inputs, selects and textareas the `--shadow-focus` ring on keyboard focus only. A component's own focus utility still wins. Under forced colors the shadow is not drawn, so a 2 px outline takes its place.
+- **Focus.** One base rule in `base.css` gives links, buttons, `summary`, `[role="button"]`, inputs, selects and textareas the `--shadow-focus` ring on keyboard focus only. Components add no focus class of their own, except where an element's own shadow would hide the ring (the category tiles and the card over the home hero) or the focus also changes a border (the fields). Under forced colors the shadow is not drawn, so a 2 px outline takes its place.
 - **One reveal.** Blocks grow in on every page; the header and the footer stay still. [motion.md](motion.md) lists what moves, and [animation-guidelines.md](animation-guidelines.md) the rules for it. The sort menu on the Tienda pages is rendered in place, so it does not move the page when the script wires it; a `<noscript>` rule in `ProductListing.astro` hides it when scripts are off.
 - **Prefetch.** `astro.config.mjs` turns prefetch on with `prefetchAll: false`: a link is prefetched only when it carries `data-astro-prefetch`. The category chips, the header menu and the product cards use `hover`; the links in the menu drawer use `viewport`, so they load when the drawer opens. On a screen with no hover (`src/lib/ui/touch-prefetch.ts`) the chips are prefetched as they scroll into view, the ones on screen only. WhatsApp, cart and other external links never carry the attribute, and Astro skips other origins, and data-saver and slow connections. Do not add `ClientRouter` or view transitions: they re-run the cart, menu and search scripts on every page.
 - **Tokens only.** Components take color, radius and shadow from the tokens, never a color literal; `src/lib/ui/color-literals.test.ts` enforces it.
 - **Type: tokens for headings and prices, literals for the interface.** The headings and the prices take their size and line height from `--text-h1`, `--text-h2`, `--text-h3`, `--text-price`, `--text-price-lg` and `--text-eyebrow` (the `text-h1` family of classes). The phone sizes of the headings (30 and 34 px) and every size with no token (labels, buttons, rows, notes, card titles) are written as literals in each component, so a theme that changes those sizes edits those components. The display size (64 px) is defined in `theme.css` and no component uses it yet.
+
+## Shared pieces
+
+A repeated control is written once; restyle it in its file.
+
+- **Chip** (`src/components/ui/Chip.astro`): flavors on the product page, the category row, the shortcuts of the search and of the empty cart, and the brands of Nosotros. A pressed button and the current page's link are filled. The category row is lower from `sm` up (`CategoryChips.astro`).
+- **ArrowLink** (`src/components/ui/ArrowLink.astro`): the section link with an arrow.
+- **Button** (`src/components/ui/Button.astro`): every pill button. `size="card"` is the pill of a product and combo card, `variant="outline"` the quiet pill of the search, and `flat` drops the hover lift.
 
 ## Category accents and icons
 

@@ -68,7 +68,9 @@ describe('CartDrawer markup', () => {
       )?.[1];
     expect(empty).toContain('Tu carrito está vacío');
     expect(empty).toMatch(/Envío gratis desde \$\d+/);
-    expect(empty).toMatch(/<a href="\/tienda\/"[^>]*>\s*Ver productos\s*<\/a>/);
+    expect(empty).toMatch(
+      /<a [^>]*href="\/tienda\/"[^>]*>\s*Ver productos\s*<\/a>/,
+    );
     expect(html.indexOf('id="cart-totals"')).toBeGreaterThan(
       html.indexOf('id="cart-empty"'),
     );

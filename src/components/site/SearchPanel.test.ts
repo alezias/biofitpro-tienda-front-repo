@@ -157,9 +157,10 @@ describe('SearchPanel', () => {
 
   it('lists the categories in catalog order, without the front page, as links', async () => {
     const html = await render();
-    expect(
-      attributeOf(html, /^<a href="\/tienda\/[a-z]+\/" class/, 'href'),
-    ).toEqual(['/tienda/proteinas/', '/tienda/fibras/']);
+    expect(attributeOf(html, /^<a href="\/tienda\/[a-z]+\/"/, 'href')).toEqual([
+      '/tienda/proteinas/',
+      '/tienda/fibras/',
+    ]);
     expect(html).not.toContain('Portada');
     expect(html).toMatch(/<h2[^>]*>Categorías<\/h2>/);
   });
