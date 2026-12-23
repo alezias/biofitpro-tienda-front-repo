@@ -357,18 +357,20 @@ body.nav-open {
 /* ── Buy bar (compact style, on a phone) ───────────────────────
    One bar with two states, both as tall as the labeled bar, so nothing around it moves. data-bar-state
    "settled" is the labeled layout its classes give it. "stuck" draws one row at the foot of that box: the
-   stepper and the add button drop onto the WhatsApp button's row, and the background drops to the row. A
-   button narrows by sliding its color (data-bar-fill) inside its own pill, which hides what slides out: the
-   add button gives up room on its right, the WhatsApp button becomes a circle. Only transform and opacity
-   change, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
+   quantity picker fades out as it drops, the add button drops and slides into its place, the background
+   drops to the row, and the WhatsApp button narrows from its left end to the picker's width, its long
+   text giving way to a short one. It narrows by sliding its color (data-bar-fill) inside its own pill, which
+   hides what slides out. Only transform and opacity move, so the compositor runs the whole change. src/lib/ui/buy-bar.ts picks the state and the timing.
    Without scripting the bar keeps the labeled layout. */
 @media (width < 48rem) and (scripting: enabled) {
   [data-product-bar="compact"] {
     --buy-bar-row: calc(var(--spacing) * 12);
     /* A row and the space between the two rows. */
     --buy-bar-drop: calc(var(--spacing) * 13.5);
-    /* The row and the space beside it: what the add button gives up to the round button. */
-    --buy-bar-room: calc(var(--spacing) * 14);
+    /* The width of the quantity picker and of the short WhatsApp button that takes its room. */
+    --buy-bar-short: calc(var(--spacing) * 28.5);
+    /* That and the space beside it: how far the add button slides. */
+    --buy-bar-room: calc(var(--buy-bar-short) + var(--spacing) * 2);
     /* The slow change; the script writes a shorter one for a fast scroll. */
     --buy-bar-time: 420ms;
     --buy-bar-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
@@ -393,12 +395,13 @@ body.nav-open {
   [data-product-bar="compact"] [data-order-whatsapp] {
     position: relative;
   }
-  /* A stuck button is pressed around what is left of it, so what is drawn does not slide. */
-  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-press] {
-    transform-origin: calc(50% - var(--buy-bar-room) / 2) 50%;
+  [data-product-bar="compact"] [data-quantity] [role="group"] {
+    width: var(--buy-bar-short);
+    justify-content: space-between;
   }
+  /* The stuck button is pressed around what is left of it, so what is drawn does not slide. */
   [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-press] {
-    transform-origin: calc(100% - var(--buy-bar-row) / 2) 50%;
+    transform-origin: calc(100% - var(--buy-bar-short) / 2) 50%;
   }
   /* The page's own color over the row's background, where the bar cannot be told from the page. */
   [data-bar-sheet]::before {
@@ -410,32 +413,45 @@ body.nav-open {
   [data-bar-add-label] {
     display: inline-block;
   }
-  /* The icon and the label are centered in the WhatsApp button. Stuck, the icon (22 px) is in the middle of
-     the round button, which is the button's right end. */
-  [data-bar-glyph] {
+  /* The short label sits where the stuck button is drawn: the button's right end. */
+  [data-bar-short] {
     position: absolute;
-    top: 50%;
-    left: 50cqw;
-    transform: translate(-50%, -50%);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--buy-bar-short);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1.5);
+  }
+  /* The label that is not shown is also out of the button's name. */
+  [data-bar-state="stuck"] [data-bar-glyph],
+  [data-bar-state="settled"] [data-bar-short] {
+    opacity: 0;
+    visibility: hidden;
   }
 
-  [data-bar-state="stuck"] :is([data-quantity], [data-add-to-cart]) {
+  [data-bar-state="stuck"] [data-quantity] {
     transform: translateY(var(--buy-bar-drop));
+    opacity: 0;
+    visibility: hidden;
   }
-  [data-bar-state="stuck"] [data-add-to-cart] [data-bar-fill] {
-    transform: translateX(calc(var(--buy-bar-room) * -1));
+  [data-bar-state="stuck"] [data-add-to-cart] {
+    transform: translate(calc(var(--buy-bar-room) * -1), var(--buy-bar-drop));
   }
-  [data-bar-state="stuck"] [data-bar-add-label] {
-    transform: translateX(calc(var(--buy-bar-room) / -2));
+  [data-bar-state="stuck"]
+    [data-add-to-cart][data-bar-counted]
+    [data-bar-add-label] {
+    display: none;
+  }
+  [data-bar-state="stuck"]
+    [data-add-to-cart][data-bar-counted]
+    [data-bar-add-count] {
+    display: inline-block;
   }
   [data-bar-state="stuck"] [data-order-whatsapp] [data-bar-fill] {
-    transform: translateX(calc(100cqw - var(--buy-bar-row)));
-  }
-  [data-bar-state="stuck"] [data-bar-glyph] {
-    transform: translate(calc(50cqw - var(--buy-bar-row) / 2 - 11px), -50%);
-  }
-  [data-bar-state="stuck"] [data-bar-label] {
-    opacity: 0;
+    transform: translateX(calc(100cqw - var(--buy-bar-short)));
   }
   [data-bar-state="stuck"] [data-bar-sheet] {
     transform: translateY(var(--buy-bar-drop));
@@ -445,45 +461,32 @@ body.nav-open {
   }
   /* A narrowed button's own shadow and tap highlight would outline its full width. */
   [data-product-bar="compact"][data-bar-state="stuck"]
-    :is([data-add-to-cart] button, [data-order-whatsapp] a).motion-btn {
+    [data-order-whatsapp]
+    a.motion-btn {
     box-shadow: none;
     -webkit-tap-highlight-color: transparent;
   }
   /* So the focus ring of a narrowed button is drawn around what is left of it. */
-  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after,
   [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
+    width: var(--buy-bar-short);
     height: var(--buy-bar-row);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-focus);
     outline: 2px solid transparent;
     pointer-events: none;
   }
-  [data-bar-state="stuck"] [data-add-to-cart]:has(button:focus-visible)::after {
-    left: 0;
-    right: var(--buy-bar-room);
-  }
-  [data-bar-state="stuck"] [data-order-whatsapp]:has(a:focus-visible)::after {
-    width: var(--buy-bar-row);
-  }
 }
 
-/* The change is animated once the script has placed the bar. All parts share one timing; only the label's
-   fade is shorter, and it comes back once the button has room for it. */
+/* The change is animated once the script has placed the bar. All parts share one timing; only the fades are
+   shorter. The label that leaves fades at once; the one that arrives waits for the button to reach its width. */
 @media (width < 48rem) and (scripting: enabled) and (
     prefers-reduced-motion: no-preference
   ) {
-  [data-bar-animate]
-    :is(
-      [data-quantity],
-      [data-add-to-cart],
-      [data-bar-add-label],
-      [data-bar-glyph],
-      [data-bar-sheet]
-    ) {
+  [data-bar-animate] :is([data-add-to-cart], [data-bar-sheet]) {
     transition: transform var(--buy-bar-time) var(--buy-bar-ease);
   }
   [data-bar-animate] [data-bar-sheet]::before {
@@ -494,12 +497,27 @@ body.nav-open {
       transform var(--buy-bar-time) var(--buy-bar-ease),
       background-color 150ms var(--ease-soft);
   }
-  [data-bar-animate] [data-bar-label] {
+  [data-bar-animate] [data-quantity] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.48) linear;
+  }
+  [data-bar-animate][data-bar-state="stuck"] [data-quantity] {
+    transition:
+      transform var(--buy-bar-time) var(--buy-bar-ease),
+      opacity calc(var(--buy-bar-time) * 0.48) linear,
+      visibility 0s linear calc(var(--buy-bar-time) * 0.48);
+  }
+  [data-bar-animate][data-bar-state="settled"] [data-bar-glyph],
+  [data-bar-animate][data-bar-state="stuck"] [data-bar-short] {
     transition: opacity calc(var(--buy-bar-time) * 0.52) linear
       calc(var(--buy-bar-time) * 0.38);
   }
-  [data-bar-animate][data-bar-state="stuck"] [data-bar-label] {
-    transition: opacity calc(var(--buy-bar-time) * 0.36) linear;
+  [data-bar-animate][data-bar-state="stuck"] [data-bar-glyph],
+  [data-bar-animate][data-bar-state="settled"] [data-bar-short] {
+    transition:
+      opacity calc(var(--buy-bar-time) * 0.36) linear,
+      visibility 0s linear calc(var(--buy-bar-time) * 0.36);
   }
 }
 
@@ -508,6 +526,46 @@ body.nav-open {
 @media (width < 48rem) {
   html[data-page-scrolled] {
     overscroll-behavior-y: none;
+  }
+}
+
+/* ── Question before ordering one product ───────────────────────
+   A modal dialog over the whole screen (OrderAsk.astro): its shade fades and its panel slides up, on a phone
+   from the bottom edge. */
+[data-order-ask]::backdrop {
+  background: transparent;
+}
+body:has([data-order-ask][open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-order-ask] {
+    opacity: 0;
+    transition:
+      opacity 200ms,
+      display 300ms allow-discrete,
+      overlay 300ms allow-discrete;
+  }
+  [data-order-ask]:not([open]) {
+    pointer-events: none;
+  }
+  [data-order-ask] [data-ask-panel] {
+    transform: translateY(100%);
+    transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-order-ask][open] {
+    opacity: 1;
+  }
+  [data-order-ask][open] [data-ask-panel] {
+    transform: none;
+  }
+  @starting-style {
+    [data-order-ask][open] {
+      opacity: 0;
+    }
+    [data-order-ask][open] [data-ask-panel] {
+      transform: translateY(100%);
+    }
   }
 }
 

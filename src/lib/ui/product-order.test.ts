@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrderProduct } from '../catalog/variant';
 import { whatsappTextUrl } from '../checkout/whatsapp';
+import type { CartLine } from '../commerce/types';
 import type { WhatsAppSettings } from '../settings/schema';
 import { initProductOrder } from './product-order';
 
@@ -388,6 +389,135 @@ describe('initProductOrder', () => {
     for (let i = 0; i < 120; i += 1) plus.click();
     expect(el(root, '[data-quantity] output').textContent).toBe('99');
     expect(cartLineOf(root)).toMatchObject({ quantity: 99 });
+  });
+});
+
+describe('initProductOrder: the question before ordering one product', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const line = (variantId: string, quantity: number): CartLine => ({
+    variantId,
+    sku: variantId,
+    productHandle: 'other',
+    title: 'Other',
+    variantTitle: 'Other',
+    price: { amount: 1, currency: 'USD' },
+    quantity,
+  });
+
+  /** The box with the panel, wired to a cart that holds `cart`. */
+  function mountAsk(cart: CartLine[]) {
+    const root = mountOrderBox();
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<dialog data-order-ask data-title-one="{count} producto" data-title-many="{count} productos">
+        <div>
+          <h2 data-ask-title></h2>
+          <div data-ask-add><button type="button"><span data-ask-add-label data-add="Agregar" data-view="Ver carrito"></span></button></div>
+          <div data-ask-order><a href="https://wa.me/593986424406">Pedir solo</a></div>
+          <div data-ask-cancel><button type="button">Cancelar</button></div>
+        </div>
+      </dialog>`,
+    );
+    const report = vi.fn();
+    initProductOrder(root, WHATSAPP, report, () => cart);
+    report.mockClear();
+    const added = vi.fn();
+    el(root, '[data-add-to-cart] button').addEventListener('click', added);
+    const dialog = el<HTMLDialogElement>(root, 'dialog');
+    const order = el<HTMLAnchorElement>(root, '[data-order-whatsapp] a');
+    /** Presses the order link; true when the browser would follow it. */
+    const press = (link: HTMLAnchorElement = order): boolean =>
+      link.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true }),
+      );
+    return { root, dialog, press, report, added };
+  }
+
+  it('opens WhatsApp at once with an empty cart, and counts the order', () => {
+    const { dialog, press, report } = mountAsk([]);
+    expect(press()).toBe(true);
+    expect(dialog.open).toBe(false);
+    expect(report).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks with products in the cart, saying how many, and counts nothing yet', () => {
+    const { root, dialog, press, report } = mountAsk([
+      line('a', 1),
+      line('b', 2),
+    ]);
+    expect(press()).toBe(false);
+    expect(dialog.open).toBe(true);
+    expect(el(root, '[data-ask-title]').textContent).toBe('3 productos');
+    expect(el(root, '[data-ask-add-label]').textContent).toBe('Agregar');
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('adds with the page add button on the first choice, and closes', () => {
+    const { root, dialog, press, report, added } = mountAsk([line('a', 1)]);
+    press();
+    el<HTMLButtonElement>(root, '[data-ask-add] button').click();
+    expect(added).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toBe(false);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('only shows the cart when the chosen flavor is already in it', () => {
+    const { root, press, added } = mountAsk([line('v-choc', 1)]);
+    const cartButton = document.createElement('button');
+    cartButton.id = 'cart-button';
+    document.body.appendChild(cartButton);
+    const opened = vi.fn();
+    cartButton.addEventListener('click', opened);
+    press();
+    expect(el(root, '[data-ask-title]').textContent).toBe('1 producto');
+    expect(el(root, '[data-ask-add-label]').textContent).toBe('Ver carrito');
+    el<HTMLButtonElement>(root, '[data-ask-add] button').click();
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(added).not.toHaveBeenCalled();
+  });
+
+  it('orders the one product with the chosen quantity on the second choice, and counts it', () => {
+    const { root, dialog, press, report } = mountAsk([line('a', 1)]);
+    el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
+    press();
+    const link = el<HTMLAnchorElement>(root, '[data-ask-order] a');
+    expect(link.getAttribute('href')).toBe(
+      el(root, '[data-order-whatsapp] a').getAttribute('href'),
+    );
+    expect(press(link)).toBe(true);
+    expect(dialog.open).toBe(false);
+    expect(report.mock.calls.map(([name]) => name)).toEqual(['order_sent']);
+  });
+
+  it.each(['[data-ask-cancel] button', 'dialog'])(
+    'closes on a click on %s, with nothing done',
+    (target) => {
+      const { root, dialog, press, report, added } = mountAsk([line('a', 1)]);
+      press();
+      el<HTMLElement>(root, '[data-ask-title]').click();
+      expect(dialog.open).toBe(true);
+      el<HTMLElement>(root, target).click();
+      expect(dialog.open).toBe(false);
+      expect(added).not.toHaveBeenCalled();
+      expect(report).not.toHaveBeenCalled();
+    },
+  );
+
+  it('says the quantity on the add button from two units on', () => {
+    const root = mountOrderBox();
+    el(root, '[data-add-to-cart] button').insertAdjacentHTML(
+      'beforeend',
+      '<span data-bar-add-count data-template="Agregar {count}"></span>',
+    );
+    initProductOrder(root, WHATSAPP, vi.fn());
+    const target = el(root, '[data-add-to-cart]');
+    expect(target.hasAttribute('data-bar-counted')).toBe(false);
+    el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
+    expect(target.hasAttribute('data-bar-counted')).toBe(true);
+    expect(el(root, '[data-bar-add-count]').textContent).toBe('Agregar 2');
   });
 });
 

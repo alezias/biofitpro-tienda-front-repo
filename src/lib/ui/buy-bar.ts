@@ -1,7 +1,7 @@
 /**
- * The compact buy bar of the product page, on a phone. Stuck to the bottom of the screen it is one short row
- * with a round WhatsApp button; in its own place in the page it is the labeled bar, with "Pedir por
- * WhatsApp" on its own row.
+ * The compact buy bar of the product page, on a phone. Stuck to the bottom of the screen it is one short row,
+ * the add button and a short WhatsApp button; in its own place in the page it is the labeled bar, with the
+ * quantity picker and the long WhatsApp button on its own row.
  *
  * The script only says which of the two the bar is (`data-bar-state`: `stuck` or `settled`); the "buy bar"
  * rules in global.css draw them and animate from one to the other. It changes at the bottom edge of the

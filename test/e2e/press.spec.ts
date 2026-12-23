@@ -161,6 +161,8 @@ test('a press near the left edge does what a press in the middle does', async ({
   await expect(cartDrawer(page)).toContainText(product.title);
 
   // The product page's WhatsApp button opens the chat: its link is followed, and the fixtures record and stop it.
+  // The cart is emptied first: with products in it the button asks before it opens the chat.
+  await page.evaluate(() => localStorage.clear());
   await page.goto(`/producto/${productWithFlavours().handle}/`);
   await pressNearLeftEdge(
     page,
