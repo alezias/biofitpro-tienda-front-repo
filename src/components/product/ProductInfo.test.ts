@@ -161,10 +161,10 @@ describe('ProductInfo mobile bar style', () => {
     expect(bar?.querySelector('[data-bar-add-label]')).not.toBeNull();
   });
 
-  it('keeps the name on the compact WhatsApp link and draws its icon and label as separate parts', async () => {
+  it('names the compact WhatsApp link by the long and the short label it draws', async () => {
     const doc = await renderInfo('compact');
     const link = doc.querySelector('[data-order-whatsapp] a');
-    expect(link?.getAttribute('aria-label')).toBe('Order by WhatsApp');
+    expect(link?.hasAttribute('aria-label')).toBe(false);
     expect(link?.className).toContain('max-md:overflow-hidden');
     expect(link?.className).toContain('relative');
     expect(link?.className).not.toContain('max-md:size-12');
@@ -174,8 +174,13 @@ describe('ProductInfo mobile bar style', () => {
     ).toHaveLength(4);
     const glyph = link?.querySelector('[data-bar-glyph]');
     expect(glyph?.querySelector('svg')).not.toBeNull();
-    expect(glyph?.querySelector('[data-bar-label]')?.textContent).toBe(
-      'Order by WhatsApp',
+    expect(glyph?.textContent?.trim()).toBe('Order by WhatsApp');
+    // The content of this test has no short label, as content parsed before the field existed.
+    expect(link?.querySelector('[data-bar-short]')?.textContent?.trim()).toBe(
+      'Pedir ya',
+    );
+    expect(doc.querySelector('[data-order-ask]')?.textContent).toContain(
+      '¿Cómo quieres pedir Whey?',
     );
     expect(
       doc.querySelector('[data-order-whatsapp]')?.className.split(' '),

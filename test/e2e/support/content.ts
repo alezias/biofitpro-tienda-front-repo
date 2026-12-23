@@ -89,6 +89,10 @@ export interface ProductPageCopy {
   quantityIncrease: string;
   addToCart: string;
   orderWhatsapp: string;
+  orderNow: string;
+  askAdd: string;
+  askViewCart: string;
+  askCancel: string;
 }
 
 export interface CollectionCopy {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { undescribedFields } from '../shared';
-import { productSchema } from './product';
+import { BUY_TEXT_DEFAULTS, productSchema } from './product';
 
 const makeProduct = () => ({
   breadcrumbLabel: 'Ruta',
@@ -56,7 +56,13 @@ const REQUIRED_TEXT = [
 
 describe('productSchema', () => {
   it('parses a complete file without changing it', () => {
-    expect(productSchema().parse(makeProduct())).toEqual(makeProduct());
+    const file = { ...makeProduct(), ...BUY_TEXT_DEFAULTS, orderNow: 'Ya' };
+    expect(productSchema().parse(file)).toEqual(file);
+  });
+
+  it('fills in the texts of the short bar and the question when a file lacks them', () => {
+    const parsed = productSchema().parse(makeProduct());
+    expect(parsed).toEqual({ ...makeProduct(), ...BUY_TEXT_DEFAULTS });
   });
 
   it('turns the photo zoom on when the flag is missing', () => {

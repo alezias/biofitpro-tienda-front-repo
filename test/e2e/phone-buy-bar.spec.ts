@@ -1,5 +1,5 @@
 // The product page's compact buy bar on a phone: the labeled bar anywhere above the bottom edge of the screen and
-// one row once it sticks there. Only what a real browser shows is checked here; the choice of state has its unit
+// one row once it sticks there, and the question its green button asks when the cart already has products. Only what a real browser shows is checked here; the choice of state has its unit
 // tests (src/lib/ui/buy-bar.test.ts).
 import type { Locator, Page } from '@playwright/test';
 import { addProduct, cartDrawer, expectCartOpen } from './support/cart';
@@ -20,11 +20,19 @@ const PRODUCT_URL = `/producto/${productWithFlavours().handle}/`;
 const bar = (page: Page): Locator => page.locator('[data-product-bar]');
 const addButton = (page: Page): Locator =>
   bar(page).getByRole('button', { name: productPageCopy().addToCart });
-const whatsappLink = (page: Page): Locator =>
-  bar(page).getByRole('link', {
-    name: productPageCopy().orderWhatsapp,
-    exact: true,
+/** The green button, by its short name while stuck and its long one in its place. */
+const whatsappLink = (page: Page): Locator => {
+  const { orderWhatsapp, orderNow } = productPageCopy();
+  return bar(page).getByRole('link', {
+    name: new RegExp(`^(${orderWhatsapp}|${orderNow})$`),
   });
+};
+
+/** The choice of the question that orders this product alone. */
+const orderAlone = (page: Page): Locator =>
+  page
+    .getByRole('dialog')
+    .getByRole('link', { name: productPageCopy().orderWhatsapp });
 
 const state = (page: Page): Promise<string | null> =>
   bar(page).getAttribute('data-bar-state');
@@ -100,7 +108,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     await scrollToGap(page, -20);
     await expect.poll(() => state(page)).toBe('stuck');
     expect(await height()).toBe(before);
-    // Stuck, the button is a circle: a tap to its left is not a tap on it.
+    // Stuck, the button is short: a tap to its left is not a tap on it.
     const hit = await whatsappLink(page).evaluate(async (link) => {
       await Promise.all(document.getAnimations().map((a) => a.finished));
       const box = link.getBoundingClientRect();
@@ -147,6 +155,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
 
     // The fixture records the request and never sends it.
     await whatsappLink(page).click();
+    await orderAlone(page).click();
     await expect.poll(() => traffic.whatsapp).toHaveLength(1);
     const link = new URL(traffic.whatsapp[0] ?? '');
     expect(link.host).toBe('wa.me');
@@ -158,21 +167,67 @@ test.describe('the compact buy bar on a phone @mobile', () => {
   }) => {
     await page.goto(PRODUCT_URL);
     await expect.poll(() => state(page)).toBe('stuck');
-    const quantity = await bar(page).locator('[data-quantity]').boundingBox();
+    // The picker is gone from the stuck row.
+    await expect(bar(page).locator('[data-quantity]')).toBeHidden();
+    const add = await addButton(page).boundingBox();
     const screen = page.viewportSize();
-    if (!quantity || !screen) throw new Error('The stepper is not drawn');
-    const middle = quantity.y + quantity.height / 2;
-    const beside = quantity.x + quantity.width;
+    if (!add || !screen) throw new Error('The add button is not drawn');
+    const middle = add.y + add.height / 2;
+    const beside = add.x + add.width;
     expect({
       left: await tapTarget(page, 3, middle),
       between: await tapTarget(page, beside + 3, middle),
-      above: await tapTarget(page, screen.width / 2, quantity.y - 3),
+      above: await tapTarget(page, screen.width / 2, add.y - 3),
       below: await tapTarget(page, screen.width / 2, screen.height - 2),
     }).toEqual({ left: 'bar', between: 'bar', above: 'bar', below: 'bar' });
     // The see-through part over the row still lets a tap reach what the visitor sees there.
-    expect(await tapTarget(page, screen.width / 2, quantity.y - 20)).toBe(
-      'page',
-    );
+    expect(await tapTarget(page, screen.width / 2, add.y - 20)).toBe('page');
+  });
+
+  test('with products in the cart the green button asks first, and each choice does what it says', async ({
+    page,
+    traffic,
+  }) => {
+    const copy = productPageCopy();
+    const [first, second] = productWithFlavours().variants;
+    if (!first || !second) throw new Error('The product needs two flavours');
+    await addProduct(page, productWithFlavours(), first, 0);
+    const closeCart = (): Promise<void> =>
+      cartDrawer(page)
+        .getByRole('button', { name: cartCopy().ariaClose })
+        .click();
+    await closeCart();
+    const panel = page.getByRole('dialog').filter({ hasText: copy.askCancel });
+    const choice = (name: string): Locator =>
+      panel.getByRole('button', { name, exact: true });
+
+    await whatsappLink(page).click();
+    await choice(copy.askCancel).click();
+    await expect(panel).toBeHidden();
+    await whatsappLink(page).click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+
+    // Already in the cart: it is only shown.
+    await whatsappLink(page).click();
+    await choice(copy.askViewCart).click();
+    await expectCartOpen(page);
+    await expect(cartDrawer(page).locator('[data-line]')).toHaveCount(1);
+    await closeCart();
+
+    await page.getByRole('button', { name: second.title, exact: true }).click();
+    await whatsappLink(page).click();
+    await choice(copy.askAdd).click();
+    await expectCartOpen(page);
+    await expect(cartDrawer(page).locator('[data-line]')).toHaveCount(2);
+    await closeCart();
+    expect(traffic.whatsapp).toHaveLength(0);
+
+    // The fixture records the request and never sends it.
+    await whatsappLink(page).click();
+    await orderAlone(page).click();
+    await expect.poll(() => traffic.whatsapp).toHaveLength(1);
+    await expect(panel).toBeHidden();
   });
 
   test('a tap where the buttons cross adds to the cart', async ({ page }) => {
@@ -225,6 +280,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
 
     // Adding to the cart keeps the choice, so the chat asks for the same two.
     await whatsappLink(page).click();
+    await orderAlone(page).click();
     await expect.poll(() => traffic.whatsapp).toHaveLength(1);
     const message = new URL(traffic.whatsapp[0] ?? '').searchParams.get('text');
     expect(message).toContain(
@@ -257,6 +313,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
 
     // The fixture records the request and never sends it.
     await tapLeftEdge(page, whatsappLink(page));
+    await orderAlone(page).click();
     await expect.poll(() => traffic.whatsapp).toHaveLength(1);
     expect(new URL(traffic.whatsapp[0] ?? '').host).toBe('wa.me');
   });
