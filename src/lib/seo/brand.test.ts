@@ -7,9 +7,9 @@ import { webManifest } from './manifest';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
-/** The value of a custom property inside the block that opens with `opener`, in global.css. */
+/** The value of a custom property inside the block that opens with `opener`, in theme.css. */
 function tokenIn(opener: RegExp, name: string): string | undefined {
-  const css = readFileSync(join(ROOT, 'src/styles/global.css'), 'utf8');
+  const css = readFileSync(join(ROOT, 'src/styles/theme.css'), 'utf8');
   const block = css.match(opener)?.[1] ?? '';
   const value = block.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6});`));
   return value?.[1];
@@ -33,7 +33,7 @@ function pngHeader(path: string): {
 const PUBLIC = join(ROOT, 'public');
 
 describe('brand colours', () => {
-  it('match the theme tokens of global.css', () => {
+  it('match the theme tokens of theme.css', () => {
     expect(tokenIn(/@theme\s*\{([\s\S]*?)\n\}/, '--color-surface')).toBe(
       THEME_COLOR.light,
     );

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The site has one content width, the `page-container` utility in src/styles/global.css. A page,
+ * The site has one content width, the `page-container` utility in src/styles/base.css. A page,
  * a section, the header or the footer that sets its own page width brings back a left edge that
  * jumps from page to page, so the page folders must not hold a width class of the old kinds.
  */
@@ -63,8 +63,9 @@ describe('own page width classes', () => {
   });
 
   it('defines the shared container once, with the gutters from the brief', () => {
-    const css = readFileSync(join(SRC_DIR, 'styles/global.css'), 'utf8');
-    expect(css).toContain('--container-page: 76rem;');
+    const theme = readFileSync(join(SRC_DIR, 'styles/theme.css'), 'utf8');
+    const css = readFileSync(join(SRC_DIR, 'styles/base.css'), 'utf8');
+    expect(theme).toContain('--container-page: 76rem;');
     expect(css.match(/@utility page-container \{/g)).toHaveLength(1);
     expect(css).toContain('--page-gutter: calc(var(--spacing) * 4);');
     expect(css).toContain('--page-gutter: calc(var(--spacing) * 6);');

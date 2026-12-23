@@ -40,7 +40,7 @@ describe('CartDrawer markup', () => {
   it('sets the cart title in the heading-3 type token', async () => {
     const html = await renderDrawer();
     expect(classOf(html, /<h2 class="([^"]*)">/)).toBe(
-      'font-display text-h3 font-medium italic text-ink',
+      'font-display text-h3 font-title heading-style text-ink',
     );
   });
 

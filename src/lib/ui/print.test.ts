@@ -3,13 +3,17 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The print rules of the stylesheet. The file is read as text: Tailwind compiles it at build time, so a unit
+ * The print rules of the stylesheet. The files are read as text: Tailwind compiles it at build time, so a unit
  * test cannot load the compiled rules.
  */
-const CSS = readFileSync(
-  fileURLToPath(new URL('../../styles/global.css', import.meta.url)),
-  'utf8',
-);
+const CSS = ['theme', 'base', 'buy-bar', 'motion']
+  .map((name) =>
+    readFileSync(
+      fileURLToPath(new URL(`../../styles/${name}.css`, import.meta.url)),
+      'utf8',
+    ),
+  )
+  .join('\n');
 
 /** The whole first `@media print` block, its nested rules included. */
 function printBlock(css: string): string {

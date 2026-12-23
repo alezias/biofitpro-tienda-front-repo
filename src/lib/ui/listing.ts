@@ -94,9 +94,9 @@ export interface ListingMotion {
   ) => void;
 }
 
-/** How cards arrive after "Ver más productos" or a sort: together, from 90% size and 35% opacity. */
+/** How cards arrive after "Ver más productos" or a sort: together, from the reveal's size and opacity (theme.css). */
 const GROW_IN_FRAMES: Keyframe[] = [
-  { scale: 0.9, opacity: 0.35 },
+  { scale: 'var(--grow-scale)', opacity: 'var(--grow-opacity)' },
   { scale: 1, opacity: 1 },
 ];
 const GROW_IN_TIMING: KeyframeAnimationOptions = {

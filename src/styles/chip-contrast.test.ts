@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const CSS = readFileSync(new URL('./global.css', import.meta.url), 'utf8');
+const CSS = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
 
 /** The declarations of the first block that starts with `opener`, as token name to hex value. */
 function tokens(opener: string): Map<string, string> {

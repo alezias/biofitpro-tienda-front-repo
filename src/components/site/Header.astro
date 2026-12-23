@@ -36,14 +36,14 @@ const currentHref = currentNavHref(
 <header
   id="site-header"
   data-scrolled="false"
-  class="sticky top-0 z-40 border-b border-transparent bg-surface-raised/95 backdrop-blur transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(.2,.7,.2,1)] data-[scrolled=true]:border-line data-[scrolled=true]:shadow-sm"
+  class="sticky top-0 z-40 border-b border-transparent bg-surface-raised/95 backdrop-blur transition-[border-color,box-shadow] duration-150 ease-soft data-[scrolled=true]:border-line data-[scrolled=true]:shadow-sm"
 >
-  <div class="page-container flex h-16 items-center gap-3 min-[821px]:h-[76px] min-[901px]:gap-6 min-[1024px]:gap-8">
-    <a href={routes.home()} aria-label={logoLabel} data-press="dim" class="shrink-0 min-[821px]:mr-auto">
-      <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="h-[42px] w-auto min-[821px]:h-[52px]" data-logo />
+  <div class="page-container flex h-16 items-center gap-3 nav:h-[76px] min-[901px]:gap-6 min-[1024px]:gap-8">
+    <a href={routes.home()} aria-label={logoLabel} data-press="dim" class="shrink-0 nav:mr-auto">
+      <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="h-[42px] w-auto nav:h-[52px]" data-logo />
     </a>
 
-    <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-[15px] font-semibold min-[821px]:flex min-[901px]:gap-7">
+    <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-[15px] font-semibold nav:flex min-[901px]:gap-7">
       {links.map((link) => {
         const current = link.href === currentHref;
         return (
@@ -54,7 +54,7 @@ const currentHref = currentNavHref(
             aria-current={current ? 'page' : undefined}
             class:list={[
               'border-b-2 px-0.5 py-2 text-ink hover:text-primary',
-              current ? 'border-lime text-primary' : 'border-transparent',
+              current ? 'border-highlight text-primary' : 'border-transparent',
             ]}
           >
             {link.label}
@@ -63,8 +63,8 @@ const currentHref = currentNavHref(
       })}
     </nav>
 
-    <div class="ml-auto flex items-center gap-2.5 min-[821px]:ml-0">
-      <div class="hidden min-[821px]:block">
+    <div class="ml-auto flex items-center gap-2.5 nav:ml-0">
+      <div class="hidden nav:block">
         <Button variant="whatsapp" size="sm" href={whatsappHref} icon="whatsapp">{header.whatsappLabel}</Button>
       </div>
       <button
@@ -73,18 +73,18 @@ const currentHref = currentNavHref(
         aria-label={search.openLabel}
         aria-controls="search-panel"
         aria-expanded="false"
-        class="inline-flex size-11 items-center justify-center rounded-full text-ink transition hover:bg-primary-soft aria-expanded:bg-primary-soft"
+        class="inline-flex size-11 items-center justify-center rounded-icon-button text-ink transition hover:bg-primary-soft aria-expanded:bg-primary-soft"
       >
         <Icon name="search" size={20} />
       </button>
-      <ThemeToggle class="hidden min-[821px]:inline-flex" />
+      <ThemeToggle class="hidden nav:inline-flex" />
       <button
         id="cart-button"
         type="button"
         aria-label={header.aria.cart}
         aria-controls="cart-drawer"
         aria-expanded="false"
-        class="relative inline-flex size-11 items-center justify-center rounded-full border border-lime bg-lime text-on-lime transition hover:border-primary hover:bg-primary hover:text-on-primary"
+        class="relative inline-flex size-11 items-center justify-center rounded-icon-button border border-highlight bg-highlight text-on-highlight transition hover:border-primary hover:bg-primary hover:text-on-primary"
       >
         <Icon name="cart" size={19} />
         <span
@@ -98,7 +98,7 @@ const currentHref = currentNavHref(
         aria-label={header.aria.menu}
         aria-controls="nav-drawer"
         aria-expanded="false"
-        class="inline-flex size-11 items-center justify-center rounded-full text-ink transition hover:bg-primary-soft min-[821px]:hidden"
+        class="inline-flex size-11 items-center justify-center rounded-icon-button text-ink transition hover:bg-primary-soft nav:hidden"
       >
         <Icon name="menu" size={20} />
       </button>
