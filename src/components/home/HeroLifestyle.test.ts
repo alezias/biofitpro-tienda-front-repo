@@ -61,6 +61,13 @@ describe('HeroLifestyle phone band', () => {
   });
 });
 
+describe('HeroLifestyle photo', () => {
+  it('is drawn together with the page, so the dark ground does not show first', async () => {
+    const img = (await render()).match(/<img\b[^>]*>/)?.[0] ?? '';
+    expect(img).toContain('decoding="sync"');
+  });
+});
+
 describe('HeroLifestyle spacing', () => {
   it('gives back 28 px under itself on phones, so the next section starts 36 px below it', async () => {
     const html = await render();
