@@ -6,6 +6,7 @@
 }
 body:has([data-order-ask][open]) {
   overflow: hidden;
+  padding-right: var(--scrollbar-width, 0px);
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-order-ask] {
