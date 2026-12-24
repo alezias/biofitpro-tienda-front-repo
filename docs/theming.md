@@ -15,6 +15,7 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 | Header switch width | `--breakpoint-nav` in `@theme` (821 px) | The `nav:` and `below-nav:` variants in the header, footer and search box |
 | Curves | `--ease-soft`, `--ease-grow`, `--ease-grow-scroll` in `@theme` | `ease-soft`; the rules in `motion.css` |
 | Motion amounts and times | `--press-*`, `--grow-*` and `--duration-*` in `:root` | The rules in `motion.css`. The timings of the buy bar (`src/lib/ui/buy-bar.ts`), the listing (`listing.ts`) and the scroll reveal's waits (`grow.ts`) stay in their scripts |
+| Shade behind panels | `--color-scrim`, in both blocks, opacity included | `bg-scrim`: behind the open cart, the menu and the order question |
 | Shadows | `--shadow-*` in `@theme`, remapped in `.dark` | `shadow-card`, `shadow-focus` |
 | Outline shadows | `--drop-shadow-*` in `@theme` (`packshot`: the shadow under a cut-out product photo) | `drop-shadow-packshot` |
 | Product photos | `--photo-style` (`cutout` or `fill`) and `--photo-shape` in `:root` | `src/components/ui/ProductPhoto.astro`; see [Product photos](#product-photos) |
