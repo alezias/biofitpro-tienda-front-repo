@@ -6,6 +6,7 @@
  * Tab or read by a screen reader. While the drawer is open the rest of the page is inert too, so
  * a screen reader cannot read past the panel and a tap cannot reach the page behind it.
  */
+import { measureScrollbar } from './scrollbar-gap';
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
@@ -107,6 +108,7 @@ export function createDrawer(options: DrawerOptions): Drawer {
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    measureScrollbar();
     document.body.classList.add(openClass);
     panel.removeAttribute('inert');
     silenceRest();

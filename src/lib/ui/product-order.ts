@@ -30,6 +30,7 @@ import { formatMoney } from '../money';
 import type { WhatsAppBrowserSettings } from '../settings';
 import { fill } from '../text';
 import { initBuyBar } from './buy-bar';
+import { measureScrollbar } from './scrollbar-gap';
 
 /** Reads a JSON attribute the page wrote; undefined when the attribute is missing or is not JSON. */
 function readJson<T>(raw: string | undefined): T | undefined {
@@ -151,6 +152,7 @@ export function initProductOrder(
         (listed ? askAddLabel.dataset.view : askAddLabel.dataset.add) ?? '';
     }
     if (askLink) askLink.href = currentOrder().url;
+    measureScrollbar();
     dialog.showModal();
   };
 
