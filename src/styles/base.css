@@ -89,6 +89,8 @@ input[type="radio"] {
 body.cart-open,
 body.nav-open {
   overflow: hidden;
+  /* The room of the scrollbar that just went away (scrollbar-gap.ts), so the page does not move. */
+  padding-right: var(--scrollbar-width, 0px);
 }
 
 /* A heading's slant, and its highlighted word's (tokens in theme.css). */
