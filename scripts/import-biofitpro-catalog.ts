@@ -89,7 +89,7 @@ export type Catalog = z.infer<typeof catalogSchema>;
 export type CatalogProduct = z.infer<typeof productSchema>;
 export type CatalogCategory = Catalog['categories'][number];
 
-type Accent = 'default' | 'kids' | 'fem' | 'masc';
+type Accent = 'default' | 'accent-1' | 'accent-2' | 'accent-3';
 type Icon =
   | 'dumbbell'
   | 'bolt'
@@ -124,10 +124,16 @@ const CATEGORY_SPECS = new Map<string, CategorySpec>([
   ],
   ['desparasitantes', { skuCode: 'DES', accent: 'default', icon: 'leaf' }],
   ['jarabes', { skuCode: 'JAR', accent: 'default', icon: 'leaf' }],
-  ['vitaminas-para-ninos', { skuCode: 'KID', accent: 'kids', icon: 'smile' }],
+  [
+    'vitaminas-para-ninos',
+    { skuCode: 'KID', accent: 'accent-1', icon: 'smile' },
+  ],
   ['gomitas', { skuCode: 'GOM', accent: 'default', icon: 'leaf' }],
-  ['cuidado-femenino', { skuCode: 'FEM', accent: 'fem', icon: 'heart' }],
-  ['potencia-masculina', { skuCode: 'MAS', accent: 'masc', icon: 'shield' }],
+  ['cuidado-femenino', { skuCode: 'FEM', accent: 'accent-2', icon: 'heart' }],
+  [
+    'potencia-masculina',
+    { skuCode: 'MAS', accent: 'accent-3', icon: 'shield' },
+  ],
 ]);
 
 // The products shown in the "Destacados" section of the home page, by exact title.

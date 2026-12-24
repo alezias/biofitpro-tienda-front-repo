@@ -197,14 +197,15 @@ export function initProductOrder(
     ask
       .querySelector('[data-ask-cancel] button')
       ?.addEventListener('click', () => ask.close());
+    // Closed first: saving the order throws when the browser's storage is full, and WhatsApp opens all the same.
     askLink?.addEventListener('click', () => {
-      sendOrder();
       ask.close();
+      sendOrder();
     });
     askLink?.addEventListener('auxclick', (event) => {
       if (event.button !== 1) return;
-      sendOrder();
       ask.close();
+      sendOrder();
     });
     askAdd?.addEventListener('click', () => {
       const listed = inCart();

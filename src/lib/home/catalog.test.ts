@@ -49,7 +49,7 @@ describe('categoryTiles', () => {
       makeCategory({
         handle: 'cuidado-femenino',
         title: 'Cuidado Femenino',
-        accent: 'fem',
+        accent: 'accent-2',
         icon: 'heart',
       }),
     ];
@@ -66,7 +66,7 @@ describe('categoryTiles', () => {
         handle: 'cuidado-femenino',
         title: 'Cuidado Femenino',
         count: 0,
-        accent: 'fem',
+        accent: 'accent-2',
         icon: 'heart',
         href: '/tienda/cuidado-femenino/',
       },

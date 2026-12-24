@@ -24,7 +24,7 @@ const categories = (await commerce.listCollections())
 <!-- ── Cart drawer ── -->
 <div
   id="cart-backdrop"
-  class="pointer-events-none fixed inset-0 z-40 bg-ink/40 opacity-0 transition-opacity duration-300 motion-reduce:transition-none [body.cart-open_&]:pointer-events-auto [body.cart-open_&]:opacity-100"
+  class="pointer-events-none fixed inset-0 z-40 bg-scrim opacity-0 transition-opacity duration-300 motion-reduce:transition-none [body.cart-open_&]:pointer-events-auto [body.cart-open_&]:opacity-100"
   aria-hidden="true"
 ></div>
 {/* Closed, it is hidden as well as moved away, so a window that changes width does not show it crossing from below to the side. It hides once the closing slide has ended. */}

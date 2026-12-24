@@ -176,7 +176,7 @@ describe('catalogSchemas', () => {
     });
   });
 
-  it.each(['default', 'kids', 'fem', 'masc'])(
+  it.each(['default', 'accent-1', 'accent-2', 'accent-3'])(
     'accepts the accent "%s"',
     (accent) => {
       expect(

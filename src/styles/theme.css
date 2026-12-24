@@ -134,6 +134,8 @@
   --color-plinth: #eef2e6;
   --color-plinth-deep: #dfe8d3;
   --color-surface-inverse: #1e3318;
+  /* The shade over the page behind the open cart, menu and order question. Always darkens. */
+  --color-scrim: #1c241966;
   --color-ink: #1c2419;
   --color-ink-muted: #5b6656;
   --color-on-inverse: #ffffff;
@@ -160,12 +162,12 @@
   --color-success-soft: #e3f1e2;
   --color-error: #b3261e;
   --color-error-soft: #fbe4e2;
-  --color-cat-kids: #fd7f21;
-  --color-cat-kids-soft: #f5f4a8;
-  --color-cat-fem: #a8338f;
-  --color-cat-fem-soft: #ebc1e0;
-  --color-cat-masc: #364292;
-  --color-cat-masc-soft: #b7c2ef;
+  --color-cat-accent-1: #fd7f21;
+  --color-cat-accent-1-soft: #f5f4a8;
+  --color-cat-accent-2: #a8338f;
+  --color-cat-accent-2-soft: #ebc1e0;
+  --color-cat-accent-3: #364292;
+  --color-cat-accent-3-soft: #b7c2ef;
 
   --font-heading:
     "Fraunces", "Fraunces Fallback Georgia", "Fraunces Fallback Times",
@@ -270,6 +272,7 @@
   --color-plinth: #263323;
   --color-plinth-deep: #2e3d2a;
   --color-surface-inverse: #0c120b;
+  --color-scrim: #000000a6;
   --color-ink: #eef2e8;
   --color-ink-muted: #a9b5a2;
   --color-on-inverse: #eef2e8;
@@ -293,12 +296,12 @@
   --color-success-soft: #1d3320;
   --color-error: #f2b8b5;
   --color-error-soft: #3b1c1a;
-  --color-cat-kids: #fd7f21;
-  --color-cat-kids-soft: #3a3a1c;
-  --color-cat-fem: #a8338f;
-  --color-cat-fem-soft: #3a1f35;
-  --color-cat-masc: #4553b0;
-  --color-cat-masc-soft: #1f2547;
+  --color-cat-accent-1: #fd7f21;
+  --color-cat-accent-1-soft: #3a3a1c;
+  --color-cat-accent-2: #a8338f;
+  --color-cat-accent-2-soft: #3a1f35;
+  --color-cat-accent-3: #4553b0;
+  --color-cat-accent-3-soft: #1f2547;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.45);
   --shadow-packshot: 0 24px 24px -16px rgba(0, 0, 0, 0.6);

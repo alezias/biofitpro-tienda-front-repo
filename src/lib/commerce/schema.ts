@@ -345,13 +345,18 @@ export function catalogSchemas({
       es: ['Orden', 'Posición en las listas: el menor va primero.'],
       en: 'Position in listings: lower first.',
     }),
-    accent: t(z.enum(['default', 'kids', 'fem', 'masc']).default('default'), {
-      es: [
-        'Color de acento',
-        'Color de acento del cuadro y del botón de la categoría: "default", "kids", "fem" o "masc".',
-      ],
-      en: 'Accent color of the category tile and chip: "default", "kids", "fem" or "masc".',
-    }),
+    accent: t(
+      z
+        .enum(['default', 'accent-1', 'accent-2', 'accent-3'])
+        .default('default'),
+      {
+        es: [
+          'Color de acento',
+          'Color del cuadro de la categoría en la página de inicio: "default" (el de la tienda) o uno de los tres colores de acento del tema: "accent-1", "accent-2" o "accent-3".',
+        ],
+        en: 'Color of the category tile on the home page: "default" (the store color) or one of the three accent colors of the theme: "accent-1", "accent-2" or "accent-3".',
+      },
+    ),
     icon: t(z.enum(ICON_NAMES).default('leaf'), {
       es: [
         'Ícono',

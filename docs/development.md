@@ -33,6 +33,7 @@ npm run build                 # the production build
 npm run check                 # the fast quality gates (-- --e2e adds the e2e suites, -- --all adds mutation)
 npx vitest run <file>         # the tests of the code you changed: what an agent runs
 npm run graph                 # module graph: reports/graph/modules.html and deps.txt
+npm run lighthouse            # speed, accessibility and SEO scores of the live site (after a release; needs Chrome)
 ```
 
 When you change code, run the tests for that code, not the whole suite.

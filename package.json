@@ -22,6 +22,7 @@
     "check:comments": "node scripts/check-comment-ids.ts",
     "audit": "osv-scanner scan source -L package-lock.json --config tooling/security/osv-scanner.toml",
     "graph": "node scripts/graph.ts",
+    "lighthouse": "node scripts/lighthouse.ts",
     "worktree": "node scripts/worktree.ts",
     "preinstall": "node scripts/worktree.ts guard",
     "check:astro": "astro check",
