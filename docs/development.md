@@ -81,5 +81,5 @@ npm run worktree -- remove <dir> [--force]  # unlink, delete the folder, prune g
 - **A dependency change needs nothing special:** change `package.json` in the worktree and run `npm install` there.
 - **A worktree from before this rule** has links into the main checkout. `install <dir>` removes the links, without following them, and then installs.
 - **Remove a worktree with `remove`,** never with `git worktree remove`, with or without `--force`: on Windows git can stop partway on a full install, and it deletes through a link it meets. `remove` refuses the main checkout, a folder git does not list as a worktree of this repo, and a locked worktree (`git worktree unlock` first). Without `--force` it also refuses uncommitted changes, a merge or rebase in progress, and a submodule.
-- If `remove` stops on a locked file, close what holds it and run `remove --force` again: the partly deleted folder counts as uncommitted changes. Links are still removed first.
+- If `remove` stops on a locked file, close what holds it and run `remove --force` again: the partly deleted folder counts as uncommitted changes. Links are still removed first. `--force` also skips the check of `internal/`: if it is a real folder, make sure its work is pushed first.
 - `internal/` is a separate repo in the main checkout only. A worktree has no such folder: read it by its absolute path.

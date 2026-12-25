@@ -41,6 +41,8 @@ Two repository rulesets (`main` and `staging`) block force pushes and deletion; 
 
 The pre-commit hook (`.githooks/pre-commit`, a few seconds) is the fast tier in front of CI: gitleaks on the staged changes, typecheck, lint, format and depcruise. Enable it per clone with `git config core.hooksPath .githooks`.
 
+The pre-push hook (`.githooks/pre-push`) also runs the unit tests of the files you push (`scripts/pre-push.ts`, `vitest related`): every test that imports one of them, also through other files. A failing test refuses the push, and the run stops at the first. It has 2 minutes; when they pass with no failure the push goes on, says so, and CI runs the rest. A push with no code file runs nothing, and so does one of a branch that is not checked out. The tests read the working tree, so uncommitted changes count. The changed files are counted from `main`, so the first push of a branch cut from `staging` also tests what `staging` has beyond `main`. Give `git push` a timeout of at least 5 minutes.
+
 ## 3. Mutation testing
 
 `node scripts/stryker-changed.ts --run` (the `mutation-diff` job, and `npm run check -- --mutation` locally):
@@ -58,7 +60,7 @@ The pre-commit hook (`.githooks/pre-commit`, a few seconds) is the fast tier in 
 
 Each push to a pull request branch starts `fast`, `e2e` and `mutation-diff` again.
 
-1. **Check before you push.** Run the targeted tests of the files you changed, and let the pre-commit hook run. Do not use CI to find out whether a test passes.
+1. **Check before you push.** Run the targeted tests of the files you changed, and let the pre-commit and pre-push hooks run. Do not use CI to find out whether a test passes.
 2. **Commit as often as you like; push when the change is reviewable.** After that, push only to fix a red check, to answer a review, or when the change itself changed.
 3. **Batch the fixes.** Read the whole failure first (`gh run view <id> --log-failed`), fix everything, push once.
 4. **Do not poll a run in progress.** Read `gh pr checks <number>` when the run is due.
