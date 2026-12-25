@@ -79,6 +79,16 @@ describe('routes', () => {
     expect(routes.product('focus-cap')).toBe('/producto/focus-cap/');
   });
 
+  it('names the variant of a product address, encoded, and leaves out an empty one', () => {
+    expect(routes.product('whey', 'bfp-1-ore')).toBe(
+      '/producto/whey/?sabor=bfp-1-ore',
+    );
+    expect(routes.product('whey', 'gid://v/1&x=2')).toBe(
+      '/producto/whey/?sabor=gid%3A%2F%2Fv%2F1%26x%3D2',
+    );
+    expect(routes.product('whey', '')).toBe('/producto/whey/');
+  });
+
   it('builds the address of the search index file, with no trailing slash', () => {
     expect(routes.searchIndex()).toBe('/search-index.json');
     expect(routes.cartPrices()).toBe('/cart-prices.json');

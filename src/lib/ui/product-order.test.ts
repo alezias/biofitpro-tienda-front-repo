@@ -5,6 +5,7 @@ import type { OrderProduct } from '../catalog/variant';
 import { whatsappTextUrl } from '../checkout/whatsapp';
 import type { CartLine } from '../commerce/types';
 import type { WhatsAppBrowserSettings } from '../settings';
+import { SHOW_PRODUCT_EVENT } from './cart-view';
 import { initProductOrder } from './product-order';
 
 const WHATSAPP: WhatsAppBrowserSettings = {
@@ -923,4 +924,48 @@ describe('initProductOrder: a direct order is saved', () => {
       expect(openWhenCounted).toEqual([false]);
     },
   );
+
+  /** The box opened from an address with this query. */
+  const openedWith = (search: string): HTMLElement => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP, vi.fn(), () => [], search);
+    return root;
+  };
+  const flavor = (root: HTMLElement): string | null =>
+    el(root, '[data-variant-current]').textContent;
+
+  it('starts on the variant the address names', () => {
+    const root = openedWith('?sabor=v-vain');
+    expect(flavor(root)).toBe('Vainilla');
+    expect(cartLineOf(root)).toMatchObject({ variantId: 'v-vain' });
+  });
+
+  it.each(['?sabor=v-oreo', '?sabor=nope', '?sabor=__proto__', '?sabor=', ''])(
+    'starts as usual for a sold-out or unknown variant in %j',
+    (search) => {
+      expect(flavor(openedWith(search))).toBe('Chocolate');
+    },
+  );
+
+  /** Asks the page to show a product's variant, as a cart line's link does. True when the page took it. */
+  const show = (handle: string, variantId: string): boolean =>
+    !document.dispatchEvent(
+      new CustomEvent(SHOW_PRODUCT_EVENT, {
+        cancelable: true,
+        detail: { handle, variantId },
+      }),
+    );
+
+  it('picks the variant of its own product when a cart line asks, and keeps it for a sold-out one', () => {
+    const root = openedWith('');
+    expect(show('whey-protein', 'v-vain')).toBe(true);
+    expect(flavor(root)).toBe('Vainilla');
+    expect(show('whey-protein', 'v-oreo')).toBe(true);
+    expect(flavor(root)).toBe('Vainilla');
+  });
+
+  it('leaves the link of another product to the browser', () => {
+    mountOrderBox({ ...PRODUCT, handle: 'only-here' });
+    expect(show('somewhere-else', 'v-vain')).toBe(false);
+  });
 });

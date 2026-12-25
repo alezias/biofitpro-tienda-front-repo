@@ -13,6 +13,7 @@ import { type CartTotals, cartTotals, lineTotal } from '../checkout/totals';
 import type { CartLine } from '../commerce/types';
 import { TIME_LOCALE } from '../locale';
 import { formatMoney, thresholdText } from '../money';
+import { routes } from '../routes';
 import { escapeHtml, fill } from '../text';
 
 export interface CartViewOptions {
@@ -47,11 +48,29 @@ function shippingBarText(totals: CartTotals, copy: CartCopy): string {
       });
 }
 
-/** The photo of a line: 76 px, or a plain tile of the same size when the line has no image. */
-function lineImageHtml(line: CartLine): string {
-  return line.image
+/** The address of the line's product page with its variant, escaped. Undefined for a saved line that names no product. */
+function lineHref(line: CartLine): string | undefined {
+  if (typeof line.productHandle !== 'string' || line.productHandle === '') {
+    return undefined;
+  }
+  const variantId = variantLabel(line.variantTitle)
+    ? line.variantId
+    : undefined;
+  return escapeHtml(routes.product(line.productHandle, variantId));
+}
+
+/**
+ * The photo of a line: 76 px, or a plain tile of the same size when the line has no image. With an
+ * address it opens the product for a pointer only: the title is the link for the keyboard and screen
+ * readers, so the product is announced once.
+ */
+function lineImageHtml(line: CartLine, href: string | undefined): string {
+  const photo = line.image
     ? `<img src="${escapeHtml(line.image.src)}" alt="" class="size-19 shrink-0 rounded-lg bg-plinth object-cover" />`
     : '<span class="size-19 shrink-0 rounded-lg bg-plinth" aria-hidden="true"></span>';
+  return href
+    ? `<a href="${href}" class="flex shrink-0 self-start" tabindex="-1" aria-hidden="true">${photo}</a>`
+    : photo;
 }
 
 /**
@@ -79,15 +98,19 @@ function variantText(line: CartLine): string {
 /** One cart line as markup: thumbnail, title, variant, a row with the stepper, the unit price and the line total, and a remove button. */
 export function lineHtml(line: CartLine, copy: CartCopy): string {
   const title = escapeHtml(line.title);
+  const href = lineHref(line);
+  const titleHtml = href
+    ? `<a href="${href}" class="underline-offset-4 hover:underline">${title}</a>`
+    : title;
   const variant = escapeHtml(variantText(line));
   const money = escapeHtml(formatMoney(lineTotal(line), line.price.currency));
   const named = (text: string): string =>
     escapeHtml(fill(text, { title: line.title }));
   return `
     <div class="relative flex gap-3 border-b border-line py-2.5" data-line="${escapeHtml(line.variantId)}">
-      ${lineImageHtml(line)}
+      ${lineImageHtml(line, href)}
       <div class="min-w-0 flex-1">
-        <p class="pr-8 text-body font-semibold">${title}</p>
+        <p class="pr-8 text-body font-semibold">${titleHtml}</p>
         ${variant ? `<p class="text-note text-ink-muted">${variant}</p>` : ''}
         <div class="mt-1 flex items-center gap-2">
           <div class="flex shrink-0 items-center rounded-pill border border-line">
@@ -396,6 +419,39 @@ export function lineChange(
     variantId,
     quantity: line.quantity + Number(step.dataset.qty),
   };
+}
+
+/** Asks the page to show a cart line's product itself. A page that does cancels the event. */
+export const SHOW_PRODUCT_EVENT = 'cart:show-product';
+
+export interface ShowProductDetail {
+  handle: string;
+  variantId: string;
+}
+
+/**
+ * For a click on a line's photo or title: true when the page showed the product itself, so the link is
+ * not followed. A click that asks for a new tab or window is left to the browser.
+ */
+export function showProductInPage(
+  event: MouseEvent,
+  lines: readonly CartLine[],
+): boolean {
+  const link = (event.target as HTMLElement).closest('a');
+  if (!link || event.button !== 0) return false;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    return false;
+  }
+  const variantId = link.closest<HTMLElement>('[data-line]')?.dataset.line;
+  const line = lines.find((l) => l.variantId === variantId);
+  if (!line) return false;
+  const request = new CustomEvent<ShowProductDetail>(SHOW_PRODUCT_EVENT, {
+    cancelable: true,
+    detail: { handle: line.productHandle, variantId: line.variantId },
+  });
+  if (link.ownerDocument.dispatchEvent(request)) return false;
+  event.preventDefault();
+  return true;
 }
 
 /** A short pop of the header count when a line is added. Skipped for reduced motion. */
