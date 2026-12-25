@@ -145,9 +145,9 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     mapEmbedUrl: httpsUrl({
       es: [
         'Enlace del mapa',
-        'El mapa que se ve en la página de contacto cuando "Ubicación en el mapa (opcional)" está vacía. Pega un enlace de Google Maps para insertar el mapa (solo https), por ejemplo https://www.google.com/maps?q=latitud,longitud&output=embed con los números de la tienda. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'El mapa que se ve en la página de contacto cuando "Ubicación en el mapa (opcional)" está vacía. Pega un enlace de Google Maps para insertar el mapa (solo https), por ejemplo https://www.google.com/maps?q=latitud,longitud&output=embed con los números de la tienda. El enlace corto de "Compartir" no sirve. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
       ],
-      en: 'The map shown on the contact page when "Location" is empty. Paste a Google Maps embed link (https only), for example https://www.google.com/maps?q=latitude,longitude&output=embed with the numbers of the store. Address, city, locality and map link change together.',
+      en: 'The map shown on the contact page when "Location" is empty. Paste a Google Maps embed link (https only), for example https://www.google.com/maps?q=latitude,longitude&output=embed with the numbers of the store. The short "Share" link does not work. Address, city, locality and map link change together.',
     }),
     reviewUrl: optionalHttpsUrl({
       es: [
