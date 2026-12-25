@@ -45,7 +45,7 @@ The pre-commit hook (`.githooks/pre-commit`, a few seconds) is the fast tier in 
 
 `node scripts/stryker-changed.ts --run` (the `mutation-diff` job, and `npm run check -- --mutation` locally):
 
-1. **Changed set.** The files changed from the merge base with `origin/main` to `HEAD`. A changed `foo.test.ts` counts as a change to `foo.ts`. Files outside the `mutate` list of `tooling/stryker/stryker.config.json` are dropped.
+1. **Changed set.** The files changed from the merge base with the base branch to `HEAD`: in the job, the pull request's own base (so a pull request into another task branch or `staging` is scored on its own changes only); locally, `origin/main` unless `--base <ref>` names another. A changed `foo.test.ts` counts as a change to `foo.ts`. Files outside the `mutate` list of `tooling/stryker/stryker.config.json` are dropped.
 2. **Groups.** Each file belongs to the first group of `mutation.groups` whose prefix matches. Each group runs with `tooling/stryker/stryker.group.config.mjs` and its own Vitest config, so only its tests run. A file that matches no group fails the plan, so a new folder cannot be skipped silently.
 3. **Run.** Each group goes through `scripts/stryker-run.mjs` (a copy of `HEAD` with no git repository above it). Stryker itself never fails on a score; the judgement does.
 4. **Judgement** (`scripts/lib/stryker-score.ts`). The score of a file is killed + timeout over killed + timeout + survived + no coverage. The job fails when the changed set scores under 75, a changed file under 80 (unless a waiver lowers it), or a group has no report or mutated nothing.

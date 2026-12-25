@@ -1,6 +1,6 @@
 {
   "template": "C:/Users/aleja/DesignWork/DevTemplate/",
-  "commit": "6a1781b167f1b2e5ea1f5c6381f2865347127644",
+  "commit": "e7b03e19615515db6def4024b302328f503dd2f8",
   "options": {
     "name": "biofitpro-store",
     "title": "BioFitPro EC",
@@ -80,7 +80,7 @@
     ".github/workflows/ci.yml": {
       "source": ".github/workflows/ci.yml",
       "owner": "seed",
-      "sha256": "ce93fb8c56efd95a157336b2095aea80a9a772104655c6b83f993b869d8de348"
+      "sha256": "e79bd3d90a0f0bea0bf119ccedddd038a5d1ac4853d4f35f97291a701cd20838"
     },
     ".github/workflows/macos.yml": {
       "source": ".github/workflows/macos.yml",
@@ -140,12 +140,12 @@
     "docs/development.md": {
       "source": "docs/development.md",
       "owner": "seed",
-      "sha256": "f2b8bae874f21c1bfabd4ebe7675e3932faafa3defa4362ed81e8216b16503ae"
+      "sha256": "04514895ffc344ee89c9ebac35197763efd94fedee41630e0be49db64177e56b"
     },
     "docs/development/ci-pipeline.md": {
       "source": "docs/development/ci-pipeline.md",
       "owner": "seed",
-      "sha256": "c1dcae2998aedbea1c63377b0904509db21280e5ff057b121c832e8240258335"
+      "sha256": "edbf954a03907b926bc03e31b51890f8be9a253064a34807f814d5c45af4afa6"
     },
     "docs/development/implementation.md": {
       "source": "docs/development/implementation.md",
@@ -185,7 +185,7 @@
     "internal/README.md": {
       "source": "internal/README.md",
       "owner": "seed",
-      "sha256": "896b7cdfd17ae2516b1c090118f14fc6710761cded7e5b9b105754ceae6566b8"
+      "sha256": "07c84c8f22b639b90d7bd3eb4535a61f8dd80883235b887e3a85e32091836b41"
     },
     "internal/Roles/Architect.md": {
       "source": "internal/Roles/Architect.md",
@@ -195,7 +195,7 @@
     "internal/Roles/Builder.md": {
       "source": "internal/Roles/Builder.md",
       "owner": "template",
-      "sha256": "64a18685edb8a3903dbc66a28aacd7762b69d8d366ad492319ff25df1fc456c2"
+      "sha256": "8dbe3bfe702fc713be62137355f20b6df644003ac7959e53c06cc6074dd6481f"
     },
     "internal/Roles/Foundation.md": {
       "source": "internal/Roles/Foundation.md",
@@ -205,7 +205,7 @@
     "internal/Roles/Lead.md": {
       "source": "internal/Roles/Lead.md",
       "owner": "template",
-      "sha256": "37465ed68fa3e53e060b4307bfcda58ee1a8fd9499797606aca7d880cddb8377"
+      "sha256": "7444e0c5223a2330c499c0a42d469e2c3349044a6c33bc9eeca34b993ec53325"
     },
     "internal/Roles/Reviewer.md": {
       "source": "internal/Roles/Reviewer.md",
@@ -245,12 +245,12 @@
     "scripts/lib/link-modules.test.ts": {
       "source": "scripts/lib/link-modules.test.ts",
       "owner": "template",
-      "sha256": "e70190ab6721a05bc2035592b259ea84c9b8bb957918e9dec556f7dc7b5c48dc"
+      "sha256": "c4e32d88570973e5c533703ffca6308793dbfd5aace529c67c5c231c93e4cd57"
     },
     "scripts/lib/link-modules.ts": {
       "source": "scripts/lib/link-modules.ts",
       "owner": "template",
-      "sha256": "98b8325588427570decadf42c8fc72da63fe68b6f28496f6fe8b34161fc9db0f"
+      "sha256": "22df8dab4f6633de218b5fee709afdaba3a0429272b4cc0508ae83bb69ec7b81"
     },
     "scripts/lib/project-config.test.ts": {
       "source": "scripts/lib/project-config.test.ts",
@@ -315,7 +315,7 @@
     "scripts/stryker-run.mjs": {
       "source": "scripts/stryker-run.mjs",
       "owner": "template",
-      "sha256": "ed3be702f65dbf08ae39be3309e6c4051fc06af698ed44e06005f54dbe1b4fc3"
+      "sha256": "1f1479cfd9c774b251c00f5a5a0e0004b764af29e6788740dc3694afdb2a7e08"
     },
     "scripts/stryker-summary.ts": {
       "source": "scripts/stryker-summary.ts",
@@ -335,12 +335,12 @@
     "scripts/worktree.test.ts": {
       "source": "scripts/worktree.test.ts",
       "owner": "template",
-      "sha256": "e8d34ff850d808e1c79c010fab031c8a9e8889ecb63a05cc75ad6163f90480d4"
+      "sha256": "eb1bb35d08597cc55a6419e55a1c4e144586c0077c8fcd74c962a7cdc67f3f89"
     },
     "scripts/worktree.ts": {
       "source": "scripts/worktree.ts",
       "owner": "template",
-      "sha256": "18a740c86d3e2069645cb151d1372e967e430384cc486965b09306374c1e6210"
+      "sha256": "c61e9fec3193414b5962cc6359c20374366170345359c140e4f1a1ea63d3f3ba"
     },
     "tooling/dependency-cruiser/dependency-cruiser-graph.cjs": {
       "source": "tooling/dependency-cruiser/dependency-cruiser-graph.cjs",
@@ -350,7 +350,7 @@
     "tooling/dependency-cruiser/dependency-cruiser.cjs": {
       "source": "tooling/dependency-cruiser/dependency-cruiser.cjs",
       "owner": "seed",
-      "sha256": "17712a3001e62507bfefe0ea74e17558fc2c5727affdad64675ddd4760434bc6"
+      "sha256": "91b52413f8738d095a0106a5a48c35a6a4e8408db85a2791fc561e3e842923eb"
     },
     "tooling/mutation-waivers.json": {
       "source": "tooling/mutation-waivers.json",
@@ -370,12 +370,12 @@
     "tooling/security/osv-scanner.toml": {
       "source": "tooling/security/osv-scanner.toml",
       "owner": "seed",
-      "sha256": "e51e442bf96e9493fcba67296100dbaeb59856c3ad504d7fe1348c864ec43b4c"
+      "sha256": "c499e32075e07cb2d89dd2ed479a891091ef96c44a0f027841ce7e85f6e14fe1"
     },
     "tooling/stryker/stryker.config.json": {
       "source": "tooling/stryker/stryker.config.json",
       "owner": "seed",
-      "sha256": "117cf9ffc8f7f3f389d772e83e2a4f3ac57596b9591de7fbe675bd17dc4eb514"
+      "sha256": "95ce35bb9198076dc7aeb14732bb02f0383e06800b9c2b9c9ad42355ff247c8a"
     },
     "tooling/stryker/stryker.group.config.mjs": {
       "source": "tooling/stryker/stryker.group.config.mjs",
@@ -415,7 +415,7 @@
     ".gitignore": {
       "source": "gitignore.template",
       "owner": "seed",
-      "sha256": "7f0d028b72671da35dcb4899beb3e7a9137462d7f23fe9d1e991e99b4fd45755"
+      "sha256": "c78e4245917364c67591216f63fbacaaf65313e133c8a313ef2f6849ea63b6f2"
     },
     "eslint.config.mjs": {
       "source": "eslint.config.mjs",
