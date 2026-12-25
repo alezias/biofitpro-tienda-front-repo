@@ -36,9 +36,9 @@ export const analyticsSchema = (language: Language = DEFAULT_LANGUAGE) => {
     consentRequired: t(z.boolean().default(false), {
       es: [
         'Pedir consentimiento',
-        'Encendido: ningún servicio carga y no se envía ningún evento hasta que el visitante dé su consentimiento. Aún no hay aviso de consentimiento: déjalo apagado hasta que exista. Solo se mide en una versión de producción con ANALYTICS=on, sea cual sea este ajuste.',
+        'Espera el permiso del visitante antes de medir las visitas. Encendido: ningún servicio carga ni envía eventos hasta que el visitante acepte; aún no hay aviso para aceptar, así que déjalo apagado hasta que exista. La medición además tiene que estar activada en el sitio publicado; eso lo hace el desarrollador.',
       ],
-      en: 'When on, no service loads and no event is sent until the visitor gives consent. There is no consent banner yet, so leave it off until one exists. Measuring only happens in a production build that has ANALYTICS=on, whatever is set here.',
+      en: "Waits for the visitor's permission before measuring visits. On: no service loads or sends an event until the visitor accepts; there is no consent banner yet, so leave it off until one exists. Measuring also has to be switched on for the published site; the developer does that.",
     }),
   });
 };

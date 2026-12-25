@@ -84,8 +84,8 @@ export function sharedFields(language: Language) {
     t(
       z.object({
         src: t(image(), {
-          es: ['Imagen', 'El archivo de imagen, de la carpeta src/assets/.'],
-          en: 'An image file under src/assets/.',
+          es: ['Imagen', 'El archivo de la imagen que se muestra aquí.'],
+          en: 'The image file shown here.',
         }),
         alt: t(string().default(''), {
           es: [

@@ -69,11 +69,10 @@ describe('footerSchema', () => {
     expect(footerSchema().shape.legalLine.meta()).toEqual({
       title: 'Línea legal',
       description:
-        'Línea legal al pie. Conserva {year} (el año) y {store} (el nombre de la tienda): el sitio los rellena. El monto de {threshold} se cambia en "Envío gratis desde", en los ajustes de la tienda. El número de {surcharge} se cambia en "Recargo con tarjeta (%)", en los ajustes de la tienda.',
+        'Línea legal al pie. Conserva {year} (el año) y {store} (el nombre de la tienda): el sitio los rellena.',
     });
     expect(footerSchema('en').shape.legalLine.meta()).toEqual({
-      description:
-        'Legal line at the bottom. Placeholders: {year}, {store}. The {threshold} amount is edited in "Free shipping threshold", in the store settings. The {surcharge} number is edited in "Card surcharge pct", in the store settings.',
+      description: 'Legal line at the bottom. Placeholders: {year}, {store}.',
     });
   });
 });
