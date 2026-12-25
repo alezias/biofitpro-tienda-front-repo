@@ -1,9 +1,9 @@
 ---
-title: "Combo Chupapanza"
+title: "Combo Chupapanza Plus"
 sku: "BFP-PES-010"
 images:
   - src: "../../assets/products/combo-chupapanza-con-bloom.webp"
-    alt: "Combo Chupapanza"
+    alt: "Combo Chupapanza Plus"
 variants:
   - id: "bfp-pes-010"
     sku: "BFP-PES-010"
