@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { STORE_TOKENS, wrongTokens } from './content-tokens';
 import { pagesSchema } from './pages/schema';
 import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from './placeholders';
-import { settingsSchema } from './settings/schema';
+import { settingsSchema, type WhatsAppSettings } from './settings/schema';
 
 describe('wrongTokens', () => {
   it.each([
@@ -37,6 +37,17 @@ describe('wrongTokens', () => {
         'store',
       ]),
     ).toEqual([]);
+  });
+});
+
+// The type is the check: a list under a name that is not a WhatsApp setting does not compile.
+const templateKeys: readonly (keyof WhatsAppSettings)[] = Object.keys(
+  WHATSAPP_TEMPLATE_PLACEHOLDERS,
+) as (keyof typeof WHATSAPP_TEMPLATE_PLACEHOLDERS)[];
+
+describe('WHATSAPP_TEMPLATE_PLACEHOLDERS', () => {
+  it('lists WhatsApp settings only', () => {
+    expect(templateKeys).toContain('lineTemplate');
   });
 });
 
