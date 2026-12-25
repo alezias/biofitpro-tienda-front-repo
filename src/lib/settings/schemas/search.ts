@@ -4,7 +4,7 @@ import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { fieldKit } from '../shared';
 
 export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, kind, text, plural } = fieldKit(language);
+  const { t, kind, string, text, plural } = fieldKit(language);
   return z.object({
     kind: kind('search'),
     openLabel: text({
@@ -70,20 +70,23 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Heading of the category links, shown while the field is empty.',
     }),
-    popular: t(z.array(z.string().trim().min(1)).min(0).max(8), {
+    popular: t(z.array(string().trim().min(1)).min(0).max(8), {
       es: [
         'Términos populares',
         'Términos de búsqueda populares, que se muestran como botones mientras el campo está vacío: de 0 a 8, cada uno un texto no vacío, p. ej. "proteína".',
       ],
       en: 'Popular search terms, shown as buttons while the field is empty: 0 to 8, each a non-empty text, e.g. "proteína".',
     }),
-    emptyText: text({
-      es: [
-        'Sin resultados',
-        'Mensaje cuando ningún producto coincide. Conserva {q}: el sitio lo reemplaza por lo que escribió el cliente.',
-      ],
-      en: 'Message when no product matches. Placeholder: {q}, the text the buyer typed.',
-    }),
+    emptyText: text(
+      {
+        es: [
+          'Sin resultados',
+          'Mensaje cuando ningún producto coincide. Conserva {q}: el sitio lo reemplaza por lo que escribió el cliente.',
+        ],
+        en: 'Message when no product matches. Placeholder: {q}, the text the buyer typed.',
+      },
+      ['q'],
+    ),
     resultCount: plural({
       es: [
         'Conteo de resultados',
@@ -98,26 +101,32 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Text of the link to the full list before the number of results is known. No placeholder: the site swaps it for the text with the count once there are results.',
     }),
-    viewAllTopLabel: t(z.string().trim().min(1).optional(), {
+    viewAllTopLabel: t(string().trim().min(1).optional(), {
       es: [
         'Enlace: ver todos junto al conteo',
         'Texto del enlace que va junto al conteo de resultados, arriba de la lista, hacia la lista completa. Solo aparece cuando hay más resultados de los que caben en la lista. Puede quedar fuera: el sitio usa el texto de «Enlace: ver todos (sin cantidad)».',
       ],
       en: 'Text of the link beside the result count, at the top of the results, to the full list. Shown only when more results match than the list holds. May be left out: the site then uses viewAllBaseLabel.',
     }),
-    viewAllLabel: text({
-      es: [
-        'Enlace: ver todos',
-        'Enlace bajo los resultados hacia la lista completa. Conserva {n}: el sitio lo reemplaza por la cantidad de resultados.',
-      ],
-      en: 'Link under the results to the full list. Placeholder: {n}, the number of results.',
-    }),
-    minCharsHint: text({
-      es: [
-        'Pista: escribe más letras',
-        'Pista que se muestra mientras hay menos letras que el mínimo. Conserva {min}: el sitio lo reemplaza por el mínimo.',
-      ],
-      en: 'Hint shown while fewer letters than the minimum are typed. Placeholder: {min}, the minimum.',
-    }),
+    viewAllLabel: text(
+      {
+        es: [
+          'Enlace: ver todos',
+          'Enlace bajo los resultados hacia la lista completa. Conserva {n}: el sitio lo reemplaza por la cantidad de resultados.',
+        ],
+        en: 'Link under the results to the full list. Placeholder: {n}, the number of results.',
+      },
+      ['n'],
+    ),
+    minCharsHint: text(
+      {
+        es: [
+          'Pista: escribe más letras',
+          'Pista que se muestra mientras hay menos letras que el mínimo. Conserva {min}: el sitio lo reemplaza por el mínimo.',
+        ],
+        en: 'Hint shown while fewer letters than the minimum are typed. Placeholder: {min}, the minimum.',
+      },
+      ['min'],
+    ),
   });
 };

@@ -52,11 +52,11 @@ describe('announcementSchema', () => {
     expect(announcementSchema().shape.text.meta()).toEqual({
       title: 'Anuncio',
       description:
-        'Texto de la barra sobre el encabezado. *palabra* se pinta con el color de acento. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis.',
+        'Texto de la barra sobre el encabezado. *palabra* se pinta con el color de acento. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis. El monto de {threshold} se cambia en "Envío gratis desde", en los ajustes de la tienda. El número de {surcharge} se cambia en "Recargo con tarjeta (%)", en los ajustes de la tienda.',
     });
     expect(announcementSchema('en').shape.text.meta()).toEqual({
       description:
-        'Text of the bar above the header. *word* is drawn in the accent color. Placeholder: {threshold}.',
+        'Text of the bar above the header. *word* is drawn in the accent color. Placeholder: {threshold}. The {threshold} amount is edited in "Free shipping threshold", in the store settings. The {surcharge} number is edited in "Card surcharge pct", in the store settings.',
     });
   });
 });

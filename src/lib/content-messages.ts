@@ -36,6 +36,14 @@ export const messages = {
     es: 'Código para SKU: de 2 a 5 letras mayúsculas o números.',
     en: 'skuCode: 2–5 capital letters or digits',
   },
+  tokenUnknown: {
+    es: 'El sitio no puede rellenar "{token}" y saldría tal como está escrito. En este campo solo puedes usar: {valid}.',
+    en: 'The site cannot fill "{token}", so it would show as typed. This field takes only: {valid}.',
+  },
+  tokenNotTaken: {
+    es: 'Quita o corrige "{token}": este campo no admite datos entre llaves y saldría tal como está escrito.',
+    en: 'Remove or fix "{token}": this field takes no values in braces, so it would show as typed.',
+  },
 } as const satisfies Record<string, Message>;
 
 export type MessageName = keyof typeof messages;

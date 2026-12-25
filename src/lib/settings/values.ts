@@ -6,27 +6,11 @@
  * `locality` that only feeds the structured data.
  */
 import { thresholdText } from '../money';
+import { STORE_PLACEHOLDERS, type StoreValues } from '../placeholders';
 import { fill } from '../text';
 import type { Settings } from './schema';
 
-/** The placeholder values, already formatted for copy: "BioFitPro", "Quito, Ecuador", "$30", "6". */
-export interface StoreValues {
-  readonly store: string;
-  readonly city: string;
-  readonly threshold: string;
-  readonly surcharge: string;
-}
-
-/**
- * The placeholders fillStore() fills: one key for each value of StoreValues, so a value added there must be
- * added here too. The shipped copy that goes into a WhatsApp message is checked against these names.
- */
-export const STORE_PLACEHOLDERS: Readonly<Record<keyof StoreValues, true>> = {
-  store: true,
-  city: true,
-  threshold: true,
-  surcharge: true,
-};
+export { STORE_PLACEHOLDERS, type StoreValues };
 
 export function storeValues(
   site: Pick<Settings<'site'>, 'name'>,

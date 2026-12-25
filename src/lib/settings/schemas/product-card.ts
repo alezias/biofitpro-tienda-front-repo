@@ -1,10 +1,11 @@
 /** The `product-card` settings group: src/content/settings/product-card.yaml. */
 import { z } from 'astro/zod';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { STORE_TOKENS, tokenHelp } from '../../content-tokens';
 import { fieldKit } from '../shared';
 
 export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, kind, text, plural } = fieldKit(language);
+  const { t, kind, string, text, plural } = fieldKit(language);
   return z.object({
     kind: kind('product-card'),
     addLabel: text({
@@ -35,27 +36,36 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Visible text of the button of a product with choices on a narrow card (two columns on a phone), before the arrow icon, e.g. "Elegir".',
     }),
-    ariaAdd: text({
-      es: [
-        'Accesible: agregar',
-        'Nombre del botón de agregar para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
-      ],
-      en: 'Screen-reader name of the add button. Placeholder: {title}.',
-    }),
-    ariaChoose: text({
-      es: [
-        'Accesible: elegir opciones',
-        'Nombre del enlace a un producto con opciones (abre la página del producto) para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
-      ],
-      en: 'Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: {title}.',
-    }),
-    ariaSoldOut: text({
-      es: [
-        'Accesible: agotado',
-        'Nombre de un producto agotado para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
-      ],
-      en: 'Screen-reader name of a sold-out product. Placeholder: {title}.',
-    }),
+    ariaAdd: text(
+      {
+        es: [
+          'Accesible: agregar',
+          'Nombre del botón de agregar para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
+        ],
+        en: 'Screen-reader name of the add button. Placeholder: {title}.',
+      },
+      ['title'],
+    ),
+    ariaChoose: text(
+      {
+        es: [
+          'Accesible: elegir opciones',
+          'Nombre del enlace a un producto con opciones (abre la página del producto) para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
+        ],
+        en: 'Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: {title}.',
+      },
+      ['title'],
+    ),
+    ariaSoldOut: text(
+      {
+        es: [
+          'Accesible: agotado',
+          'Nombre de un producto agotado para lectores de pantalla. Conserva {title}: el sitio lo reemplaza por el nombre del producto.',
+        ],
+        en: 'Screen-reader name of a sold-out product. Placeholder: {title}.',
+      },
+      ['title'],
+    ),
     fromLabel: text({
       es: [
         'Precio desde',
@@ -63,13 +73,19 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Word before the price when the options cost more than the lowest price, e.g. "Desde".',
     }),
-    brandFallback: t(z.string().default('{store}'), {
-      es: [
-        'Marca de respaldo',
-        'Texto de la línea de marca de una tarjeta cuyo producto no tiene marca, por ejemplo un combo. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda. Vacío: la línea queda vacía.',
-      ],
-      en: 'Brand line of a card whose product has no brand, e.g. a combo. Placeholder: {store}, the store name. Empty: the line stays empty.',
-    }),
+    brandFallback: t(
+      string(STORE_TOKENS).default('{store}'),
+      tokenHelp(
+        {
+          es: [
+            'Marca de respaldo',
+            'Texto de la línea de marca de una tarjeta cuyo producto no tiene marca, por ejemplo un combo. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda. Vacío: la línea queda vacía.',
+          ],
+          en: 'Brand line of a card whose product has no brand, e.g. a combo. Placeholder: {store}, the store name. Empty: the line stays empty.',
+        },
+        STORE_TOKENS,
+      ),
+    ),
     badges: t(
       z.object({
         combo: text({
@@ -120,13 +136,16 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
           ],
           en: 'Number of products on a category tile, e.g. "{n} productos".',
         }),
-        more: text({
-          es: [
-            'Combo: productos de más',
-            'Texto que sigue a los primeros productos de un combo en su tarjeta, con cuántos quedan fuera. Conserva {n}: el sitio lo reemplaza por el número. Ej.: "+{n}".',
-          ],
-          en: 'Text after the first products of a combo on its card, with how many are left out. {n} becomes the number, e.g. "+{n}".',
-        }),
+        more: text(
+          {
+            es: [
+              'Combo: productos de más',
+              'Texto que sigue a los primeros productos de un combo en su tarjeta, con cuántos quedan fuera. Conserva {n}: el sitio lo reemplaza por el número. Ej.: "+{n}".',
+            ],
+            en: 'Text after the first products of a combo on its card, with how many are left out. {n} becomes the number, e.g. "+{n}".',
+          },
+          ['n'],
+        ),
       }),
       {
         es: [

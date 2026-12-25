@@ -52,13 +52,16 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Chip and title of the combos list, e.g. "Combos".',
     }),
-    freeShippingBadge: text({
-      es: [
-        'Envío gratis',
-        'Insignia en el encabezado de la página. Conserva {threshold}: el sitio lo reemplaza por el monto de envío gratis. En el teléfono no se muestra: ya lo dice la barra superior. Ej.: "Envío gratis desde {threshold}".',
-      ],
-      en: 'Badge in the page header, hidden on phones (the top bar already says it). {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
-    }),
+    freeShippingBadge: text(
+      {
+        es: [
+          'Envío gratis',
+          'Insignia en el encabezado de la página. Conserva {threshold}: el sitio lo reemplaza por el monto de envío gratis. En el teléfono no se muestra: ya lo dice la barra superior. Ej.: "Envío gratis desde {threshold}".',
+        ],
+        en: 'Badge in the page header, hidden on phones (the top bar already says it). {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
+      },
+      ['threshold'],
+    ),
     sortLabel: text({
       es: [
         'Etiqueta de orden',
@@ -95,20 +98,26 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
     ),
     resultCount: t(
       z.object({
-        one: text({
-          es: [
-            'Uno',
-            'Contador sobre la lista cuando hay exactamente un producto. Conserva {shown} y {total}: el sitio los rellena. Ej.: "{shown} de {total} producto".',
-          ],
-          en: 'Count above the grid for exactly one product. {shown} and {total} are filled in, e.g. "{shown} de {total} producto".',
-        }),
-        many: text({
-          es: [
-            'Varios',
-            'Contador sobre la lista para cualquier otra cantidad. Conserva {shown} y {total}: el sitio los rellena. Ej.: "{shown} de {total} productos".',
-          ],
-          en: 'Count above the grid for any other number. {shown} and {total} are filled in, e.g. "{shown} de {total} productos".',
-        }),
+        one: text(
+          {
+            es: [
+              'Uno',
+              'Contador sobre la lista cuando hay exactamente un producto. Conserva {shown} y {total}: el sitio los rellena. Ej.: "{shown} de {total} producto".',
+            ],
+            en: 'Count above the grid for exactly one product. {shown} and {total} are filled in, e.g. "{shown} de {total} producto".',
+          },
+          ['shown', 'total'],
+        ),
+        many: text(
+          {
+            es: [
+              'Varios',
+              'Contador sobre la lista para cualquier otra cantidad. Conserva {shown} y {total}: el sitio los rellena. Ej.: "{shown} de {total} productos".',
+            ],
+            en: 'Count above the grid for any other number. {shown} and {total} are filled in, e.g. "{shown} de {total} productos".',
+          },
+          ['shown', 'total'],
+        ),
       }),
       {
         es: [

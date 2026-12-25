@@ -1,6 +1,7 @@
 /** The `footer` settings group: src/content/settings/footer.yaml. */
 import { z } from 'astro/zod';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
 
 export const footerSchema = (language: Language = DEFAULT_LANGUAGE) => {
@@ -85,12 +86,15 @@ export const footerSchema = (language: Language = DEFAULT_LANGUAGE) => {
       es: ['Etiqueta: TikTok', 'Texto que va antes del usuario de TikTok.'],
       en: 'Caption before the TikTok handle.',
     }),
-    legalLine: text({
-      es: [
-        'Línea legal',
-        'Línea legal al pie. Conserva {year} (el año) y {store} (el nombre de la tienda): el sitio los rellena.',
-      ],
-      en: 'Legal line at the bottom. Placeholders: {year}, {store}.',
-    }),
+    legalLine: text(
+      {
+        es: [
+          'Línea legal',
+          'Línea legal al pie. Conserva {year} (el año) y {store} (el nombre de la tienda): el sitio los rellena.',
+        ],
+        en: 'Legal line at the bottom. Placeholders: {year}, {store}.',
+      },
+      [...STORE_TOKENS, 'year'],
+    ),
   });
 };

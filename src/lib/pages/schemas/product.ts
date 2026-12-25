@@ -1,6 +1,7 @@
 /** The `product` page (every product page): src/content/pages/product.yaml. */
 import { z } from 'astro/zod';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { STORE_TOKENS } from '../../content-tokens';
 import { sharedFields } from '../shared';
 
 /** The icons of the assurance row: names of the storefront icon set. */
@@ -28,7 +29,7 @@ export const BUY_TEXT_DEFAULTS = {
 };
 
 export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, text } = sharedFields(language);
+  const { t, string, text } = sharedFields(language);
   return z.object({
     breadcrumbLabel: text({
       es: [
@@ -72,13 +73,16 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Read by screen readers after the name of an option that is sold out, e.g. "Agotado".',
     }),
-    servingsTemplate: text({
-      es: [
-        'Porciones',
-        'Porciones en la línea bajo el título. Conserva {servings}: el sitio lo reemplaza por el número. Ej.: "{servings} porciones".',
-      ],
-      en: 'Servings in the line under the title. {servings} becomes the number, e.g. "{servings} porciones".',
-    }),
+    servingsTemplate: text(
+      {
+        es: [
+          'Porciones',
+          'Porciones en la línea bajo el título. Conserva {servings}: el sitio lo reemplaza por el número. Ej.: "{servings} porciones".',
+        ],
+        en: 'Servings in the line under the title. {servings} becomes the number, e.g. "{servings} porciones".',
+      },
+      ['servings'],
+    ),
     includesTitle: text({
       es: [
         'Título de incluye',
@@ -128,7 +132,7 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Green button that orders this product alone in a WhatsApp chat; with other products or another flavor in the cart it asks first (unless this one is sold out and not in the cart). E.g. "Pedir solo este producto".',
     }),
-    orderNow: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
+    orderNow: t(string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
       es: [
         'Botón corto de WhatsApp (teléfono)',
         'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir solo esto".',
@@ -136,7 +140,7 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir solo esto".',
     }),
     addCountToCart: t(
-      z.string().min(1).default(BUY_TEXT_DEFAULTS.addCountToCart),
+      string(['count']).min(1).default(BUY_TEXT_DEFAULTS.addCountToCart),
       {
         es: [
           'Botón agregar varios (teléfono)',
@@ -148,20 +152,26 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
     askTitle: t(
       z
         .object({
-          one: text({
-            es: [
-              'Uno',
-              'Cuando hay un producto en el carrito. Conserva {count}: el sitio lo rellena. Ej.: "Ya tienes {count} producto en tu carrito".',
-            ],
-            en: 'For one product in the cart. {count} is filled in, e.g. "Ya tienes {count} producto en tu carrito".',
-          }),
-          many: text({
-            es: [
-              'Varios',
-              'Para cualquier otra cantidad. Conserva {count}: el sitio lo rellena. Ej.: "Ya tienes {count} productos en tu carrito".',
-            ],
-            en: 'For any other number. {count} is filled in, e.g. "Ya tienes {count} productos en tu carrito".',
-          }),
+          one: text(
+            {
+              es: [
+                'Uno',
+                'Cuando hay un producto en el carrito. Conserva {count}: el sitio lo rellena. Ej.: "Ya tienes {count} producto en tu carrito".',
+              ],
+              en: 'For one product in the cart. {count} is filled in, e.g. "Ya tienes {count} producto en tu carrito".',
+            },
+            ['count'],
+          ),
+          many: text(
+            {
+              es: [
+                'Varios',
+                'Para cualquier otra cantidad. Conserva {count}: el sitio lo rellena. Ej.: "Ya tienes {count} productos en tu carrito".',
+              ],
+              en: 'For any other number. {count} is filled in, e.g. "Ya tienes {count} productos en tu carrito".',
+            },
+            ['count'],
+          ),
         })
         .default(BUY_TEXT_DEFAULTS.askTitle),
       {
@@ -172,28 +182,31 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Title of the panel shown when the green button is pressed with other products or another flavor in the cart.',
       },
     ),
-    askQuestion: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askQuestion), {
-      es: [
-        'Pregunta: texto',
-        'Línea bajo el título del panel. Conserva {product}: el sitio lo reemplaza por el nombre del producto. Ej.: "¿Cómo quieres pedir {product}?".',
-      ],
-      en: 'Line under the panel\'s title. {product} becomes the product name, e.g. "¿Cómo quieres pedir {product}?".',
-    }),
-    askAdd: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askAdd), {
+    askQuestion: t(
+      string(['product']).min(1).default(BUY_TEXT_DEFAULTS.askQuestion),
+      {
+        es: [
+          'Pregunta: texto',
+          'Línea bajo el título del panel. Conserva {product}: el sitio lo reemplaza por el nombre del producto. Ej.: "¿Cómo quieres pedir {product}?".',
+        ],
+        en: 'Line under the panel\'s title. {product} becomes the product name, e.g. "¿Cómo quieres pedir {product}?".',
+      },
+    ),
+    askAdd: t(string().min(1).default(BUY_TEXT_DEFAULTS.askAdd), {
       es: [
         'Pregunta: agregar',
         'Opción que agrega el producto y abre el carrito. Ej.: "Agregarlo a mi carrito".',
       ],
       en: 'Choice that adds the product and opens the cart, e.g. "Agregarlo a mi carrito".',
     }),
-    askViewCart: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askViewCart), {
+    askViewCart: t(string().min(1).default(BUY_TEXT_DEFAULTS.askViewCart), {
       es: [
         'Pregunta: ver carrito',
         'Reemplaza a la opción de agregar cuando ese producto y sabor ya están en el carrito. Ej.: "Ver mi carrito".',
       ],
       en: 'Replaces the add choice when this product and flavor are already in the cart, e.g. "Ver mi carrito".',
     }),
-    askCancel: t(z.string().min(1).default(BUY_TEXT_DEFAULTS.askCancel), {
+    askCancel: t(string().min(1).default(BUY_TEXT_DEFAULTS.askCancel), {
       es: [
         'Pregunta: cancelar',
         'Cierra el panel sin hacer nada. Ej.: "Cancelar".',
@@ -207,13 +220,16 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons) or compact (the default; one short row: "Agregar al carrito" and a short WhatsApp button). Desktop is not affected.',
     }),
-    freeShippingBadge: text({
-      es: [
-        'Insignia de envío gratis',
-        'Insignia sobre la foto. Conserva {threshold}: el sitio lo reemplaza por el monto de envío gratis. Ej.: "Envío gratis desde {threshold}".',
-      ],
-      en: 'Badge on the photo. {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
-    }),
+    freeShippingBadge: text(
+      {
+        es: [
+          'Insignia de envío gratis',
+          'Insignia sobre la foto. Conserva {threshold}: el sitio lo reemplaza por el monto de envío gratis. Ej.: "Envío gratis desde {threshold}".',
+        ],
+        en: 'Badge on the photo. {threshold} becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}".',
+      },
+      ['threshold'],
+    ),
     imageZoom: t(z.boolean().default(true), {
       es: [
         'Zoom de la foto',
@@ -246,13 +262,16 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
               ],
               en: 'Icon before the text: truck, clock, shield, check or phone.',
             }),
-            text: text({
-              es: [
-                'Texto',
-                'Una promesa corta. Ej.: "Quito: mismo día". Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
-              ],
-              en: 'A short promise, e.g. "Quito: mismo día". Placeholders: {threshold}, {surcharge}, {store}.',
-            }),
+            text: text(
+              {
+                es: [
+                  'Texto',
+                  'Una promesa corta. Ej.: "Quito: mismo día". Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                ],
+                en: 'A short promise, e.g. "Quito: mismo día". Placeholders: {threshold}, {surcharge}, {store}.',
+              },
+              STORE_TOKENS,
+            ),
           }),
         )
         .max(4),

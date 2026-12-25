@@ -51,20 +51,26 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
     }),
     resultCount: t(
       z.object({
-        one: text({
-          es: [
-            'Uno',
-            'Línea sobre los resultados cuando hay exactamente uno. Conserva {n} (la cantidad) y {q} (el texto buscado): la página los rellena. Ej.: "{n} resultado para «{q}»".',
-          ],
-          en: 'Line above the results for exactly one result. {n} is the number and {q} the text searched, e.g. "{n} resultado para «{q}»".',
-        }),
-        many: text({
-          es: [
-            'Varios',
-            'Línea sobre los resultados para cualquier otra cantidad. Conserva {n} (la cantidad) y {q} (el texto buscado): la página los rellena. Ej.: "{n} resultados para «{q}»".',
-          ],
-          en: 'Line above the results for any other number. {n} is the number and {q} the text searched, e.g. "{n} resultados para «{q}»".',
-        }),
+        one: text(
+          {
+            es: [
+              'Uno',
+              'Línea sobre los resultados cuando hay exactamente uno. Conserva {n} (la cantidad) y {q} (el texto buscado): la página los rellena. Ej.: "{n} resultado para «{q}»".',
+            ],
+            en: 'Line above the results for exactly one result. {n} is the number and {q} the text searched, e.g. "{n} resultado para «{q}»".',
+          },
+          ['n', 'q'],
+        ),
+        many: text(
+          {
+            es: [
+              'Varios',
+              'Línea sobre los resultados para cualquier otra cantidad. Conserva {n} (la cantidad) y {q} (el texto buscado): la página los rellena. Ej.: "{n} resultados para «{q}»".',
+            ],
+            en: 'Line above the results for any other number. {n} is the number and {q} the text searched, e.g. "{n} resultados para «{q}»".',
+          },
+          ['n', 'q'],
+        ),
       }),
       {
         es: [
@@ -74,20 +80,26 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Line above the results, with its singular and plural forms.',
       },
     ),
-    shownLabel: text({
-      es: [
-        'Mostrando',
-        'Parte de la línea de resultados que dice cuántos se ven, cuando no se muestran todos. Conserva {shown} (esa cantidad): la página la rellena. Ej.: "mostrando {shown}".',
-      ],
-      en: 'Part of the line above the results that says how many are on screen, after the count when not every result is shown. {shown} is that number, e.g. "mostrando {shown}".',
-    }),
-    emptyText: text({
-      es: [
-        'Sin resultados',
-        'Mensaje cuando ningún producto coincide. Conserva {q} (el texto buscado) y {link} (dónde va el enlace a toda la tienda, una sola vez). Ej.: "No encontramos resultados para «{q}». Prueba con otra palabra o mira {link}."',
-      ],
-      en: 'Message when no product matches. {q} is the text searched and {link} is where the link to the whole shop goes, e.g. "No encontramos resultados para «{q}». Prueba con otra palabra o mira {link}." Keep {link} once.',
-    }),
+    shownLabel: text(
+      {
+        es: [
+          'Mostrando',
+          'Parte de la línea de resultados que dice cuántos se ven, cuando no se muestran todos. Conserva {shown} (esa cantidad): la página la rellena. Ej.: "mostrando {shown}".',
+        ],
+        en: 'Part of the line above the results that says how many are on screen, after the count when not every result is shown. {shown} is that number, e.g. "mostrando {shown}".',
+      },
+      ['shown'],
+    ),
+    emptyText: text(
+      {
+        es: [
+          'Sin resultados',
+          'Mensaje cuando ningún producto coincide. Conserva {q} (el texto buscado) y {link} (dónde va el enlace a toda la tienda, una sola vez). Ej.: "No encontramos resultados para «{q}». Prueba con otra palabra o mira {link}."',
+        ],
+        en: 'Message when no product matches. {q} is the text searched and {link} is where the link to the whole shop goes, e.g. "No encontramos resultados para «{q}». Prueba con otra palabra o mira {link}." Keep {link} once.',
+      },
+      ['q', 'link'],
+    ),
     emptyLinkLabel: text({
       es: [
         'Enlace de sin resultados',
@@ -95,13 +107,16 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Words of the link in the message, which goes to the whole shop, e.g. "toda la tienda".',
     }),
-    minCharsHint: text({
-      es: [
-        'Pista: escribe más letras',
-        'Línea que reemplaza el conteo mientras el texto buscado es muy corto; se muestran todos los productos. Conserva {min} (el mínimo de letras): la página lo rellena. Ej.: "Escribe al menos {min} letras para buscar."',
-      ],
-      en: 'Line shown instead of the result count while the text searched is too short; the page shows every product. {min} is the fewest letters, e.g. "Escribe al menos {min} letras para buscar."',
-    }),
+    minCharsHint: text(
+      {
+        es: [
+          'Pista: escribe más letras',
+          'Línea que reemplaza el conteo mientras el texto buscado es muy corto; se muestran todos los productos. Conserva {min} (el mínimo de letras): la página lo rellena. Ej.: "Escribe al menos {min} letras para buscar."',
+        ],
+        en: 'Line shown instead of the result count while the text searched is too short; the page shows every product. {min} is the fewest letters, e.g. "Escribe al menos {min} letras para buscar."',
+      },
+      ['min'],
+    ),
     loadErrorText: text({
       es: [
         'Error de carga',

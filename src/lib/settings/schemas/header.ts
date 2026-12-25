@@ -1,6 +1,7 @@
 /** The `header` settings group: src/content/settings/header.yaml. */
 import { z } from 'astro/zod';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
 
 export const headerSchema = (language: Language = DEFAULT_LANGUAGE) => {
@@ -51,13 +52,16 @@ export const headerSchema = (language: Language = DEFAULT_LANGUAGE) => {
     }),
     aria: t(
       z.object({
-        logo: text({
-          es: [
-            'Accesible: logo',
-            'Nombre del enlace del logo para lectores de pantalla. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-          ],
-          en: 'Screen-reader name of the logo link. Placeholder: {store}.',
-        }),
+        logo: text(
+          {
+            es: [
+              'Accesible: logo',
+              'Nombre del enlace del logo para lectores de pantalla. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+            ],
+            en: 'Screen-reader name of the logo link. Placeholder: {store}.',
+          },
+          STORE_TOKENS,
+        ),
         nav: text({
           es: [
             'Accesible: menú principal',
