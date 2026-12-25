@@ -7,6 +7,7 @@
  * The English help of each field is its explanation in docs/content-model.md (the master glossary).
  */
 import { z } from 'astro/zod';
+import type { CatalogRef } from '../../commerce/schema';
 import { message } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { type ImageFactory, sharedFields } from '../shared';
@@ -35,7 +36,7 @@ function sectionIssues(
     type: string;
     anchor?: string | undefined;
     variant?: string;
-    packshots?: readonly string[] | undefined;
+    packshots?: readonly unknown[] | undefined;
     items?: readonly object[];
   }[],
   language: Language,
@@ -74,9 +75,16 @@ function sectionIssues(
   return issues;
 }
 
+/** How the home page links to the catalog. */
+export interface CatalogRefs {
+  product: CatalogRef;
+  category: CatalogRef;
+}
+
 export function homeSchema(
   image: ImageFactory,
   language: Language = DEFAULT_LANGUAGE,
+  refs: CatalogRefs = { product: z.string(), category: z.string() },
 ) {
   const { t, text, link, meta, picture } = sharedFields(language);
   const photo = picture.bind(null, image);
@@ -194,17 +202,26 @@ export function homeSchema(
           en: 'One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. On a phone the line of badges is not shown; from md (tablets and wide screens) it is.',
         },
       ),
-      featuredProduct: text({
-        es: [
-          'Producto de la tarjeta',
-          'Código (handle) del producto cuya tarjeta va sobre la imagen: el nombre de su archivo en src/content/products/.',
-        ],
-        en: 'Handle of the product whose card sits on the picture (its file name in src/content/products/).',
-      }).optional(),
+      // A cleared field saved as empty text means no card; a reference to "" would name no entry.
+      featuredProduct: t(
+        z
+          .preprocess(
+            (value) => (value === '' ? undefined : value),
+            refs.product.optional(),
+          )
+          .optional(),
+        {
+          es: [
+            'Producto de la tarjeta',
+            'Código (handle) del producto cuya tarjeta va sobre la imagen: el nombre de su archivo en src/content/products/.',
+          ],
+          en: 'Handle of the product whose card sits on the picture (its file name in src/content/products/).',
+        },
+      ),
       packshots: t(
         z
           .array(
-            text({
+            t(refs.product, {
               es: [
                 'Producto',
                 'Código (handle) de un producto: el nombre de su archivo en src/content/products/. El primero es el grande; el segundo se superpone.',
@@ -248,7 +265,7 @@ export function homeSchema(
         handles: t(
           z
             .array(
-              text({
+              t(refs.category, {
                 es: [
                   'Categoría',
                   'Código (handle) de una categoría: el nombre de su archivo en src/content/categories/.',

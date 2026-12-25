@@ -31,7 +31,8 @@ import {
 
 /** Anything that parses to an image source: Astro's ImageMetadata or a URL string. */
 type ImageSrc = z.ZodType<{ src: string } | string>;
-type CategoryRef = z.ZodType<{ collection: string; id: string } | string>;
+/** A link to a catalog entry: a `reference()` for local files, or plain text holding the handle (Shopify). */
+export type CatalogRef = z.ZodType<{ collection: string; id: string } | string>;
 
 /**
  * `sku`: when given, SKUs must follow the store's format (./sku.ts). Local catalogs pass it; a remote
@@ -49,7 +50,7 @@ export function catalogSchemas({
   language = DEFAULT_LANGUAGE,
 }: {
   imageSrc: ImageSrc;
-  categoryRef: CategoryRef;
+  categoryRef: CatalogRef;
   sku?: SkuSettings;
   priceSource?: 'stored' | 'variants';
   language?: Language;
