@@ -213,9 +213,9 @@ export function homeSchema(
         {
           es: [
             'Producto de la tarjeta',
-            'Código (handle) del producto cuya tarjeta va sobre la imagen: el nombre de su archivo en src/content/products/.',
+            'Producto cuya tarjeta va sobre la imagen. Vacío: sin tarjeta.',
           ],
-          en: 'Handle of the product whose card sits on the picture (its file name in src/content/products/).',
+          en: 'The product whose card sits on the picture. Empty: no card.',
         },
       ),
       packshots: t(
@@ -224,9 +224,9 @@ export function homeSchema(
             t(refs.product, {
               es: [
                 'Producto',
-                'Código (handle) de un producto: el nombre de su archivo en src/content/products/. El primero es el grande; el segundo se superpone.',
+                'Un producto. El primero es el grande; el segundo se superpone.',
               ],
-              en: 'Handle of one packshot: its file name in src/content/products/. The first is the large one; the second overlaps it.',
+              en: 'One packshot. The first is the large one; the second overlaps it.',
             }),
           )
           .min(1)
@@ -266,11 +266,8 @@ export function homeSchema(
           z
             .array(
               t(refs.category, {
-                es: [
-                  'Categoría',
-                  'Código (handle) de una categoría: el nombre de su archivo en src/content/categories/.',
-                ],
-                en: 'Handle of one category tile: its file name in src/content/categories/.',
+                es: ['Categoría', 'Una categoría. Se muestran en este orden.'],
+                en: 'One category tile. They show in this order.',
               }),
             )
             .min(4)
