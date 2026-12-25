@@ -84,7 +84,18 @@ const pages = defineCollection({
       allowed: PAGE_DOCUMENTS,
     },
   ),
-  schema: ({ image }) => pagesSchema(image, language),
+  // The home page links to catalog entries the way a product links to its categories.
+  schema: ({ image }) =>
+    pagesSchema(
+      image,
+      language,
+      provider === 'shopify'
+        ? undefined
+        : {
+            product: reference('products'),
+            category: reference('categories'),
+          },
+    ),
 });
 
 // Settings and shell copy: one file per group in src/content/settings/, read per render through

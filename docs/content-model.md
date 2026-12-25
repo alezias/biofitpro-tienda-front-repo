@@ -65,6 +65,15 @@ fails the schema tests when a field, at any depth and in any union branch, has n
 Then add the row to the table below. To add a message, add it to `messages` with both languages and raise it
 with `message(name, language, values)`.
 
+### `anangke.json`: the store's settings file for the CMS
+
+It sits beside `package.json` and only AnangkeCMS reads it: the built site is the same with or without it. It
+names the collections in Spanish, says which of them cannot gain or lose entries, locks `src/data/settings`
+(`sku.json`: a changed prefix makes every product code invalid and stops the build), says which document is the
+copy of each page, lists the pages the preview reloads (`/buscar/`) and hides the internal `reviewNote` of a
+product. Its `$schema` is the CMS's own; an unknown key only warns there, a wrong value stops the CMS build.
+When a collection, a page or one of the fields it names is renamed, change it here too.
+
 ---
 
 ## Catalog
@@ -178,6 +187,8 @@ banner headline are emphasized. A `combos` section with no combo in the catalog 
 
 The footer's help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The footer's payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
+`featuredProduct`, `packshots` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build.
+
 Lists take a range of items, not a fixed count; the section lays out any count in its range.
 
 | Key | Type | Explanation | Etiqueta (ES) |
@@ -196,9 +207,9 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `hero.whatsappButtonLabel` | text | Text of the button that opens WhatsApp. The number comes from the settings. | Botón de WhatsApp |
 | `hero.whatsappButtonShortLabel` | text (optional) | Short text of the WhatsApp button on a phone, e.g. "Consultar". Empty: the phone shows the full text. The full text stays the name of the button for screen readers. | Botón de WhatsApp en el teléfono |
 | `hero.chips` | list of text (1 to 3) | One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. On a phone the line of badges is not shown; from md (tablets and wide screens) it is. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Etiquetas |
-| `hero.featuredProduct` | text (optional) | Handle of the product whose card sits on the picture (its file name in `src/content/products/`). | Producto de la tarjeta |
-| `hero.packshots` | list of text (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. Required by that variant; the lifestyle variant does not show them. | Productos de portada |
-| `hero.packshots[]` | text | Handle of one packshot: its file name in `src/content/products/`. The first is the large one; the second overlaps it. | Producto |
+| `hero.featuredProduct` | product (optional) | The product whose card sits on the picture. Empty: no card. | Producto de la tarjeta |
+| `hero.packshots` | list of product (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. Required by that variant; the lifestyle variant does not show them. | Productos de portada |
+| `hero.packshots[]` | product | One packshot. The first is the large one; the second overlaps it. | Producto |
 | `hero.image` | group (optional) | Large picture beside the headline (lifestyle variant). | Imagen de portada |
 | `hero.image.src` | image | An image file under `src/assets/`. | Imagen |
 | `hero.image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
@@ -206,7 +217,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `categories.eyebrow` | text | Small line above the title. | Antetítulo |
 | `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `categories.link` | link | Link beside the title. | Enlace de la sección |
-| `categories.handles` | list of text (4 to 12) | Handle of one category tile: its file name in `src/content/categories/`. Four to twelve tiles, in order: four to a row, two on the phone. | Categorías mostradas |
+| `categories.handles` | list of category (4 to 12) | One category tile. Four to twelve tiles, in order: four to a row, two on the phone. | Categorías mostradas |
 | `featured` | group | Featured products: the products flagged as featured in the catalog, at most eight. | Destacados |
 | `featured.eyebrow` | text | Small line above the title. | Antetítulo |
 | `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |

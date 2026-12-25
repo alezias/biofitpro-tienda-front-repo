@@ -1,11 +1,14 @@
 /**
  * What the home page shows from the catalog: the category tiles with their product counts, the
- * featured products and the hero's product card. Pure functions over the products and categories
- * the page loads, so the rules can be tested without Astro. A handle that names nothing in the
- * catalog stops the build, and the message names the handle.
+ * featured products and the hero's product card. The entries home.yaml names are read one by one,
+ * by name, so a CMS can list those documents for the page. The readers are passed in, so the rules
+ * can be tested without Astro. A handle that names nothing in the catalog stops the build, and the
+ * message names the handle.
  */
 import type { ImageMetadata } from 'astro';
-import type { Collection, Product } from '../commerce/types';
+import type { z } from 'astro/zod';
+import type { CatalogRef } from '../commerce/schema';
+import type { Collection, CommerceProvider, Product } from '../commerce/types';
 import { routes } from '../routes';
 
 export type Accent = NonNullable<Collection['accent']>;
@@ -19,13 +22,20 @@ export interface CategoryTile {
   href: string;
 }
 
-/** Finds the entry with this handle, or stops with a message that names the handle and the file to add. */
-function findByHandle<T extends { handle: string }>(
-  items: readonly T[],
+/** A link to a catalog entry as home.yaml parses it. */
+export type CatalogLink = z.output<CatalogRef>;
+
+function handleOf(link: CatalogLink): string {
+  return typeof link === 'string' ? link : link.id;
+}
+
+/** Reads the entry with this handle, or stops with a message that names the handle and the file to add. */
+async function readByName<T>(
+  read: (handle: string) => Promise<T | null>,
   handle: string,
   kind: 'category' | 'product',
-): T {
-  const found = items.find((item) => item.handle === handle);
+): Promise<T> {
+  const found = await read(handle);
   if (found) return found;
   const file =
     kind === 'category'
@@ -36,24 +46,27 @@ function findByHandle<T extends { handle: string }>(
   );
 }
 
-/** The category tiles, in the order of the handles. Each count is the products listed in that category. */
+/** The category tiles, in the order of the links. Each count is the products listed in that category. */
 export function categoryTiles(
-  handles: readonly string[],
-  categories: readonly Collection[],
+  links: readonly CatalogLink[],
+  getCollection: CommerceProvider['getCollection'],
   products: readonly Product[],
-): CategoryTile[] {
-  return handles.map((handle) => {
-    const category = findByHandle(categories, handle, 'category');
-    return {
-      handle,
-      title: category.title,
-      count: products.filter((p) => p.collectionHandles.includes(handle))
-        .length,
-      accent: category.accent ?? 'default',
-      icon: category.icon ?? 'leaf',
-      href: routes.category(handle),
-    };
-  });
+): Promise<CategoryTile[]> {
+  return Promise.all(
+    links.map(async (link) => {
+      const handle = handleOf(link);
+      const category = await readByName(getCollection, handle, 'category');
+      return {
+        handle,
+        title: category.title,
+        count: products.filter((p) => p.collectionHandles.includes(handle))
+          .length,
+        accent: category.accent ?? 'default',
+        icon: category.icon ?? 'leaf',
+        href: routes.category(handle),
+      };
+    }),
+  );
 }
 
 /** Most products the Destacados section shows. */
@@ -73,21 +86,23 @@ export function comboProducts(products: readonly Product[]): Product[] {
 }
 
 /** The product whose card sits on the hero photo. Unset (missing or empty) means no card. */
-export function heroProduct(
-  products: readonly Product[],
-  handle: string | undefined,
-): Product | undefined {
-  if (!handle) return undefined;
-  return findByHandle(products, handle, 'product');
+export async function heroProduct(
+  getProduct: CommerceProvider['getProduct'],
+  link: CatalogLink | undefined,
+): Promise<Product | undefined> {
+  if (!link) return undefined;
+  return readByName(getProduct, handleOf(link), 'product');
 }
 
-/** The products of the producto hero's packshots, in the order of the handles. Unset means none. */
+/** The products of the producto hero's packshots, in the order of the links. Unset means none. */
 export function heroPackshots(
-  products: readonly Product[],
-  handles: readonly string[] | undefined,
-): Product[] {
-  return (handles ?? []).map((handle) =>
-    findByHandle(products, handle, 'product'),
+  getProduct: CommerceProvider['getProduct'],
+  links: readonly CatalogLink[] | undefined,
+): Promise<Product[]> {
+  return Promise.all(
+    (links ?? []).map((link) =>
+      readByName(getProduct, handleOf(link), 'product'),
+    ),
   );
 }
 

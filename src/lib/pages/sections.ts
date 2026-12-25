@@ -3,7 +3,7 @@
  * list order, with what it takes from the catalog beside its copy. SectionList renders the result
  * with one component per section type.
  */
-import type { Collection, Product } from '../commerce/types';
+import type { CommerceProvider, Product } from '../commerce/types';
 import {
   type CategoryTile,
   categoryTiles,
@@ -45,27 +45,30 @@ export type SectionProps<T extends SectionType> = Extract<
   { type: T }
 >;
 
-export interface Catalog {
+/** The full product list, and the readers of one entry by name. */
+export type Catalog = Pick<CommerceProvider, 'getProduct' | 'getCollection'> & {
   products: readonly Product[];
-  collections: readonly Collection[];
-}
+};
 
-function withCatalog(section: HomeSection, catalog: Catalog): ShownSection {
+async function withCatalog(
+  section: HomeSection,
+  catalog: Catalog,
+): Promise<ShownSection> {
   switch (section.type) {
     case 'hero':
       return {
         type: 'hero',
         copy: section,
-        product: heroProduct(catalog.products, section.featuredProduct),
-        packshots: heroPackshots(catalog.products, section.packshots),
+        product: await heroProduct(catalog.getProduct, section.featuredProduct),
+        packshots: await heroPackshots(catalog.getProduct, section.packshots),
       };
     case 'categories':
       return {
         type: 'categories',
         copy: section,
-        tiles: categoryTiles(
+        tiles: await categoryTiles(
           section.handles,
-          catalog.collections,
+          catalog.getCollection,
           catalog.products,
         ),
       };
@@ -100,12 +103,14 @@ function hasContent(section: ShownSection): boolean {
 }
 
 /** The sections to render, in list order: hidden ones left out, each with its catalog data. */
-export function shownSections(
+export async function shownSections(
   sections: readonly HomeSection[],
   catalog: Catalog,
-): ShownSection[] {
-  return sections
-    .filter((section) => !section.hidden)
-    .map((section) => withCatalog(section, catalog))
-    .filter(hasContent);
+): Promise<ShownSection[]> {
+  const shown = await Promise.all(
+    sections
+      .filter((section) => !section.hidden)
+      .map((section) => withCatalog(section, catalog)),
+  );
+  return shown.filter(hasContent);
 }

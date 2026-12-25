@@ -1,35 +1,21 @@
 // Worktrees for task branches. Run from the repo root:
-//   npm run worktree -- new <id> <slug> [--own-install]   add task/<id>-<slug> from main, then link
-//   npm run worktree -- link <dir> [--replace]             build or refresh node_modules junctions in <dir> (no default folder)
-//                                                          (--replace: first remove <dir>'s node_modules, if it has the marker)
-//   npm run worktree -- remove <dir> [--force]             unlink, check that no link is left, delete the folder, prune git's
-//                                                          record (keeps the branch; --force skips the uncommitted-changes check only)
-//   npm run worktree -- guard                              exits 1 in a linked worktree (root preinstall)
-// The main checkout is never linked or removed. On npm 11 the root preinstall guard runs too late to protect
-// the links, because npm has already started changing node_modules: never run an install in a linked worktree.
-// The folder, the task-id pattern and the package manager come from tooling/project.config.ts (worktrees, packageManager).
-// The usual folder is ../<name>-wt, next to the repo. See docs/development.md, "Worktrees".
+//   npm run worktree -- new <id> <slug>        add task/<id>-<slug> from main, then install its packages
+//   npm run worktree -- install <dir>          install the packages of an existing worktree (`link` is the old name)
+//   npm run worktree -- remove <dir> [--force] unlink, delete the folder, then git worktree prune (keeps the branch)
+//   npm run worktree -- guard                  does nothing: older projects call it from their preinstall script
+// Every worktree has its own node_modules, from a clean install that prefers the local cache, and holds no link that
+// points outside it. An older worktree whose node_modules or internal folder link into the main checkout loses those
+// links (as links, never followed) before the install. install and remove never touch the main checkout, and remove
+// only deletes a worktree of this repo. The folder, the task-id pattern and the package manager come from
+// tooling/project.config.ts (worktrees, packageManager). See docs/development.md, "Worktrees".
 import { spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   findLinks,
   hasRealInternal,
-  isOwnInstall,
-  linkInternal,
-  linkModules,
-  linkWorkspaces,
-  MARKER,
-  removeInternalLink,
-  removeLinkedModules,
-  type Unlink,
+  linkPointsInside,
   unlinkLink,
   workspaceDirs,
 } from './lib/link-modules.ts';
@@ -52,20 +38,11 @@ export const DEFAULT_SETTINGS: WorktreeSettings = {
   defaultBranch: 'main',
 };
 
-const LOCKFILE = { npm: 'package-lock.json', pnpm: 'pnpm-lock.yaml' } as const;
 const CLEAN_INSTALL = {
-  npm: 'npm ci',
-  pnpm: 'pnpm install --frozen-lockfile',
+  npm: 'npm ci --prefer-offline',
+  pnpm: 'pnpm install --frozen-lockfile --prefer-offline',
 } as const;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DEPENDENCY_KEYS = [
-  'dependencies',
-  'devDependencies',
-  'optionalDependencies',
-  'peerDependencies',
-  'overrides',
-  'workspaces',
-] as const;
 
 function git(
   cwd: string,
@@ -97,82 +74,57 @@ export function worktreesDir(
   return resolve(mainRoot, settings.folder);
 }
 
-// The dependency fields of package.json (scripts and metadata do not change what is installed).
-function dependencyShape(path: string): string {
-  const manifest = JSON.parse(readFileSync(path, 'utf8')) as Record<
-    string,
-    unknown
-  >;
-  return JSON.stringify(
-    DEPENDENCY_KEYS.map((key) => [key, manifest[key] ?? null]),
-  );
-}
-
-// The first file whose dependencies differ from main's, or undefined. A linked worktree shares
-// main's packages, so they must match main's; otherwise the task needs its own install.
-export function lockfileMismatch(
-  mainRoot: string,
-  worktreeRoot: string,
-  settings: WorktreeSettings = DEFAULT_SETTINGS,
-): string | undefined {
-  if (
-    dependencyShape(join(mainRoot, 'package.json')) !==
-    dependencyShape(join(worktreeRoot, 'package.json'))
-  ) {
-    return 'package.json';
-  }
-  const lockfile = LOCKFILE[settings.packageManager];
-  const lockInMain = readFileSync(join(mainRoot, lockfile), 'utf8');
-  const lockInWorktree = readFileSync(join(worktreeRoot, lockfile), 'utf8');
-  return lockInMain === lockInWorktree ? undefined : lockfile;
-}
-
 // True when internal/ is a separate repo cloned into the main checkout: git-ignored there. A tracked internal/ is
-// checked out in every worktree like any other folder, so it needs no link.
+// checked out in every worktree like any other folder.
 export function internalIsSeparate(mainRoot: string): boolean {
   return git(mainRoot, ['check-ignore', '-q', 'internal']).status === 0;
 }
 
+// The steps of setUp that a test replaces, so it installs no real packages. The defaults are the real ones.
+export interface SetUpSteps {
+  readonly install: (dir: string, command: string) => void;
+  readonly unlink: (path: string) => void;
+}
+
+function runInstall(dir: string, command: string): void {
+  const install = spawnSync(command, {
+    cwd: dir,
+    stdio: 'inherit',
+    shell: true,
+  });
+  if (install.status !== 0) throw new Error(`${command} failed in ${dir}`);
+}
+
+// Gives the worktree its own packages. A link left by an older worktree (node_modules or internal pointing
+// into the main checkout) is unlinked first, as a link and without following it, because a clean
+// install deletes node_modules and must never reach the main checkout through one. Nothing is installed until none is
+// left. What remains of that older node_modules is deleted too: pnpm would stop to ask about a folder it did not make.
 function setUp(
-  mainRoot: string,
   dir: string,
-  ownInstall: boolean,
   settings: WorktreeSettings,
+  steps: Partial<SetUpSteps>,
 ): void {
-  if (internalIsSeparate(mainRoot) && linkInternal(mainRoot, dir))
-    console.log(`linked internal/ into ${dir}`);
-  if (ownInstall) {
-    const command = CLEAN_INSTALL[settings.packageManager];
-    const install = spawnSync(command, {
-      cwd: dir,
-      stdio: 'inherit',
-      shell: true,
-    });
-    if (install.status !== 0) throw new Error(`${command} failed in ${dir}`);
-    return;
-  }
-  const mismatch = lockfileMismatch(mainRoot, dir, settings);
-  if (mismatch !== undefined) {
-    throw new Error(
-      `${mismatch} differs from main's. Merge main into the branch first, or use --own-install.`,
-    );
-  }
-  const summary = linkModules(mainRoot, dir);
-  // Workspace packages can have their own node_modules (always with pnpm, sometimes with npm).
-  const extra = linkWorkspaces(mainRoot, dir);
-  summary.linked += extra.linked;
-  summary.copied += extra.copied;
-  console.log(
-    `linked ${summary.linked} packages, copied ${summary.copied} files into ${dir}`,
+  const { install = runInstall, unlink = unlinkLink } = steps;
+  const unlinked = unlinkOutsideLinks(
+    dir,
+    unlink,
+    'install',
+    'nothing was installed',
   );
+  if (unlinked > 0) {
+    console.log(`unlinked ${unlinked} links that pointed outside ${dir}`);
+    for (const folder of ['', ...workspaceDirs(dir)])
+      deleteTree(join(dir, folder, 'node_modules'));
+  }
+  install(dir, CLEAN_INSTALL[settings.packageManager]);
 }
 
 export function newWorktree(
   mainRoot: string,
   id: string,
   slug: string,
-  ownInstall: boolean,
   settings: WorktreeSettings = DEFAULT_SETTINGS,
+  steps: Partial<SetUpSteps> = {},
 ): string {
   if (!new RegExp(settings.taskId).test(id))
     throw new Error(`task id "${id}" must match ${settings.taskId}`);
@@ -197,86 +149,154 @@ export function newWorktree(
     settings.defaultBranch,
   ]);
   try {
-    setUp(mainRoot, dir, ownInstall, settings);
+    setUp(dir, settings, steps);
   } catch (error) {
     throw new Error(
       `worktree ${dir} is created on ${branch}, but setup failed: ${(error as Error).message}. ` +
-        'Fix it and run `link`, or `remove` the worktree.',
+        'Fix it and run `install`, or `remove` the worktree.',
     );
   }
   return dir;
 }
 
-// True when both paths are the same folder on disk (links and short names resolved). A missing path is never the same.
-function isSameFolder(a: string, b: string): boolean {
+// True when dir is the main checkout, compared by realpath so a junction or another spelling is caught too.
+function isMainCheckout(mainRoot: string, dir: string): boolean {
   return (
-    existsSync(a) &&
-    existsSync(b) &&
-    realpathSync.native(a) === realpathSync.native(b)
+    existsSync(dir) &&
+    realpathSync.native(dir) === realpathSync.native(mainRoot)
   );
 }
 
-// `replace` first removes the folder's own node_modules, for a worktree whose install pruned the links.
-// A node_modules without the marker is refused (removeLinkedModules). The main checkout is refused outright:
-// with `replace` it would delete its own packages.
-export function linkWorktree(
+interface ListedWorktree {
+  readonly path: string;
+  readonly locked: boolean;
+}
+
+// The folders git lists as worktrees of the repo, main included, as real paths, and whether git reports each locked.
+function listedWorktrees(mainRoot: string): ListedWorktree[] {
+  const listed: ListedWorktree[] = [];
+  for (const block of gitText(mainRoot, [
+    'worktree',
+    'list',
+    '--porcelain',
+  ]).split(/\r?\n\r?\n/)) {
+    const lines = block.split(/\r?\n/);
+    const head = lines.find((line) => line.startsWith('worktree '));
+    if (head === undefined) continue;
+    const path = head.slice('worktree '.length);
+    if (!existsSync(path)) continue;
+    listed.push({
+      path: realpathSync.native(path),
+      locked: lines.some(
+        (line) => line === 'locked' || line.startsWith('locked '),
+      ),
+    });
+  }
+  return listed;
+}
+
+// True when the worktree's index holds a submodule (a gitlink, mode 160000), which git worktree remove refuses.
+function holdsSubmodule(worktree: string): boolean {
+  return gitText(worktree, ['ls-files', '--stage'])
+    .split('\n')
+    .some((line) => line.startsWith('160000 '));
+}
+
+// The merge or rebase still in progress in the worktree, or undefined. Its state lives in the worktree's own git
+// folder, so deleting the folder loses it. git itself removes a clean worktree that is in one of these; remove refuses.
+function operationInProgress(worktree: string): string | undefined {
+  const states: readonly (readonly [string, string])[] = [
+    ['MERGE_HEAD', 'a merge'],
+    ['rebase-merge', 'a rebase'],
+    ['rebase-apply', 'a rebase'],
+  ];
+  for (const [gitPath, label] of states) {
+    const path = resolve(
+      worktree,
+      gitText(worktree, ['rev-parse', '--git-path', gitPath]),
+    );
+    if (existsSync(path)) return label;
+  }
+  return undefined;
+}
+
+// Installs the packages of an existing worktree of this repository (see setUp).
+export function installWorktree(
   mainRoot: string,
   dir: string,
-  replace: boolean,
   settings: WorktreeSettings = DEFAULT_SETTINGS,
+  steps: Partial<SetUpSteps> = {},
 ): void {
-  const abs = resolve(dir);
-  if (isSameFolder(mainRoot, abs))
+  const abs = existsSync(dir) ? realpathSync.native(dir) : resolve(dir);
+  if (isMainCheckout(mainRoot, abs)) {
     throw new Error(
-      `${abs} is the main checkout; link only works in a worktree`,
+      `${abs} is the main checkout; worktree.ts never removes it or installs in it`,
     );
-  if (replace) removeLinkedModules(abs);
-  setUp(mainRoot, abs, false, settings);
-}
-
-// `link` works on the folder it is given. There is no default folder, so a link never lands in the folder
-// the command happens to run from.
-export function linkFolder(args: readonly string[]): string {
-  if (args[0] === undefined) throw new Error('usage: link <dir> [--replace]');
-  return args[0];
-}
-
-// The folders git lists as worktrees of this checkout, the main checkout included, as real paths.
-function listedWorktrees(mainRoot: string): string[] {
-  return gitText(mainRoot, ['worktree', 'list', '--porcelain'])
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith('worktree '))
-    .map((line) => line.slice('worktree '.length))
-    .filter((path) => existsSync(path))
-    .map((path) => realpathSync.native(path));
-}
-
-// `remove` deletes a folder, so it refuses anything else: the main checkout, a folder git does not list
-// as a worktree of this checkout (another project, a plain folder), and a path that does not exist.
-function assertLinkedWorktree(mainRoot: string, abs: string): void {
-  if (!existsSync(abs)) throw new Error(`${abs} does not exist`);
-  if (isSameFolder(mainRoot, abs))
-    throw new Error(`${abs} is the main checkout; remove never deletes it`);
-  if (!listedWorktrees(mainRoot).includes(realpathSync.native(abs)))
-    throw new Error(
-      `${abs} is not a linked worktree of this checkout; remove refuses to delete it`,
-    );
+  }
+  if (!listedWorktrees(mainRoot).some((worktree) => worktree.path === abs)) {
+    throw new Error(`${abs} is not a worktree of this repository`);
+  }
+  setUp(abs, settings, steps);
 }
 
 // The steps of removeWorktree that a test replaces to simulate a failure. The defaults are the real ones.
 export interface RemoveSteps {
-  readonly unlink: Unlink;
+  readonly unlink: (path: string) => void;
   readonly deleteFolder: (path: string) => void;
 }
 
 function deleteTree(path: string): void {
-  rmSync(path, { recursive: true });
+  // Windows can report a folder as not empty while its files are still being released, so the deletion is retried.
+  rmSync(path, {
+    recursive: true,
+    force: true,
+    maxRetries: 5,
+    retryDelay: 200,
+  });
 }
 
-// Unlinks every link in the worktree, then deletes the folder with rmSync and prunes git's record.
-// git worktree remove would delete through a link it met, so it is not used: the folder is deleted here,
-// and only after a walk that does not follow links finds none left. An own install (no marker) is not
-// unlinked, since the script made none of its links; the scan decides for it.
+// Every link under dir that does not resolve to a place inside it. A link whose target is gone counts too.
+function outsideLinks(dir: string): string[] {
+  return findLinks(dir).filter((link) => !linkPointsInside(link, dir));
+}
+
+// Unlinks one link, or stops the work with a message that names it and says what is left (state). The link
+// is never followed. command is the one to run again after the link is removed by hand.
+function unlinkOrStop(
+  link: string,
+  unlink: (path: string) => void,
+  command: string,
+  state: string,
+): void {
+  try {
+    unlink(link);
+  } catch (error) {
+    throw new Error(
+      `${link} is a link that could not be unlinked (${(error as Error).message}); ${state}. Remove it by hand, then run ${command} again`,
+    );
+  }
+}
+
+// Unlinks every link under dir that points outside it, at any depth (a build tool can leave some
+// in its output folder), without following it. The folder is scanned again and the work stops unless no such link is left,
+// so nothing that follows is done while a link into the main checkout exists. Returns how many were unlinked.
+function unlinkOutsideLinks(
+  dir: string,
+  unlink: (path: string) => void,
+  command: string,
+  state: string,
+): number {
+  const outside = outsideLinks(dir);
+  for (const link of outside) unlinkOrStop(link, unlink, command, state);
+  const left = outsideLinks(dir);
+  if (left.length > 0) {
+    throw new Error(
+      `${left[0]} is still a link that points outside the worktree after it was unlinked; ${state}. Remove it by hand, then run ${command} again`,
+    );
+  }
+  return outside.length;
+}
+
 export function removeWorktree(
   mainRoot: string,
   dir: string,
@@ -284,8 +304,36 @@ export function removeWorktree(
   steps: Partial<RemoveSteps> = {},
 ): void {
   const { unlink = unlinkLink, deleteFolder = deleteTree } = steps;
-  const abs = resolve(dir);
-  assertLinkedWorktree(mainRoot, abs);
+  const abs = existsSync(dir) ? realpathSync.native(dir) : resolve(dir);
+  if (isMainCheckout(mainRoot, abs)) {
+    throw new Error(
+      `${abs} is the main checkout; worktree.ts never removes it or installs in it`,
+    );
+  }
+  const listed = listedWorktrees(mainRoot).find(
+    (worktree) => worktree.path === abs,
+  );
+  if (listed === undefined) {
+    throw new Error(`${abs} is not a worktree of this repository`);
+  }
+  // git refuses a locked worktree unless it is locked twice and forced. remove refuses it even with --force.
+  if (listed.locked) {
+    throw new Error(
+      `${abs} is locked; run git worktree unlock ${abs} first. remove refuses a locked worktree, even with --force`,
+    );
+  }
+  // Not looked up with --force: a deletion that stopped partway can have taken the .git file git needs to answer.
+  const operation = force ? undefined : operationInProgress(abs);
+  if (operation !== undefined) {
+    throw new Error(
+      `${abs} has ${operation} in progress; finish or abort it, or pass --force`,
+    );
+  }
+  if (!force && holdsSubmodule(abs)) {
+    throw new Error(
+      `${abs} contains a submodule, which git worktree remove also refuses; pass --force to remove it`,
+    );
+  }
   if (!force && internalIsSeparate(mainRoot) && hasRealInternal(abs)) {
     throw new Error(
       `${join(abs, 'internal')} is a real folder, not a link, and removing the worktree would delete it; move its files out, or pass --force`,
@@ -296,35 +344,23 @@ export function removeWorktree(
       `${abs} has changes; commit or stash them, or pass --force`,
     );
   }
-  removeInternalLink(abs);
-  // Workspace folders first, then the root. Links are removed as links; a real folder is walked, never followed.
-  let removed = 0;
-  const folders = [...workspaceDirs(mainRoot).map((w) => join(abs, w)), abs];
-  for (const folder of folders)
-    if (!isOwnInstall(folder)) removed += removeLinkedModules(folder, unlink);
-  console.log(`unlinked ${removed} entries from ${join(abs, 'node_modules')}`);
-  const left = findLinks(abs);
-  if (left.length > 0)
-    throw new Error(
-      `links remain in ${abs}, so the folder is not deleted: ${left.join(', ')}. Remove them by hand, then run remove again.`,
-    );
+  const unlinked = unlinkOutsideLinks(
+    abs,
+    unlink,
+    'remove',
+    'nothing was deleted',
+  );
+  console.log(`unlinked ${unlinked} links that pointed outside the worktree`);
+  // The install's own links (workspace packages, pnpm's store) point into the worktree: they are removed as links too.
+  for (const link of findLinks(abs))
+    unlinkOrStop(link, unlink, 'remove', 'the folder was not deleted');
+  // The folder goes before git sees it: git worktree remove would follow a link left in it.
   deleteFolder(abs);
   gitText(mainRoot, ['worktree', 'prune']);
 }
 
-// Exit code for the root preinstall: 1 when the folder is a linked worktree.
-export function guardLinked(dir: string): number {
-  if (!existsSync(join(dir, 'node_modules', MARKER))) return 0;
-  console.error(
-    'This worktree shares node_modules with main (linked by `npm run worktree`). An install here ' +
-      'removes the shared links and reinstalls this worktree alone. For a task that changes dependencies, ' +
-      'use `new --own-install`. To go back to the shared packages, run `link --replace`.',
-  );
-  return 1;
-}
-
 // The main checkout, found through git's common folder, so the commands work from a linked worktree too.
-function mainCheckout(cwd: string): string {
+export function mainCheckout(cwd: string): string {
   const commonDir = gitText(cwd, [
     'rev-parse',
     '--path-format=absolute',
@@ -336,11 +372,10 @@ function mainCheckout(cwd: string): string {
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const force = rest.includes('--force');
-  const ownInstall = rest.includes('--own-install');
-  const replace = rest.includes('--replace');
   const args = rest.filter((arg) => !arg.startsWith('--'));
   try {
-    if (command === 'guard') return guardLinked(process.cwd());
+    // Nothing to guard since every worktree has its own packages. Exits before the config is read.
+    if (command === 'guard') return 0;
     const project = await loadProjectConfig();
     const settings: WorktreeSettings = {
       ...project.worktrees,
@@ -351,25 +386,16 @@ async function main(argv: string[]): Promise<number> {
       case 'new': {
         const [id, slug] = args;
         if (id === undefined || slug === undefined)
-          throw new Error('usage: new <id> <slug> [--own-install]');
+          throw new Error('usage: new <id> <slug>');
         console.log(
-          `created ${newWorktree(
-            mainCheckout(process.cwd()),
-            id,
-            slug,
-            ownInstall,
-            settings,
-          )}`,
+          `created ${newWorktree(mainCheckout(process.cwd()), id, slug, settings)}`,
         );
         return 0;
       }
+      case 'install':
       case 'link':
-        linkWorktree(
-          mainCheckout(process.cwd()),
-          linkFolder(args),
-          replace,
-          settings,
-        );
+        if (args[0] === undefined) throw new Error('usage: install <dir>');
+        installWorktree(mainCheckout(process.cwd()), args[0], settings);
         return 0;
       case 'remove': {
         if (args[0] === undefined)
@@ -378,7 +404,7 @@ async function main(argv: string[]): Promise<number> {
         return 0;
       }
       default:
-        throw new Error('usage: worktree.ts new | link | remove | guard');
+        throw new Error('usage: worktree.ts new | install | remove');
     }
   } catch (error) {
     console.error((error as Error).message);

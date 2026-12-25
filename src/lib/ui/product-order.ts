@@ -11,6 +11,8 @@
  * the past orders only when a link opens WhatsApp; the cart is left as it is. Its message is a cart
  * order's, with a reference and the shipping line.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
+ * The site's CMS patches the page in place and then dispatches `cms:updated` on the document: the box reads
+ * its product again and draws it, with the same flavor and quantity.
  */
 
 import { track } from '../analytics';
@@ -54,17 +56,16 @@ export function initProductOrder(
   report: typeof track = track,
   readCart: () => readonly CartLine[] = () => cartLines.get(),
 ): void {
-  const product = readJson<OrderProduct>(root.dataset.product);
-  if (!product || !Array.isArray(product.variants)) return;
+  const readProduct = (): OrderProduct | undefined => {
+    const read = readJson<OrderProduct>(root.dataset.product);
+    return read && Array.isArray(read.variants) ? read : undefined;
+  };
+  const drawn = readProduct();
+  if (!drawn) return;
+  let product: OrderProduct = drawn;
   const start = defaultVariant(product.variants);
   if (!start) return;
 
-  // A Map, not an object: a variant id from the page is looked up as data, never as a property name.
-  const variants = new Map(product.variants.map((v) => [v.id, v]));
-  const chips = [
-    ...root.querySelectorAll<HTMLButtonElement>('[data-variant-id]'),
-  ];
-  const current = root.querySelector<HTMLElement>('[data-variant-current]');
   const price = root.querySelector<HTMLElement>('[data-product-price]');
   const [minus, plus] = root.querySelectorAll<HTMLButtonElement>(
     '[data-quantity] button',
@@ -92,8 +93,8 @@ export function initProductOrder(
 
   const currentLine = () => productCartLine(product, selected, quantity);
 
-  // One order for each flavor and quantity while the page lasts: the link holds its reference before it
-  // is followed, and following it again saves the same order, not a copy.
+  // One order for each flavor and quantity while the product stays the same: the link holds its reference
+  // before it is followed, and following it again saves the same order, not a copy.
   const orders = new Map<string, ReturnType<typeof newWhatsAppOrder>>();
   const currentOrder = () => {
     const key = JSON.stringify([selected.id, quantity]);
@@ -112,14 +113,30 @@ export function initProductOrder(
     saveOrder(lines, currentOrder().ref);
   };
 
+  const inCart = (): boolean =>
+    readCart().some((line) => line.variantId === selected.id);
+
+  /** The parts of the question that follow the flavor and quantity. */
+  const renderAsk = (): void => {
+    if (askAddLabel) {
+      askAddLabel.textContent =
+        (inCart() ? askAddLabel.dataset.view : askAddLabel.dataset.add) ?? '';
+    }
+    if (askLink) askLink.href = currentOrder().url;
+  };
+
   const render = (): void => {
     const line = currentLine();
-    for (const chip of chips) {
+    // Looked up on each draw: a CMS edit can add or remove flavors.
+    for (const chip of root.querySelectorAll<HTMLElement>(
+      '[data-variant-id]',
+    )) {
       chip.setAttribute(
         'aria-pressed',
         String(chip.dataset.variantId === selected.id),
       );
     }
+    const current = root.querySelector<HTMLElement>('[data-variant-current]');
     if (current) current.textContent = selected.title;
     if (price)
       price.textContent = formatMoney(
@@ -137,33 +154,29 @@ export function initProductOrder(
       });
       addTarget?.toggleAttribute('data-bar-counted', quantity > 1);
     }
+    renderAsk();
   };
-
-  const inCart = (): boolean =>
-    readCart().some((line) => line.variantId === selected.id);
 
   const openAsk = (dialog: HTMLDialogElement, count: number): void => {
     const template =
       count === 1 ? dialog.dataset.titleOne : dialog.dataset.titleMany;
     if (askTitle) askTitle.textContent = fill(template ?? '', { count });
-    const listed = inCart();
-    if (askAddLabel) {
-      askAddLabel.textContent =
-        (listed ? askAddLabel.dataset.view : askAddLabel.dataset.add) ?? '';
-    }
-    if (askLink) askLink.href = currentOrder().url;
+    // The cart may have changed since the last draw.
+    renderAsk();
     measureScrollbar();
     dialog.showModal();
   };
 
-  for (const chip of chips) {
-    chip.addEventListener('click', () => {
-      const next = variants.get(chip.dataset.variantId ?? '');
-      if (!next?.available) return;
-      selected = next;
-      render();
-    });
-  }
+  // One listener on the box, so that a flavor button added later works too.
+  root.addEventListener('click', (event) => {
+    const chip = (event.target as Element).closest<HTMLElement>(
+      '[data-variant-id]',
+    );
+    const next = product.variants.find((v) => v.id === chip?.dataset.variantId);
+    if (!next?.available) return;
+    selected = next;
+    render();
+  });
   minus?.addEventListener('click', () => {
     quantity = clampQuantity(quantity - 1);
     render();
@@ -220,6 +233,19 @@ export function initProductOrder(
     // The page kept for Back must not come back with the panel open.
     window.addEventListener('pagehide', () => ask.close());
   }
+
+  document.addEventListener('cms:updated', () => {
+    const next = readProduct();
+    if (!next) return;
+    const kept = next.variants.find((v) => v.id === selected.id);
+    const choice = kept?.available ? kept : defaultVariant(next.variants);
+    if (!choice) return;
+    product = next;
+    selected = choice;
+    // A saved order holds the old price and title.
+    orders.clear();
+    render();
+  });
 
   initBuyBar(root);
   render();

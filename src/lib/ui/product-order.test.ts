@@ -401,6 +401,89 @@ describe('initProductOrder', () => {
   });
 });
 
+describe('initProductOrder: a CMS update of the page', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  /** Changes the page's data as a patch would, then announces it. */
+  const update = (root: HTMLElement, variants: OrderProduct['variants']) => {
+    root.dataset.product = JSON.stringify({ ...PRODUCT, variants });
+    document.dispatchEvent(new Event('cms:updated'));
+  };
+
+  const [choc, vain, oreo] = PRODUCT.variants as [
+    OrderProduct['variants'][number],
+    OrderProduct['variants'][number],
+    OrderProduct['variants'][number],
+  ];
+  const dearer = { ...vain, price: { amount: 41, currency: 'USD' } };
+
+  it('stays on the chosen flavor and quantity with the new price everywhere', () => {
+    const root = mountOrderBox();
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<dialog data-order-ask><div data-ask-order><a href="https://wa.me/593986424406">Pedir solo</a></div></dialog>',
+    );
+    const report = vi.fn();
+    initProductOrder(root, WHATSAPP, report, () => []);
+    el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+    el<HTMLButtonElement>(root, '[data-quantity] button:last-of-type').click();
+
+    update(root, [choc, dearer, oreo]);
+
+    expect(el(root, '[data-variant-current]').textContent).toBe('Vainilla');
+    expect(el(root, '[data-product-price]').textContent).toBe('$41.00');
+    expect(el(root, '[data-quantity] output').textContent).toBe('2');
+    const message =
+      'Hola\nPedido: REF\n- 2 × Whey Protein (Vainilla) — $82.00 · BFP-PRO-001-VAIN\nEnvío gratis\nTotal: $82.00\nGracias';
+    expect(messageOf(root)).toBe(message);
+    const askLink = el<HTMLAnchorElement>(root, '[data-ask-order] a');
+    expect(askLink.href).toBe(greenLink(root).href);
+    expect(cartLineOf(root)).toMatchObject({
+      price: dearer.price,
+      quantity: 2,
+    });
+    greenLink(root).click();
+    expect(lastOrders.get()[0]?.lines[0]?.price).toEqual(dearer.price);
+    // The page view of the start and this order: the update counts nothing.
+    expect(report.mock.calls.map(([name]) => name)).toEqual([
+      'view_item',
+      'order_sent',
+    ]);
+  });
+
+  it.each([
+    ['gone', [choc, oreo]],
+    ['sold out', [choc, { ...vain, available: false }, oreo]],
+  ])(
+    'takes the first flavor on sale when the chosen one is %s',
+    (_, variants) => {
+      const root = mountOrderBox();
+      initProductOrder(root, WHATSAPP);
+      el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+      update(root, variants);
+      expect(el(root, '[data-variant-current]').textContent).toBe('Chocolate');
+      expect(el(root, '[data-product-price]').textContent).toBe('$45.00');
+    },
+  );
+
+  it('wires a flavor button added by the update', () => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP);
+    el(root, 'fieldset').insertAdjacentHTML(
+      'beforeend',
+      '<button type="button" data-variant-id="v-new">Fresa</button>',
+    );
+    update(root, [
+      ...PRODUCT.variants,
+      { ...vain, id: 'v-new', title: 'Fresa' },
+    ]);
+    el<HTMLButtonElement>(root, '[data-variant-id="v-new"]').click();
+    expect(el(root, '[data-variant-current]').textContent).toBe('Fresa');
+  });
+});
+
 describe('initProductOrder: the question before ordering one product', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
