@@ -16,7 +16,7 @@ export const aboutSchema = (
   image: ImageFactory,
   language: Language = DEFAULT_LANGUAGE,
 ) => {
-  const { t, text, link, meta, picture } = sharedFields(language);
+  const { t, string, text, link, meta, picture } = sharedFields(language);
   return z.object({
     meta,
     story: t(
@@ -32,7 +32,7 @@ export const aboutSchema = (
           ],
           en: 'Main heading. A phrase in single asterisks is shown in the accent color.',
         }),
-        paragraphs: t(z.array(z.string()).min(1).max(3), {
+        paragraphs: t(z.array(string()).min(1).max(3), {
           es: [
             'Párrafos',
             'De uno a tres párrafos bajo el título. El primero se ve más grande.',

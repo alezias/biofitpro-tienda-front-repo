@@ -235,6 +235,7 @@ const categories = (await commerce.listCollections())
     noticeLines,
     popBadge,
     renderCart,
+    showProductInPage,
   } from '../../lib/ui/cart-view';
   import { createDrawer } from '../../lib/ui/drawer';
 
@@ -355,6 +356,11 @@ const categories = (await commerce.listCollections())
   });
 
   byId(document, 'cart-lines').addEventListener('click', (event) => {
+    // On the product's own page the link only closes the cart and picks the variant.
+    if (showProductInPage(event, cartLines.get())) {
+      drawer.close();
+      return;
+    }
     const change = lineChange(event.target as HTMLElement, cartLines.get());
     if (!change) return;
     if (change.quantity > 0) {

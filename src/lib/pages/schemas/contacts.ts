@@ -5,6 +5,7 @@ import {
   type FieldText,
   type Language,
 } from '../../content-text';
+import { STORE_TOKENS } from '../../content-tokens';
 import { sharedFields } from '../shared';
 
 export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
@@ -57,13 +58,16 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
           z.object({
             label: cardLabel('WhatsApp'),
             helper: cardHelper('WhatsApp'),
-            prefill: text({
-              es: [
-                'WhatsApp: mensaje inicial',
-                'Texto con el que se abre WhatsApp al tocar la tarjeta. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-              ],
-              en: 'Text the WhatsApp link opens with. Placeholder: {store}, the store name.',
-            }),
+            prefill: text(
+              {
+                es: [
+                  'WhatsApp: mensaje inicial',
+                  'Texto con el que se abre WhatsApp al tocar la tarjeta. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+                ],
+                en: 'Text the WhatsApp link opens with. Placeholder: {store}, the store name.',
+              },
+              STORE_TOKENS,
+            ),
           }),
           {
             es: [
@@ -206,13 +210,16 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
           ],
           en: 'Title of the map frame, read by screen readers.',
         }),
-        fallback: text({
-          es: [
-            'Mapa: texto de espera',
-            'Texto del recuadro tras el mapa, que se ve mientras carga o si está bloqueado. Puedes usar {city} (la ciudad de la tienda) y debe quedar tal cual.',
-          ],
-          en: 'Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: {city}, the store city.',
-        }),
+        fallback: text(
+          {
+            es: [
+              'Mapa: texto de espera',
+              'Texto del recuadro tras el mapa, que se ve mientras carga o si está bloqueado. Puedes usar {city} (la ciudad de la tienda) y debe quedar tal cual.',
+            ],
+            en: 'Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: {city}, the store city.',
+          },
+          STORE_TOKENS,
+        ),
         directions: text({
           es: [
             'Mapa: botón de cómo llegar',

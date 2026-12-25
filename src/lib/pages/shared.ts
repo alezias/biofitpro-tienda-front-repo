@@ -6,6 +6,7 @@
  */
 import { z } from 'astro/zod';
 import { type FieldText, type Language, labeler } from '../content-text';
+import { checkTokens, STORE_TOKENS, tokenHelp } from '../content-tokens';
 
 /** An image field: the image's path (or Astro's image metadata) in the site, a string in tests. */
 type ImageField = z.ZodType<{ src: string } | string>;
@@ -17,8 +18,13 @@ export type ImageFactory = () => ImageField;
 export function sharedFields(language: Language) {
   const t = labeler(language);
 
-  /** A text field with its label and help. */
-  const text = (field: FieldText) => t(z.string(), field);
+  /** A string that refuses every placeholder but the ones given. */
+  const string = (tokens: readonly string[] = []) =>
+    checkTokens(z.string(), tokens, language);
+
+  /** A text field with its label and help, and the placeholders the page fills in it. */
+  const text = (field: FieldText, tokens: readonly string[] = []) =>
+    t(string(tokens), tokenHelp(field, tokens));
 
   const link = (field: FieldText) =>
     t(
@@ -43,20 +49,26 @@ export function sharedFields(language: Language) {
 
   const meta = t(
     z.object({
-      title: text({
-        es: [
-          'Título SEO',
-          'Nombre de la página en la pestaña del navegador y en los resultados de búsqueda, por ejemplo "Nosotros". El sitio agrega al final el separador y el nombre de la tienda. Vacío: se usa el título de la página de inicio.',
-        ],
-        en: 'Page name in the browser tab and search results, e.g. "About". The site adds the separator and the store name. Empty: the home page title.',
-      }).optional(),
-      description: text({
-        es: [
-          'Descripción SEO',
-          'Texto de los resultados de búsqueda y de la vista previa al compartir el enlace. Vacío: se usa el del sitio. Puedes usar {store} (el nombre de la tienda) y {city} (la ciudad de la tienda) y deben quedar tal cual.',
-        ],
-        en: 'Search-result and link-preview text. Empty: the site default. Placeholders: {store}, the store name, and {city}, the store city.',
-      }).optional(),
+      title: text(
+        {
+          es: [
+            'Título SEO',
+            'Nombre de la página en la pestaña del navegador y en los resultados de búsqueda, por ejemplo "Nosotros". El sitio agrega al final el separador y el nombre de la tienda. Vacío: se usa el título de la página de inicio.',
+          ],
+          en: 'Page name in the browser tab and search results, e.g. "About". The site adds the separator and the store name. Empty: the home page title.',
+        },
+        STORE_TOKENS,
+      ).optional(),
+      description: text(
+        {
+          es: [
+            'Descripción SEO',
+            'Texto de los resultados de búsqueda y de la vista previa al compartir el enlace. Vacío: se usa el del sitio. Puedes usar {store} (el nombre de la tienda) y {city} (la ciudad de la tienda) y deben quedar tal cual.',
+          ],
+          en: 'Search-result and link-preview text. Empty: the site default. Placeholders: {store}, the store name, and {city}, the store city.',
+        },
+        STORE_TOKENS,
+      ).optional(),
     }),
     {
       es: [
@@ -75,7 +87,7 @@ export function sharedFields(language: Language) {
           es: ['Imagen', 'El archivo de imagen, de la carpeta src/assets/.'],
           en: 'An image file under src/assets/.',
         }),
-        alt: t(z.string().default(''), {
+        alt: t(string().default(''), {
           es: [
             'Texto alternativo',
             'Describe la imagen para quien usa un lector de pantalla.',
@@ -86,7 +98,7 @@ export function sharedFields(language: Language) {
       field,
     );
 
-  return { t, text, link, meta, picture };
+  return { t, string, text, link, meta, picture };
 }
 
 type Described = {

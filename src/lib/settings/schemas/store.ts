@@ -9,7 +9,8 @@ import { fieldKit } from '../shared';
 import { phoneSchema } from './whatsapp';
 
 export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, kind, text, httpsUrl, optionalHttpsUrl } = fieldKit(language);
+  const { t, kind, string, text, httpsUrl, optionalHttpsUrl } =
+    fieldKit(language);
   const social = (network: string, field: FieldText) =>
     t(
       z.object({
@@ -40,7 +41,7 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map link change together.',
     }),
-    locality: t(z.string().optional(), {
+    locality: t(string().optional(), {
       es: [
         'Localidad para buscadores',
         'Solo la ciudad, sin país (por ejemplo, Quito), para el dato estructurado que leen Google y los mapas. Opcional: vacío, se usa la línea de ciudad. No cambia lo que se ve en el sitio. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',

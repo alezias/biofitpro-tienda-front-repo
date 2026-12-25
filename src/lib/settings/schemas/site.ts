@@ -1,6 +1,7 @@
 /** The `site` settings group: src/content/settings/site.yaml. */
 import { z } from 'astro/zod';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
 
 export const siteSchema = (language: Language = DEFAULT_LANGUAGE) => {
@@ -21,27 +22,36 @@ export const siteSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Goes between the page name and the store name in the browser tab: "About — BioFitPro".',
     }),
-    defaultTitle: text({
-      es: [
-        'Título de la página de inicio',
-        'Título de la pestaña del navegador de la página de inicio y de las páginas que no definen uno. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-      ],
-      en: 'Browser-tab title of the home page and of pages that set none. Placeholder: {store}.',
-    }),
-    defaultDescription: text({
-      es: [
-        'Descripción por defecto',
-        'Texto de búsqueda y de vista previa al compartir, para las páginas que no definen uno. Conserva {city}: el sitio lo reemplaza por la ciudad de la tienda.',
-      ],
-      en: 'Search and share text of pages that set none. Placeholder: {city}, the store city.',
-    }),
-    shareImageAlt: text({
-      es: [
-        'Texto alternativo de la imagen para compartir',
-        'Describe la imagen que se usa por defecto al compartir, para lectores de pantalla y vistas previas de enlaces. Conserva {city}: el sitio lo reemplaza por la ciudad de la tienda.',
-      ],
-      en: 'Text that describes the default share image, for screen readers and link previews. Placeholder: {city}, the store city.',
-    }),
+    defaultTitle: text(
+      {
+        es: [
+          'Título de la página de inicio',
+          'Título de la pestaña del navegador de la página de inicio y de las páginas que no definen uno. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+        ],
+        en: 'Browser-tab title of the home page and of pages that set none. Placeholder: {store}.',
+      },
+      STORE_TOKENS,
+    ),
+    defaultDescription: text(
+      {
+        es: [
+          'Descripción por defecto',
+          'Texto de búsqueda y de vista previa al compartir, para las páginas que no definen uno. Conserva {city}: el sitio lo reemplaza por la ciudad de la tienda.',
+        ],
+        en: 'Search and share text of pages that set none. Placeholder: {city}, the store city.',
+      },
+      STORE_TOKENS,
+    ),
+    shareImageAlt: text(
+      {
+        es: [
+          'Texto alternativo de la imagen para compartir',
+          'Describe la imagen que se usa por defecto al compartir, para lectores de pantalla y vistas previas de enlaces. Conserva {city}: el sitio lo reemplaza por la ciudad de la tienda.',
+        ],
+        en: 'Text that describes the default share image, for screen readers and link previews. Placeholder: {city}, the store city.',
+      },
+      STORE_TOKENS,
+    ),
     newTabHint: text({
       es: [
         'Aviso de pestaña nueva',

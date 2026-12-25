@@ -15,6 +15,9 @@ export const CONTACT_MAP_ANCHOR = 'mapa';
 /** The query parameter of the search page address that carries the search text: /buscar/?q=proteina. */
 export const SEARCH_PARAM = 'q';
 
+/** The query parameter of a product page address that names the variant it opens with: /producto/x/?sabor=id. */
+export const VARIANT_PARAM = 'sabor';
+
 const CONTACT_PATH = '/contacto/';
 const SEARCH_PATH = '/buscar/';
 
@@ -34,7 +37,13 @@ export const routes = {
   shop: () => '/tienda/',
   category: (handle: string) => `/tienda/${segment(handle)}/`,
   combos: () => `/tienda/${COMBOS_SEGMENT}/`,
-  product: (handle: string) => `/producto/${segment(handle)}/`,
+  /** A product's page. With a variant id, the page opens with that variant chosen. */
+  product: (handle: string, variantId?: string) => {
+    const path = `/producto/${segment(handle)}/`;
+    return variantId === undefined || variantId === ''
+      ? path
+      : `${path}?${VARIANT_PARAM}=${encodeURIComponent(variantId)}`;
+  },
   /**
    * The search results page. With a text, the text is encoded, so it cannot add parameters or end the
    * address; with none (or an empty one), the page alone.
