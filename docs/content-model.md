@@ -65,6 +65,15 @@ fails the schema tests when a field, at any depth and in any union branch, has n
 Then add the row to the table below. To add a message, add it to `messages` with both languages and raise it
 with `message(name, language, values)`.
 
+### `anangke.json`: the store's settings file for the CMS
+
+It sits beside `package.json` and only AnangkeCMS reads it: the built site is the same with or without it. It
+names the collections in Spanish, says which of them cannot gain or lose entries, locks `src/data/settings`
+(`sku.json`: a changed prefix makes every product code invalid and stops the build), says which document is the
+copy of each page, lists the pages the preview reloads (`/buscar/`) and hides the internal `reviewNote` of a
+product. Its `$schema` is the CMS's own; an unknown key only warns there, a wrong value stops the CMS build.
+When a collection, a page or one of the fields it names is renamed, change it here too.
+
 ---
 
 ## Catalog

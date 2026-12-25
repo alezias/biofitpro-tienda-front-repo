@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/alezias/AnangkeCMS/main/docs/anangke.schema.json",
+  "version": 1,
+  "collections": {
+    "products": {
+      "label": {
+        "one": "Producto",
+        "many": "Productos",
+        "new": "Nuevo producto"
+      },
+      "newEntryFormat": "md",
+      "body": "shown"
+    },
+    "categories": {
+      "label": {
+        "one": "Categoría",
+        "many": "Categorías",
+        "new": "Nueva categoría"
+      },
+      "newEntryFormat": "yaml",
+      "body": "hidden"
+    },
+    "pages": { "label": "Páginas", "fixed": true, "body": "hidden" },
+    "settings": { "label": "Ajustes", "fixed": true, "shared": true },
+    "data:src/data/settings": { "readOnly": true }
+  },
+  "pages": {
+    "/": "pages/home",
+    "/tienda/": "pages/collection",
+    "/tienda/combos/": "pages/collection",
+    "/buscar/": "pages/search",
+    "/nosotros/": "pages/about",
+    "/contacto/": "pages/contacts"
+  },
+  "reload": ["/buscar/"],
+  "uiHints": { "products.reviewNote": { "hidden": true } },
+  "buildTimeFields": { "data:src/data/settings/sku.json": ["*"] }
+}
