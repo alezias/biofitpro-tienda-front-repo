@@ -15,6 +15,8 @@ export const CART_TEXT_DEFAULTS = {
   undoRemoved: 'Se quitó {title}',
   undoCleared: 'Se vació el carrito',
   undoLabel: 'Deshacer',
+  priceChanged: 'Cambió el precio: {title} ahora cuesta {price}',
+  itemRemoved: 'Se quitó {title}: ya no está disponible',
 } as const;
 
 export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
@@ -93,6 +95,20 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
         'Texto del botón que devuelve al carrito lo que se acaba de quitar.',
       ],
       en: 'Label of the button that puts back what was just removed from the cart.',
+    }),
+    priceChanged: laterText('priceChanged', {
+      es: [
+        'Aviso de precio nuevo',
+        'Aviso en el carrito cuando cambió el precio de un producto guardado. Conserva {title} (el sitio lo reemplaza por el nombre del producto y su sabor) y {price} (el precio nuevo de una unidad).',
+      ],
+      en: 'Note in the cart when the price of a saved product changed. Placeholders: {title}, the product and its flavor, and {price}, the new price of one unit.',
+    }),
+    itemRemoved: laterText('itemRemoved', {
+      es: [
+        'Aviso de producto agotado',
+        'Aviso en el carrito cuando un producto guardado se agotó o ya no se vende y se quita solo. Conserva {title}: el sitio lo reemplaza por el nombre del producto y su sabor.',
+      ],
+      en: 'Note in the cart when a saved product sold out or is no longer sold and was taken out. Placeholder: {title}, the product and its flavor.',
     }),
     emptyLine1: text({
       es: [

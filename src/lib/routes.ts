@@ -51,6 +51,8 @@ export const routes = {
   faq: () => '/#preguntas',
   /** The JSON file of the product search. It is a file, so unlike the pages it has no trailing slash. */
   searchIndex: () => '/search-index.json',
+  /** The JSON file of today's prices and stock, which the cart checks its lines against. */
+  cartPrices: () => '/cart-prices.json',
 };
 
 /** Addresses below a nav link's own address that the link also covers: a product page is part of the shop. */

@@ -10,12 +10,23 @@ export const cartLines = persistentAtom<CartLine[]>('biofitpro-cart', [], {
   decode: JSON.parse,
 });
 
-export function addLine(line: CartLine) {
+/** Adds a line, merging the same variant: the quantities add up, and `keep` says whose price and names stay. */
+function mergeLine(line: CartLine, keep: 'added' | 'existing'): void {
   const lines = [...cartLines.get()];
-  const existing = lines.find((l) => l.variantId === line.variantId);
-  if (existing) existing.quantity += line.quantity;
-  else lines.push(line);
+  const at = lines.findIndex((l) => l.variantId === line.variantId);
+  const existing = lines[at];
+  if (existing) {
+    lines[at] = {
+      ...(keep === 'added' ? line : existing),
+      quantity: existing.quantity + line.quantity,
+    };
+  } else lines.push(line);
   cartLines.set(lines);
+}
+
+/** Adds a line from the page. A variant already in the cart takes the page's price and names, which are newer. */
+export function addLine(line: CartLine) {
+  mergeLine(line, 'added');
 }
 
 export function setQuantity(variantId: string, quantity: number) {
@@ -218,7 +229,8 @@ export function placeOrder(
  */
 export function restoreLastOrder(ref: string, now: number = Date.now()): void {
   const order = freshOrderByRef(ref, now);
-  if (order) for (const line of order.lines) addLine({ ...line });
+  // The saved line is the older one, so a variant already in the cart keeps its own price and names.
+  if (order) for (const line of order.lines) mergeLine({ ...line }, 'existing');
   lastOrders.set(freshOrders(now).filter((o) => o.ref !== ref));
 }
 
