@@ -159,7 +159,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
   - A **link** is `{ label, href }`.
   - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
 - **HTML fields:** fields ending in `Html` may contain HTML links.
-- **Placeholders:** a name in braces, such as `{n}` or `{title}`, is filled in by the page; keep it. Each text field takes only the placeholders the code fills in it (its schema declares them). The schema refuses any other `{...}` (`{treshold}`, `{ threshold }`) and any lone brace, with a message that names it and lists the valid ones, so a typo cannot be published. A text without its placeholder is allowed. A field that writes store values takes `{store}`, `{city}`, `{threshold}` and `{surcharge}` (the legal line also `{year}`); the names are `STORE_PLACEHOLDERS` and `WHATSAPP_TEMPLATE_PLACEHOLDERS` in `src/lib/placeholders.ts`. The help of a field that takes `{threshold}` or `{surcharge}` ends with where that value is edited.
+- **Placeholders:** a name in braces, such as `{n}` or `{title}`, is filled in by the page; keep it. Each text field takes only the placeholders the code fills in it (its schema declares them). The schema refuses any other `{...}` (`{treshold}`, `{ threshold }`) and any lone brace, with a message that names it and lists the valid ones, so a typo cannot be published. A text without its placeholder is allowed. A field that writes store values takes `{store}`, `{city}`, `{threshold}` and `{surcharge}` (the legal line also `{year}`); the names are `STORE_PLACEHOLDERS` and `WHATSAPP_TEMPLATE_PLACEHOLDERS` in `src/lib/placeholders.ts`. The help of a field that names `{threshold}` or `{surcharge}` ends with where that value is edited; a field that takes them without naming them says nothing about it.
 - **Business values:** copy names the store, the city, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{city}` (`city` in `store.yaml`, the line the site shows, such as `Quito, Ecuador`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
 
 **Shared fields** (wherever they appear):
@@ -206,7 +206,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `hero.primaryButton` | link | Main button. | Botón principal |
 | `hero.whatsappButtonLabel` | text | Text of the button that opens WhatsApp. The number comes from the settings. | Botón de WhatsApp |
 | `hero.whatsappButtonShortLabel` | text (optional) | Short text of the WhatsApp button on a phone, e.g. "Consultar". Empty: the phone shows the full text. The full text stays the name of the button for screen readers. | Botón de WhatsApp en el teléfono |
-| `hero.chips` | list of text (1 to 3) | One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. On a phone the line of badges is not shown; from md (tablets and wide screens) it is. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Etiquetas |
+| `hero.chips` | list of text (1 to 3) | One to three small badges under the buttons, e.g. the free-shipping note. The first gets a truck, the others a check. They show on tablets and computers (from `md`), not on a phone. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Etiquetas |
 | `hero.featuredProduct` | product (optional) | The product whose card sits on the picture. Empty: no card. | Producto de la tarjeta |
 | `hero.packshots` | list of product (1 to 2, optional) | Packshots of the producto variant: one or two products, in order. Required by that variant; the lifestyle variant does not show them. | Productos de portada |
 | `hero.packshots[]` | product | One packshot. The first is the large one; the second overlaps it. | Producto |
@@ -228,7 +228,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `howToOrder.steps` | list of group (3 to 5) | Three to five steps, in order, side by side on wide screens. | Pasos |
 | `howToOrder.steps[].number` | text | Number on the step, e.g. `01`. | Número |
 | `howToOrder.steps[].title` | text | Heading of the step. | Título del paso |
-| `howToOrder.steps[].text` | text | Paragraph of the step. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Texto del paso |
+| `howToOrder.steps[].text` | text | Paragraph of the step. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Texto del paso |
 | `howToOrder.button` | group | Button that starts an order. | Botón de inicio de pedido |
 | `howToOrder.button.label` | text | Text of the button; it goes to the shop. | Texto del botón |
 | `goals` | group | Goals: routes to choose from. | Tu objetivo |
@@ -251,13 +251,13 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `faq` | group | Frequently asked questions. | Preguntas frecuentes |
 | `faq.eyebrow` | text | Small line above the title. | Antetítulo |
 | `faq.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
-| `faq.lead` | text | Paragraph under the title. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Texto |
+| `faq.lead` | text | Paragraph under the title. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Texto |
 | `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
 | `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. Placeholder: `{store}`. | Mensaje de la pregunta |
 | `faq.items` | list of group (1 to 12) | One to twelve questions, in order. The first one is open. | Preguntas |
 | `faq.items[].anchor` | text | Name of the question in a link (`/#name`): lowercase letters, digits and hyphens. A link to it opens the question and scrolls to it. Each anchor is used once on the page. The footer opens the payment question as `faq-pagos` and the shipping cost question as `faq-envios`. | Ancla |
 | `faq.items[].question` | text | Question. | Pregunta |
-| `faq.items[].answer` | text | Answer. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Respuesta |
+| `faq.items[].answer` | text | The answer, which opens when the question is tapped. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Respuesta |
 | `offers` | group | Offers by WhatsApp: a button that opens the chat with the message ready. | Ofertas por WhatsApp |
 | `offers.eyebrow` | text | Small line above the title. | Antetítulo |
 | `offers.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -282,10 +282,10 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `social.tiktok.followLabel` | text | Text of the follow button. | Botón seguir |
 | `social.tiktok.fallbackLabel` | text | Link to the TikTok profile, shown when the embed is blocked. | Enlace de respaldo |
 | `social.tiktok.snapshots` | group (optional) | Screenshots of the TikTok widget, shown in the card until the live embed has loaded so the swap is hardly noticed. A width with no screenshot shows the video covers instead. The numbers in a screenshot go stale: the live embed shows the real ones. | Capturas del widget |
-| `social.tiktok.snapshots.mobile` | image (optional) | Screenshot of the TikTok widget in its narrow layout, for phones and for cards narrower than about 520 px. To change it, replace the file `src/assets/site/tiktok/widget-mobile.png` (same name, no edit here) or pick another image. | Captura estrecha |
+| `social.tiktok.snapshots.mobile` | image (optional) | Picture of the narrow TikTok card, as on a phone, shown while the live content loads. Use a screenshot of the narrow layout of the TikTok widget. With no picture, the video covers show instead. Shown below 600 px and from 768 to 1199 px. The shipped file is `src/assets/site/tiktok/widget-mobile.png`; replacing it under the same name needs no edit here. | Captura estrecha |
 | `social.tiktok.snapshots.mobile.src` | image | An image file under `src/assets/`. | Imagen |
 | `social.tiktok.snapshots.mobile.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
-| `social.tiktok.snapshots.desktop` | image (optional) | Screenshot of the TikTok widget in its wide layout, for cards 520 px wide or more (large phones in landscape, tablets, wide screens). To change it, replace the file `src/assets/site/tiktok/widget-desktop.png` (same name, no edit here) or pick another image. | Captura ancha |
+| `social.tiktok.snapshots.desktop` | image (optional) | Picture of the wide TikTok card, as on a computer, shown while the live content loads. Use a screenshot of the wide layout of the TikTok widget. With no picture, the video covers show instead. Shown from 600 to 767 px and from 1200 px. The shipped file is `src/assets/site/tiktok/widget-desktop.png`; replacing it under the same name needs no edit here. | Captura ancha |
 | `social.tiktok.snapshots.desktop.src` | image | An image file under `src/assets/`. | Imagen |
 | `social.tiktok.snapshots.desktop.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
 | `social.tiktok.covers` | list of image (0 to 6, optional) | Up to six video covers, shown in the card until the TikTok embed has loaded, for any width that has no screenshot; empty tiles take the place of any missing. | Portadas de videos |
@@ -345,7 +345,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `zoomOutLabel` | text | Accessible name of the zoom button while the photo is enlarged, e.g. "Reducir foto". | Nombre: reducir |
 | `assurance` | list of group | Assurance row under the product info: up to 4 items, in order. An empty list hides the row. | Garantías |
 | `assurance[].icon` | choice | One of `truck`, `clock`, `shield`, `check`, `phone`. | Ícono |
-| `assurance[].text` | text | Short promise. Placeholders: `{threshold}`, `{surcharge}`, `{store}`. | Texto |
+| `assurance[].text` | text | A short promise in the row under the product information. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Texto |
 | `relatedEyebrow` | text | Small label above the related products, e.g. "También te puede gustar". | Etiqueta de relacionados |
 | `relatedTitle` | text | Heading of the related products. One word between asterisks is emphasized. | Título de relacionados |
 | `relatedLinkLabel` | text | Link to the product's category, e.g. "Ver más". | Enlace de relacionados |
@@ -466,8 +466,8 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `city` | text | City line of the footer and the contact block; also what the placeholder `{city}` shows in copy. Address, city, locality and map link change together. | Ciudad |
-| `locality` | text, optional | The city alone (for example `Quito`), for the structured data that Google and maps read; empty uses `city`. Nothing on the site shows it. Address, city, locality and map link change together. | Localidad para buscadores |
-| `countryCode` | text, optional | Two-letter country code in capitals (`EC`), for the same structured data. Nothing on the site shows it. | Código de país |
+| `locality` | text, optional | The city alone (for example `Quito`), which Google and maps read as part of the store address (`addressLocality` in the structured data); empty uses `city`. Nothing on the site shows it. Address, city, locality and map link change together. | Localidad para buscadores |
+| `countryCode` | text, optional | Two-letter country code in capitals (`EC`), which Google and maps read as part of the address (the structured data) and which the web manifest adds to the store name. No page shows it. | Código de país |
 | `phone` | text | The business phone: digits only, country code first (593…, not 09…), 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
 | `address` | text | Street address, in the footer and the contact block. Address, city, locality and map link change together. | Dirección |
 | `hours` | text | Opening hours line, in the contact block of the footer and on the contact page. | Horario |

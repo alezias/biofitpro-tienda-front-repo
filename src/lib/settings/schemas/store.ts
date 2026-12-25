@@ -44,18 +44,18 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     locality: t(string().optional(), {
       es: [
         'Localidad para buscadores',
-        'Solo la ciudad, sin país (por ejemplo, Quito), para el dato estructurado que leen Google y los mapas. Opcional: vacío, se usa la línea de ciudad. No cambia lo que se ve en el sitio. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'La ciudad sola, sin país (por ejemplo, Quito), que Google y los mapas leen como parte de la dirección de la tienda. No se ve en el sitio. Opcional: vacío, se usa la línea de ciudad. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
       ],
-      en: 'The city alone, without the country, for the structured data that Google and maps read. Optional: empty uses the city line. It does not change what the site shows. Address, city, locality and map link change together.',
+      en: 'The city alone, without the country (for example, Quito), which Google and maps read as part of the store address. It is not shown on the site. Optional: empty uses the city line. Address, city, locality and map link change together.',
     }),
     countryCode: t(
       z.union([z.literal(''), z.string().regex(/^[A-Z]{2}$/)]).optional(),
       {
         es: [
           'Código de país',
-          'Código de país de dos letras en mayúsculas (EC para Ecuador), para el dato estructurado que leen Google y los mapas. Opcional. No cambia lo que se ve en el sitio.',
+          'Las dos letras del país de la tienda, en mayúsculas (EC para Ecuador). Google y los mapas las leen como parte de la dirección, y se agregan al nombre de la tienda si alguien instala el sitio como app. Opcional. No cambia lo que se ve en las páginas.',
         ],
-        en: 'Two-letter country code in capitals (EC for Ecuador), for the structured data that Google and maps read. Optional. It does not change what the site shows.',
+        en: "The two letters of the store's country, in capitals (EC for Ecuador). Google and maps read them as part of the address, and they are added to the store name when someone installs the site as an app. Optional. It does not change what the pages show.",
       },
     ),
     phone: t(phoneSchema, {
@@ -145,9 +145,9 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     mapEmbedUrl: httpsUrl({
       es: [
         'Enlace del mapa',
-        'Enlace para incrustar el mapa: el src del iframe del mapa (solo https). Dirección, ciudad, localidad y enlace del mapa cambian juntos. Si la ubicación del mapa está llena, el mapa usa esa y este enlace no se usa.',
+        'El mapa que se ve en la página de contacto cuando "Ubicación en el mapa (opcional)" está vacía. Pega un enlace de Google Maps para insertar el mapa (solo https), por ejemplo https://www.google.com/maps?q=latitud,longitud&output=embed con los números de la tienda. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
       ],
-      en: 'Map embed link: the src of the map iframe. Address, city, locality and map link change together. When the map location is set, the map uses it and this link is not used.',
+      en: 'The map shown on the contact page when "Location" is empty. Paste a Google Maps embed link (https only), for example https://www.google.com/maps?q=latitude,longitude&output=embed with the numbers of the store. Address, city, locality and map link change together.',
     }),
     reviewUrl: optionalHttpsUrl({
       es: [

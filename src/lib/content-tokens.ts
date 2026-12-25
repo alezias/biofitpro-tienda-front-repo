@@ -59,15 +59,27 @@ const EDITED_AT = [
   },
 ] as const;
 
-/** The field's help, plus where to edit the values of the placeholders it takes. */
+/** One sentence for a help that names both, in place of the two. */
+const BOTH_EDITED_AT = {
+  es: '{threshold} y {surcharge} se cambian en los ajustes de la tienda ("Envío gratis desde" y "Recargo con tarjeta (%)").',
+  en: '{threshold} and {surcharge} are edited in the store settings ("Free shipping threshold" and "Card surcharge pct").',
+} as const;
+
+/**
+ * The field's help, plus where to edit the values of the placeholders it takes and speaks of. A field
+ * that accepts a value its help never names gets nothing added about it.
+ */
 export function tokenHelp(
   field: FieldText,
   allowed: readonly string[],
 ): FieldText {
-  const taken = EDITED_AT.filter(({ token }) => allowed.includes(token));
-  if (taken.length === 0) return field;
-  const extend = (help: string, language: Language): string =>
-    [help, ...taken.map((where) => where[language])].join(' ');
+  const extend = (help: string, language: Language): string => {
+    const [first, second] = EDITED_AT.filter(
+      ({ token }) => allowed.includes(token) && help.includes(`{${token}}`),
+    );
+    if (!first) return help;
+    return `${help} ${second ? BOTH_EDITED_AT[language] : first[language]}`;
+  };
   const [title, help] = field.es;
   return {
     es: [title, extend(help, 'es')],

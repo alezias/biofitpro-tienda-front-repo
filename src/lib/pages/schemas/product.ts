@@ -266,9 +266,9 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
               {
                 es: [
                   'Texto',
-                  'Una promesa corta. Ej.: "Quito: mismo día". Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                  'Una promesa corta en la fila bajo la información del producto. Ej.: "Quito: mismo día". Puedes usar {threshold}, {surcharge} y {store}: el sitio los rellena.',
                 ],
-                en: 'A short promise, e.g. "Quito: mismo día". Placeholders: {threshold}, {surcharge}, {store}.',
+                en: 'A short promise in the row under the product information, e.g. "Quito: mismo día". You can use {threshold}, {surcharge} and {store}: the site fills them in.',
               },
               STORE_TOKENS,
             ),

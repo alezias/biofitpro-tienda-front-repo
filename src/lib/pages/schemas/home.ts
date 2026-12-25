@@ -189,9 +189,9 @@ export function homeSchema(
               {
                 es: [
                   'Etiqueta',
-                  'Una insignia pequeña bajo los botones. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                  'Una insignia pequeña bajo los botones. Puedes usar {threshold}, {surcharge} y {store}: el sitio los rellena.',
                 ],
-                en: 'One small badge under the buttons. Placeholders: {threshold}, {surcharge}, {store}.',
+                en: 'One small badge under the buttons. You can use {threshold}, {surcharge} and {store}: the site fills them in.',
               },
               STORE_TOKENS,
             ),
@@ -201,9 +201,9 @@ export function homeSchema(
         {
           es: [
             'Etiquetas',
-            'De una a tres insignias pequeñas, p. ej. el aviso de envío gratis. La primera lleva un camión; las demás, un visto. En el teléfono la línea de etiquetas no se muestra; desde md (tableta y pantallas anchas) sí.',
+            'De una a tres insignias pequeñas bajo los botones, p. ej. el aviso de envío gratis. La primera lleva un camión; las demás, un visto. Se ven en tableta y computadora; en el teléfono no.',
           ],
-          en: 'One to three small badges, e.g. the free-shipping note. The first gets a truck, the others a check. On a phone the line of badges is not shown; from md (tablets and wide screens) it is.',
+          en: 'One to three small badges under the buttons, e.g. the free-shipping note. The first gets a truck, the others a check. They show on tablets and computers, not on a phone.',
         },
       ),
       // A cleared field saved as empty text means no card; a reference to "" would name no entry.
@@ -333,9 +333,9 @@ export function homeSchema(
                     {
                       es: [
                         'Texto del paso',
-                        'Párrafo del paso. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                        'Párrafo del paso. Puedes usar {threshold}, {surcharge} y {store}: el sitio los rellena.',
                       ],
-                      en: 'Paragraph of the step. Placeholders: {threshold}, {surcharge}, {store}.',
+                      en: 'Paragraph of the step. You can use {threshold}, {surcharge} and {store}: the site fills them in.',
                     },
                     STORE_TOKENS,
                   ),
@@ -480,9 +480,9 @@ export function homeSchema(
           {
             es: [
               'Texto',
-              'Párrafo bajo el título. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+              'Párrafo bajo el título. Puedes usar {threshold}, {surcharge} y {store}: el sitio los rellena.',
             ],
-            en: 'Paragraph under the title. Placeholders: {threshold}, {surcharge}, {store}.',
+            en: 'Paragraph under the title. You can use {threshold}, {surcharge} and {store}: the site fills them in.',
           },
           STORE_TOKENS,
         ),
@@ -528,9 +528,9 @@ export function homeSchema(
                     {
                       es: [
                         'Respuesta',
-                        'La respuesta. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                        'La respuesta, que se abre al tocar la pregunta. Puedes usar {threshold}, {surcharge} y {store}: el sitio los rellena.',
                       ],
-                      en: 'Answer. Placeholders: {threshold}, {surcharge}, {store}.',
+                      en: 'The answer, which opens when the question is tapped. You can use {threshold}, {surcharge} and {store}: the site fills them in.',
                     },
                     STORE_TOKENS,
                   ),
@@ -698,16 +698,16 @@ export function homeSchema(
                   mobile: photo({
                     es: [
                       'Captura estrecha',
-                      'Captura del widget de TikTok en su diseño estrecho, para teléfonos y tarjetas de menos de unos 520 px. Para cambiarla, reemplaza el archivo src/assets/site/tiktok/widget-mobile.png (mismo nombre, sin editar aquí) o elige otra imagen.',
+                      'Imagen de la tarjeta de TikTok estrecha, como se ve en un teléfono, mientras carga el contenido real. Usa una captura del diseño estrecho del widget de TikTok. Sin imagen, en su lugar se ven las portadas de videos.',
                     ],
-                    en: 'Screenshot of the TikTok widget in its narrow layout, for phones and for cards narrower than about 520 px. To change it, replace the file src/assets/site/tiktok/widget-mobile.png (same name, no edit here) or pick another image.',
+                    en: 'Picture of the narrow TikTok card, as on a phone, shown while the live content loads. Use a screenshot of the narrow layout of the TikTok widget. With no picture, the video covers show instead.',
                   }).optional(),
                   desktop: photo({
                     es: [
                       'Captura ancha',
-                      'Captura del widget de TikTok en su diseño ancho, para tarjetas de 520 px o más (teléfonos grandes en horizontal, tabletas, pantallas anchas). Para cambiarla, reemplaza el archivo src/assets/site/tiktok/widget-desktop.png (mismo nombre, sin editar aquí) o elige otra imagen.',
+                      'Imagen de la tarjeta de TikTok ancha, como se ve en una computadora, mientras carga el contenido real. Usa una captura del diseño ancho del widget de TikTok. Sin imagen, en su lugar se ven las portadas de videos.',
                     ],
-                    en: 'Screenshot of the TikTok widget in its wide layout, for cards 520 px wide or more (large phones in landscape, tablets, wide screens). To change it, replace the file src/assets/site/tiktok/widget-desktop.png (same name, no edit here) or pick another image.',
+                    en: 'Picture of the wide TikTok card, as on a computer, shown while the live content loads. Use a screenshot of the wide layout of the TikTok widget. With no picture, the video covers show instead.',
                   }).optional(),
                 })
                 .default({}),
