@@ -1,6 +1,6 @@
 {
   "template": "C:/Users/aleja/DesignWork/DevTemplate/",
-  "commit": "e7b03e19615515db6def4024b302328f503dd2f8",
+  "commit": "7fbb7ba64f50e3d5b72dc51b3e092ab44a548aa0",
   "options": {
     "name": "biofitpro-store",
     "title": "BioFitPro EC",
@@ -40,7 +40,7 @@
     ".githooks/pre-push": {
       "source": ".githooks/pre-push",
       "owner": "template",
-      "sha256": "f55280cf703b0af4a2ea67777eda039a6f9eafb6822b60db29e1f66cf80ee701"
+      "sha256": "6e543fdb5ae8239b0f59ee70aef679a19e4dda82c8888a8c0c9456b2990f0f00"
     },
     ".githooks/reference-transaction": {
       "source": ".githooks/reference-transaction",
@@ -140,12 +140,12 @@
     "docs/development.md": {
       "source": "docs/development.md",
       "owner": "seed",
-      "sha256": "04514895ffc344ee89c9ebac35197763efd94fedee41630e0be49db64177e56b"
+      "sha256": "546e0a9cbd56b96441c67e63ea4acf0dd7c55d93045c353f8b3a812ee7006603"
     },
     "docs/development/ci-pipeline.md": {
       "source": "docs/development/ci-pipeline.md",
       "owner": "seed",
-      "sha256": "edbf954a03907b926bc03e31b51890f8be9a253064a34807f814d5c45af4afa6"
+      "sha256": "5f2b35516069d1e69bc6404528ec09798ec1a707aca5d0526eccff29921a6c52"
     },
     "docs/development/implementation.md": {
       "source": "docs/development/implementation.md",
@@ -461,6 +461,21 @@
       "source": "scripts/lib/snapshot-diff.ts",
       "owner": "template",
       "sha256": "3b1fd4e05aa5808c53ff9eb6560d51f5e702a9a51580f429ad3c5a4b39412089"
+    },
+    "scripts/lib/push-tests.test.ts": {
+      "source": "scripts/lib/push-tests.test.ts",
+      "owner": "template",
+      "sha256": "5a2899d14958252c43a54eddde1e0c4ac748c4942272a5ac79f0dbbb205963f2"
+    },
+    "scripts/lib/push-tests.ts": {
+      "source": "scripts/lib/push-tests.ts",
+      "owner": "template",
+      "sha256": "22c94174ed82e98d3095d6bdba227ceaadfc0442244b251a755f31b81cf4e829"
+    },
+    "scripts/pre-push.ts": {
+      "source": "scripts/pre-push.ts",
+      "owner": "template",
+      "sha256": "7d4aafb3dede68cdb00b21d9ef29bf15cd69ab35c7dde4a7ba76d8fc30b2421a"
     }
   }
 }
