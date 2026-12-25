@@ -10,6 +10,8 @@
  * sold-out product that is not in the cart goes straight to WhatsApp. An order is reported and saved with
  * the past orders only when a link opens WhatsApp; the cart is left as it is. Its message is a cart
  * order's, with a reference and the shipping line.
+ * The page's address may name the variant to start on, and a cart line of this product picks its variant
+ * in place (SHOW_PRODUCT_EVENT). A sold-out or unknown one changes nothing.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  * The site's CMS patches the page in place and then dispatches `cms:updated` on the document: the box reads
  * its product again and draws it, with the same flavor and quantity.
@@ -29,9 +31,11 @@ import { parseWhatsAppSettings } from '../checkout/browser-config';
 import { newWhatsAppOrder } from '../checkout/order';
 import type { CartLine } from '../commerce/types';
 import { formatMoney } from '../money';
+import { VARIANT_PARAM } from '../routes';
 import type { WhatsAppBrowserSettings } from '../settings';
 import { fill } from '../text';
 import { initBuyBar } from './buy-bar';
+import { SHOW_PRODUCT_EVENT, type ShowProductDetail } from './cart-view';
 import { measureScrollbar } from './scrollbar-gap';
 
 /** Reads a JSON attribute the page wrote; undefined when the attribute is missing or is not JSON. */
@@ -55,6 +59,7 @@ export function initProductOrder(
   ),
   report: typeof track = track,
   readCart: () => readonly CartLine[] = () => cartLines.get(),
+  search: string = window.location.search,
 ): void {
   const readProduct = (): OrderProduct | undefined => {
     const read = readJson<OrderProduct>(root.dataset.product);
@@ -63,7 +68,10 @@ export function initProductOrder(
   const drawn = readProduct();
   if (!drawn) return;
   let product: OrderProduct = drawn;
-  const start = defaultVariant(product.variants);
+  const wanted = new URLSearchParams(search).get(VARIANT_PARAM);
+  const start =
+    product.variants.find((v) => v.id === wanted && v.available) ??
+    defaultVariant(product.variants);
   if (!start) return;
 
   const price = root.querySelector<HTMLElement>('[data-product-price]');
@@ -167,15 +175,27 @@ export function initProductOrder(
     dialog.showModal();
   };
 
+  /** Picks the variant, if this product has it and it can be bought. */
+  const choose = (variantId: string | undefined): void => {
+    const next = product.variants.find((v) => v.id === variantId);
+    if (!next?.available) return;
+    selected = next;
+    render();
+  };
+
   // One listener on the box, so that a flavor button added later works too.
   root.addEventListener('click', (event) => {
     const chip = (event.target as Element).closest<HTMLElement>(
       '[data-variant-id]',
     );
-    const next = product.variants.find((v) => v.id === chip?.dataset.variantId);
-    if (!next?.available) return;
-    selected = next;
-    render();
+    choose(chip?.dataset.variantId);
+  });
+  document.addEventListener(SHOW_PRODUCT_EVENT, (event) => {
+    const { handle, variantId } = (event as CustomEvent<ShowProductDetail>)
+      .detail;
+    if (handle !== product.handle) return;
+    event.preventDefault();
+    choose(variantId);
   });
   minus?.addEventListener('click', () => {
     quantity = clampQuantity(quantity - 1);

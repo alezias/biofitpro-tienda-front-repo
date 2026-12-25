@@ -21,6 +21,8 @@ import {
   orderTime,
   popBadge,
   renderCart,
+  SHOW_PRODUCT_EVENT,
+  showProductInPage,
 } from './cart-view';
 
 /** The values of the cart settings file. */
@@ -1008,9 +1010,9 @@ describe('lineHtml', () => {
     expect(html.trimStart()).toBe(
       [
         '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
-        '      <img src="/img/whey.webp" alt="" class="size-19 shrink-0 rounded-lg bg-plinth object-cover" />',
+        '      <a href="/producto/whey/?sabor=a" class="flex shrink-0 self-start" tabindex="-1" aria-hidden="true"><img src="/img/whey.webp" alt="" class="size-19 shrink-0 rounded-lg bg-plinth object-cover" /></a>',
         '      <div class="min-w-0 flex-1">',
-        '        <p class="pr-8 text-body font-semibold">Whey</p>',
+        '        <p class="pr-8 text-body font-semibold"><a href="/producto/whey/?sabor=a" class="underline-offset-4 hover:underline">Whey</a></p>',
         '        <p class="text-note text-ink-muted">Chocolate</p>',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-pill border border-line">',
@@ -1035,9 +1037,9 @@ describe('lineHtml', () => {
     expect(html.trimStart()).toBe(
       [
         '<div class="relative flex gap-3 border-b border-line py-2.5" data-line="a">',
-        '      <span class="size-19 shrink-0 rounded-lg bg-plinth" aria-hidden="true"></span>',
+        '      <a href="/producto/whey/" class="flex shrink-0 self-start" tabindex="-1" aria-hidden="true"><span class="size-19 shrink-0 rounded-lg bg-plinth" aria-hidden="true"></span></a>',
         '      <div class="min-w-0 flex-1">',
-        '        <p class="pr-8 text-body font-semibold">Whey</p>',
+        '        <p class="pr-8 text-body font-semibold"><a href="/producto/whey/" class="underline-offset-4 hover:underline">Whey</a></p>',
         '        ',
         '        <div class="mt-1 flex items-center gap-2">',
         '          <div class="flex shrink-0 items-center rounded-pill border border-line">',
@@ -1064,6 +1066,77 @@ describe('lineHtml', () => {
     );
     expect(html).toContain('data-line="x&quot;y"');
     expect(html).toContain('<img src="/a&quot;b.webp" alt=""');
+  });
+});
+
+describe('lineHtml without a product page', () => {
+  it.each([undefined, '', 7])(
+    'draws no link for a saved line whose product handle is %j',
+    (productHandle) => {
+      const saved = { ...line('a', 19), productHandle } as unknown as CartLine;
+      const html = lineHtml(saved, copy);
+      expect(html).not.toContain('<a ');
+      expect(html).toContain(
+        '<p class="pr-8 text-body font-semibold">Whey</p>',
+      );
+    },
+  );
+});
+
+describe('showProductInPage', () => {
+  /** A click on the title link of a drawn line, as the drawer's listener sees it. */
+  function click(init: MouseEventInit = {}): {
+    answer: boolean;
+    event: MouseEvent;
+  } {
+    document.body.innerHTML = lineHtml(line('a', 19), copy);
+    const link = document.querySelector('p a');
+    let answer = false;
+    const event = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    link?.addEventListener('click', (e) => {
+      answer = showProductInPage(e as MouseEvent, [line('a', 19)]);
+    });
+    link?.dispatchEvent(event);
+    return { answer, event };
+  }
+
+  it('follows the link when no page takes the product', () => {
+    const { answer, event } = click();
+    expect(answer).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('stays on the page that takes the product, and tells it the handle and variant', () => {
+    const seen: unknown[] = [];
+    const take = (e: Event): void => {
+      seen.push((e as CustomEvent).detail);
+      e.preventDefault();
+    };
+    document.addEventListener(SHOW_PRODUCT_EVENT, take);
+    const { answer, event } = click();
+    document.removeEventListener(SHOW_PRODUCT_EVENT, take);
+    expect(answer).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+    expect(seen).toEqual([{ handle: 'whey', variantId: 'a' }]);
+  });
+
+  it.each([
+    { ctrlKey: true },
+    { metaKey: true },
+    { shiftKey: true },
+    { altKey: true },
+    { button: 1 },
+  ])('leaves a click with %j to the browser', (init) => {
+    const take = vi.fn((e: Event) => e.preventDefault());
+    document.addEventListener(SHOW_PRODUCT_EVENT, take);
+    const { answer } = click(init);
+    document.removeEventListener(SHOW_PRODUCT_EVENT, take);
+    expect(answer).toBe(false);
+    expect(take).not.toHaveBeenCalled();
   });
 });
 
@@ -1103,14 +1176,15 @@ describe('lineHtml sizes', () => {
         { ...line('a', 19), image: { src: '/img/whey.webp', alt: 'Whey' } },
         copy,
       ),
-    ).firstElementChild;
+    ).firstElementChild?.firstElementChild;
     expect(photo?.tagName).toBe('IMG');
     expect(tokens(photo)).toContain('size-19');
     expect(tokens(photo)).not.toContain('size-15');
   });
 
   it('gives the placeholder tile of a line without an image the same 76 px box', () => {
-    const tile = rowOf(lineHtml(line('a', 19), copy)).firstElementChild;
+    const tile = rowOf(lineHtml(line('a', 19), copy)).firstElementChild
+      ?.firstElementChild;
     expect(tile?.tagName).toBe('SPAN');
     expect(tokens(tile)).toContain('size-19');
     expect(tokens(tile)).not.toContain('size-15');
@@ -1385,7 +1459,7 @@ describe('unit price on a line', () => {
 
   it('keeps the room for the remove button on the name only', () => {
     const html = lineHtml(line('a', 19, 2), copy);
-    expect(html).toContain('<p class="pr-8 text-body font-semibold">Whey</p>');
+    expect(html).toContain('<p class="pr-8 text-body font-semibold"><a ');
     expect(html.match(/pr-8/g)).toHaveLength(1);
   });
 });
