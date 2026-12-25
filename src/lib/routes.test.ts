@@ -81,6 +81,7 @@ describe('routes', () => {
 
   it('builds the address of the search index file, with no trailing slash', () => {
     expect(routes.searchIndex()).toBe('/search-index.json');
+    expect(routes.cartPrices()).toBe('/cart-prices.json');
   });
 
   it('builds the search page address, with the search text in the q parameter when there is one', () => {

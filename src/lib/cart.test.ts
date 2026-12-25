@@ -21,6 +21,7 @@ import {
   placeOrder,
   removeLine,
   restoreLastOrder,
+  saveOrder,
   setQuantity,
   undoRemoval,
 } from './cart';
@@ -909,5 +910,39 @@ describe('undoing a removal', () => {
     addLine(line('a', 10));
     expect(removeLine('z')).toBeUndefined();
     expect(ids()).toEqual([['a', 1]]);
+  });
+});
+
+describe('the price and names of a merged line', () => {
+  const old: CartLine = {
+    variantId: 'v1',
+    productHandle: 'whey',
+    title: 'Whey',
+    variantTitle: 'Oreo',
+    price: { amount: 20, currency: 'USD' },
+    quantity: 1,
+  };
+  const newer: CartLine = {
+    ...old,
+    title: 'Whey Plus',
+    price: { amount: 25, currency: 'USD' },
+  };
+
+  beforeEach(() => {
+    clearCart();
+    lastOrders.set([]);
+  });
+
+  it('are those of the line being added', () => {
+    addLine(old);
+    addLine(newer);
+    expect(cartLines.get()).toEqual([{ ...newer, quantity: 2 }]);
+  });
+
+  it('are those already in the cart when a saved order is put back', () => {
+    saveOrder([old], 'R1');
+    addLine(newer);
+    restoreLastOrder('R1');
+    expect(cartLines.get()).toEqual([{ ...newer, quantity: 2 }]);
   });
 });

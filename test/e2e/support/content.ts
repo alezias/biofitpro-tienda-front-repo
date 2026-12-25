@@ -62,6 +62,8 @@ export interface CartCopy {
   continueLabel: string;
   sentTitle: string;
   sentRestoreLabel: string;
+  priceChanged: string;
+  itemRemoved: string;
   ordersHeading: string;
   orderStatusLabel: string;
   ariaOrderStatus: string;

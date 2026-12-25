@@ -17,6 +17,7 @@ import {
   lineChange,
   lineFromControl,
   lineHtml,
+  noticeLines,
   orderTime,
   popBadge,
   renderCart,
@@ -35,6 +36,8 @@ const copy: CartCopy = {
   undoRemoved: 'Se quitó {title}',
   undoCleared: 'Se vació el carrito',
   undoLabel: 'Deshacer',
+  priceChanged: 'Cambió el precio: {title} ahora cuesta {price}',
+  itemRemoved: 'Se quitó {title}: ya no está disponible',
   emptyLine1: 'Tu carrito está vacío',
   emptyLine2: 'Envío gratis desde {threshold}',
   emptyButtonLabel: 'Ver productos',
@@ -85,6 +88,7 @@ const MARKUP = `
     <button id="cart-restore" type="button"></button>
   </div>
   <p id="cart-live" role="status"></p>
+  <div id="cart-notice" hidden></div>
   <div id="cart-undo" hidden><p id="cart-undo-text"></p><button id="cart-undo-button" type="button"></button></div>
   <div id="cart-totals">
     <div id="cart-subtotal-row"><span id="cart-subtotal"></span></div>
@@ -1436,6 +1440,58 @@ describe('the removal line', () => {
       removal: { title: 'Whey', before, after: [] },
     });
     expect(byId(document, 'cart-undo').hidden).toBe(true);
+    expect(text('cart-live')).toBe('');
+  });
+});
+
+describe('the price check note', () => {
+  beforeEach(() => {
+    clearCart();
+    document.body.innerHTML = MARKUP;
+  });
+
+  it('names the product and its flavor, with the new price of one unit', () => {
+    expect(
+      noticeLines(
+        [
+          {
+            kind: 'price',
+            title: 'Whey',
+            variantTitle: 'Oreo',
+            price: { amount: 25, currency: 'USD' },
+          },
+          { kind: 'removed', title: 'Creatina', variantTitle: 'Default Title' },
+        ],
+        copy,
+      ),
+    ).toEqual([
+      'Cambió el precio: Whey (Oreo) ahora cuesta $25.00',
+      'Se quitó Creatina: ya no está disponible',
+    ]);
+  });
+
+  const showNotice = (notice: string[]) =>
+    renderCart(document, cartLines.get(), { ...view, notice });
+
+  it('shows the note on an emptied cart and reads it once', () => {
+    showNotice(['<b>Uno</b>', 'Dos']);
+    expect(isHidden('cart-notice')).toBe(false);
+    expect(isHidden('cart-empty')).toBe(false);
+    expect(isHidden('cart-sent')).toBe(true);
+    expect(byId(document, 'cart-notice').children).toHaveLength(2);
+    expect(text('cart-notice')).toBe('<b>Uno</b>Dos');
+    expect(text('cart-live')).toBe('<b>Uno</b> Dos');
+    showNotice(['<b>Uno</b>', 'Dos']);
+    expect(text('cart-live')).toBe('<b>Uno</b> Dos');
+    byId(document, 'cart-live').textContent = 'Otro aviso';
+    showNotice(['<b>Uno</b>', 'Dos']);
+    expect(text('cart-live')).toBe('');
+  });
+
+  it('hides the note when there is none', () => {
+    showNotice(['Uno']);
+    showNotice([]);
+    expect(isHidden('cart-notice')).toBe(true);
     expect(text('cart-live')).toBe('');
   });
 });

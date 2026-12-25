@@ -6,6 +6,7 @@
  */
 
 import type { CartRemoval, LastOrder } from '../cart';
+import type { CartFinding } from '../cart-refresh';
 import { variantLabel } from '../catalog/variant';
 import type { CartCopy } from '../checkout/browser-config';
 import { type CartTotals, cartTotals, lineTotal } from '../checkout/totals';
@@ -29,6 +30,8 @@ export interface CartViewOptions {
   ordersExpanded?: boolean;
   /** The last removal; its message and "Deshacer" show while the lines are still the ones it left. */
   removal?: CartRemoval;
+  /** What the check against today's catalog did, one sentence each (see noticeLines). */
+  notice?: readonly string[];
   /** Whether the Subtotal row shows above Shipping and Total (a cart setting). */
   showSubtotal: boolean;
   /** Whether the payment note shows under the Total (a cart setting). */
@@ -286,12 +289,55 @@ export function renderCart(
   renderSummary(doc, sentOrder, copy, threshold);
   const removed = removalText(lines, options.removal, copy);
   renderUndo(doc, removed, copy);
+  const notice = renderNotice(doc, options.notice ?? []);
   // The live region reads the change out. It is written only when it differs, so another render does not repeat it.
-  const said = sentOrder ? `${copy.sentTitle} ${sentOrder.ref}` : removed;
+  // A note already read is not read again once another message has taken its place.
   const live = byId(doc, 'cart-live');
+  const unsaid = notice.fresh || live.textContent === notice.text;
+  const said = sentOrder
+    ? `${copy.sentTitle} ${sentOrder.ref}`
+    : removed || (unsaid ? notice.text : '');
   if (live.textContent !== said) live.textContent = said;
 
   renderOrders(doc, rows, copy, options.ordersExpanded ?? false);
+}
+
+/** One sentence for each thing the check did, naming the product and its flavor. */
+export function noticeLines(
+  findings: readonly CartFinding[],
+  copy: CartCopy,
+): string[] {
+  return findings.map((finding) => {
+    const variant = variantLabel(finding.variantTitle);
+    const title = variant ? `${finding.title} (${variant})` : finding.title;
+    if (finding.kind === 'removed') return fill(copy.itemRemoved, { title });
+    const { amount, currency } = finding.price;
+    return fill(copy.priceChanged, {
+      title,
+      price: formatMoney(amount, currency),
+    });
+  });
+}
+
+/** Shows the note, a paragraph per sentence, or hides it. `fresh` is true when its text changed. */
+function renderNotice(
+  doc: Document,
+  sentences: readonly string[],
+): { text: string; fresh: boolean } {
+  const box = byId(doc, 'cart-notice');
+  const before = Array.from(box.children, (child) => child.textContent).join(
+    ' ',
+  );
+  box.replaceChildren(
+    ...sentences.map((sentence) => {
+      const paragraph = doc.createElement('p');
+      paragraph.textContent = sentence;
+      return paragraph;
+    }),
+  );
+  box.hidden = sentences.length === 0;
+  const text = sentences.join(' ');
+  return { text, fresh: text !== before };
 }
 
 /** The line that says what was just removed, or nothing when there is no removal to take back. */

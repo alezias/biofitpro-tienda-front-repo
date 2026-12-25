@@ -69,6 +69,9 @@ const categories = (await commerce.listCollections())
     </div>
   </div>
 
+  {/* Outside the lines, so it still shows when the check empties the cart. */}
+  <div id="cart-notice" class="mx-6 mt-2 max-h-[min(6rem,12dvh)] min-h-10 space-y-1 overflow-y-auto rounded-xl bg-plinth px-3 py-2 text-note text-ink" hidden></div>
+
   <div id="cart-lines" class="min-h-0 flex-1 overflow-y-auto px-6 pt-2"></div>
 
   <div id="cart-empty" class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-6 text-center [&>:first-child]:mt-auto [&>:last-child]:mb-auto" hidden>
@@ -215,6 +218,7 @@ const categories = (await commerce.listCollections())
     setQuantity,
     undoRemoval,
   } from '../../lib/cart';
+  import { createCartRefresh } from '../../lib/cart-refresh';
   import { readCartConfig } from '../../lib/checkout/browser-config';
   import {
     type OrderLinkKind,
@@ -228,6 +232,7 @@ const categories = (await commerce.listCollections())
     focusSentTitle,
     lineChange,
     lineFromControl,
+    noticeLines,
     popBadge,
     renderCart,
   } from '../../lib/ui/cart-view';
@@ -253,6 +258,20 @@ const categories = (await commerce.listCollections())
   // The last line removed or the emptied cart, for "Deshacer". The next change to the cart or the next opening ends it.
   let removal: CartRemoval | undefined;
 
+  // What the check against today's catalog did. It stays until the drawer is opened again or the order is sent.
+  let notice: string[] = [];
+  const refreshCart = createCartRefresh();
+
+  // Only for WhatsApp orders: Shopify prices its own checkout.
+  function checkPrices(): void {
+    if (checkout !== 'whatsapp') return;
+    void refreshCart().then((findings) => {
+      if (!findings.length) return;
+      notice = [...new Set([...notice, ...noticeLines(findings, copy)])];
+      render();
+    });
+  }
+
   function showNote(message: string): void {
     note.textContent = message;
     note.classList.remove('hidden');
@@ -267,6 +286,7 @@ const categories = (await commerce.listCollections())
       sentRef,
       ordersExpanded,
       removal,
+      notice,
     });
   }
 
@@ -275,6 +295,7 @@ const categories = (await commerce.listCollections())
     sentRef = undefined;
     ordersExpanded = false;
     removal = undefined;
+    notice = [];
     forgetExpiredOrders();
     render();
   }
@@ -316,6 +337,7 @@ const categories = (await commerce.listCollections())
     track('add_to_cart', itemsData([line]));
     popBadge(byId(document, 'cart-count'));
     drawer.open();
+    checkPrices();
   });
 
   byId(document, 'cart-close').addEventListener('click', drawer.close);
@@ -329,6 +351,7 @@ const categories = (await commerce.listCollections())
     removal = undefined;
     render();
     byId(document, 'cart-close').focus();
+    checkPrices();
   });
 
   byId(document, 'cart-lines').addEventListener('click', (event) => {
@@ -360,6 +383,7 @@ const categories = (await commerce.listCollections())
       // Counted here and not in openOrder: a reopen of a saved order is not a new order.
       trackOrderSent(lines);
       sentRef = placed.ref;
+      notice = [];
       render();
       focusSentTitle(document);
       return;
@@ -405,8 +429,12 @@ const categories = (await commerce.listCollections())
     if (ref !== undefined) restoreLastOrder(ref);
     render();
     byId(document, 'cart-close').focus();
+    checkPrices();
   });
-  byId(document, 'cart-button').addEventListener('click', startOpening);
+  byId(document, 'cart-button').addEventListener('click', () => {
+    startOpening();
+    checkPrices();
+  });
 
   migrateLegacyOrder();
   forgetExpiredOrders();
