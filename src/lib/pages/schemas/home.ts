@@ -10,6 +10,7 @@ import { z } from 'astro/zod';
 import type { CatalogRef } from '../../commerce/schema';
 import { message } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
+import { STORE_TOKENS } from '../../content-tokens';
 import { type ImageFactory, sharedFields } from '../shared';
 
 interface SectionIssue {
@@ -184,13 +185,16 @@ export function homeSchema(
       chips: t(
         z
           .array(
-            text({
-              es: [
-                'Etiqueta',
-                'Una insignia pequeña bajo los botones. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
-              ],
-              en: 'One small badge under the buttons. Placeholders: {threshold}, {surcharge}, {store}.',
-            }),
+            text(
+              {
+                es: [
+                  'Etiqueta',
+                  'Una insignia pequeña bajo los botones. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                ],
+                en: 'One small badge under the buttons. Placeholders: {threshold}, {surcharge}, {store}.',
+              },
+              STORE_TOKENS,
+            ),
           )
           .min(1)
           .max(3),
@@ -325,13 +329,16 @@ export function homeSchema(
                     ],
                     en: 'Heading of the step.',
                   }),
-                  text: text({
-                    es: [
-                      'Texto del paso',
-                      'Párrafo del paso. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
-                    ],
-                    en: 'Paragraph of the step. Placeholders: {threshold}, {surcharge}, {store}.',
-                  }),
+                  text: text(
+                    {
+                      es: [
+                        'Texto del paso',
+                        'Párrafo del paso. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                      ],
+                      en: 'Paragraph of the step. Placeholders: {threshold}, {surcharge}, {store}.',
+                    },
+                    STORE_TOKENS,
+                  ),
                 }),
                 {
                   es: [
@@ -469,24 +476,30 @@ export function homeSchema(
     section('faq')
       .extend(headingShape)
       .extend({
-        lead: text({
-          es: [
-            'Texto',
-            'Párrafo bajo el título. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
-          ],
-          en: 'Paragraph under the title. Placeholders: {threshold}, {surcharge}, {store}.',
-        }),
+        lead: text(
+          {
+            es: [
+              'Texto',
+              'Párrafo bajo el título. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+            ],
+            en: 'Paragraph under the title. Placeholders: {threshold}, {surcharge}, {store}.',
+          },
+          STORE_TOKENS,
+        ),
         askLabel: text({
           es: ['Botón de WhatsApp', 'Botón bajo las preguntas; abre WhatsApp.'],
           en: 'Button under the questions; it opens WhatsApp.',
         }),
-        askMessage: text({
-          es: [
-            'Mensaje de la pregunta',
-            'Texto del mensaje que abre WhatsApp con el botón de preguntas. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-          ],
-          en: 'Text of the message that opens in WhatsApp with the question button. Placeholder: {store}.',
-        }),
+        askMessage: text(
+          {
+            es: [
+              'Mensaje de la pregunta',
+              'Texto del mensaje que abre WhatsApp con el botón de preguntas. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+            ],
+            en: 'Text of the message that opens in WhatsApp with the question button. Placeholder: {store}.',
+          },
+          STORE_TOKENS,
+        ),
         items: t(
           z
             .array(
@@ -511,13 +524,16 @@ export function homeSchema(
                     ],
                     en: 'Question.',
                   }),
-                  answer: text({
-                    es: [
-                      'Respuesta',
-                      'La respuesta. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
-                    ],
-                    en: 'Answer. Placeholders: {threshold}, {surcharge}, {store}.',
-                  }),
+                  answer: text(
+                    {
+                      es: [
+                        'Respuesta',
+                        'La respuesta. Puede llevar {threshold}, {surcharge} y {store}; déjalos tal cual: el sitio los reemplaza.',
+                      ],
+                      en: 'Answer. Placeholders: {threshold}, {surcharge}, {store}.',
+                    },
+                    STORE_TOKENS,
+                  ),
                 }),
                 {
                   es: [

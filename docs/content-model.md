@@ -62,7 +62,7 @@ city: text({
 
 `es` is `[label, help]`. `en` is the help, or `[label, help]`. The walker `undescribedFields` (`src/lib/pages/shared.ts`)
 fails the schema tests when a field, at any depth and in any union branch, has no Spanish label or no help.
-Then add the row to the table below. To add a message, add it to `messages` with both languages and raise it
+A field that the code fills also says which placeholders it takes, as the second argument: `text({ … }, ['threshold'])`; with none it takes none (see **Placeholders** below). Then add the row to the table below. To add a message, add it to `messages` with both languages and raise it
 with `message(name, language, values)`.
 
 ### `anangke.json`: the store's settings file for the CMS
@@ -159,7 +159,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
   - A **link** is `{ label, href }`.
   - An **image** is `{ src, alt }`, with `src` a file under `src/assets/`.
 - **HTML fields:** fields ending in `Html` may contain HTML links.
-- **Placeholders:** `{n}` and `{title}` are filled in by the page; keep them.
+- **Placeholders:** a name in braces, such as `{n}` or `{title}`, is filled in by the page; keep it. Each text field takes only the placeholders the code fills in it (its schema declares them). The schema refuses any other `{...}` (`{treshold}`, `{ threshold }`) and any lone brace, with a message that names it and lists the valid ones, so a typo cannot be published. A text without its placeholder is allowed. A field that writes store values takes `{store}`, `{city}`, `{threshold}` and `{surcharge}` (the legal line also `{year}`); the names are `STORE_PLACEHOLDERS` and `WHATSAPP_TEMPLATE_PLACEHOLDERS` in `src/lib/placeholders.ts`. The help of a field that takes `{threshold}` or `{surcharge}` ends with where that value is edited.
 - **Business values:** copy names the store, the city, the free-shipping threshold and the card surcharge by placeholder, never by value: `{store}` (`name` in `site.yaml`), `{city}` (`city` in `store.yaml`, the line the site shows, such as `Quito, Ecuador`), `{threshold}` (`freeShippingThreshold` in `store.yaml`, written as `$30`) and `{surcharge}` (`cardSurchargePct`, written as `6`). Each value lives once, in the settings. A test fails on a literal threshold (`$30`) or surcharge (`6%`) in the page or settings files. The WhatsApp messages (the five in `whatsapp.yaml`, `askMessage` and `prefill`) write `{store}` too: the settings reader fills it in, so every reader of the messages gets the name, and a test fails on the name typed out in one of them. The prose and the picture texts keep the name written out: describing the store and its pictures is the editor's job.
 
 **Shared fields** (wherever they appear):
@@ -486,6 +486,8 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (`phone` of `store.yaml`, the business phone, written `+593…`; not the WhatsApp order number), the address (`address`, and `locality` or else `city`, and `countryCode`), `location` (as `geo`, the coordinates, when set), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
 
 ### `whatsapp.yaml`: WhatsApp checkout (`kind: "whatsapp"`; the default checkout, `CHECKOUT_PROVIDER=whatsapp`)
+
+Every text here also takes `{store}`, besides the placeholders its row names.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |

@@ -8,30 +8,13 @@
 import { isDefaultVariant } from '../catalog/variant';
 import type { CartLine, Money } from '../commerce/types';
 import { formatMoney } from '../money';
+import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from '../placeholders';
 import type { WhatsAppSettings } from '../settings/schema';
 import { fill } from '../text';
 import { shippingStatus } from './shipping';
 import { cartCurrency, cartSubtotal, lineTotal } from './totals';
 
-/**
- * The placeholders each WhatsApp message template is filled with, by its key in the WhatsApp settings:
- * the builders below fill exactly these. `{store}` is also filled in every text when the settings are
- * read, so a template may name it. The shipped copy is checked against this list, so a template that
- * names a placeholder missing here, such as `{phone}`, fails the tests.
- */
-export const WHATSAPP_TEMPLATE_PLACEHOLDERS = {
-  header: ['store'],
-  orderRefTemplate: ['ref'],
-  orderStatusTemplate: ['store', 'ref', 'date', 'time'],
-  greetingTemplate: ['store'],
-  lineTemplate: ['qty', 'title', 'variant', 'sku', 'unitPrice', 'lineTotal'],
-  lineTemplateNoVariant: ['qty', 'title', 'sku', 'unitPrice', 'lineTotal'],
-  totalTemplate: ['total'],
-  shippingFreeNote: ['threshold'],
-  contactTemplate: ['store', 'name', 'message'],
-  contactTemplateNoName: ['store', 'message'],
-  offersTemplate: ['store'],
-} as const satisfies Partial<Record<keyof WhatsAppSettings, readonly string[]>>;
+export { WHATSAPP_TEMPLATE_PLACEHOLDERS };
 
 /** The digits of a phone number, as wa.me wants them. */
 export function whatsappPhone(phone: string): string {

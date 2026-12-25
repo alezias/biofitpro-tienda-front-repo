@@ -16,6 +16,8 @@ describe('messages', () => {
       'skuCodeFormat',
       'skuFormat',
       'strayPrice',
+      'tokenNotTaken',
+      'tokenUnknown',
     ]);
   });
 
