@@ -677,6 +677,42 @@ describe('homeSchema', () => {
   });
 });
 
+describe('the catalog links', () => {
+  const refTo = (collection: string) =>
+    z
+      .string()
+      .transform((id) => ({ collection, id }))
+      .meta({ collection });
+  const refs = { product: refTo('products'), category: refTo('categories') };
+
+  it('parses them with the reference types given, which keep their mark under the field labels', () => {
+    const { categories, hero } = sectionsOfEachType();
+    const schema = homeSchema(image, 'es', refs);
+    const { sections } = schema.parse({
+      meta: {},
+      sections: [{ ...hero, packshots: ['omega-3'] }, categories],
+    });
+
+    expect(sections[0]).toMatchObject({
+      featuredProduct: { collection: 'products', id: 'whey-protein' },
+      packshots: [{ collection: 'products', id: 'omega-3' }],
+    });
+    expect(sections[1]).toMatchObject({
+      handles: categories.handles.map((id) => ({
+        collection: 'categories',
+        id,
+      })),
+    });
+    const json = JSON.stringify(z.toJSONSchema(schema, { io: 'input' }));
+    expect(json.match(/"collection":"products"/g)).toHaveLength(2);
+    expect(json.match(/"collection":"categories"/g)).toHaveLength(1);
+    const [empty] = schema.parse(
+      withSection({ ...hero, featuredProduct: '' }),
+    ).sections;
+    expect(empty).toHaveProperty('featuredProduct', undefined);
+  });
+});
+
 describe('the combos section description', () => {
   it('states the cap the section applies, and the cap is the one the catalog applies', () => {
     const combos = homeSchema(image, 'en').shape.sections.element.options.find(

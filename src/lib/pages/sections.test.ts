@@ -68,16 +68,26 @@ const whey = makeProduct({
   collectionHandles: ['proteinas'],
 });
 const combo = makeProduct({ handle: 'combo', isCombo: true });
+const proteinas: Collection = {
+  id: 'p',
+  handle: 'proteinas',
+  title: 'Proteínas',
+  description: '',
+};
 const catalog = {
   products: [whey, combo],
-  collections: [
-    { id: 'p', handle: 'proteinas', title: 'Proteínas', description: '' },
-  ] satisfies Collection[],
+  getProduct: async (handle: string) =>
+    [whey, combo].find((p) => p.handle === handle) ?? null,
+  getCollection: async (handle: string) =>
+    handle === proteinas.handle ? proteinas : null,
 };
 
 describe('shownSections', () => {
-  it('keeps the list order, whatever it is', () => {
-    const shown = shownSections([faq, howToOrder, hero, featured], catalog);
+  it('keeps the list order, whatever it is', async () => {
+    const shown = await shownSections(
+      [faq, howToOrder, hero, featured],
+      catalog,
+    );
 
     expect(shown.map((section) => section.type)).toEqual([
       'faq',
@@ -89,18 +99,18 @@ describe('shownSections', () => {
 
   it.each(['howToOrder', 'goals', 'faq', 'offers', 'social'] as const)(
     'passes a %s section only its copy',
-    (type) => {
+    async (type) => {
       // Only `type` matters here; the rest of the copy is passed through untouched.
       const section = { ...faq, type } as unknown as HomeSection;
 
-      expect(shownSections([section], catalog)).toEqual([
+      expect(await shownSections([section], catalog)).toEqual([
         { type, copy: section },
       ]);
     },
   );
 
-  it('leaves out the hidden sections', () => {
-    const shown = shownSections(
+  it('leaves out the hidden sections', async () => {
+    const shown = await shownSections(
       [hero, { ...faq, hidden: true }, howToOrder],
       catalog,
     );
@@ -111,14 +121,14 @@ describe('shownSections', () => {
     ]);
   });
 
-  it('gives the hero the product of its card and no packshots', () => {
-    expect(shownSections([hero], catalog)).toEqual([
+  it('gives the hero the product of its card and no packshots', async () => {
+    expect(await shownSections([hero], catalog)).toEqual([
       { type: 'hero', copy: hero, product: whey, packshots: [] },
     ]);
   });
 
-  it('gives the hero its packshots, in the order the section lists them', () => {
-    const [shown] = shownSections(
+  it('gives the hero its packshots, in the order the section lists them', async () => {
+    const [shown] = await shownSections(
       [{ ...hero, packshots: ['combo', 'whey'] }],
       catalog,
     );
@@ -126,28 +136,28 @@ describe('shownSections', () => {
     expect(shown?.type === 'hero' && shown.packshots).toEqual([combo, whey]);
   });
 
-  it('gives the categories their tiles, with counts', () => {
-    const [shown] = shownSections([categories], catalog);
+  it('gives the categories their tiles, with counts', async () => {
+    const [shown] = await shownSections([categories], catalog);
 
     expect(shown?.type === 'categories' && shown.tiles).toEqual([
       expect.objectContaining({ handle: 'proteinas', count: 1 }),
     ]);
   });
 
-  it('gives the featured section the featured products', () => {
-    expect(shownSections([featured], catalog)).toEqual([
+  it('gives the featured section the featured products', async () => {
+    expect(await shownSections([featured], catalog)).toEqual([
       { type: 'featured', copy: featured, products: [whey] },
     ]);
   });
 
-  it('gives the combos section the combos', () => {
-    expect(shownSections([combos], catalog)).toEqual([
+  it('gives the combos section the combos', async () => {
+    expect(await shownSections([combos], catalog)).toEqual([
       { type: 'combos', copy: combos, products: [combo] },
     ]);
   });
 
-  it('leaves out the combos section when the catalog has no combo', () => {
-    const shown = shownSections([combos, faq], {
+  it('leaves out the combos section when the catalog has no combo', async () => {
+    const shown = await shownSections([combos, faq], {
       ...catalog,
       products: [whey],
     });
@@ -155,9 +165,9 @@ describe('shownSections', () => {
     expect(shown.map((section) => section.type)).toEqual(['faq']);
   });
 
-  it('stops with the handle when a section names a product that is not in the catalog', () => {
-    expect(() =>
+  it('stops with the handle when a section names a product that is not in the catalog', async () => {
+    await expect(
       shownSections([{ ...hero, featuredProduct: 'nope' }], catalog),
-    ).toThrow('no product with the handle "nope"');
+    ).rejects.toThrow('no product with the handle "nope"');
   });
 });

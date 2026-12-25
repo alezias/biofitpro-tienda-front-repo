@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Collection, Product } from '../commerce/types';
 import {
   buildImage,
@@ -37,8 +37,14 @@ function makeCategory(
   };
 }
 
+/** A reader by name over a list, as the commerce provider gives one. */
+function reader<T extends { handle: string }>(items: readonly T[]) {
+  return async (handle: string) =>
+    items.find((item) => item.handle === handle) ?? null;
+}
+
 describe('categoryTiles', () => {
-  it('returns the tiles in the order of the handles, with title, accent, icon and link', () => {
+  it('returns the tiles in the order of the handles, with title, accent, icon and link', async () => {
     const categories = [
       makeCategory({
         handle: 'creatinas',
@@ -60,7 +66,12 @@ describe('categoryTiles', () => {
       }),
     ];
     expect(
-      categoryTiles(['cuidado-femenino', 'creatinas'], categories, products),
+      await categoryTiles(
+        // A reference, as the local catalog parses it, and a plain handle.
+        [{ collection: 'categories', id: 'cuidado-femenino' }, 'creatinas'],
+        reader(categories),
+        products,
+      ),
     ).toEqual([
       {
         handle: 'cuidado-femenino',
@@ -81,7 +92,7 @@ describe('categoryTiles', () => {
     ]);
   });
 
-  it('counts a product in every category it is listed in', () => {
+  it('counts a product in every category it is listed in', async () => {
     const categories = [makeCategory({ handle: 'proteinas' })];
     const products = [
       makeProduct({
@@ -91,14 +102,17 @@ describe('categoryTiles', () => {
       makeProduct({ handle: 'b', collectionHandles: ['proteinas'] }),
       makeProduct({ handle: 'c', collectionHandles: ['creatinas'] }),
     ];
-    expect(categoryTiles(['proteinas'], categories, products)[0]?.count).toBe(
-      2,
+    const [tile] = await categoryTiles(
+      ['proteinas'],
+      reader(categories),
+      products,
     );
+    expect(tile?.count).toBe(2);
   });
 
-  it('falls back to the default accent and the leaf icon when the category sets neither', () => {
+  it('falls back to the default accent and the leaf icon when the category sets neither', async () => {
     const categories = [makeCategory({ handle: 'fibras' })];
-    expect(categoryTiles(['fibras'], categories, [])).toEqual([
+    expect(await categoryTiles(['fibras'], reader(categories), [])).toEqual([
       {
         handle: 'fibras',
         title: 'fibras',
@@ -110,17 +124,19 @@ describe('categoryTiles', () => {
     ]);
   });
 
-  it('names the handle that matches no category, and the file to add', () => {
+  it('names the handle that matches no category, and the file to add', async () => {
     const categories = [makeCategory({ handle: 'proteinas' })];
-    expect(() => categoryTiles(['proteinas', 'nope'], categories, [])).toThrow(
+    await expect(
+      categoryTiles(['proteinas', 'nope'], reader(categories), []),
+    ).rejects.toThrow(
       'home.yaml: no category with the handle "nope". Check the handle or add src/content/categories/nope.yaml.',
     );
   });
 
-  it('does not find an inherited property as a category', () => {
-    expect(() => categoryTiles(['constructor'], [], [])).toThrow(
-      'no category with the handle "constructor"',
-    );
+  it('does not find an inherited property as a category', async () => {
+    await expect(
+      categoryTiles(['constructor'], reader<Collection>([]), []),
+    ).rejects.toThrow('no category with the handle "constructor"');
   });
 });
 
@@ -184,40 +200,51 @@ describe('featuredProducts', () => {
 });
 
 describe('heroProduct', () => {
-  it('returns the product of the handle', () => {
-    const products = [makeProduct({ handle: 'whey-protein' })];
-    expect(heroProduct(products, 'whey-protein')).toBe(products[0]);
-  });
+  it.each(['whey-protein', { collection: 'products', id: 'whey-protein' }])(
+    'reads the product %j names',
+    async (link) => {
+      const products = [makeProduct({ handle: 'whey-protein' })];
+      expect(await heroProduct(reader(products), link)).toBe(products[0]);
+    },
+  );
 
-  it.each([undefined, ''])('is undefined when the handle is %j', (handle) => {
-    expect(heroProduct([makeProduct({ handle: 'a' })], handle)).toBeUndefined();
-  });
+  it.each([undefined, ''])(
+    'is undefined, and reads nothing, when the link is %j',
+    async (link) => {
+      const getProduct = vi.fn(async () => null);
+      expect(await heroProduct(getProduct, link)).toBeUndefined();
+      expect(getProduct).not.toHaveBeenCalled();
+    },
+  );
 
-  it('names the handle that matches no product, and the file to add', () => {
-    expect(() => heroProduct([], 'whey-protein')).toThrow(
+  it('names the handle that matches no product, and the file to add', async () => {
+    await expect(
+      heroProduct(reader<Product>([]), 'whey-protein'),
+    ).rejects.toThrow(
       'home.yaml: no product with the handle "whey-protein". Check the handle or add src/content/products/whey-protein.md.',
     );
   });
 });
 
 describe('heroPackshots', () => {
-  it('returns the products of the handles, in the order of the handles', () => {
+  it('returns the products of the links, in the order of the links', async () => {
     const products = [
       makeProduct({ handle: 'whey-protein' }),
       makeProduct({ handle: 'omega-3' }),
     ];
-    expect(heroPackshots(products, ['omega-3', 'whey-protein'])).toEqual([
-      products[1],
-      products[0],
-    ]);
+    expect(
+      await heroPackshots(reader(products), ['omega-3', 'whey-protein']),
+    ).toEqual([products[1], products[0]]);
   });
 
-  it.each([undefined, []])('is empty when the handles are %j', (handles) => {
-    expect(heroPackshots([makeProduct({ handle: 'a' })], handles)).toEqual([]);
+  it.each([undefined, []])('is empty when the links are %j', async (links) => {
+    expect(await heroPackshots(reader<Product>([]), links)).toEqual([]);
   });
 
-  it('names the handle that matches no product, and the file to add', () => {
-    expect(() => heroPackshots([], ['omega-3'])).toThrow(
+  it('names the handle that matches no product, and the file to add', async () => {
+    await expect(
+      heroPackshots(reader<Product>([]), ['omega-3']),
+    ).rejects.toThrow(
       'home.yaml: no product with the handle "omega-3". Check the handle or add src/content/products/omega-3.md.',
     );
   });

@@ -13,7 +13,7 @@ import { DEFAULT_LANGUAGE, type Language, labeler } from '../content-text';
 import { aboutSchema } from './schemas/about';
 import { collectionSchema } from './schemas/collection';
 import { contactsSchema } from './schemas/contacts';
-import { homeSchema } from './schemas/home';
+import { type CatalogRefs, homeSchema } from './schemas/home';
 import { notFoundSchema } from './schemas/not-found';
 import { productSchema } from './schemas/product';
 import { searchSchema } from './schemas/search';
@@ -32,9 +32,10 @@ const template = <N extends string>(name: N, language: Language) =>
 export function pageSchemas(
   image: ImageFactory,
   language: Language = DEFAULT_LANGUAGE,
+  refs?: CatalogRefs,
 ) {
   return {
-    home: homeSchema(image, language),
+    home: homeSchema(image, language, refs),
     collection: collectionSchema(language),
     product: productSchema(language),
     about: aboutSchema(image, language),
@@ -48,8 +49,9 @@ export function pageSchemas(
 export function pagesSchema(
   image: ImageFactory,
   language: Language = DEFAULT_LANGUAGE,
+  refs?: CatalogRefs,
 ) {
-  const p = pageSchemas(image, language);
+  const p = pageSchemas(image, language, refs);
   return z.discriminatedUnion('template', [
     p.home.extend({ template: template('home', language) }),
     p.collection.extend({ template: template('collection', language) }),

@@ -17,7 +17,11 @@ assertCatalogLinks(
   { categories: collections.map((c) => c.handle), products: products.map((p) => p.handle) },
   'src/content/pages/home.yaml',
 );
-const sections = shownSections(home.sections, { products, collections });
+const sections = await shownSections(home.sections, {
+  products,
+  getProduct: commerce.getProduct,
+  getCollection: commerce.getCollection,
+});
 ---
 
 <Layout localBusiness title={fillStore(home.meta.title ?? '', values)} description={fillStore(home.meta.description ?? '', values)}>
