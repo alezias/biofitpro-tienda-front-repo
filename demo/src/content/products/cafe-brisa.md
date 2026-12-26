@@ -27,6 +27,10 @@ categories:
   - "mezclas"
 order: 13
 variantKind: "option"
+benefits:
+  - "Una mezcla equilibrada para todos los días."
+  - "Funciona bien sola o con leche."
+  - "En grano o molido para tu método de preparación."
 ---
 
 Para café frío, en molienda gruesa. Notas de cítricos, coco y caramelo.

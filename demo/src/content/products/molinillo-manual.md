@@ -16,6 +16,10 @@ categories:
 order: 8
 size: "30 g"
 featured: true
+benefits:
+  - "Pensado para preparar café en casa, sin complicaciones."
+  - "Materiales resistentes y fáciles de limpiar."
+  - "Un buen compañero para cualquiera de nuestros cafés."
 ---
 
 Molinillo de acero para moler justo antes de preparar.

@@ -28,6 +28,10 @@ categories:
 order: 5
 featured: true
 variantKind: "option"
+benefits:
+  - "Café de un solo origen, para reconocer cada sabor."
+  - "Tostado en lotes pequeños."
+  - "En grano o molido para tu método de preparación."
 ---
 
 Notas de caramelo, nuez y naranja. Tueste medio.

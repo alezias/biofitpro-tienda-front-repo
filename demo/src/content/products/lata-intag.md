@@ -16,6 +16,10 @@ categories:
 order: 7
 size: "500 g"
 featured: true
+benefits:
+  - "Hecho para el uso de todos los días."
+  - "Diseño sencillo que se ve bien en la mesa o la cocina."
+  - "Un detalle que acompaña bien cualquier regalo de café."
 ---
 
 Lata con tapa que guarda 500 g de café.

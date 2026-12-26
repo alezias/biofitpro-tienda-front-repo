@@ -15,6 +15,10 @@ categories:
   - "accesorios"
 order: 15
 size: "600 ml"
+benefits:
+  - "Pensado para preparar café en casa, sin complicaciones."
+  - "Materiales resistentes y fáciles de limpiar."
+  - "Un buen compañero para cualquiera de nuestros cafés."
 ---
 
 Prensa francesa para una sobremesa sin filtros de papel.

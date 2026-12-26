@@ -16,6 +16,10 @@ categories:
 order: 6
 size: "500 ml"
 featured: true
+benefits:
+  - "Pensado para preparar café en casa, sin complicaciones."
+  - "Materiales resistentes y fáciles de limpiar."
+  - "Un buen compañero para cualquiera de nuestros cafés."
 ---
 
 Gotero de cerámica y jarra de vidrio para café filtrado.

@@ -27,6 +27,10 @@ categories:
   - "mezclas"
 order: 12
 variantKind: "option"
+benefits:
+  - "Una mezcla equilibrada para todos los días."
+  - "Funciona bien sola o con leche."
+  - "En grano o molido para tu método de preparación."
 ---
 
 La mezcla de la casa. Notas de chocolate, almendra y pan dulce. Tueste medio.
