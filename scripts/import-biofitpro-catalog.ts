@@ -136,18 +136,6 @@ const CATEGORY_SPECS = new Map<string, CategorySpec>([
   ],
 ]);
 
-// The products shown in the "Destacados" section of the home page, by exact title.
-export const FEATURED_TITLES: readonly string[] = [
-  'Whey Protein',
-  'Creatina Monohidratada',
-  'Omega 3',
-  'Gomitas de Vinagre de Manzana',
-  'Combo Glúteos + Obsequio',
-  'Mass Gainer',
-  'Colágeno Cápsulas',
-  'Ashwagandha KSM-66',
-];
-
 const SKU = /^BFP-([A-Z0-9]{2,5})-(\d{3})$/;
 const SAFE_HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // A variant SKU is its product SKU and a 2 to 4 letter code, as docs/handoff/catalog/sku-scheme.md gives it.
@@ -186,7 +174,6 @@ export type ProductData = {
   includes: string[];
   isCombo: boolean;
   promo?: string;
-  featured: boolean;
   variantKind?: 'flavor' | 'option';
   reviewNote?: string;
   catalogPage: number;
@@ -348,7 +335,7 @@ function reviewNoteOf(p: CatalogProduct): string | undefined {
 /** Maps one catalog product to the content file of a product. Throws when the catalog contradicts the mapping. */
 export function mapProduct(
   p: CatalogProduct,
-  { order, featured }: { order: number; featured: boolean },
+  { order }: { order: number },
 ): ProductEntry {
   checkHandle(p.handle);
   const category = categorySpec(p.category.handle);
@@ -400,7 +387,6 @@ export function mapProduct(
       includes: p.includes.map(siteText),
       isCombo: p.isCombo,
       ...(promo ? { promo } : {}),
-      featured,
       ...(variantKind ? { variantKind } : {}),
       ...(reviewNote ? { reviewNote } : {}),
       catalogPage: p.catalogPage,
@@ -458,30 +444,8 @@ export function renderCategory(data: CategoryData): string {
   return `${yamlLines(data, '').join('\n')}\n`;
 }
 
-/** The handles of the products named in FEATURED_TITLES. A title that matches other than one product is an error. */
-function featuredHandles(
-  products: readonly CatalogProduct[],
-  titles: readonly string[],
-): Set<string> {
-  return new Set(
-    titles.map((title) => {
-      const matches = products.filter((p) => siteText(p.title) === title);
-      const [only, ...others] = matches;
-      if (!only || others.length > 0)
-        throw new Error(
-          `Featured title "${title}" matches ${matches.length} products, expected 1`,
-        );
-      return only.handle;
-    }),
-  );
-}
-
 /** Everything the import writes, computed without touching the disk. */
-export function planCatalog(
-  catalog: Catalog,
-  featuredTitles: readonly string[] = FEATURED_TITLES,
-): CatalogPlan {
-  const featured = featuredHandles(catalog.products, featuredTitles);
+export function planCatalog(catalog: Catalog): CatalogPlan {
   const categoryHandles = new Set(catalog.categories.map((c) => c.handle));
   const handles = new Set<string>();
   const skus = new Set<string>();
@@ -497,10 +461,7 @@ export function planCatalog(
       );
     handles.add(p.handle);
     skus.add(p.sku);
-    const entry = mapProduct(p, {
-      order: index + 1,
-      featured: featured.has(p.handle),
-    });
+    const entry = mapProduct(p, { order: index + 1 });
     files.push({
       path: `src/content/products/${p.handle}.md`,
       content: renderProduct(entry),

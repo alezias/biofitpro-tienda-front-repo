@@ -19,7 +19,6 @@ size: "120 ml"
 benefits: []
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Catalog p45 lists no benefits for this product (only 'Apto para niños'). Benefits left empty on purpose."
 catalogPage: 45
 ---

@@ -25,7 +25,6 @@ benefits:
   - "Mejora la concentración"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 7
 ---
 

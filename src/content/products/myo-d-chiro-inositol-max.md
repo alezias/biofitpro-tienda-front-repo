@@ -25,6 +25,5 @@ benefits:
   - "Apoya la sensibilidad a la insulina"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 60
 ---

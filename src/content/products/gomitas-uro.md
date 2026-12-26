@@ -26,7 +26,6 @@ benefits:
   - "Mejoran olor de la zona íntima"
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 reviewNote: "Catalog p57: the first benefit is cut off ('…equilibrio de l'); completed as in Uro Cápsulas. Check: benefits. Confidence medium. Notes: First bullet is cut off in the catalog ('…equilibrio de l'); completed as in Uro Cápsulas. 'Delicioso sabor a fresa'."
 catalogPage: 57

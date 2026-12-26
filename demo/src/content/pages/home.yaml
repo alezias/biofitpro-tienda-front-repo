@@ -23,6 +23,15 @@ sections:
     link:
       label: "Ver todos"
       href: "/tienda/"
+    products:
+      - "cafe-loja"
+      - "cafe-pacto"
+      - "cafe-madrugada"
+      - "cafe-siesta"
+      - "cafe-zaruma"
+      - "gotero-y-jarra"
+      - "lata-intag"
+      - "molinillo-manual"
   - type: "social"
     eyebrow: "Redes"
     title: "Síguenos en *redes*"

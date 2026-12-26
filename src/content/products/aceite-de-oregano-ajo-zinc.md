@@ -25,6 +25,5 @@ benefits:
   - "Puede ayudar en casos de acné por su acción antibacteriana"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 27
 ---

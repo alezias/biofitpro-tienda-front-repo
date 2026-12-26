@@ -25,6 +25,5 @@ benefits:
   - "Favorece el bienestar general del organismo."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 49
 ---

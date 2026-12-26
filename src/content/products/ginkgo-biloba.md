@@ -24,6 +24,5 @@ benefits:
   - "Contribuye al bienestar cognitivo."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 42
 ---

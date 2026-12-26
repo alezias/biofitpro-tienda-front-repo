@@ -15,7 +15,6 @@ categories:
   - "accesorios"
 order: 6
 size: "500 ml"
-featured: true
 benefits:
   - "Pensado para preparar buen café en casa, sin complicaciones."
   - "Materiales resistentes, hechos para acompañarte por mucho tiempo."

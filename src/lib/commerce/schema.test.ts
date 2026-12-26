@@ -77,7 +77,6 @@ describe('catalogSchemas', () => {
       includes: p.includes,
       isCombo: p.isCombo,
       promo: p.promo,
-      featured: p.featured,
       variantKind: p.variantKind,
     }).toEqual({
       brand: undefined,
@@ -87,7 +86,6 @@ describe('catalogSchemas', () => {
       includes: [],
       isCombo: false,
       promo: undefined,
-      featured: false,
       variantKind: 'flavor',
     });
   });
@@ -102,7 +100,6 @@ describe('catalogSchemas', () => {
       includes: ['Gomitas'],
       isCombo: true,
       promo: '3 x $50.00',
-      featured: true,
       variantKind: 'option',
     });
     expect({
@@ -113,7 +110,6 @@ describe('catalogSchemas', () => {
       includes: p.includes,
       isCombo: p.isCombo,
       promo: p.promo,
-      featured: p.featured,
       variantKind: p.variantKind,
     }).toEqual({
       brand: 'Monverd',
@@ -123,7 +119,6 @@ describe('catalogSchemas', () => {
       includes: ['Gomitas'],
       isCombo: true,
       promo: '3 x $50.00',
-      featured: true,
       variantKind: 'option',
     });
   });
@@ -488,9 +483,6 @@ describe('catalogSchemas', () => {
     const { product: schema } = catalogSchemas(base);
     expect(schema.safeParse({ ...product, order: '2' }).success).toBe(false);
     expect(schema.safeParse({ ...product, isCombo: 'yes' }).success).toBe(
-      false,
-    );
-    expect(schema.safeParse({ ...product, featured: 'yes' }).success).toBe(
       false,
     );
   });

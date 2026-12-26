@@ -30,7 +30,6 @@ benefits:
   - "Ideal para deportistas y atletas"
 includes: []
 isCombo: false
-featured: true
 variantKind: "flavor"
 catalogPage: 5
 ---

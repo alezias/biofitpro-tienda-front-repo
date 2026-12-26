@@ -24,7 +24,6 @@ benefits:
   - "Contribuye a desinflamar la zona abdominal"
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand. Confidence medium. Notes: Topical gel. Packaging: 'Chupa Panza – Gel frío de jengibre', brand read as 'Artrin' (small, check)."
 catalogPage: 14
 ---

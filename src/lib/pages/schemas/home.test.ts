@@ -53,7 +53,12 @@ function sectionsOfEachType() {
       link,
       handles: repeat(8, (index) => `categoria-${index + 1}`),
     },
-    featured: { type: 'featured' as const, ...head, link },
+    featured: {
+      type: 'featured' as const,
+      ...head,
+      link,
+      products: repeat(8, (index) => `producto-${index + 1}`),
+    },
     howToOrder: {
       type: 'howToOrder' as const,
       ...head,
@@ -152,6 +157,7 @@ const lists: Array<
   ['steps', 'howToOrder', (sections) => sections.howToOrder.steps, 3, 5],
   ['items', 'goals', (sections) => sections.goals.items, 1, 4],
   ['items', 'faq', (sections) => sections.faq.items, 1, 12],
+  ['products', 'featured', (sections) => sections.featured.products, 1, 8],
   [
     'instagram.posts',
     'social',
@@ -173,11 +179,13 @@ function withCount(
   items.splice(
     0,
     items.length,
-    ...repeat(count, (index) =>
-      name === 'faq'
-        ? { ...(first as object), anchor: `pregunta-${index + 1}` }
-        : first,
-    ),
+    ...repeat(count, (index) => {
+      if (name === 'faq') {
+        return { ...(first as object), anchor: `pregunta-${index + 1}` };
+      }
+      // A product shows once in the featured list, so each copy names another one.
+      return name === 'featured' ? `producto-${index + 1}` : first;
+    }),
   );
   return sections[name];
 }
@@ -602,6 +610,44 @@ describe('homeSchema', () => {
     },
   );
 
+  it.each([
+    [
+      'es',
+      'El producto "omega-3" ya está en la lista. Cada producto se muestra una sola vez: quítalo o elige otro.',
+    ],
+    [
+      'en',
+      'The product "omega-3" is already in the list; each product shows once.',
+    ],
+  ] as const)(
+    'refuses a product listed twice in the featured list, and names it (%s)',
+    (language, expected) => {
+      const { featured } = sectionsOfEachType();
+      const refs = z
+        .string()
+        .transform((id) => ({ collection: 'products', id }));
+
+      for (const product of [z.string(), refs]) {
+        const result = homeSchema(image, language, {
+          product,
+          category: z.string(),
+        }).safeParse(
+          withSection({
+            ...featured,
+            products: ['omega-3', 'whey', 'omega-3'],
+          }),
+        );
+
+        expect(
+          result.error?.issues.map((issue) => [
+            issue.path.join('.'),
+            issue.message,
+          ]),
+        ).toEqual([['sections.0.products.2', expected]]);
+      }
+    },
+  );
+
   it('reports the anchor and packshot rules as custom issues', () => {
     const { faq, goals, hero } = sectionsOfEachType();
     const duplicate = homeSchema(image).safeParse({
@@ -686,11 +732,11 @@ describe('the catalog links', () => {
   const refs = { product: refTo('products'), category: refTo('categories') };
 
   it('parses them with the reference types given, which keep their mark under the field labels', () => {
-    const { categories, hero } = sectionsOfEachType();
+    const { categories, featured, hero } = sectionsOfEachType();
     const schema = homeSchema(image, 'es', refs);
     const { sections } = schema.parse({
       meta: {},
-      sections: [{ ...hero, packshots: ['omega-3'] }, categories],
+      sections: [{ ...hero, packshots: ['omega-3'] }, categories, featured],
     });
 
     expect(sections[0]).toMatchObject({
@@ -703,8 +749,14 @@ describe('the catalog links', () => {
         id,
       })),
     });
+    expect(sections[2]).toMatchObject({
+      products: featured.products.map((id) => ({
+        collection: 'products',
+        id,
+      })),
+    });
     const json = JSON.stringify(z.toJSONSchema(schema, { io: 'input' }));
-    expect(json.match(/"collection":"products"/g)).toHaveLength(2);
+    expect(json.match(/"collection":"products"/g)).toHaveLength(3);
     expect(json.match(/"collection":"categories"/g)).toHaveLength(1);
     const [empty] = schema.parse(
       withSection({ ...hero, featuredProduct: '' }),

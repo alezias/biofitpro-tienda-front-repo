@@ -26,6 +26,5 @@ benefits:
   - "Favorece la salud reproductiva"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 23
 ---

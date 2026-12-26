@@ -24,6 +24,5 @@ benefits:
   - "Puede contribuir al bienestar masculino en general."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 63
 ---

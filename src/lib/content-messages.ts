@@ -24,6 +24,10 @@ export const messages = {
     es: 'La portada de tipo "producto" necesita uno o dos productos: agrégalos en "Productos de portada".',
     en: 'The producto hero needs one or two packshots: add product handles under packshots.',
   },
+  productRepeated: {
+    es: 'El producto "{product}" ya está en la lista. Cada producto se muestra una sola vez: quítalo o elige otro.',
+    en: 'The product "{product}" is already in the list; each product shows once.',
+  },
   strayPrice: {
     es: 'Quita la línea "price": un producto local no tiene precio propio, su precio es el de la variante más barata.',
     en: 'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',

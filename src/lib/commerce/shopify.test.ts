@@ -201,7 +201,6 @@ describe('mapping', () => {
       benefits: p.benefits,
       includes: p.includes,
       isCombo: p.isCombo,
-      featured: p.featured,
       variantKind: p.variantKind,
     }).toEqual({
       brand: undefined,
@@ -211,7 +210,6 @@ describe('mapping', () => {
       benefits: [],
       includes: [],
       isCombo: false,
-      featured: false,
       variantKind: 'flavor',
     });
   });

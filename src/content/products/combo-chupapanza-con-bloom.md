@@ -21,7 +21,6 @@ includes:
   - "Fibra Chupagrass"
   - "Cápsulas Chupapanza"
 isCombo: true
-featured: false
 reviewNote: "Renamed duplicate: catalog p15 is titled 'Combo Chupapanza' ($30, includes Bloom), the same title as p16 (combo-chupapanza, $25, without Bloom)."
 catalogPage: 15
 ---

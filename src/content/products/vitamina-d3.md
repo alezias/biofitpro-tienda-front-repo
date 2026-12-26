@@ -25,6 +25,5 @@ benefits:
   - "Puede ayudar a prevenir deficiencias"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 33
 ---

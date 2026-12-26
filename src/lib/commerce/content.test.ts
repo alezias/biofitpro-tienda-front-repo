@@ -259,7 +259,6 @@ describe('toProduct', () => {
       includes,
       isCombo,
       promo,
-      featured,
       variantKind,
     } = toProduct(
       productEntry('whey', {
@@ -270,7 +269,6 @@ describe('toProduct', () => {
         includes: ['Gomitas', 'Cápsulas'],
         isCombo: true,
         promo: '3 x $50.00',
-        featured: true,
         variantKind: 'option',
       }),
     );
@@ -282,7 +280,6 @@ describe('toProduct', () => {
       includes,
       isCombo,
       promo,
-      featured,
       variantKind,
     }).toEqual({
       brand: 'Monverd',
@@ -292,7 +289,6 @@ describe('toProduct', () => {
       includes: ['Gomitas', 'Cápsulas'],
       isCombo: true,
       promo: '3 x $50.00',
-      featured: true,
       variantKind: 'option',
     });
   });

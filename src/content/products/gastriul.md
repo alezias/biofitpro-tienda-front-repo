@@ -23,7 +23,6 @@ benefits:
   - "Puede contribuir a reducir las molestias asociadas al reflujo."
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: photo. Photo check: Faint grey shadow left at the base from the photo's own backdrop. Confidence medium. Notes: Packaging: 'Gastriul Plus', 500 mg, +20 tabletas gratis. Photo has its own light-grey backdrop; check cutout."
 catalogPage: 41
 ---

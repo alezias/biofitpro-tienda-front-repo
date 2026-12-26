@@ -30,6 +30,5 @@ benefits:
   - "Es clave en dietas vegetarianas o veganas"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 34
 ---

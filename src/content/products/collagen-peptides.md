@@ -25,7 +25,6 @@ benefits:
   - "La proteína completa tu rutina fitness para potenciar resultados"
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: photo. Photo check: Bag sat on a translucent white panel; edges approximated (convex outline). Confidence high. Notes: Size read from bag ('2 libras (908gr)'). Photo sits on a translucent white panel; cutout may be soft at edges."
 catalogPage: 6
 ---
