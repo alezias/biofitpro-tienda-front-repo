@@ -1,0 +1,40 @@
+template: "contacts"
+meta:
+  title: "Contacto"
+  description: "Escríbenos por WhatsApp para pedidos, combos y dudas. Estamos en {city}."
+eyebrow: "Contacto"
+headline: "Hablemos de tu *pedido*"
+lead: "Escríbenos por WhatsApp y te ayudamos a elegir, armar tu combo y coordinar la entrega."
+cards:
+  whatsapp:
+    label: "WhatsApp"
+    helper: "Respondemos pedidos y dudas"
+    prefill: "¡Hola {store}! Quiero hacer una consulta."
+  phone:
+    label: "Teléfono"
+    helper: "Llamadas y mensajes"
+  address:
+    label: "Dirección"
+  hours:
+    label: "Horario"
+    helper: "Escríbenos y te respondemos"
+  tiktok:
+    label: "TikTok"
+    helper: "Novedades y combos"
+  instagram:
+    label: "Instagram"
+    helper: "Fotos"
+form:
+  title: "Envíanos un mensaje"
+  nameLabel: "Nombre (opcional)"
+  namePlaceholder: "Tu nombre"
+  messageLabel: "Mensaje"
+  messagePlaceholder: "Cuéntanos qué necesitas"
+  submitLabel: "Enviar por WhatsApp"
+  note: "Se abrirá WhatsApp con tu mensaje listo para enviar."
+  errors:
+    message: "Escribe tu mensaje."
+map:
+  title: "Mapa de ubicación de la tienda"
+  fallback: "Mapa de ubicación · {city}"
+  directions: "Cómo llegar"

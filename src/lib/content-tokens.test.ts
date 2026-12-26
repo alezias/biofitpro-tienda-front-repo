@@ -6,7 +6,7 @@ import { z } from 'astro/zod';
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
-import { STORE_TOKENS, wrongTokens } from './content-tokens';
+import { STORE_TOKENS, tokenHelp, wrongTokens } from './content-tokens';
 import { pagesSchema } from './pages/schema';
 import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from './placeholders';
 import { settingsSchema, type WhatsAppSettings } from './settings/schema';
@@ -293,5 +293,40 @@ describe('the help of a field that takes the threshold or the surcharge', () => 
       expect(json).toContain(`\\"${label}\\", en los ajustes de la tienda.`);
       expect(json).toContain(`"title":"${label}"`);
     }
+  });
+});
+
+describe('tokenHelp', () => {
+  const threshold = {
+    es: 'El monto de {threshold} se cambia en "Envío gratis desde", en los ajustes de la tienda.',
+    en: 'The {threshold} amount is edited in "Free shipping threshold", in the store settings.',
+  };
+  const surcharge = {
+    es: 'El número de {surcharge} se cambia en "Recargo con tarjeta (%)", en los ajustes de la tienda.',
+    en: 'The {surcharge} number is edited in "Card surcharge pct", in the store settings.',
+  };
+  const both = {
+    es: '{threshold} y {surcharge} se cambian en los ajustes de la tienda ("Envío gratis desde" y "Recargo con tarjeta (%)").',
+    en: '{threshold} and {surcharge} are edited in the store settings ("Free shipping threshold" and "Card surcharge pct").',
+  };
+
+  it.each([
+    ['neither', 'Con {store}.', undefined],
+    ['the threshold', 'Con {threshold}.', threshold],
+    ['the surcharge', 'Con {surcharge}.', surcharge],
+    ['both', 'Con {surcharge} y {threshold}.', both],
+  ])('adds what a help that names %s needs', (_, help, added) => {
+    expect(tokenHelp({ es: ['T', help], en: help }, STORE_TOKENS)).toEqual({
+      es: ['T', added ? `${help} ${added.es}` : help],
+      en: added ? `${help} ${added.en}` : help,
+    });
+  });
+
+  it('adds nothing for a value the field does not accept', () => {
+    const field = {
+      es: ['T', '{threshold}'],
+      en: ['T', '{threshold}'],
+    } as const;
+    expect(tokenHelp(field, ['store'])).toEqual(field);
   });
 });
