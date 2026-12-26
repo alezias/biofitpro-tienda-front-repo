@@ -1,0 +1,15 @@
+// Cloudflare Workers settings of the demo store, a second Worker built from this repository. The dashboard builds
+// with the root directory set to this folder; the settings to use are in docs/development.md, "The demo store".
+{
+  "name": "madrugal-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "preview_urls": true,
+  // Required by `wrangler preview`; a preview needs no settings of its own.
+  "previews": {},
+  "routes": [{ "pattern": "madrugal.zirqi.com", "custom_domain": true }]
+}

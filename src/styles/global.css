@@ -7,3 +7,6 @@
 
 /* Docs are prose for people: a class name written in them must not add CSS. */
 @source not "../../docs";
+/* Nor may the repository's scripts, or the demo store's files. */
+@source not "../../scripts";
+@source not "../../demo";

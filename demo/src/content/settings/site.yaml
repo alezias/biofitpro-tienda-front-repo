@@ -1,0 +1,7 @@
+kind: "site"
+name: "Madrugal"
+titleSeparator: "—"
+defaultTitle: "{store} — Café de muestra"
+defaultDescription: "Tienda de demostración: café en grano y molido, con pedido por WhatsApp."
+shareImageAlt: "Logotipo de {store}, tienda de café de demostración"
+newTabHint: "(se abre en una pestaña nueva)"

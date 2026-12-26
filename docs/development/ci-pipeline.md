@@ -6,7 +6,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 
 | Workflow | Trigger | Job | What it runs | Limit |
 | --- | --- | --- | --- | --- |
-| `ci.yml` | push to `main`, pull request, by hand | `fast` | actionlint, gitleaks, then `npm run check -- --fast` (check.fast in `tooling/project.config.ts`) | 25 min |
+| `ci.yml` | push to `main`, pull request, by hand | `fast` | actionlint, gitleaks, then `npm run check -- --fast` (check.fast in `tooling/project.config.ts`), then `npm run build:demo` ([development.md](../development.md), "The demo store") | 25 min |
 | | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e): the build, then the Playwright browser suite (details in "Troubleshooting" below and [testing.md](testing.md), "UI, end-to-end and browser tests") | 40 min |
 | | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement ("Mutation testing" below); pull requests and manual starts only, not a push to `main`; ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
