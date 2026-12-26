@@ -25,6 +25,5 @@ benefits:
   - "Favorece el bienestar del sistema nervioso"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 40
 ---

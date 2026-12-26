@@ -114,7 +114,6 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `includes` | list of text | default `[]` | Items of a combo, in order. | Incluye (combos) |
 | `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Combos listos". | Es combo |
 | `promo` | text | – | Offer label shown as an orange pill, e.g. "3 x $50.00". | Promoción |
-| `featured` | yes/no | default no | Shown in the "Destacados" section of the home page. | Destacado |
 | `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
 | `reviewNote` | text | – | **INTERNAL.** A note for editors, e.g. "the combo photo shows an item the list omits". Never shown on the site. | Nota de revisión (interna) |
 | `catalogPage` | integer ≥ 1 | – | **INTERNAL.** The page of the source (PDF) catalog this product is on. Never shown on the site. | Página del catálogo (interna) |
@@ -187,7 +186,7 @@ banner headline are emphasized. A `combos` section with no combo in the catalog 
 
 The footer's help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The footer's payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
-`featuredProduct`, `packshots` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build.
+`featuredProduct`, `packshots`, `products` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build, and so does a product listed twice in `products`.
 
 Lists take a range of items, not a fixed count; the section lays out any count in its range.
 
@@ -218,10 +217,12 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `categories.link` | link | Link beside the title. | Enlace de la sección |
 | `categories.handles` | list of category (4 to 12) | One category tile. Four to twelve tiles, in order: four to a row, two on the phone. | Categorías mostradas |
-| `featured` | group | Featured products: the products flagged as featured in the catalog, at most eight. | Destacados |
+| `featured` | group | Featured products: one to eight, in the order of the list. | Destacados |
 | `featured.eyebrow` | text | Small line above the title. | Antetítulo |
 | `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `featured.link` | link | Link beside the title. | Enlace de la sección |
+| `featured.products` | list of product (1 to 8) | One to eight products, in order: four to a row, two on the phone. Each product once. | Productos mostrados |
+| `featured.products[]` | product | One product card. They show in this order. | Producto |
 | `howToOrder` | group | How to order, in three to five steps. | Cómo pedir |
 | `howToOrder.eyebrow` | text | Small line above the title. | Antetítulo |
 | `howToOrder.title` | text | Heading. Words between *asterisks* are emphasized. | Título |

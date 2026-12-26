@@ -19,6 +19,5 @@ benefits:
   - "Ayudan al aumento de masa muscular en piernas ya que contienen proteína"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 21
 ---

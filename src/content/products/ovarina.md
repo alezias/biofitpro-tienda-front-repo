@@ -27,6 +27,5 @@ benefits:
   - "Favorece el bienestar íntimo y femenino"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 61
 ---

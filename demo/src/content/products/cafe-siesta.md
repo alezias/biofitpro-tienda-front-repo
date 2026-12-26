@@ -26,7 +26,6 @@ variants:
 categories:
   - "mezclas"
 order: 4
-featured: true
 variantKind: "option"
 benefits:
   - "Una mezcla equilibrada, pensada para la taza de todos los días."

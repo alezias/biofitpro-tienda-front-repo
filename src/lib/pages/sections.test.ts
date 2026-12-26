@@ -39,7 +39,12 @@ const categories = {
   link,
   handles: ['proteinas'],
 } satisfies HomeSection;
-const featured = { ...head, type: 'featured', link } satisfies HomeSection;
+const featured = {
+  ...head,
+  type: 'featured',
+  link,
+  products: ['combo', 'whey'],
+} satisfies HomeSection;
 const combos = {
   ...head,
   type: 'combos',
@@ -64,7 +69,6 @@ const howToOrder = {
 
 const whey = makeProduct({
   handle: 'whey',
-  featured: true,
   collectionHandles: ['proteinas'],
 });
 const combo = makeProduct({ handle: 'combo', isCombo: true });
@@ -144,10 +148,16 @@ describe('shownSections', () => {
     ]);
   });
 
-  it('gives the featured section the featured products', async () => {
+  it('gives the featured section the products it lists, in the order of the list', async () => {
     expect(await shownSections([featured], catalog)).toEqual([
-      { type: 'featured', copy: featured, products: [whey] },
+      { type: 'featured', copy: featured, products: [combo, whey] },
     ]);
+  });
+
+  it('stops with the handle when the featured list names a product that is not in the catalog', async () => {
+    await expect(
+      shownSections([{ ...featured, products: ['whey', 'nope'] }], catalog),
+    ).rejects.toThrow('no product with the handle "nope"');
   });
 
   it('gives the combos section the combos', async () => {

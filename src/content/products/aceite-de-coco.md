@@ -24,6 +24,5 @@ benefits:
   - "Ayuda a proteger la barrera natural de la piel."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 36
 ---

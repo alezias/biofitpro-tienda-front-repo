@@ -26,6 +26,5 @@ benefits:
   - "Previene anemia"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 31
 ---

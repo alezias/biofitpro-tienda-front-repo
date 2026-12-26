@@ -25,7 +25,6 @@ benefits:
   - "Ayuda a reducir el cansancio"
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand. Confidence medium. Notes: Brand read as 'Natura Mix' (check). 'Maca Negra Premium – suplemento nutricional'."
 catalogPage: 63
 ---

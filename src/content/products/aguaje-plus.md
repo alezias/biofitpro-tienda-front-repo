@@ -23,6 +23,5 @@ benefits:
   - "Contribuye a una mejor digestión"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 12
 ---

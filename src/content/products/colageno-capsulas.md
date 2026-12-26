@@ -24,6 +24,5 @@ benefits:
   - "Aporta aminoácidos que ayudan a formar tejidos como la piel, los tendones y los cartílagos."
 includes: []
 isCombo: false
-featured: true
 catalogPage: 36
 ---

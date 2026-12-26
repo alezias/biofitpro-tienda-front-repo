@@ -25,6 +25,5 @@ benefits:
   - "Puede ayudar a reducir colesterol y triglicéridos"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 31
 ---

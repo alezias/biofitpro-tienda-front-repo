@@ -26,7 +26,6 @@ variants:
 categories:
   - "origenes"
 order: 2
-featured: true
 variantKind: "option"
 benefits:
   - "Café de un solo origen, para reconocer el sabor propio de cada lugar."

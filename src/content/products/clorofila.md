@@ -23,7 +23,6 @@ benefits:
   - "Es una opción complementaria para quienes buscan incorporar suplementos de origen vegetal."
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 catalogPage: 38
 ---

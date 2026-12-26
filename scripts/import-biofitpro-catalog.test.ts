@@ -19,7 +19,6 @@ import {
   type CatalogProduct,
   catalogSchema,
   describeChanges,
-  FEATURED_TITLES,
   isSafeHandle,
   mapCategory,
   mapProduct,
@@ -115,8 +114,7 @@ function errorMessage(run: () => unknown): string {
 const CMS_REFUSAL =
   'The catalog source is "cms": the products and categories are edited in the CMS, and this import would overwrite those edits and delete what the CMS added. Nothing was changed. To replace the CMS content once, run it again with --overwrite-cms-edits (add --dry-run to see the files first). To hand the catalog back to the import, set "catalogSource" to "import" in scripts/import-catalog.config.json.';
 
-const map = (p: CatalogProduct, featured = false) =>
-  mapProduct(p, { order: 1, featured }).data;
+const map = (p: CatalogProduct) => mapProduct(p, { order: 1 }).data;
 
 describe('mapProduct', () => {
   it('maps a flavor product: one variant per flavor, with the SKU from variantSkus', () => {
@@ -141,7 +139,7 @@ describe('mapProduct', () => {
       catalogPage: 2,
     });
 
-    expect(map(product, true)).toEqual({
+    expect(map(product)).toEqual({
       title: 'Whey Protein',
       sku: 'BFP-PRO-001',
       images: [
@@ -172,7 +170,6 @@ describe('mapProduct', () => {
       benefits: ['Salud cardiovascular'],
       includes: [],
       isCombo: false,
-      featured: true,
       variantKind: 'flavor',
       catalogPage: 2,
     });
@@ -244,7 +241,7 @@ describe('mapProduct', () => {
           note: null,
         },
       }),
-      { order: 90, featured: false },
+      { order: 90 },
     );
 
     expect(entry.data.isCombo).toBe(true);
@@ -291,7 +288,7 @@ describe('mapProduct', () => {
         title: 'Mönverd Omega',
         extraCopy: 'Hecho por Mönverd',
       }),
-      { order: 1, featured: false },
+      { order: 1 },
     );
 
     expect(entry.data.title).toBe('Monverd Omega');
@@ -303,7 +300,6 @@ describe('mapProduct', () => {
     const run = () =>
       mapProduct(makeProduct({ flavors: ['Chocolate'], variantSkus: [] }), {
         order: 1,
-        featured: false,
       });
 
     expect(errorMessage(run)).toBe(
@@ -322,7 +318,7 @@ describe('mapProduct', () => {
             { type: 'variant', name: 'Grande', sku: 'BFP-SUP-001-GRA' },
           ],
         }),
-        { order: 1, featured: false },
+        { order: 1 },
       );
 
     expect(errorMessage(run)).toBe('omega-3: has both flavors and options');
@@ -337,7 +333,7 @@ describe('mapProduct', () => {
             { type: 'flavor', name: 'Chocolate', sku: 'BFP-SUP-002-CHO' },
           ],
         }),
-        { order: 1, featured: false },
+        { order: 1 },
       );
 
     expect(errorMessage(run)).toBe(
@@ -361,7 +357,7 @@ describe('mapProduct', () => {
             flavors: ['Chocolate'],
             variantSkus: [{ type: 'flavor', name: 'Chocolate', sku }],
           }),
-          { order: 1, featured: false },
+          { order: 1 },
         );
 
       expect(errorMessage(run)).toBe(
@@ -379,7 +375,7 @@ describe('mapProduct', () => {
             { type: 'flavor', name: 'Chocolate', sku: sku as string },
           ],
         }),
-        { order: 1, featured: false },
+        { order: 1 },
       );
 
     expect(errorMessage(runWith(42))).toBe(
@@ -392,10 +388,7 @@ describe('mapProduct', () => {
 
   it('fails when the product SKU uses another category code', () => {
     const run = () =>
-      mapProduct(makeProduct({ sku: 'BFP-PRO-001' }), {
-        order: 1,
-        featured: false,
-      });
+      mapProduct(makeProduct({ sku: 'BFP-PRO-001' }), { order: 1 });
 
     expect(errorMessage(run)).toBe(
       'omega-3: SKU BFP-PRO-001 does not use the code of its category suplementos-y-vitaminas (SUP)',
@@ -406,7 +399,7 @@ describe('mapProduct', () => {
     const run = () =>
       mapProduct(
         makeProduct({ category: { handle: 'nueva', title: 'Nueva' } }),
-        { order: 1, featured: false },
+        { order: 1 },
       );
 
     expect(errorMessage(run)).toBe(
@@ -420,7 +413,7 @@ describe('mapProduct', () => {
         makeProduct({
           photo: { image: 'images/other.webp', quality: 'ok', note: null },
         }),
-        { order: 1, featured: false },
+        { order: 1 },
       );
 
     expect(errorMessage(run)).toBe(
@@ -447,11 +440,7 @@ describe('mapProduct', () => {
   });
 
   it('refuses a handle that is not a safe file name, before anything else', () => {
-    const run = () =>
-      mapProduct(makeProduct({ handle: '../x' }), {
-        order: 1,
-        featured: false,
-      });
+    const run = () => mapProduct(makeProduct({ handle: '../x' }), { order: 1 });
 
     expect(errorMessage(run)).toBe(
       'Handle "../x" is not a file name: use lowercase letters, digits and single hyphens',
@@ -609,7 +598,7 @@ describe('renderProduct and renderCategory', () => {
         catalogPage: 2,
         extraCopy: 'Escoge sabor.',
       }),
-      { order: 1, featured: true },
+      { order: 1 },
     );
 
     expect(renderProduct(entry)).toBe(`---
@@ -641,7 +630,6 @@ benefits:
   - "Desarrollo muscular"
 includes: []
 isCombo: false
-featured: true
 variantKind: "flavor"
 catalogPage: 2
 ---
@@ -651,19 +639,14 @@ Escoge sabor.
   });
 
   it('writes no body and no blank line when the product has no extraCopy', () => {
-    const text = renderProduct(
-      mapProduct(makeProduct(), { order: 1, featured: false }),
-    );
+    const text = renderProduct(mapProduct(makeProduct(), { order: 1 }));
 
     expect(text.endsWith('catalogPage: 9\n---\n')).toBe(true);
   });
 
   it('quotes a text with quotes and backslashes so that it reads back as the same text', () => {
     const text = renderProduct(
-      mapProduct(makeProduct({ benefits: ['Dice "sí" \\ no'] }), {
-        order: 1,
-        featured: false,
-      }),
+      mapProduct(makeProduct({ benefits: ['Dice "sí" \\ no'] }), { order: 1 }),
     );
 
     expect(text).toContain('  - "Dice \\"sí\\" \\\\ no"\n');
@@ -689,7 +672,7 @@ icon: "smile"
 
 describe('planCatalog', () => {
   it('plans one product file per product and one category file per category, and the photos', () => {
-    const plan = planCatalog(makeCatalog([makeProduct()]), ['Omega 3']);
+    const plan = planCatalog(makeCatalog([makeProduct()]));
 
     expect(plan.files.map((f) => f.path)).toEqual([
       'src/content/products/omega-3.md',
@@ -699,63 +682,10 @@ describe('planCatalog', () => {
     expect(plan.photos).toEqual(['omega-3']);
   });
 
-  it('marks as featured only the products whose title is in the list', () => {
-    const catalog = makeCatalog([
-      makeProduct(),
-      makeProduct({
-        handle: 'magnesio',
-        title: 'Citrato de Magnesio',
-        sku: 'BFP-SUP-002',
-        photo: { image: 'images/magnesio.webp', quality: 'ok', note: null },
-      }),
-    ]);
-    const plan = planCatalog(catalog, ['Omega 3']);
-    const featured = plan.files
-      .filter((f) => f.path.startsWith('src/content/products/'))
-      .map((f) => [f.path, f.content.includes('\nfeatured: true\n')]);
-
-    expect(featured).toEqual([
-      ['src/content/products/omega-3.md', true],
-      ['src/content/products/magnesio.md', false],
-    ]);
-  });
-
-  it('fails when a featured title matches no product', () => {
-    const run = () => planCatalog(makeCatalog([makeProduct()]), ['Nope']);
-
-    expect(errorMessage(run)).toBe(
-      'Featured title "Nope" matches 0 products, expected 1',
-    );
-  });
-
-  it('fails when a featured title matches two products', () => {
-    const run = () =>
-      planCatalog(
-        makeCatalog([
-          makeProduct(),
-          makeProduct({
-            handle: 'omega-3-copia',
-            sku: 'BFP-SUP-002',
-            photo: {
-              image: 'images/omega-3-copia.webp',
-              quality: 'ok',
-              note: null,
-            },
-          }),
-        ]),
-        ['Omega 3'],
-      );
-
-    expect(errorMessage(run)).toBe(
-      'Featured title "Omega 3" matches 2 products, expected 1',
-    );
-  });
-
   it('fails on two products with the same handle, or the same SKU', () => {
     const sameHandle = () =>
       planCatalog(
         makeCatalog([makeProduct(), makeProduct({ sku: 'BFP-SUP-002' })]),
-        [],
       );
     const sameSku = () =>
       planCatalog(
@@ -766,7 +696,6 @@ describe('planCatalog', () => {
             photo: { image: 'images/otro.webp', quality: 'ok', note: null },
           }),
         ]),
-        [],
       );
 
     expect(errorMessage(sameHandle)).toBe('Duplicate product handle "omega-3"');
@@ -776,13 +705,10 @@ describe('planCatalog', () => {
   it('fails when a product names a category that is not in the catalog', () => {
     const catalog = makeCatalog([makeProduct()]);
     const run = () =>
-      planCatalog(
-        {
-          ...catalog,
-          categories: [{ handle: 'proteinas', title: 'Proteínas', order: 1 }],
-        },
-        [],
-      );
+      planCatalog({
+        ...catalog,
+        categories: [{ handle: 'proteinas', title: 'Proteínas', order: 1 }],
+      });
 
     expect(errorMessage(run)).toBe(
       'omega-3: category suplementos-y-vitaminas is not in the catalog',
@@ -801,7 +727,7 @@ describe('the real catalog', () => {
       ),
     );
 
-  it('plans 108 products, 13 categories and 108 photos, with the 8 featured products', () => {
+  it('plans 108 products, 13 categories and 108 photos', () => {
     const plan = planCatalog(loadCatalog());
     const productFiles = plan.files.filter((f) =>
       f.path.startsWith('src/content/products/'),
@@ -813,22 +739,6 @@ describe('the real catalog', () => {
     expect(productFiles).toHaveLength(108);
     expect(categoryFiles).toHaveLength(13);
     expect(plan.photos).toHaveLength(108);
-    expect(
-      productFiles
-        .filter((f) => f.content.includes('\nfeatured: true\n'))
-        .map((f) => path.basename(f.path, '.md'))
-        .sort(),
-    ).toEqual([
-      'ashwagandha-ksm-66',
-      'colageno-capsulas',
-      'combo-gluteos-con-obsequio',
-      'creatina-monohidratada',
-      'gomitas-vinagre-de-manzana',
-      'mass-gainer',
-      'omega-3',
-      'whey-protein',
-    ]);
-    expect(FEATURED_TITLES).toHaveLength(8);
   });
 
   it('writes no "Mönverd" with the umlaut', () => {
@@ -842,7 +752,7 @@ describe('the real catalog', () => {
 
 describe('applyCatalog', () => {
   function oneProductPlan() {
-    return planCatalog(makeCatalog([makeProduct()]), ['Omega 3']);
+    return planCatalog(makeCatalog([makeProduct()]));
   }
 
   it('writes the plan, copies the photos, removes the demo files, and changes nothing on a second run', () => {
@@ -1133,7 +1043,7 @@ describe('planChanges and describeChanges', () => {
   it('lists what is new or different, and what is not named, and nothing else', () => {
     const root = tempDir();
     const photos = tempDir();
-    const plan = planCatalog(makeCatalog([makeProduct()]), ['Omega 3']);
+    const plan = planCatalog(makeCatalog([makeProduct()]));
     const omega = plan.files.find(
       (f) => f.path === 'src/content/products/omega-3.md',
     );
@@ -1169,7 +1079,7 @@ describe('planChanges and describeChanges', () => {
 
     const changes = planChanges(
       root,
-      planCatalog(makeCatalog([makeProduct()]), ['Omega 3']),
+      planCatalog(makeCatalog([makeProduct()])),
       photos,
     );
 
@@ -1190,7 +1100,7 @@ describe('planChanges and describeChanges', () => {
       errorMessage(() =>
         planChanges(
           tempDir(),
-          planCatalog(makeCatalog([makeProduct()]), ['Omega 3']),
+          planCatalog(makeCatalog([makeProduct()])),
           photos,
         ),
       ),

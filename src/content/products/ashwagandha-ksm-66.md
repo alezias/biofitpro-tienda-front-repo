@@ -24,6 +24,5 @@ benefits:
   - "Puede mejorar la concentración y claridad mental"
 includes: []
 isCombo: false
-featured: true
 catalogPage: 24
 ---

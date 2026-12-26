@@ -26,6 +26,5 @@ benefits:
   - "Favorece la relajación y bienestar (magnesio)"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 51
 ---

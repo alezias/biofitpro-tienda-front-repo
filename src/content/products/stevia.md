@@ -23,6 +23,5 @@ benefits:
   - "Es una alternativa para endulzar bebidas y alimentos sin añadir azúcar convencional."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 38
 ---

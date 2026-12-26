@@ -24,6 +24,5 @@ benefits:
   - "Contribuye a un sistema óseo saludable en todas las edades"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 23
 ---

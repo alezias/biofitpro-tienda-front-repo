@@ -23,6 +23,5 @@ benefits:
   - "Favorece el bienestar metabólico del organismo."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 41
 ---

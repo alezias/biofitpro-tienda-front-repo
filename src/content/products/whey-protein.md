@@ -37,7 +37,6 @@ benefits:
   - "Mejora de la composición corporal"
 includes: []
 isCombo: false
-featured: true
 variantKind: "flavor"
 catalogPage: 2
 ---

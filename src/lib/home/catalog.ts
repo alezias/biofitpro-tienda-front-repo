@@ -1,6 +1,6 @@
 /**
  * What the home page shows from the catalog: the category tiles with their product counts, the
- * featured products and the hero's product card. The entries home.yaml names are read one by one,
+ * products its lists name and the hero's product card. The entries home.yaml names are read one by one,
  * by name, so a CMS can list those documents for the page. The readers are passed in, so the rules
  * can be tested without Astro. A handle that names nothing in the catalog stops the build, and the
  * message names the handle.
@@ -69,14 +69,6 @@ export function categoryTiles(
   );
 }
 
-/** Most products the Destacados section shows. */
-const FEATURED_LIMIT = 8;
-
-/** The products flagged as featured, in catalog order, at most FEATURED_LIMIT of them. */
-export function featuredProducts(products: readonly Product[]): Product[] {
-  return products.filter((p) => p.featured === true).slice(0, FEATURED_LIMIT);
-}
-
 /** Most combos the Combos section shows. */
 const COMBOS_LIMIT = 3;
 
@@ -94,8 +86,8 @@ export async function heroProduct(
   return readByName(getProduct, handleOf(link), 'product');
 }
 
-/** The products of the producto hero's packshots, in the order of the links. Unset means none. */
-export function heroPackshots(
+/** The products a list of links names (hero packshots, Destacados), in the order of the links. Unset means none. */
+export function linkedProducts(
   getProduct: CommerceProvider['getProduct'],
   links: readonly CatalogLink[] | undefined,
 ): Promise<Product[]> {

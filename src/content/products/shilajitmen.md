@@ -24,6 +24,5 @@ benefits:
   - "Mejora la potencia íntima."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 64
 ---

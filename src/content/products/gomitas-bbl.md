@@ -28,6 +28,5 @@ benefits:
   - "Apoyan el equilibrio hormonal femenino"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 18
 ---

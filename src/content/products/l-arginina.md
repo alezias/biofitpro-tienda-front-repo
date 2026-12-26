@@ -26,6 +26,5 @@ benefits:
   - "Puede apoyar el crecimiento y desarrollo"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 33
 ---

@@ -24,7 +24,6 @@ benefits:
   - "Complementa el cuidado diario del sistema urinario."
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand. Confidence medium. Notes: Packaging: 'Uña de Gato + Chancapiedra', 1 litro."
 catalogPage: 48
 ---

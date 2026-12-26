@@ -24,7 +24,6 @@ benefits:
   - "Apoya salud ósea y cardiovascular"
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 catalogPage: 44
 ---

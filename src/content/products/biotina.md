@@ -25,6 +25,5 @@ benefits:
   - "Contribuye a una apariencia más saludable"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 32
 ---
