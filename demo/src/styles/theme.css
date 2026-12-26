@@ -1,0 +1,346 @@
+/* The demo store's theme: the fonts and every token, light and dark. */
+
+/* Fraunces (48pt, SuperSoft) is self-hosted in public/fonts/, reduced to the Latin range Manrope uses
+   (below), with kerning and ligatures kept. Its licence is public/fonts/OFL.txt. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-MediumItalic.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-SemiBoldItalic.woff2") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Stand-ins for Fraunces while it loads, one per serif a visitor's browser may have: Georgia (Windows,
+   macOS, iOS), Times New Roman, and Noto Serif (Android's serif). Each is scaled to Fraunces' width, so a
+   headline keeps its line breaks when Fraunces arrives. Its ascent and descent overrides are the Fraunces
+   values divided by size-adjust, since the browser multiplies the overrides by it. Checked in Chromium. */
+@font-face {
+  font-family: "Fraunces Fallback Georgia";
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  font-style: italic;
+  font-weight: 500;
+  size-adjust: 96.94%;
+  ascent-override: 100.89%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Georgia";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 91.22%;
+  ascent-override: 107.21%;
+  descent-override: 27.95%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Times";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  font-style: italic;
+  font-weight: 500;
+  size-adjust: 108.4%;
+  ascent-override: 90.22%;
+  descent-override: 23.52%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Times";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 108.1%;
+  ascent-override: 90.47%;
+  descent-override: 23.59%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Noto";
+  src: local("Noto Serif Italic"), local("NotoSerif-Italic");
+  font-style: italic;
+  font-weight: 500;
+  size-adjust: 94.25%;
+  ascent-override: 103.77%;
+  descent-override: 27.06%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Fallback Noto";
+  src: local("Noto Serif Bold"), local("NotoSerif-Bold");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 93.44%;
+  ascent-override: 104.67%;
+  descent-override: 27.29%;
+  line-gap-override: 0%;
+}
+
+/* Manrope (the body face) is self-hosted: the Latin subset of the variable font, weights 400 to 800.
+   Its licence, with Fraunces's, is public/fonts/OFL.txt. */
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-Latin-Variable.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Madrugal design tokens ─────────────────────────────────────
+   Cream ground, navy ink and dark sections, slate secondary text, terracotta buttons, sage and dusty
+   blue tints. The dark theme is derived from the navy. Fonts as above. */
+@theme {
+  --color-surface: #faf8f3;
+  --color-surface-tint: #dfe7d4;
+  --color-surface-raised: #ffffff;
+  --color-plinth: #ebe6da;
+  --color-plinth-deep: #d3cbb8;
+  --color-surface-inverse: #1f2e45;
+  /* The shade over the page behind the open cart, menu and order question. Always darkens. */
+  --color-scrim: #1f2e4566;
+  --color-ink: #1f2e45;
+  --color-ink-muted: #4c6071;
+  --color-on-inverse: #f6ecd9;
+  --color-on-inverse-muted: #b9c5d4;
+  --color-line: #e2ddcf;
+  --color-border-input: #76838f;
+  --color-primary: #b04e2c;
+  --color-primary-hover: #8c3b1f;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e9f0f3;
+  /* Hover fill of the category chips and tiles, one step deeper than primary-soft. Primary-hover text on it stays above 5:1. */
+  --color-primary-tint-strong: #d9e4ea;
+  /* The drawing shown where a product has no photo. */
+  --color-photo-placeholder: #546a7b;
+  /* The bright touch: the header's cart button, the eyebrow and highlighted word on dark, the announcement bar. */
+  --color-highlight: #f0bd7a;
+  /* Ink for text and icons on the highlight fill. It stays dark in both themes, because text-ink turns light in dark. */
+  --color-on-highlight: #1f2e45;
+  --color-whatsapp: #25d366;
+  --color-on-whatsapp: #0b3d1e;
+  --color-offer: #eaa94f;
+  --color-on-offer: #1f2e45;
+  --color-success: #2f6b3a;
+  --color-success-soft: #e3f0e2;
+  --color-error: #b3261e;
+  --color-error-soft: #fbe4e2;
+  --color-cat-accent-1: #b04e2c;
+  --color-cat-accent-1-soft: #f4ddd0;
+  --color-cat-accent-2: #4f6233;
+  --color-cat-accent-2-soft: #dfe7d4;
+  --color-cat-accent-3: #2f5672;
+  --color-cat-accent-3-soft: #d9e4ea;
+
+  --font-heading:
+    "Fraunces", "Fraunces Fallback Georgia", "Fraunces Fallback Times",
+    "Fraunces Fallback Noto", Georgia, "Times New Roman", serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-heading);
+  --font-sans: var(--font-body);
+
+  --radius-sm: 8px;
+  --radius-lg: 0.5rem;
+  --radius-md: 12px;
+  /* Cards and the large panels. */
+  --radius-card: 24px;
+  /* The product page's hero panel of the home page, from md up. */
+  --radius-panel-wide: 40px;
+  --radius-plinth: 20px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  /* A panel that rises from the bottom edge: the cart on a phone, the question before ordering. */
+  --radius-sheet: 1.5rem;
+  --radius-menu: 1rem;
+  --radius-icon-button: calc(infinity * 1px);
+
+  --shadow-card:
+    0 1px 2px rgba(31, 46, 69, 0.06), 0 8px 24px rgba(31, 46, 69, 0.06);
+  --shadow-lift:
+    0 2px 4px rgba(31, 46, 69, 0.06), 0 18px 40px rgba(31, 46, 69, 0.12);
+  --shadow-packshot: 0 24px 24px -16px rgba(31, 46, 69, 0.28);
+  /* The focus ring names color tokens instead of holding colors: the shadow utility copies a literal
+     color into its own rule, so a literal here would keep the light ring in the dark theme. */
+  --color-focus-gap: #ffffff;
+  --shadow-focus:
+    0 0 0 2px var(--color-focus-gap), 0 0 0 4px var(--color-primary);
+  /* Shadow that follows the outline of a cut-out packshot (the drop-shadow-packshot class). */
+  --drop-shadow-packshot: 0 18px 14px rgba(31, 46, 69, 0.2);
+
+  /* The weight of a section heading; its style is --heading-style below. */
+  --font-weight-title: 500;
+
+  /* The width from which the header and the footer take their desktop layout (the nav: and below-nav: variants). */
+  --breakpoint-nav: 821px;
+
+  /* The one soft ease of hover, press, drawers and the FAQ, and the two curves of the reveal: on the first
+     screen, and as a block scrolls in. */
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-grow: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-grow-scroll: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Type scale (desktop; see design-system.md for mobile sizes) */
+  --text-display: 64px;
+  --text-display--line-height: 68px;
+  --text-h1: 48px;
+  --text-h1--line-height: 54px;
+  --text-h2: 38px;
+  --text-h2--line-height: 44px;
+  --text-h3: 26px;
+  --text-h3--line-height: 32px;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 0.16em;
+  --text-price: 20px;
+  --text-price--line-height: 24px;
+  --text-price-lg: 36px;
+  --text-price-lg--line-height: 40px;
+  /* Interface text: five sizes. No line height here; the class sets it with leading-*. */
+  --text-caption: 12px;
+  --text-note: 13px;
+  --text-label: 14px;
+  --text-body: 15px;
+  --text-lead: 17px;
+  /* Text inputs: 16 px, so iOS does not zoom when a field is focused. */
+  --text-field: 16px;
+  /* Headings with no desktop token of their own: the sizes on phones, and two that stay. */
+  --text-h1-phone: 34px;
+  --text-h1-small: 26px;
+  --text-h2-phone: 30px;
+  --text-h2-small: 28px;
+  --text-product-title: clamp(32px, 4.5vw, 48px);
+  --text-product-title-lg: 40px;
+  /* The name on a combo card: larger than a product card's, in the same interface font. */
+  --text-combo-title: 22px;
+  --text-brand: 32px;
+  --text-numeral: 44px;
+  /* Prices. The desktop sizes of the price component are --text-price and --text-price-lg. */
+  --text-price-sm: 16px;
+  --text-price-phone: 18px;
+  --text-price-lg-phone: 30px;
+  --text-price-detail: 28.5px;
+  --text-price-total: 20px;
+  /* The one interface size too far from the five to join them. */
+  --text-cart-empty: 20px;
+
+  /* The one width of the page: the header, the footer and every section share it. */
+  --container-page: 76rem;
+}
+
+/* Dark theme = re-mapped tokens; every bg-surface/text-ink utility follows. */
+.dark {
+  --color-surface: #111a29;
+  --color-surface-tint: #1d2a2a;
+  --color-surface-raised: #1b2639;
+  --color-plinth: #2b3850;
+  --color-plinth-deep: #1c263a;
+  --color-surface-inverse: #0a111e;
+  --color-scrim: #000000a6;
+  --color-ink: #f2ecdf;
+  --color-ink-muted: #adbacb;
+  --color-on-inverse: #f2ecdf;
+  --color-on-inverse-muted: #adbacb;
+  --color-line: #2e3b54;
+  --color-border-input: #76859d;
+  --color-primary: #e8916b;
+  --color-primary-hover: #f2ab8b;
+  --color-on-primary: #1c110b;
+  --color-primary-soft: #27324a;
+  /* Dark value of the category chip and tile hover fill. Primary-hover and ink-muted text on it stay above 4.5:1; it is a little lighter than the card, so a chip shows as a chip. */
+  --color-primary-tint-strong: #374665;
+  --color-photo-placeholder: #8496ad;
+  --color-highlight: #f0bd7a;
+  --color-on-highlight: #111a29;
+  --color-whatsapp: #25d366;
+  --color-on-whatsapp: #0b3d1e;
+  --color-offer: #eaa94f;
+  --color-on-offer: #1f2e45;
+  --color-success: #8ecb96;
+  --color-success-soft: #1c3327;
+  --color-error: #f2b8b5;
+  --color-error-soft: #3b1c1a;
+  --color-cat-accent-1: #e8916b;
+  --color-cat-accent-1-soft: #3a2a2b;
+  --color-cat-accent-2: #a9c184;
+  --color-cat-accent-2-soft: #243229;
+  --color-cat-accent-3: #8fb4d0;
+  --color-cat-accent-3-soft: #1f3146;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-packshot: 0 24px 24px -16px rgba(0, 0, 0, 0.6);
+  --color-focus-gap: #111a29;
+}
+
+/* Tokens with no Tailwind utility of their own, the same in both themes. */
+:root {
+  /* Headings: their slant, and the slant of the highlighted word, whose color the component picks from the tokens. */
+  --heading-style: italic;
+  --heading-emphasis-style: normal;
+
+  /* Press: how long the way back takes, and how small each thing gets while held. A full-width control shrinks
+     less than a chip, an FAQ question less still. A text link with no shape dims to --press-dim instead. */
+  --duration-press: 200ms;
+  --press-scale: 0.93;
+  --press-scale-wide: 0.95;
+  --press-scale-card: 0.96;
+  --press-scale-row: 0.98;
+  --press-dim: 0.6;
+
+  /* Reveal: the size and opacity a block grows from, for how long, and how far the second beat trails. */
+  --grow-scale: 0.9;
+  --grow-opacity: 0.35;
+  --duration-grow: 700ms;
+  --grow-step: 100ms;
+
+  /* Product photos, in every place. Style: cutout (a packshot on a plinth) or fill (the photo covers its frame
+     edge to edge, for photos with their own background). Shape: the frame of a card's photo, and of the product
+     page's photo when it fills; 1 / 1 is square, 4 / 5 tall. */
+  --photo-style: cutout;
+  --photo-shape: 1 / 1;
+
+  /* The FAQ answer unfolding and its plus turning; the order question's shade fading and its panel sliding. */
+  --duration-unfold: 250ms;
+  --duration-turn: 200ms;
+  --duration-shade: 200ms;
+  --duration-slide: 300ms;
+}
+
+/* The store has one logo file, drawn in navy. In the dark theme this turns the navy light and keeps the
+   sun warm; the selector is one step stronger than the logo's dimming in base.css. */
+:root.dark img[data-logo] {
+  filter: invert(1) hue-rotate(180deg);
+}

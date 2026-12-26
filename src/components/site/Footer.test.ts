@@ -5,6 +5,7 @@ import Footer from './Footer.astro';
 const state = vi.hoisted(() => ({
   hours: 'Martes a sábado, 10:00 a 18:30',
   faqHidden: false,
+  healthDisclaimer: 'Aviso' as string | undefined,
 }));
 
 vi.mock('../../lib/commerce', () => ({
@@ -30,7 +31,7 @@ vi.mock('../../lib/settings', () => ({
     city: 'Quito, Ecuador',
     address: 'Calle Uno y Calle Dos',
     hours: state.hours,
-    healthDisclaimer: 'Aviso',
+    healthDisclaimer: state.healthDisclaimer,
     tiktok: { handle: '@tt', url: 'https://www.tiktok.com/@tt' },
     instagram: { handle: '@ig', url: 'https://www.instagram.com/ig/' },
   }),
@@ -71,6 +72,7 @@ vi.mock('../../lib/settings', () => ({
 beforeEach(() => {
   state.hours = 'Martes a sábado, 10:00 a 18:30';
   state.faqHidden = false;
+  state.healthDisclaimer = 'Aviso';
 });
 
 const render = async (): Promise<string> =>
@@ -112,5 +114,21 @@ describe('the footer help links', () => {
     const html = await render();
     expect(html).not.toContain('href="/#faq-pagos"');
     expect(html).toContain('href="/#preguntas"');
+  });
+});
+
+describe('the footer health notice', () => {
+  it('closes the legal line', async () => {
+    expect(await render()).toContain('<span>Aviso</span>');
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+  ])('shows nothing when it is %s', async (_, healthDisclaimer) => {
+    state.healthDisclaimer = healthDisclaimer;
+    const html = await render();
+    expect(html).not.toContain('Aviso');
+    expect(html).not.toMatch(/<span[^>]*><\/span>/);
   });
 });

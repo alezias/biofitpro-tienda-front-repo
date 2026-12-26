@@ -1,10 +1,10 @@
 template: "contacts"
 meta:
   title: "Contacto"
-  description: "Escríbenos por WhatsApp para pedidos, combos y dudas. Estamos en {city}."
+  description: "Escríbenos por WhatsApp para pedidos, combos y dudas sobre café."
 eyebrow: "Contacto"
 headline: "Hablemos de tu *pedido*"
-lead: "Escríbenos por WhatsApp y te ayudamos a elegir, armar tu combo y coordinar la entrega."
+lead: "Escríbenos por WhatsApp y te ayudamos a elegir, armar tu combo."
 cards:
   whatsapp:
     label: "WhatsApp"

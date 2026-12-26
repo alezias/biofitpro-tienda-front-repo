@@ -108,13 +108,30 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Card surcharge in percent, 0 or more.',
     }),
-    healthDisclaimer: text({
+    healthDisclaimer: t(string().optional(), {
       es: [
         'Aviso de salud',
-        'Aviso de salud que se muestra junto a los productos.',
+        'Aviso al final de cada página, en el pie de página. Opcional: vacío, no se muestra nada.',
       ],
-      en: 'Health notice shown with the products.',
+      en: 'Notice at the bottom of every page, in the footer. Optional: empty shows nothing.',
     }),
+    businessLine: t(string().optional(), {
+      es: [
+        'Qué vende la tienda',
+        'En pocas palabras, en minúsculas y sin punto final (por ejemplo, café en grano). Sale en la descripción que se ve al instalar el sitio como app, entre el nombre de la tienda y la ciudad. Opcional: vacío, la descripción solo dice el nombre y la ciudad.',
+      ],
+      en: 'In a few words, in lower case and without a final period (for example, coffee beans). Shows in the description seen when someone installs the site as an app, between the store name and the city. Optional: empty leaves only the name and the city.',
+    }),
+    orderPrefix: t(
+      z.union([z.literal(''), z.string().regex(/^[A-Z0-9]{1,6}$/)]).optional(),
+      {
+        es: [
+          'Letras del código de pedido',
+          'Lo primero del código de cada pedido por WhatsApp (con TD, el código es TD-1219-K7QX). De 1 a 6 letras mayúsculas o números, sin guion. Opcional: vacío, el código empieza con la fecha. Los pedidos ya enviados conservan su código.',
+        ],
+        en: 'The start of the code of each WhatsApp order (with TD, the code is TD-1219-K7QX). 1 to 6 capital letters or digits, with no hyphen. Optional: empty starts the code with the date. Orders already sent keep their code.',
+      },
+    ),
     location: t(
       z
         .object({

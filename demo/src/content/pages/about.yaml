@@ -1,24 +1,27 @@
 template: "about"
 meta:
   title: "Nosotros"
-  description: "Una tienda de café inventada para mostrar el sitio."
+  description: "Madrugal es una tienda de café inventada para mostrar el sitio."
 story:
   eyebrow: "Nosotros"
-  headline: "Café de *muestra*"
+  headline: "Café para *madrugar*"
   paragraphs:
-    - "Madrugal es una tienda inventada. Sirve para mostrar cómo se ve y cómo funciona el sitio."
+    - "Madrugal es una tienda de café inventada. Sirve para mostrar cómo se ve y cómo funciona el sitio."
     - "Eliges, envías el pedido por WhatsApp y ahí termina la demostración."
   buttons:
     - label: "Ver productos"
       href: "/tienda/"
     - label: "Escríbenos"
       href: "/contacto/"
+  image:
+    src: "../../assets/site/shelf-all-coffees.jpg"
+    alt: "Las bolsas de café Madrugal en fila sobre una repisa"
 valuesEyebrow: "Cómo funciona"
 valuesTitle: "Qué *muestra* esta tienda"
 values:
   - icon: "leaf"
-    title: "Catálogo"
-    text: "Productos con varias presentaciones y combos."
+    title: "Orígenes y mezclas"
+    text: "Diez cafés en tres presentaciones, accesorios y combos."
   - icon: "heart"
     title: "Pedido por WhatsApp"
     text: "El carrito arma el mensaje por ti."
@@ -29,7 +32,7 @@ brandsEyebrow: "Marcas"
 brandsTitle: "Marcas de la *tienda*"
 brandsMoreLabel: "Ver todas las marcas"
 closing:
-  title: "¿Quieres probar el pedido?"
+  title: "¿Probamos un pedido?"
   shop:
     label: "Ver productos"
     href: "/tienda/"

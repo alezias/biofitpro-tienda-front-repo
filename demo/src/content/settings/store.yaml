@@ -15,4 +15,6 @@ linktree: "https://example.com/enlaces"
 freeShippingThreshold: 30
 cardSurchargePct: 6
 healthDisclaimer: "Tienda de demostración: los productos, precios y datos son inventados."
+businessLine: "café en grano y molido"
+orderPrefix: "MAD"
 mapEmbedUrl: "https://www.google.com/maps?q=Ecuador&output=embed"

@@ -3,10 +3,10 @@
 // process, never in the page.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolveWhatsAppPhone } from '../../../src/lib/settings/whatsapp-phone';
 // js-yaml (a dev dependency) ships no type declarations; load() returns the parsed value.
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
+import { resolveWhatsAppPhone } from '../../../src/lib/settings/whatsapp-phone';
 
 const CONTENT = join(import.meta.dirname, '..', '..', '..', 'src', 'content');
 
@@ -151,6 +151,13 @@ export const storeHours = (): string =>
   readYaml<{ hours: string }>(join(CONTENT, 'settings', 'store.yaml')).hours;
 export const storePhone = (): string =>
   readYaml<{ phone: string }>(join(CONTENT, 'settings', 'store.yaml')).phone;
+/** The letters the order references start with, then a hyphen; empty when the store sets none. */
+export const orderRefStart = (): string => {
+  const { orderPrefix } = readYaml<{ orderPrefix?: string }>(
+    join(CONTENT, 'settings', 'store.yaml'),
+  );
+  return orderPrefix ? `${orderPrefix}-` : '';
+};
 export const ownWhatsAppPhone = (): string =>
   readYaml<{ phone?: string }>(join(CONTENT, 'settings', 'whatsapp.yaml'))
     .phone ?? '';

@@ -14,6 +14,10 @@ export interface DemoSite {
   storePublic: Files;
   /** The store's own numbers, from its settings. */
   storePhones: readonly string[];
+  /** What the store says it sells, when its settings say it. */
+  storeLine?: string;
+  /** The letters the store's order references start with, when its settings set them. */
+  storeOrderPrefix?: string;
 }
 
 const TEXT_FILE =
@@ -28,6 +32,9 @@ const CLOSED_ROBOTS = 'User-agent: *\nDisallow: /\n';
 /** A number in the data the cart reads from the page, with its quotes plain or escaped. */
 const PHONE_FIELD =
   /(?:"|&quot;|&#34;)phone(?:"|&quot;|&#34;):(?:"|&quot;|&#34;)(\d+)/g;
+/** The letters of the order reference in the data the cart reads, with its quotes plain or escaped. */
+const PREFIX_FIELD =
+  /(?:"|&quot;|&#34;)orderPrefix(?:"|&quot;|&#34;):(?:"|&quot;|&#34;)([A-Z0-9]+)/g;
 /** Classes the header and every page use: Tailwind writes them only when it read the sources. */
 const UTILITIES = ['.bg-surface{', '.text-ink{'];
 
@@ -43,6 +50,8 @@ export function checkDemoSite({
   built,
   storePublic,
   storePhones,
+  storeLine,
+  storeOrderPrefix,
 }: DemoSite): string[] {
   const problems: string[] = [];
   const pages = [...built.keys()].filter((path) => path.endsWith('.html'));
@@ -71,6 +80,9 @@ export function checkDemoSite({
     if (storePhones.some((phone) => holdsPhone(text, phone))) {
       problems.push(`${path} holds the store's number.`);
     }
+    if (storeLine && text.includes(storeLine)) {
+      problems.push(`${path} says what the store sells.`);
+    }
     if (path.endsWith('.css')) css += text;
     if (!path.endsWith('.html')) continue;
     if (!NOINDEX.test(text)) problems.push(`${path} may be indexed.`);
@@ -82,6 +94,10 @@ export function checkDemoSite({
       ...text.matchAll(PHONE_FIELD),
     ].map((match) => match[1]);
     orderLinks += numbers.length;
+    const prefixes = [...text.matchAll(PREFIX_FIELD)].map((match) => match[1]);
+    if (storeOrderPrefix && prefixes.includes(storeOrderPrefix)) {
+      problems.push(`${path} names orders with the store's letters.`);
+    }
     if (numbers.some((number) => number !== TEST_WHATSAPP_PHONE)) {
       problems.push(
         `${path} orders from a number that is not the test number.`,
@@ -127,11 +143,22 @@ function storeNumbers(root: string): string[] {
   });
 }
 
+/** A one-line text of the store settings, or nothing when the file does not set it. */
+function storeText(root: string, key: string): string | undefined {
+  const text = readFileSync(
+    join(root, 'src/content/settings/store.yaml'),
+    'utf8',
+  );
+  return new RegExp(`^${key}:[ \\t]*["']?([^"'\\r\\n]+)`, 'm').exec(text)?.[1];
+}
+
 /** What the checks read: the demo built in `builtDir`, and the store at `root` it must not show. */
 export function readDemoSite(root: string, builtDir: string): DemoSite {
   return {
     built: readFiles(builtDir),
     storePublic: readFiles(join(root, 'public')),
     storePhones: storeNumbers(root),
+    storeLine: storeText(root, 'businessLine'),
+    storeOrderPrefix: storeText(root, 'orderPrefix'),
   };
 }
