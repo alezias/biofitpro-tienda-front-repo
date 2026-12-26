@@ -24,6 +24,5 @@ benefits:
   - "Se investiga por sus posibles efectos sobre el estado de ánimo y el bienestar emocional."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 39
 ---

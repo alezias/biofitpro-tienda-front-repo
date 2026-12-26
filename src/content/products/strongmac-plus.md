@@ -24,6 +24,5 @@ benefits:
   - "Se utiliza como coadyuvante para molestias hormonales."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 58
 ---

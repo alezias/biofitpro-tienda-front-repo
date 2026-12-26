@@ -26,6 +26,5 @@ benefits:
   - "Aporta energía y bienestar general"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 22
 ---

@@ -24,7 +24,6 @@ benefits:
   - "Apoya el cuidado integral de la salud"
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: size. Confidence high. Notes: Size on label not legible (looks like 500 ml)."
 catalogPage: 49
 ---

@@ -24,7 +24,6 @@ benefits:
   - "Complementa los hábitos de cuidado general del organismo."
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand. Confidence medium. Notes: Size from small label (1 litro). Brand not legible."
 catalogPage: 47
 ---

@@ -264,13 +264,6 @@ export function catalogSchemas({
       ],
       en: 'Offer label shown as an orange pill, e.g. "3 x $50.00".',
     }),
-    featured: t(z.boolean().default(false), {
-      es: [
-        'Destacado',
-        'Se muestra en la sección "Destacados" de la página de inicio.',
-      ],
-      en: 'Shown in the "Destacados" section of the home page.',
-    }),
     variantKind: t(z.enum(['flavor', 'option']).default('flavor'), {
       es: [
         'Tipo de variantes',

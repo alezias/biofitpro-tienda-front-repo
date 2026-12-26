@@ -26,7 +26,6 @@ benefits:
   - "Contribuye al bienestar general del organismo."
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Renamed duplicate: catalog p50 (Jarabes) is titled 'Vitamina C', the same title as the tablets on p26 (vitamina-c)."
 catalogPage: 50
 ---

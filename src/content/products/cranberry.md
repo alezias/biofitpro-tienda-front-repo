@@ -24,6 +24,5 @@ benefits:
   - "Puede ayudar a reducir la adhesión de ciertas bacterias a las paredes de las vías urinarias."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 35
 ---

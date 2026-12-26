@@ -20,7 +20,6 @@ includes:
   - "Aguaje Hinojo"
   - "Fenogreco"
 isCombo: true
-featured: false
 reviewNote: "Includes Vibazina, a medicine whose catalog benefits are wrong (see vibazina)."
 catalogPage: 19
 ---

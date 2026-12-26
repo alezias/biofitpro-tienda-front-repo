@@ -13,6 +13,7 @@ describe('messages', () => {
       'anchorFormat',
       'anchorUsed',
       'heroNeedsPackshots',
+      'productRepeated',
       'skuCodeFormat',
       'skuFormat',
       'strayPrice',

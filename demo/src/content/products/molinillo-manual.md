@@ -15,7 +15,6 @@ categories:
   - "accesorios"
 order: 8
 size: "30 g"
-featured: true
 benefits:
   - "Pensado para preparar buen café en casa, sin complicaciones."
   - "Materiales resistentes, hechos para acompañarte por mucho tiempo."

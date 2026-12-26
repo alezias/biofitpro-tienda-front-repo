@@ -27,7 +27,6 @@ benefits:
   - "Apoya la eliminación de líquidos retenidos"
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand. Confidence medium. Notes: Packaging reads 'Adelgazante Natural 360 Gold', 60 caps. Manufacturer logo not legible."
 catalogPage: 10
 ---

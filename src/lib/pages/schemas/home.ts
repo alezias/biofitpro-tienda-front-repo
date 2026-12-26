@@ -30,7 +30,8 @@ function questionAnchor(item: object): string | undefined {
 
 /**
  * Rules across the fields of a section or across sections: an anchor is used once on the page (a
- * second one would make /#name ambiguous), questions included, and the producto hero needs its packshots.
+ * second one would make /#name ambiguous), questions included, the producto hero needs its packshots,
+ * and a list of products shows each one once.
  */
 function sectionIssues(
   sections: readonly {
@@ -38,6 +39,7 @@ function sectionIssues(
     anchor?: string | undefined;
     variant?: string;
     packshots?: readonly unknown[] | undefined;
+    products?: readonly (string | { id: string })[];
     items?: readonly object[];
   }[],
   language: Language,
@@ -72,6 +74,17 @@ function sectionIssues(
         path: [index, 'packshots'],
       });
     }
+    const listed = new Set<string>();
+    section.products?.forEach((link, linkIndex) => {
+      const product = typeof link === 'string' ? link : link.id;
+      if (listed.has(product)) {
+        issues.push({
+          message: message('productRepeated', language, { product }),
+          path: [index, 'products', linkIndex],
+        });
+      }
+      listed.add(product);
+    });
   });
   return issues;
 }
@@ -299,13 +312,31 @@ export function homeSchema(
           es: ['Enlace de la sección', 'Enlace junto al título.'],
           en: 'Link beside the title.',
         }),
+        products: t(
+          z
+            .array(
+              t(refs.product, {
+                es: ['Producto', 'Un producto. Se muestran en este orden.'],
+                en: 'One product card. They show in this order.',
+              }),
+            )
+            .min(1)
+            .max(8),
+          {
+            es: [
+              'Productos mostrados',
+              'De uno a ocho productos, en orden: cuatro por fila, dos en el teléfono. Cada producto una sola vez.',
+            ],
+            en: 'One to eight products, in order: four to a row, two on the phone. Each product once.',
+          },
+        ),
       }),
     {
       es: [
         'Destacados',
-        'Productos destacados: los marcados como destacados en el catálogo, hasta ocho.',
+        'Productos destacados: de uno a ocho, en el orden de la lista.',
       ],
-      en: 'Featured products: the products flagged as featured in the catalog, at most eight.',
+      en: 'Featured products: one to eight, in the order of the list.',
     },
   );
 

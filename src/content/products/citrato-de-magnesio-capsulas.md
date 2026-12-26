@@ -26,6 +26,5 @@ benefits:
   - "Presentación más práctica y fácil de consumir"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 28
 ---

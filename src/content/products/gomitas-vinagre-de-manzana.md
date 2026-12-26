@@ -25,6 +25,5 @@ benefits:
   - "Pueden ayudar a regular el azúcar en la sangre"
 includes: []
 isCombo: false
-featured: true
 catalogPage: 55
 ---

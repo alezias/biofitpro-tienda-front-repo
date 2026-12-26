@@ -24,6 +24,5 @@ benefits:
   - "Contribuye a mantener el cabello limpio y saludable."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 46
 ---

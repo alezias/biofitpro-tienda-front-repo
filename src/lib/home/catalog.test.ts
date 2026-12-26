@@ -4,9 +4,8 @@ import {
   buildImage,
   categoryTiles,
   comboProducts,
-  featuredProducts,
-  heroPackshots,
   heroProduct,
+  linkedProducts,
 } from './catalog';
 
 function makeProduct(
@@ -167,38 +166,6 @@ describe('comboProducts', () => {
   });
 });
 
-describe('featuredProducts', () => {
-  it('keeps only the products flagged as featured, in catalog order', () => {
-    const products = [
-      makeProduct({ handle: 'a', featured: true }),
-      makeProduct({ handle: 'b' }),
-      makeProduct({ handle: 'c', featured: false }),
-      makeProduct({ handle: 'd', featured: true }),
-    ];
-    expect(featuredProducts(products).map((p) => p.handle)).toEqual(['a', 'd']);
-  });
-
-  it('shows at most eight, the first in catalog order', () => {
-    const products = Array.from({ length: 9 }, (_, index) =>
-      makeProduct({ handle: `p${index + 1}`, featured: true }),
-    );
-    expect(featuredProducts(products).map((p) => p.handle)).toEqual([
-      'p1',
-      'p2',
-      'p3',
-      'p4',
-      'p5',
-      'p6',
-      'p7',
-      'p8',
-    ]);
-  });
-
-  it('is empty when no product is featured', () => {
-    expect(featuredProducts([makeProduct({ handle: 'a' })])).toEqual([]);
-  });
-});
-
 describe('heroProduct', () => {
   it.each(['whey-protein', { collection: 'products', id: 'whey-protein' }])(
     'reads the product %j names',
@@ -226,24 +193,24 @@ describe('heroProduct', () => {
   });
 });
 
-describe('heroPackshots', () => {
+describe('linkedProducts', () => {
   it('returns the products of the links, in the order of the links', async () => {
     const products = [
       makeProduct({ handle: 'whey-protein' }),
       makeProduct({ handle: 'omega-3' }),
     ];
     expect(
-      await heroPackshots(reader(products), ['omega-3', 'whey-protein']),
+      await linkedProducts(reader(products), ['omega-3', 'whey-protein']),
     ).toEqual([products[1], products[0]]);
   });
 
   it.each([undefined, []])('is empty when the links are %j', async (links) => {
-    expect(await heroPackshots(reader<Product>([]), links)).toEqual([]);
+    expect(await linkedProducts(reader<Product>([]), links)).toEqual([]);
   });
 
   it('names the handle that matches no product, and the file to add', async () => {
     await expect(
-      heroPackshots(reader<Product>([]), ['omega-3']),
+      linkedProducts(reader<Product>([]), ['omega-3']),
     ).rejects.toThrow(
       'home.yaml: no product with the handle "omega-3". Check the handle or add src/content/products/omega-3.md.',
     );

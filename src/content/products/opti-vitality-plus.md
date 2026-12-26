@@ -25,7 +25,6 @@ benefits:
   - "Apoya la formación de glóbulos rojos"
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 reviewNote: "Check: brand. Confidence medium. Notes: Brand read as 'Madval Health' from small label (check). Suplemento multivitamínico en polvo."
 catalogPage: 51

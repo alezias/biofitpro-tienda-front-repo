@@ -25,6 +25,5 @@ benefits:
   - "Ayuda a disminuir molestias asociadas a la menopausia como sofocos y calores"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 58
 ---

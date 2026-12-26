@@ -25,7 +25,6 @@ benefits:
   - "Contribuye a mantener niveles de energía estables"
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 reviewNote: "Check: size. Confidence medium. Notes: Size read from small label (300 g) — check."
 catalogPage: 28

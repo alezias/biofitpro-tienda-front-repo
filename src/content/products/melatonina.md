@@ -25,6 +25,5 @@ benefits:
   - "Contribuye a un descanso reparador"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 32
 ---

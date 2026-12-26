@@ -42,6 +42,15 @@ sections:
     link:
       label: "Ver todos"
       href: "/tienda/"
+    products:
+      - "whey-protein"
+      - "whey-fem"
+      - "mass-gainer"
+      - "combo-gluteos-con-obsequio"
+      - "omega-3"
+      - "ashwagandha-ksm-66"
+      - "colageno-capsulas"
+      - "gomitas-vinagre-de-manzana"
   - type: "howToOrder"
     eyebrow: "Cómo pedir"
     title: "Hecho para que *pedir* sea fácil"

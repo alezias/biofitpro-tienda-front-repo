@@ -24,6 +24,5 @@ benefits:
   - "Apoya el rendimiento físico y mental"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 44
 ---

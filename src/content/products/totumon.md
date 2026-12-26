@@ -24,6 +24,5 @@ benefits:
   - "Complementa una alimentación equilibrada."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 50
 ---
