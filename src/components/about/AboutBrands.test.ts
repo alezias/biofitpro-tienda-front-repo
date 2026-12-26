@@ -49,4 +49,10 @@ describe('AboutBrands', () => {
     expect(chipHrefs(html)).toHaveLength(3);
     expect(chipHrefs(html)).not.toContain('/tienda/');
   });
+
+  it('sets no space above or below itself, so removing it leaves the page column gap', async () => {
+    const tag = (await render(['Herbalmax'])).match(/<section\b[^>]*>/)?.[0];
+    expect(tag).toBeDefined();
+    expect(tag).not.toMatch(/\b[pm][tb]-/);
+  });
 });
