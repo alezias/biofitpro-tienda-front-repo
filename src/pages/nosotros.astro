@@ -25,12 +25,14 @@ const brands = distinctBrands(products.map((product) => product.brand));
 ---
 
 <Layout title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
-  <AboutStory story={T.story} />
-  <AboutValues eyebrow={T.valuesEyebrow} title={T.valuesTitle} values={T.values} />
-  {
-    brands.length > 0 && (
-      <AboutBrands eyebrow={T.brandsEyebrow} title={T.brandsTitle} brands={brands} moreLabel={T.brandsMoreLabel} />
-    )
-  }
-  <AboutClosing closing={T.closing} />
+  <div class="page-column [--column-gap:calc(var(--spacing)*14)] sm:[--column-gap:calc(var(--spacing)*20)]">
+    <AboutStory story={T.story} />
+    <AboutValues eyebrow={T.valuesEyebrow} title={T.valuesTitle} values={T.values} />
+    {
+      brands.length > 0 && (
+        <AboutBrands eyebrow={T.brandsEyebrow} title={T.brandsTitle} brands={brands} moreLabel={T.brandsMoreLabel} />
+      )
+    }
+    <AboutClosing closing={T.closing} />
+  </div>
 </Layout>

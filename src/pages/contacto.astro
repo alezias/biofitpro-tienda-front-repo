@@ -12,14 +12,16 @@ const values = await getStoreValues();
 ---
 
 <Layout localBusiness title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
-  <section data-grow="1" class="page-container pt-8 sm:pt-14">
-    <SectionHeading level="h1" eyebrow={T.eyebrow} title={T.headline} lead={T.lead} />
-  </section>
+  <div class="page-column [--column-gap:calc(var(--spacing)*8)]">
+    <section data-grow="1" class="page-container pb-2 pt-8 sm:pt-14">
+      <SectionHeading level="h1" eyebrow={T.eyebrow} title={T.headline} lead={T.lead} />
+    </section>
 
-  <section class="page-container mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
-    <ContactCards copy={T.cards} />
-    <ContactForm copy={T.form} />
-  </section>
+    <section class="page-container grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
+      <ContactCards copy={T.cards} />
+      <ContactForm copy={T.form} />
+    </section>
 
-  <ContactMap copy={T.map} />
+    <ContactMap copy={T.map} />
+  </div>
 </Layout>
