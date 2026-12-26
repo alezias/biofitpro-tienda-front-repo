@@ -31,5 +31,5 @@ const classes = promo
 
 <span class:list={[classes, className]}>
   {fromLabel && <span class="mr-1 text-note font-medium leading-4 text-ink-muted">{fromLabel}</span>}
-  {mark ? <Marked mark={mark}>{value}</Marked> : value}
+  {mark ? <Marked mark={mark} class="relative">{value}</Marked> : value}
 </span>
