@@ -302,7 +302,13 @@ describe('whatsappForBrowser', () => {
     expect(whatsappForBrowser(makeResolved(), makeStore())).toEqual({
       ...values,
       freeShippingThreshold: 30,
+      orderPrefix: '',
     });
+  });
+
+  it("carries the store's order prefix", () => {
+    const store = { ...makeStore(), orderPrefix: 'BF' };
+    expect(whatsappForBrowser(makeResolved(), store).orderPrefix).toBe('BF');
   });
 
   it('returns a new object, so an edit does not reach the parsed settings', () => {

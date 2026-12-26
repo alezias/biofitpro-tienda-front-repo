@@ -89,16 +89,19 @@ export function valuesOf<K extends SettingsKind>(
 /** What the cart script needs, written by the layout into a data attribute (D4). */
 export type WhatsAppBrowserSettings = WhatsAppSettings & {
   freeShippingThreshold: number;
+  /** Empty when the store has none. */
+  orderPrefix: string;
 };
 
 /** A new object on each call, so a script that edits it cannot change the parsed settings. */
 export function whatsappForBrowser(
   whatsapp: ResolvedWhatsApp,
-  store: Pick<Settings<'store'>, 'freeShippingThreshold'>,
+  store: Pick<Settings<'store'>, 'freeShippingThreshold' | 'orderPrefix'>,
 ): WhatsAppBrowserSettings {
   const { kind: _kind, ...values } = whatsapp;
   return {
     ...values,
     freeShippingThreshold: store.freeShippingThreshold,
+    orderPrefix: store.orderPrefix ?? '',
   };
 }

@@ -12,6 +12,7 @@ import {
   cartCopy,
   fill,
   money,
+  orderRefStart,
   ownWhatsAppPhone,
   productPageCopy,
   productWithFlavours,
@@ -284,7 +285,10 @@ test.describe('the compact buy bar on a phone @mobile', () => {
 
     // Back from WhatsApp, the order is in the past orders and the cart is as it was.
     const message = new URL(traffic.whatsapp[0] ?? '').searchParams.get('text');
-    const ref = /BF-\d{4}-[A-Z2-9]{4}/.exec(message ?? '')?.[0] ?? '';
+    const ref =
+      new RegExp(`${orderRefStart()}\\d{4}-[A-Z2-9]{4}`).exec(
+        message ?? '',
+      )?.[0] ?? '';
     expect(ref).not.toBe('');
     // The page can come back from the browser's memory, which fires no load event.
     await page.goBack({ waitUntil: 'commit' });

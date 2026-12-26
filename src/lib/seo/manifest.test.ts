@@ -3,7 +3,11 @@ import { BRAND_COLOR, THEME_COLOR } from './brand';
 import { SHORT_NAME_LENGTH, webManifest } from './manifest';
 
 const site = { name: 'BioFitPro' };
-const store = { city: 'Quito, Ecuador', countryCode: 'EC' };
+const store = {
+  city: 'Quito, Ecuador',
+  countryCode: 'EC',
+  businessLine: 'nutrición deportiva y suplementos',
+};
 
 describe('webManifest', () => {
   it('builds the whole manifest from the site name, the city and the country code', () => {
@@ -47,10 +51,7 @@ describe('webManifest', () => {
   ])(
     'uses the store name alone when the country code is %s',
     (_, countryCode) => {
-      const manifest = webManifest(site, {
-        city: 'Quito, Ecuador',
-        countryCode,
-      });
+      const manifest = webManifest(site, { ...store, countryCode });
       expect(manifest.name).toBe('BioFitPro');
       expect(manifest.description).toBe(
         'Tienda en línea de BioFitPro: nutrición deportiva y suplementos, Quito, Ecuador.',
@@ -63,7 +64,17 @@ describe('webManifest', () => {
     expect(manifest.name).toBe('Otra Tienda');
     expect(manifest.short_name).toBe('Otra Tienda');
     expect(manifest.description).toBe(
-      'Tienda en línea de Otra Tienda: nutrición deportiva y suplementos, Cuenca.',
+      'Tienda en línea de Otra Tienda, Cuenca.',
+    );
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+  ])('names no line of business when the setting is %s', (_, businessLine) => {
+    const manifest = webManifest(site, { ...store, businessLine });
+    expect(manifest.description).toBe(
+      'Tienda en línea de BioFitPro EC, Quito, Ecuador.',
     );
   });
 

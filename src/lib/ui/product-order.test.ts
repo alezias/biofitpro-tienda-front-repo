@@ -27,6 +27,7 @@ const WHATSAPP: WhatsAppBrowserSettings = {
   footer: 'Gracias',
   missingPhoneMessage: 'Falta el número',
   freeShippingThreshold: 40,
+  orderPrefix: 'BF',
 };
 
 const PRODUCT: OrderProduct = {

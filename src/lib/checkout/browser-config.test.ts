@@ -32,6 +32,7 @@ const whatsappBrowser = () => ({
   missingPhoneMessage:
     'El pedido por WhatsApp aún no está configurado: añade el número de la tienda en los ajustes de WhatsApp.',
   freeShippingThreshold: 30,
+  orderPrefix: 'BF',
 });
 
 const cartCopy = () => ({

@@ -33,12 +33,44 @@ describe('storeSchema', () => {
   it('refuses a file that lacks any one of its keys', () => {
     const data = makeStore();
     const accepted = Object.keys(data).filter((key) => {
+      if (key === 'healthDisclaimer') return false;
       const file: Record<string, unknown> = { ...data };
       delete file[key];
       return storeSchema().safeParse(file).success;
     });
     expect(accepted).toEqual([]);
   });
+
+  it('may leave out the health notice, the line of business and the order prefix', () => {
+    const { healthDisclaimer: _gone, ...without } = makeStore();
+    expect(storeSchema().safeParse(without).success).toBe(true);
+    expect(
+      storeSchema().safeParse({
+        ...without,
+        healthDisclaimer: '',
+        businessLine: '',
+        orderPrefix: '',
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each(['A', 'BF', 'MAD', 'TIENDA', 'A1'])(
+    'accepts the order prefix %j',
+    (orderPrefix) => {
+      expect(
+        storeSchema().safeParse({ ...makeStore(), orderPrefix }).success,
+      ).toBe(true);
+    },
+  );
+
+  it.each(['bf', 'BF-', 'TIENDAS', 'B F', ' BF', 'Ñ'])(
+    'refuses the order prefix %j',
+    (orderPrefix) => {
+      expect(
+        storeSchema().safeParse({ ...makeStore(), orderPrefix }).success,
+      ).toBe(false);
+    },
+  );
 
   it.each([
     ['a plus sign', '+593986424406'],
