@@ -24,6 +24,5 @@ benefits:
   - "Es una alternativa práctica para consumir aceite de coco en forma de suplemento."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 35
 ---

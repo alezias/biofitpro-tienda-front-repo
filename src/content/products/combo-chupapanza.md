@@ -20,6 +20,5 @@ includes:
   - "Fibra Chupagrass"
   - "Cápsulas Chupapanza"
 isCombo: true
-featured: false
 catalogPage: 16
 ---

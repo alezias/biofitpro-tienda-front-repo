@@ -120,7 +120,6 @@ export function toProduct(entry: ProductEntry): Product {
     includes: d.includes && filled(d.includes),
     isCombo: d.isCombo,
     promo: d.promo || undefined,
-    featured: d.featured,
     variantKind: d.variantKind,
   };
 }

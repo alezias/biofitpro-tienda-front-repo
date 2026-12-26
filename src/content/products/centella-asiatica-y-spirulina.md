@@ -24,6 +24,5 @@ benefits:
   - "Ambas pueden complementar un plan de control de peso."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 42
 ---

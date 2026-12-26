@@ -23,7 +23,6 @@ benefits:
   - "Un riquísimo y suave sabor a Vainilla que te va a enamorar en cada sorbo."
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 catalogPage: 4
 ---

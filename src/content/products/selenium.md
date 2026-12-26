@@ -24,6 +24,5 @@ benefits:
   - "Contribuye a la fertilidad y la reproducción normal."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 37
 ---

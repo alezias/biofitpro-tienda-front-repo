@@ -27,6 +27,5 @@ benefits:
   - "Salud hepática"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 8
 ---

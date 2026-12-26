@@ -26,6 +26,5 @@ benefits:
   - "Puede ayudar a mejorar el ciclo menstrual"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 17
 ---

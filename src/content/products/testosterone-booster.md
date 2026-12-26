@@ -27,6 +27,5 @@ benefits:
   - "Mejora la confianza y seguridad"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 62
 ---

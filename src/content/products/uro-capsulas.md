@@ -26,6 +26,5 @@ benefits:
   - "Mejoran olor de la zona íntima"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 56
 ---

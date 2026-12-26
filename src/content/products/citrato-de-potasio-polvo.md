@@ -25,7 +25,6 @@ benefits:
   - "Puede contribuir a la salud renal"
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 reviewNote: "Check: size. Confidence medium. Notes: Size read from small label (200 g) — check."
 catalogPage: 29

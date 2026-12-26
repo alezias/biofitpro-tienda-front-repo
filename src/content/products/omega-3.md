@@ -25,6 +25,5 @@ benefits:
   - "Puede ayudar con dolores articulares"
 includes: []
 isCombo: false
-featured: true
 catalogPage: 22
 ---

@@ -23,7 +23,6 @@ benefits:
   - "Complementa el cuidado de las articulaciones y el bienestar físico."
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand, size. Confidence medium. Notes: Brand and size not legible."
 catalogPage: 48
 ---

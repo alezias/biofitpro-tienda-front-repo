@@ -19,7 +19,6 @@ size: "60 ml"
 benefits: []
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Catalog p45 lists no benefits for this product. Benefits left empty on purpose. Box: concentrate with paico leaf and papaya seed extract, for worm and amoeba parasitosis."
 catalogPage: 45
 ---

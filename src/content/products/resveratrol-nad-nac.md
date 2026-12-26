@@ -26,7 +26,6 @@ benefits:
   - "Refuerza el sistema inmunológico"
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand. Confidence medium. Notes: Brand read as 'Universy Natural' from box (check). 600 mg."
 catalogPage: 24
 ---

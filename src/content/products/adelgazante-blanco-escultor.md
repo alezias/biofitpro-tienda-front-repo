@@ -26,7 +26,6 @@ benefits:
   - "Apoya la eliminación de líquidos retenidos"
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand, photo. Photo poor: Source photo is small and low quality. Confidence medium. Notes: Packaging reads 'Adelgazante Natural 100% Reductor'. Small, low-res photo."
 catalogPage: 11
 ---

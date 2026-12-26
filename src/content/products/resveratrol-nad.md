@@ -25,6 +25,5 @@ benefits:
   - "Refuerza el sistema inmunológico"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 25
 ---

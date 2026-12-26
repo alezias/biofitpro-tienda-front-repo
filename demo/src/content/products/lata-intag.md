@@ -15,7 +15,6 @@ categories:
   - "accesorios"
 order: 7
 size: "500 g"
-featured: true
 benefits:
   - "Hecho para el uso de todos los días, en casa o en la oficina."
   - "Diseño sencillo que se ve bien sobre la mesa o en la cocina."

@@ -30,6 +30,5 @@ benefits:
   - "Protege la salud ocular"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 34
 ---

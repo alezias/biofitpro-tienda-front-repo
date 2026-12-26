@@ -47,7 +47,6 @@ export interface Product {
   includes?: string[]; // items of a combo, in order
   isCombo?: boolean;
   promo?: string; // orange pill, e.g. "3 x $50.00"
-  featured?: boolean;
   variantKind?: 'flavor' | 'option';
 }
 

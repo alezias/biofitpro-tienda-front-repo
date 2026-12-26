@@ -25,6 +25,5 @@ benefits:
 includes: []
 isCombo: false
 promo: "3 x $50.00"
-featured: false
 catalogPage: 13
 ---

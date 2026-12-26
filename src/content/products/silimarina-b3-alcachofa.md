@@ -23,7 +23,6 @@ benefits:
   - "Puede contribuir al control del colesterol, aunque la evidencia científica todavía es limitada."
 includes: []
 isCombo: false
-featured: false
 reviewNote: "Check: brand. Confidence medium. Notes: Brand logo not legible. 60 tabletas de 550 mg."
 catalogPage: 37
 ---

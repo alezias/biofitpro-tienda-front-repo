@@ -8,9 +8,8 @@ import {
   type CategoryTile,
   categoryTiles,
   comboProducts,
-  featuredProducts,
-  heroPackshots,
   heroProduct,
+  linkedProducts,
 } from '../home/catalog';
 import type { Page } from './index';
 
@@ -60,7 +59,7 @@ async function withCatalog(
         type: 'hero',
         copy: section,
         product: await heroProduct(catalog.getProduct, section.featuredProduct),
-        packshots: await heroPackshots(catalog.getProduct, section.packshots),
+        packshots: await linkedProducts(catalog.getProduct, section.packshots),
       };
     case 'categories':
       return {
@@ -76,7 +75,7 @@ async function withCatalog(
       return {
         type: 'featured',
         copy: section,
-        products: featuredProducts(catalog.products),
+        products: await linkedProducts(catalog.getProduct, section.products),
       };
     case 'combos':
       return {

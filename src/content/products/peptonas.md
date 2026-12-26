@@ -26,6 +26,5 @@ benefits:
   - "Aportan nutrientes para el desarrollo corporal"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 19
 ---

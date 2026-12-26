@@ -26,6 +26,5 @@ benefits:
   - "Contribuye a una piel más luminosa"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 26
 ---

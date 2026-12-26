@@ -25,6 +25,5 @@ benefits:
   - "Máxima absorción y biodisponibilidad"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 30
 ---

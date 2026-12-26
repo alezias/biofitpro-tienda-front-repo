@@ -26,6 +26,5 @@ benefits:
   - "Aporta energía y vitalidad"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 18
 ---

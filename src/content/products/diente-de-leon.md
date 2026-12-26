@@ -24,6 +24,5 @@ benefits:
   - "Aporta compuestos vegetales que complementan una alimentación equilibrada."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 39
 ---

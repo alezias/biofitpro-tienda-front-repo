@@ -24,6 +24,5 @@ benefits:
   - "Protege las mucosas y las vías respiratorias."
 includes: []
 isCombo: false
-featured: false
 catalogPage: 27
 ---

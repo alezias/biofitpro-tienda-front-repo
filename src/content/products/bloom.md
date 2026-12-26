@@ -24,7 +24,6 @@ benefits:
   - "Apoya la salud intestinal."
 includes: []
 isCombo: false
-featured: false
 variantKind: "flavor"
 catalogPage: 9
 ---

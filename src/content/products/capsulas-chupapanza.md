@@ -26,6 +26,5 @@ benefits:
   - "Ayudan a desinflamar el vientre"
 includes: []
 isCombo: false
-featured: false
 catalogPage: 12
 ---
