@@ -28,6 +28,10 @@ categories:
 order: 3
 featured: true
 variantKind: "option"
+benefits:
+  - "Una mezcla equilibrada para todos los días."
+  - "Funciona bien sola o con leche."
+  - "En grano o molido para tu método de preparación."
 ---
 
 Para espresso y moka. Notas de cacao amargo, melaza y nuez. Tueste oscuro.

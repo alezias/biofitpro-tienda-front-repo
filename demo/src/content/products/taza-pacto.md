@@ -15,6 +15,10 @@ categories:
   - "accesorios"
 order: 14
 size: "350 ml"
+benefits:
+  - "Hecho para el uso de todos los días."
+  - "Diseño sencillo que se ve bien en la mesa o la cocina."
+  - "Un detalle que acompaña bien cualquier regalo de café."
 ---
 
 Taza de acero esmaltado.

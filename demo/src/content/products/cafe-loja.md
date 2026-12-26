@@ -28,6 +28,10 @@ categories:
 order: 1
 featured: true
 variantKind: "option"
+benefits:
+  - "Café de un solo origen, para reconocer cada sabor."
+  - "Tostado en lotes pequeños."
+  - "En grano o molido para tu método de preparación."
 ---
 
 Notas de panela, mandarina y cacao. Tueste medio.
