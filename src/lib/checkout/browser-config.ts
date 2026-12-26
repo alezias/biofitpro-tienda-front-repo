@@ -118,7 +118,19 @@ export function parseCartSettings(text: string | undefined): {
   return { copy: Object.fromEntries(entries) as CartCopy, switches };
 }
 
-/** Everything the cart script needs, from the dataset of <body>. */
+/**
+ * Where the cart script reads its settings: <body>, or in the CMS preview the element the layout adds for it,
+ * whose presence also says that the drawer marks what it draws.
+ */
+export function cartConfigSource(doc: Document): {
+  data: DOMStringMap;
+  marks: boolean;
+} {
+  const preview = doc.getElementById('cart-preview-data');
+  return { data: (preview ?? doc.body).dataset, marks: preview !== null };
+}
+
+/** Everything the cart script needs, from the dataset of <body> (or of the preview's element). */
 export function readCartConfig(data: DOMStringMap): CartConfig {
   return {
     whatsapp: parseWhatsAppSettings(data.whatsapp),

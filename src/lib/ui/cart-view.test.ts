@@ -4,7 +4,9 @@ import {
   addLine,
   cartLines,
   clearCart,
+  emptyCart,
   type LastOrder,
+  removeLine,
   setQuantity,
 } from '../cart';
 import type { CartCopy } from '../checkout/browser-config';
@@ -18,6 +20,7 @@ import {
   lineFromControl,
   lineHtml,
   noticeLines,
+  noticeSentences,
   orderTime,
   popBadge,
   renderCart,
@@ -1567,5 +1570,114 @@ describe('the price check note', () => {
     showNotice([]);
     expect(isHidden('cart-notice')).toBe(true);
     expect(text('cart-live')).toBe('');
+  });
+});
+
+describe('marks for the CMS preview', () => {
+  beforeEach(() => {
+    clearCart();
+    document.body.innerHTML = MARKUP;
+  });
+
+  const markOf = (selector: string): string | null | undefined =>
+    document.querySelector(selector)?.getAttribute('data-cms');
+  const draw = (extra: Partial<Parameters<typeof renderCart>[2]> = {}) =>
+    renderCart(document, cartLines.get(), { ...view, marks: true, ...extra });
+
+  it('marks nothing outside the preview', () => {
+    addLine(line('a', 19, 2));
+    renderCart(document, cartLines.get(), {
+      ...view,
+      lastOrders: [{ ref: 'BF-1', createdAt: 0, lines: cartLines.get() }],
+      ordersExpanded: true,
+      notice: ['Aviso'],
+      noticeFields: new Map([['Aviso', 'priceChanged']]),
+    });
+    expect(document.querySelectorAll('[data-cms]')).toHaveLength(0);
+  });
+
+  it('marks a line and the totals as calculated, and the unit price label as its text', () => {
+    addLine(line('a', 19, 2));
+    draw();
+    expect(markOf('[data-line]')).toBe('none');
+    expect(markOf('[data-unit-price]')).toBe('settings/cart#unitPriceLabel');
+    for (const id of ['cart-count', 'cart-subtotal', 'cart-total']) {
+      expect(markOf(`#${id}`)).toBe('none');
+    }
+  });
+
+  it('points the shipping texts to the field that shows at the subtotal', () => {
+    addLine(line('a', 19));
+    draw();
+    expect(markOf('#cart-shipping-text')).toBe(
+      'settings/cart#freeShippingRemaining',
+    );
+    expect(markOf('#cart-shipping-value')).toBe(
+      'settings/cart#shippingPendingValue',
+    );
+    setQuantity('a', 2);
+    draw();
+    expect(markOf('#cart-shipping-text')).toBe(
+      'settings/cart#freeShippingDone',
+    );
+    expect(markOf('#cart-shipping-value')).toBe(
+      'settings/cart#shippingFreeValue',
+    );
+  });
+
+  it('points "Deshacer" and its message to their texts', () => {
+    addLine(line('a', 19));
+    const removal = removeLine('a');
+    draw({ removal });
+    expect(markOf('#cart-undo-text')).toBe('settings/cart#undoRemoved');
+    expect(markOf('#cart-undo-button')).toBe('settings/cart#undoLabel');
+    addLine(line('a', 19));
+    draw({ removal: emptyCart() });
+    expect(markOf('#cart-undo-text')).toBe('settings/cart#undoCleared');
+  });
+
+  it('points each price note to the text it is made from', () => {
+    const notes = noticeSentences(
+      [
+        { kind: 'removed', title: 'Whey', variantTitle: '' },
+        {
+          kind: 'price',
+          title: 'Creatina',
+          variantTitle: '',
+          price: { amount: 5, currency: 'USD' },
+        },
+      ],
+      copy,
+    );
+    draw({ notice: [...notes.keys()], noticeFields: notes });
+    expect(
+      [...document.querySelectorAll('#cart-notice p')].map((p) => [
+        p.textContent,
+        p.getAttribute('data-cms'),
+      ]),
+    ).toEqual([
+      ['Se quitó Whey: ya no está disponible', 'settings/cart#itemRemoved'],
+      [
+        'Cambió el precio: Creatina ahora cuesta $5.00',
+        'settings/cart#priceChanged',
+      ],
+    ]);
+  });
+
+  it('marks the sent screen and the past orders', () => {
+    const lines = [line('a', 1), line('b', 2), line('c', 3), line('d', 4)];
+    const sent = { ref: 'BF-2', createdAt: 0, lines };
+    draw({
+      lastOrders: [sent, { ref: 'BF-1', createdAt: 0, lines }],
+      sentRef: 'BF-2',
+      ordersExpanded: true,
+    });
+    expect(markOf('#cart-sent-ref')).toBe('none');
+    expect(markOf('#cart-sent-lines li')).toBe('none');
+    expect(markOf('#cart-sent-total')).toBe('none');
+    expect(markOf('#cart-sent-more')).toBe('settings/cart#sentSummaryMore');
+    expect(markOf('#cart-orders-label')).toBe('settings/cart#ordersHeading');
+    expect(markOf('[data-order]')).toBe('none');
+    expect(markOf('[data-reopen]')).toBe('settings/cart#orderStatusLabel');
   });
 });

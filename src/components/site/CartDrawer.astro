@@ -218,8 +218,11 @@ const categories = (await commerce.listCollections())
     setQuantity,
     undoRemoval,
   } from '../../lib/cart';
-  import { createCartRefresh } from '../../lib/cart-refresh';
-  import { readCartConfig } from '../../lib/checkout/browser-config';
+  import { type CartFinding, createCartRefresh } from '../../lib/cart-refresh';
+  import {
+    cartConfigSource,
+    readCartConfig,
+  } from '../../lib/checkout/browser-config';
   import {
     type OrderLinkKind,
     orderLinkFor,
@@ -232,7 +235,7 @@ const categories = (await commerce.listCollections())
     focusSentTitle,
     lineChange,
     lineFromControl,
-    noticeLines,
+    noticeSentences,
     popBadge,
     renderCart,
     showProductInPage,
@@ -240,9 +243,14 @@ const categories = (await commerce.listCollections())
   import { createDrawer } from '../../lib/ui/drawer';
 
   // The layout writes the settings and the copy into <body>, so the script never imports them.
-  const { whatsapp, copy, switches } = readCartConfig(document.body.dataset);
+  function readSettings() {
+    const { data, marks } = cartConfigSource(document);
+    const { whatsapp, copy, switches } = readCartConfig(data);
+    const threshold = whatsapp.freeShippingThreshold;
+    return { whatsapp, copy, view: { copy, threshold, ...switches, marks } };
+  }
+  let { whatsapp, copy, view } = readSettings();
   const checkout = document.body.dataset.checkout;
-  const view = { copy, threshold: whatsapp.freeShippingThreshold, ...switches };
 
   const drawer = createDrawer({
     panel: byId(document, 'cart-drawer'),
@@ -260,15 +268,15 @@ const categories = (await commerce.listCollections())
   let removal: CartRemoval | undefined;
 
   // What the check against today's catalog did. It stays until the drawer is opened again or the order is sent.
-  let notice: string[] = [];
+  let findings: CartFinding[] = [];
   const refreshCart = createCartRefresh();
 
   // Only for WhatsApp orders: Shopify prices its own checkout.
   function checkPrices(): void {
     if (checkout !== 'whatsapp') return;
-    void refreshCart().then((findings) => {
-      if (!findings.length) return;
-      notice = [...new Set([...notice, ...noticeLines(findings, copy)])];
+    void refreshCart().then((found) => {
+      if (!found.length) return;
+      findings = [...findings, ...found];
       render();
     });
   }
@@ -281,13 +289,16 @@ const categories = (await commerce.listCollections())
   function render(): void {
     const lines = cartLines.get();
     if (lines.length) sentRef = undefined;
+    // Written on each draw, so a CMS edit of the note's text shows too.
+    const notice = noticeSentences(findings, copy);
     renderCart(document, lines, {
       ...view,
       lastOrders: freshOrders(),
       sentRef,
       ordersExpanded,
       removal,
-      notice,
+      notice: [...notice.keys()],
+      noticeFields: notice,
     });
   }
 
@@ -296,7 +307,7 @@ const categories = (await commerce.listCollections())
     sentRef = undefined;
     ordersExpanded = false;
     removal = undefined;
-    notice = [];
+    findings = [];
     forgetExpiredOrders();
     render();
   }
@@ -389,7 +400,7 @@ const categories = (await commerce.listCollections())
       // Counted here and not in openOrder: a reopen of a saved order is not a new order.
       trackOrderSent(lines);
       sentRef = placed.ref;
-      notice = [];
+      findings = [];
       render();
       focusSentTitle(document);
       return;
@@ -440,6 +451,12 @@ const categories = (await commerce.listCollections())
   byId(document, 'cart-button').addEventListener('click', () => {
     startOpening();
     checkPrices();
+  });
+
+  // The CMS preview patched the page: its texts may have changed, and the patch emptied what this script drew.
+  document.addEventListener('cms:updated', () => {
+    ({ whatsapp, copy, view } = readSettings());
+    render();
   });
 
   migrateLegacyOrder();

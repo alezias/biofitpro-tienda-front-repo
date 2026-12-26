@@ -970,3 +970,28 @@ describe('initProductOrder: a direct order is saved', () => {
     expect(show('somewhere-else', 'v-vain')).toBe(false);
   });
 });
+
+describe("the price's mark for the CMS preview", () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const mark = (variantId: string) =>
+    `products/whey-protein#variants[id=${variantId}].price.amount`;
+
+  it('moves to the chosen flavor', () => {
+    const root = mountOrderBox();
+    const price = el<HTMLElement>(root, '[data-product-price]');
+    price.dataset.cms = mark('v-choc');
+    initProductOrder(root, WHATSAPP, vi.fn());
+    el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+    expect(price.getAttribute('data-cms')).toBe(mark('v-vain'));
+  });
+
+  it('is never added where the page wrote none', () => {
+    const root = mountOrderBox();
+    initProductOrder(root, WHATSAPP, vi.fn());
+    el<HTMLButtonElement>(root, '[data-variant-id="v-vain"]').click();
+    expect(root.querySelector('[data-cms]')).toBeNull();
+  });
+});

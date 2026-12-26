@@ -14,7 +14,8 @@
  * in place (SHOW_PRODUCT_EVENT). A sold-out or unknown one changes nothing.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  * The site's CMS patches the page in place and then dispatches `cms:updated` on the document: the box reads
- * its product again and draws it, with the same flavor and quantity.
+ * its product again and draws it, with the same flavor and quantity. In its preview the price carries a mark
+ * that names the chosen flavor's price, and it follows the choice.
  */
 
 import { track } from '../analytics';
@@ -146,11 +147,20 @@ export function initProductOrder(
     }
     const current = root.querySelector<HTMLElement>('[data-variant-current]');
     if (current) current.textContent = selected.title;
-    if (price)
+    if (price) {
       price.textContent = formatMoney(
         selected.price.amount,
         selected.price.currency,
       );
+      // Only the CMS preview writes the mark, so it is moved where there is one and never added.
+      const mark = price.dataset.cms;
+      if (mark !== undefined) {
+        price.dataset.cms = mark.replace(
+          /\[id=[^\]]*\]/,
+          `[id=${selected.id}]`,
+        );
+      }
+    }
     if (output) output.textContent = String(quantity);
     if (orderLink) orderLink.href = currentOrder().url;
     if (addTarget) addTarget.dataset.cartLine = JSON.stringify(line);

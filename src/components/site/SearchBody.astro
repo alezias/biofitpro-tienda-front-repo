@@ -6,6 +6,7 @@
  */
 import { routes } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
+import { cmsMark } from '../../lib/cms-mark';
 import { searchIds } from '../../lib/ui/search-panel';
 import Button from '../ui/Button.astro';
 import SearchIdle from './SearchIdle.astro';
@@ -32,7 +33,7 @@ const ids = searchIds(idPrefix);
 
   <div data-search-results hidden class="max-w-[640px]">
     <div class="mb-2 flex items-center justify-between gap-3">
-      <p data-search-count class="text-note font-semibold text-ink-muted"></p>
+      <p {...cmsMark('none')} data-search-count class="text-note font-semibold text-ink-muted"></p>
       <Button
         variant="outline"
         size="card"

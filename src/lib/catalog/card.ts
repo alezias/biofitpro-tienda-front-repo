@@ -41,8 +41,14 @@ export function comboContents(
 ): string {
   const names = includes.slice(0, COMBO_ITEMS_SHOWN).join(' · ');
   if (names === '') return '';
+  const rest = comboRest(includes, more);
+  return rest ? `${names} ${rest}` : names;
+}
+
+/** The count of the items a combo card does not name, such as "+1"; empty when it names them all. */
+export function comboRest(includes: readonly string[], more: string): string {
   const rest = includes.length - COMBO_ITEMS_SHOWN;
-  return rest > 0 ? `${names} ${fill(more, { n: rest })}` : names;
+  return rest > 0 ? fill(more, { n: rest }) : '';
 }
 
 /** The choice count of a product: flavors or options. With fewer than two variants there is no choice to show. */

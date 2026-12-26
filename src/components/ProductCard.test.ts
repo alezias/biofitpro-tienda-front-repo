@@ -288,3 +288,46 @@ describe('ProductCard brand line', () => {
     expect(html).toContain(`<p ${BRAND_LINE} aria-hidden="true"></p>`);
   });
 });
+
+describe('ProductCard in the CMS preview', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const combo = () =>
+    makeProduct({
+      isCombo: true,
+      includes: ['Chupapanza', 'Seven-Lax', 'Bloom', 'Fibra'],
+    });
+  const marks = (html: string) =>
+    [...html.matchAll(/data-cms="([^"]*)"/g)].map((match) => match[1]);
+
+  it('carries no mark outside the preview', async () => {
+    vi.stubEnv('CMS_PREVIEW', '');
+    expect(await render(combo())).not.toContain('data-cms');
+  });
+
+  it('names the badge, the unnamed items and the price', async () => {
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    const html = await render(combo());
+    expect(marks(html)).toEqual([
+      'settings/product-card#badges.combo',
+      'none',
+      'products/creatina#variants',
+    ]);
+    // The badge takes clicks there, so that one opens its text.
+    expect(html).toMatch(/pointer-events-auto[^"]*">Combo</);
+  });
+
+  it('names both labels of the choose button', async () => {
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    const html = await render(
+      makeProduct({ variants: [variant(1), variant(2)] }),
+    );
+    expect(marks(html)).toEqual([
+      'products/creatina#variants',
+      'settings/product-card#chooseShortLabel',
+      'settings/product-card#chooseFlavorLabel',
+    ]);
+  });
+});

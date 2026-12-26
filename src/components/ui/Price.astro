@@ -4,6 +4,8 @@
  * "$45.00"). `promo` draws the offer pill for a multi-unit deal such as "3 x $50.00"; `fromLabel`
  * (such as "Desde", from the caller's copy) goes before the amount.
  */
+import Marked from './Marked.astro';
+
 interface Props {
   value: string;
   size?: 'base' | 'lg';
@@ -11,9 +13,11 @@ interface Props {
   /** Word before the amount when other options cost more; left out when not given. */
   fromLabel?: string | undefined;
   class?: string;
+  /** The field behind the amount, for the CMS preview. */
+  mark?: string | undefined;
 }
 
-const { value, size = 'base', promo = false, fromLabel, class: className } = Astro.props;
+const { value, size = 'base', promo = false, fromLabel, class: className, mark } = Astro.props;
 
 const SIZE: Record<'base' | 'lg', string> = {
   base: 'text-price-phone leading-6 md:text-price',
@@ -27,5 +31,5 @@ const classes = promo
 
 <span class:list={[classes, className]}>
   {fromLabel && <span class="mr-1 text-note font-medium leading-4 text-ink-muted">{fromLabel}</span>}
-  {value}
+  {mark ? <Marked mark={mark}>{value}</Marked> : value}
 </span>
