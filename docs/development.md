@@ -81,7 +81,7 @@ A second site built from the same code: Madrugal, an invented coffee store at `m
 
 Anything else there, a component or a page among it, stops the build: code belongs in `src/`.
 
-`npm run build:demo` (`scripts/build-demo.ts`) copies the site to a temporary folder, installs the production packages there, puts `demo/` over it and builds. The working copy keeps its content; the result is `demo/dist`. The demo is always a preview (`WORKERS_CI_BRANCH=demo`): `noindex`, a closed `robots.txt`, no analytics, orders to the test number. The build fails, and leaves no `demo/dist`, when the result breaks one of those, names BioFitPro, holds its number, ships one of its public files or has no styles (`scripts/lib/demo-checks.ts`). CI runs it on every pull request, so a schema change that needs new content has to update `demo/` too. All demo data is invented, and it is public.
+`npm run build:demo` (`scripts/build-demo.ts`) copies the site to a temporary folder, installs the production packages there, puts `demo/` over it and builds. The working copy keeps its content; the result is `demo/dist`. The demo is always a preview (`WORKERS_CI_BRANCH=demo`): `noindex`, a closed `robots.txt`, no analytics, orders to the test number. The build fails, and leaves no `demo/dist`, when the result breaks one of those, names BioFitPro, holds its number, its line of business or its order letters, ships one of its public files or has no styles (`scripts/lib/demo-checks.ts`). CI runs it on every pull request, so a schema change that needs new content has to update `demo/` too. All demo data is invented, and it is public.
 
 ### The demo's Worker in Cloudflare
 

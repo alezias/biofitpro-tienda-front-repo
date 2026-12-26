@@ -36,6 +36,8 @@ function makeSite(
     }),
     storePublic: map({ 'favicon.svg': 'store icon', ...storePublic }),
     storePhones: [STORE_PHONE],
+    storeLine: 'bebidas de muestra',
+    storeOrderPrefix: 'ZZ',
   };
 }
 
@@ -84,6 +86,18 @@ describe('checkDemoSite', () => {
       'cart data with another number',
       { 'a.html': `${PAGE}<i data-x='{"phone":"593900000000"}'>` },
       'a.html orders from a number that is not the test number.',
+    ],
+    [
+      "the store's line of business",
+      { 'site.webmanifest': '{"description":"Tienda: bebidas de muestra."}' },
+      'site.webmanifest says what the store sells.',
+    ],
+    [
+      "the store's order letters",
+      {
+        'a.html': `${PAGE}<i data-x="{&quot;orderPrefix&quot;:&quot;ZZ&quot;}">`,
+      },
+      "a.html names orders with the store's letters.",
     ],
   ])('reports %s', (_case, files, problem) => {
     expect(checkDemoSite(makeSite(files))).toEqual([problem]);
@@ -147,13 +161,18 @@ describe('readDemoSite', () => {
     };
     write('out/_astro/a.css', 'css');
     write('public/icon.png', 'icon');
-    write('src/content/settings/store.yaml', `phone: "${STORE_PHONE}"\n`);
+    write(
+      'src/content/settings/store.yaml',
+      `phone: "${STORE_PHONE}"\nbusinessLine: "bebidas de muestra"\norderPrefix: "ZZ"\n`,
+    );
     write('src/content/settings/whatsapp.yaml', 'phone: ""\n');
     try {
       const site = readDemoSite(root, join(root, 'out'));
       expect([...site.built.keys()]).toEqual(['_astro/a.css']);
       expect([...site.storePublic.keys()]).toEqual(['icon.png']);
       expect(site.storePhones).toEqual([STORE_PHONE]);
+      expect(site.storeLine).toBe('bebidas de muestra');
+      expect(site.storeOrderPrefix).toBe('ZZ');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

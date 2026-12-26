@@ -2,7 +2,7 @@
 /**
  * The site footer: the brand line and WhatsApp button, the category links (from the catalog), the
  * help links, the contact block from the store settings (city, address, opening hours and the
- * social links), and the legal line with the health disclaimer. The address in the contact block
+ * social links), and the legal line with the health disclaimer when the store has one. The address in the contact block
  * links to the map on the contact page.
  */
 import { commerce } from '../../lib/commerce';
@@ -95,7 +95,7 @@ const LINK = 'relative block w-fit rounded-sm text-body leading-6 text-on-invers
 
     <div class="mt-14 flex flex-wrap justify-between gap-6 border-t border-on-inverse/15 pt-6 text-note leading-5 text-on-inverse-muted">
       <span>{legal}</span>
-      <span>{store.healthDisclaimer}</span>
+      {store.healthDisclaimer && <span>{store.healthDisclaimer}</span>}
     </div>
   </div>
 </footer>

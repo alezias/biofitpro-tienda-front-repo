@@ -32,15 +32,20 @@ export const browserRandomBytes: RandomBytes = (length) =>
 
 const twoDigits = (n: number): string => String(n).padStart(2, '0');
 
-/** The reference of an order: BF-MMDD-XXXX, the month and day of `date` and four random characters. */
+/**
+ * The reference of an order: PREFIX-MMDD-XXXX, the store's prefix, the month and day of `date` and
+ * four random characters. With no prefix it starts at the month and day.
+ */
 export function orderRef(
   date: Date,
   random: RandomBytes = browserRandomBytes,
+  prefix = '',
 ): string {
   const suffix = Array.from(random(ORDER_REF_SUFFIX_LENGTH), (byte) =>
     ORDER_REF_ALPHABET.charAt(byte % ORDER_REF_ALPHABET.length),
   ).join('');
-  return `BF-${twoDigits(date.getMonth() + 1)}${twoDigits(date.getDate())}-${suffix}`;
+  const day = `${twoDigits(date.getMonth() + 1)}${twoDigits(date.getDate())}`;
+  return `${prefix ? `${prefix}-` : ''}${day}-${suffix}`;
 }
 
 /** A new order of these lines: its reference and the WhatsApp link with the full message. Saves nothing. */
@@ -50,7 +55,7 @@ export function newWhatsAppOrder(
   now: number = Date.now(),
   random: RandomBytes = browserRandomBytes,
 ): { ref: string; url: string } {
-  const ref = orderRef(new Date(now), random);
+  const ref = orderRef(new Date(now), random, whatsapp.orderPrefix);
   return { ref, url: cartCheckoutUrl(lines, whatsapp, ref) };
 }
 

@@ -51,6 +51,7 @@ const WHATSAPP_TYPES: Record<
   footer: 'string',
   missingPhoneMessage: 'string',
   freeShippingThreshold: 'number',
+  orderPrefix: 'string',
 };
 
 /** The entries of a JSON object held by a data attribute. Anything else is an error. */
