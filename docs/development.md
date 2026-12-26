@@ -30,6 +30,7 @@ Node 26 (`.node-version`) and git.
 ```sh
 npm run dev                   # the dev server
 npm run build                 # the production build
+npm run build:demo            # the demo store's build, into demo/dist ("The demo store")
 npm run check                 # the fast quality gates (-- --e2e adds the e2e suites, -- --all adds mutation)
 npx vitest run <file>         # the tests of the code you changed: what an agent runs
 npm run graph                 # module graph: reports/graph/modules.html and deps.txt
@@ -42,7 +43,7 @@ When you change code, run the tests for that code, not the whole suite.
 
 - **Windows 11 is the dev machine; CI is Linux.** Linux runs on every change; Windows and macOS get a weekly unit run.
 - **Astro detects AI agents** and backgrounds `astro` commands. From an agent, unset the markers: `env -u AI_AGENT -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT -u CLAUDE_CODE_CHILD_SESSION -u CLAUDE_AGENT_SDK_VERSION <cmd>`. A person in a terminal does not need it.
-- **The build folder must be inside the workspace.** Prerendering resolves packages from `node_modules`; a build in the OS temp folder fails.
+- **The build folder needs `node_modules` above it.** Prerendering resolves packages from there; a build in a bare OS temp folder fails (the demo build installs its own there).
 - **A host may restore a build cache.** Cloudflare keeps Astro's content cache between builds, so an entry can come back without a field you just added to its schema, and the build fails or renders wrong there only. Read a new field with a fallback (`entry.data.tags ?? []`), or clear the build cache once after the change.
 - **Memory can be tight.** Avoid parallel installs and builds. Measure private memory, not working set, because Windows trims the latter.
 - **npm 11 blocks install scripts** unless approved (`npm install-scripts approve <pkg>`).
@@ -66,6 +67,39 @@ Add one line here for every environment or framework surprise that cost more tha
 6. **`main` moves without `staging`** (the CMS publishes there; a hotfix goes there). Before you test a wave on the preview, merge `origin/main` into `staging` with a merge commit (no rebase), so the preview shows the live content and the release PR has no surprise conflicts. A hotfix goes to `main` by its own PR, then the same merge into `staging`. After a release, `main` contains `staging`, so the fast-forward in step 4 always works.
 7. **CMS timing.** The CMS bundle is rebuilt at the release (after the `staging` to `main` merge), not when a task merges into `staging`. Until then the CMS edits `main` against `main`'s schemas. The release PR's CI builds the merge result, so it is the safety net when a schema change on `staging` meets content the CMS wrote.
 8. **The release PR** body lists the tasks, the reserved files they touch, the schema changes that need a CMS bundle rebuild, and the preview link. It needs green checks and the owner's test on the preview; no full review pass, since each task was reviewed (a short integration review only when the main-into-staging merge conflicted or two tasks touched the same files). Set the `no-mutation` label on it, with the reason "each task scored against staging", or the job re-scores the whole wave.
+
+## The demo store
+
+A second site built from the same code: Madrugal, an invented coffee store at `madrugal.zirqi.com`, for showing the site to new clients. Only what differs lives in `demo/`, laid out like the site:
+
+| In `demo/` | What the build does with it |
+| --- | --- |
+| `src/content/`, `src/assets/` | Replaces the store's folder whole; both are required |
+| `public/` | Puts each file over the store's (the icons; the fonts and `_headers` are shared) |
+| `src/data/settings/sku.json`, `src/styles/theme.css`, `src/lib/seo/brand.ts` | Puts each over the store's |
+| `wrangler.jsonc` | The demo Worker's settings |
+
+Anything else there, a component or a page among it, stops the build: code belongs in `src/`.
+
+`npm run build:demo` (`scripts/build-demo.ts`) copies the site to a temporary folder, installs the production packages there, puts `demo/` over it and builds. The working copy keeps its content; the result is `demo/dist`. The demo is always a preview (`WORKERS_CI_BRANCH=demo`): `noindex`, a closed `robots.txt`, no analytics, orders to the test number. The build fails, and leaves no `demo/dist`, when the result breaks one of those, names BioFitPro, holds its number, ships one of its public files or has no styles (`scripts/lib/demo-checks.ts`). CI runs it on every pull request, so a schema change that needs new content has to update `demo/` too. All demo data is invented, and it is public.
+
+### The demo's Worker in Cloudflare
+
+A second Worker on the same repository. In **Workers & Pages**, create it from the repository, then under **Settings** > **Build** ([Cloudflare's monorepo setup](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/#monorepos)):
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `madrugal-demo` (must match `demo/wrangler.jsonc`) |
+| Git repository, production branch | this repository, `main` |
+| Root directory | `demo` |
+| Build command | `cd .. && npm run build:demo` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command, with preview builds enabled (for `staging`) | `npx wrangler preview` |
+| Build variables | `NODE_VERSION` = the number in `.node-version`; `SKIP_DEPENDENCY_INSTALL` = `1` |
+| Custom domain | `madrugal.zirqi.com`, set by `routes` in `demo/wrangler.jsonc`; the `zirqi.com` zone must be in the same account |
+| Build watch paths | include `*`; exclude `docs/*, src/content/*, src/assets/*` (the demo replaces those two folders, so a CMS publish does not change it) |
+
+No other variable is needed: the script sets the address, the providers and the branch name itself. BioFitPro's Worker keeps its settings. By default Cloudflare builds every Worker of a repository on every push, so a demo-only change also rebuilds BioFitPro's (same output, harmless); to stop that, add `demo/*` to the excluded watch paths of the BioFitPro Worker.
 
 ## Worktrees
 

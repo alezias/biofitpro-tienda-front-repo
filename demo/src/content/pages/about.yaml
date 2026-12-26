@@ -1,0 +1,36 @@
+template: "about"
+meta:
+  title: "Nosotros"
+  description: "Una tienda de café inventada para mostrar el sitio."
+story:
+  eyebrow: "Nosotros"
+  headline: "Café de *muestra*"
+  paragraphs:
+    - "Madrugal es una tienda inventada. Sirve para mostrar cómo se ve y cómo funciona el sitio."
+    - "Eliges, envías el pedido por WhatsApp y ahí termina la demostración."
+  buttons:
+    - label: "Ver productos"
+      href: "/tienda/"
+    - label: "Escríbenos"
+      href: "/contacto/"
+valuesEyebrow: "Cómo funciona"
+valuesTitle: "Qué *muestra* esta tienda"
+values:
+  - icon: "leaf"
+    title: "Catálogo"
+    text: "Productos con varias presentaciones y combos."
+  - icon: "heart"
+    title: "Pedido por WhatsApp"
+    text: "El carrito arma el mensaje por ti."
+  - icon: "truck"
+    title: "Envío"
+    text: "Envío gratis a partir de un monto."
+brandsEyebrow: "Marcas"
+brandsTitle: "Marcas de la *tienda*"
+brandsMoreLabel: "Ver todas las marcas"
+closing:
+  title: "¿Quieres probar el pedido?"
+  shop:
+    label: "Ver productos"
+    href: "/tienda/"
+  whatsappLabel: "Escríbenos por WhatsApp"

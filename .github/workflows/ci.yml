@@ -1,5 +1,6 @@
 # CI. The three jobs run side by side, so a push is green after the slowest one.
-#   fast           `npm run check -- --fast`: the steps of check.fast in tooling/project.config.ts. Required.
+#   fast           `npm run check -- --fast`: the steps of check.fast in tooling/project.config.ts, then the demo
+#                  store's build with its checks (`npm run build:demo`). Required.
 #   e2e            `node scripts/check.ts --e2e-only`: the steps of check.e2e. Required once the project has e2e tests;
 #                  until then it finds nothing to run and passes.
 #   mutation-diff  Stryker on the source files the branch changed (mutation.level diff or full). Advisory: read it
@@ -89,6 +90,10 @@ jobs:
         run: npm ci
       - name: Fast gates
         run: npm run check -- --fast
+      # The demo store's build, with its checks: a change the demo's content does not fit, or one that would let
+      # the public demo be indexed or order from the store, fails here.
+      - name: Demo build
+        run: npm run build:demo
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
