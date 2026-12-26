@@ -11,6 +11,7 @@ categoriesLabel: "Categorías"
 popular:
   - "loja"
   - "intag"
+  - "madrugada"
   - "taza"
 emptyText: "No encontramos resultados para «{q}». Prueba con otra palabra."
 resultCount:
