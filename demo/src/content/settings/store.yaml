@@ -6,11 +6,11 @@ phone: "593900000000"
 address: "Calle de muestra 123"
 hours: "Lunes a viernes, 9:00 a 17:00"
 tiktok:
-  handle: "Cuenta de muestra"
-  url: "https://example.com/tiktok"
+  handle: "@tiktok"
+  url: "https://www.tiktok.com/@tiktok"
 instagram:
-  handle: "Cuenta de muestra"
-  url: "https://example.com/instagram"
+  handle: "@instagram"
+  url: "https://www.instagram.com/instagram/"
 linktree: "https://example.com/enlaces"
 freeShippingThreshold: 30
 cardSurchargePct: 6
