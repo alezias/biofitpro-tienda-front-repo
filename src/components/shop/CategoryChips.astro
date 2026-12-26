@@ -8,6 +8,7 @@
  * page, so the active chip is in view from the first paint.
  */
 import type { Collection } from '../../lib/commerce';
+import { cmsMark } from '../../lib/cms-mark';
 import { routes } from '../../lib/routes';
 import Chip from '../ui/Chip.astro';
 
@@ -60,7 +61,7 @@ const chips: { label: string; href: string; state: ActiveChip }[] = [
         return (
           <Chip href={chip.href} data-press="chip" data-astro-prefetch="hover" aria-current={on ? 'page' : undefined} class={ROW_CHIP}>
             {chip.label}
-            {on && <span class="font-medium opacity-90">{count}</span>}
+            {on && <span {...cmsMark('none')} class="font-medium opacity-90">{count}</span>}
           </Chip>
         );
       })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cartConfigSource,
   parseCartSettings,
   parseWhatsAppSettings,
   readCartConfig,
@@ -213,5 +214,29 @@ describe('parseCartSettings', () => {
   it('keeps a key that is named like an Object member as copy', () => {
     const parsed = parseCartSettings(text({ constructor: 'a', toString: 'b' }));
     expect(parsed.copy).toEqual({ constructor: 'a', toString: 'b' });
+  });
+});
+
+describe('cartConfigSource', () => {
+  const doc = (preview: object | null): Document =>
+    ({
+      body: { dataset: { checkout: 'whatsapp' } },
+      getElementById: (id: string) =>
+        id === 'cart-preview-data' ? preview : null,
+    }) as unknown as Document;
+
+  it('reads <body>, with no marks, outside the preview', () => {
+    expect(cartConfigSource(doc(null))).toEqual({
+      data: { checkout: 'whatsapp' },
+      marks: false,
+    });
+  });
+
+  it("reads the preview's element, with marks, where the page has one", () => {
+    const dataset = { cartCopy: '{}' };
+    expect(cartConfigSource(doc({ dataset }))).toEqual({
+      data: dataset,
+      marks: true,
+    });
   });
 });

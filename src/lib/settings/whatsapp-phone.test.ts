@@ -3,6 +3,7 @@ import {
   resolveWhatsAppPhone,
   TEST_WHATSAPP_PHONE,
   whatsAppPhoneForBuild,
+  whatsAppPhoneField,
 } from './whatsapp-phone';
 
 const STORE = { phone: '593999999999' };
@@ -57,5 +58,18 @@ describe('whatsAppPhoneForBuild', () => {
     expect(() =>
       whatsAppPhoneForBuild(TEST_WHATSAPP_PHONE, PRODUCTION),
     ).toThrow('test WhatsApp number');
+  });
+});
+
+describe('whatsAppPhoneField', () => {
+  it('names the store phone when the WhatsApp settings have no number of their own', () => {
+    expect(whatsAppPhoneField({ phone: '' })).toBe('settings/store#phone');
+    expect(whatsAppPhoneField({})).toBe('settings/store#phone');
+  });
+
+  it('names the WhatsApp number when the settings have one', () => {
+    expect(whatsAppPhoneField({ phone: '593986424406' })).toBe(
+      'settings/whatsapp#phone',
+    );
   });
 });

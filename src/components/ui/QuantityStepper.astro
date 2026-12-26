@@ -5,6 +5,7 @@
  * the caller's copy.
  */
 import Icon from '../icons/Icon.astro';
+import { cmsMark } from '../../lib/cms-mark';
 
 interface Props {
   value: number;
@@ -34,7 +35,7 @@ const STEP_BUTTON =
   <button type="button" class={STEP_BUTTON} aria-label={decreaseLabel}>
     <Icon name="minus" size={18} />
   </button>
-  <output class="min-w-8 text-center font-body text-lead font-bold leading-6 tabular-nums text-ink"
+  <output {...cmsMark('none')} class="min-w-8 text-center font-body text-lead font-bold leading-6 tabular-nums text-ink"
     >{value}</output
   >
   <button type="button" class={STEP_BUTTON} aria-label={increaseLabel}>

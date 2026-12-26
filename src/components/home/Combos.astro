@@ -4,7 +4,7 @@
  * and has the same main action as every other card: "Agregar" adds the combo to the cart. The
  * WhatsApp order of a combo stays on its product page.
  */
-import { comboContents } from '../../lib/catalog/card';
+import { comboContents, comboRest } from '../../lib/catalog/card';
 import { defaultVariant, orderProductOf, productCartLine } from '../../lib/catalog/variant';
 import { usd } from '../../lib/money';
 import { routes } from '../../lib/routes';
@@ -13,6 +13,7 @@ import { getSettings } from '../../lib/settings';
 import { fill } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
+import Marked from '../ui/Marked.astro';
 import Price from '../ui/Price.astro';
 import ProductPhoto from '../ui/ProductPhoto.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -43,6 +44,7 @@ const T = await getSettings('product-card');
           const soldOut = variant?.available !== true;
           const cartLine = variant && JSON.stringify(productCartLine(order, variant, 1));
           const contents = comboContents(product.includes ?? [], T.counts.more);
+          const rest = comboRest(product.includes ?? [], T.counts.more);
           return (
             <li data-press="card" class="group relative flex flex-col rounded-card bg-surface-raised p-3 text-ink shadow-card has-[[data-card-link]:focus-visible]:shadow-[var(--shadow-focus)]">
               <ProductPhoto image={image} place="combo" />
@@ -53,10 +55,10 @@ const T = await getSettings('product-card');
                       {product.title}
                     </a>
                   </h3>
-                  {contents && <p class="text-label font-medium leading-5 text-ink-muted">{contents}</p>}
+                  {contents && <p class="text-label font-medium leading-5 text-ink-muted">{contents.slice(0, contents.length - rest.length)}{rest && <Marked mark="none">{rest}</Marked>}</p>}
                 </div>
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
-                  <Price value={usd(product.price.amount)} />
+                  <Price value={usd(product.price.amount)} mark={`products/${product.handle}#variants`} />
                   <Button
                     size="card"
                     flat
