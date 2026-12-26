@@ -27,6 +27,12 @@ categories:
   - "mezclas"
 order: 13
 variantKind: "option"
+benefits:
+  - "Una mezcla equilibrada, pensada para la taza de todos los días."
+  - "Se disfruta igual de bien sola, con leche o en una bebida fría."
+  - "En grano o molido a la medida de tu método de preparación."
+  - "Un sabor parejo, para que cada preparación salga como esperas."
+  - "Escoge la bolsa de 250 g para probar, o una más grande para repetir."
 ---
 
 Para café frío, en molienda gruesa. Notas de cítricos, coco y caramelo.
