@@ -71,7 +71,13 @@ Any new path that writes text you did not build yourself to a log, an error mess
 - [ ] No secret reaches client code, a log or an error message.
 - [ ] Comments say the reason in words: no task ids, workplan names or internal design names (`npm run check:comments`).
 
-## 8. How to run a task
+## 8. Spacing between page sections
+
+A page's sections stand in a column (`page-column` in `src/styles/base.css`), and the column sets the gap between them (`--column-gap`, 64 px when a page sets none). A section sets no space above or below for its neighbour: no outer margin, and no padding that only separates it from the next section. Space inside a section's own box stays with that section, such as the top space of the first section on a page.
+
+Why: space that belongs to one section disappears with it, so removing a section (a CMS edit, a list with none) leaves a hole or a collision. The column's gap stays whichever section goes. The exceptions are the home hero's negative bottom margin on a phone, which tucks the next section under it on purpose, and the bottom space of a page's last section, which separates the page from the footer. `test/e2e/section-column.spec.ts` takes each middle section out in turn and checks the gap left between its neighbours.
+
+## 9. How to run a task
 
 Before you start, read [development.md](../development.md) (the working rules: one branch and worktree per task, pull request, push rarely, no local Stryker) and [ci-pipeline.md](ci-pipeline.md) (the checks and how to read them). They are the source of truth; this file does not repeat them.
 

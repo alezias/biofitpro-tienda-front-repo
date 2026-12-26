@@ -6,15 +6,18 @@ phone: "593900000000"
 address: "Calle de muestra 123"
 hours: "Lunes a viernes, 9:00 a 17:00"
 tiktok:
-  handle: "Cuenta de muestra"
-  url: "https://example.com/tiktok"
+  handle: "@tiktok"
+  url: "https://www.tiktok.com/@tiktok"
 instagram:
-  handle: "Cuenta de muestra"
-  url: "https://example.com/instagram"
+  handle: "@instagram"
+  url: "https://www.instagram.com/instagram/"
 linktree: "https://example.com/enlaces"
 freeShippingThreshold: 30
 cardSurchargePct: 6
 healthDisclaimer: "Tienda de demostración: los productos, precios y datos son inventados."
 businessLine: "café en grano y molido"
 orderPrefix: "MAD"
-mapEmbedUrl: "https://www.google.com/maps?q=Ecuador&output=embed"
+location:
+  lat: -0.17672311062107401
+  lng: -78.48505388427012
+mapEmbedUrl: "https://www.google.com/maps?q=-0.17672311062107401,-78.48505388427012&output=embed"

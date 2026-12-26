@@ -23,6 +23,44 @@ sections:
     link:
       label: "Ver todos"
       href: "/tienda/"
+  - type: "social"
+    eyebrow: "Redes"
+    title: "Síguenos en *redes*"
+    lead: "Aquí van las cuentas de tu tienda. En esta demostración se ven las de TikTok e Instagram."
+    instagram:
+      name: "Instagram"
+      followLabel: "Seguir"
+      profileLabel: "Ver perfil en Instagram"
+      posts:
+        - image:
+            src: "../../assets/instagram/insta-1.jpg"
+            alt: "Vaso de café helado con crema, hielo y una rodaja de naranja, frente al mar"
+        - image:
+            src: "../../assets/instagram/insta-2.jpg"
+            alt: "Cafetera moka azul sobre la estufa, con una taza de café al lado"
+        - image:
+            src: "../../assets/instagram/insta-3.jpg"
+            alt: "Bolsas de café Madrugal Zaruma, Intag y Madrugada sobre una repisa"
+        - image:
+            src: "../../assets/instagram/insta-4.jpg"
+            alt: "Bolsa de café Madrugal Loja, junto a la bolsa de Pacto"
+        - image:
+            src: "../../assets/instagram/insta-5.jpg"
+            alt: "Agua vertida sobre café molido en un filtro de cerámica azul"
+        - image:
+            src: "../../assets/instagram/insta-6.jpg"
+            alt: "Taza de café sobre un plato de madera, junto a una bolsa de Intag"
+    tiktok:
+      name: "TikTok"
+      followLabel: "Seguir"
+      fallbackLabel: "Ver perfil en TikTok"
+      snapshots:
+        mobile:
+          src: "../../assets/site/tiktok/widget-mobile.png"
+          alt: "Vista previa del perfil de TikTok"
+        desktop:
+          src: "../../assets/site/tiktok/widget-desktop.png"
+          alt: "Vista previa del perfil de TikTok"
   - type: "goals"
     eyebrow: "A tu manera"
     title: "¿Cómo lo *tomas*?"

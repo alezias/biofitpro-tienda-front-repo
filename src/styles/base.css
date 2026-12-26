@@ -85,6 +85,15 @@ input[type="radio"] {
   padding-inline: var(--page-gutter);
 }
 
+/* A page's column of sections: they stack with the gap the column sets (--column-gap, 64 px when a page
+   does not set one). A section sets no space above or below for its neighbour, so when a section goes,
+   the two left beside each other keep that same gap. */
+@utility page-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--column-gap, calc(var(--spacing) * 16));
+}
+
 /* Drawer open state: the cart and nav drawers are styled with utilities in their components. */
 body.cart-open,
 body.nav-open {

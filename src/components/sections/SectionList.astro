@@ -34,7 +34,7 @@ const COMPONENTS = {
 } satisfies Record<SectionType, unknown>;
 ---
 
-<div class="flex flex-col gap-16">
+<div class="page-column">
   {
     sections.map((section) => {
       // The type of the section picks its component, and each component takes that type's props.
