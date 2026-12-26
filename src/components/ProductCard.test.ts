@@ -106,6 +106,18 @@ function sizeClasses(markup: string): string[] {
 }
 
 describe('ProductCard action pill', () => {
+  it('keeps the short label at every width beside a "Desde" price', async () => {
+    const html = await render(
+      makeProduct({
+        variants: [variant(1), variant(2, { price: money(25) })],
+      }),
+    );
+    expect(html).toContain('Desde');
+    const link = action(html, 'a', /Elegir/);
+    expect(link).toMatch(/<span>Elegir<\/span>\s*<svg/);
+    expect(link).not.toContain('Elegir sabor');
+  });
+
   it('adds a one-option product with the "Agregar" pill and a plus icon', async () => {
     const html = await render(makeProduct());
     const button = action(html, 'button', /data-quick-add/);

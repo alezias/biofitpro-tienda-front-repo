@@ -37,6 +37,9 @@ const firstAvailable = product.variants.find((v) => v.available) ?? product.vari
 const opensProduct = hasChoices(product) && !soldOut;
 // The choice names the kind of variant. Only an option reads as an option; any other kind is a flavor.
 const chooseText = product.variantKind === 'option' ? T.chooseOptionLabel : T.chooseFlavorLabel;
+// A price that starts with "Desde" leaves no room beside it for the long label: the short one then shows at every
+// width.
+const priceFrom = priceIsFrom(product);
 // Both actions are filled pills of one size, so the bottom row of every card in a grid row lines up. The
 // pill takes the full width under the price on a narrow card and sits beside it on a wide one, as wide
 // as its label needs (at least 7 rem).
@@ -78,12 +81,20 @@ const cartLine = JSON.stringify({
     {meta && <p class="mt-1 line-clamp-2 text-label font-medium leading-5 text-ink-muted">{meta}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
     <div class="mt-auto flex flex-col items-stretch gap-2.5 pt-3 @[16rem]:flex-row @[16rem]:items-center @[16rem]:justify-between">
-      <Price value={usd(product.price.amount)} fromLabel={priceIsFrom(product) ? T.fromLabel : undefined} />
+      <Price value={usd(product.price.amount)} fromLabel={priceFrom ? T.fromLabel : undefined} />
       {
         opensProduct ? (
           <Button size="card" flat href={routes.product(product.handle)} ariaLabel={fill(T.ariaChoose, { title: product.title })} data-press="chip" class={PILL}>
-            <span class="@[16rem]:hidden">{T.chooseShortLabel}</span>
-            <span class="hidden @[16rem]:inline">{chooseText}</span>
+            {
+              priceFrom ? (
+                <span>{T.chooseShortLabel}</span>
+              ) : (
+                <Fragment>
+                  <span class="@[16rem]:hidden">{T.chooseShortLabel}</span>
+                  <span class="hidden @[16rem]:inline">{chooseText}</span>
+                </Fragment>
+              )
+            }
             <Icon name="arrow" size={16} strokeWidth={2.2} />
           </Button>
         ) : (
