@@ -7,7 +7,12 @@ vi.mock('astro:content', () => ({ getEntry }));
 const { GET } = await import('../../pages/site.webmanifest');
 
 const SITE = { kind: 'site', name: 'Otra Tienda' };
-const STORE = { kind: 'store', city: 'Cuenca, Ecuador', countryCode: 'EC' };
+const STORE = {
+  kind: 'store',
+  city: 'Cuenca, Ecuador',
+  countryCode: 'EC',
+  businessLine: 'café en grano',
+};
 
 const context = {} as unknown as APIContext;
 
@@ -32,7 +37,7 @@ describe('site.webmanifest endpoint', () => {
     expect(manifest.name).toBe('Otra Tienda EC');
     expect(manifest.short_name).toBe('Otra Tienda');
     expect(manifest.description).toBe(
-      'Tienda en línea de Otra Tienda EC: nutrición deportiva y suplementos, Cuenca, Ecuador.',
+      'Tienda en línea de Otra Tienda EC: café en grano, Cuenca, Ecuador.',
     );
     expect(manifest.icons).toHaveLength(3);
   });

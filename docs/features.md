@@ -17,8 +17,8 @@ The store is static (Astro, Tailwind v4, no React), Spanish only, priced in USD.
 ### 1.2 The order message
 
 - Built in `src/lib/checkout/whatsapp.ts` from the templates in `src/content/settings/whatsapp.yaml`; the link is always made with `whatsappTextUrl` (never a hand-built `wa.me` URL). One phone number exists in the repo (decision 11).
-- Format: header line, `Pedido: BF-MMDD-XXXX`, one line per item `- {qty} × {title} ({variant}) — {lineTotal} · {sku}`, the shipping line, `Total`, footer. No blank lines.
-- The reference is `BF-MMDD-XXXX`: the month and day, then 4 characters from an alphabet without 0, O, 1 and I (`orderRef` in `src/lib/checkout/order.ts`).
+- Format: header line, `Pedido: PREFIX-MMDD-XXXX`, one line per item `- {qty} × {title} ({variant}) — {lineTotal} · {sku}`, the shipping line, `Total`, footer. No blank lines.
+- The reference is `PREFIX-MMDD-XXXX`: the store's `orderPrefix` setting (`BF` here; with none it is left out with its hyphen), the month and day, then 4 characters from an alphabet without 0, O, 1 and I (`orderRef` in `src/lib/checkout/order.ts`).
 - The status message ("Quiero consultar mi pedido {ref} del {date} a las {time}. No es un pedido nuevo.") repeats the detail under "Detalle del pedido:" after one blank line, with no shipping line, so asking about an order can never place a second one.
 - An order from a product page (the green button, or "Pedir solo este producto" in the question panel) has the same message as a cart order, with its own reference and the shipping line for its own total (`newWhatsAppOrder`). Without scripts the link's message has no reference and no shipping line. A combo card on Inicio has the same "Agregar" button as every card: it adds the combo to the cart, and its contents line names the first 3 products and "+N" for the rest. The WhatsApp order of a combo is on its product page.
 

@@ -12,6 +12,7 @@ import {
   fill,
   joinMessage,
   money,
+  orderRefStart,
   ownWhatsAppPhone,
   productWithFlavours,
   storePhone,
@@ -56,7 +57,8 @@ test('the cart becomes a WhatsApp order, a sent summary and a past order', async
   // The number is the WhatsApp settings' own one, else the store's phone, read here straight from the YAML.
   expect(link.pathname).toBe(`/${ownWhatsAppPhone() || storePhone()}`);
   const message = link.searchParams.get('text') ?? '';
-  const ref = /BF-0304-[A-Z2-9]{4}/.exec(message)?.[0] ?? '';
+  const ref =
+    new RegExp(`${orderRefStart()}0304-[A-Z2-9]{4}`).exec(message)?.[0] ?? '';
   expect(ref).not.toBe('');
   const item = fill(settings.lineTemplate, {
     qty: QUANTITY,

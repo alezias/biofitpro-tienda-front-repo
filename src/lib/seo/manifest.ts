@@ -11,8 +11,10 @@ import { BRAND_COLOR, THEME_COLOR } from './brand';
 export const SHORT_NAME_LENGTH = 12;
 
 /** The description, which names the store and its city by placeholder. */
-const DESCRIPTION =
-  'Tienda en línea de {name}: nutrición deportiva y suplementos, {city}.';
+const DESCRIPTION = 'Tienda en línea de {name}, {city}.';
+
+/** The same, with what the store sells when its settings say it. */
+const DESCRIPTION_WITH_LINE = 'Tienda en línea de {name}: {line}, {city}.';
 
 export interface WebManifest {
   name: string;
@@ -41,12 +43,13 @@ const ICONS: WebManifest['icons'] = [
 
 /**
  * The manifest of the store. The name is the store name followed by the country code when the store
- * settings have one ("BioFitPro EC"); the short name is the store name alone, cut to 12 characters.
+ * settings have one ("Marca EC"); the short name is the store name alone, cut to 12 characters. The
+ * description names what the store sells only when the settings say it.
  */
 export function webManifest(
   site: Pick<Settings<'site'>, 'name'>,
   store: Pick<Settings<'store'>, 'city'> &
-    Partial<Pick<Settings<'store'>, 'countryCode'>>,
+    Partial<Pick<Settings<'store'>, 'countryCode' | 'businessLine'>>,
 ): WebManifest {
   const name = store.countryCode
     ? `${site.name} ${store.countryCode}`
@@ -54,7 +57,10 @@ export function webManifest(
   return {
     name,
     short_name: [...site.name].slice(0, SHORT_NAME_LENGTH).join(''),
-    description: fill(DESCRIPTION, { name, city: store.city }),
+    description: fill(
+      store.businessLine ? DESCRIPTION_WITH_LINE : DESCRIPTION,
+      { name, line: store.businessLine ?? '', city: store.city },
+    ),
     lang: LANGUAGE,
     start_url: '/',
     scope: '/',

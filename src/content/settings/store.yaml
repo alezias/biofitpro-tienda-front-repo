@@ -15,6 +15,8 @@ linktree: "https://linktr.ee/biofitproec"
 freeShippingThreshold: 30
 cardSurchargePct: 6
 healthDisclaimer: "Estos productos no son medicamentos ni reemplazan una alimentación equilibrada. Consulta a tu médico."
+businessLine: "nutrición deportiva y suplementos"
+orderPrefix: "BF"
 location:
   lat: -0.123863052834484
   lng: -78.50218741618566

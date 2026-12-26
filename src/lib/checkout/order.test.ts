@@ -51,6 +51,7 @@ const whatsapp = (): WhatsAppBrowserSettings => ({
   footer: '¡Gracias!',
   missingPhoneMessage: 'Sin número.',
   freeShippingThreshold: 30,
+  orderPrefix: 'BF',
 });
 
 /** A random source that gives these bytes, whatever the length asked. */
@@ -64,42 +65,53 @@ const DEC_19 = new Date(2026, 11, 19, 10, 0, 0);
 
 describe('orderRef', () => {
   it('writes BF, the month and day, and four characters from the alphabet', () => {
-    expect(orderRef(DEC_19, bytes(0, 1, 2, 3))).toBe('BF-1219-ABCD');
+    expect(orderRef(DEC_19, bytes(0, 1, 2, 3), 'BF')).toBe('BF-1219-ABCD');
   });
 
   it('pads a one-digit month and day with a zero', () => {
-    expect(orderRef(new Date(2026, 0, 5), bytes(0, 0, 0, 0))).toBe(
+    expect(orderRef(new Date(2026, 0, 5), bytes(0, 0, 0, 0), 'BF')).toBe(
       'BF-0105-AAAA',
     );
-    expect(orderRef(new Date(2026, 8, 9), bytes(0, 0, 0, 0))).toBe(
+    expect(orderRef(new Date(2026, 8, 9), bytes(0, 0, 0, 0), 'BF')).toBe(
       'BF-0909-AAAA',
     );
   });
 
   it('counts months from January as 01 and December as 12', () => {
-    expect(orderRef(new Date(2026, 0, 31), bytes(0, 0, 0, 0))).toBe(
+    expect(orderRef(new Date(2026, 0, 31), bytes(0, 0, 0, 0), 'BF')).toBe(
       'BF-0131-AAAA',
     );
-    expect(orderRef(new Date(2026, 11, 1), bytes(0, 0, 0, 0))).toBe(
+    expect(orderRef(new Date(2026, 11, 1), bytes(0, 0, 0, 0), 'BF')).toBe(
       'BF-1201-AAAA',
     );
   });
 
   it('maps every byte to one of the 32 characters, wrapping from 32 on', () => {
     for (let byte = 0; byte < 256; byte += 1) {
-      const suffix = orderRef(DEC_19, bytes(byte, 0, 0, 0)).slice(8, 9);
+      const suffix = orderRef(DEC_19, bytes(byte, 0, 0, 0), 'BF').slice(8, 9);
       expect(suffix).toBe(ORDER_REF_ALPHABET[byte % 32]);
     }
   });
 
   it('uses each of the four bytes for its own position', () => {
-    expect(orderRef(DEC_19, bytes(31, 30, 29, 28))).toBe('BF-1219-9876');
-    expect(orderRef(DEC_19, bytes(32, 33, 34, 35))).toBe('BF-1219-ABCD');
+    expect(orderRef(DEC_19, bytes(31, 30, 29, 28), 'BF')).toBe('BF-1219-9876');
+    expect(orderRef(DEC_19, bytes(32, 33, 34, 35), 'BF')).toBe('BF-1219-ABCD');
+  });
+
+  it.each([
+    ['another prefix', 'MAD', 'MAD-1219-ABCD'],
+    ['no prefix', '', '1219-ABCD'],
+  ])('starts with %s', (_, prefix, expected) => {
+    expect(orderRef(DEC_19, bytes(0, 1, 2, 3), prefix)).toBe(expected);
+  });
+
+  it('has no prefix unless one is given', () => {
+    expect(orderRef(DEC_19, bytes(0, 1, 2, 3))).toBe('1219-ABCD');
   });
 
   it('asks the random source for exactly four bytes', () => {
     const random = vi.fn<RandomBytes>(() => [0, 0, 0, 0]);
-    orderRef(DEC_19, random);
+    orderRef(DEC_19, random, 'BF');
     expect(random).toHaveBeenCalledExactlyOnceWith(4);
   });
 
@@ -113,7 +125,7 @@ describe('orderRef', () => {
   });
 
   it('gives the format BF-MMDD-XXXX with the real random source', () => {
-    const ref = orderRef(DEC_19);
+    const ref = orderRef(DEC_19, undefined, 'BF');
     expect(ref).toMatch(/^BF-1219-[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{4}$/);
     expect(ref).toHaveLength(12);
   });
@@ -240,6 +252,13 @@ describe('placeWhatsAppOrder', () => {
       'BF-1219-AAAA',
       'BF-0101-OLD2',
     ]);
+  });
+
+  it("takes the reference prefix from the store's settings", () => {
+    const settings = { ...whatsapp(), orderPrefix: 'MAD' };
+    expect(
+      newWhatsAppOrder([line('a', 20)], settings, NOW, bytes(0, 0, 0, 0)).ref,
+    ).toBe('MAD-1219-AAAA');
   });
 
   it('leaves the reference line out when the template is empty', () => {
