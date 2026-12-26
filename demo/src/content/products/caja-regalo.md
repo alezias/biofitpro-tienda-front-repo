@@ -19,6 +19,10 @@ includes:
   - "Madrugada 250 g"
   - "Taza Pacto"
 isCombo: true
+benefits:
+  - "Un regalo listo para quien disfruta del buen café en casa."
+  - "Dos mezclas para probar y comparar sin apuro, taza por taza."
+  - "Incluye una taza para estrenar desde la primera preparación."
 ---
 
 Dos mezclas y una taza, en una caja para regalar.
