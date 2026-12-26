@@ -16,9 +16,12 @@ categories:
 order: 15
 size: "600 ml"
 benefits:
-  - "Pensado para preparar café en casa, sin complicaciones."
-  - "Materiales resistentes y fáciles de limpiar."
-  - "Un buen compañero para cualquiera de nuestros cafés."
+  - "Pensado para preparar buen café en casa, sin complicaciones."
+  - "Materiales resistentes, hechos para acompañarte por mucho tiempo."
+  - "Se limpia fácilmente y se guarda sin ocupar demasiado espacio."
+  - "Un buen compañero para cualquiera de nuestros cafés en grano o molidos."
+  - "Sirve para quien recién empieza y para quien ya tiene su ritual."
+  - "Una forma sencilla de darle tiempo a tu taza."
 ---
 
 Prensa francesa para una sobremesa sin filtros de papel.

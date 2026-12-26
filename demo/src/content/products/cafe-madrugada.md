@@ -29,9 +29,11 @@ order: 3
 featured: true
 variantKind: "option"
 benefits:
-  - "Una mezcla equilibrada para todos los días."
-  - "Funciona bien sola o con leche."
-  - "En grano o molido para tu método de preparación."
+  - "Una mezcla equilibrada, pensada para la taza de todos los días."
+  - "Se disfruta igual de bien sola, con leche o en una bebida fría."
+  - "En grano o molido a la medida de tu método de preparación."
+  - "Un sabor parejo, para que cada preparación salga como esperas."
+  - "Escoge la bolsa de 250 g para probar, o una más grande para repetir."
 ---
 
 Para espresso y moka. Notas de cacao amargo, melaza y nuez. Tueste oscuro.
