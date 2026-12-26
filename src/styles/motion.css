@@ -123,6 +123,12 @@ body:has([data-order-ask][open]) {
     position: absolute;
     inset: -8px -16px;
   }
+  /* The CMS preview marks a text inside a control. The held control's reach covers its content, so the mark sits
+     above it and the click still finds the field. A normal build has no mark. */
+  :is(a, button) [data-cms] {
+    position: relative;
+    z-index: 1;
+  }
   [data-card-link]:active::after {
     inset: -16px;
   }
