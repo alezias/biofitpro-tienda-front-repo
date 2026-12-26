@@ -19,6 +19,10 @@ includes:
   - "Intag 250 g"
   - "Pacto 250 g"
 isCombo: true
+benefits:
+  - "Café de un solo origen, para reconocer el sabor propio de cada lugar."
+  - "Tres bolsas para comparar y descubrir cuál es tu favorita."
+  - "En grano o molido a la medida de tu método de preparación."
 ---
 
 Tres orígenes para comparar, en bolsas de 250 g.

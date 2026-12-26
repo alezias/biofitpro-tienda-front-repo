@@ -37,6 +37,8 @@ if (!selected) throw new Error(`Product ${product.handle} has no variant to orde
 const legend = product.variantKind === 'option' ? copy.optionLegend : copy.flavorLegend;
 const hasChoice = order.variants.length > 1;
 const listed = product.isCombo ? (product.includes ?? []) : (product.benefits ?? []);
+// A combo lists what it includes, then any benefits of its own.
+const comboBenefits = product.isCombo ? (product.benefits ?? []) : [];
 const facts = productFacts(product, copy.servingsTemplate);
 const orderHref = whatsappCheckoutUrl(
   [productCartLine(order, selected, 1)],
@@ -118,6 +120,15 @@ const VARIANT_CHIP =
           {product.isCombo ? copy.includesTitle : copy.benefitsTitle}
         </h2>
         <BenefitList items={listed} class="mt-3 lg:grid-cols-2 lg:gap-x-6" />
+      </div>
+    )
+  }
+
+  {
+    comboBenefits.length > 0 && (
+      <div data-grow class="mt-4 md:mt-5">
+        <h2 class="sr-only">{copy.benefitsTitle}</h2>
+        <BenefitList items={comboBenefits} class="lg:grid-cols-2 lg:gap-x-6" />
       </div>
     )
   }

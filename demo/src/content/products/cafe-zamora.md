@@ -27,6 +27,12 @@ categories:
   - "origenes"
 order: 11
 variantKind: "option"
+benefits:
+  - "Café de un solo origen, para reconocer el sabor propio de cada lugar."
+  - "Tostado en lotes pequeños, cuidando las notas de cada grano."
+  - "En grano o molido a la medida de tu método de preparación."
+  - "Ideal para café filtrado, prensa francesa o la cafetera de siempre."
+  - "Escoge la bolsa de 250 g para probar, o una más grande para repetir."
 ---
 
 Notas de guayaba, cacao y miel. Tueste medio.

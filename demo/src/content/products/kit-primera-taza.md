@@ -19,6 +19,10 @@ includes:
   - "Gotero y jarra"
   - "Taza Pacto"
 isCombo: true
+benefits:
+  - "Pensado para preparar buen café en casa, sin complicaciones."
+  - "Todo en un solo pedido, para empezar sin buscar pieza por pieza."
+  - "Sirve para quien recién empieza y para quien ya tiene su ritual."
 ---
 
 Lo necesario para empezar con el café filtrado.
