@@ -17,9 +17,12 @@ order: 8
 size: "30 g"
 featured: true
 benefits:
-  - "Pensado para preparar café en casa, sin complicaciones."
-  - "Materiales resistentes y fáciles de limpiar."
-  - "Un buen compañero para cualquiera de nuestros cafés."
+  - "Pensado para preparar buen café en casa, sin complicaciones."
+  - "Materiales resistentes, hechos para acompañarte por mucho tiempo."
+  - "Se limpia fácilmente y se guarda sin ocupar demasiado espacio."
+  - "Un buen compañero para cualquiera de nuestros cafés en grano o molidos."
+  - "Sirve para quien recién empieza y para quien ya tiene su ritual."
+  - "Una forma sencilla de darle tiempo a tu taza."
 ---
 
 Molinillo de acero para moler justo antes de preparar.
