@@ -9,7 +9,8 @@
         "new": "Nuevo producto"
       },
       "newEntryFormat": "md",
-      "body": "shown"
+      "body": "shown",
+      "permalink": "/producto/{id}/"
     },
     "categories": {
       "label": {
@@ -18,7 +19,8 @@
         "new": "Nueva categoría"
       },
       "newEntryFormat": "yaml",
-      "body": "hidden"
+      "body": "hidden",
+      "permalink": "/tienda/{id}/"
     },
     "pages": { "label": "Páginas", "fixed": true, "body": "hidden" },
     "settings": { "label": "Ajustes", "fixed": true, "shared": true },
@@ -43,6 +45,11 @@
       "label": "Recargo con tarjeta (%)"
     }
   },
-  "uiHints": { "products.reviewNote": { "hidden": true } },
+  "uiHints": {
+    "products.id": { "hidden": true },
+    "products.descriptionHtml": { "hidden": true },
+    "products.catalogPage": { "hidden": true },
+    "products.reviewNote": { "hidden": true }
+  },
   "buildTimeFields": { "data:src/data/settings/sku.json": ["*"] }
 }

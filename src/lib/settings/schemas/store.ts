@@ -58,7 +58,7 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: "The two letters of the store's country, in capitals (EC for Ecuador). Google and maps read them as part of the address, and they are added to the store name when someone installs the site as an app. Optional. It does not change what the pages show.",
       },
     ),
-    phone: t(phoneSchema, {
+    phone: t(phoneSchema(language), {
       es: [
         'Teléfono de la tienda (solo dígitos, con código de país)',
         'Teléfono del negocio: solo dígitos, con el código de país primero (593…, no 09…), de 8 a 15 dígitos. Se muestra en la tarjeta de teléfono del contacto y en los datos para buscadores. También recibe los pedidos por WhatsApp, salvo que los ajustes de WhatsApp indiquen otro número.',

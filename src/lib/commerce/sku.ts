@@ -9,6 +9,8 @@
  *   SUFFIX  variants only, optional (e.g. -CHOC, -M); a variant without one shares its product's SKU
  * A product's SKU has no suffix; its variants' SKUs are the product SKU, with or without a suffix.
  */
+import { message } from '../content-messages';
+import type { Language } from '../content-text';
 
 export interface SkuSettings {
   prefix: string;
@@ -44,9 +46,12 @@ export function skuNumberExample(settings: SkuSettings): string {
   return `${'0'.repeat(settings.minDigits - 1)}1`;
 }
 
-/** A human description of the format, for error messages. */
-export function skuFormat(settings: SkuSettings): string {
-  return `${settings.prefix}-<CATEGORY CODE>-<${skuNumberExample(settings)}>, variants optionally with -<SUFFIX>`;
+/** A human description of the format, for error messages, in the language they are shown in. */
+export function skuFormat(settings: SkuSettings, language: Language): string {
+  return message('skuShape', language, {
+    prefix: settings.prefix,
+    number: skuNumberExample(settings),
+  });
 }
 
 export function parseSku(sku: string, settings: SkuSettings): ParsedSku | null {
@@ -86,7 +91,7 @@ export interface SkuCheckProduct {
 }
 
 /**
- * Every SKU problem in the catalog, as messages that name the entries involved and suggest a free SKU.
+ * Every SKU problem in the catalog, as messages that name the entries involved and suggest a free SKU, in `language`.
  * - Always: two products or variants with the same SKU. A variant may share its own product's SKU (single variant).
  * - With `format`: SKUs not in the format, variants not under their product's SKU, and a SKU whose category code is
  *   not the `skuCode` of one of the product's categories.
@@ -94,21 +99,29 @@ export interface SkuCheckProduct {
 export function checkCatalogSkus(
   products: SkuCheckProduct[],
   settings: SkuSettings,
-  { format }: { format: boolean },
+  { format, language }: { format: boolean; language: Language },
 ): string[] {
   const all = products.flatMap((p) => [p.sku, ...p.variants.map((v) => v.sku)]);
   const suggest = (code: string) => nextSku(all, code, settings);
+  const nextFree = (sku: string) => message('skuNextFree', language, { sku });
   const errors: string[] = [];
   const owners = new Map<string, string>();
 
   for (const p of products) {
     let sharedOwn = false;
     const entries = [
-      { sku: p.sku, where: `product ${p.handle}`, product: true },
+      {
+        sku: p.sku,
+        where: message('skuOwnerProduct', language, { handle: p.handle }),
+        product: true,
+      },
     ].concat(
       p.variants.map((v) => ({
         sku: v.sku,
-        where: `${p.handle} (variant ${v.title})`,
+        where: message('skuOwnerVariant', language, {
+          handle: p.handle,
+          title: v.title,
+        }),
         product: false,
       })),
     );
@@ -121,7 +134,11 @@ export function checkCatalogSkus(
       if (other) {
         const code = parseSku(e.sku, settings)?.code;
         errors.push(
-          `SKU "${e.sku}" is used by ${other} and ${e.where}.${code ? ` Next free: ${suggest(code)}.` : ''}`,
+          message('skuRepeated', language, {
+            sku: e.sku,
+            first: other,
+            second: e.where,
+          }) + (code ? ` ${nextFree(suggest(code))}` : ''),
         );
       } else owners.set(e.sku, e.where);
     }
@@ -134,31 +151,61 @@ export function checkCatalogSkus(
     ];
     const parsed = parseSku(p.sku, settings);
     if (!parsed || parsed.suffix) {
-      const hint = codes[0] ? ` For example ${suggest(codes[0])}.` : '';
+      const hint = codes[0]
+        ? ` ${message('skuExample', language, { sku: suggest(codes[0]) })}`
+        : '';
       errors.push(
-        `Product ${p.handle}: SKU "${p.sku}" is not in the format ${skuFormat(settings)}.${hint}`,
+        message('skuNotInFormat', language, {
+          handle: p.handle,
+          sku: p.sku,
+          format: skuFormat(settings, language),
+        }) + hint,
       );
     } else if (!codes.includes(parsed.code)) {
+      const or = message('orWord', language);
       const missing = Object.entries(p.categoryCodes)
         .filter(([, c]) => !c)
         .map(([h]) => h);
       errors.push(
         codes.length
-          ? `Product ${p.handle}: SKU "${p.sku}" has category code ${parsed.code}, but its categories (${Object.keys(p.categoryCodes).join(', ')}) use ${codes.join(' or ')}. Next free: ${codes.map(suggest).join(' or ')}.`
-          : `Product ${p.handle}: SKU "${p.sku}" has category code ${parsed.code}, but ${missing.length ? `its categories (${missing.join(', ')}) have no skuCode` : 'it has no category'}.`,
+          ? `${message('skuCategoryMismatch', language, {
+              handle: p.handle,
+              sku: p.sku,
+              code: parsed.code,
+              categories: Object.keys(p.categoryCodes).join(', '),
+              codes: codes.join(` ${or} `),
+            })} ${nextFree(codes.map(suggest).join(` ${or} `))}`
+          : missing.length
+            ? message('skuNoSkuCode', language, {
+                handle: p.handle,
+                sku: p.sku,
+                code: parsed.code,
+                categories: missing.join(', '),
+              })
+            : message('skuNoCategory', language, {
+                handle: p.handle,
+                sku: p.sku,
+                code: parsed.code,
+              }),
       );
     }
     for (const v of p.variants) {
       if (v.sku === p.sku) continue;
       const pv = parseSku(v.sku, settings);
       if (!pv?.suffix || (parsed && pv.base !== parsed.base)) {
+        const suffix =
+          v.title
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, '')
+            .slice(0, 6) || 'A';
         errors.push(
-          `${p.handle} (variant ${v.title}): SKU "${v.sku}" must be the product's SKU "${p.sku}", optionally followed by -<SUFFIX> (e.g. ${p.sku}-${
-            v.title
-              .toUpperCase()
-              .replace(/[^A-Z0-9]/g, '')
-              .slice(0, 6) || 'A'
-          }).`,
+          message('skuVariantOwner', language, {
+            handle: p.handle,
+            title: v.title,
+            variantSku: v.sku,
+            sku: p.sku,
+            example: `${p.sku}-${suffix}`,
+          }),
         );
       }
     }

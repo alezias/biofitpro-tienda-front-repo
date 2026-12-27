@@ -123,8 +123,27 @@ describe('whatsappSchema', () => {
   });
 
   it('checks the phone with the exported phone schema', () => {
-    expect(phoneSchema.safeParse('593986424406').success).toBe(true);
-    expect(phoneSchema.safeParse('1'.repeat(7)).success).toBe(false);
+    expect(phoneSchema('es').safeParse('593986424406').success).toBe(true);
+    expect(phoneSchema('es').safeParse('1'.repeat(7)).success).toBe(false);
+  });
+
+  it.each([
+    [
+      'es',
+      'Usa solo dígitos, con el código de país primero (593…, no 09…), de 8 a 15 dígitos.',
+    ],
+    [
+      'en',
+      'Use digits only, country code first (593…, not 09…), 8 to 15 digits.',
+    ],
+  ] as const)('words a phone with letters in %s', (language, text) => {
+    const result = whatsappSchema(language).safeParse({
+      ...makeWhatsapp(),
+      phone: 'abc',
+    });
+    expect(
+      result.error?.issues.map((i) => [i.path.join('.'), i.message]),
+    ).toEqual([['phone', text]]);
   });
 
   it('describes every field', () => {
