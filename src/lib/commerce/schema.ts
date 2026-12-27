@@ -14,7 +14,7 @@
  * takes the language the schema is built for.
  */
 import { z } from 'astro/zod';
-import { message } from '../content-messages';
+import { message, requiredError } from '../content-messages';
 import {
   DEFAULT_LANGUAGE,
   type FieldText,
@@ -61,10 +61,15 @@ export function catalogSchemas({
   const money = (field: FieldText) =>
     t(
       z.object({
-        amount: t(z.number().nonnegative(), {
-          es: ['Monto', 'Monto en la moneda, p. ej. 45 o 12.5.'],
-          en: 'Amount in the currency, e.g. 45 or 12.5.',
-        }),
+        amount: t(
+          z
+            .number(requiredError(language))
+            .nonnegative(message('amountNegative', language)),
+          {
+            es: ['Monto', 'Monto en la moneda, p. ej. 45 o 12.5.'],
+            en: 'Amount in the currency, e.g. 45 or 12.5.',
+          },
+        ),
         currency: t(z.string().length(3).default('USD'), {
           es: [
             'Moneda',
@@ -94,7 +99,10 @@ export function catalogSchemas({
   });
 
   /** Stock keeping unit: required, and unique across every product and variant (checked at build, ./content.ts). */
-  const anySku = z.string().trim().min(1);
+  const anySku = z
+    .string(requiredError(language))
+    .trim()
+    .min(1, { ...requiredError(language), abort: true });
   const patterns = skuSettings && skuPatterns(skuSettings);
   const formatMessage =
     skuSettings &&
@@ -110,7 +118,7 @@ export function catalogSchemas({
     : anySku;
 
   const variant = z.object({
-    id: t(z.string(), {
+    id: t(z.string(requiredError(language)), {
       es: [
         'ID de la variante',
         'Identificador único de la variante; el carrito lo usa. No lo cambies si ya hay pedidos.',
@@ -124,13 +132,16 @@ export function catalogSchemas({
       ],
       en: "Variant SKU: the product's SKU, optionally with -SUFFIX (e.g. BFP-PRO-001-CHOC).",
     }),
-    title: t(z.string(), {
-      es: [
-        'Nombre de la variante',
-        'Lo que elige el cliente, p. ej. "M" o "Chocolate". "Default" para un producto con una sola variante.',
-      ],
-      en: 'What the customer picks, e.g. "M" or "Chocolate". "Default" for a single-variant product.',
-    }),
+    title: t(
+      z.string(requiredError(language)).min(1, requiredError(language)),
+      {
+        es: [
+          'Nombre de la variante',
+          'Lo que elige el cliente, p. ej. "M" o "Chocolate". "Default" para un producto con una sola variante.',
+        ],
+        en: 'What the customer picks, e.g. "M" or "Chocolate". "Default" for a single-variant product.',
+      },
+    ),
     price: money({
       es: ['Precio de la variante', 'Precio de esta variante.'],
       en: 'Price of this variant.',
@@ -153,10 +164,13 @@ export function catalogSchemas({
       ],
       en: 'Internal id. Optional: defaults to the file name, which is also the URL handle.',
     }),
-    title: t(z.string(), {
-      es: ['Nombre', 'Nombre del producto, como se ve en el sitio.'],
-      en: 'Product name, as shown on the site.',
-    }),
+    title: t(
+      z.string(requiredError(language)).min(1, requiredError(language)),
+      {
+        es: ['Nombre', 'Nombre del producto, como se ve en el sitio.'],
+        en: 'Product name, as shown on the site.',
+      },
+    ),
     sku: t(productSku, {
       es: [
         'SKU',
@@ -310,10 +324,13 @@ export function catalogSchemas({
       ],
       en: 'Internal id. Optional: defaults to the file name, which is also the URL handle.',
     }),
-    title: t(z.string(), {
-      es: ['Nombre', 'Nombre de la categoría, como se ve en el sitio.'],
-      en: 'Category name, as shown on the site.',
-    }),
+    title: t(
+      z.string(requiredError(language)).min(1, requiredError(language)),
+      {
+        es: ['Nombre', 'Nombre de la categoría, como se ve en el sitio.'],
+        en: 'Category name, as shown on the site.',
+      },
+    ),
     description: t(z.string().default(''), {
       es: ['Descripción', 'Texto corto bajo el título de la categoría.'],
       en: 'Short text under the category title.',

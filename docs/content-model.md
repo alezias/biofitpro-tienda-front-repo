@@ -4,7 +4,7 @@ The master glossary of every editable field in the store: what each key is, its 
 whether it is required, what it does, and its **Spanish label** for the CMS form.
 
 - **Keys stay in English** (they are code). The values a store fills in, and the labels editors
-  see, are in Spanish.
+  see, are in Spanish. The rule for every kind of text is in [implementation.md](development/implementation.md#10-language-of-code-content-and-the-cms).
 - **Source of truth:** `src/content.config.ts`. The schemas it uses live in `src/lib/commerce/schema.ts`
   (catalog), `src/lib/pages/schema.ts` (page copy) and `src/lib/settings/schema.ts` (settings, one module per group in `src/lib/settings/schemas/`). Every field there carries a label
   (the Spanish one is the **Etiqueta (ES)** column below) and a help text, each in Spanish and in English, so the text
@@ -41,9 +41,12 @@ it; without a title it shows its own default (the key, with camelCase split: "Gr
   value (labels never reach the pages), and with `en` the generated `.astro/collections/*.schema.json` is the
   same as before labels existed. Add the line to `.env.example`: `CMS_LANGUAGE=es`.
 - **Messages** an editor sees when a check refuses a value (a repeated anchor, a `producto` hero without
-  packshots, a stray `price`, the SKU and `skuCode` formats) live in `src/lib/content-messages.ts`, each in
-  both languages, and follow the same switch. Messages Zod writes itself (a wrong URL, a missing required field)
-  stay in English.
+  packshots, a stray `price`, a negative amount, the WhatsApp phone format, the SKU and `skuCode` formats, and
+  the SKU problems the build lists) live in `src/lib/content-messages.ts`, each in both languages, and follow the
+  same switch. A required text or number that is missing or empty gets one shared message, from `requiredError`
+  in that module. An empty product, variant or category title is refused with it too.
+  Messages Zod writes itself stay in English: a wrong URL, a value of the wrong type, a list or group left out,
+  and a list with too few items (a product with no variant).
 - **UI hints** (`uiHints` in the CMS repository, keyed `<collection>.<path>`) still win over the schema title,
   and apply to every union branch that has the path. So keep **one meaning per field name inside a collection**,
   or give the field another name when it needs another label.
@@ -70,7 +73,8 @@ with `message(name, language, values)`.
 It sits beside `package.json` and only AnangkeCMS reads it: the built site is the same with or without it. It
 names the collections in Spanish, says which of them cannot gain or lose entries, locks `src/data/settings`
 (`sku.json`: a changed prefix makes every product code invalid and stops the build), says which document is the
-copy of each page, lists the pages the preview reloads (`/buscar/`) and hides the internal `reviewNote` of a
+copy of each page, lists the pages the preview reloads (`/buscar/`), gives each collection the permalink of its page (`/producto/{id}/`,
+`/tienda/{id}/`) and hides the internal `reviewNote` of a
 product. Its `$schema` is the CMS's own; an unknown key only warns there, a wrong value stops the CMS build.
 When a collection, a page or one of the fields it names is renamed, change it here too.
 

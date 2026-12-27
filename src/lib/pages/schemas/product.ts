@@ -1,5 +1,6 @@
 /** The `product` page (every product page): src/content/pages/product.yaml. */
 import { z } from 'astro/zod';
+import { requiredError } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { STORE_TOKENS } from '../../content-tokens';
 import { sharedFields } from '../shared';
@@ -132,15 +133,22 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Green button that orders this product alone in a WhatsApp chat; with other products or another flavor in the cart it asks first (unless this one is sold out and not in the cart). E.g. "Pedir solo este producto".',
     }),
-    orderNow: t(string().min(1).default(BUY_TEXT_DEFAULTS.orderNow), {
-      es: [
-        'Botón corto de WhatsApp (teléfono)',
-        'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir solo esto".',
-      ],
-      en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir solo esto".',
-    }),
+    orderNow: t(
+      string()
+        .min(1, requiredError(language))
+        .default(BUY_TEXT_DEFAULTS.orderNow),
+      {
+        es: [
+          'Botón corto de WhatsApp (teléfono)',
+          'El botón verde mientras la barra compacta está pegada abajo, donde solo cabe un texto muy corto. Ej.: "Pedir solo esto".',
+        ],
+        en: 'The green button while the compact bar is stuck to the bottom of a phone screen; keep it very short, e.g. "Pedir solo esto".',
+      },
+    ),
     addCountToCart: t(
-      string(['count']).min(1).default(BUY_TEXT_DEFAULTS.addCountToCart),
+      string(['count'])
+        .min(1, requiredError(language))
+        .default(BUY_TEXT_DEFAULTS.addCountToCart),
       {
         es: [
           'Botón agregar varios (teléfono)',
@@ -183,7 +191,9 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
     ),
     askQuestion: t(
-      string(['product']).min(1).default(BUY_TEXT_DEFAULTS.askQuestion),
+      string(['product'])
+        .min(1, requiredError(language))
+        .default(BUY_TEXT_DEFAULTS.askQuestion),
       {
         es: [
           'Pregunta: texto',
@@ -192,27 +202,42 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Line under the panel\'s title. {product} becomes the product name, e.g. "¿Cómo quieres pedir {product}?".',
       },
     ),
-    askAdd: t(string().min(1).default(BUY_TEXT_DEFAULTS.askAdd), {
-      es: [
-        'Pregunta: agregar',
-        'Opción que agrega el producto y abre el carrito. Ej.: "Agregarlo a mi carrito".',
-      ],
-      en: 'Choice that adds the product and opens the cart, e.g. "Agregarlo a mi carrito".',
-    }),
-    askViewCart: t(string().min(1).default(BUY_TEXT_DEFAULTS.askViewCart), {
-      es: [
-        'Pregunta: ver carrito',
-        'Reemplaza a la opción de agregar cuando ese producto y sabor ya están en el carrito. Ej.: "Ver mi carrito".',
-      ],
-      en: 'Replaces the add choice when this product and flavor are already in the cart, e.g. "Ver mi carrito".',
-    }),
-    askCancel: t(string().min(1).default(BUY_TEXT_DEFAULTS.askCancel), {
-      es: [
-        'Pregunta: cancelar',
-        'Cierra el panel sin hacer nada. Ej.: "Cancelar".',
-      ],
-      en: 'Closes the panel and does nothing, e.g. "Cancelar".',
-    }),
+    askAdd: t(
+      string()
+        .min(1, requiredError(language))
+        .default(BUY_TEXT_DEFAULTS.askAdd),
+      {
+        es: [
+          'Pregunta: agregar',
+          'Opción que agrega el producto y abre el carrito. Ej.: "Agregarlo a mi carrito".',
+        ],
+        en: 'Choice that adds the product and opens the cart, e.g. "Agregarlo a mi carrito".',
+      },
+    ),
+    askViewCart: t(
+      string()
+        .min(1, requiredError(language))
+        .default(BUY_TEXT_DEFAULTS.askViewCart),
+      {
+        es: [
+          'Pregunta: ver carrito',
+          'Reemplaza a la opción de agregar cuando ese producto y sabor ya están en el carrito. Ej.: "Ver mi carrito".',
+        ],
+        en: 'Replaces the add choice when this product and flavor are already in the cart, e.g. "Ver mi carrito".',
+      },
+    ),
+    askCancel: t(
+      string()
+        .min(1, requiredError(language))
+        .default(BUY_TEXT_DEFAULTS.askCancel),
+      {
+        es: [
+          'Pregunta: cancelar',
+          'Cierra el panel sin hacer nada. Ej.: "Cancelar".',
+        ],
+        en: 'Closes the panel and does nothing, e.g. "Cancelar".',
+      },
+    ),
     mobileBar: t(z.enum(MOBILE_BARS).default('compact'), {
       es: [
         'Barra de compra en el móvil',

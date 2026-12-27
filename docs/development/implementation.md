@@ -82,3 +82,21 @@ Why: space that belongs to one section disappears with it, so removing a section
 Before you start, read [development.md](../development.md) (the working rules: one branch and worktree per task, pull request, push rarely, no local Stryker) and [ci-pipeline.md](ci-pipeline.md) (the checks and how to read them). They are the source of truth; this file does not repeat them.
 
 **Watch every pull request you open.** The agent that owns a pull request links and watches it until it fails, gets a review comment, or is ready to merge, and acts on that event. Subagents do not watch.
+
+## 10. Language of code, content and the CMS
+
+Each kind of text has one language. This section is the only place the rule is written; other docs link here.
+
+| Text | Language |
+| --- | --- |
+| Code, comments, docs, field names | English |
+| Site text the visitor reads (`src/content/`) | Spanish |
+| Page addresses and their parameters (`src/lib/routes.ts`) | Spanish |
+| Product and category ids, which become addresses | Spanish where the name is |
+| CMS labels | Spanish |
+| CMS help and the editor messages in `src/lib/content-messages.ts` | Spanish and English side by side; `CMS_LANGUAGE` picks one, `es` by default |
+| Dates and prices | Locales in `src/lib/locale.ts`; price functions in `src/lib/money.ts` |
+
+The two JSON files that `src/lib/routes.ts` names (`/search-index.json`, `/cart-prices.json`) are data, not pages, and keep their English names.
+
+New visible text goes in content, not in code. Known exceptions, not moved: the description in `src/lib/seo/manifest.ts`; the fallback texts for optional copy, such as the cart's undo line; and the hero variant value `producto`, which the code compares.

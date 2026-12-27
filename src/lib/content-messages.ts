@@ -48,6 +48,70 @@ export const messages = {
     es: 'Quita o corrige "{token}": este campo no admite datos entre llaves y saldría tal como está escrito.',
     en: 'Remove or fix "{token}": this field takes no values in braces, so it would show as typed.',
   },
+  required: {
+    es: 'Este campo es obligatorio: escribe un valor.',
+    en: 'This field is required: enter a value.',
+  },
+  amountNegative: {
+    es: 'El monto no puede ser negativo: escribe 0 o más, p. ej. 45 o 12.5.',
+    en: 'The amount cannot be negative: enter 0 or more, e.g. 45 or 12.5.',
+  },
+  phoneFormat: {
+    es: 'Usa solo dígitos, con el código de país primero (593…, no 09…), de 8 a 15 dígitos.',
+    en: 'Use digits only, country code first (593…, not 09…), 8 to 15 digits.',
+  },
+  skuRepeated: {
+    es: 'El SKU "{sku}" lo usan {first} y {second}.',
+    en: 'SKU "{sku}" is used by {first} and {second}.',
+  },
+  skuOwnerProduct: {
+    es: 'el producto {handle}',
+    en: 'product {handle}',
+  },
+  skuOwnerVariant: {
+    es: '{handle} (variante {title})',
+    en: '{handle} (variant {title})',
+  },
+  skuNextFree: {
+    es: 'Siguiente libre: {sku}.',
+    en: 'Next free: {sku}.',
+  },
+  skuExample: {
+    es: 'Por ejemplo {sku}.',
+    en: 'For example {sku}.',
+  },
+  skuShape: {
+    es: '{prefix}-<CÓDIGO DE CATEGORÍA>-<{number}>, las variantes pueden añadir -<SUFIJO>',
+    en: '{prefix}-<CATEGORY CODE>-<{number}>, variants optionally with -<SUFFIX>',
+  },
+  skuNotInFormat: {
+    es: 'Producto {handle}: el SKU "{sku}" no tiene el formato {format}.',
+    en: 'Product {handle}: SKU "{sku}" is not in the format {format}.',
+  },
+  skuCategoryMismatch: {
+    es: 'Producto {handle}: el SKU "{sku}" tiene el código de categoría {code}, pero sus categorías ({categories}) usan {codes}.',
+    en: 'Product {handle}: SKU "{sku}" has category code {code}, but its categories ({categories}) use {codes}.',
+  },
+  skuNoSkuCode: {
+    es: 'Producto {handle}: el SKU "{sku}" tiene el código de categoría {code}, pero sus categorías ({categories}) no tienen skuCode.',
+    en: 'Product {handle}: SKU "{sku}" has category code {code}, but its categories ({categories}) have no skuCode.',
+  },
+  skuNoCategory: {
+    es: 'Producto {handle}: el SKU "{sku}" tiene el código de categoría {code}, pero el producto no tiene categoría.',
+    en: 'Product {handle}: SKU "{sku}" has category code {code}, but it has no category.',
+  },
+  skuVariantOwner: {
+    es: '{handle} (variante {title}): el SKU "{variantSku}" debe ser el SKU del producto, "{sku}", seguido opcionalmente de -<SUFIJO> (p. ej. {example}).',
+    en: '{handle} (variant {title}): SKU "{variantSku}" must be the product\'s SKU "{sku}", optionally followed by -<SUFFIX> (e.g. {example}).',
+  },
+  skuNextTip: {
+    es: 'npm run sku:next -- <CÓDIGO> muestra el siguiente SKU libre.',
+    en: 'npm run sku:next -- <CODE> prints the next free SKU.',
+  },
+  orWord: {
+    es: 'o',
+    en: 'or',
+  },
 } as const satisfies Record<string, Message>;
 
 export type MessageName = keyof typeof messages;
@@ -59,4 +123,21 @@ export function message(
   values: Record<string, string | number> = {},
 ): string {
   return fill(messages[name][language], values);
+}
+
+/**
+ * The Zod option of a required text or number, the one place its message is set: a value that is missing
+ * or empty gets the required message, and any other wrong value keeps Zod's own message (undefined here).
+ * Pass it to `z.string(...)` or `z.number(...)`, and to a `min(1)` check. Where another check follows the
+ * `min(1)`, set `abort` as well, so that an empty value gets this message alone.
+ */
+export function requiredError(language: Language): {
+  error: (issue: { input?: unknown }) => string | undefined;
+} {
+  return {
+    error: ({ input }) =>
+      input === undefined || input === ''
+        ? message('required', language)
+        : undefined,
+  };
 }

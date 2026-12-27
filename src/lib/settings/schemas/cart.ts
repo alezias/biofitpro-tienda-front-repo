@@ -1,5 +1,6 @@
 /** The `cart` settings group: src/content/settings/cart.yaml. */
 import { z } from 'astro/zod';
+import { requiredError } from '../../content-messages';
 import {
   DEFAULT_LANGUAGE,
   type FieldText,
@@ -26,7 +27,13 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
     key: keyof typeof CART_TEXT_DEFAULTS,
     field: FieldText,
     tokens: readonly string[] = [],
-  ) => t(string(tokens).min(1).default(CART_TEXT_DEFAULTS[key]), field);
+  ) =>
+    t(
+      string(tokens)
+        .min(1, requiredError(language))
+        .default(CART_TEXT_DEFAULTS[key]),
+      field,
+    );
   return z.object({
     kind: kind('cart'),
     title: text({

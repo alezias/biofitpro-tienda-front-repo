@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Language } from '../content-text';
 import {
   CATEGORY_CODE,
   checkCatalogSkus,
@@ -21,8 +22,11 @@ const product = (
   variants: variants.map(([title, s]) => ({ title, sku: s })),
   categoryCodes,
 });
-const check = (products: ReturnType<typeof product>[], format = true) =>
-  checkCatalogSkus(products, settings, { format });
+const check = (
+  products: ReturnType<typeof product>[],
+  format = true,
+  language: Language = 'en',
+) => checkCatalogSkus(products, settings, { format, language });
 
 describe('format', () => {
   it('product SKUs have no suffix, variant SKUs an optional one', () => {
@@ -44,9 +48,12 @@ describe('format', () => {
     expect(p.test('AxB-PRO-01')).toBe(false);
   });
 
-  it('describes itself for error messages', () => {
-    expect(skuFormat(settings)).toBe(
+  it('describes itself for error messages, in the language asked for', () => {
+    expect(skuFormat(settings, 'en')).toBe(
       'BFP-<CATEGORY CODE>-<001>, variants optionally with -<SUFFIX>',
+    );
+    expect(skuFormat(settings, 'es')).toBe(
+      'BFP-<CÓDIGO DE CATEGORÍA>-<001>, las variantes pueden añadir -<SUFIJO>',
     );
   });
 
@@ -130,6 +137,24 @@ describe('checkCatalogSkus', () => {
     expect(errors[0]).toContain(
       '"BFP-PRO-001" is used by product whey and product isolate. Next free: BFP-PRO-002.',
     );
+  });
+
+  it('words every problem in Spanish when asked', () => {
+    const errors = check(
+      [
+        product('whey', 'BFP-PRO-001', [['Default', 'BFP-PRO-001']]),
+        product('isolate', 'BFP-PRO-001', [['Default', 'BFP-PRO-001']]),
+        product('creatina', 'BFP-PRO-007', [['Default', 'BFP-PRO-007']], {
+          creatinas: 'CRE',
+        }),
+      ],
+      true,
+      'es',
+    );
+    expect(errors).toEqual([
+      'El SKU "BFP-PRO-001" lo usan el producto whey y el producto isolate. Siguiente libre: BFP-PRO-008.',
+      'Producto creatina: el SKU "BFP-PRO-007" tiene el código de categoría PRO, pero sus categorías (creatinas) usan CRE. Siguiente libre: BFP-CRE-001.',
+    ]);
   });
 
   it("lets one variant share the product's SKU, and flags the second", () => {

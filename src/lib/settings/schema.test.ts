@@ -265,7 +265,7 @@ describe('settingsSchema, one branch per group', () => {
 
 describe('phoneSchema', () => {
   it('accepts a number of digits only, country code first', () => {
-    expect(phoneSchema.safeParse('593986424406').success).toBe(true);
+    expect(phoneSchema('es').safeParse('593986424406').success).toBe(true);
   });
 
   it.each([
@@ -276,7 +276,7 @@ describe('phoneSchema', () => {
     ['0986424406', 'a local number with no country code'],
     ['', 'nothing'],
   ])('refuses %j (%s)', (phone) => {
-    expect(phoneSchema.safeParse(phone).success).toBe(false);
+    expect(phoneSchema('es').safeParse(phone).success).toBe(false);
   });
 
   it.each([
@@ -285,7 +285,21 @@ describe('phoneSchema', () => {
     [15, true],
     [16, false],
   ])('a phone of %i digits is accepted: %s', (digits, accepted) => {
-    expect(phoneSchema.safeParse('1'.repeat(digits)).success).toBe(accepted);
+    expect(phoneSchema('es').safeParse('1'.repeat(digits)).success).toBe(
+      accepted,
+    );
+  });
+
+  it('says a missing or empty phone is required, and a wrong one in the language asked for', () => {
+    const problem = (phone: string | undefined, language: 'es' | 'en') =>
+      phoneSchema(language).safeParse(phone).error?.issues[0]?.message;
+    expect(problem(undefined, 'es')).toBe(
+      'Este campo es obligatorio: escribe un valor.',
+    );
+    expect(problem('', 'en')).toBe('This field is required: enter a value.');
+    expect(problem('+593', 'en')).toBe(
+      'Use digits only, country code first (593…, not 09…), 8 to 15 digits.',
+    );
   });
 });
 

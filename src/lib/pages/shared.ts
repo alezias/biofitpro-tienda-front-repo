@@ -5,6 +5,7 @@
  * The English help of each field is its explanation in docs/content-model.md (the master glossary).
  */
 import { z } from 'astro/zod';
+import { requiredError } from '../content-messages';
 import { type FieldText, type Language, labeler } from '../content-text';
 import { checkTokens, STORE_TOKENS, tokenHelp } from '../content-tokens';
 
@@ -20,7 +21,7 @@ export function sharedFields(language: Language) {
 
   /** A string that refuses every placeholder but the ones given. */
   const string = (tokens: readonly string[] = []) =>
-    checkTokens(z.string(), tokens, language);
+    checkTokens(z.string(requiredError(language)), tokens, language);
 
   /** A text field with its label and help, and the placeholders the page fills in it. */
   const text = (field: FieldText, tokens: readonly string[] = []) =>
