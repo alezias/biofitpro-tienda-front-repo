@@ -174,3 +174,53 @@ describe('the settings JSON Schema', () => {
     expect(group?.properties[key]).not.toHaveProperty('anyOf');
   });
 });
+
+describe('the messages of the link, token and ID fields', () => {
+  const cases = [
+    {
+      language: 'es',
+      link: 'Escribe la dirección completa, empezando por https://.',
+      token: 'Pega solo el código, sin espacios, comillas ni los signos < >.',
+      id: 'Este ID no tiene el formato correcto: cópialo tal como aparece en el servicio.',
+    },
+    {
+      language: 'en',
+      link: 'Write the full address, starting with https://.',
+      token: 'Paste only the code, with no spaces, quotes or angle brackets.',
+      id: 'This ID is not in the right format: copy it as the service shows it.',
+    },
+  ] as const;
+
+  const messagesOf = (schema: z.ZodType, value: unknown) =>
+    schema.safeParse(value).error?.issues.map((issue) => issue.message);
+
+  it.each(cases)(
+    'gives the $language message for a link, a token and an ID that are refused',
+    ({ language, link, token, id }) => {
+      expect(
+        messagesOf(
+          storeSchema(language).shape.mapEmbedUrl,
+          'http://maps.example',
+        ),
+      ).toEqual([link]);
+      expect(
+        messagesOf(
+          storeSchema(language).shape.reviewUrl,
+          'http://g.page/r/abc',
+        ),
+      ).toEqual([link]);
+      expect(
+        messagesOf(siteSchema(language).shape.googleSiteVerification, 'a b'),
+      ).toEqual([token]);
+      expect(
+        messagesOf(siteSchema(language).shape.bingSiteVerification, 'a<b'),
+      ).toEqual([token]);
+      expect(
+        messagesOf(analyticsSchema(language).shape.ga4Id, 'G-ABCDE'),
+      ).toEqual([id]);
+      expect(
+        messagesOf(analyticsSchema(language).shape.metaPixelId, '123456789'),
+      ).toEqual([id]);
+    },
+  );
+});

@@ -36,6 +36,14 @@
   },
   "reload": ["/buscar/"],
   "placeholders": {
+    "store": {
+      "from": "settings/site#name",
+      "label": "Nombre de la tienda"
+    },
+    "city": {
+      "from": "settings/store#city",
+      "label": "Ciudad"
+    },
     "threshold": {
       "from": "settings/store#freeShippingThreshold",
       "label": "Envío gratis desde"
