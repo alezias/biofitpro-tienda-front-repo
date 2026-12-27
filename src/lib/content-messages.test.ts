@@ -14,11 +14,15 @@ describe('messages', () => {
       'amountNegative',
       'anchorFormat',
       'anchorUsed',
+      'countryFormat',
       'heroNeedsPackshots',
+      'httpsUrlFormat',
       'orWord',
+      'orderPrefixFormat',
       'phoneFormat',
       'productRepeated',
       'required',
+      'serviceIdFormat',
       'skuCategoryMismatch',
       'skuCodeFormat',
       'skuExample',
@@ -36,6 +40,7 @@ describe('messages', () => {
       'strayPrice',
       'tokenNotTaken',
       'tokenUnknown',
+      'verificationTokenFormat',
     ]);
   });
 
