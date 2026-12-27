@@ -4,7 +4,7 @@ The master glossary of every editable field in the store: what each key is, its 
 whether it is required, what it does, and its **Spanish label** for the CMS form.
 
 - **Keys stay in English** (they are code). The values a store fills in, and the labels editors
-  see, are in Spanish.
+  see, are in Spanish. The rule for every kind of text is in [implementation.md](development/implementation.md#10-language-of-code-content-and-the-cms).
 - **Source of truth:** `src/content.config.ts`. The schemas it uses live in `src/lib/commerce/schema.ts`
   (catalog), `src/lib/pages/schema.ts` (page copy) and `src/lib/settings/schema.ts` (settings, one module per group in `src/lib/settings/schemas/`). Every field there carries a label
   (the Spanish one is the **Etiqueta (ES)** column below) and a help text, each in Spanish and in English, so the text
