@@ -1,11 +1,12 @@
 /** The `store` settings group: src/content/settings/store.yaml. */
 import { z } from 'astro/zod';
+import { message } from '../../content-messages';
 import {
   DEFAULT_LANGUAGE,
   type FieldText,
   type Language,
 } from '../../content-text';
-import { fieldKit } from '../shared';
+import { emptyOr, fieldKit } from '../shared';
 import { phoneSchema } from './whatsapp';
 
 export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
@@ -49,7 +50,9 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
       en: 'The city alone, without the country (for example, Quito), which Google and maps read as part of the store address. It is not shown on the site. Optional: empty uses the city line. Address, city, locality and map link change together.',
     }),
     countryCode: t(
-      z.union([z.literal(''), z.string().regex(/^[A-Z]{2}$/)]).optional(),
+      emptyOr(
+        z.string().regex(/^[A-Z]{2}$/, message('countryFormat', language)),
+      ).optional(),
       {
         es: [
           'Código de país',
@@ -123,7 +126,11 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
       en: 'In a few words, in lower case and without a final period (for example, coffee beans). Shows in the description seen when someone installs the site as an app, between the store name and the city. Optional: empty leaves only the name and the city.',
     }),
     orderPrefix: t(
-      z.union([z.literal(''), z.string().regex(/^[A-Z0-9]{1,6}$/)]).optional(),
+      emptyOr(
+        z
+          .string()
+          .regex(/^[A-Z0-9]{1,6}$/, message('orderPrefixFormat', language)),
+      ).optional(),
       {
         es: [
           'Letras del código de pedido',

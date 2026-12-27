@@ -4,6 +4,25 @@ import { requiredError } from '../content-messages';
 import { type FieldText, type Language, labeler } from '../content-text';
 import { checkTokens, tokenHelp } from '../content-tokens';
 
+/**
+ * A text that may also be empty, as a cleared form field leaves it: "" passes, and any other value must pass
+ * `check` and keeps the message `check` gives. It is one string in the schema, not a union with "": a union
+ * makes the CMS show the field as a raw JSON box. The check runs twice: the refinement refuses a value it
+ * rejects, and the overwrite gives back the value the check returns, as z.url trims a URL it accepts.
+ */
+export function emptyOr<S extends z.ZodType<string>>(check: S) {
+  const parse = (value: string) => check.safeParse(value);
+  return z
+    .string()
+    .superRefine((value, ctx) => {
+      if (value === '') return;
+      for (const issue of parse(value).error?.issues ?? []) {
+        ctx.addIssue({ code: 'custom', message: issue.message, input: value });
+      }
+    })
+    .overwrite((value) => parse(value).data ?? value);
+}
+
 /** The helpers every group uses, labelled in one language. */
 export function fieldKit(language: Language) {
   const t = labeler(language);
@@ -31,10 +50,7 @@ export function fieldKit(language: Language) {
 
   /** A link that may also be left empty, as a cleared form field leaves it: empty means "not set". */
   const optionalHttpsUrl = (field: FieldText) =>
-    t(
-      z.union([z.literal(''), z.url({ protocol: /^https$/ })]).optional(),
-      field,
-    );
+    t(emptyOr(z.url({ protocol: /^https$/ })).optional(), field);
 
   /** A count in copy: the text for exactly one, and the text for any other number. */
   const plural = (field: FieldText) =>
@@ -66,14 +82,11 @@ export function fieldKit(language: Language) {
 
   /** A search-engine verification token: one word, with no spaces, quotes or angle brackets. Empty or missing means off. */
   const verificationToken = (field: FieldText) =>
-    t(
-      z.union([z.literal(''), z.string().regex(/^[^\s"'<>]+$/)]).optional(),
-      field,
-    );
+    t(emptyOr(z.string().regex(/^[^\s"'<>]+$/)).optional(), field);
 
   /** An optional service ID: left out or empty means the service is off; anything else must match its pattern. */
   const serviceId = (pattern: RegExp, field: FieldText) =>
-    t(z.union([z.literal(''), z.string().regex(pattern)]).optional(), field);
+    t(emptyOr(z.string().regex(pattern)).optional(), field);
 
   return {
     t,
