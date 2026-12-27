@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProjectConfig } from './lib/project-config.ts';
 import { filesToTest, isNoCommit, parsePushedRefs } from './lib/push-tests.ts';
+import { FAILED } from './push-reporter.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIMIT_MINUTES = 2;
@@ -46,11 +47,16 @@ function runTests(files: readonly string[]): Promise<number> {
         '--bail=1',
         '--passWithNoTests',
         '--reporter=dot',
+        `--reporter=${join(ROOT, 'scripts', 'push-reporter.ts')}`,
         ...files,
       ],
-      { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] },
+      { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] },
     );
     let late = false;
+    let failed = false;
+    child.on('message', (message) => {
+      if (message === FAILED) failed = true;
+    });
     const timer = setTimeout(
       () => {
         late = true;
@@ -64,7 +70,7 @@ function runTests(files: readonly string[]): Promise<number> {
     );
     const done = (code: number | null) => {
       clearTimeout(timer);
-      if (late) {
+      if (late && !failed) {
         console.log(
           `pre-push: stopped after ${LIMIT_MINUTES} minutes with no failure; the rest is left to CI`,
         );

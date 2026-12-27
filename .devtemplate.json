@@ -1,6 +1,6 @@
 {
   "template": "C:/Users/aleja/DesignWork/DevTemplate/",
-  "commit": "7fbb7ba64f50e3d5b72dc51b3e092ab44a548aa0",
+  "commit": "77b8289f80ac1fbaaf8eb3c4ef25269c7620ad5c",
   "options": {
     "name": "biofitpro-store",
     "title": "BioFitPro EC",
@@ -400,7 +400,7 @@
     "vitest.config.ts": {
       "source": "vitest.config.ts",
       "owner": "seed",
-      "sha256": "69c45f3f867de12e5b700824fe154c691a7bbb1c3268bac9225374d54063560a"
+      "sha256": "3f0f411fdc7ff5b264175f702cb06c2d488ae385e75f86f68e9bde39066cbc45"
     },
     "vitest.projects.ts": {
       "source": "vitest.projects.ts",
@@ -475,7 +475,17 @@
     "scripts/pre-push.ts": {
       "source": "scripts/pre-push.ts",
       "owner": "template",
-      "sha256": "7d4aafb3dede68cdb00b21d9ef29bf15cd69ab35c7dde4a7ba76d8fc30b2421a"
+      "sha256": "5d771d690bd75026bdcc5739d45c8035692fac80179f7d5d65bb0ac962729669"
+    },
+    "scripts/push-reporter.test.ts": {
+      "source": "scripts/push-reporter.test.ts",
+      "owner": "template",
+      "sha256": "ae0618485484c407dc388e489ac60ea2ceada1006c92c302bb7ee09f5676cf47"
+    },
+    "scripts/push-reporter.ts": {
+      "source": "scripts/push-reporter.ts",
+      "owner": "template",
+      "sha256": "9aa65a52e1c13ab302f42f37bfba5a5293f4c53bf478f5b7607d6a82e3378f03"
     }
   }
 }
