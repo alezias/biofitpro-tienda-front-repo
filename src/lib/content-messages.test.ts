@@ -1,6 +1,7 @@
+import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
-import { LANGUAGES } from './content-text';
-import { message, messages } from './content-messages';
+import { message, messages, requiredError } from './content-messages';
+import { LANGUAGES, type Language } from './content-text';
 
 const placeholders = (text: string): string[] =>
   [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1] ?? '').sort();
@@ -10,12 +11,28 @@ describe('messages', () => {
 
   it('has the messages an editor can see', () => {
     expect(Object.keys(messages).sort()).toEqual([
+      'amountNegative',
       'anchorFormat',
       'anchorUsed',
       'heroNeedsPackshots',
+      'orWord',
+      'phoneFormat',
       'productRepeated',
+      'required',
+      'skuCategoryMismatch',
       'skuCodeFormat',
+      'skuExample',
       'skuFormat',
+      'skuNextFree',
+      'skuNextTip',
+      'skuNoCategory',
+      'skuNoSkuCode',
+      'skuNotInFormat',
+      'skuOwnerProduct',
+      'skuOwnerVariant',
+      'skuRepeated',
+      'skuShape',
+      'skuVariantOwner',
       'strayPrice',
       'tokenNotTaken',
       'tokenUnknown',
@@ -62,5 +79,33 @@ describe('message', () => {
 
   it('leaves a placeholder in place when no value is given for it', () => {
     expect(message('anchorUsed', 'en')).toContain('"{anchor}"');
+  });
+});
+
+describe('requiredError', () => {
+  const texts: Record<Language, string> = {
+    es: 'Este campo es obligatorio: escribe un valor.',
+    en: 'This field is required: enter a value.',
+  };
+
+  it.each(LANGUAGES)(
+    'gives the required message in %s for a missing or empty text',
+    (language) => {
+      const schema = z
+        .string(requiredError(language))
+        .min(1, { ...requiredError(language), abort: true });
+      expect(schema.safeParse(undefined).error?.issues[0]?.message).toBe(
+        texts[language],
+      );
+      expect(schema.safeParse('').error?.issues.map((i) => i.message)).toEqual([
+        texts[language],
+      ]);
+    },
+  );
+
+  it('keeps Zod’s own message for a value of the wrong type', () => {
+    expect(
+      z.string(requiredError('es')).safeParse(5).error?.issues[0]?.message,
+    ).toBe('Invalid input: expected string, received number');
   });
 });

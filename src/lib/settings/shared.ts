@@ -1,5 +1,6 @@
 /** Helpers shared by the settings groups in ./schemas/. */
 import { z } from 'astro/zod';
+import { requiredError } from '../content-messages';
 import { type FieldText, type Language, labeler } from '../content-text';
 import { checkTokens, tokenHelp } from '../content-tokens';
 
@@ -18,11 +19,11 @@ export function fieldKit(language: Language) {
 
   /** A string that refuses every placeholder but the ones given. */
   const string = (tokens: readonly string[] = []) =>
-    checkTokens(z.string(), tokens, language);
+    checkTokens(z.string(requiredError(language)), tokens, language);
 
   /** A required text, with the placeholders the site fills in it. */
   const text = (field: FieldText, tokens: readonly string[] = []) =>
-    t(string(tokens).min(1), tokenHelp(field, tokens));
+    t(string(tokens).min(1, requiredError(language)), tokenHelp(field, tokens));
 
   /** Links and the map go into href and iframe src, and the CMS edits them: only https is allowed. */
   const httpsUrl = (field: FieldText) =>

@@ -11,6 +11,8 @@
  * options (a CMS reading `glob()`'s pattern and base) still sees them.
  */
 import type { Loader, LoaderContext } from 'astro/loaders';
+import { message } from '../content-messages';
+import type { Language } from '../content-text';
 import {
   checkCatalogSkus,
   type SkuCheckProduct,
@@ -23,6 +25,8 @@ interface Options {
   format: boolean;
   /** Folder of the category files, relative to the project root: their `skuCode` is read from there. */
   categoriesDir?: string;
+  /** The language of the problem messages (CMS_LANGUAGE, read by the content config). */
+  language: Language;
 }
 
 /** The few node:fs calls used here. The template has no Node type definitions, so they are typed by hand. */
@@ -78,10 +82,17 @@ export async function checkSkus(
   });
   const errors = checkCatalogSkus(products, options.settings, {
     format: options.format,
+    language: options.language,
   });
   if (errors.length) {
+    // The first problem is the first line: a CMS may show that line alone.
+    const [first = '', ...others] = errors;
     throw new Error(
-      `SKU problems in the catalog (npm run sku:next -- <CODE> prints the next free SKU):\n  ${errors.join('\n  ')}`,
+      [
+        first,
+        ...others.map((error) => `  ${error}`),
+        message('skuNextTip', options.language),
+      ].join('\n'),
     );
   }
 }

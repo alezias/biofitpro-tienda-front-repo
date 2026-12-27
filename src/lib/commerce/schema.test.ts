@@ -12,6 +12,15 @@ const strayPriceMessage: Record<Language, string> = {
   en: 'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
   es: 'Quita la línea "price": un producto local no tiene precio propio, su precio es el de la variante más barata.',
 };
+/** What an editor reads for a negative amount, and for a required text left empty, in each language. */
+const amountNegativeMessage: Record<Language, string> = {
+  en: 'The amount cannot be negative: enter 0 or more, e.g. 45 or 12.5.',
+  es: 'El monto no puede ser negativo: escribe 0 o más, p. ej. 45 o 12.5.',
+};
+const requiredMessage: Record<Language, string> = {
+  en: 'This field is required: enter a value.',
+  es: 'Este campo es obligatorio: escribe un valor.',
+};
 const product = {
   title: 'Whey',
   sku: 'BFP-PRO-001',
@@ -300,6 +309,26 @@ describe('catalogSchemas', () => {
     expect(withPrice({ amount: 0 }).success).toBe(true);
     expect(withPrice({ amount: '10' }).success).toBe(false);
   });
+
+  it.each(['es', 'en'] as const)(
+    'says in %s that an amount cannot be negative, and that a missing name is required',
+    (language) => {
+      const { product: schema } = catalogSchemas({ ...base, language });
+      const problems = (override: Record<string, unknown>) =>
+        schema
+          .safeParse({ ...product, ...override })
+          .error?.issues.map((issue) => [issue.path.join('.'), issue.message]);
+      expect(problems({ price: { amount: -1 } })).toEqual([
+        ['price.amount', amountNegativeMessage[language]],
+      ]);
+      expect(problems({ title: undefined })).toEqual([
+        ['title', requiredMessage[language]],
+      ]);
+      expect(problems({ sku: '' })).toEqual([
+        ['sku', requiredMessage[language]],
+      ]);
+    },
+  );
 
   it.each([
     ['EUR', true],

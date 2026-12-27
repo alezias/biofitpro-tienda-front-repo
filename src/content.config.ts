@@ -27,6 +27,7 @@ const products = defineCollection({
       ? withSkuCheck(shopifyLoader('products'), {
           settings: skuSettings,
           format: false,
+          language,
         })
       : withSkuCheck(
           glob({ pattern: '**/*.md', base: './src/content/products' }),
@@ -34,6 +35,7 @@ const products = defineCollection({
             settings: skuSettings,
             format: true,
             categoriesDir: 'src/content/categories',
+            language,
           },
         ),
   schema: ({ image }) =>

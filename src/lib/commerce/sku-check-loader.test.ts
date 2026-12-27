@@ -52,21 +52,49 @@ describe('checkSkus', () => {
         settings,
         format: true,
         categoriesDir: 'cats',
+        language: 'en',
       }),
     ).resolves.toBeUndefined();
   });
 
-  it('throws every problem, naming the entries', async () => {
+  it('throws every problem, naming the entries, the first on the first line', async () => {
     const root = projectWith({ 'proteinas.json': '  "skuCode": "PRO",\n' });
-    await expect(
-      checkSkus(
-        context(root, [
-          entry('a', 'BFP-PRO-001', ['proteinas']),
-          entry('b', 'BFP-PRO-001', ['proteinas']),
-        ]),
-        { settings, format: true, categoriesDir: 'cats' },
-      ),
-    ).rejects.toThrow(/"BFP-PRO-001" is used by product a and product b/);
+    const error = await checkSkus(
+      context(root, [
+        entry('a', 'BFP-PRO-001', ['proteinas']),
+        entry('b', 'BFP-PRO-001', ['proteinas']),
+      ]),
+      { settings, format: true, categoriesDir: 'cats', language: 'en' },
+    ).then(
+      () => undefined,
+      (e: Error) => e.message,
+    );
+    expect(error).toBe(
+      'SKU "BFP-PRO-001" is used by product a and product b. Next free: BFP-PRO-002.\n' +
+        'npm run sku:next -- <CODE> prints the next free SKU.',
+    );
+  });
+
+  it('puts the first problem on the first line in Spanish, the rest below it, and the tip last', async () => {
+    const root = projectWith({ 'proteinas.yaml': 'skuCode: PRO\n' });
+    const error = await checkSkus(
+      context(root, [
+        entry('a', 'BFP-PRO-001', ['proteinas']),
+        entry('b', 'BFP-PRO-001', ['proteinas']),
+        entry('c', 'BFP-PRO-002', ['misc']),
+      ]),
+      { settings, format: true, categoriesDir: 'cats', language: 'es' },
+    ).then(
+      () => undefined,
+      (e: Error) => e.message,
+    );
+    expect(error).toBe(
+      [
+        'El SKU "BFP-PRO-001" lo usan el producto a y el producto b. Siguiente libre: BFP-PRO-003.',
+        '  Producto c: el SKU "BFP-PRO-002" tiene el código de categoría PRO, pero sus categorías (misc) no tienen skuCode.',
+        'npm run sku:next -- <CÓDIGO> muestra el siguiente SKU libre.',
+      ].join('\n'),
+    );
   });
 
   it('handles string category refs and a missing categories folder', async () => {
@@ -84,10 +112,15 @@ describe('checkSkus', () => {
         settings,
         format: false,
         categoriesDir: 'missing',
+        language: 'en',
       }),
     ).resolves.toBeUndefined();
     await expect(
-      checkSkus(context(root, [e]), { settings, format: false }),
+      checkSkus(context(root, [e]), {
+        settings,
+        format: false,
+        language: 'en',
+      }),
     ).resolves.toBeUndefined();
   });
 });
@@ -97,7 +130,7 @@ describe('withSkuCheck', () => {
     const load = vi.fn();
     const wrapped = withSkuCheck(
       { name: 'glob', load, extra: 1 } as never as Loader,
-      { settings, format: false },
+      { settings, format: false, language: 'en' },
     );
     expect((wrapped as never as { extra: number }).extra).toBe(1);
     const root = projectWith({});
@@ -107,6 +140,8 @@ describe('withSkuCheck', () => {
 
   it('leaves a loader without load() untouched', () => {
     const stub = { name: 'stub' } as never;
-    expect(withSkuCheck(stub, { settings, format: false })).toBe(stub);
+    expect(
+      withSkuCheck(stub, { settings, format: false, language: 'en' }),
+    ).toBe(stub);
   });
 });
