@@ -68,6 +68,18 @@ export const messages = {
     es: 'Usa de 1 a 6 letras mayúsculas o números, sin guion.',
     en: 'Use 1 to 6 capital letters or digits, with no hyphen.',
   },
+  httpsUrlFormat: {
+    es: 'Escribe la dirección completa, empezando por https://.',
+    en: 'Write the full address, starting with https://.',
+  },
+  verificationTokenFormat: {
+    es: 'Pega solo el código, sin espacios, comillas ni los signos < >.',
+    en: 'Paste only the code, with no spaces, quotes or angle brackets.',
+  },
+  serviceIdFormat: {
+    es: 'Este ID no tiene el formato correcto: cópialo tal como aparece en el servicio.',
+    en: 'This ID is not in the right format: copy it as the service shows it.',
+  },
   skuRepeated: {
     es: 'El SKU "{sku}" lo usan {first} y {second}.',
     en: 'SKU "{sku}" is used by {first} and {second}.',

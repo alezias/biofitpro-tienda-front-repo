@@ -1,6 +1,6 @@
 /** Helpers shared by the settings groups in ./schemas/. */
 import { z } from 'astro/zod';
-import { requiredError } from '../content-messages';
+import { message, requiredError } from '../content-messages';
 import { type FieldText, type Language, labeler } from '../content-text';
 import { checkTokens, tokenHelp } from '../content-tokens';
 
@@ -46,11 +46,25 @@ export function fieldKit(language: Language) {
 
   /** Links and the map go into href and iframe src, and the CMS edits them: only https is allowed. */
   const httpsUrl = (field: FieldText) =>
-    t(z.url({ protocol: /^https$/ }), field);
+    t(
+      z.url({
+        protocol: /^https$/,
+        error: message('httpsUrlFormat', language),
+      }),
+      field,
+    );
 
   /** A link that may also be left empty, as a cleared form field leaves it: empty means "not set". */
   const optionalHttpsUrl = (field: FieldText) =>
-    t(emptyOr(z.url({ protocol: /^https$/ })).optional(), field);
+    t(
+      emptyOr(
+        z.url({
+          protocol: /^https$/,
+          error: message('httpsUrlFormat', language),
+        }),
+      ).optional(),
+      field,
+    );
 
   /** A count in copy: the text for exactly one, and the text for any other number. */
   const plural = (field: FieldText) =>
@@ -82,11 +96,23 @@ export function fieldKit(language: Language) {
 
   /** A search-engine verification token: one word, with no spaces, quotes or angle brackets. Empty or missing means off. */
   const verificationToken = (field: FieldText) =>
-    t(emptyOr(z.string().regex(/^[^\s"'<>]+$/)).optional(), field);
+    t(
+      emptyOr(
+        z
+          .string()
+          .regex(/^[^\s"'<>]+$/, message('verificationTokenFormat', language)),
+      ).optional(),
+      field,
+    );
 
   /** An optional service ID: left out or empty means the service is off; anything else must match its pattern. */
   const serviceId = (pattern: RegExp, field: FieldText) =>
-    t(emptyOr(z.string().regex(pattern)).optional(), field);
+    t(
+      emptyOr(
+        z.string().regex(pattern, message('serviceIdFormat', language)),
+      ).optional(),
+      field,
+    );
 
   return {
     t,

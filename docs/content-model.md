@@ -41,12 +41,13 @@ it; without a title it shows its own default (the key, with camelCase split: "Gr
   value (labels never reach the pages), and with `en` the generated `.astro/collections/*.schema.json` is the
   same as before labels existed. Add the line to `.env.example`: `CMS_LANGUAGE=es`.
 - **Messages** an editor sees when a check refuses a value (a repeated anchor, a `producto` hero without
-  packshots, a stray `price`, a negative amount, the WhatsApp phone format, the SKU and `skuCode` formats, and
+  packshots, a stray `price`, a negative amount, the WhatsApp phone format, the SKU and `skuCode` formats, a link
+  that is not https, a verification token with a space or brackets, a service ID in the wrong format, and
   the SKU problems the build lists) live in `src/lib/content-messages.ts`, each in both languages, and follow the
   same switch. A required text or number that is missing or empty gets one shared message, from `requiredError`
   in that module. An empty product, variant or category title is refused with it too.
-  Messages Zod writes itself stay in English: a wrong URL, a value of the wrong type, a list or group left out,
-  and a list with too few items (a product with no variant).
+  Messages Zod writes itself stay in English: a value of the wrong type, a list or group left out, and a list
+  with too few items (a product with no variant).
 - **UI hints** (`uiHints` in the CMS repository, keyed `<collection>.<path>`) still win over the schema title,
   and apply to every union branch that has the path. So keep **one meaning per field name inside a collection**,
   or give the field another name when it needs another label.
@@ -75,7 +76,9 @@ names the collections in Spanish, says which of them cannot gain or lose entries
 (`sku.json`: a changed prefix makes every product code invalid and stops the build), says which document is the
 copy of each page, lists the pages the preview reloads (`/buscar/`), gives each collection the permalink of its page (`/producto/{id}/`,
 `/tienda/{id}/`) and hides the internal `reviewNote` of a
-product. Its `$schema` is the CMS's own; an unknown key only warns there, a wrong value stops the CMS build.
+product. Its `placeholders` name, for the CMS, the setting each placeholder's value is read from: `{store}`
+from `settings/site#name`, `{city}` from `settings/store#city`, and `{threshold}` and `{surcharge}` from the
+store settings. Its `$schema` is the CMS's own; an unknown key only warns there, a wrong value stops the CMS build.
 When a collection, a page or one of the fields it names is renamed, change it here too.
 
 ---
