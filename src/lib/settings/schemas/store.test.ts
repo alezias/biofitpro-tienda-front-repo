@@ -133,6 +133,32 @@ describe('storeSchema', () => {
     },
   );
 
+  it.each([
+    ['es', 'Usa dos letras mayúsculas, como EC para Ecuador.'],
+    ['en', 'Use two capital letters, such as EC for Ecuador.'],
+  ] as const)('words a country code in %s', (language, text) => {
+    const result = storeSchema(language).safeParse({
+      ...makeStore(),
+      countryCode: 'ec',
+    });
+    expect(
+      result.error?.issues.map((i) => [i.path.join('.'), i.message]),
+    ).toEqual([['countryCode', text]]);
+  });
+
+  it.each([
+    ['es', 'Usa de 1 a 6 letras mayúsculas o números, sin guion.'],
+    ['en', 'Use 1 to 6 capital letters or digits, with no hyphen.'],
+  ] as const)('words an order prefix in %s', (language, text) => {
+    const result = storeSchema(language).safeParse({
+      ...makeStore(),
+      orderPrefix: 'bf-',
+    });
+    expect(
+      result.error?.issues.map((i) => [i.path.join('.'), i.message]),
+    ).toEqual([['orderPrefix', text]]);
+  });
+
   it('refuses a threshold written as text', () => {
     expect(
       storeSchema().safeParse({ ...makeStore(), freeShippingThreshold: '30' })

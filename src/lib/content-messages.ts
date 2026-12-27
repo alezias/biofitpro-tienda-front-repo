@@ -60,6 +60,14 @@ export const messages = {
     es: 'Usa solo dígitos, con el código de país primero (593…, no 09…), de 8 a 15 dígitos.',
     en: 'Use digits only, country code first (593…, not 09…), 8 to 15 digits.',
   },
+  countryFormat: {
+    es: 'Usa dos letras mayúsculas, como EC para Ecuador.',
+    en: 'Use two capital letters, such as EC for Ecuador.',
+  },
+  orderPrefixFormat: {
+    es: 'Usa de 1 a 6 letras mayúsculas o números, sin guion.',
+    en: 'Use 1 to 6 capital letters or digits, with no hyphen.',
+  },
   skuRepeated: {
     es: 'El SKU "{sku}" lo usan {first} y {second}.',
     en: 'SKU "{sku}" is used by {first} and {second}.',

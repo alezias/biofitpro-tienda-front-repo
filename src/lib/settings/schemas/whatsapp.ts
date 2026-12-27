@@ -3,12 +3,12 @@ import { z } from 'astro/zod';
 import { message, requiredError } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from '../../placeholders';
-import { fieldKit } from '../shared';
+import { emptyOr, fieldKit } from '../shared';
 
 /**
  * Digits only, country code first. 8 to 15 digits is the E.164 range, so 15 is the top. No country code starts
  * with 0: a local number such as 0986424406 would break every WhatsApp link. Empty is refused here too: a
- * field that may be empty puts the empty string in a union of its own.
+ * field that may be empty wraps this schema in emptyOr (../shared.ts), which lets the empty string through.
  */
 export const phoneSchema = (language: Language) =>
   z
@@ -31,7 +31,7 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, kind, string, text } = fieldKit(language);
   return z.object({
     kind: kind('whatsapp'),
-    phone: t(z.union([z.literal(''), phoneSchema(language)]).optional(), {
+    phone: t(emptyOr(phoneSchema(language)).optional(), {
       es: [
         'Número de WhatsApp (opcional)',
         'Déjalo vacío para usar el teléfono de la tienda. Si lo llenas: solo dígitos, con el código de país primero (593…, no 09…), de 8 a 15 dígitos. Todos los enlaces de WhatsApp se arman con él.',
