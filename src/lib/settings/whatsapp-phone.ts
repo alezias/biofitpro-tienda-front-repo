@@ -12,6 +12,13 @@ export function resolveWhatsAppPhone(
   return whatsapp.phone || store.phone;
 }
 
+/** The field that holds that number, as the site's CMS names it. */
+export function whatsAppPhoneField(whatsapp: {
+  readonly phone?: string | undefined;
+}): string {
+  return whatsapp.phone ? 'settings/whatsapp#phone' : 'settings/store#phone';
+}
+
 /**
  * The number that receives the orders sent from a preview, so that an order can be tried whole without
  * writing to the store. It lives in code and not in the settings, so a release cannot carry it to the live site.

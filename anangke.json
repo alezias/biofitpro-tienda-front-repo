@@ -33,6 +33,16 @@
     "/contacto/": "pages/contacts"
   },
   "reload": ["/buscar/"],
+  "placeholders": {
+    "threshold": {
+      "from": "settings/store#freeShippingThreshold",
+      "label": "Envío gratis desde"
+    },
+    "surcharge": {
+      "from": "settings/store#cardSurchargePct",
+      "label": "Recargo con tarjeta (%)"
+    }
+  },
   "uiHints": { "products.reviewNote": { "hidden": true } },
   "buildTimeFields": { "data:src/data/settings/sku.json": ["*"] }
 }

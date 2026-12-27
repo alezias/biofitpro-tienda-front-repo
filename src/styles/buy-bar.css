@@ -29,6 +29,12 @@
   [data-product-bar="compact"] :is([data-quantity], [data-bar-fill]) {
     pointer-events: auto;
   }
+  /* The labels let taps through to the button's color. In the site's CMS preview, the only place with
+     data-cms, the label that shows takes the click, so that one opens its text. */
+  [data-bar-state="settled"] [data-bar-glyph] [data-cms],
+  [data-bar-state="stuck"] [data-bar-short] [data-cms] {
+    pointer-events: auto;
+  }
   /* A tap on the background, beside a button, must not reach the page hidden behind it. */
   [data-bar-sheet] {
     pointer-events: auto;

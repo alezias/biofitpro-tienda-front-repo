@@ -7,10 +7,12 @@ import type { Product } from '../lib/commerce';
 import { fillStore, getSettings, getStore, getStoreValues } from '../lib/settings';
 import { routes } from '../lib/routes';
 import { fill } from '../lib/text';
-import { cardBadges, cardMeta, hasChoices, priceIsFrom } from '../lib/catalog/card';
+import { cardBadges, cardMeta, comboRest, hasChoices, priceIsFrom } from '../lib/catalog/card';
+import { cmsMark } from '../lib/cms-mark';
 import { usd } from '../lib/money';
 import Badge from './ui/Badge.astro';
 import Button from './ui/Button.astro';
+import Marked from './ui/Marked.astro';
 import Price from './ui/Price.astro';
 import ProductPhoto from './ui/ProductPhoto.astro';
 import Icon from './icons/Icon.astro';
@@ -32,11 +34,15 @@ const brand = product.brand || fillStore(T.brandFallback, await getStoreValues()
 const badges = cardBadges(product, store.freeShippingThreshold);
 const soldOut = badges.includes('agotado');
 const meta = cardMeta(product, T.counts);
+// The count of a combo's unnamed items ends the meta line.
+const rest = product.isCombo ? comboRest(product.includes ?? [], T.counts.more) : '';
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
 // A product with a choice (flavor or option) opens its page; the others add their one variant here.
 const opensProduct = hasChoices(product) && !soldOut;
 // The choice names the kind of variant. Only an option reads as an option; any other kind is a flavor.
 const chooseText = product.variantKind === 'option' ? T.chooseOptionLabel : T.chooseFlavorLabel;
+const chooseKey = product.variantKind === 'option' ? 'chooseOptionLabel' : 'chooseFlavorLabel';
+const chooseShortMark = cmsMark('settings/product-card#chooseShortLabel');
 // A price that starts with "Desde" leaves no room beside it for the long label: the short one then shows at every
 // width.
 const priceFrom = priceIsFrom(product);
@@ -66,7 +72,7 @@ const cartLine = JSON.stringify({
       badges.length > 0 && (
         <div class="pointer-events-none absolute left-2.5 top-2.5 z-[1] flex flex-col items-start gap-1.5">
           {badges.map((kind) => (
-            <Badge kind={kind} label={T.badges[kind]} />
+            <Badge kind={kind} label={T.badges[kind]} mark={`settings/product-card#badges.${kind}`} />
           ))}
         </div>
       )
@@ -78,20 +84,20 @@ const cartLine = JSON.stringify({
     <Heading class="mt-1 line-clamp-2 text-lead font-bold leading-[22px] text-ink">
       <a href={routes.product(product.handle)} data-card-link data-astro-prefetch="hover" class="group-hover:underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:shadow-none">{product.title}</a>
     </Heading>
-    {meta && <p class="mt-1 line-clamp-2 text-label font-medium leading-5 text-ink-muted">{meta}</p>}
+    {meta && <p class="mt-1 line-clamp-2 text-label font-medium leading-5 text-ink-muted">{meta.slice(0, meta.length - rest.length)}{rest && <Marked mark="none">{rest}</Marked>}</p>}
     {product.promo && <Price value={product.promo} promo class="mt-3" />}
     <div class="mt-auto flex flex-col items-stretch gap-2.5 pt-3 @[16rem]:flex-row @[16rem]:items-center @[16rem]:justify-between">
-      <Price value={usd(product.price.amount)} fromLabel={priceFrom ? T.fromLabel : undefined} />
+      <Price value={usd(product.price.amount)} fromLabel={priceFrom ? T.fromLabel : undefined} mark={`products/${product.handle}#variants`} />
       {
         opensProduct ? (
           <Button size="card" flat href={routes.product(product.handle)} ariaLabel={fill(T.ariaChoose, { title: product.title })} data-press="chip" class={PILL}>
             {
               priceFrom ? (
-                <span>{T.chooseShortLabel}</span>
+                <span {...chooseShortMark}>{T.chooseShortLabel}</span>
               ) : (
                 <Fragment>
-                  <span class="@[16rem]:hidden">{T.chooseShortLabel}</span>
-                  <span class="hidden @[16rem]:inline">{chooseText}</span>
+                  <span {...chooseShortMark} class="@[16rem]:hidden">{T.chooseShortLabel}</span>
+                  <span {...cmsMark(`settings/product-card#${chooseKey}`)} class="hidden @[16rem]:inline">{chooseText}</span>
                 </Fragment>
               )
             }

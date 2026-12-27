@@ -1,0 +1,18 @@
+---
+/**
+ * A text the CMS preview cannot find by itself: in the preview it is wrapped in a span that carries the mark
+ * (see src/lib/cms-mark.ts). A normal build prints the text alone.
+ */
+import { cmsMark } from '../../lib/cms-mark';
+
+interface Props {
+  mark: string;
+  /** For the span only, such as `relative` to lift it above a link's cover. */
+  class?: string;
+}
+
+const { mark, class: className } = Astro.props;
+const marked = cmsMark(mark);
+---
+
+{marked['data-cms'] ? <span {...marked} class={className}><slot /></span> : <slot />}

@@ -10,14 +10,17 @@ import { formatPhoneDisplay, whatsappTextUrl } from '../../lib/checkout/whatsapp
 import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
+import { whatsAppPhoneField } from '../../lib/settings/whatsapp-phone';
 import { footerHelpLinks } from '../../lib/site/links';
 import { keepTimeRangeTogether } from '../../lib/text';
 import Button from '../ui/Button.astro';
+import Marked from '../ui/Marked.astro';
 
 const footer = await getSettings('footer');
 const site = await getSettings('site');
 const store = await getStore();
 const whatsapp = await getWhatsApp();
+const phoneField = whatsAppPhoneField(await getSettings('whatsapp'));
 // The questions the home page shows: a footer link opens one of them only when it is on the page.
 const home = await getPage('home');
 const questionAnchors = new Set(
@@ -76,7 +79,7 @@ const LINK = 'relative block w-fit rounded-sm text-body leading-6 text-on-invers
         <h2 class="mb-4 text-eyebrow font-bold uppercase leading-4 tracking-[0.16em] text-highlight">{footer.contactTitle}</h2>
         <ul class="flex flex-col gap-2 text-body leading-6 text-on-inverse-muted">
           <li>
-            <a href={whatsappHref} target="_blank" rel="noopener" data-press="dim" class={LINK}>{footer.whatsappLabel}: {formatPhoneDisplay(whatsapp.phone)}<span class="sr-only"> {site.newTabHint}</span></a>
+            <a href={whatsappHref} target="_blank" rel="noopener" data-press="dim" class={LINK}><Marked mark="settings/footer#whatsappLabel" class="relative">{footer.whatsappLabel}</Marked>: <Marked mark={phoneField} class="relative">{formatPhoneDisplay(whatsapp.phone)}</Marked><span class="sr-only"> {site.newTabHint}</span></a>
           </li>
           <li>{store.city}</li>
           <li>

@@ -8,6 +8,7 @@
 import { productCartLine, defaultVariant, orderProductOf, variantLabel } from '../../lib/catalog/variant';
 import { productFacts } from '../../lib/catalog/product-page';
 import { whatsappCheckoutUrl } from '../../lib/checkout/whatsapp';
+import { cmsMark } from '../../lib/cms-mark';
 import { formatMoney } from '../../lib/money';
 import { BUY_TEXT_DEFAULTS } from '../../lib/pages/schemas/product';
 import type { Product } from '../../lib/commerce';
@@ -17,6 +18,7 @@ import Icon from '../icons/Icon.astro';
 import BenefitList from '../ui/BenefitList.astro';
 import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
+import Marked from '../ui/Marked.astro';
 import Price from '../ui/Price.astro';
 import QuantityStepper from '../ui/QuantityStepper.astro';
 import OrderAsk from './OrderAsk.astro';
@@ -79,9 +81,10 @@ const VARIANT_CHIP =
 
     <div class="mt-2 md:mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
       {product.compareAtPrice && (
-        <s class="text-price-sm text-ink-muted">{formatMoney(product.compareAtPrice.amount, product.compareAtPrice.currency)}</s>
+        <s {...cmsMark(`products/${product.handle}#compareAtPrice.amount`)} class="text-price-sm text-ink-muted">{formatMoney(product.compareAtPrice.amount, product.compareAtPrice.currency)}</s>
       )}
-      <span data-product-price class="font-body text-price-detail font-extrabold leading-10 tracking-[-0.01em] tabular-nums text-ink md:text-price-lg">
+      {/* The script moves the mark along with the chosen flavor. */}
+      <span data-product-price {...cmsMark(`products/${product.handle}#variants[id=${selected.id}].price.amount`)} class="font-body text-price-detail font-extrabold leading-10 tracking-[-0.01em] tabular-nums text-ink md:text-price-lg">
         {formatMoney(selected.price.amount, selected.price.currency)}
       </span>
       {facts && <span class="text-label font-medium text-ink-muted">{facts}</span>}
@@ -172,17 +175,17 @@ const VARIANT_CHIP =
             <span data-bar-press class="max-md:absolute max-md:inset-0 max-md:flex max-md:items-center max-md:justify-center max-md:overflow-hidden max-md:rounded-pill md:contents">
               <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill bg-whatsapp md:hidden"></span>
               <span data-bar-glyph class="relative inline-flex items-center gap-1.5">
-                {copy.orderWhatsapp}
+                <Marked mark="pages/product#orderWhatsapp">{copy.orderWhatsapp}</Marked>
                 <Icon name="whatsapp" size={22} />
               </span>
               <span data-bar-short class="hidden text-body leading-5 max-[359px]:text-note">
-                {buyText.orderNow}
+                <Marked mark="pages/product#orderNow">{buyText.orderNow}</Marked>
                 <Icon name="whatsapp" size={20} class="max-[359px]:size-[18px]" />
               </span>
             </span>
           </Button>
         ) : (
-          <Button variant="whatsapp" size="lg" block class="max-md:h-12" href={orderHref} icon="whatsapp">{copy.orderWhatsapp}</Button>
+          <Button variant="whatsapp" size="lg" block class="max-md:h-12" href={orderHref} icon="whatsapp"><Marked mark="pages/product#orderWhatsapp">{copy.orderWhatsapp}</Marked></Button>
         )
       }
     </div>

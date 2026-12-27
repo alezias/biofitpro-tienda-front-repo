@@ -11,6 +11,7 @@
 import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
 import { LISTING_PAGE_SIZE, resultCountText } from '../../lib/catalog/listing';
+import { cmsMark } from '../../lib/cms-mark';
 import { LISTING_RESTORE_SCRIPT } from '../../lib/ui/listing';
 import ProductCard from '../ProductCard.astro';
 import Button from '../ui/Button.astro';
@@ -50,7 +51,7 @@ const total = products.length;
           <slot name="summary" />
           {
             showCount && (
-              <p data-listing-count aria-live="polite" class="whitespace-nowrap text-label leading-5 text-ink-muted sm:text-body sm:leading-[calc(1.25/0.875)]">
+              <p {...cmsMark('none')} data-listing-count aria-live="polite" class="whitespace-nowrap text-label leading-5 text-ink-muted sm:text-body sm:leading-[calc(1.25/0.875)]">
                 {resultCountText(copy.resultCount, { shown: total, total })}
               </p>
             )

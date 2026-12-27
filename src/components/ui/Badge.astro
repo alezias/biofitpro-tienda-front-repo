@@ -3,15 +3,20 @@
  * Small uppercase label on a product card or banner. The kind picks the colors of
  * design-system.md; the caller passes the label from its copy.
  */
+import { cmsMark } from '../../lib/cms-mark';
+
 type Kind = 'nuevo' | 'oferta' | 'envio' | 'combo' | 'agotado';
 
 interface Props {
   kind: Kind;
   label: string;
   class?: string;
+  /** The field of the label, for the CMS preview. */
+  mark?: string;
 }
 
-const { kind, label, class: className } = Astro.props;
+const { kind, label, class: className, mark } = Astro.props;
+const marked = mark ? cmsMark(mark) : {};
 
 // Lime has no text token of its own; the dark ink used on the offer color is the same ink.
 const KIND_CLASS: Record<Kind, string> = {
@@ -25,8 +30,11 @@ const KIND_CLASS: Record<Kind, string> = {
 ---
 
 <span
+  {...marked}
   class:list={[
     'inline-flex h-6 items-center gap-1 rounded-pill px-2.5 text-caption font-bold uppercase leading-4 tracking-[0.04em] whitespace-nowrap',
     KIND_CLASS[kind],
+    // A badge lets clicks through to the card's link; in the preview it takes them, to open its text.
+    marked['data-cms'] && 'pointer-events-auto',
     className,
   ]}>{label}</span>

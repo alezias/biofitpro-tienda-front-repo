@@ -37,6 +37,25 @@ export interface CartViewOptions {
   showSubtotal: boolean;
   /** Whether the payment note shows under the Total (a cart setting). */
   showPaymentNote: boolean;
+  /**
+   * True in the CMS preview: what the script draws then says which field it comes from, or `none` for what
+   * the site works out from the visitor's cart.
+   */
+  marks?: boolean;
+  /** For the CMS preview, the cart field behind each sentence of `notice`. */
+  noticeFields?: ReadonlyMap<string, keyof CartCopy>;
+}
+
+/** The mark of a text of the cart settings. */
+const cartField = (key: keyof CartCopy): string => `settings/cart#${key}`;
+
+/** The mark as an attribute of markup the script writes; nothing outside the preview. */
+const markAttr = (marks: boolean, mark: string): string =>
+  marks ? ` data-cms="${mark}"` : '';
+
+/** Marks an element of the drawer whose text the script writes; nothing outside the preview. */
+function setMark(element: HTMLElement, marks: boolean, mark: string): void {
+  if (marks) element.dataset.cms = mark;
 }
 
 /** The free-shipping bar: the "done" text from the threshold on, otherwise the amount still missing. */
@@ -78,11 +97,11 @@ function lineImageHtml(line: CartLine, href: string | undefined): string {
  * more units, where the total alone does not say it. It truncates with an ellipsis instead of wrapping
  * or pushing the total to another line.
  */
-function unitPriceHtml(line: CartLine, copy: CartCopy): string {
+function unitPriceHtml(line: CartLine, copy: CartCopy, marks: boolean): string {
   if (line.quantity < 2) return '';
   const price = formatMoney(line.price.amount, line.price.currency);
   const label = escapeHtml(fill(copy.unitPriceLabel, { price }));
-  return `<span data-unit-price class="min-w-0 truncate text-caption text-ink-muted">${label}</span>`;
+  return `<span data-unit-price${markAttr(marks, cartField('unitPriceLabel'))} class="min-w-0 truncate text-caption text-ink-muted">${label}</span>`;
 }
 
 /** The text under a line's name: the variant and the product's size, such as "Chocolate · 4 lb"; each part is left out when the line has none. */
@@ -96,7 +115,11 @@ function variantText(line: CartLine): string {
 }
 
 /** One cart line as markup: thumbnail, title, variant, a row with the stepper, the unit price and the line total, and a remove button. */
-export function lineHtml(line: CartLine, copy: CartCopy): string {
+export function lineHtml(
+  line: CartLine,
+  copy: CartCopy,
+  marks = false,
+): string {
   const title = escapeHtml(line.title);
   const href = lineHref(line);
   const titleHtml = href
@@ -107,7 +130,7 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
   const named = (text: string): string =>
     escapeHtml(fill(text, { title: line.title }));
   return `
-    <div class="relative flex gap-3 border-b border-line py-2.5" data-line="${escapeHtml(line.variantId)}">
+    <div class="relative flex gap-3 border-b border-line py-2.5" data-line="${escapeHtml(line.variantId)}"${markAttr(marks, 'none')}>
       ${lineImageHtml(line, href)}
       <div class="min-w-0 flex-1">
         <p class="pr-8 text-body font-semibold">${titleHtml}</p>
@@ -118,7 +141,7 @@ export function lineHtml(line: CartLine, copy: CartCopy): string {
             <span class="min-w-6 text-center text-label">${line.quantity}</span>
             <button type="button" class="relative h-8 min-w-9 px-3 leading-5 text-ink-muted [--tap:-6px_-4px] hover:text-ink" data-tap data-qty="1" aria-label="${named(copy.ariaIncrease)}">+</button>
           </div>
-          ${unitPriceHtml(line, copy)}
+          ${unitPriceHtml(line, copy, marks)}
           <p class="ml-auto shrink-0 text-body font-bold">${money}</p>
         </div>
       </div>
@@ -181,13 +204,17 @@ const REOPEN_CLASS =
  * with a message asking about that order. The button's accessible name carries the reference, so a
  * screen reader can tell the rows apart. The reference comes from storage, so it is escaped.
  */
-function orderRowHtml(order: LastOrder, copy: CartCopy): string {
+function orderRowHtml(
+  order: LastOrder,
+  copy: CartCopy,
+  marks: boolean,
+): string {
   const ref = escapeHtml(order.ref);
   const name = escapeHtml(fill(copy.ariaOrderStatus, { ref: order.ref }));
   return `
-    <li class="flex items-center justify-between gap-x-2 py-0.5" data-order="${ref}">
+    <li class="flex items-center justify-between gap-x-2 py-0.5" data-order="${ref}"${markAttr(marks, 'none')}>
       <span class="min-w-0"><span class="font-mono text-caption font-bold text-ink">${ref}</span> <span class="ml-1 text-ink-muted">${escapeHtml(orderTime(order.createdAt))}</span></span>
-      <button type="button" class="${REOPEN_CLASS}" data-reopen="${ref}" aria-label="${name}">${escapeHtml(copy.orderStatusLabel)}</button>
+      <button type="button" class="${REOPEN_CLASS}" data-reopen="${ref}"${markAttr(marks, cartField('orderStatusLabel'))} aria-label="${name}">${escapeHtml(copy.orderStatusLabel)}</button>
     </li>`;
 }
 
@@ -201,23 +228,26 @@ function renderOrders(
   rows: readonly LastOrder[],
   copy: CartCopy,
   expanded: boolean,
+  marks: boolean,
 ): void {
   byId(doc, 'cart-orders').hidden = rows.length === 0;
   const open = expanded && rows.length > 0;
   const list = byId(doc, 'cart-orders-list');
   list.hidden = !open;
-  list.innerHTML = rows.map((order) => orderRowHtml(order, copy)).join('');
+  list.innerHTML = rows
+    .map((order) => orderRowHtml(order, copy, marks))
+    .join('');
   byId(doc, 'cart-orders-toggle').setAttribute('aria-expanded', String(open));
-  byId(doc, 'cart-orders-label').textContent = fill(copy.ordersHeading, {
-    count: rows.length,
-  });
+  const label = byId(doc, 'cart-orders-label');
+  label.textContent = fill(copy.ordersHeading, { count: rows.length });
+  setMark(label, marks, cartField('ordersHeading'));
 }
 
 /** One line of the sent summary, such as "2 × Creatina (Oreo)"; the variant is left out for the default one. */
-function summaryLineHtml(line: CartLine): string {
+function summaryLineHtml(line: CartLine, marks: boolean): string {
   const variant = variantLabel(line.variantTitle);
   const text = `${line.quantity} × ${line.title}${variant ? ` (${variant})` : ''}`;
-  return `<li class="truncate">${escapeHtml(text)}</li>`;
+  return `<li class="truncate"${markAttr(marks, 'none')}>${escapeHtml(text)}</li>`;
 }
 
 /** Fills the sent panel's summary: up to three lines, "y N más" for the rest, and the order total. */
@@ -226,22 +256,23 @@ function renderSummary(
   order: LastOrder | undefined,
   copy: CartCopy,
   threshold: number,
+  marks: boolean,
 ): void {
   const lines = order?.lines ?? [];
   byId(doc, 'cart-sent-lines').innerHTML = lines
     .slice(0, SUMMARY_LINES)
-    .map(summaryLineHtml)
+    .map((line) => summaryLineHtml(line, marks))
     .join('');
   const more = byId(doc, 'cart-sent-more');
   more.hidden = lines.length <= SUMMARY_LINES;
   more.textContent = fill(copy.sentSummaryMore, {
     count: lines.length - SUMMARY_LINES,
   });
+  setMark(more, marks, cartField('sentSummaryMore'));
   const totals = cartTotals(lines, threshold);
-  byId(doc, 'cart-sent-total').textContent = formatMoney(
-    totals.subtotal,
-    totals.currency,
-  );
+  const total = byId(doc, 'cart-sent-total');
+  total.textContent = formatMoney(totals.subtotal, totals.currency);
+  setMark(total, marks, 'none');
 }
 
 /**
@@ -257,7 +288,7 @@ export function renderCart(
   lines: readonly CartLine[],
   options: CartViewOptions,
 ): void {
-  const { copy, threshold } = options;
+  const { copy, threshold, marks = false } = options;
   const orders = options.lastOrders ?? [];
   const totals = cartTotals(lines, threshold);
   const empty = lines.length === 0;
@@ -271,23 +302,37 @@ export function renderCart(
 
   const count = byId(doc, 'cart-count');
   count.textContent = String(totals.count);
+  setMark(count, marks, 'none');
   count.classList.toggle('hidden', totals.count === 0);
   byId(doc, 'cart-clear').classList.toggle('hidden', lines.length === 0);
 
   byId(doc, 'cart-lines').innerHTML = lines
-    .map((line) => lineHtml(line, copy))
+    .map((line) => lineHtml(line, copy, marks))
     .join('');
 
-  byId(doc, 'cart-shipping-text').textContent = shippingBarText(totals, copy);
+  const bar = byId(doc, 'cart-shipping-text');
+  bar.textContent = shippingBarText(totals, copy);
+  setMark(
+    bar,
+    marks,
+    cartField(totals.free ? 'freeShippingDone' : 'freeShippingRemaining'),
+  );
   byId(doc, 'cart-shipping-fill').style.width =
     `${Math.round(totals.progress * 100)}%`;
 
   const money = formatMoney(totals.subtotal, totals.currency);
-  byId(doc, 'cart-subtotal').textContent = money;
-  byId(doc, 'cart-shipping-value').textContent = totals.free
-    ? copy.shippingFreeValue
-    : copy.shippingPendingValue;
-  byId(doc, 'cart-total').textContent = money;
+  const subtotal = byId(doc, 'cart-subtotal');
+  subtotal.textContent = money;
+  setMark(subtotal, marks, 'none');
+  const shipping = byId(doc, 'cart-shipping-value');
+  const shippingKey = totals.free
+    ? 'shippingFreeValue'
+    : 'shippingPendingValue';
+  shipping.textContent = copy[shippingKey];
+  setMark(shipping, marks, cartField(shippingKey));
+  const total = byId(doc, 'cart-total');
+  total.textContent = money;
+  setMark(total, marks, 'none');
   byId(doc, 'cart-subtotal-row').hidden = !options.showSubtotal;
   byId(doc, 'cart-payment-note').hidden = !options.showPaymentNote;
 
@@ -308,11 +353,17 @@ export function renderCart(
   for (const id of ['cart-sent', 'cart-reopen']) {
     byId(doc, id).hidden = !sentView;
   }
-  byId(doc, 'cart-sent-ref').textContent = sentOrder?.ref ?? '';
-  renderSummary(doc, sentOrder, copy, threshold);
+  const ref = byId(doc, 'cart-sent-ref');
+  ref.textContent = sentOrder?.ref ?? '';
+  setMark(ref, marks, 'none');
+  renderSummary(doc, sentOrder, copy, threshold, marks);
   const removed = removalText(lines, options.removal, copy);
-  renderUndo(doc, removed, copy);
-  const notice = renderNotice(doc, options.notice ?? []);
+  renderUndo(doc, removed, options.removal, copy, marks);
+  const notice = renderNotice(
+    doc,
+    options.notice ?? [],
+    marks ? options.noticeFields : undefined,
+  );
   // The live region reads the change out. It is written only when it differs, so another render does not repeat it.
   // A note already read is not read again once another message has taken its place.
   const live = byId(doc, 'cart-live');
@@ -322,7 +373,7 @@ export function renderCart(
     : removed || (unsaid ? notice.text : '');
   if (live.textContent !== said) live.textContent = said;
 
-  renderOrders(doc, rows, copy, options.ordersExpanded ?? false);
+  renderOrders(doc, rows, copy, options.ordersExpanded ?? false, marks);
 }
 
 /** One sentence for each thing the check did, naming the product and its flavor. */
@@ -342,10 +393,25 @@ export function noticeLines(
   });
 }
 
+/** The sentences of noticeLines, each once, with the cart field each comes from, for the CMS preview. */
+export function noticeSentences(
+  findings: readonly CartFinding[],
+  copy: CartCopy,
+): Map<string, keyof CartCopy> {
+  const texts = noticeLines(findings, copy);
+  return new Map(
+    findings.map((finding, index): [string, keyof CartCopy] => [
+      texts[index] ?? '',
+      finding.kind === 'removed' ? 'itemRemoved' : 'priceChanged',
+    ]),
+  );
+}
+
 /** Shows the note, a paragraph per sentence, or hides it. `fresh` is true when its text changed. */
 function renderNotice(
   doc: Document,
   sentences: readonly string[],
+  fields: ReadonlyMap<string, keyof CartCopy> | undefined,
 ): { text: string; fresh: boolean } {
   const box = byId(doc, 'cart-notice');
   const before = Array.from(box.children, (child) => child.textContent).join(
@@ -355,6 +421,8 @@ function renderNotice(
     ...sentences.map((sentence) => {
       const paragraph = doc.createElement('p');
       paragraph.textContent = sentence;
+      const field = fields?.get(sentence);
+      if (field) setMark(paragraph, true, cartField(field));
       return paragraph;
     }),
   );
@@ -376,10 +444,25 @@ function removalText(
 }
 
 /** Shows the removal message with its "Deshacer" button, or hides both. */
-function renderUndo(doc: Document, message: string, copy: CartCopy): void {
+function renderUndo(
+  doc: Document,
+  message: string,
+  removal: CartRemoval | undefined,
+  copy: CartCopy,
+  marks: boolean,
+): void {
   byId(doc, 'cart-undo').hidden = message === '';
-  byId(doc, 'cart-undo-text').textContent = message;
-  byId(doc, 'cart-undo-button').textContent = copy.undoLabel;
+  const text = byId(doc, 'cart-undo-text');
+  text.textContent = message;
+  // Without a product's name the removal was the whole cart.
+  setMark(
+    text,
+    marks,
+    cartField(removal?.title === undefined ? 'undoCleared' : 'undoRemoved'),
+  );
+  const button = byId(doc, 'cart-undo-button');
+  button.textContent = copy.undoLabel;
+  setMark(button, marks, cartField('undoLabel'));
 }
 
 /** Moves focus to the sent panel's title, so a screen reader reads it where the lines were. */

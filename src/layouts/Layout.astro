@@ -10,6 +10,7 @@ import { CART_TEXT_DEFAULTS } from '../lib/settings/schemas/cart';
 import Footer from '../components/site/Footer.astro';
 import { analyticsConfigFor } from '../lib/analytics/config';
 import { analyticsSwitch } from '../lib/analytics/env';
+import { cmsMarksOn } from '../lib/cms-mark';
 import { checkoutProvider } from '../lib/commerce';
 import {
   fillStore,
@@ -154,6 +155,8 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     </main>
 
     <Footer />
+    {/* The CMS preview patches the page in place and leaves the attributes of <body> as they were, so there the cart script reads them from this element, which the patch does update. */}
+    {cmsMarksOn() && <div id="cart-preview-data" hidden data-whatsapp={whatsappData} data-cart-copy={cartCopyData} />}
     <CartDrawer />
     <NavDrawer />
     <script>
