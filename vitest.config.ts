@@ -1,15 +1,13 @@
 // The unified unit-test run: every project's unit tests in one Vitest run, with one coverage report and floors
 // (`npm run coverage`, a step of `npm run check`). The projects are shared with tooling/vitest/vitest.mutation.config.ts.
 // Vitest reads coverage options only from the root config, so the include, exclusions and floors live here.
-import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vitest/config';
-import { UNIT_PROJECTS } from './vitest.projects.ts';
+import { MAX_WORKERS, UNIT_PROJECTS } from './vitest.projects.ts';
 
 export default defineConfig({
   test: {
     projects: UNIT_PROJECTS,
-    // At most 5 workers: each takes memory, and several agents may run tests on one machine. Fewer on a small machine.
-    maxWorkers: Math.max(1, Math.min(5, availableParallelism() - 1)),
+    maxWorkers: MAX_WORKERS,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
