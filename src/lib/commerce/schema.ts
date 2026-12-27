@@ -132,13 +132,16 @@ export function catalogSchemas({
       ],
       en: "Variant SKU: the product's SKU, optionally with -SUFFIX (e.g. BFP-PRO-001-CHOC).",
     }),
-    title: t(z.string(requiredError(language)), {
-      es: [
-        'Nombre de la variante',
-        'Lo que elige el cliente, p. ej. "M" o "Chocolate". "Default" para un producto con una sola variante.',
-      ],
-      en: 'What the customer picks, e.g. "M" or "Chocolate". "Default" for a single-variant product.',
-    }),
+    title: t(
+      z.string(requiredError(language)).min(1, requiredError(language)),
+      {
+        es: [
+          'Nombre de la variante',
+          'Lo que elige el cliente, p. ej. "M" o "Chocolate". "Default" para un producto con una sola variante.',
+        ],
+        en: 'What the customer picks, e.g. "M" or "Chocolate". "Default" for a single-variant product.',
+      },
+    ),
     price: money({
       es: ['Precio de la variante', 'Precio de esta variante.'],
       en: 'Price of this variant.',
@@ -161,10 +164,13 @@ export function catalogSchemas({
       ],
       en: 'Internal id. Optional: defaults to the file name, which is also the URL handle.',
     }),
-    title: t(z.string(requiredError(language)), {
-      es: ['Nombre', 'Nombre del producto, como se ve en el sitio.'],
-      en: 'Product name, as shown on the site.',
-    }),
+    title: t(
+      z.string(requiredError(language)).min(1, requiredError(language)),
+      {
+        es: ['Nombre', 'Nombre del producto, como se ve en el sitio.'],
+        en: 'Product name, as shown on the site.',
+      },
+    ),
     sku: t(productSku, {
       es: [
         'SKU',
@@ -318,10 +324,13 @@ export function catalogSchemas({
       ],
       en: 'Internal id. Optional: defaults to the file name, which is also the URL handle.',
     }),
-    title: t(z.string(requiredError(language)), {
-      es: ['Nombre', 'Nombre de la categoría, como se ve en el sitio.'],
-      en: 'Category name, as shown on the site.',
-    }),
+    title: t(
+      z.string(requiredError(language)).min(1, requiredError(language)),
+      {
+        es: ['Nombre', 'Nombre de la categoría, como se ve en el sitio.'],
+        en: 'Category name, as shown on the site.',
+      },
+    ),
     description: t(z.string().default(''), {
       es: ['Descripción', 'Texto corto bajo el título de la categoría.'],
       en: 'Short text under the category title.',

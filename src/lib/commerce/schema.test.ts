@@ -617,4 +617,16 @@ describe('catalogSchemas', () => {
     expect(english.description).toBe('Product name, as shown on the site.');
     expect(Object.hasOwn(english, 'title')).toBe(false);
   });
+
+  it('refuses an empty product or category title, with the required message', () => {
+    const schemas = catalogSchemas({ ...base });
+    for (const name of ['product', 'category'] as const) {
+      const issues = schemas[name]
+        .safeParse({ title: '' })
+        .error?.issues.filter((issue) => issue.path.join('.') === 'title');
+      expect(issues?.map((issue) => issue.message)).toEqual([
+        'Este campo es obligatorio: escribe un valor.',
+      ]);
+    }
+  });
 });

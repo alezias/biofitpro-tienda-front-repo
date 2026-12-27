@@ -44,8 +44,9 @@ it; without a title it shows its own default (the key, with camelCase split: "Gr
   packshots, a stray `price`, a negative amount, the WhatsApp phone format, the SKU and `skuCode` formats, and
   the SKU problems the build lists) live in `src/lib/content-messages.ts`, each in both languages, and follow the
   same switch. A required text or number that is missing or empty gets one shared message, from `requiredError`
-  in that module. Messages Zod writes itself (a wrong URL, a value of the wrong type, a list or group left out)
-  stay in English.
+  in that module. An empty product, variant or category title is refused with it too.
+  Messages Zod writes itself stay in English: a wrong URL, a value of the wrong type, a list or group left out,
+  and a list with too few items (a product with no variant).
 - **UI hints** (`uiHints` in the CMS repository, keyed `<collection>.<path>`) still win over the schema title,
   and apply to every union branch that has the path. So keep **one meaning per field name inside a collection**,
   or give the field another name when it needs another label.
