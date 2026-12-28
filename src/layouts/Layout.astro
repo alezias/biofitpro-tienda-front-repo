@@ -94,7 +94,7 @@ const cartCopyData = JSON.stringify({ ...CART_TEXT_DEFAULTS, ...valuesOf(cart) }
 // Written only when the build has ANALYTICS=on and a service has an ID: without it the page carries no trace of the layer.
 const analyticsConfig = analyticsConfigFor(await getAnalytics(), analyticsSwitch());
 const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
-const bodyFont = themeFontFile('Manrope', '400 800');
+const bodyFont = themeFontFile('body');
 ---
 
 <!doctype html>
