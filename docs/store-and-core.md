@@ -43,6 +43,10 @@ These are BioFitPro's. A new store changes them. Each one was found by search an
 - `scripts/lighthouse.ts`: the live address `https://biofitproec.zirqi.com`.
 - `scripts/build-demo.ts`: the demo address `https://madrugal.zirqi.com`.
 
+**The demo check**
+
+- `scripts/lib/demo-checks.ts`: `STORE_NAME`, the BioFitPro name that the demo build refuses to find in the demo site.
+
 **BioFitPro catalog import**
 
 - `scripts/import-biofitpro-catalog.ts` (with its test), run by `npm run import:catalog`. It reads `docs/handoff/catalog/products.json`, takes the photos from `--photos` or `BIOFITPRO_PHOTOS`, and accepts only SKUs that start with `BFP-`.
