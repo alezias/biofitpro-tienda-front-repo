@@ -11,12 +11,20 @@ export interface SiteLink {
   href: string;
 }
 
-/** The main links, in header order. */
-export function navLinks(header: Settings<'header'>): SiteLink[] {
+/**
+ * The main links, in header order. The combos link is in them only when the catalog has combos
+ * (`withCombos`), so a store without combos has no link to its empty page.
+ */
+export function navLinks(
+  header: Settings<'header'>,
+  withCombos: boolean,
+): SiteLink[] {
   return [
     { label: header.nav.home, href: routes.home() },
     { label: header.nav.shop, href: routes.shop() },
-    { label: header.nav.combos, href: routes.combos() },
+    ...(withCombos
+      ? [{ label: header.nav.combos, href: routes.combos() }]
+      : []),
     { label: header.nav.about, href: routes.about() },
     { label: header.nav.contact, href: routes.contact() },
   ];

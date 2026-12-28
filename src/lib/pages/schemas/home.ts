@@ -287,14 +287,14 @@ export function homeSchema(
                 en: 'One category tile. They show in this order.',
               }),
             )
-            .min(4)
+            .min(2)
             .max(12),
           {
             es: [
               'Categorías mostradas',
-              'De cuatro a doce categorías, en orden: cuatro por fila, dos en el teléfono.',
+              'De dos a doce categorías, en orden. Dos o tres ocupan una fila en el escritorio; con más, cuatro por fila. En el teléfono, dos por fila, y una sola al final si el número es impar.',
             ],
-            en: 'Four to twelve category tiles, in order: four to a row, two on the phone.',
+            en: 'Two to twelve category tiles, in order. Two or three fill one row on a computer; with more, four to a row. On the phone, two to a row, and an odd last one takes the full row.',
           },
         ),
       }),

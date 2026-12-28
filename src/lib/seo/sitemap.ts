@@ -2,18 +2,22 @@
  * The sitemap of the site: one address for every page the build writes, in the order of the routes
  * module. The catalog lists come in as arguments, so the endpoint and the tests share this code.
  */
+import { hasCombos } from '../catalog/listing';
 import type { Collection, Product } from '../commerce/types';
 import { routes } from '../routes';
 
-/** The paths of the sitemap: the fixed pages, then one page per category and per product. */
+/**
+ * The paths of the sitemap: the fixed pages, the combos page when the catalog has a combo, then one
+ * page per category and per product.
+ */
 export function sitemapPaths(
   collections: readonly Pick<Collection, 'handle'>[],
-  products: readonly Pick<Product, 'handle'>[],
+  products: readonly Pick<Product, 'handle' | 'isCombo'>[],
 ): string[] {
   return [
     routes.home(),
     routes.shop(),
-    routes.combos(),
+    ...(hasCombos(products) ? [routes.combos()] : []),
     ...collections.map((collection) => routes.category(collection.handle)),
     ...products.map((product) => routes.product(product.handle)),
     routes.about(),

@@ -64,7 +64,7 @@ const makeFooter = (): Settings<'footer'> => ({
 
 describe('navLinks', () => {
   it('builds the main links from the header labels and the routes, in header order', () => {
-    expect(navLinks(makeHeader())).toEqual([
+    expect(navLinks(makeHeader(), true)).toEqual([
       { label: 'Inicio', href: '/' },
       { label: 'Tienda', href: '/tienda/' },
       { label: 'Combos', href: '/tienda/combos/' },
@@ -73,8 +73,17 @@ describe('navLinks', () => {
     ]);
   });
 
+  it('leaves the combos link out when the catalog has no combo', () => {
+    expect(navLinks(makeHeader(), false)).toEqual([
+      { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda/' },
+      { label: 'Nosotros', href: '/nosotros/' },
+      { label: 'Contacto', href: '/contacto/' },
+    ]);
+  });
+
   it('takes each label from the settings, not from a literal', () => {
-    expect(navLinks(makeHeader({ home: 'Home' }))[0]).toEqual({
+    expect(navLinks(makeHeader({ home: 'Home' }), true)[0]).toEqual({
       label: 'Home',
       href: '/',
     });
@@ -164,7 +173,7 @@ describe('storeMapEmbedUrl', () => {
 
 describe('header and footer links', () => {
   const addresses = () =>
-    [...navLinks(makeHeader()), ...footerHelpLinks(makeFooter())].map(
+    [...navLinks(makeHeader(), true), ...footerHelpLinks(makeFooter())].map(
       (link) => link.href,
     );
 

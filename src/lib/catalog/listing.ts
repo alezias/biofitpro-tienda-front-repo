@@ -79,6 +79,16 @@ export function comboProducts<T extends { readonly isCombo?: boolean }>(
   return products.filter((product) => product.isCombo === true);
 }
 
+/**
+ * True when the catalog has a combo. Without one the store has no combos page, no menu link and no
+ * combos chip, so none of them is built or drawn.
+ */
+export function hasCombos<T extends { readonly isCombo?: boolean }>(
+  products: readonly T[],
+): boolean {
+  return comboProducts(products).length > 0;
+}
+
 /** What a listing needs to know about each item to pick it by its product handle. */
 export interface HandleItem {
   /** The handle of the product. */

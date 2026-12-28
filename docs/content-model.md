@@ -189,7 +189,7 @@ Each item names its kind in `type`: `hero`, `categories`, `featured`, `howToOrde
 `combos`, `faq`, `offers` or `social`, and has the fields of that kind below (`hero.eyebrow` is
 the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eyebrow`, `title`
 and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
-banner headline are emphasized. A `combos` section with no combo in the catalog is not shown.
+banner headline are emphasized. A `combos` section with no combo in the catalog is not shown. The same goes for the combos page: with no combo in the catalog the store has no combos page, no Combos link in the menu, no Combos chip and no sitemap entry for it (`src/lib/catalog/listing.ts`, `hasCombos`). A link in the copy to `/tienda/combos/` is still accepted by the build check, so in that store it leads to the 404 page.
 
 The footer's help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The footer's payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
@@ -223,7 +223,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `categories.eyebrow` | text | Small line above the title. | Antetítulo |
 | `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `categories.link` | link | Link beside the title. | Enlace de la sección |
-| `categories.handles` | list of category (4 to 12) | One category tile. Four to twelve tiles, in order: four to a row, two on the phone. | Categorías mostradas |
+| `categories.handles` | list of category (2 to 12) | Two to twelve category tiles, in order. Two or three fill one row on a computer; with more, four to a row. On the phone, two to a row, and an odd last one takes the full row. | Categorías mostradas |
 | `featured` | group | Featured products: one to eight, in the order of the list. | Destacados |
 | `featured.eyebrow` | text | Small line above the title. | Antetítulo |
 | `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -309,7 +309,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
 | `categoriesLabel` | text | Accessible name of the row of category chips, e.g. "Categorías". | Accesible: categorías |
 | `allLabel` | text | Chip that shows every product, e.g. "Todos". | Filtro "todos" |
-| `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". | Combos |
+| `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". Shown only when the catalog has a combo. | Combos |
 | `freeShippingBadge` | text | Badge in the page header. `{threshold}` becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}". | Envío gratis |
 | `sortLabel` | text | Label of the sort menu, e.g. "Ordenar". | Etiqueta de orden |
 | `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden |
@@ -542,7 +542,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
+| `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. The Combos link shows only when the catalog has a combo. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
 | `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
 | `skipLabel` | text | Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus. | Enlace: saltar al contenido |
 | `aria.logo` | text | Screen-reader name of the logo link. Placeholder: `{store}`. | Accesible: logo |

@@ -5,6 +5,7 @@ import CategoryChips from '../../components/shop/CategoryChips.astro';
 import CategoryHeader from '../../components/shop/CategoryHeader.astro';
 import ProductListing from '../../components/shop/ProductListing.astro';
 import SearchBox from '../../components/site/SearchBox.astro';
+import { hasCombos } from '../../lib/catalog/listing';
 import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
@@ -36,6 +37,7 @@ const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge
         labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
         active={{ kind: 'all' }}
         count={products.length}
+        withCombos={hasCombos(products)}
       />
     </div>
   </section>

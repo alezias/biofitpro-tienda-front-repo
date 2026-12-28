@@ -153,7 +153,7 @@ const lists: Array<
   [string, SectionName, (sections: Sections) => unknown[], number, number]
 > = [
   ['chips', 'hero', (sections) => sections.hero.chips, 1, 3],
-  ['handles', 'categories', (sections) => sections.categories.handles, 4, 12],
+  ['handles', 'categories', (sections) => sections.categories.handles, 2, 12],
   ['steps', 'howToOrder', (sections) => sections.howToOrder.steps, 3, 5],
   ['items', 'goals', (sections) => sections.goals.items, 1, 4],
   ['items', 'faq', (sections) => sections.faq.items, 1, 12],
