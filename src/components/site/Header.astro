@@ -12,6 +12,7 @@ import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { currentNavHref, routes } from '../../lib/routes';
 import { navLinks } from '../../lib/site/links';
+import { DARK_LOGO } from '../../lib/site/logo';
 import Button from '../ui/Button.astro';
 import Icon from '../icons/Icon.astro';
 import SearchPanel from './SearchPanel.astro';
@@ -40,7 +41,14 @@ const currentHref = currentNavHref(
 >
   <div class="page-container flex h-16 items-center gap-3 nav:h-[76px] min-[901px]:gap-6 min-[1024px]:gap-8">
     <a href={routes.home()} aria-label={logoLabel} data-press="dim" class="shrink-0 nav:mr-auto">
-      <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="h-[42px] w-auto nav:h-[52px]" data-logo />
+      {DARK_LOGO ? (
+        <>
+          <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="h-[42px] w-auto nav:h-[52px] [.dark_&]:hidden" data-logo />
+          <Image src={DARK_LOGO} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="hidden h-[42px] w-auto nav:h-[52px] [.dark_&]:inline" data-logo-dark />
+        </>
+      ) : (
+        <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} loading="eager" class="h-[42px] w-auto nav:h-[52px]" data-logo />
+      )}
     </a>
 
     <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-body font-semibold nav:flex min-[901px]:gap-7">

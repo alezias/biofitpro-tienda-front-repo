@@ -76,7 +76,7 @@ A second site built from the same code: Madrugal, an invented coffee store at `m
 | --- | --- |
 | `src/content/`, `src/assets/` | Replaces the store's folder whole; both are required |
 | `public/` | Puts each file over the store's (the icons; the fonts and `_headers` are shared) |
-| `src/data/settings/sku.json`, `src/styles/theme.css`, `src/lib/seo/brand.ts` | Puts each over the store's |
+| `src/data/settings/sku.json`, `src/styles/theme.css` | Puts each over the store's |
 | `wrangler.jsonc` | The demo Worker's settings |
 
 Anything else there, a component or a page among it, stops the build: code belongs in `src/`.

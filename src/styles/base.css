@@ -10,6 +10,11 @@
     );
 }
 
+/* A store's dark-mode logo picture (data-logo-dark) carries its own colours, so it is drawn as it is. */
+.dark img[data-logo-dark] {
+  filter: none;
+}
+
 html {
   scroll-behavior: smooth;
 }

@@ -32,6 +32,7 @@ import { localBusinessJsonLd } from '../lib/seo/local-business';
 import { isPreviewBuild } from '../lib/seo/preview';
 import { serializeJsonLd } from '../lib/seo/product-jsonld';
 import { pageTitle } from '../lib/seo/title';
+import { themeFontFile } from '../lib/theme-fonts';
 
 interface Props {
   /** The page's title, already filled with its copy. Omitted: the store's default title. */
@@ -93,6 +94,7 @@ const cartCopyData = JSON.stringify({ ...CART_TEXT_DEFAULTS, ...valuesOf(cart) }
 // Written only when the build has ANALYTICS=on and a service has an ID: without it the page carries no trace of the layer.
 const analyticsConfig = analyticsConfigFor(await getAnalytics(), analyticsSwitch());
 const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
+const bodyFont = themeFontFile('Manrope', '400 800');
 ---
 
 <!doctype html>
@@ -128,8 +130,8 @@ const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImageUrl} />
     {shareImageAlt && <meta name="twitter:image:alt" content={shareImageAlt} />}
-    {/* Manrope is self-hosted in public/fonts/ (declared in theme.css) and preloaded, so the body text does not wait for it. Fraunces is not preloaded here: on the home page a preload delayed LCP, so the stand-in serif is sized to Fraunces instead (theme.css). A page whose title is set in Fraunces preloads that face through its head slot. */}
-    <link rel="preload" href="/fonts/Manrope-Latin-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Manrope is self-hosted in public/fonts/ (declared in theme.css, which names its file) and preloaded, so the body text does not wait for it. Fraunces is not preloaded here: on the home page a preload delayed LCP, so the stand-in serif is sized to Fraunces instead (theme.css). A page whose title is set in Fraunces preloads that face through its head slot. */}
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     {/* Restores the stored theme before the first paint; see src/lib/ui/theme.ts. */}
     <script is:inline set:html={THEME_RESTORE_SCRIPT} />
     <slot name="head" />
