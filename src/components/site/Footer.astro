@@ -22,10 +22,13 @@ const store = await getStore();
 const whatsapp = await getWhatsApp();
 const phoneField = whatsAppPhoneField(await getSettings('whatsapp'));
 // The questions the home page shows: a footer link opens one of them only when it is on the page.
+// A question without an anchor has no link to open, so it is not in the set.
 const home = await getPage('home');
 const questionAnchors = new Set(
   home.sections.flatMap((section) =>
-    section.type === 'faq' && !section.hidden ? section.items.map((item) => item.anchor) : [],
+    section.type === 'faq' && !section.hidden
+      ? section.items.flatMap((item) => (item.anchor ? [item.anchor] : []))
+      : [],
   ),
 );
 const helpLinks = footerHelpLinks(footer, questionAnchors);

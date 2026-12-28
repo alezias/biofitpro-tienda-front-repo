@@ -21,9 +21,14 @@ interface SectionIssue {
 /** An anchor: the lowercase letters, digits and hyphens of a name in a link (/#name). */
 const ANCHOR_FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** The anchor of one question of a faq section, if the item has one (a string). */
+/** A question's anchor may be empty: the CMS saves an emptied field as "", and that question has no link. */
+const QUESTION_ANCHOR_FORMAT = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
+
+/** The anchor of one question of a faq section, if the item has one (a string; "" counts as none). */
 function questionAnchor(item: object): string | undefined {
-  return 'anchor' in item && typeof item.anchor === 'string'
+  return 'anchor' in item &&
+    typeof item.anchor === 'string' &&
+    item.anchor !== ''
     ? item.anchor
     : undefined;
 }
@@ -539,13 +544,17 @@ export function homeSchema(
                   anchor: t(
                     z
                       .string()
-                      .regex(ANCHOR_FORMAT, message('anchorFormat', language)),
+                      .regex(
+                        QUESTION_ANCHOR_FORMAT,
+                        message('anchorFormat', language),
+                      )
+                      .optional(),
                     {
                       es: [
                         'Ancla',
-                        'Nombre de la pregunta en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. El pie de página abre la pregunta de pagos y la de envíos por su ancla ("faq-pagos", "faq-envios").',
+                        'Nombre de la pregunta en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. Puede quedar vacía: la pregunta se muestra igual, sin enlace. El pie de página necesita "faq-pagos" en la pregunta de pagos y "faq-envios" en la de envíos.',
                       ],
-                      en: 'Name of the question in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer opens the payment and shipping questions by their anchors ("faq-pagos", "faq-envios").',
+                      en: 'Name of the question in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. It can stay empty: the question shows without a link. The footer needs "faq-pagos" on the payment question and "faq-envios" on the shipping question.',
                     },
                   ),
                   question: text({
