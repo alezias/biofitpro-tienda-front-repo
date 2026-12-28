@@ -48,7 +48,6 @@ const FILES: readonly string[] = [
   'wrangler.jsonc',
   'src/data/settings/sku.json',
   'src/styles/theme.css',
-  'src/lib/seo/brand.ts',
 ];
 
 /** The Worker's own settings stay in demo/; they are not part of the site. */
