@@ -147,4 +147,5 @@ Run `site:deps` again after every `npm ci` in the CMS repository (`npm ci` remov
 - [docs/theming.md](docs/theming.md): colors, fonts, logo, rebrand
 - [docs/development.md](docs/development.md): rules, checks, worktrees
 - [docs/decisions.md](docs/decisions.md): why things are as they are
+- [docs/store-and-core.md](docs/store-and-core.md): what belongs to a store, and what is core
 - [AGENTS.md](AGENTS.md): for coding agents
