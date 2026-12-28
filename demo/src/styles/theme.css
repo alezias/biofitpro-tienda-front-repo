@@ -307,6 +307,13 @@
 
 /* Tokens with no Tailwind utility of their own, the same in both themes. */
 :root {
+  /* The font files loaded before the first paint: the body face on every page, the heading face on the product page. Each is the file of an @font-face above. */
+  --preload-font-body: "/fonts/Manrope-Latin-Variable.woff2";
+  --preload-font-heading: "/fonts/Fraunces-SemiBold.woff2";
+
+  /* The icon tile of the store's icons and the install colour (src/lib/seo/brand.ts). Not the button colour: a store's tile may differ from its primary. */
+  --color-icon-tile: #1f2e45;
+
   /* Headings: their slant, and the slant of the highlighted word, whose color the component picks from the tokens. */
   --heading-style: italic;
   --heading-emphasis-style: normal;
@@ -337,10 +344,4 @@
   --duration-turn: 200ms;
   --duration-shade: 200ms;
   --duration-slide: 300ms;
-}
-
-/* The store has one logo file, drawn in navy. In the dark theme this turns the navy light and keeps the
-   sun warm; the selector is one step stronger than the logo's dimming in base.css. */
-:root.dark img[data-logo] {
-  filter: invert(1) hue-rotate(180deg);
 }

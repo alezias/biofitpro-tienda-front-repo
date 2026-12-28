@@ -465,7 +465,7 @@ Each business fact is written once. Edit the file in this table, and the site, t
 | The map (without a location) | `store.yaml` `mapEmbedUrl` (with the address and city) | The map on the contact page, when `location` is empty |
 | The store name | `site.yaml` `name` | Every text that writes `{store}`, the logo text, the web manifest |
 | The city in copy | `store.yaml` `city` | Every text that writes `{city}`: the site description, the share image text, the contact description and map text, the web manifest description |
-| The web manifest | `site.yaml` `name` and `store.yaml` `city`, `countryCode` (no file of its own) | `/site.webmanifest`, which the browser reads for the install prompt. It is built with the site from those fields; the icons and colours are in code (`src/lib/seo/manifest.ts`, `src/lib/seo/brand.ts`) |
+| The web manifest | `site.yaml` `name` and `store.yaml` `city`, `countryCode` (no file of its own) | `/site.webmanifest`, which the browser reads for the install prompt. It is built with the site from those fields; the icons are in `public/`, and the colours are read from `src/styles/theme.css` (`src/lib/seo/manifest.ts`, `src/lib/seo/brand.ts`) |
 
 The delivery promises ("Mismo día en Quito") are written as copy, not as the address: they are a delivery policy.
 

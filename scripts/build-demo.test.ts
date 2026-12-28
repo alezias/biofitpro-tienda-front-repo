@@ -66,7 +66,7 @@ describe('isAllowedDemoFile', () => {
     'src/assets/site/Logo.PNG',
     'src/data/settings/sku.json',
     'src/styles/theme.css',
-    'src/lib/seo/brand.ts',
+    'src/assets/site/logo-dark.png',
     'public/favicon.ico',
   ])('takes %s', (path) => {
     expect(isAllowedDemoFile(path)).toBe(true);
@@ -74,6 +74,7 @@ describe('isAllowedDemoFile', () => {
 
   it.each([
     'src/components/Header.astro',
+    'src/lib/seo/brand.ts',
     'src/pages/index.astro',
     'src/content/Header.astro',
     'src/assets/script.ts',
