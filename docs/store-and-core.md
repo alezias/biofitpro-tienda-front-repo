@@ -73,7 +73,7 @@ Not names, but fixed for one country: `src/lib/locale.ts` (region `EC`), `src/li
 
 ## Tests that expect BioFitPro's catalog or icons
 
-Method: the unit tests (`npx vitest run`) ran on a copy outside the repository, first with the repository's own files (170 files, 4,083 tests pass), then with `demo/`'s `src/content`, `src/assets`, `src/data/settings/sku.json`, `src/styles/theme.css` and icons put over it, as `build-demo` does. The browser tests were not run.
+Method: the unit tests (`npx vitest run`) ran on a copy outside the repository, first with the repository's own files (170 files, 4,083 tests pass), then with `demo/`'s `src/content`, `src/assets`, `src/data/settings/sku.json`, `src/styles/theme.css` and icons put over it, as `build-demo` does. The browser tests are listed below.
 
 | Test | Expects | Madrugal |
 | --- | --- | --- |
@@ -85,6 +85,20 @@ Method: the unit tests (`npx vitest run`) ran on a copy outside the repository, 
 | `src/lib/site/logo.test.ts` | no dark logo for BioFitPro | Madrugal has `logo-dark.png` |
 
 Result: 24 tests fail in five files, and one file does not start. The other 164 files pass.
+
+The browser tests (`test/e2e/`), run the same way with Madrugal's content on 2026-12-28: 103 pass and 13 fail, each because of the content (no brands, no offers or categories section, 18 products, a search for "proteina").
+
+| Browser test | Failures | Why |
+| --- | --- | --- |
+| `test/e2e/faq-links.spec.ts` | 1 | content |
+| `test/e2e/press.spec.ts` | 1 | the offers form |
+| `test/e2e/search.spec.ts` | 3 | the search |
+| `test/e2e/shop.spec.ts` | 1 | content |
+| `test/e2e/tienda-back.spec.ts` | 2 | content |
+| `test/e2e/no-javascript.spec.ts` | 1 | brands |
+| `test/e2e/phone-back.spec.ts` | 2 | the search |
+| `test/e2e/phone-brands.spec.ts` | 1 | brands |
+| `test/e2e/phone-first-screen.spec.ts` | 1 | a category tile |
 
 ## Names that must not change
 
