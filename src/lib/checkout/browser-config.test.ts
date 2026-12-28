@@ -119,6 +119,15 @@ describe('parseWhatsAppSettings', () => {
     );
   });
 
+  it('takes a null threshold as no free shipping, and refuses text', () => {
+    const text = (freeShippingThreshold: unknown) =>
+      JSON.stringify({ ...whatsappBrowser(), freeShippingThreshold });
+    expect(parseWhatsAppSettings(text(null)).freeShippingThreshold).toBeNull();
+    expect(() => parseWhatsAppSettings(text('30'))).toThrow(
+      /^data-whatsapp: "freeShippingThreshold" must be a number$/,
+    );
+  });
+
   it('requires the order reference template, which may be empty', () => {
     const { orderRefTemplate: _gone, ...without } = whatsappBrowser();
     expect(() => parseWhatsAppSettings(JSON.stringify(without))).toThrow(

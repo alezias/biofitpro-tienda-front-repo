@@ -153,9 +153,9 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Carrito vacío (envío gratis)',
-          'Línea bajo el título del carrito vacío. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis.',
+          'Línea bajo el título del carrito vacío. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis. No se muestra si la tienda no tiene envío gratis ("Envío gratis desde" vacío).',
         ],
-        en: 'Line under the heading of an empty cart. Placeholder: {threshold}.',
+        en: 'Line under the heading of an empty cart. Placeholder: {threshold}. Not shown when the store has no free shipping ("Free shipping threshold" empty).',
       },
       STORE_TOKENS,
     ),
@@ -227,7 +227,7 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
         'Envío: pendiente',
         'Valor de la fila del envío cuando el subtotal no llega al mínimo.',
       ],
-      en: 'Shipping value below the threshold.',
+      en: 'Shipping value below the threshold, and always when the store has no free shipping.',
     }),
     totalLabel: text({
       es: ['Total', 'Texto de la fila del total.'],

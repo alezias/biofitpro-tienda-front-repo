@@ -318,8 +318,36 @@ describe('whatsappForBrowser', () => {
     expect(whatsapp.header).toBe('Hola:');
   });
 
+  it('carries a null threshold when the store has no free shipping, and keeps 0', () => {
+    const { freeShippingThreshold: _gone, ...without } = makeStore();
+    expect(
+      whatsappForBrowser(makeResolved(), without).freeShippingThreshold,
+    ).toBeNull();
+    expect(
+      whatsappForBrowser(makeResolved(), {
+        ...without,
+        freeShippingThreshold: 0,
+      }).freeShippingThreshold,
+    ).toBe(0);
+  });
+
   it('survives a JSON round trip, as the data attribute needs', () => {
     const browser = whatsappForBrowser(makeResolved(), makeStore());
     expect(JSON.parse(JSON.stringify(browser))).toEqual(browser);
+  });
+});
+
+describe('a text that names a value the store has not set', () => {
+  it('stops getSettings, naming the file and the field', async () => {
+    const { cardSurchargePct: _gone, ...store } = makeStore();
+    getEntry.mockImplementation(async (_collection: string, id: string) => ({
+      data:
+        id === 'store'
+          ? store
+          : { kind: 'announcement', text: 'Tarjeta {surcharge}%' },
+    }));
+    await expect(getSettings('announcement')).rejects.toThrow(
+      'src/content/settings/announcement.yaml: the field "text" uses {surcharge}, but "cardSurchargePct" is not set in src/content/settings/store.yaml.',
+    );
   });
 });

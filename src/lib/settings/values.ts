@@ -22,8 +22,12 @@ export function storeValues(
   return {
     store: site.name,
     city: store.city,
-    threshold: thresholdText(store.freeShippingThreshold),
-    surcharge: String(store.cardSurchargePct),
+    ...(store.freeShippingThreshold !== undefined && {
+      threshold: thresholdText(store.freeShippingThreshold),
+    }),
+    ...(store.cardSurchargePct !== undefined && {
+      surcharge: String(store.cardSurchargePct),
+    }),
   };
 }
 
@@ -37,5 +41,5 @@ export function fillStore(
   values: StoreValues,
   extra: Readonly<Record<string, string | number>> = {},
 ): string {
-  return fill(text, { ...extra, ...values });
+  return fill(text, { ...extra, ...values } as Record<string, string | number>);
 }

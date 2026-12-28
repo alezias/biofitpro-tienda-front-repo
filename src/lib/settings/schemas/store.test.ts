@@ -40,6 +40,8 @@ describe('storeSchema', () => {
       'linktree',
       'mapEmbedUrl',
       'healthDisclaimer',
+      'freeShippingThreshold',
+      'cardSurchargePct',
     ];
     const accepted = Object.keys(data).filter((key) => {
       if (optional.includes(key)) return false;
@@ -374,5 +376,46 @@ describe('storeSchema', () => {
       description:
         'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map link change together.',
     });
+  });
+});
+
+describe('storeSchema without free shipping or a card surcharge', () => {
+  const fields = ['freeShippingThreshold', 'cardSurchargePct'] as const;
+
+  it.each(fields)(
+    'reads a missing, empty or empty-group %s as not set',
+    (key) => {
+      const { [key]: _gone, ...without } = makeStore();
+      for (const data of [
+        without,
+        { ...without, [key]: '' },
+        { ...without, [key]: {} },
+      ]) {
+        const result = storeSchema().safeParse(data);
+        expect(result.success).toBe(true);
+        expect(result.data?.[key]).toBeUndefined();
+      }
+    },
+  );
+
+  it.each(fields)('keeps a %s of 0, which is a value', (key) => {
+    expect(storeSchema().parse({ ...makeStore(), [key]: 0 })[key]).toBe(0);
+  });
+
+  it.each(fields)('refuses a %s below 0, as text, null or a list', (key) => {
+    for (const bad of [-1, '30', null, []]) {
+      expect(
+        storeSchema().safeParse({ ...makeStore(), [key]: bad }).success,
+      ).toBe(false);
+    }
+  });
+
+  it.each(fields)('says in both languages what an empty %s changes', (key) => {
+    expect(storeSchema().shape[key].meta()?.description).toContain(
+      'Vacío: la tienda no',
+    );
+    expect(storeSchema('en').shape[key].meta()?.description).toContain(
+      'Empty: the store',
+    );
   });
 });

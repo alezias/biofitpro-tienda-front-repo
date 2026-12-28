@@ -132,6 +132,10 @@ export const messages = {
     es: 'npm run sku:next -- <CÓDIGO> muestra el siguiente SKU libre.',
     en: 'npm run sku:next -- <CODE> prints the next free SKU.',
   },
+  unsetStoreValue: {
+    es: '{file}: el campo "{field}" usa {token}, pero "{setting}" no tiene valor en {storeFile}. Quita {token} del texto o escribe el valor.',
+    en: '{file}: the field "{field}" uses {token}, but "{setting}" is not set in {storeFile}. Remove {token} from the text or set the value.',
+  },
   orWord: {
     es: 'o',
     en: 'or',

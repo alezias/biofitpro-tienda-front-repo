@@ -41,7 +41,7 @@ export interface CartTotals {
 
 export function cartTotals(
   lines: readonly CartLine[],
-  threshold: number,
+  threshold: number | undefined,
 ): CartTotals {
   const subtotal = cartSubtotal(lines);
   return {

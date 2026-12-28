@@ -285,6 +285,32 @@ describe('cartCheckoutUrl', () => {
   });
 });
 
+describe('cartCheckoutUrl with no free shipping or a threshold of 0', () => {
+  const message = (freeShippingThreshold: number | null) => {
+    const url = cartCheckoutUrl(oneWhey(500), {
+      ...settings,
+      freeShippingThreshold,
+    });
+    return decodeURIComponent(url.split('?text=')[1] as string);
+  };
+
+  it('says nothing of free shipping when the store has none', () => {
+    expect(message(null)).toBe(
+      [
+        '¡Hola BioFitPro! Quiero hacer este pedido:',
+        '- 1 × Whey Protein (Chocolate) — $500.00 · BFP-PRO-001-CHOC',
+        'Envío: se confirma por WhatsApp',
+        'Total: $500.00',
+        '¡Gracias!',
+      ].join('\n'),
+    );
+  });
+
+  it('writes the free note for a threshold of 0', () => {
+    expect(message(0)).toContain('Envío: gratis (compra desde $0.00)');
+  });
+});
+
 describe('whatsappCheckoutUrl', () => {
   it('uses the digits of the phone and URL-encodes the message', () => {
     const url = whatsappCheckoutUrl(lines, settings);

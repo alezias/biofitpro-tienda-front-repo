@@ -14,6 +14,12 @@ describe('freeShippingBadge', () => {
       freeShippingBadge(0, 'Envío gratis desde {threshold}'),
     ).toBeUndefined();
   });
+
+  it('shows nothing when the threshold is unset', () => {
+    expect(
+      freeShippingBadge(undefined, 'Envío gratis desde {threshold}'),
+    ).toBeUndefined();
+  });
 });
 
 describe('thresholdText', () => {
@@ -29,6 +35,17 @@ describe('thresholdText', () => {
 });
 
 describe('shippingStatus', () => {
+  it.each([0, 40])(
+    'is never free for %s when the store has no free shipping',
+    (subtotal) => {
+      expect(shippingStatus(subtotal, undefined)).toEqual({
+        free: false,
+        remaining: 0,
+        progress: 0,
+      });
+    },
+  );
+
   it.each([
     [29.99, 30, { free: false, remaining: 0.01, progress: 29.99 / 30 }],
     [30, 30, { free: true, remaining: 0, progress: 1 }],

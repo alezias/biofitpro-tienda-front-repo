@@ -23,6 +23,24 @@ export function emptyOr<S extends z.ZodType<string>>(check: S) {
     .overwrite((value) => parse(value).data ?? value);
 }
 
+/** What a cleared form field leaves behind: "" or a group with nothing in it. Anything else is returned as it is. */
+function cleared(value: unknown): unknown {
+  const emptyGroup =
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 0;
+  return value === '' || emptyGroup ? undefined : value;
+}
+
+/**
+ * A number that may be left unset: a missing key, "" or an empty group. 0 is a value, not "unset". A
+ * preprocess, not a union with "", so the CMS keeps a plain number field.
+ */
+export function optionalNumber(check: z.ZodNumber) {
+  return z.preprocess(cleared, check.optional());
+}
+
 /** The helpers every group uses, labelled in one language. */
 export function fieldKit(language: Language) {
   const t = labeler(language);

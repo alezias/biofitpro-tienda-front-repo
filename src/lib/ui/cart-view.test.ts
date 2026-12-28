@@ -199,6 +199,22 @@ describe('cart drawer view', () => {
     expect(byId(document, 'cart-lines').innerHTML).toBe('');
   });
 
+  it('never shows the free-shipping bar when the store has no free shipping', () => {
+    addLine(line('a', 500));
+    renderCart(document, cartLines.get(), { ...view, threshold: undefined });
+    expect(isHidden('cart-shipping')).toBe(true);
+    expect(text('cart-shipping-text')).toBe('');
+    expect(text('cart-shipping-value')).toBe(copy.shippingPendingValue);
+    expect(text('cart-total')).toBe('$500.00');
+  });
+
+  it('shows the bar as done for a threshold of 0', () => {
+    addLine(line('a', 1));
+    renderCart(document, cartLines.get(), { ...view, threshold: 0 });
+    expect(isHidden('cart-shipping')).toBe(false);
+    expect(text('cart-shipping-text')).toBe(copy.freeShippingDone);
+  });
+
   it('switches to the empty state when the last line goes, and back when a line is added', () => {
     addLine(line('a', 19));
     show();
