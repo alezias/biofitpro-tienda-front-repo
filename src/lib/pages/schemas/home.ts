@@ -780,8 +780,11 @@ export function homeSchema(
         ),
       }),
     {
-      es: ['Redes', 'Redes sociales: Instagram y TikTok.'],
-      en: 'Social networks: Instagram and TikTok.',
+      es: [
+        'Redes',
+        'Redes sociales: Instagram y TikTok. Cada red sale de su cuenta en los ajustes de la tienda; sin ninguna cuenta, la sección no se muestra.',
+      ],
+      en: 'Social networks: Instagram and TikTok. Each one comes from its account in the store settings; with no account, the section is not shown.',
     },
   );
 

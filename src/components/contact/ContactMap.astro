@@ -21,27 +21,37 @@ interface Props {
 const { copy } = Astro.props;
 const store = await getStore();
 const values = await getStoreValues();
+// The map needs a location or a map link in the settings; without either, the section is not shown.
+const mapSrc = storeMapEmbedUrl(store.location, store.mapEmbedUrl);
+// The button needs a location or an address to route to.
+const directions = storeMapUrl(store.address, store.city, store.location);
 ---
 
-<section id={CONTACT_MAP_ANCHOR} class="page-container scroll-mt-24 pb-6">
-  <div data-grow class="flex flex-col items-start gap-4">
-    <div class="relative h-[300px] w-full sm:h-[360px] overflow-hidden rounded-card border border-line bg-surface-tint">
-      <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
-        <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
-          <Icon name="map-pin" size={22} />
-        </span>
-        <p class="rounded-pill bg-surface-raised px-4 py-2 text-label leading-5 font-semibold text-ink">{fillStore(copy.fallback, values)}</p>
+{
+  mapSrc && (
+    <section id={CONTACT_MAP_ANCHOR} class="page-container scroll-mt-24 pb-6">
+      <div data-grow class="flex flex-col items-start gap-4">
+        <div class="relative h-[300px] w-full sm:h-[360px] overflow-hidden rounded-card border border-line bg-surface-tint">
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 text-center">
+            <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
+              <Icon name="map-pin" size={22} />
+            </span>
+            <p class="rounded-pill bg-surface-raised px-4 py-2 text-label leading-5 font-semibold text-ink">{fillStore(copy.fallback, values)}</p>
+          </div>
+          <iframe
+            class="absolute inset-0 h-full w-full border-0"
+            src={mapSrc}
+            title={copy.title}
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        </div>
+        {directions && (
+          <Button variant="secondary" icon="map-pin" external href={directions}>
+            {copy.directions}
+          </Button>
+        )}
       </div>
-      <iframe
-        class="absolute inset-0 h-full w-full border-0"
-        src={storeMapEmbedUrl(store.location, store.mapEmbedUrl)}
-        title={copy.title}
-        loading="lazy"
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
-    </div>
-    <Button variant="secondary" icon="map-pin" external href={storeMapUrl(store.address, store.city, store.location)}>
-      {copy.directions}
-    </Button>
-  </div>
-</section>
+    </section>
+  )
+}

@@ -226,7 +226,15 @@ describe('settingsSchema, one branch per group', () => {
       (key) => settingsSchema().safeParse(without(data, key)).success,
     );
     const optional: Partial<Record<SettingsKind, string[]>> = {
-      store: ['healthDisclaimer'],
+      store: [
+        'address',
+        'hours',
+        'tiktok',
+        'instagram',
+        'linktree',
+        'healthDisclaimer',
+        'mapEmbedUrl',
+      ],
       whatsapp: ['phone'],
       announcement: ['phoneText'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],

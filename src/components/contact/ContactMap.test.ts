@@ -22,8 +22,9 @@ const STORE = {
 };
 
 /** The store the mocked settings return: a test sets a location on it for the map tests that need one. */
-let mockStore: typeof STORE & { location?: { lat: number; lng: number } } =
-  STORE;
+let mockStore: Partial<typeof STORE> & {
+  location?: { lat?: number; lng?: number };
+} = STORE;
 
 const FOOTER = {
   kind: 'footer',
@@ -189,7 +190,7 @@ describe('the directions button', () => {
     const html = await render(ContactMap, { copy: MAP_COPY });
     const link = openingTag(html, /^<a /);
     expect(link).toContain(
-      `href="${storeMapUrl(STORE.address, STORE.city).replaceAll('&', '&amp;')}"`,
+      `href="${(storeMapUrl(STORE.address, STORE.city) ?? '').replaceAll('&', '&amp;')}"`,
     );
     expect(link).toContain('target="_blank"');
     expect(link).toContain('rel="noopener noreferrer"');
@@ -272,5 +273,27 @@ describe('the new-tab hint', () => {
     expect(openingTag(cards, /aria-label="Teléfono: /)).not.toContain(
       'abre pestaña',
     );
+  });
+});
+
+describe('a store with no map', () => {
+  afterEach(() => {
+    mockStore = STORE;
+  });
+
+  it('shows no map section, frame or button when neither a location nor a map link is set', async () => {
+    mockStore = { ...STORE, mapEmbedUrl: undefined };
+    const html = await render(ContactMap, { copy: MAP_COPY });
+    expect(html).not.toContain('<section');
+    expect(html).not.toContain('<iframe');
+    expect(html).not.toContain('Cómo llegar');
+  });
+
+  it('shows the map from its link, with no directions button when there is no address', async () => {
+    mockStore = { ...STORE, address: undefined };
+    const html = await render(ContactMap, { copy: MAP_COPY });
+    expect(html).toContain('<iframe ');
+    expect(html).toContain('Mapa de ubicación');
+    expect(html).not.toContain('Cómo llegar');
   });
 });
