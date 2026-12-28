@@ -11,12 +11,18 @@ type Amounts = Pick<
   'freeShippingThreshold' | 'cardSurchargePct'
 >;
 
-const STORE_FILE = 'src/content/settings/store.yaml';
-
-/** The placeholders that need a value of the store settings, and the field that holds it. */
+/** The placeholders that need a value of the store settings, and the form label of the field that holds it. */
 const NEEDED = [
-  { token: '{threshold}', field: 'freeShippingThreshold' },
-  { token: '{surcharge}', field: 'cardSurchargePct' },
+  {
+    token: '{threshold}',
+    field: 'freeShippingThreshold',
+    label: 'Envío gratis desde',
+  },
+  {
+    token: '{surcharge}',
+    field: 'cardSurchargePct',
+    label: 'Recargo con tarjeta (%)',
+  },
 ] as const;
 
 /**
@@ -39,34 +45,37 @@ function texts(value: unknown, path: string): [string, string][] {
   );
 }
 
-/** One message for each text of the file that names a value the store has not set. */
-export function unsetValueProblems(
+/**
+ * One message for the file, or nothing: all its texts that name an unset value, in Spanish and then in
+ * English. Short on purpose, since the CMS cuts a long message and the reader that throws does not know
+ * the editor's language.
+ */
+export function unsetValueProblem(
   file: string,
   data: unknown,
   store: Amounts,
-): string[] {
-  return texts(data, '').flatMap(([field, text]) =>
-    DRAWN_ONLY_WHEN_SET.has(`${file} ${field}`)
-      ? []
-      : NEEDED.filter(
-          (needed) =>
-            store[needed.field] === undefined && text.includes(needed.token),
-        ).map((needed) => {
-          const values = {
-            file,
-            field,
-            token: needed.token,
-            setting: needed.field,
-            storeFile: STORE_FILE,
-          };
-          // Both languages: the reader that throws does not know the editor's.
-          return `${message('unsetStoreValue', 'es', values)} / ${message('unsetStoreValue', 'en', values)}`;
-        }),
+): string | undefined {
+  const open = texts(data, '').filter(
+    ([field]) => !DRAWN_ONLY_WHEN_SET.has(`${file} ${field}`),
   );
+  const unset = NEEDED.flatMap(({ token, field, label }) => {
+    const fields = open
+      .filter(([, text]) => text.includes(token))
+      .map(([path]) => `"${path}"`)
+      .join(', ');
+    return store[field] === undefined && fields
+      ? [{ token, setting: label, fields }]
+      : [];
+  });
+  if (unset.length === 0) return undefined;
+  const name = file.replace('src/content/', '').replace('.yaml', '');
+  const inLanguage = (language: 'es' | 'en') =>
+    `${name}: ${unset.map((values) => message('unsetStoreValue', language, values)).join(' ')}`;
+  return `${inLanguage('es')} / ${inLanguage('en')}`;
 }
 
 /**
- * Throws with every problem of the file. `readStore` gives the store settings, and is called only for a
+ * Throws with the problem of the file. `readStore` gives the store settings, and is called only for a
  * file that names one of their values; a store file it cannot give is reported by its own reader.
  */
 export async function assertStoreValuesSet(
@@ -80,6 +89,6 @@ export async function assertStoreValuesSet(
   if (!named) return;
   const store = await readStore();
   if (!store) return;
-  const problems = unsetValueProblems(file, data, store);
-  if (problems.length > 0) throw new Error(problems.join('\n'));
+  const problem = unsetValueProblem(file, data, store);
+  if (problem) throw new Error(problem);
 }

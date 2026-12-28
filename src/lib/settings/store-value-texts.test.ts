@@ -1,40 +1,45 @@
 import { describe, expect, it, vi } from 'vitest';
-import { assertStoreValuesSet, unsetValueProblems } from './store-value-texts';
+import { assertStoreValuesSet, unsetValueProblem } from './store-value-texts';
 
 const FILE = 'src/content/pages/home.yaml';
+const ANSWER = 'sections.0.items.0.answer';
 
 const data = () => ({
   sections: [{ items: [{ answer: 'Desde {threshold}, {surcharge}% más' }] }],
+  chip: 'Desde {threshold}',
   title: 'Sin valores',
 });
 
-const problem = (token: string, setting: string) =>
-  `${FILE}: el campo "sections.0.items.0.answer" usa ${token}, pero "${setting}" no tiene valor en src/content/settings/store.yaml. Quita ${token} del texto o escribe el valor. / ${FILE}: the field "sections.0.items.0.answer" uses ${token}, but "${setting}" is not set in src/content/settings/store.yaml. Remove ${token} from the text or set the value.`;
+const es = (token: string, fields: string, setting: string) =>
+  `se usa ${token} en ${fields}, pero "${setting}" está vacío. Quita ${token} o escribe el valor.`;
+const en = (token: string, fields: string, setting: string) =>
+  `${token} is used in ${fields}, but "${setting}" is empty. Remove ${token} or enter the value.`;
 
-describe('unsetValueProblems', () => {
+type Values = readonly [token: string, fields: string, setting: string];
+
+const THRESHOLD: Values = [
+  '{threshold}',
+  `"${ANSWER}", "chip"`,
+  'Envío gratis desde',
+];
+const SURCHARGE: Values = [
+  '{surcharge}',
+  `"${ANSWER}"`,
+  'Recargo con tarjeta (%)',
+];
+
+const problem = (...values: Values[]) =>
+  `pages/home: ${values.map((value) => es(...value)).join(' ')} / pages/home: ${values.map((value) => en(...value)).join(' ')}`;
+
+describe('unsetValueProblem', () => {
   it.each([
-    ['both set', { freeShippingThreshold: 30, cardSurchargePct: 6 }, []],
-    ['both 0', { freeShippingThreshold: 0, cardSurchargePct: 0 }, []],
-    [
-      'no free shipping',
-      { cardSurchargePct: 6 },
-      [problem('{threshold}', 'freeShippingThreshold')],
-    ],
-    [
-      'no surcharge',
-      { freeShippingThreshold: 30 },
-      [problem('{surcharge}', 'cardSurchargePct')],
-    ],
-    [
-      'neither',
-      {},
-      [
-        problem('{threshold}', 'freeShippingThreshold'),
-        problem('{surcharge}', 'cardSurchargePct'),
-      ],
-    ],
+    ['both set', { freeShippingThreshold: 30, cardSurchargePct: 6 }, undefined],
+    ['both 0', { freeShippingThreshold: 0, cardSurchargePct: 0 }, undefined],
+    ['no free shipping', { cardSurchargePct: 6 }, problem(THRESHOLD)],
+    ['no surcharge', { freeShippingThreshold: 30 }, problem(SURCHARGE)],
+    ['neither', {}, problem(THRESHOLD, SURCHARGE)],
   ])('with %s', (_, store, expected) => {
-    expect(unsetValueProblems(FILE, data(), store)).toEqual(expected);
+    expect(unsetValueProblem(FILE, data(), store)).toBe(expected);
   });
 
   it.each([
@@ -43,11 +48,11 @@ describe('unsetValueProblems', () => {
     ['src/content/settings/cart.yaml', 'emptyLine2'],
     ['src/content/settings/whatsapp.yaml', 'shippingFreeNote'],
   ])('lets %s keep naming it in %s, which is then not drawn', (file, field) => {
-    expect(unsetValueProblems(file, { [field]: '{threshold}' }, {})).toEqual(
-      [],
-    );
-    expect(unsetValueProblems(file, { other: '{threshold}' }, {})).toHaveLength(
-      1,
+    expect(
+      unsetValueProblem(file, { [field]: '{threshold}' }, {}),
+    ).toBeUndefined();
+    expect(unsetValueProblem(file, { other: '{threshold}' }, {})).toContain(
+      '"other"',
     );
   });
 });
@@ -62,7 +67,7 @@ describe('assertStoreValuesSet', () => {
     );
     expect(readStore).not.toHaveBeenCalled();
     await expect(assertStoreValuesSet(FILE, data(), readStore)).rejects.toThrow(
-      `${problem('{threshold}', 'freeShippingThreshold')}\n${problem('{surcharge}', 'cardSurchargePct')}`,
+      problem(THRESHOLD, SURCHARGE),
     );
   });
 

@@ -116,16 +116,16 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     freeShippingThreshold: t(optionalNumber(z.number().nonnegative()), {
       es: [
         'Envío gratis desde',
-        'Subtotal en dólares desde el cual el envío es gratis; 0 = siempre gratis. Vacío: la tienda no ofrece envío gratis, y desaparecen las insignias de envío gratis (productos, tienda y tarjetas), la barra de envío gratis y la línea de envío gratis del carrito vacío, y la línea de envío gratis del mensaje de WhatsApp. Los demás textos que escriban {threshold} detienen la publicación hasta que los cambies.',
+        'Subtotal en dólares desde el cual el envío es gratis; 0 = siempre gratis. Vacío: la tienda no ofrece envío gratis, y desaparecen las insignias de envío gratis (productos, tienda y tarjetas), la barra de envío gratis y la línea de envío gratis del carrito vacío, y la línea de envío gratis del mensaje de WhatsApp. Los demás textos que escriban {threshold} impiden guardar o publicar: cambia primero esos textos y después vacía el monto.',
       ],
-      en: 'Subtotal in dollars from which shipping is free; 0 = always free. Empty: the store has no free shipping, and the free-shipping badges (product, shop and cards), the free-shipping bar and the empty-cart free-shipping line, and the free-shipping line of the WhatsApp message are gone. Any other text that writes {threshold} stops publishing until you change it.',
+      en: 'Subtotal in dollars from which shipping is free; 0 = always free. Empty: the store has no free shipping, and the free-shipping badges (product, shop and cards), the free-shipping bar and the empty-cart free-shipping line, and the free-shipping line of the WhatsApp message are gone. Any other text that writes {threshold} stops saving or publishing: change those texts first, then empty the amount.',
     }),
     cardSurchargePct: t(optionalNumber(z.number().nonnegative()), {
       es: [
         'Recargo con tarjeta (%)',
-        'Recargo por pagar con tarjeta, en porcentaje: 0 o más. Vacío: la tienda no cobra recargo; el sitio no calcula nada con este número, solo lo escribe donde un texto pone {surcharge}, y esos textos detienen la publicación hasta que los cambies.',
+        'Recargo por pagar con tarjeta, en porcentaje: 0 o más. Vacío: la tienda no cobra recargo; el sitio no calcula nada con este número, solo lo escribe donde un texto pone {surcharge}, y esos textos impiden guardar o publicar: cambia primero esos textos y después vacía el monto.',
       ],
-      en: 'Card surcharge in percent, 0 or more. Empty: the store charges no surcharge; the site computes nothing with this number, it only writes it where a text puts {surcharge}, and those texts stop publishing until you change them.',
+      en: 'Card surcharge in percent, 0 or more. Empty: the store charges no surcharge; the site computes nothing with this number, it only writes it where a text puts {surcharge}, and those texts stop saving or publishing: change those texts first, then empty the amount.',
     }),
     healthDisclaimer: t(string().optional(), {
       es: [

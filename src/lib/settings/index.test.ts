@@ -347,7 +347,7 @@ describe('a text that names a value the store has not set', () => {
           : { kind: 'announcement', text: 'Tarjeta {surcharge}%' },
     }));
     await expect(getSettings('announcement')).rejects.toThrow(
-      'src/content/settings/announcement.yaml: the field "text" uses {surcharge}, but "cardSurchargePct" is not set in src/content/settings/store.yaml.',
+      'settings/announcement: {surcharge} is used in "text", but "Recargo con tarjeta (%)" is empty.',
     );
   });
 });
