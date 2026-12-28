@@ -1,8 +1,9 @@
 ---
 /**
  * The chips above a listing: "Todos", "Combos" and one chip per category, in catalog order. Each
- * chip is a link. The active chip shows the count of its list; the others show none. Without
- * `shopChips` only the category chips show, and no chip is marked (the 404 page uses that).
+ * chip is a link. The active chip shows the count of its list; the others show none. The "Combos"
+ * chip shows only with `withCombos` (the catalog has a combo). Without `shopChips` only the category
+ * chips show, and no chip is marked (the 404 page uses that).
  *
  * On a phone the chips are one row that scrolls sideways. The inline script after it moves that row, not the
  * page, so the active chip is in view from the first paint.
@@ -24,9 +25,11 @@ interface Props {
   count?: number;
   /** Whether the "Todos" and "Combos" chips come before the categories. Default: yes. */
   shopChips?: boolean;
+  /** Whether the catalog has combos, so the "Combos" chip shows. Default: yes. */
+  withCombos?: boolean;
 }
 
-const { categories, labels, active, count, shopChips = true } = Astro.props;
+const { categories, labels, active, count, shopChips = true, withCombos = true } = Astro.props;
 
 const isActive = (chip: ActiveChip): boolean => {
   if (active === undefined || chip.kind !== active.kind) return false;
@@ -39,7 +42,9 @@ const ROW_CHIP = 'sm:h-9 hover:bg-primary-tint-strong hover:text-primary-hover';
 const shopItems: { label: string; href: string; state: ActiveChip }[] = shopChips
   ? [
       { label: labels.all, href: routes.shop(), state: { kind: 'all' } },
-      { label: labels.combos, href: routes.combos(), state: { kind: 'combos' } },
+      ...(withCombos
+        ? [{ label: labels.combos, href: routes.combos(), state: { kind: 'combos' as const } }]
+        : []),
     ]
   : [];
 

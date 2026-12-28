@@ -3,6 +3,7 @@ import {
   comboProducts,
   firstCategories,
   handlesFromDetail,
+  hasCombos,
   isSortMode,
   itemsByHandles,
   LISTING_PAGE_SIZE,
@@ -163,6 +164,19 @@ describe('comboProducts', () => {
 
   it('returns no products when none is a combo', () => {
     expect(comboProducts([{ isCombo: false }])).toEqual([]);
+  });
+});
+
+describe('hasCombos', () => {
+  it('is true when one product is a combo, whatever the others are', () => {
+    expect(hasCombos([{ isCombo: false }, { isCombo: true }])).toBe(true);
+  });
+
+  it('is false when no product is a combo, or the catalog is empty', () => {
+    expect(hasCombos([{ isCombo: false }, { handle: 'sin-marca' }])).toBe(
+      false,
+    );
+    expect(hasCombos([])).toBe(false);
   });
 });
 

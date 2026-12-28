@@ -22,7 +22,7 @@ describe('sitemap.xml endpoint', () => {
   it('answers 200 with XML that lists each page of the catalog once, from the site address', async () => {
     listCollections.mockResolvedValue([{ handle: 'fibras' }]);
     listProducts.mockResolvedValue([
-      { handle: 'fibra-6-en-1' },
+      { handle: 'fibra-6-en-1', isCombo: true },
       { handle: 'biotina' },
     ]);
     const res = await GET(contextFor(new URL('https://tienda.example')));
@@ -58,7 +58,6 @@ describe('sitemap.xml endpoint', () => {
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         '  <url><loc>https://tienda.example/</loc></url>',
         '  <url><loc>https://tienda.example/tienda/</loc></url>',
-        '  <url><loc>https://tienda.example/tienda/combos/</loc></url>',
         '  <url><loc>https://tienda.example/nosotros/</loc></url>',
         '  <url><loc>https://tienda.example/contacto/</loc></url>',
         '</urlset>',

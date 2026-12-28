@@ -5,7 +5,7 @@ import CategoryChips from '../../components/shop/CategoryChips.astro';
 import CategoryHeader from '../../components/shop/CategoryHeader.astro';
 import ProductListing from '../../components/shop/ProductListing.astro';
 import SearchBox from '../../components/site/SearchBox.astro';
-import { comboProducts } from '../../lib/catalog/listing';
+import { comboProducts, hasCombos } from '../../lib/catalog/listing';
 import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
@@ -23,7 +23,9 @@ export async function getStaticPaths() {
       `Category handles collide with the combos page /tienda/${COMBOS_SEGMENT}/: ${collisions.join(', ')}`,
     );
   }
-  return [...handles, COMBOS_SEGMENT].map((categoria) => ({ params: { categoria } }));
+  // The combos page is built only when the catalog has a combo; without one it would be an empty list.
+  const comboPaths = hasCombos(await commerce.listProducts()) ? [COMBOS_SEGMENT] : [];
+  return [...handles, ...comboPaths].map((categoria) => ({ params: { categoria } }));
 }
 
 // Read by handle at render time (not via getStaticPaths props) so a CMS preview
@@ -37,6 +39,7 @@ const products = combos
   ? comboProducts(await commerce.listProducts())
   : await commerce.listProducts({ collection: collection.handle });
 const categories = (await commerce.listCollections()).filter((c) => c.handle !== 'frontpage');
+const withCombos = hasCombos(await commerce.listProducts());
 const store = await getStore();
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 const active = combos
@@ -69,6 +72,7 @@ const active = combos
         labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
         active={active}
         count={products.length}
+        withCombos={withCombos}
       />
     </div>
   </section>

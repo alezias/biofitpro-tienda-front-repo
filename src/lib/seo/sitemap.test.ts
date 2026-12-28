@@ -9,7 +9,7 @@ describe('sitemapPaths', () => {
     expect(
       sitemapPaths(
         [{ handle: 'fibras' }],
-        [{ handle: 'fibra-6-en-1' }, { handle: 'biotina' }],
+        [{ handle: 'fibra-6-en-1', isCombo: true }, { handle: 'biotina' }],
       ),
     ).toStrictEqual([
       '/',
@@ -17,6 +17,22 @@ describe('sitemapPaths', () => {
       '/tienda/combos/',
       '/tienda/fibras/',
       '/producto/fibra-6-en-1/',
+      '/producto/biotina/',
+      '/nosotros/',
+      '/contacto/',
+    ]);
+  });
+
+  it('leaves the combos page out when the catalog has no combo', () => {
+    expect(
+      sitemapPaths(
+        [{ handle: 'fibras' }],
+        [{ handle: 'biotina', isCombo: false }],
+      ),
+    ).toStrictEqual([
+      '/',
+      '/tienda/',
+      '/tienda/fibras/',
       '/producto/biotina/',
       '/nosotros/',
       '/contacto/',
@@ -32,7 +48,7 @@ describe('sitemapPaths', () => {
 
   it('encodes each handle as one path segment', () => {
     expect(
-      sitemapPaths([{ handle: 'a b' }], [{ handle: 'x/y' }]),
+      sitemapPaths([{ handle: 'a b' }], [{ handle: 'x/y', isCombo: true }]),
     ).toStrictEqual([
       '/',
       '/tienda/',
@@ -48,7 +64,6 @@ describe('sitemapPaths', () => {
     expect(sitemapPaths([], [])).toStrictEqual([
       '/',
       '/tienda/',
-      '/tienda/combos/',
       '/nosotros/',
       '/contacto/',
     ]);
