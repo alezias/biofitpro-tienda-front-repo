@@ -33,7 +33,7 @@ const COPY = {
   ],
 };
 
-async function render(copy = COPY): Promise<string> {
+async function render(copy: object = COPY): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(Faq, { props: { copy } });
 }
@@ -55,6 +55,16 @@ describe('Faq', () => {
     const html = await render();
     expect(html).toContain(
       '<details id="faq-envios" class="faq-details group scroll-mt-24"',
+    );
+  });
+
+  it('draws a question without an anchor without an id', async () => {
+    const html = await render({
+      ...COPY,
+      items: [{ question: '¿Envían?', answer: 'Sí.' }],
+    });
+    expect(html.match(/<details[^>]*>/)?.[0]).toBe(
+      '<details class="faq-details group scroll-mt-24" open>',
     );
   });
 });
