@@ -21,14 +21,9 @@ interface SectionIssue {
 /** An anchor: the lowercase letters, digits and hyphens of a name in a link (/#name). */
 const ANCHOR_FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** A question's anchor may be empty: the CMS saves an emptied field as "", and that question has no link. */
-const QUESTION_ANCHOR_FORMAT = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
-
-/** The anchor of one question of a faq section, if the item has one (a string; "" counts as none). */
+/** The anchor of one question of a faq section, if the item has one (a string). */
 function questionAnchor(item: object): string | undefined {
-  return 'anchor' in item &&
-    typeof item.anchor === 'string' &&
-    item.anchor !== ''
+  return 'anchor' in item && typeof item.anchor === 'string'
     ? item.anchor
     : undefined;
 }
@@ -544,10 +539,7 @@ export function homeSchema(
                   anchor: t(
                     z
                       .string()
-                      .regex(
-                        QUESTION_ANCHOR_FORMAT,
-                        message('anchorFormat', language),
-                      )
+                      .regex(ANCHOR_FORMAT, message('anchorFormat', language))
                       .optional(),
                     {
                       es: [

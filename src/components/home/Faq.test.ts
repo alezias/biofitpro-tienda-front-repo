@@ -58,13 +58,10 @@ describe('Faq', () => {
     );
   });
 
-  it.each([
-    ['missing', {}],
-    ['empty', { anchor: '' }],
-  ])('draws a question whose anchor is %s without an id', async (_, anchor) => {
+  it('draws a question without an anchor without an id', async () => {
     const html = await render({
       ...COPY,
-      items: [{ question: '¿Envían?', answer: 'Sí.', ...anchor }],
+      items: [{ question: '¿Envían?', answer: 'Sí.' }],
     });
     expect(html.match(/<details[^>]*>/)?.[0]).toBe(
       '<details class="faq-details group scroll-mt-24" open>',

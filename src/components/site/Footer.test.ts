@@ -120,20 +120,14 @@ describe('the footer help links', () => {
     expect(html).toContain('href="/#preguntas"');
   });
 
-  it.each([
-    ['empty', ''],
-    ['missing', undefined],
-  ])(
-    'sends the payment link to the questions when its question has a %s anchor',
-    async (_, anchor) => {
-      state.questions = [{ anchor }, { anchor: 'faq-envios' }];
-      const html = await render();
-      expect(html).not.toContain('href="/#faq-pagos"');
-      expect(html).toContain('href="/#faq-envios"');
-      // The Preguntas link and the payment link both go to the questions section.
-      expect(html.split('href="/#preguntas"')).toHaveLength(3);
-    },
-  );
+  it('sends the payment link to the questions when its question has no anchor', async () => {
+    state.questions = [{}, { anchor: 'faq-envios' }];
+    const html = await render();
+    expect(html).not.toContain('href="/#faq-pagos"');
+    expect(html).toContain('href="/#faq-envios"');
+    // The Preguntas link and the payment link both go to the questions section.
+    expect(html.split('href="/#preguntas"')).toHaveLength(3);
+  });
 });
 
 describe('the footer health notice', () => {
