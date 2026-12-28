@@ -14,6 +14,7 @@ describe('messages', () => {
       'amountNegative',
       'anchorFormat',
       'anchorUsed',
+      'bothOrNeither',
       'countryFormat',
       'heroNeedsPackshots',
       'httpsUrlFormat',

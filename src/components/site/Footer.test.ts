@@ -3,9 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Footer from './Footer.astro';
 
 const state = vi.hoisted(() => ({
-  hours: 'Martes a sábado, 10:00 a 18:30',
+  hours: 'Martes a sábado, 10:00 a 18:30' as string | undefined,
   faqHidden: false,
   healthDisclaimer: 'Aviso' as string | undefined,
+  address: 'Calle Uno y Calle Dos' as string | undefined,
+  mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1' as string | undefined,
+  tiktok: { handle: '@tt', url: 'https://www.tiktok.com/@tt' } as
+    | { handle: string; url: string }
+    | undefined,
+  instagram: { handle: '@ig', url: 'https://www.instagram.com/ig/' } as
+    | { handle: string; url: string }
+    | undefined,
   questions: [{ anchor: 'faq-pagos' }, { anchor: 'faq-envios' }] as {
     anchor?: string;
   }[],
@@ -32,11 +40,12 @@ vi.mock('../../lib/pages', () => ({
 vi.mock('../../lib/settings', () => ({
   getStore: async () => ({
     city: 'Quito, Ecuador',
-    address: 'Calle Uno y Calle Dos',
+    address: state.address,
     hours: state.hours,
     healthDisclaimer: state.healthDisclaimer,
-    tiktok: { handle: '@tt', url: 'https://www.tiktok.com/@tt' },
-    instagram: { handle: '@ig', url: 'https://www.instagram.com/ig/' },
+    mapEmbedUrl: state.mapEmbedUrl,
+    tiktok: state.tiktok,
+    instagram: state.instagram,
   }),
   getWhatsApp: async () => ({
     phone: '593999999999',
@@ -76,6 +85,10 @@ beforeEach(() => {
   state.hours = 'Martes a sábado, 10:00 a 18:30';
   state.faqHidden = false;
   state.healthDisclaimer = 'Aviso';
+  state.address = 'Calle Uno y Calle Dos';
+  state.mapEmbedUrl = 'https://www.google.com/maps/embed?pb=1';
+  state.tiktok = { handle: '@tt', url: 'https://www.tiktok.com/@tt' };
+  state.instagram = { handle: '@ig', url: 'https://www.instagram.com/ig/' };
   state.questions = [{ anchor: 'faq-pagos' }, { anchor: 'faq-envios' }];
 });
 
@@ -103,6 +116,45 @@ describe('the footer contact column', () => {
     const at = (text: string) => html.indexOf(text);
     expect(at('Calle Uno y Calle Dos')).toBeLessThan(at('Lunes a viernes'));
     expect(at('Lunes a viernes')).toBeLessThan(at('Instagram: @ig'));
+  });
+});
+
+describe('the footer contact column without some details', () => {
+  it('leaves out the address, the hours and the social links the store does not have', async () => {
+    state.address = undefined;
+    state.hours = undefined;
+    state.tiktok = undefined;
+    state.instagram = undefined;
+    const html = await render();
+    expect(html).not.toContain('Calle Uno');
+    expect(html).not.toContain('Martes');
+    expect(html).not.toContain('TikTok:');
+    expect(html).not.toContain('Instagram:');
+    expect(html).toContain('<li>Quito, Ecuador</li>');
+    expect(html).toContain('WhatsApp: ');
+  });
+
+  it('treats an empty address, hours and handle as not set', async () => {
+    state.address = '';
+    state.hours = '';
+    state.instagram = { handle: '', url: '' };
+    const html = await render();
+    expect(html).not.toContain('Instagram:');
+    expect(html).not.toMatch(/<li>\s*<\/li>/);
+    expect(html).not.toMatch(/<li>\s*<a[^>]*><\/a>\s*<\/li>/);
+  });
+
+  it('keeps the address plain text when the store has no map to link to', async () => {
+    state.mapEmbedUrl = undefined;
+    const html = await render();
+    expect(html).toContain('<li>Calle Uno y Calle Dos</li>');
+    expect(html).not.toContain('href="/contacto/#mapa"');
+  });
+
+  it('links the address to the map on the contact page when the store has one', async () => {
+    expect(await render()).toContain(
+      '<a href="/contacto/#mapa" data-press="dim"',
+    );
   });
 });
 

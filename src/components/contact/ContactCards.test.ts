@@ -1,7 +1,17 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatPhoneDisplay } from '../../lib/checkout/whatsapp';
 import ContactCards from './ContactCards.astro';
+
+/** The store the mocked settings return: a test takes a detail out of it, or puts a map on it. */
+let mockStore: Record<string, unknown> = {
+  phone: '593999999999',
+  address: 'Calle 1',
+  city: 'Quito',
+  hours: 'Lunes a viernes, 9:00 a 17:00',
+  tiktok: { handle: '@t', url: 'https://www.tiktok.com/@t' },
+  instagram: { handle: '@i', url: 'https://www.instagram.com/i/' },
+};
 
 vi.mock('../../lib/settings', async () => {
   const { fillStore } = await import('../../lib/settings/values');
@@ -14,14 +24,7 @@ vi.mock('../../lib/settings', async () => {
       surcharge: '6',
     }),
     getWhatsApp: async () => ({ phone: '593986424406' }),
-    getStore: async () => ({
-      phone: '593999999999',
-      address: 'Calle 1',
-      city: 'Quito',
-      hours: 'Lunes a viernes, 9:00 a 17:00',
-      tiktok: { handle: '@t', url: 'https://www.tiktok.com/@t' },
-      instagram: { handle: '@i', url: 'https://www.instagram.com/i/' },
-    }),
+    getStore: async () => mockStore,
     getSettings: async () => ({ newTabHint: '(pestaña nueva)' }),
   };
 });
@@ -152,5 +155,97 @@ describe('ContactCards', () => {
         expect(desktop).toContain('flex-col');
       }
     });
+  });
+});
+
+describe('contact cards a store may not have', () => {
+  afterEach(() => {
+    mockStore = {
+      phone: '593999999999',
+      address: 'Calle 1',
+      city: 'Quito',
+      hours: 'Lunes a viernes, 9:00 a 17:00',
+      tiktok: { handle: '@t', url: 'https://www.tiktok.com/@t' },
+      instagram: { handle: '@i', url: 'https://www.instagram.com/i/' },
+    };
+  });
+
+  const render = async () =>
+    (await AstroContainer.create()).renderToString(ContactCards, {
+      props: { copy: COPY },
+    });
+  const cardOf = (html: string, label: string): string => {
+    const item = html
+      .split('<li ')
+      .find((part) => part.includes(`>${label}</p>`));
+    if (!item) throw new Error(`no card with the label ${label}`);
+    return item.slice(0, item.indexOf('>'));
+  };
+
+  it('shows only the WhatsApp and phone cards when the store has no other detail', async () => {
+    mockStore = { phone: '593999999999' };
+    const html = await render();
+    expect(html.match(/<li /g)).toHaveLength(2);
+    for (const label of ['Dirección', 'Horario', 'TikTok', 'Instagram']) {
+      expect(html).not.toContain(`>${label}</p>`);
+    }
+  });
+
+  it('leaves out the card of each detail the store does not have, and keeps the others', async () => {
+    mockStore = { ...mockStore, address: undefined, tiktok: undefined };
+    const html = await render();
+    expect(html).not.toContain('>Dirección</p>');
+    expect(html).not.toContain('>TikTok</p>');
+    expect(html).toContain('>Horario</p>');
+    expect(html).toContain('>Instagram</p>');
+  });
+
+  it('treats an empty address and hours as not set', async () => {
+    mockStore = { ...mockStore, address: '', hours: '' };
+    const html = await render();
+    expect(html).not.toContain('>Dirección</p>');
+    expect(html).not.toContain('>Horario</p>');
+  });
+
+  it('does not link the address without a map on the contact page', async () => {
+    const html = await render();
+    expect(html).not.toContain('href="/contacto/#mapa"');
+    expect(html).toContain('>Calle 1</p>');
+  });
+
+  it('links the address to the map on the contact page when the store has one', async () => {
+    mockStore = {
+      ...mockStore,
+      mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1',
+    };
+    expect(await render()).toContain('href="/contacto/#mapa"');
+  });
+
+  it('lets the phone card stand alone on a phone, with its full corners', async () => {
+    mockStore = { phone: '593999999999' };
+    const phone = cardOf(await render(), 'Teléfono');
+    expect(phone).toContain('max-sm:col-span-2');
+    expect(phone).not.toContain('max-sm:rounded-b-none');
+  });
+
+  it('gives the first and the last row of the shared card their square joints, and the middle one none', async () => {
+    mockStore = {
+      ...mockStore,
+      address: 'Calle 1',
+      hours: 'Lunes a viernes, 9:00 a 17:00',
+    };
+    const html = await render();
+    expect(cardOf(html, 'Teléfono')).toContain('max-sm:rounded-b-none');
+    expect(cardOf(html, 'Horario')).toContain('max-sm:rounded-none');
+    expect(cardOf(html, 'Dirección')).toContain('max-sm:rounded-t-none');
+    mockStore = { ...mockStore, address: undefined };
+    const withHours = await render();
+    expect(cardOf(withHours, 'Horario')).toContain('max-sm:rounded-t-none');
+    expect(cardOf(withHours, 'Horario')).not.toContain('max-sm:rounded-none');
+  });
+
+  it('gives a single chip the full width of the phone row', async () => {
+    mockStore = { ...mockStore, instagram: undefined };
+    expect(cardOf(await render(), 'TikTok')).toContain('max-sm:col-span-2');
   });
 });

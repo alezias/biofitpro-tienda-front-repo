@@ -11,6 +11,8 @@ import {
   heroProduct,
   linkedProducts,
 } from '../home/catalog';
+import type { Settings } from '../settings/schema';
+import { type SocialAccount, socialAccount } from '../site/links';
 import type { Page } from './index';
 
 /** One section of home.yaml, any type. */
@@ -20,7 +22,7 @@ type SectionCopy<T extends SectionType> = Extract<HomeSection, { type: T }>;
 
 type NoData = Record<never, never>;
 
-/** What each section type takes from the catalog. A new section type needs a line here. */
+/** What each section type takes from the catalog or the store. A new section type needs a line here. */
 interface CatalogData {
   hero: { product?: Product; packshots: Product[] };
   categories: { tiles: CategoryTile[] };
@@ -30,7 +32,8 @@ interface CatalogData {
   combos: { products: Product[] };
   faq: NoData;
   offers: NoData;
-  social: NoData;
+  /** The store's accounts: a missing one is not shown. */
+  social: { instagram?: SocialAccount; tiktok?: SocialAccount };
 }
 
 /** A section ready to render: its type, its copy and its catalog data. These are the props of its component. */
@@ -52,6 +55,7 @@ export type Catalog = Pick<CommerceProvider, 'getProduct' | 'getCollection'> & {
 async function withCatalog(
   section: HomeSection,
   catalog: Catalog,
+  store: SocialStore,
 ): Promise<ShownSection> {
   switch (section.type) {
     case 'hero':
@@ -92,24 +96,43 @@ async function withCatalog(
     case 'offers':
       return { type: 'offers', copy: section };
     case 'social':
-      return { type: 'social', copy: section };
+      return {
+        type: 'social',
+        copy: section,
+        instagram: socialAccount(store.instagram),
+        tiktok: socialAccount(store.tiktok),
+      };
   }
 }
 
-/** A combos section with no combo in the catalog has nothing to show. */
+/** A section with nothing to show is left out: a combos section with no combo, a social one with no account. */
 function hasContent(section: ShownSection): boolean {
-  return section.type !== 'combos' || section.products.length > 0;
+  switch (section.type) {
+    case 'combos':
+      return section.products.length > 0;
+    case 'social':
+      return Boolean(section.instagram || section.tiktok);
+    default:
+      return true;
+  }
 }
 
-/** The sections to render, in list order: hidden ones left out, each with its catalog data. */
+/** The store's social accounts, as the settings hold them. */
+export type SocialStore = Pick<Settings<'store'>, 'instagram' | 'tiktok'>;
+
+/**
+ * The sections to render, in list order: hidden ones left out, each with its catalog data. The store's
+ * accounts give the social section its cards; without any, that section is left out too.
+ */
 export async function shownSections(
   sections: readonly HomeSection[],
   catalog: Catalog,
+  store: SocialStore,
 ): Promise<ShownSection[]> {
   const shown = await Promise.all(
     sections
       .filter((section) => !section.hidden)
-      .map((section) => withCatalog(section, catalog)),
+      .map((section) => withCatalog(section, catalog, store)),
   );
   return shown.filter(hasContent);
 }

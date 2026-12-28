@@ -6,10 +6,11 @@ import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
 import { assertCatalogLinks } from '../lib/pages/catalog-links';
 import { shownSections } from '../lib/pages/sections';
-import { fillStore, getStoreValues } from '../lib/settings';
+import { fillStore, getStore, getStoreValues } from '../lib/settings';
 
 const home = await getPage('home');
 const values = await getStoreValues();
+const store = await getStore();
 const products = await commerce.listProducts();
 const collections = await commerce.listCollections();
 assertCatalogLinks(
@@ -17,11 +18,15 @@ assertCatalogLinks(
   { categories: collections.map((c) => c.handle), products: products.map((p) => p.handle) },
   'src/content/pages/home.yaml',
 );
-const sections = await shownSections(home.sections, {
-  products,
-  getProduct: commerce.getProduct,
-  getCollection: commerce.getCollection,
-});
+const sections = await shownSections(
+  home.sections,
+  {
+    products,
+    getProduct: commerce.getProduct,
+    getCollection: commerce.getCollection,
+  },
+  store,
+);
 ---
 
 <Layout localBusiness title={fillStore(home.meta.title ?? '', values)} description={fillStore(home.meta.description ?? '', values)}>

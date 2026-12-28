@@ -1,9 +1,9 @@
 ---
 /**
- * The six contact cards: WhatsApp (highlighted), phone, address, hours, TikTok and Instagram.
- * Labels and helper texts come from the page copy; the numbers, handles, address and links come
- * from the settings, so they are edited in one place. The address card links to the map section
- * of the same page.
+ * The contact cards: WhatsApp (highlighted), phone, and the address, hours, TikTok and Instagram when the
+ * store has them. Labels and helper texts come from the page copy; the numbers, handles, address and links
+ * come from the settings, so they are edited in one place. The address card links to the map section of the
+ * same page, and only when the store has a map.
  *
  * From the sm breakpoint every card is a tile of a two-column grid. On a phone the grid is
  * compact: WhatsApp stays the full-width primary card, phone, hours and address are three rows of
@@ -16,6 +16,7 @@ import { cmsMark } from '../../lib/cms-mark';
 import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { whatsAppPhoneField } from '../../lib/settings/whatsapp-phone';
+import { socialAccount, storeMapEmbedUrl } from '../../lib/site/links';
 import { keepTimeRangeTogether } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
 import type { IconName } from '../icons/icon-paths';
@@ -24,8 +25,21 @@ interface Props {
   copy: Page<'contacts'>['cards'];
 }
 
-/** How a card looks on a phone: the primary card, a row of the shared card, or a chip. */
-type PhoneLayout = 'primary' | 'first-row' | 'row' | 'last-row' | 'chip';
+/**
+ * How a card looks on a phone: the primary card, a row of the shared card (the only one, the first, a middle
+ * one or the last), or a chip (alone or beside the other chip).
+ */
+type PhoneLayout =
+  | 'primary'
+  | 'only-row'
+  | 'first-row'
+  | 'row'
+  | 'last-row'
+  | 'chip'
+  | 'only-chip';
+
+/** The rows of the shared card on a phone, in the order they show there. */
+type Row = 'phone' | 'hours' | 'address';
 
 interface ContactCard {
   layout: PhoneLayout;
@@ -49,9 +63,41 @@ const values = await getStoreValues();
 // The WhatsApp card and its link use the resolved order number; the phone card shows the business phone.
 const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
+// The address card links to the map of this page, and only when the store has one.
+const hasMap = storeMapEmbedUrl(store.location, store.mapEmbedUrl) !== undefined;
+const tiktok = socialAccount(store.tiktok);
+const instagram = socialAccount(store.instagram);
+
+// The rows of the shared card on a phone: the phone always, then the hours and the address when the store has them.
+const shownRows: Row[] = [
+  'phone',
+  ...(store.hours ? (['hours'] as const) : []),
+  ...(store.address ? (['address'] as const) : []),
+];
+const rowLayout = (row: Row): PhoneLayout => {
+  const index = shownRows.indexOf(row);
+  if (shownRows.length === 1) return 'only-row';
+  if (index === 0) return 'first-row';
+  return index === shownRows.length - 1 ? 'last-row' : 'row';
+};
+const chipLayout: PhoneLayout = tiktok && instagram ? 'chip' : 'only-chip';
+
+const primaryCard: ContactCard = {
+  layout: 'primary',
+  icon: 'whatsapp',
+  label: copy.whatsapp.label,
+  value: formatPhoneDisplay(phone),
+  mark: whatsAppPhoneField(await getSettings('whatsapp')),
+  helper: copy.whatsapp.helper,
+  // Without digits the card has no link, so it reads as unavailable.
+  href: hasPhone ? whatsappTextUrl(phone, fillStore(copy.whatsapp.prefill, values)) : undefined,
+  external: true,
+  highlight: true,
+  disabled: !hasPhone,
+};
 
 const phoneCard: ContactCard = {
-  layout: 'first-row',
+  layout: rowLayout('phone'),
   icon: 'phone',
   label: copy.phone.label,
   value: formatPhoneDisplay(store.phone),
@@ -60,73 +106,82 @@ const phoneCard: ContactCard = {
   href: `tel:+${whatsappPhone(store.phone)}`,
 };
 
+const addressCard: ContactCard | undefined = store.address
+  ? {
+      layout: rowLayout('address'),
+      icon: 'map-pin',
+      label: copy.address.label,
+      value: store.address,
+      helper: store.city,
+      // The map on this page, not Google Maps: the map section holds the external link.
+      href: hasMap ? routes.contactMap() : undefined,
+    }
+  : undefined;
+
+const hoursCard: ContactCard | undefined = store.hours
+  ? {
+      layout: rowLayout('hours'),
+      icon: 'clock',
+      label: copy.hours.label,
+      value: keepTimeRangeTogether(store.hours),
+      helper: copy.hours.helper,
+    }
+  : undefined;
+
+const tiktokCard: ContactCard | undefined = tiktok
+  ? {
+      layout: chipLayout,
+      icon: 'tiktok',
+      label: copy.tiktok.label,
+      value: tiktok.handle,
+      helper: copy.tiktok.helper,
+      href: tiktok.url,
+      external: true,
+    }
+  : undefined;
+
+const instagramCard: ContactCard | undefined = instagram
+  ? {
+      layout: chipLayout,
+      icon: 'instagram',
+      label: copy.instagram.label,
+      value: instagram.handle,
+      helper: copy.instagram.helper,
+      href: instagram.url,
+      external: true,
+    }
+  : undefined;
+
 const cards: ContactCard[] = [
-  {
-    layout: 'primary',
-    icon: 'whatsapp',
-    label: copy.whatsapp.label,
-    value: formatPhoneDisplay(phone),
-    mark: whatsAppPhoneField(await getSettings('whatsapp')),
-    helper: copy.whatsapp.helper,
-    // Without digits the card has no link, so it reads as unavailable.
-    href: hasPhone ? whatsappTextUrl(phone, fillStore(copy.whatsapp.prefill, values)) : undefined,
-    external: true,
-    highlight: true,
-    disabled: !hasPhone,
-  },
+  primaryCard,
   phoneCard,
-  {
-    layout: 'last-row',
-    icon: 'map-pin',
-    label: copy.address.label,
-    value: store.address,
-    helper: store.city,
-    // The map on this page, not Google Maps: the map section holds the external link.
-    href: routes.contactMap(),
-  },
-  {
-    layout: 'row',
-    icon: 'clock',
-    label: copy.hours.label,
-    value: keepTimeRangeTogether(store.hours),
-    helper: copy.hours.helper,
-  },
-  {
-    layout: 'chip',
-    icon: 'tiktok',
-    label: copy.tiktok.label,
-    value: store.tiktok.handle,
-    helper: copy.tiktok.helper,
-    href: store.tiktok.url,
-    external: true,
-  },
-  {
-    layout: 'chip',
-    icon: 'instagram',
-    label: copy.instagram.label,
-    value: store.instagram.handle,
-    helper: copy.instagram.helper,
-    href: store.instagram.url,
-    external: true,
-  },
-];
+  addressCard,
+  hoursCard,
+  tiktokCard,
+  instagramCard,
+].filter((card): card is ContactCard => card !== undefined);
 
 const isRow = (layout: PhoneLayout) => layout.endsWith('row');
+const isChip = (layout: PhoneLayout) => layout.endsWith('chip');
 // The phone styles of each layout. Each starts from the tile, so the tile styles stay as they are from sm up.
 const PHONE_CARD: Record<PhoneLayout, string> = {
   primary: 'max-sm:order-1 max-sm:col-span-2 max-sm:mb-3 max-sm:flex-row max-sm:items-center max-sm:gap-4',
+  'only-row': 'max-sm:order-2 max-sm:col-span-2',
   'first-row': 'max-sm:order-2 max-sm:col-span-2 max-sm:rounded-b-none',
   row: 'max-sm:order-3 max-sm:col-span-2 max-sm:rounded-none max-sm:border-t-0',
   'last-row': 'max-sm:order-4 max-sm:col-span-2 max-sm:rounded-t-none max-sm:border-t-0',
   chip: 'max-sm:order-5 max-sm:mt-3 max-sm:min-h-12 max-sm:flex-row max-sm:items-center max-sm:justify-center max-sm:gap-2 max-sm:rounded-pill max-sm:p-0',
+  'only-chip': 'max-sm:order-5 max-sm:col-span-2 max-sm:mt-3 max-sm:min-h-12 max-sm:flex-row max-sm:items-center max-sm:justify-center max-sm:gap-2 max-sm:rounded-pill max-sm:p-0',
 };
 const PHONE_ROW = 'max-sm:min-h-14 max-sm:flex-row max-sm:items-center max-sm:gap-3 max-sm:px-4 max-sm:py-2';
 const PHONE_ICON: Record<PhoneLayout, string> = {
   primary: '',
+  'only-row': 'max-sm:size-9',
   'first-row': 'max-sm:size-9',
   row: 'max-sm:size-9',
   'last-row': 'max-sm:size-9',
   chip: 'max-sm:size-6 max-sm:bg-transparent',
+  'only-chip': 'max-sm:size-6 max-sm:bg-transparent',
 };
 ---
 
@@ -161,7 +216,7 @@ const PHONE_ICON: Record<PhoneLayout, string> = {
               class:list={[
                 'mt-5 text-eyebrow font-bold uppercase max-sm:mt-0',
                 card.highlight ? tone : 'text-ink-muted',
-                card.layout === 'chip' ? 'max-sm:hidden' : '',
+                isChip(card.layout) ? 'max-sm:hidden' : '',
               ]}
             >
               {card.label}
@@ -172,7 +227,7 @@ const PHONE_ICON: Record<PhoneLayout, string> = {
                 class:list={[
                   'mt-1 w-fit rounded-sm text-lead font-bold leading-6 underline-offset-4 group-hover:underline focus-visible:shadow-none after:absolute after:inset-0 after:rounded-card max-sm:mt-0',
                   compact ? 'max-sm:text-body max-sm:leading-5' : '',
-                  card.layout === 'chip' ? 'max-sm:after:rounded-pill' : '',
+                  isChip(card.layout) ? 'max-sm:after:rounded-pill' : '',
                   isRow(card.layout) ? 'max-sm:after:rounded-none' : '',
                   tone,
                 ]}

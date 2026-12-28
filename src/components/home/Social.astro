@@ -12,17 +12,16 @@ import { Image } from 'astro:assets';
 import { buildImage } from '../../lib/home/catalog';
 import type { SectionProps } from '../../lib/pages/sections';
 import { snapshotClasses } from '../../lib/home/tiktok';
-import { getStore } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
 
 type Props = SectionProps<'social'>;
 
-const { copy } = Astro.props;
-const store = await getStore();
+// Each account is there only when the store has it (its handle and link); a missing one has no card.
+const { copy, instagram, tiktok } = Astro.props;
 // TikTok's embed takes the handle without its @.
-const tiktokId = store.tiktok.handle.replace(/^@/, '');
+const tiktokId = tiktok?.handle.replace(/^@/, '');
 // The placeholder always shows six tiles: the covers from the copy first, then empty ones. A build that
 // reuses content parsed before the covers existed has no list at all, so a missing list counts as empty.
 const covers = copy.tiktok.covers ?? [];
@@ -38,13 +37,14 @@ const snapshotShown = snapshotClasses({
 });
 ---
 
-<link rel="preconnect" href="https://www.tiktok.com" />
+{tiktok && <link rel="preconnect" href="https://www.tiktok.com" />}
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
   <div data-grow>
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
   </div>
   <div data-grow class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+    {instagram && (
     <article class="flex flex-col gap-5 rounded-card bg-surface-raised p-5 shadow-card md:p-6">
       <header class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-3">
@@ -53,10 +53,10 @@ const snapshotShown = snapshotClasses({
           </span>
           <div class="min-w-0">
             <p class="text-lead font-bold leading-5 text-ink">{copy.instagram.name}</p>
-            <p class="truncate text-note leading-5 text-ink-muted">{store.instagram.handle}</p>
+            <p class="truncate text-note leading-5 text-ink-muted">{instagram.handle}</p>
           </div>
         </div>
-        <Button variant="secondary" size="sm" href={store.instagram.url}>
+        <Button variant="secondary" size="sm" href={instagram.url}>
           {copy.instagram.followLabel}
         </Button>
       </header>
@@ -67,7 +67,7 @@ const snapshotShown = snapshotClasses({
             return (
               <li>
                 <a
-                  href={store.instagram.url}
+                  href={instagram.url}
                   class="group relative block aspect-square md:aspect-auto md:h-full rounded-card"
                 >
                   {/* The link keeps the whole tile, so it takes a click at its edge. The photo presses inside it and clips itself. */}
@@ -100,9 +100,11 @@ const snapshotShown = snapshotClasses({
           })
         }
       </ul>
-      <Button variant="secondary" block href={store.instagram.url}>{copy.instagram.profileLabel}</Button>
+      <Button variant="secondary" block href={instagram.url}>{copy.instagram.profileLabel}</Button>
     </article>
+    )}
 
+    {tiktok && (
     <article class="flex flex-col gap-5 rounded-card bg-surface-raised p-5 shadow-card md:p-6">
       <header class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-3">
@@ -111,10 +113,10 @@ const snapshotShown = snapshotClasses({
           </span>
           <div class="min-w-0">
             <p class="text-lead font-bold leading-5 text-ink">{copy.tiktok.name}</p>
-            <p class="truncate text-note leading-5 text-ink-muted">{store.tiktok.handle}</p>
+            <p class="truncate text-note leading-5 text-ink-muted">{tiktok.handle}</p>
           </div>
         </div>
-        <Button variant="primary" size="sm" href={store.tiktok.url}>{copy.tiktok.followLabel}</Button>
+        <Button variant="primary" size="sm" href={tiktok.url}>{copy.tiktok.followLabel}</Button>
       </header>
       {/* The creator embed's frame is 390, 470 or 496 px tall, depending on the card's width. Each reserved height is the frame plus its 18 px margins, for the widths where that frame applies: the page does not shift when the embed loads, and the space under it stays small. */}
       <noscript>
@@ -127,22 +129,22 @@ const snapshotShown = snapshotClasses({
       <div data-tiktok-card class="group relative max-[360px]:-mx-5 min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
         <blockquote
           class="tiktok-embed"
-          cite={store.tiktok.url}
+          cite={tiktok.url}
           data-unique-id={tiktokId}
           data-embed-type="creator"
           style="max-width: 780px; min-width: 288px;"
         >
           <section>
-            <a target="_blank" rel="noopener" tabindex="-1" class="invisible inline-block py-3 -my-3" href={`${store.tiktok.url}?refer=creator_embed`}>
-              {store.tiktok.handle}
+            <a target="_blank" rel="noopener" tabindex="-1" class="invisible inline-block py-3 -my-3" href={`${tiktok.url}?refer=creator_embed`}>
+              {tiktok.handle}
             </a>
           </section>
         </blockquote>
         {/* Covers the embed until its frame has loaded, then fades out; the placeholder's link takes the place of the embed's own text link for keyboard and screen reader users. It stays white in the dark theme, like the embed. Each screenshot sits in its own layer that only shows in its viewport ranges; the images load lazily, so the hidden one is never downloaded. The narrow screenshot is fitted whole into the card, and the wide one keeps its size from the top left, as the embed's content does when its card is wider or narrower. */}
         <a
           data-tiktok-placeholder
-          href={store.tiktok.url}
-          aria-label={`${copy.tiktok.fallbackLabel} (${store.tiktok.handle})`}
+          href={tiktok.url}
+          aria-label={`${copy.tiktok.fallbackLabel} (${tiktok.handle})`}
           class="absolute inset-x-0 top-[18px] bottom-[18px] overflow-hidden rounded-card bg-white motion-safe:transition-[opacity,visibility] motion-safe:duration-300 group-data-[tiktok-ready]:invisible group-data-[tiktok-ready]:opacity-0"
         >
           {
@@ -176,7 +178,7 @@ const snapshotShown = snapshotClasses({
           <span class:list={['absolute inset-0 flex-col gap-4 bg-surface-raised', snapshotShown.fallback]}>
             <span class="flex items-center gap-3">
               <span class="size-14 shrink-0 rounded-pill bg-plinth"></span>
-              <span class="min-w-0 text-lead font-bold leading-5 text-ink">{store.tiktok.handle}</span>
+              <span class="min-w-0 text-lead font-bold leading-5 text-ink">{tiktok.handle}</span>
             </span>
             <span class="grid flex-1 auto-rows-fr grid-cols-3 gap-1">
               {
@@ -201,8 +203,9 @@ const snapshotShown = snapshotClasses({
           </span>
         </a>
       </div>
-      <Button variant="secondary" block href={store.tiktok.url}>{copy.tiktok.fallbackLabel}</Button>
+      <Button variant="secondary" block href={tiktok.url}>{copy.tiktok.fallbackLabel}</Button>
     </article>
+    )}
   </div>
 </section>
 

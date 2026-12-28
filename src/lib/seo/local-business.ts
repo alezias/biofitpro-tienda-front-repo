@@ -4,6 +4,7 @@
  * writes the text that serializeJsonLd() returns. A field the settings do not have is left out, never guessed.
  */
 import type { Settings } from '../settings/schema';
+import { socialAccount, storeLocation } from '../site/links';
 import type { JsonLdDocument } from './product-jsonld';
 
 interface LocalBusinessJsonLd extends JsonLdDocument {
@@ -71,7 +72,8 @@ const two = (n: number): string => String(n).padStart(2, '0');
  * line is not exactly one day or one day range followed by one time range: free text such as "Lunes a
  * viernes de 9 a 5, sábados con cita" cannot be mapped reliably, so it is not claimed.
  */
-export function openingHoursText(line: string): string | undefined {
+export function openingHoursText(line: string | undefined): string | undefined {
+  if (!line) return undefined;
   const match = HOURS_LINE.exec(line.trim());
   if (!match) return undefined;
   const [, from, to, openH, openM, closeH, closeM] = match;
@@ -120,16 +122,20 @@ export function localBusinessJsonLd(
     if (locality) data.address.addressLocality = locality;
     if (store.countryCode) data.address.addressCountry = store.countryCode;
   }
-  if (store.location) {
+  const point = storeLocation(store.location);
+  if (point) {
     data.geo = {
       '@type': 'GeoCoordinates',
-      latitude: store.location.lat,
-      longitude: store.location.lng,
+      latitude: point.lat,
+      longitude: point.lng,
     };
   }
   const hours = openingHoursText(store.hours);
   if (hours) data.openingHours = hours;
-  const profiles = [store.instagram.url, store.tiktok.url].filter(Boolean);
+  const profiles = [
+    socialAccount(store.instagram),
+    socialAccount(store.tiktok),
+  ].flatMap((account) => (account ? [account.url] : []));
   if (profiles.length > 0) data.sameAs = profiles;
   return data;
 }
