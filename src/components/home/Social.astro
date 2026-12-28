@@ -84,7 +84,8 @@ const snapshotShown = snapshotClasses({
                       />
                     )}
                     {post.video && (
-                      <span aria-hidden="true" class="absolute inset-0 grid place-items-center">
+                      /* Clicks pass through the play mark to the picture under it. */
+                      <span aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">
                         <span class="grid size-10 place-items-center rounded-pill bg-surface-raised/90 text-ink shadow-card">
                           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false">
                             <path d="M8 5.5v13l10.5-6.5z" />

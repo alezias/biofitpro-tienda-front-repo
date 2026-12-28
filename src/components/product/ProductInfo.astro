@@ -152,14 +152,14 @@ const VARIANT_CHIP =
       />
     </div>
     <div data-add-to-cart data-quick-add data-cart-line={addLineJson} class:list={['min-w-0 flex-1 md:min-w-[180px]', compact && 'max-md:flex']}>
-      <Button type="button" size="md" block class:list={['max-md:px-2 md:h-14 md:text-lead md:leading-6', compact && 'group relative max-md:overflow-hidden max-md:border-0 max-md:bg-transparent max-md:hover:bg-transparent max-[359px]:whitespace-normal max-[359px]:text-note max-[359px]:leading-4']} disabled={!selected.available}>
+      <Button type="button" size="md" block {...cmsMark('pages/product#addToCart')} class:list={['max-md:px-2 md:h-14 md:text-lead md:leading-6', compact && 'group relative max-md:overflow-hidden max-md:border-0 max-md:bg-transparent max-md:hover:bg-transparent max-[359px]:whitespace-normal max-[359px]:text-note max-[359px]:leading-4']} disabled={!selected.available}>
         {compact && <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill md:hidden" />}
         {
           compact ? (
             <span data-bar-press class="max-md:absolute max-md:inset-0 max-md:flex max-md:items-center max-md:justify-center max-md:overflow-hidden max-md:rounded-pill max-md:px-2 md:contents">
               <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill bg-primary transition-colors group-hover:bg-primary-hover md:hidden" />
               <span data-bar-add-label class="relative inline-block">{copy.addToCart}</span>
-              <span data-bar-add-count data-template={buyText.addCountToCart} class="relative hidden"></span>
+              <span data-bar-add-count data-template={buyText.addCountToCart} {...cmsMark('pages/product#addCountToCart')} class="relative hidden"></span>
             </span>
           ) : (
             copy.addToCart
@@ -170,7 +170,7 @@ const VARIANT_CHIP =
     <div data-order-whatsapp class:list={[compact ? 'flex w-full' : 'w-full']}>
       {
         compact ? (
-          <Button variant="whatsapp" size="lg" block class="relative max-md:h-12 max-md:overflow-hidden max-md:border-0 max-md:bg-transparent max-md:px-0" href={orderHref}>
+          <Button variant="whatsapp" size="lg" block {...cmsMark('pages/product#orderWhatsapp')} class="relative max-md:h-12 max-md:overflow-hidden max-md:border-0 max-md:bg-transparent max-md:px-0" href={orderHref}>
             <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill md:hidden"></span>
             <span data-bar-press class="max-md:absolute max-md:inset-0 max-md:flex max-md:items-center max-md:justify-center max-md:overflow-hidden max-md:rounded-pill md:contents">
               <span data-bar-fill aria-hidden="true" class="absolute inset-0 rounded-pill bg-whatsapp md:hidden"></span>
@@ -185,7 +185,7 @@ const VARIANT_CHIP =
             </span>
           </Button>
         ) : (
-          <Button variant="whatsapp" size="lg" block class="max-md:h-12" href={orderHref} icon="whatsapp"><Marked mark="pages/product#orderWhatsapp">{copy.orderWhatsapp}</Marked></Button>
+          <Button variant="whatsapp" size="lg" block {...cmsMark('pages/product#orderWhatsapp')} class="max-md:h-12" href={orderHref} icon="whatsapp"><Marked mark="pages/product#orderWhatsapp">{copy.orderWhatsapp}</Marked></Button>
         )
       }
     </div>
