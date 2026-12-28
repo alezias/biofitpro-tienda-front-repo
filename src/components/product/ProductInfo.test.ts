@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { Window } from 'happy-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { orderProductOf, productCartLine } from '../../lib/catalog/variant';
 import { whatsappCheckoutUrl } from '../../lib/checkout/whatsapp';
 import type { Product } from '../../lib/commerce';
@@ -204,6 +204,54 @@ describe('ProductInfo compact press parts', () => {
         press?.querySelector('[data-bar-add-label], [data-bar-glyph]'),
       ).not.toBeNull();
     }
+  });
+});
+
+describe('ProductInfo marks in the CMS preview', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('marks nothing outside the preview', async () => {
+    vi.stubEnv('CMS_PREVIEW', '');
+    const doc = await renderInfo('compact');
+    expect(doc.querySelectorAll('[data-cms]')).toHaveLength(0);
+  });
+
+  it('names the add button and its count, and the compact WhatsApp button with the text it shows', async () => {
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    const doc = await renderInfo('compact');
+    expect(
+      doc.querySelector('[data-add-to-cart] button')?.getAttribute('data-cms'),
+    ).toBe('pages/product#addToCart');
+    expect(
+      doc.querySelector('[data-bar-add-count]')?.getAttribute('data-cms'),
+    ).toBe('pages/product#addCountToCart');
+    expect(
+      doc.querySelector('[data-order-whatsapp] a')?.getAttribute('data-cms'),
+    ).toBe('pages/product#orderWhatsapp');
+    // The inner marks stay on the texts that the bar shows, long and short.
+    expect(
+      doc
+        .querySelector('[data-bar-glyph] [data-cms]')
+        ?.getAttribute('data-cms'),
+    ).toBe('pages/product#orderWhatsapp');
+    expect(
+      doc
+        .querySelector('[data-bar-short] [data-cms]')
+        ?.getAttribute('data-cms'),
+    ).toBe('pages/product#orderNow');
+  });
+
+  it('names the add button and the WhatsApp button of the labeled bar', async () => {
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    const doc = await renderInfo('labeled');
+    expect(
+      doc.querySelector('[data-add-to-cart] button')?.getAttribute('data-cms'),
+    ).toBe('pages/product#addToCart');
+    expect(
+      doc.querySelector('[data-order-whatsapp] a')?.getAttribute('data-cms'),
+    ).toBe('pages/product#orderWhatsapp');
   });
 });
 

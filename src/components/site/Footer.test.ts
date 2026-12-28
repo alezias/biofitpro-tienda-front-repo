@@ -6,6 +6,9 @@ const state = vi.hoisted(() => ({
   hours: 'Martes a sábado, 10:00 a 18:30',
   faqHidden: false,
   healthDisclaimer: 'Aviso' as string | undefined,
+  questions: [{ anchor: 'faq-pagos' }, { anchor: 'faq-envios' }] as {
+    anchor?: string;
+  }[],
 }));
 
 vi.mock('../../lib/commerce', () => ({
@@ -20,7 +23,7 @@ vi.mock('../../lib/pages', () => ({
       {
         type: 'faq',
         hidden: state.faqHidden,
-        items: [{ anchor: 'faq-pagos' }, { anchor: 'faq-envios' }],
+        items: state.questions,
       },
     ],
   }),
@@ -73,6 +76,7 @@ beforeEach(() => {
   state.hours = 'Martes a sábado, 10:00 a 18:30';
   state.faqHidden = false;
   state.healthDisclaimer = 'Aviso';
+  state.questions = [{ anchor: 'faq-pagos' }, { anchor: 'faq-envios' }];
 });
 
 const render = async (): Promise<string> =>
@@ -114,6 +118,15 @@ describe('the footer help links', () => {
     const html = await render();
     expect(html).not.toContain('href="/#faq-pagos"');
     expect(html).toContain('href="/#preguntas"');
+  });
+
+  it('sends the payment link to the questions when its question has no anchor', async () => {
+    state.questions = [{}, { anchor: 'faq-envios' }];
+    const html = await render();
+    expect(html).not.toContain('href="/#faq-pagos"');
+    expect(html).toContain('href="/#faq-envios"');
+    // The Preguntas link and the payment link both go to the questions section.
+    expect(html.split('href="/#preguntas"')).toHaveLength(3);
   });
 });
 

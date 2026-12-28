@@ -263,7 +263,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `faq.askLabel` | text | Button under the questions; it opens WhatsApp. | Botón de WhatsApp |
 | `faq.askMessage` | text | Text of the message that opens in WhatsApp with the question button. Placeholder: `{store}`. | Mensaje de la pregunta |
 | `faq.items` | list of group (1 to 12) | One to twelve questions, in order. The first one is open. | Preguntas |
-| `faq.items[].anchor` | text | Name of the question in a link (`/#name`): lowercase letters, digits and hyphens. A link to it opens the question and scrolls to it. Each anchor is used once on the page. The footer opens the payment question as `faq-pagos` and the shipping cost question as `faq-envios`. | Ancla |
+| `faq.items[].anchor` | text (optional) | Name of the question in a link (`/#name`): lowercase letters, digits and hyphens. A link to it opens the question and scrolls to it. Each anchor is used once on the page. Empty: the question has no link. The footer opens the payment question as `faq-pagos` and the shipping cost question as `faq-envios`. | Ancla |
 | `faq.items[].question` | text | Question. | Pregunta |
 | `faq.items[].answer` | text | The answer, which opens when the question is tapped. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Respuesta |
 | `offers` | group | Offers by WhatsApp: a button that opens the chat with the message ready. | Ofertas por WhatsApp |

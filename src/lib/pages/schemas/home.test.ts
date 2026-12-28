@@ -295,12 +295,35 @@ describe('homeSchema', () => {
     ).toEqual(['sections.0.items.0.anchor', 'sections.1.items.1.anchor']);
   });
 
-  it('refuses a question without an anchor', () => {
+  it('accepts a question without an anchor, and parses it with none', () => {
     const { faq } = sectionsOfEachType();
     const { anchor: _anchor, ...withoutAnchor } = faq.items[0];
-    expect(issuePaths(withSection({ ...faq, items: [withoutAnchor] }))).toEqual(
-      ['sections.0.items.0.anchor'],
-    );
+    const items = [withoutAnchor, faq.items[1], faq.items[2]];
+    expect(issuePaths(withSection({ ...faq, items }))).toEqual([]);
+    const parsed = parseSection('faq', { ...faq, items } as Sections['faq']);
+    expect(parsed.items[0]?.anchor).toBeUndefined();
+  });
+
+  it('accepts several questions without an anchor, without a clash', () => {
+    const { faq } = sectionsOfEachType();
+    const items = [
+      { ...faq.items[0], anchor: undefined },
+      { ...faq.items[1], anchor: undefined },
+      faq.items[2],
+    ];
+    expect(issuePaths(withSection({ ...faq, items }))).toEqual([]);
+  });
+
+  it('still refuses a repeated question anchor when other questions have none', () => {
+    const { faq } = sectionsOfEachType();
+    const items = [
+      { ...faq.items[0], anchor: 'faq-pagos' },
+      { ...faq.items[1], anchor: undefined },
+      { ...faq.items[2], anchor: 'faq-pagos' },
+    ];
+    expect(issuePaths(withSection({ ...faq, items }))).toEqual([
+      'sections.0.items.2.anchor',
+    ]);
   });
 
   it.each([
