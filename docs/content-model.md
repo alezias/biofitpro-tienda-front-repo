@@ -140,7 +140,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
 | `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
 | `order` | number | – | Position in listings, lower first. | Orden |
-| `firstProducts` | list of product (optional, no maximum) | Products that go first in this category, in this order. The rest follow by their `order`, then file name. A product that is not in this category is ignored. Read at render time. The Shopify catalog does not read it. Used by the category page and by the related products of a product in this category; not by Tienda, search or the cart. | Productos primero |
+| `firstProducts` | list of product | optional, no maximum | Products that go first in this category, in this order. The rest follow by their `order`, then file name. A product that is not in this category is ignored. Read at render time. The Shopify catalog does not read it. Used by the category page and by the related products of a product in this category; not by Tienda, search or the cart. | Productos primero |
 | `accent` | choice | default `default` | Color of the category tile on the home page: "default" (the store color) or one of the three accent colors of the theme: "accent-1", "accent-2" or "accent-3". | Color de acento |
 | `icon` | choice | default `leaf` | Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf. | Ícono |
 
