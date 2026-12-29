@@ -113,7 +113,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `variants[].available` | yes/no | default yes | Whether it can be bought. No: shown crossed out. | Disponible |
 | `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
 | `categories` | list of category | default `[]` | Categories the product is listed in (picked from `categories`). | Categorías |
-| `order` | number | – | Position in listings, lower first. Without it: after the ordered ones, by file name. | Orden |
+| `order` | number | – | Position in listings, lower first. Without it: after the ordered ones, by file name. A product picked in its category's `firstProducts` or in `firstCombos` goes before these. | Orden |
 | `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
 | `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
 | `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
@@ -140,6 +140,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
 | `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
 | `order` | number | – | Position in listings, lower first. | Orden |
+| `firstProducts` | list of product (optional, no maximum) | Products that go first in this category, in this order. The rest follow by their `order`, then file name. A product that is not in this category is ignored. Read at render time. The Shopify catalog does not read it. Used by the category page and by the related products of a product in this category; not by Tienda, search or the cart. | Productos primero |
 | `accent` | choice | default `default` | Color of the category tile on the home page: "default" (the store color) or one of the three accent colors of the theme: "accent-1", "accent-2" or "accent-3". | Color de acento |
 | `icon` | choice | default `leaf` | Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf. | Ícono |
 
@@ -251,7 +252,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `goals.items[].image.src` | image | An image file under `src/assets/`. | Imagen |
 | `goals.items[].image.alt` | text | Text that describes the image for screen readers. | Texto alternativo |
 | `goals.items[].link` | link | Link to a category or to the shop. | Enlace del objetivo |
-| `combos` | group | Combos: the products flagged as combos. The section shows at most 3, in catalog order; the rest are only in the shop. | Combos |
+| `combos` | group | Combos: the products flagged as combos. The section shows at most 3, in the order of `firstCombos` (`collection.yaml`) and then catalog order; the rest are only in the shop. | Combos |
 | `combos.eyebrow` | text | Small line above the title. | Antetítulo |
 | `combos.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `combos.lead` | text | Paragraph under the title. | Texto |
@@ -310,6 +311,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `categoriesLabel` | text | Accessible name of the row of category chips, e.g. "Categorías". | Accesible: categorías |
 | `allLabel` | text | Chip that shows every product, e.g. "Todos". | Filtro "todos" |
 | `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". Shown only when the catalog has a combo. | Combos |
+| `firstCombos` | list of product (optional, no maximum) | Combos that go first, in this order, on the Combos page and on the home page (its combos section shows the first 3). The rest follow by their `order`, then file name. A product that is not a combo is ignored. Read at render time. The Shopify catalog does not read it. | Combos primero |
 | `freeShippingBadge` | text | Badge in the page header. `{threshold}` becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}". | Envío gratis |
 | `sortLabel` | text | Label of the sort menu, e.g. "Ordenar". | Etiqueta de orden |
 | `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden |

@@ -36,7 +36,7 @@ export function pageSchemas(
 ) {
   return {
     home: homeSchema(image, language, refs),
-    collection: collectionSchema(language),
+    collection: collectionSchema(language, refs?.product),
     product: productSchema(language),
     about: aboutSchema(image, language),
     contacts: contactsSchema(language),
