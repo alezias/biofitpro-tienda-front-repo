@@ -89,7 +89,7 @@ export function cardMeta(product: Product, words: CountWords): string {
  */
 export function cardBadges(
   product: Product,
-  freeShippingThreshold: number,
+  freeShippingThreshold: number | undefined,
 ): CardBadge[] {
   const badges: CardBadge[] = [];
   if (product.isCombo) badges.push('combo');

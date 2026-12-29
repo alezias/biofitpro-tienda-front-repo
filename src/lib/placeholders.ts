@@ -7,8 +7,10 @@
 export interface StoreValues {
   readonly store: string;
   readonly city: string;
-  readonly threshold: string;
-  readonly surcharge: string;
+  /** Left out when the store has no free shipping. */
+  readonly threshold?: string;
+  /** Left out when the store has no card surcharge. */
+  readonly surcharge?: string;
 }
 
 /**

@@ -47,6 +47,27 @@ describe('storeValues', () => {
   });
 });
 
+describe('storeValues with a value unset or 0', () => {
+  const site = { name: 'Tienda' };
+
+  it.each([
+    ['neither', {}, {}],
+    ['no surcharge', { freeShippingThreshold: 30 }, { threshold: '$30' }],
+    ['no free shipping', { cardSurchargePct: 6 }, { surcharge: '6' }],
+    [
+      'both 0',
+      { freeShippingThreshold: 0, cardSurchargePct: 0 },
+      { threshold: '$0', surcharge: '0' },
+    ],
+  ])('with %s', (_, amounts, expected) => {
+    expect(storeValues(site, { city: 'Quito', ...amounts })).toStrictEqual({
+      store: 'Tienda',
+      city: 'Quito',
+      ...expected,
+    });
+  });
+});
+
 describe('fillStore', () => {
   it('fills the four business placeholders, every time they occur', () => {
     expect(

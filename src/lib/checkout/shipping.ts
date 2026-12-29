@@ -11,20 +11,23 @@ export interface ShippingStatus {
   progress: number;
 }
 
-/** The free-shipping badge of a listing header: the copy with the threshold filled in, or nothing when the store has no threshold. */
+/** The free-shipping badge of a listing header: the copy with the threshold filled in, or nothing when the threshold is unset or 0. */
 export function freeShippingBadge(
-  threshold: number,
+  threshold: number | undefined,
   template: string,
 ): string | undefined {
-  return threshold > 0
+  return threshold !== undefined && threshold > 0
     ? fill(template, { threshold: thresholdText(threshold) })
     : undefined;
 }
 
+/** `threshold` is undefined when the store has no free shipping: then no cart is ever free. */
 export function shippingStatus(
   subtotal: number,
-  threshold: number,
+  threshold: number | undefined,
 ): ShippingStatus {
+  if (threshold === undefined)
+    return { free: false, remaining: 0, progress: 0 };
   // Cart sums are floats and can land a hair under the exact total, so compare whole cents.
   const cents = Math.round(subtotal * 100);
   const free = cents >= Math.round(threshold * 100);

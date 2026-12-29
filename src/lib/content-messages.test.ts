@@ -41,6 +41,7 @@ describe('messages', () => {
       'strayPrice',
       'tokenNotTaken',
       'tokenUnknown',
+      'unsetStoreValue',
       'verificationTokenFormat',
     ]);
   });

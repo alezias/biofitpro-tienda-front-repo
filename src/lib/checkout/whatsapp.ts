@@ -78,28 +78,29 @@ function joinMessage(parts: string[]): string {
 
 /**
  * `shipping` adds the free-shipping line before the total: the free note with the threshold when the
- * subtotal reaches it, the pending note below it. Without `shipping` the message has no shipping line.
+ * subtotal reaches it, the pending note below it or when the store has no free shipping. Without
+ * `shipping` the message has no shipping line.
  * `ref` is the order reference: the message gets the `orderRefTemplate` line after the header, unless
  * there is no reference. An empty template writes no line.
  */
 export function whatsappOrderMessage(
   lines: CartLine[],
   settings: WhatsAppSettings,
-  shipping?: { threshold: number },
+  shipping?: { threshold: number | undefined },
   ref?: string,
 ): string {
   const money = moneyIn(cartCurrency(lines));
   const items = itemLines(lines, settings);
   const total = cartSubtotal(lines);
-  const shippingLines = shipping
-    ? [
-        shippingStatus(total, shipping.threshold).free
-          ? fill(settings.shippingFreeNote, {
-              threshold: money(shipping.threshold),
-            })
-          : settings.shippingPendingNote,
-      ]
-    : [];
+  const shippingLines: string[] = [];
+  if (shipping) {
+    const { threshold } = shipping;
+    shippingLines.push(
+      threshold !== undefined && shippingStatus(total, threshold).free
+        ? fill(settings.shippingFreeNote, { threshold: money(threshold) })
+        : settings.shippingPendingNote,
+    );
+  }
   const refLines =
     ref !== undefined ? [fill(settings.orderRefTemplate, { ref })] : [];
   return joinMessage([
@@ -157,7 +158,7 @@ export function orderStatusMessage(
 export function whatsappCheckoutUrl(
   lines: CartLine[],
   settings: WhatsAppSettings,
-  shipping?: { threshold: number },
+  shipping?: { threshold: number | undefined },
   ref?: string,
 ): string {
   if (!whatsappPhone(settings.phone))
@@ -174,14 +175,14 @@ export function whatsappCheckoutUrl(
  */
 export function cartCheckoutUrl(
   lines: CartLine[],
-  settings: WhatsAppSettings & { freeShippingThreshold: number },
+  settings: WhatsAppSettings & { freeShippingThreshold: number | null },
   ref?: string,
 ): string {
   return whatsappCheckoutUrl(
     lines,
     settings,
     {
-      threshold: settings.freeShippingThreshold,
+      threshold: settings.freeShippingThreshold ?? undefined,
     },
     ref,
   );

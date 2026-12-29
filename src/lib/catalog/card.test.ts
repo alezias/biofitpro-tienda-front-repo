@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Product, ProductVariant } from '../commerce';
+import { usd } from '../money';
 import {
   type CountWords,
   cardBadges,
@@ -9,7 +10,6 @@ import {
   hasChoices,
   priceIsFrom,
 } from './card';
-import { usd } from '../money';
 
 const makeWords = (): CountWords => ({
   flavor: { one: '{n} sabor', many: '{n} sabores' },
@@ -234,6 +234,11 @@ describe('cardBadges', () => {
     expect(cardBadges(makeProduct({ price: money(30) }), 30)).toEqual([
       'envio',
     ]);
+  });
+
+  it('shows the free shipping badge on every product only when the threshold is 0, never when unset', () => {
+    expect(cardBadges(makeProduct(), 0)).toEqual(['envio']);
+    expect(cardBadges(makeProduct(), undefined)).toEqual([]);
   });
 
   it('shows no free shipping badge one cent below the threshold', () => {

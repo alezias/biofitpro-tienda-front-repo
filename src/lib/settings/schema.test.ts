@@ -232,6 +232,8 @@ describe('settingsSchema, one branch per group', () => {
         'tiktok',
         'instagram',
         'linktree',
+        'freeShippingThreshold',
+        'cardSurchargePct',
         'healthDisclaimer',
         'mapEmbedUrl',
       ],
