@@ -17,6 +17,16 @@ sections:
     image:
       src: "../../assets/site/hero-lifestyle.jpg"
       alt: "Tres bolsas de café Madrugal junto a una taza humeante sobre una mesa"
+  - type: "categories"
+    eyebrow: "Categorías"
+    title: "Explora la *tienda*"
+    link:
+      label: "Ver toda la tienda"
+      href: "/tienda/"
+    handles:
+      - "origenes"
+      - "mezclas"
+      - "accesorios"
   - type: "featured"
     eyebrow: "Destacados"
     title: "Los más *pedidos*"

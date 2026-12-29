@@ -25,6 +25,14 @@ describe('CategoryChips', () => {
     expect(html.indexOf('Todos')).toBeLessThan(html.indexOf('Proteínas'));
   });
 
+  it('leaves the combos chip out when the catalog has no combo', async () => {
+    const html = await render({ withCombos: false });
+    expect(html).toContain('href="/tienda/"');
+    expect(html).not.toContain('href="/tienda/combos/"');
+    expect(html).not.toContain('Combos');
+    expect(html.indexOf('Todos')).toBeLessThan(html.indexOf('Proteínas'));
+  });
+
   it('shows only the category chips, each to its category, when shopChips is off', async () => {
     const html = await render({ shopChips: false });
     expect(html.match(/<a\s/g)).toHaveLength(2);

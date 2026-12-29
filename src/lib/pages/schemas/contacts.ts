@@ -91,31 +91,31 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
           {
             es: [
               'Dirección',
-              'Tarjeta de dirección. La dirección y la ciudad salen de los ajustes.',
+              'Tarjeta de dirección. La dirección y la ciudad salen de los ajustes. Sin dirección en los ajustes, la tarjeta no se muestra.',
             ],
-            en: 'Address card. The address and city come from the settings.',
+            en: 'Address card. The address and city come from the settings. Without an address in the settings, the card is not shown.',
           },
         ),
         hours: card('Horario', {
           es: [
             'Horario',
-            'Tarjeta de horario de atención. El horario sale de los ajustes.',
+            'Tarjeta de horario de atención. El horario sale de los ajustes. Sin horario, la tarjeta no se muestra.',
           ],
-          en: 'Opening hours card. The hours come from the settings.',
+          en: 'Opening hours card. The hours come from the settings. Without hours, the card is not shown.',
         }),
         tiktok: card('TikTok', {
           es: [
             'TikTok',
-            'Tarjeta de TikTok. El usuario y el enlace salen de los ajustes.',
+            'Tarjeta de TikTok. El usuario y el enlace salen de los ajustes. Sin cuenta de TikTok, la tarjeta no se muestra.',
           ],
-          en: 'TikTok card. The handle and link come from the settings.',
+          en: 'TikTok card. The handle and link come from the settings. Without a TikTok account, the card is not shown.',
         }),
         instagram: card('Instagram', {
           es: [
             'Instagram',
-            'Tarjeta de Instagram. El usuario y el enlace salen de los ajustes.',
+            'Tarjeta de Instagram. El usuario y el enlace salen de los ajustes. Sin cuenta de Instagram, la tarjeta no se muestra.',
           ],
-          en: 'Instagram card. The handle and link come from the settings.',
+          en: 'Instagram card. The handle and link come from the settings. Without an Instagram account, the card is not shown.',
         }),
       }),
       {
@@ -231,7 +231,7 @@ export const contactsSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Mapa',
-          'El nombre del mapa para lectores de pantalla, el texto de espera y el botón de cómo llegar.',
+          'El nombre del mapa para lectores de pantalla, el texto de espera y el botón de cómo llegar. Sin ubicación ni enlace del mapa en los ajustes, la sección entera no se muestra.',
         ],
         en: 'Map of the store.',
       },

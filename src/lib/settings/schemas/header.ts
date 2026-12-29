@@ -19,8 +19,11 @@ export const headerSchema = (language: Language = DEFAULT_LANGUAGE) => {
           en: 'Label of the shop link.',
         }),
         combos: text({
-          es: ['Menú: Combos', 'Texto del enlace de los combos.'],
-          en: 'Label of the combos link.',
+          es: [
+            'Menú: Combos',
+            'Texto del enlace de los combos. El enlace solo se muestra si hay algún combo en el catálogo.',
+          ],
+          en: 'Label of the combos link. The link shows only when the catalog has a combo.',
         }),
         about: text({
           es: ['Menú: Nosotros', 'Texto del enlace de Nosotros.'],

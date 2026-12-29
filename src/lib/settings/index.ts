@@ -12,10 +12,22 @@ import type {
   SettingsKind,
   WhatsAppSettings,
 } from './schema';
+import { assertStoreValuesSet } from './store-value-texts';
 import { type StoreValues, storeValues } from './values';
 import { resolveWhatsAppPhone, whatsAppPhoneForBuild } from './whatsapp-phone';
 
 export { fillStore, type StoreValues } from './values';
+
+/** Stops the build when a text of a page or settings file names a store value that is not set. */
+export async function checkStoreValueTexts(
+  file: string,
+  data: unknown,
+): Promise<void> {
+  await assertStoreValuesSet(file, data, async () => {
+    const store = (await getEntry('settings', 'store'))?.data;
+    return store?.kind === 'store' ? store : undefined;
+  });
+}
 
 /** Loads the settings of one group: src/content/settings/<kind>.yaml, whose `kind` must be <kind>. */
 export async function getSettings<K extends SettingsKind>(
@@ -29,6 +41,7 @@ export async function getSettings<K extends SettingsKind>(
       `src/content/settings/${kind}.yaml has kind "${entry.data.kind}"; it must be "${kind}".`,
     );
   }
+  await checkStoreValueTexts(`src/content/settings/${kind}.yaml`, entry.data);
   return entry.data as Settings<K>;
 }
 
@@ -88,7 +101,8 @@ export function valuesOf<K extends SettingsKind>(
 
 /** What the cart script needs, written by the layout into a data attribute (D4). */
 export type WhatsAppBrowserSettings = WhatsAppSettings & {
-  freeShippingThreshold: number;
+  /** Null when the store has no free shipping. */
+  freeShippingThreshold: number | null;
   /** Empty when the store has none. */
   orderPrefix: string;
 };
@@ -101,7 +115,7 @@ export function whatsappForBrowser(
   const { kind: _kind, ...values } = whatsapp;
   return {
     ...values,
-    freeShippingThreshold: store.freeShippingThreshold,
+    freeShippingThreshold: store.freeShippingThreshold ?? null,
     orderPrefix: store.orderPrefix ?? '',
   };
 }

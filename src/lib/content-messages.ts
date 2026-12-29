@@ -52,6 +52,10 @@ export const messages = {
     es: 'Este campo es obligatorio: escribe un valor.',
     en: 'This field is required: enter a value.',
   },
+  bothOrNeither: {
+    es: 'Escribe los dos datos del grupo, o deja los dos vacíos: con uno solo no se muestra nada.',
+    en: 'Fill in both values of the group, or leave both empty: with only one, nothing is shown.',
+  },
   amountNegative: {
     es: 'El monto no puede ser negativo: escribe 0 o más, p. ej. 45 o 12.5.',
     en: 'The amount cannot be negative: enter 0 or more, e.g. 45 or 12.5.',
@@ -127,6 +131,10 @@ export const messages = {
   skuNextTip: {
     es: 'npm run sku:next -- <CÓDIGO> muestra el siguiente SKU libre.',
     en: 'npm run sku:next -- <CODE> prints the next free SKU.',
+  },
+  unsetStoreValue: {
+    es: 'se usa {token} en {fields}, pero "{setting}" está vacío. Quita {token} o escribe el valor.',
+    en: '{token} is used in {fields}, but "{setting}" is empty. Remove {token} or enter the value.',
   },
   orWord: {
     es: 'o',

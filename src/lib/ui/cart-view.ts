@@ -18,8 +18,8 @@ import { escapeHtml, fill } from '../text';
 
 export interface CartViewOptions {
   copy: CartCopy;
-  /** The subtotal in dollars from which shipping is free. */
-  threshold: number;
+  /** The subtotal in dollars from which shipping is free; undefined when the store has no free shipping. */
+  threshold: number | undefined;
   /** The orders sent to WhatsApp that are still fresh, newest first (the sent one included). */
   lastOrders?: readonly LastOrder[];
   /**
@@ -255,7 +255,7 @@ function renderSummary(
   doc: Document,
   order: LastOrder | undefined,
   copy: CartCopy,
-  threshold: number,
+  threshold: number | undefined,
   marks: boolean,
 ): void {
   const lines = order?.lines ?? [];
@@ -310,15 +310,17 @@ export function renderCart(
     .map((line) => lineHtml(line, copy, marks))
     .join('');
 
-  const bar = byId(doc, 'cart-shipping-text');
-  bar.textContent = shippingBarText(totals, copy);
-  setMark(
-    bar,
-    marks,
-    cartField(totals.free ? 'freeShippingDone' : 'freeShippingRemaining'),
-  );
-  byId(doc, 'cart-shipping-fill').style.width =
-    `${Math.round(totals.progress * 100)}%`;
+  if (threshold !== undefined) {
+    const bar = byId(doc, 'cart-shipping-text');
+    bar.textContent = shippingBarText(totals, copy);
+    setMark(
+      bar,
+      marks,
+      cartField(totals.free ? 'freeShippingDone' : 'freeShippingRemaining'),
+    );
+    byId(doc, 'cart-shipping-fill').style.width =
+      `${Math.round(totals.progress * 100)}%`;
+  }
 
   const money = formatMoney(totals.subtotal, totals.currency);
   const subtotal = byId(doc, 'cart-subtotal');
@@ -346,6 +348,8 @@ export function renderCart(
   ]) {
     byId(doc, id).hidden = empty;
   }
+  // No free shipping, no bar.
+  if (threshold === undefined) byId(doc, 'cart-shipping').hidden = true;
   byId(doc, 'cart-empty').hidden = !emptyView;
   byId(doc, 'cart-continue').hidden = emptyView;
   // The footer holds only the history in the empty state, so it goes when there is no history either.

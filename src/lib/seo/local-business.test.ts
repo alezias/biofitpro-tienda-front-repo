@@ -19,6 +19,61 @@ const STORE = {
 };
 
 describe('localBusinessJsonLd', () => {
+  it('leaves out the street, the hours, the profiles and the map when the store has none', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { city: 'Quito, Ecuador' },
+      siteUrl: SITE,
+    });
+    expect(data).toStrictEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Store',
+      name: 'BioFitPro',
+      url: 'https://tienda.example/',
+      address: { '@type': 'PostalAddress', addressLocality: 'Quito, Ecuador' },
+    });
+  });
+
+  it('leaves out the address when the store has no city and no street', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { city: '' },
+      siteUrl: SITE,
+    });
+    expect(data).not.toHaveProperty('address');
+  });
+
+  it('gives the profiles of the accounts the store has, and no others', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, instagram: undefined },
+      siteUrl: SITE,
+    });
+    expect(data.sameAs).toStrictEqual(['https://www.tiktok.com/@biofitpro.ec']);
+  });
+
+  it('leaves out the profiles when neither account is set, even with an empty handle', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: {
+        ...STORE,
+        instagram: { handle: '', url: '' },
+        tiktok: undefined,
+      },
+      siteUrl: SITE,
+    });
+    expect(data).not.toHaveProperty('sameAs');
+  });
+
+  it('gives the map coordinates only when both are set', () => {
+    const data = localBusinessJsonLd({
+      name: 'BioFitPro',
+      store: { ...STORE, location: { lat: -0.1 } },
+      siteUrl: SITE,
+    });
+    expect(data).not.toHaveProperty('geo');
+  });
+
   it('parses and matches the settings', () => {
     const text = serializeJsonLd(
       localBusinessJsonLd({

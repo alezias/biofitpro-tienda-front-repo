@@ -32,7 +32,7 @@ export interface CartConfig {
  */
 const WHATSAPP_TYPES: Record<
   keyof WhatsAppBrowserSettings,
-  'string' | 'number'
+  'string' | 'number or null'
 > = {
   phone: 'string',
   header: 'string',
@@ -50,7 +50,7 @@ const WHATSAPP_TYPES: Record<
   offersTemplate: 'string',
   footer: 'string',
   missingPhoneMessage: 'string',
-  freeShippingThreshold: 'number',
+  freeShippingThreshold: 'number or null',
   orderPrefix: 'string',
 };
 
@@ -76,8 +76,15 @@ export function parseWhatsAppSettings(
   const attribute = 'data-whatsapp';
   const fields = new Map(entriesOf(attributeText(text, attribute), attribute));
   for (const [key, type] of Object.entries(WHATSAPP_TYPES)) {
-    if (typeof fields.get(key) !== type) {
-      throw new Error(`${attribute}: "${key}" must be a ${type}`);
+    const value = fields.get(key);
+    const valid =
+      type === 'string'
+        ? typeof value === 'string'
+        : value === null || typeof value === 'number';
+    if (!valid) {
+      throw new Error(
+        `${attribute}: "${key}" must be a ${type === 'string' ? type : 'number'}`,
+      );
     }
   }
   return Object.fromEntries(fields) as WhatsAppBrowserSettings;

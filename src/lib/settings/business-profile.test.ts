@@ -66,14 +66,15 @@ function phoneForms(label: string, phone: string): Guarded[] {
   ];
 }
 
+/** The settings file as this test reads it: the contact details a store may leave out are optional. */
 interface StoreFile {
   phone: string;
-  address: string;
-  hours: string;
-  mapEmbedUrl: string;
-  tiktok: { url: string };
-  instagram: { url: string };
-  linktree: string;
+  address?: string;
+  hours?: string;
+  mapEmbedUrl?: string;
+  tiktok?: { url: string };
+  instagram?: { url: string };
+  linktree?: string;
   reviewUrl?: string;
   location?: { lat: number; lng: number };
 }
@@ -88,9 +89,9 @@ function guardedValues(
     ...(whatsapp.phone
       ? phoneForms('the WhatsApp number', whatsapp.phone)
       : []),
-    { label: 'the address', text: store.address },
-    { label: 'the opening hours', text: store.hours },
-    { label: 'the map link', text: store.mapEmbedUrl },
+    { label: 'the address', text: store.address ?? '' },
+    { label: 'the opening hours', text: store.hours ?? '' },
+    { label: 'the map link', text: store.mapEmbedUrl ?? '' },
     ...(store.location
       ? [
           { label: 'the map pin (latitude)', text: String(store.location.lat) },
@@ -100,9 +101,9 @@ function guardedValues(
           },
         ]
       : []),
-    { label: 'the TikTok link', text: store.tiktok.url },
-    { label: 'the Instagram link', text: store.instagram.url },
-    { label: 'the Linktree link', text: store.linktree },
+    { label: 'the TikTok link', text: store.tiktok?.url ?? '' },
+    { label: 'the Instagram link', text: store.instagram?.url ?? '' },
+    { label: 'the Linktree link', text: store.linktree ?? '' },
     { label: 'the review link', text: store.reviewUrl ?? '' },
   ];
   return values.filter((value) => value.text.length >= MIN_LENGTH);
@@ -296,7 +297,7 @@ describe('the business profile in the repository', () => {
   });
 
   it('embeds the map by the coordinates of the store, with no key', () => {
-    const url = new URL(store.mapEmbedUrl);
+    const url = new URL(store.mapEmbedUrl ?? '');
     expect(url.origin + url.pathname).toBe('https://www.google.com/maps');
     expect(url.searchParams.get('q')).toMatch(/^-?\d+\.\d+,-?\d+\.\d+$/);
     expect(url.searchParams.get('output')).toBe('embed');

@@ -5,6 +5,8 @@ import type { Settings } from '../settings/schema';
 import {
   footerHelpLinks,
   navLinks,
+  socialAccount,
+  storeLocation,
   storeMapEmbedUrl,
   storeMapUrl,
 } from './links';
@@ -64,7 +66,7 @@ const makeFooter = (): Settings<'footer'> => ({
 
 describe('navLinks', () => {
   it('builds the main links from the header labels and the routes, in header order', () => {
-    expect(navLinks(makeHeader())).toEqual([
+    expect(navLinks(makeHeader(), true)).toEqual([
       { label: 'Inicio', href: '/' },
       { label: 'Tienda', href: '/tienda/' },
       { label: 'Combos', href: '/tienda/combos/' },
@@ -73,8 +75,17 @@ describe('navLinks', () => {
     ]);
   });
 
+  it('leaves the combos link out when the catalog has no combo', () => {
+    expect(navLinks(makeHeader(), false)).toEqual([
+      { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda/' },
+      { label: 'Nosotros', href: '/nosotros/' },
+      { label: 'Contacto', href: '/contacto/' },
+    ]);
+  });
+
   it('takes each label from the settings, not from a literal', () => {
-    expect(navLinks(makeHeader({ home: 'Home' }))[0]).toEqual({
+    expect(navLinks(makeHeader({ home: 'Home' }), true)[0]).toEqual({
       label: 'Home',
       href: '/',
     });
@@ -160,11 +171,81 @@ describe('storeMapEmbedUrl', () => {
   it('keeps the embed link of the settings when the location is missing', () => {
     expect(storeMapEmbedUrl(undefined, FALLBACK)).toBe(FALLBACK);
   });
+
+  it('has no map when neither a location nor an embed link is set', () => {
+    expect(storeMapEmbedUrl(undefined, undefined)).toBeUndefined();
+    expect(storeMapEmbedUrl(undefined, '')).toBeUndefined();
+  });
+
+  it('ignores a location with one coordinate and uses the embed link', () => {
+    expect(storeMapEmbedUrl({ lat: -0.1 }, FALLBACK)).toBe(FALLBACK);
+  });
+
+  it('embeds a location at the equator and the meridian, where a coordinate is zero', () => {
+    expect(storeMapEmbedUrl({ lat: 0, lng: 0 }, FALLBACK)).toBe(
+      'https://www.google.com/maps?q=0,0&output=embed',
+    );
+  });
+});
+
+describe('storeMapUrl without a map link', () => {
+  it('has no directions with neither an address nor a location', () => {
+    expect(storeMapUrl(undefined, 'Quito')).toBeUndefined();
+    expect(storeMapUrl('', 'Quito', { lat: -0.1 })).toBeUndefined();
+  });
+
+  it('routes to the coordinates when there is no address', () => {
+    expect(storeMapUrl(undefined, 'Quito', { lat: 1, lng: 2 })).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=1,2',
+    );
+  });
+});
+
+describe('storeLocation', () => {
+  it('gives the point when both coordinates are set, zero included', () => {
+    expect(storeLocation({ lat: 0, lng: -78.5 })).toEqual({
+      lat: 0,
+      lng: -78.5,
+    });
+  });
+
+  it.each([
+    ['no coordinate', {}],
+    ['only a latitude', { lat: -0.1 }],
+    ['only a longitude', { lng: -78.5 }],
+    ['no location', undefined],
+  ])('gives nothing with %s', (_, location) => {
+    expect(storeLocation(location)).toBeUndefined();
+  });
+});
+
+describe('socialAccount', () => {
+  it('gives the account when its handle and its link are both set', () => {
+    expect(
+      socialAccount({
+        handle: '@biofitpro.ec',
+        url: 'https://www.tiktok.com/@biofitpro.ec',
+      }),
+    ).toEqual({
+      handle: '@biofitpro.ec',
+      url: 'https://www.tiktok.com/@biofitpro.ec',
+    });
+  });
+
+  it.each([
+    ['no account', undefined],
+    ['an empty account', {}],
+    ['an empty handle and link', { handle: '', url: '' }],
+    ['only a handle', { handle: '@x' }],
+    ['only a link', { url: 'https://www.tiktok.com/@x' }],
+  ])('gives nothing for %s', (_, account) => {
+    expect(socialAccount(account)).toBeUndefined();
+  });
 });
 
 describe('header and footer links', () => {
   const addresses = () =>
-    [...navLinks(makeHeader()), ...footerHelpLinks(makeFooter())].map(
+    [...navLinks(makeHeader(), true), ...footerHelpLinks(makeFooter())].map(
       (link) => link.href,
     );
 

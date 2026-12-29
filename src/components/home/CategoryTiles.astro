@@ -1,7 +1,8 @@
 ---
 /**
- * The category tiles of the home page (four to twelve), four to a row (two on the phone). Each tile shows the
- * category's icon, name, product count and an arrow; its accent colors come from the category.
+ * The category tiles of the home page (two to twelve). Four to a row on a computer, two on the phone. Two
+ * or three tiles fill one row on a computer instead. On the phone an odd last tile takes the full row. Each
+ * tile shows the category's icon, name, product count and an arrow; its accent colors come from the category.
  */
 import type { SectionProps } from '../../lib/pages/sections';
 import { countLabel } from '../../lib/catalog/card';
@@ -39,6 +40,12 @@ const COUNT: Record<Accent, string> = {
   'accent-2': 'text-ink',
   'accent-3': 'text-ink',
 };
+
+// A row of two or three tiles fills the computer's width; four or more keep four to a row.
+const COLUMNS =
+  tiles.length === 2 ? 'md:grid-cols-2' : tiles.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4';
+// On the phone an odd count leaves one tile alone in the last row; it takes both columns. The computer's grid gives it its own column back.
+const LAST_ALONE = tiles.length % 2 === 1 ? 'last:col-span-2 md:last:col-auto' : '';
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
@@ -46,10 +53,10 @@ const COUNT: Record<Accent, string> = {
     <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
     <ArrowLink href={copy.link.href} label={copy.link.label} class="-mb-2" />
   </div>
-  <ul data-grow class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+  <ul data-grow class:list={['mt-8 grid grid-cols-2 gap-3', COLUMNS]}>
     {
       tiles.map((tile) => (
-        <li>
+        <li class:list={[LAST_ALONE]}>
           <a
             data-press="card"
             href={tile.href}

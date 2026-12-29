@@ -85,12 +85,28 @@ const catalog = {
   getCollection: async (handle: string) =>
     handle === proteinas.handle ? proteinas : null,
 };
+const STORE = {
+  instagram: {
+    handle: '@biofitproec',
+    url: 'https://www.instagram.com/biofitproec/',
+  },
+  tiktok: {
+    handle: '@biofitpro.ec',
+    url: 'https://www.tiktok.com/@biofitpro.ec',
+  },
+};
+const social = {
+  ...head,
+  type: 'social',
+  lead: 'Texto.',
+} as unknown as HomeSection;
 
 describe('shownSections', () => {
   it('keeps the list order, whatever it is', async () => {
     const shown = await shownSections(
       [faq, howToOrder, hero, featured],
       catalog,
+      STORE,
     );
 
     expect(shown.map((section) => section.type)).toEqual([
@@ -101,22 +117,45 @@ describe('shownSections', () => {
     ]);
   });
 
-  it.each(['howToOrder', 'goals', 'faq', 'offers', 'social'] as const)(
+  it.each(['howToOrder', 'goals', 'faq', 'offers'] as const)(
     'passes a %s section only its copy',
     async (type) => {
       // Only `type` matters here; the rest of the copy is passed through untouched.
       const section = { ...faq, type } as unknown as HomeSection;
 
-      expect(await shownSections([section], catalog)).toEqual([
+      expect(await shownSections([section], catalog, STORE)).toEqual([
         { type, copy: section },
       ]);
     },
   );
 
+  it('gives the social section the accounts the store has', async () => {
+    expect(
+      await shownSections([social], catalog, {
+        ...STORE,
+        tiktok: undefined,
+      }),
+    ).toEqual([
+      {
+        type: 'social',
+        copy: social,
+        instagram: STORE.instagram,
+        tiktok: undefined,
+      },
+    ]);
+  });
+
+  it('leaves out the social section when the store has no account, and its heading with it', async () => {
+    const shown = await shownSections([social, faq], catalog, {});
+
+    expect(shown.map((section) => section.type)).toEqual(['faq']);
+  });
+
   it('leaves out the hidden sections', async () => {
     const shown = await shownSections(
       [hero, { ...faq, hidden: true }, howToOrder],
       catalog,
+      STORE,
     );
 
     expect(shown.map((section) => section.type)).toEqual([
@@ -126,7 +165,7 @@ describe('shownSections', () => {
   });
 
   it('gives the hero the product of its card and no packshots', async () => {
-    expect(await shownSections([hero], catalog)).toEqual([
+    expect(await shownSections([hero], catalog, STORE)).toEqual([
       { type: 'hero', copy: hero, product: whey, packshots: [] },
     ]);
   });
@@ -135,13 +174,14 @@ describe('shownSections', () => {
     const [shown] = await shownSections(
       [{ ...hero, packshots: ['combo', 'whey'] }],
       catalog,
+      STORE,
     );
 
     expect(shown?.type === 'hero' && shown.packshots).toEqual([combo, whey]);
   });
 
   it('gives the categories their tiles, with counts', async () => {
-    const [shown] = await shownSections([categories], catalog);
+    const [shown] = await shownSections([categories], catalog, STORE);
 
     expect(shown?.type === 'categories' && shown.tiles).toEqual([
       expect.objectContaining({ handle: 'proteinas', count: 1 }),
@@ -149,35 +189,40 @@ describe('shownSections', () => {
   });
 
   it('gives the featured section the products it lists, in the order of the list', async () => {
-    expect(await shownSections([featured], catalog)).toEqual([
+    expect(await shownSections([featured], catalog, STORE)).toEqual([
       { type: 'featured', copy: featured, products: [combo, whey] },
     ]);
   });
 
   it('stops with the handle when the featured list names a product that is not in the catalog', async () => {
     await expect(
-      shownSections([{ ...featured, products: ['whey', 'nope'] }], catalog),
+      shownSections(
+        [{ ...featured, products: ['whey', 'nope'] }],
+        catalog,
+        STORE,
+      ),
     ).rejects.toThrow('no product with the handle "nope"');
   });
 
   it('gives the combos section the combos', async () => {
-    expect(await shownSections([combos], catalog)).toEqual([
+    expect(await shownSections([combos], catalog, STORE)).toEqual([
       { type: 'combos', copy: combos, products: [combo] },
     ]);
   });
 
   it('leaves out the combos section when the catalog has no combo', async () => {
-    const shown = await shownSections([combos, faq], {
-      ...catalog,
-      products: [whey],
-    });
+    const shown = await shownSections(
+      [combos, faq],
+      { ...catalog, products: [whey] },
+      STORE,
+    );
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
   });
 
   it('stops with the handle when a section names a product that is not in the catalog', async () => {
     await expect(
-      shownSections([{ ...hero, featuredProduct: 'nope' }], catalog),
+      shownSections([{ ...hero, featuredProduct: 'nope' }], catalog, STORE),
     ).rejects.toThrow('no product with the handle "nope"');
   });
 });

@@ -48,9 +48,9 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
     combosLabel: text({
       es: [
         'Combos',
-        'Botón de la fila de categorías y título de la lista de combos. Ej.: "Combos".',
+        'Botón de la fila de categorías y título de la lista de combos. Solo se muestra si hay algún combo en el catálogo. Ej.: "Combos".',
       ],
-      en: 'Chip and title of the combos list, e.g. "Combos".',
+      en: 'Chip and title of the combos list, e.g. "Combos". Shown only when the catalog has a combo.',
     }),
     freeShippingBadge: text(
       {

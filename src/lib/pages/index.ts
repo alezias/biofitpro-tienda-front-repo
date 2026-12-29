@@ -5,6 +5,7 @@
 
 import { type CollectionEntry, getEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { checkStoreValueTexts } from '../settings';
 
 export { fill } from '../text';
 
@@ -22,6 +23,7 @@ export async function getPage<N extends PageName>(name: N): Promise<Page<N>> {
       `src/content/pages/${name}.yaml has template "${entry.data.template}"; it must be "${name}".`,
     );
   }
+  await checkStoreValueTexts(`src/content/pages/${name}.yaml`, entry.data);
   return entry.data as Page<N>;
 }
 

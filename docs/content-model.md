@@ -189,7 +189,7 @@ Each item names its kind in `type`: `hero`, `categories`, `featured`, `howToOrde
 `combos`, `faq`, `offers` or `social`, and has the fields of that kind below (`hero.eyebrow` is
 the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eyebrow`, `title`
 and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
-banner headline are emphasized. A `combos` section with no combo in the catalog is not shown.
+banner headline are emphasized. A `combos` section with no combo in the catalog is not shown. The same goes for the combos page: with no combo in the catalog the store has no combos page, no Combos link in the menu, no Combos chip and no sitemap entry for it (`src/lib/catalog/listing.ts`, `hasCombos`). A link in the copy to `/tienda/combos/` is still accepted by the build check, so in that store it leads to the 404 page.
 
 The footer's help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The footer's payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
@@ -223,7 +223,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `categories.eyebrow` | text | Small line above the title. | Antetítulo |
 | `categories.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `categories.link` | link | Link beside the title. | Enlace de la sección |
-| `categories.handles` | list of category (4 to 12) | One category tile. Four to twelve tiles, in order: four to a row, two on the phone. | Categorías mostradas |
+| `categories.handles` | list of category (2 to 12) | Two to twelve category tiles, in order. Two or three fill one row on a computer; with more, four to a row. On the phone, two to a row, and an odd last one takes the full row. | Categorías mostradas |
 | `featured` | group | Featured products: one to eight, in the order of the list. | Destacados |
 | `featured.eyebrow` | text | Small line above the title. | Antetítulo |
 | `featured.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
@@ -309,7 +309,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
 | `categoriesLabel` | text | Accessible name of the row of category chips, e.g. "Categorías". | Accesible: categorías |
 | `allLabel` | text | Chip that shows every product, e.g. "Todos". | Filtro "todos" |
-| `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". | Combos |
+| `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". Shown only when the catalog has a combo. | Combos |
 | `freeShippingBadge` | text | Badge in the page header. `{threshold}` becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}". | Envío gratis |
 | `sortLabel` | text | Label of the sort menu, e.g. "Ordenar". | Etiqueta de orden |
 | `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden |
@@ -444,7 +444,7 @@ The page lists the products that match `?q=` (the text of the header search and 
 
 ## Settings
 
-The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `location` and `reviewUrl` of `store`, `phone` of `whatsapp` and the two verification tokens of `site`, as their rows say).
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `address`, `hours`, `tiktok`, `instagram`, `linktree`, `location`, `mapEmbedUrl` and `reviewUrl` of `store`, `phone` of `whatsapp` and the two verification tokens of `site`, as their rows say).
 
 The set of groups is fixed too: the eleven below, each named after its file, with `analytics` the only one that may be absent. A settings file with any other name fails every full build, with a message in Spanish and English that names the file; delete it. A missing required group also fails the build.
 
@@ -460,12 +460,14 @@ Each business fact is written once. Edit the file in this table, and the site, t
 | The WhatsApp order number | `whatsapp.yaml` `phone` (leave empty to use the store's phone) | The WhatsApp card, every `wa.me` link, the cart and the order messages |
 | The address | `store.yaml` `address` (with `city`, `locality` and `mapEmbedUrl`: they change together) | Footer, contact address card, "Cómo llegar" button, structured data |
 | The opening hours | `store.yaml` `hours` | Contact hours card, footer contact column, structured data (when the line has the shape the structured data reads) |
-| The social links | `store.yaml` `tiktok`, `instagram`, `linktree` | Footer, contact cards, structured data (`sameAs`) |
+| The social accounts | `store.yaml` `tiktok` and `instagram` (a handle and a link, both or neither); `linktree` is shown nowhere yet | Footer, contact cards, the home social section, structured data (`sameAs`) |
 | The map pin and "Cómo llegar" | `store.yaml` `location` (`lat`, `lng`: right-click the pin in Google Maps and copy). Empty: `mapEmbedUrl` and the address search | The map on the contact page, the "Cómo llegar" button (directions to the pin), structured data (`geo`) |
 | The map (without a location) | `store.yaml` `mapEmbedUrl` (with the address and city) | The map on the contact page, when `location` is empty |
 | The store name | `site.yaml` `name` | Every text that writes `{store}`, the logo text, the web manifest |
 | The city in copy | `store.yaml` `city` | Every text that writes `{city}`: the site description, the share image text, the contact description and map text, the web manifest description |
 | The web manifest | `site.yaml` `name` and `store.yaml` `city`, `countryCode` (no file of its own) | `/site.webmanifest`, which the browser reads for the install prompt. It is built with the site from those fields; the icons are in `public/`, and the colours are read from `src/styles/theme.css` (`src/lib/seo/manifest.ts`, `src/lib/seo/brand.ts`) |
+
+A store may lack the address, the hours, each social account, the Linktree link and the map. Empty or missing (the CMS removes the key when its field is emptied) means not set: the site leaves out the block, card, link or line that would show it, with no empty heading or separator left behind. That covers the contact cards, the contact map, the footer's contact column and social links, the home social section (hidden when neither account exists) and the structured data (`geo`, `openingHours`, `sameAs` and the street). The map section appears only with a `location` or a `mapEmbedUrl`, and the address links to it only then. The phone and the WhatsApp number stay required.
 
 The delivery promises ("Mismo día en Quito") are written as copy, not as the address: they are a delivery policy.
 
@@ -477,23 +479,25 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `locality` | text, optional | The city alone (for example `Quito`), which Google and maps read as part of the store address (`addressLocality` in the structured data); empty uses `city`. Nothing on the site shows it. Address, city, locality and map link change together. | Localidad para buscadores |
 | `countryCode` | text, optional | Two-letter country code in capitals (`EC`), which Google and maps read as part of the address (the structured data) and which the web manifest adds to the store name. No page shows it. | Código de país |
 | `phone` | text | The business phone: digits only, country code first (593…, not 09…), 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
-| `address` | text | Street address, in the footer and the contact block. Address, city, locality and map link change together. | Dirección |
-| `hours` | text | Opening hours line, in the contact block of the footer and on the contact page. | Horario |
-| `tiktok.handle` | text | TikTok handle, as shown. | Usuario de TikTok |
-| `tiktok.url` | text | TikTok profile link (https only). | Enlace de TikTok |
-| `instagram.handle` | text | Instagram handle, as shown. | Usuario de Instagram |
-| `instagram.url` | text | Instagram profile link (https only). | Enlace de Instagram |
-| `linktree` | text | Link page URL (https only). | Enlace de Linktree |
-| `freeShippingThreshold` | number | Subtotal in dollars from which shipping is free. The announcement, the cart and the WhatsApp message use it. | Envío gratis desde |
-| `cardSurchargePct` | number | Card surcharge in percent, 0 or more. | Recargo con tarjeta (%) |
+| `address` | text, optional | Street address, in the footer and the contact block. Empty or missing: the address card and the footer address are left out, and the structured data has no street. Address, city, locality and map link change together. | Dirección |
+| `hours` | text, optional | Opening hours line, in the contact block of the footer and on the contact page. Empty or missing: the hours card and the footer line are left out, and the structured data has no hours. | Horario |
+| `tiktok.handle` | text, optional | TikTok handle, as shown. The account shows only with both `handle` and `url`. | Usuario de TikTok |
+| `tiktok.url` | text, optional | TikTok profile link (https only). Empty or missing: the TikTok card on the contact page, its footer link, its card on the home page and its structured data are left out. | Enlace de TikTok |
+| `instagram.handle` | text, optional | Instagram handle, as shown. The account shows only with both `handle` and `url`. | Usuario de Instagram |
+| `instagram.url` | text, optional | Instagram profile link (https only). Empty or missing: the Instagram card on the contact page, its footer link, its posts and buttons on the home page and its structured data are left out. | Enlace de Instagram |
+| `linktree` | text, optional | Link page URL (https only). Nothing on the site shows it yet: empty changes nothing. | Enlace de Linktree |
+| `freeShippingThreshold` | number, optional | Subtotal in dollars from which shipping is free; 0 means always free. Empty or missing (also `""` or an empty group): the store has no free shipping, see **A store without free shipping or card surcharge** below. | Envío gratis desde |
+| `cardSurchargePct` | number, optional | Card surcharge in percent, 0 or more. The site only writes it where a text puts `{surcharge}`. Empty or missing (also `""` or an empty group): no surcharge, see below. | Recargo con tarjeta (%) |
 | `healthDisclaimer` | text, optional | Health notice at the bottom of every page, in the footer. Empty or missing: the footer shows nothing there. | Aviso de salud |
 | `businessLine` | text, optional | What the store sells, in a few words, lower case, no final period. The web manifest's description reads "Tienda en línea de {name}: {businessLine}, {city}." Empty or missing: only the name and the city. | Qué vende la tienda |
 | `orderPrefix` | text, optional | The letters the order reference starts with: 1 to 6 capitals or digits (`MAD` gives `MAD-MMDD-XXXX`). Empty or missing: the reference starts with the date. Orders already saved keep their reference. | Letras del código de pedido |
-| `location` | object, optional | Map location of the store: `lat` (number, -90 to 90) and `lng` (number, -180 to 180), copied from Google Maps (right-click the pin). With it, the contact map puts its pin on that point, "Cómo llegar" opens the route to it, and the structured data gets `geo`. Empty or missing: the map uses `mapEmbedUrl` and the button searches the address. Its help text is the CMS label. | Ubicación en el mapa (opcional) |
-| `mapEmbedUrl` | text | Map embed link: the `src` of the map iframe (https only). It names the coordinates of the store (`https://www.google.com/maps?q=<latitude>,<longitude>&output=embed`, no key), so the map shows a pin on that exact point and not a name search. Used only when `location` is empty. Address, city, locality and map link change together. | Enlace del mapa |
+| `location` | object, optional | Map location of the store: `lat` (number, -90 to 90) and `lng` (number, -180 to 180), copied from Google Maps (right-click the pin). With it, the contact map puts its pin on that point, "Cómo llegar" opens the route to it, and the structured data gets `geo`. Both `lat` and `lng`, or neither. Empty or missing: the map uses `mapEmbedUrl` and the button searches the address (with no address either, the button is left out). Its help text is the CMS label. | Ubicación en el mapa (opcional) |
+| `mapEmbedUrl` | text, optional | Map embed link: the `src` of the map iframe (https only). It names the coordinates of the store (`https://www.google.com/maps?q=<latitude>,<longitude>&output=embed`, no key), so the map shows a pin on that exact point and not a name search. Used only when `location` is empty. Empty or missing, with no `location`: there is no map section, and no "Cómo llegar" button (the address does not link to a map then). Address, city, locality and map link change together. | Enlace del mapa |
 | `reviewUrl` | text, optional | Link where customers leave a Google review (https only). The QR code and the follow-up message that use it are offline, so nothing on the site shows it yet. Empty or missing: not set. | Enlace para dejar una reseña |
 
-The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (`phone` of `store.yaml`, the business phone, written `+593…`; not the WhatsApp order number), the address (`address`, and `locality` or else `city`, and `countryCode`), `location` (as `geo`, the coordinates, when set), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out. After a deploy, check the page with Google's Rich Results Test.
+**A store without free shipping or card surcharge.** The two values are independent. Without `freeShippingThreshold` the site leaves out, on its own, the free-shipping badges (product cards, product page, shop and category headers), the cart's free-shipping bar, the empty cart's `emptyLine2` and the free-shipping line of the WhatsApp message (`shippingFreeNote`); the message and the cart still say `shippingPendingNote` and `shippingPendingValue`. Those four texts (`freeShippingBadge` in `product.yaml` and `collection.yaml`, `emptyLine2`, `shippingFreeNote`) may keep their `{threshold}`. Every other page or settings text that names `{threshold}` or `{surcharge}` while its value is not set stops the build (and the CMS preview) with a message naming the file and the field. A promise written in plain words ("Envío gratis") is not detected: review the copy.
+
+The home and contact pages also describe the store to search engines and maps as a schema.org `Store` (JSON-LD, `src/lib/seo/local-business.ts`). It is built from these settings, not from fields of its own: the name (`site.name`), the site address, the logo, the phone (`phone` of `store.yaml`, the business phone, written `+593…`; not the WhatsApp order number), the address (`address`, and `locality` or else `city`, and `countryCode`), `location` (as `geo`, the coordinates, when set), `instagram.url` and `tiktok.url` (as `sameAs`). `hours` becomes `openingHours` (`Mo-Fr 09:00-17:00`) only when it has exactly the shape `Lunes a viernes, 9:00 a 17:00` (one day or one range of days, then one time range); any other text is left out of the JSON-LD, never guessed, and still shows on the page. A field the settings do not have is left out, and so is an empty `address`, `hours` or `location`, or a social account without both its handle and its link. After a deploy, check the page with Google's Rich Results Test.
 
 ### `whatsapp.yaml`: WhatsApp checkout (`kind: "whatsapp"`; the default checkout, `CHECKOUT_PROVIDER=whatsapp`)
 
@@ -511,7 +515,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 | `lineTemplateNoVariant` | text | Same, for products without variants (no `{variant}`). Starts with `- ` and ends with the code. | Línea de producto sin variante |
 | `totalTemplate` | text | Total line; `{total}` is the order total. | Línea del total |
 | `shippingFreeNote` | text | Shipping line when the subtotal reaches the threshold. Placeholder: `{threshold}`. | Envío gratis |
-| `shippingPendingNote` | text | Shipping line below the threshold. | Envío pendiente |
+| `shippingPendingNote` | text | Shipping line below the threshold. Also the line of every order when the store has no free shipping. | Envío pendiente |
 | `contactTemplate` | text | Message from the contact form when the person types a name. Placeholders: `{store}` `{name}` `{message}`. | Mensaje de contacto |
 | `contactTemplateNoName` | text | Message from the contact form when the name is left empty (the same message without the "Soy {name}." sentence). Placeholders: `{store}` `{message}`. | Mensaje de contacto sin nombre |
 | `offersTemplate` | text | Message that opens in WhatsApp when the offers button is tapped. Placeholder: `{store}`, the store name. | Mensaje de ofertas |
@@ -542,7 +546,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
+| `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. The Combos link shows only when the catalog has a combo. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
 | `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
 | `skipLabel` | text | Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus. | Enlace: saltar al contenido |
 | `aria.logo` | text | Screen-reader name of the logo link. Placeholder: `{store}`. | Accesible: logo |
@@ -590,7 +594,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 | `undoRemoved`, `undoCleared`, `undoLabel` | text | The line shown after a product is removed (placeholder: `{title}`) or the cart is emptied, and its undo button. It goes with the next cart change or when the cart closes. A missing value falls back to the Spanish default. | Producto quitado · Carrito vaciado · Deshacer |
 | `priceChanged`, `itemRemoved` | text | The note in the cart after the check against today's catalog: a saved product has a new price (placeholders: `{title}`, the product and its flavor, and `{price}`), or sold out or is gone and was taken out (placeholder: `{title}`). It stays until the cart is opened again or the order is sent. A missing value falls back to the Spanish default. | Aviso de precio nuevo · Aviso de producto agotado |
 | `emptyLine1` | text | Heading of an empty cart, under the icon. | Carrito vacío (título) |
-| `emptyLine2` | text | Line under the heading of an empty cart. Placeholder: `{threshold}`. | Carrito vacío (envío gratis) |
+| `emptyLine2` | text | Line under the heading of an empty cart. Placeholder: `{threshold}`. Not shown when the store has no free shipping. | Carrito vacío (envío gratis) |
 | `emptyButtonLabel` | text | Label of the button of an empty cart that goes to the shop. The first four categories show under it as chips. | Carrito vacío (botón) |
 | `freeShippingDone` | text | Free-shipping bar once the subtotal reaches the threshold. | Envío gratis (barra) |
 | `freeShippingRemaining` | text | Free-shipping bar below the threshold; keep it short, it shares one line with the bar on a phone. Placeholder: `{remaining}`, the money still missing. | Faltan para envío gratis |

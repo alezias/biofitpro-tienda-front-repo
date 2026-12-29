@@ -128,9 +128,9 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Envío pendiente',
-          'Línea de envío cuando el subtotal no llega al mínimo de envío gratis.',
+          'Línea de envío cuando el subtotal no llega al mínimo de envío gratis, y siempre si la tienda no tiene envío gratis ("Envío gratis desde" vacío).',
         ],
-        en: 'Shipping line below the threshold.',
+        en: 'Shipping line below the threshold, and always when the store has no free shipping.',
       },
       tokensOf('shippingPendingNote'),
     ),

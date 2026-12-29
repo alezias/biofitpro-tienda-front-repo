@@ -32,14 +32,127 @@ describe('storeSchema', () => {
 
   it('refuses a file that lacks any one of its keys', () => {
     const data = makeStore();
+    const optional = [
+      'address',
+      'hours',
+      'tiktok',
+      'instagram',
+      'linktree',
+      'mapEmbedUrl',
+      'healthDisclaimer',
+      'freeShippingThreshold',
+      'cardSurchargePct',
+    ];
     const accepted = Object.keys(data).filter((key) => {
-      if (key === 'healthDisclaimer') return false;
+      if (optional.includes(key)) return false;
       const file: Record<string, unknown> = { ...data };
       delete file[key];
       return storeSchema().safeParse(file).success;
     });
     expect(accepted).toEqual([]);
   });
+
+  it.each([
+    'address',
+    'hours',
+    'tiktok',
+    'instagram',
+    'linktree',
+    'mapEmbedUrl',
+  ] as const)('may leave out %s', (key) => {
+    const { [key]: _gone, ...without } = makeStore();
+    expect(storeSchema().safeParse(without).success).toBe(true);
+  });
+
+  it('may leave out the map location too, and takes an empty group as not set', () => {
+    const { location: _none, ...without } = makeStore();
+    expect(storeSchema().safeParse(without).success).toBe(true);
+    expect(
+      storeSchema().safeParse({ ...makeStore(), location: {} }).success,
+    ).toBe(true);
+  });
+
+  it.each(['address', 'hours', 'linktree', 'mapEmbedUrl'] as const)(
+    'reads an empty %s as not set',
+    (key) => {
+      expect(
+        storeSchema().safeParse({ ...makeStore(), [key]: '' }).success,
+      ).toBe(true);
+    },
+  );
+
+  it.each([
+    ['handle and link both empty', { handle: '', url: '' }],
+    ['no handle and no link', {}],
+  ])('takes a social account with %s as not set', (_, tiktok) => {
+    expect(storeSchema().safeParse({ ...makeStore(), tiktok }).success).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    ['only a handle', { handle: '@biofitpro.ec' }],
+    ['only a link', { url: 'https://www.tiktok.com/@biofitpro.ec' }],
+    ['a handle with an empty link', { handle: '@x', url: '' }],
+  ])('refuses a social account with %s', (_, tiktok) => {
+    expect(storeSchema().safeParse({ ...makeStore(), tiktok }).success).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    [
+      'es',
+      'Escribe los dos datos del grupo, o deja los dos vacíos: con uno solo no se muestra nada.',
+    ],
+    [
+      'en',
+      'Fill in both values of the group, or leave both empty: with only one, nothing is shown.',
+    ],
+  ] as const)('words a half-filled account in %s', (language, text) => {
+    const result = storeSchema(language).safeParse({
+      ...makeStore(),
+      tiktok: { handle: '@x' },
+    });
+    expect(
+      result.error?.issues.map((i) => [i.path.join('.'), i.message]),
+    ).toEqual([['tiktok', text]]);
+  });
+
+  it('refuses a map location with one coordinate, and takes none as not set', () => {
+    expect(
+      storeSchema().safeParse({ ...makeStore(), location: { lng: -78.5 } })
+        .success,
+    ).toBe(false);
+    expect(
+      storeSchema().safeParse({ ...makeStore(), location: { lat: 0, lng: 0 } })
+        .success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ['address', 'Vacía: desaparecen la tarjeta de dirección del contacto'],
+    ['hours', 'Vacía: desaparecen la tarjeta de horario'],
+    ['tiktok', 'Vacía (usuario y enlace): desaparecen la tarjeta de TikTok'],
+    ['mapEmbedUrl', 'Vacío, sin ubicación: no hay mapa'],
+  ] as const)(
+    'says in Spanish what disappears when the %s is empty',
+    (key, text) => {
+      expect(storeSchema().shape[key].meta()?.description).toContain(text);
+    },
+  );
+
+  it.each([
+    ['address', 'Empty: the address card and the footer address are gone'],
+    ['hours', 'Empty: the hours card and the footer line are gone'],
+    ['tiktok', 'Empty (handle and link): the TikTok card on the contact page'],
+    ['mapEmbedUrl', 'Empty, with no location: there is no map'],
+  ] as const)(
+    'says in English what disappears when the %s is empty',
+    (key, text) => {
+      expect(storeSchema('en').shape[key].meta()?.description).toContain(text);
+    },
+  );
 
   it('may leave out the health notice, the line of business and the order prefix', () => {
     const { healthDisclaimer: _gone, ...without } = makeStore();
@@ -263,5 +376,46 @@ describe('storeSchema', () => {
       description:
         'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map link change together.',
     });
+  });
+});
+
+describe('storeSchema without free shipping or a card surcharge', () => {
+  const fields = ['freeShippingThreshold', 'cardSurchargePct'] as const;
+
+  it.each(fields)(
+    'reads a missing, empty or empty-group %s as not set',
+    (key) => {
+      const { [key]: _gone, ...without } = makeStore();
+      for (const data of [
+        without,
+        { ...without, [key]: '' },
+        { ...without, [key]: {} },
+      ]) {
+        const result = storeSchema().safeParse(data);
+        expect(result.success).toBe(true);
+        expect(result.data?.[key]).toBeUndefined();
+      }
+    },
+  );
+
+  it.each(fields)('keeps a %s of 0, which is a value', (key) => {
+    expect(storeSchema().parse({ ...makeStore(), [key]: 0 })[key]).toBe(0);
+  });
+
+  it.each(fields)('refuses a %s below 0, as text, null or a list', (key) => {
+    for (const bad of [-1, '30', null, []]) {
+      expect(
+        storeSchema().safeParse({ ...makeStore(), [key]: bad }).success,
+      ).toBe(false);
+    }
+  });
+
+  it.each(fields)('says in both languages what an empty %s changes', (key) => {
+    expect(storeSchema().shape[key].meta()?.description).toContain(
+      'Vacío: la tienda no',
+    );
+    expect(storeSchema('en').shape[key].meta()?.description).toContain(
+      'Empty: the store',
+    );
   });
 });

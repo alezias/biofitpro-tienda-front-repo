@@ -14,6 +14,7 @@ import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 
 const cart = await getSettings('cart');
 const values = await getStoreValues();
+const freeShipping = values.threshold !== undefined;
 // The empty state offers the first four categories in catalog order; the frontpage collection is not one.
 const EMPTY_CATEGORIES = 4;
 const categories = (await commerce.listCollections())
@@ -58,7 +59,7 @@ const categories = (await commerce.listCollections())
     </button>
   </div>
 
-  <div id="cart-shipping" class="mx-6 flex items-center gap-3 rounded-xl bg-success-soft px-3 py-2 text-note font-semibold text-success max-[360px]:text-caption">
+  <div id="cart-shipping" hidden={!freeShipping} class="mx-6 flex items-center gap-3 rounded-xl bg-success-soft px-3 py-2 text-note font-semibold text-success max-[360px]:text-caption">
     <p id="cart-shipping-text" class="min-w-0 shrink"></p>
     <div class="h-2 min-w-[25%] flex-1 overflow-hidden rounded-full bg-surface-raised">
       <div
@@ -79,7 +80,7 @@ const categories = (await commerce.listCollections())
       <Icon name="cart" size={30} />
     </span>
     <p class="mt-4 shrink-0 text-cart-empty font-extrabold text-ink">{cart.emptyLine1}</p>
-    <p class="mt-1.5 shrink-0 text-body text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>
+    {freeShipping && <p class="mt-1.5 shrink-0 text-body text-ink-muted">{fillStore(cart.emptyLine2, values)}</p>}
     <Button flat block href={routes.shop()} data-press="chip" class="mt-5 min-h-[52px] shrink-0">
       {cart.emptyButtonLabel}
     </Button>
@@ -246,7 +247,7 @@ const categories = (await commerce.listCollections())
   function readSettings() {
     const { data, marks } = cartConfigSource(document);
     const { whatsapp, copy, switches } = readCartConfig(data);
-    const threshold = whatsapp.freeShippingThreshold;
+    const threshold = whatsapp.freeShippingThreshold ?? undefined;
     return { whatsapp, copy, view: { copy, threshold, ...switches, marks } };
   }
   let { whatsapp, copy, view } = readSettings();
