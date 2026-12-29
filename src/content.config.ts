@@ -67,6 +67,7 @@ const categories = defineCollection({
         : {
             imageSrc: image(),
             categoryRef: reference('categories'),
+            productRef: reference('products'),
             sku: skuSettings,
             language,
           },

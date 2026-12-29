@@ -7,6 +7,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import type { z } from 'astro/zod';
+import { firstInOrder, type HandleLink } from '../catalog/listing';
 import type { CatalogRef } from '../commerce/schema';
 import type { Collection, CommerceProvider, Product } from '../commerce/types';
 import { routes } from '../routes';
@@ -72,9 +73,18 @@ export function categoryTiles(
 /** Most combos the Combos section shows. */
 const COMBOS_LIMIT = 3;
 
-/** The products flagged as combos, in catalog order (the catalog loads them sorted by `order`), at most COMBOS_LIMIT. */
-export function comboProducts(products: readonly Product[]): Product[] {
-  return products.filter((p) => p.isCombo === true).slice(0, COMBOS_LIMIT);
+/**
+ * The products flagged as combos, at most COMBOS_LIMIT: the picked ones first (`firstCombos`, see firstInOrder),
+ * then the rest in catalog order (the catalog loads them sorted by `order`).
+ */
+export function comboProducts(
+  products: readonly Product[],
+  firstCombos?: readonly HandleLink[] | null,
+): Product[] {
+  return firstInOrder(
+    products.filter((p) => p.isCombo === true),
+    firstCombos,
+  ).slice(0, COMBOS_LIMIT);
 }
 
 /** The product whose card sits on the hero photo. Unset (missing or empty) means no card. */

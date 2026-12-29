@@ -5,9 +5,9 @@ import CategoryChips from '../../components/shop/CategoryChips.astro';
 import CategoryHeader from '../../components/shop/CategoryHeader.astro';
 import ProductListing from '../../components/shop/ProductListing.astro';
 import SearchBox from '../../components/site/SearchBox.astro';
-import { comboProducts, hasCombos } from '../../lib/catalog/listing';
+import { comboProducts, firstInOrder, hasCombos } from '../../lib/catalog/listing';
 import { freeShippingBadge } from '../../lib/checkout/shipping';
-import { commerce } from '../../lib/commerce';
+import { type Collection, commerce, readsPickedLists } from '../../lib/commerce';
 import { getPage } from '../../lib/pages';
 import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from '../../lib/routes';
 import { getStore } from '../../lib/settings';
@@ -31,13 +31,20 @@ export async function getStaticPaths() {
 // Read by handle at render time (not via getStaticPaths props) so a CMS preview
 // that overlays draft content renders the draft.
 const combos = Astro.params.categoria === COMBOS_SEGMENT;
-const collection = combos
-  ? { handle: COMBOS_SEGMENT, title: T.combosLabel, description: '' }
+const collection: Collection | null = combos
+  ? { id: COMBOS_SEGMENT, handle: COMBOS_SEGMENT, title: T.combosLabel, description: '' }
   : await commerce.getCollection(Astro.params.categoria!);
 if (!collection) return Astro.redirect('/404');
+// The picked products come first (firstInOrder); a name of a product outside this list is ignored.
 const products = combos
-  ? comboProducts(await commerce.listProducts())
-  : await commerce.listProducts({ collection: collection.handle });
+  ? firstInOrder(
+      comboProducts(await commerce.listProducts()),
+      readsPickedLists ? T.firstCombos : undefined,
+    )
+  : firstInOrder(
+      await commerce.listProducts({ collection: collection.handle }),
+      readsPickedLists ? collection.firstProducts : undefined,
+    );
 const categories = (await commerce.listCollections()).filter((c) => c.handle !== 'frontpage');
 const withCombos = hasCombos(await commerce.listProducts());
 const store = await getStore();
