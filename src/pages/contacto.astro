@@ -1,27 +1,32 @@
 ---
+// Contacto: the sections listed in src/content/pages/contacts.yaml, in list order.
 import Layout from '../layouts/Layout.astro';
-import ContactCards from '../components/contact/ContactCards.astro';
-import ContactForm from '../components/contact/ContactForm.astro';
-import ContactMap from '../components/contact/ContactMap.astro';
-import SectionHeading from '../components/ui/SectionHeading.astro';
+import SectionList from '../components/sections/SectionList.astro';
+import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
-import { fillStore, getStoreValues } from '../lib/settings';
+import { contactSpaceAbove } from '../lib/pages/contact-spacing';
+import { shownSections } from '../lib/pages/sections';
+import { fillStore, getStore, getStoreValues } from '../lib/settings';
 
-const T = await getPage('contacts');
+const contacts = await getPage('contacts');
 const values = await getStoreValues();
+const store = await getStore();
+const products = await commerce.listProducts();
+const sections = await shownSections(
+  contacts.sections,
+  {
+    products,
+    getProduct: commerce.getProduct,
+    getCollection: commerce.getCollection,
+  },
+  store,
+);
+// The heading brings its own space under the header. Any other section moved to the top takes the space from the column.
+const ownTop = sections[0]?.type === 'heading';
+const GAP = '[--column-gap:calc(var(--spacing)*8)]';
+const column = ownTop ? GAP : `${GAP} pt-8 sm:pt-14`;
 ---
 
-<Layout localBusiness title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
-  <div class="page-column [--column-gap:calc(var(--spacing)*8)]">
-    <section data-grow="1" class="page-container pb-2 pt-8 sm:pt-14">
-      <SectionHeading level="h1" eyebrow={T.eyebrow} title={T.headline} lead={T.lead} />
-    </section>
-
-    <section class="page-container grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
-      <ContactCards copy={T.cards} />
-      <ContactForm copy={T.form} />
-    </section>
-
-    <ContactMap copy={T.map} />
-  </div>
+<Layout localBusiness title={fillStore(contacts.meta.title ?? '', values)} description={fillStore(contacts.meta.description ?? '', values)}>
+  <SectionList sections={sections} class={column} spaceAbove={contactSpaceAbove} />
 </Layout>

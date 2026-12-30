@@ -13,10 +13,12 @@ import { DEFAULT_LANGUAGE, type Language, labeler } from '../content-text';
 import { aboutSchema } from './schemas/about';
 import { collectionSchema } from './schemas/collection';
 import { contactsSchema } from './schemas/contacts';
-import { type CatalogRefs, homeSchema } from './schemas/home';
+import { homeSchema } from './schemas/home';
+import { infoPageSchema } from './schemas/info';
 import { notFoundSchema } from './schemas/not-found';
 import { productSchema } from './schemas/product';
 import { searchSchema } from './schemas/search';
+import type { CatalogRefs } from './schemas/sections';
 import type { ImageFactory } from './shared';
 
 const template = <N extends string>(name: N, language: Language) =>
@@ -38,10 +40,11 @@ export function pageSchemas(
     home: homeSchema(image, language, refs),
     collection: collectionSchema(language),
     product: productSchema(language),
-    about: aboutSchema(image, language),
-    contacts: contactsSchema(language),
+    about: aboutSchema(image, language, refs),
+    contacts: contactsSchema(image, language, refs),
     search: searchSchema(language),
     'not-found': notFoundSchema(language),
+    info: infoPageSchema(language),
   };
 }
 
@@ -60,5 +63,6 @@ export function pagesSchema(
     p.contacts.extend({ template: template('contacts', language) }),
     p.search.extend({ template: template('search', language) }),
     p['not-found'].extend({ template: template('not-found', language) }),
+    p.info.extend({ template: template('info', language) }),
   ]);
 }

@@ -39,8 +39,14 @@ export interface WhatsAppSettings {
 }
 
 export interface ContactsCopy {
-  cards: { whatsapp: { label: string; prefill: string } };
-  map: { title: string; directions: string };
+  sections: (
+    | { type: 'heading' }
+    | {
+        type: 'contact';
+        cards: { whatsapp: { label: string; prefill: string } };
+      }
+    | { type: 'map'; title: string; directions: string }
+  )[];
 }
 
 export interface CartCopy {
@@ -169,8 +175,23 @@ export const ownWhatsAppPhone = (): string =>
     .phone ?? '';
 export const cartCopy = (): CartCopy =>
   readYaml(join(CONTENT, 'settings', 'cart.yaml'));
-export const contactsCopy = (): ContactsCopy =>
+const contactsCopy = (): ContactsCopy =>
   readYaml(join(CONTENT, 'pages', 'contacts.yaml'));
+/** The section of one type of the contact page, as its YAML holds it (the page's sections are a list). */
+export const contactsSection = <
+  T extends ContactsCopy['sections'][number]['type'],
+>(
+  type: T,
+): Extract<ContactsCopy['sections'][number], { type: T }> => {
+  const found = contactsCopy().sections.find(
+    (
+      section,
+    ): section is Extract<ContactsCopy['sections'][number], { type: T }> =>
+      section.type === type,
+  );
+  if (!found) throw new Error(`No ${type} section in contacts.yaml`);
+  return found;
+};
 /** The store's map location (the pin of the contact map and the start of the directions), when the settings give one. */
 export const storeLocation = (): { lat: number; lng: number } | undefined =>
   readYaml<{ location?: { lat: number; lng: number } }>(
@@ -207,9 +228,16 @@ export const navDrawerCopy = (): NavDrawerCopy =>
   readYaml(join(CONTENT, 'settings', 'nav-drawer.yaml'));
 export const productPageCopy = (): ProductPageCopy =>
   readYaml(join(CONTENT, 'pages', 'product.yaml'));
-export const brandsMoreLabel = (): string =>
-  readYaml<{ brandsMoreLabel: string }>(join(CONTENT, 'pages', 'about.yaml'))
-    .brandsMoreLabel;
+export const brandsMoreLabel = (): string => {
+  const { sections } = readYaml<{
+    sections: { type: string; moreLabel?: string }[];
+  }>(join(CONTENT, 'pages', 'about.yaml'));
+  const label = sections.find(
+    (section) => section.type === 'brands',
+  )?.moreLabel;
+  if (!label) throw new Error('No brands section in about.yaml');
+  return label;
+};
 export const collectionCopy = (): CollectionCopy =>
   readYaml(join(CONTENT, 'pages', 'collection.yaml'));
 export const searchPageCopy = (): SearchPageCopy =>

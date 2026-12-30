@@ -46,7 +46,8 @@ Each folder in `src/content/` is a collection. Keys are in English. Values and C
 | --- | --- | --- |
 | `products/` | The catalog. The Markdown body is the product description. | Product. The file name is the handle: `/producto/<handle>/`. |
 | `categories/` | Categories and their SKU code. | Category. The file name is the handle: `/tienda/<handle>/`. |
-| `pages/` | Copy of each page: `home`, `about`, `contacts`, `collection`, `product`, `not-found`. | Page. `template` must match the file name. |
+| `info/` | Information pages; the Markdown body is the text of the page. | Page. The file name is the address: `/info/<file name>/`. |
+| `pages/` | Copy of each page: `home`, `about`, `contacts`, `collection`, `product`, `search`, `not-found`, `info`. | Page. `template` must match the file name. |
 | `settings/` | Store data and shell copy: `store`, `whatsapp`, `site`, `announcement`, `header`, `footer`, `nav-drawer`, `cart`, `product-card`, `search`. | Group. `kind` must match the file name. |
 
 Other data and assets:
@@ -110,11 +111,11 @@ The home page (Inicio) is a list of sections in `sections` in `src/content/pages
 
 To add a section type:
 
-1. Add its schema in `src/lib/pages/schemas/home.ts`: a `z.object` that starts with `section('<type>')`, and add it to the `z.discriminatedUnion('type', [...])` list.
+1. Add its schema as a `z.object` that starts with `section('<type>')`, and add it to the page's `z.discriminatedUnion('type', [...])` list. A type every page may use goes in the `shared` list of `src/lib/pages/schemas/sections.ts`; a type of one page goes in that page's schema (`schemas/home.ts`, `schemas/about.ts`).
 2. Add its catalog data to `CatalogData` in `src/lib/pages/sections.ts` (use `NoData` if it takes nothing from the catalog), and add a case to `withCatalog()`.
 3. Write the component in `src/components/home/`, and add it to `COMPONENTS` in `src/components/sections/SectionList.astro`. The `satisfies` check fails until you do.
-4. Add the section to `src/content/pages/home.yaml`.
-5. Cover it with tests in `src/lib/pages/sections.test.ts` and `src/lib/pages/schemas/home.test.ts`, and update the `home.yaml` table in `docs/content-model.md`.
+4. Add the section to the page's file in `src/content/pages/`.
+5. Cover it with tests in `src/lib/pages/sections.test.ts` and the page schema's test, and update the page's table in `docs/content-model.md`.
 
 ## Rebrand
 

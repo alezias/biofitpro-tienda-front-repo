@@ -58,12 +58,13 @@ describe('pagesSchema', () => {
 });
 
 describe('pageSchemas', () => {
-  it('has a schema for each of the seven page files', () => {
+  it('has a schema for each of the eight page files', () => {
     expect(Object.keys(pageSchemas(image)).sort()).toEqual([
       'about',
       'collection',
       'contacts',
       'home',
+      'info',
       'not-found',
       'product',
       'search',

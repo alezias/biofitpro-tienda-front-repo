@@ -8,7 +8,7 @@
 import type { Collection } from '../commerce/types';
 import { message } from '../content-messages';
 import { LANGUAGES } from '../content-text';
-import { routes } from '../routes';
+import { pageOfAddress, routes, withFinalSlash } from '../routes';
 import type { Settings } from '../settings/schema';
 import { isExternalLink } from './address';
 
@@ -25,23 +25,19 @@ export interface LinkContext {
   readonly anchors: ReadonlySet<string>;
 }
 
-/** The part of an address before its query and fragment: `/#faq-pagos` is `/`, `/tienda/?q=1` is `/tienda/`. */
-function pathOf(href: string): string {
-  return href.split(/[?#]/, 1)[0] ?? '';
-}
-
 /**
- * The links that show, in list order, each with the address it goes to. An item to the combos page is left
- * out when the catalog has no combo. An item to `/#name` goes to the questions section (`/#preguntas`) when the
- * home page does not draw `name`: a hidden section or question, or one with no anchor, as the footer always did.
- * Any other address stays as written, so a link to a path with an anchor is never hidden.
+ * The links that show, in list order, each with the address it goes to. A page's address is drawn with its final
+ * slash (`withFinalSlash`), so the current page is marked and the host does not redirect. An item to the combos
+ * page is left out when the catalog has no combo. An item to `/#name` goes to the questions section (`/#preguntas`)
+ * when the home page does not draw `name`: a hidden section or question, or one with no anchor, as the footer
+ * always did. Any other address keeps its query and anchor, so a link to a path with an anchor is never hidden.
  */
 function siteLinks(
   items: readonly SiteLink[],
   context: LinkContext,
 ): SiteLink[] {
   return items.flatMap((item) => {
-    if (pathOf(item.href) === routes.combos() && !context.withCombos) {
+    if (pageOfAddress(item.href) === routes.combos() && !context.withCombos) {
       return [];
     }
     if (
@@ -50,7 +46,7 @@ function siteLinks(
     ) {
       return [{ label: item.label, href: routes.faq() }];
     }
-    return [{ label: item.label, href: item.href }];
+    return [{ label: item.label, href: withFinalSlash(item.href) }];
   });
 }
 
@@ -72,7 +68,8 @@ export function unknownPageLinks(
 ): SiteLink[] {
   const pages = new Set(pagePaths);
   return links.filter(
-    (link) => !isExternalLink(link.href) && !pages.has(pathOf(link.href)),
+    (link) =>
+      !isExternalLink(link.href) && !pages.has(pageOfAddress(link.href)),
   );
 }
 
@@ -81,6 +78,8 @@ export interface UnknownLink {
   readonly list: 'menu' | 'help';
   readonly link: SiteLink;
   readonly hiddenTitle?: string;
+  /** The title of the hidden information page a link goes to. */
+  readonly hiddenPageTitle?: string;
 }
 
 /**
@@ -91,21 +90,39 @@ export function hiddenCategoryTitle(
   link: SiteLink,
   hidden: readonly Pick<Collection, 'handle' | 'title'>[],
 ): string | undefined {
-  return hidden.find((c) => pathOf(link.href) === routes.category(c.handle))
-    ?.title;
+  return hidden.find(
+    (c) => pageOfAddress(link.href) === routes.category(c.handle),
+  )?.title;
+}
+
+/** The title of the hidden information page a link goes to, or undefined. `handle` is its file name. */
+export function hiddenInfoTitle(
+  link: SiteLink,
+  hidden: readonly Pick<Collection, 'handle' | 'title'>[],
+): string | undefined {
+  return hidden.find(
+    (page) => pageOfAddress(link.href) === routes.info(page.handle),
+  )?.title;
 }
 
 /**
  * The build's message for links that name no page: one line per link, in Spanish and then in English, with the
- * label and the address, so the editor can find the item. A link to a hidden category names the category instead.
+ * label and the address, so the editor can find the item. A link to a hidden category or information page names it instead.
  */
 export function unknownLinksError(unknown: readonly UnknownLink[]): string {
   return LANGUAGES.flatMap((language) =>
-    unknown.map(({ list, link, hiddenTitle }) => {
+    unknown.map(({ list, link, hiddenTitle, hiddenPageTitle }) => {
       const listName = message(
         list === 'menu' ? 'menuList' : 'helpList',
         language,
       );
+      if (hiddenPageTitle !== undefined) {
+        return message('hiddenInfoListLink', language, {
+          label: link.label,
+          list: listName,
+          title: hiddenPageTitle,
+        });
+      }
       return hiddenTitle === undefined
         ? message('linkNotPage', language, {
             label: link.label,
@@ -158,6 +175,18 @@ export function storeMapEmbedUrl(
   if (point)
     return `https://www.google.com/maps?q=${point.lat},${point.lng}&output=embed`;
   return fallback || undefined;
+}
+
+/**
+ * Where the store's address links: to the map of the contact page while that page draws its map, else to the
+ * store's directions, else to the contact page. A link to a map that is not drawn would lead nowhere.
+ */
+export function addressLink(
+  mapShown: boolean,
+  directions: string | undefined,
+): string {
+  if (mapShown) return routes.contactMap();
+  return directions ?? routes.contact();
 }
 
 /**

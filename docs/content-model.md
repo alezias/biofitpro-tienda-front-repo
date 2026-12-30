@@ -172,6 +172,29 @@ A category with no product on sale (a new one, or one whose products are all hid
 
 ---
 
+## Information pages
+
+### `info`: one page per file
+
+`src/content/info/<name>.md`, at `/info/<name>/`. The prefix keeps a new page from taking the address of a page of the site. The fields are the frontmatter; the Markdown text below it is the text of the page. The CMS adds, hides and deletes these pages ("Páginas de información", "Nueva página"). Both stores' files are local, with any commerce provider.
+
+| Key | Type | Req. | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- | --- |
+| `title` | text | ✓ | Heading of the page; words between `*asterisks*` are emphasized. Placeholders: `{store}`, `{city}`, `{threshold}`, `{surcharge}`. | Título |
+| `summary` | text | ✓ | Line under the heading, and the search-result text when `meta.description` is empty. Same placeholders. | Resumen |
+| `draft` | yes/no | default no | A hidden page is not on the site. A CMS shows the field as its "Mostrar en el sitio" switch. | Oculto |
+| `order` | number | – | Position in "Más ayuda", lower first. A page with no number shows first; several without one, by file name. | Orden |
+| `meta` | group | – | Search engines and link previews. | SEO |
+| `meta.title` | text | – | Name in the browser tab and search results. Empty: the page title. Same placeholders. | Título SEO |
+| `meta.description` | text | – | Search-result and link-preview text. Empty: the summary. Same placeholders. | Descripción SEO |
+| *(Markdown body)* | text | – | The text of the page: headings, lists, bold and links. A level 1 heading is shown as level 2. **No placeholders here**: `{store}` would show as typed. | Texto |
+
+- The page shows the path "Inicio / title", the title, the summary and the text. Beside it (below it on a phone) are the box with the WhatsApp button and "Más ayuda", the other shown pages (at most five, by `order`); with none, that list is left out. The words of both boxes are in `pages/info` (below).
+- A shown page is in the sitemap. The pages do not add themselves to the footer: add the link (`/info/<name>/`) to the help list in `footer.yaml`.
+- A hidden page has no address and is in no list. A CMS preview build (`CMS_PREVIEW`) makes its page. A menu, footer, page-copy or page-text link to it stops the publish (see "Publish check" under "Links in the menus"). The links inside its own text are checked once it is shown.
+
+---
+
 ## Page copy
 
 One collection, `pages`: one file per page in `src/content/pages/`. Each file's `template` field says
@@ -179,7 +202,7 @@ which page it is, and picks that page's fields (a Zod discriminated union, `page
 `src/lib/pages/schema.ts`). In the CMS the documents are `pages/<file name>`, and each shows only
 its page's fields. Pages read them with `getPage('<file name>')`. All fields are required unless marked.
 
-The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`, `search` and `not-found`. Do not create or rename a page document. A file with any other name fails every full build (`src/lib/fixed-set-loader.ts`, which runs once when the collection loads), with a message in Spanish and English that names the file; delete it. A missing page also fails the build.
+The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`, `search`, `not-found` and `info`. Do not create or rename a page document. A file with any other name fails every full build (`src/lib/fixed-set-loader.ts`, which runs once when the collection loads), with a message in Spanish and English that names the file; delete it. A missing page also fails the build.
 
 - **`template`:** set it to the file name (`home.yaml` has `template: "home"`). `getPage` fails the
   build when they differ. When a page file is created in the CMS, the CMS asks for the type first;
@@ -204,7 +227,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 | `meta.title` | text | – | Page name in the browser tab and search results, e.g. "Nosotros". The site adds the separator and the store name (`site.yaml`, `titleSeparator`): "Nosotros — BioFitPro". Empty: the home page title. | Título SEO |
 | `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholders: `{store}`, the store name, and `{city}`, the store city. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
-| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists and is not hidden, or the publish stops. The menu and help links (`header.yaml`, `footer.yaml`) take only a path or a full `https://` address, and their paths must be pages (see "Links in the menus"). | Enlace |
+| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`), a product (`/producto/<handle>/`) or an information page (`/info/<name>/`) must name one that exists and is not hidden, or the publish stops. The menu and help links (`header.yaml`, `footer.yaml`) take only a path or a full `https://` address, and their paths must be pages (see "Links in the menus"). | Enlace |
 | `….src` (in an image) | image | ✓ | The image file. | Imagen |
 | `….alt` (in an image) | text | default `""` | Describes the image for screen readers. | Texto alternativo |
 
@@ -212,6 +235,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 
 The home page is a list of sections in `sections`, shown in list order. To move a section, move
 its item in the list; to hide one, set `hidden: true`; to add one, add an item with its `type`.
+Nosotros is built the same way (see `about.yaml`), and takes every type below except `hero`.
 Each item names its kind in `type`: `hero`, `categories`, `featured`, `howToOrder`, `goals`,
 `combos`, `faq`, `offers` or `social`, and has the fields of that kind below (`hero.eyebrow` is
 the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eyebrow`, `title`
@@ -387,51 +411,72 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `relatedLinkLabel` | text | Link to the product's category, e.g. "Ver más". | Enlace de relacionados |
 | `relatedCount` | number | How many related products to show: a whole number from 1 to 8. | Cantidad de relacionados |
 
-### `about.yaml` (`template: "about"`)
+### `about.yaml` (`template: "about"`) (Nosotros)
+
+A list of sections in `sections`, shown in list order, as on the home page: move, hide, add or remove items the same way. It takes the types `story`, `values`, `brands` and `closing`, and every type of `home.yaml` except `hero`, with the same fields (see the table above). A section borrowed from the home page holds its own words: editing the questions here does not change the home page's.
+
+The `story` holds the page's main title, so the list has it exactly once, and it is always shown; it can move. A list without it or with two is refused, with a message in Spanish and English. It has no `hidden` field, so the CMS offers no switch for it. A file that still carries `hidden` on the `story` builds without an error: the key is ignored and the story shows. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Menu and footer links to `/#name` mean the home page's sections only, never these. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `story` | group | Top of the page: the story of the shop. | Historia |
+| `sections` | list of sections | The sections of the page, in page order. Each holds its own words: editing the questions, the steps or another section here does not change the home page. | Secciones |
+| `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The `story` has no such field. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link to this page (`/nosotros/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page, questions included. | Ancla |
+| `story` | group | The story of the shop, with the main title of the page. It goes once; it can move in the list and is always shown. | Historia |
 | `story.eyebrow` | text | Small line above the heading. | Antetítulo |
 | `story.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
 | `story.paragraphs` | list of text (1 to 3) | One to three paragraphs under the heading. The first is the larger lead. | Párrafos |
 | `story.buttons` | list of link (1 to 2) | One or two buttons: the first is the main one. | Botones |
-| `story.image` | image | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
-| `valuesEyebrow` | text | Small line above the values heading. | Antetítulo de valores |
-| `valuesTitle` | text | Heading of the values. A phrase in single asterisks is shown in the accent color. | Título de valores |
-| `values` | list of group (2 to 6) | Two to six values, one card each. | Valores |
-| `values[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Ícono |
-| `values[].title` | text | Name of the value. | Nombre |
-| `values[].text` | text | One or two sentences about the value. | Texto |
-| `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |
-| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. Each chip links to the search results of its brand. | Título de marcas |
-| `brandsMoreLabel` | text | Button under the brand chips on a phone, which shows the first ten; it shows the rest. | Botón: ver todas las marcas |
-| `closing` | group | The band before the footer: a question and two buttons. | Banda final |
+| `story.image` | image (optional) | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
+| `values` | group | What the shop cares about, in cards. | Valores |
+| `values.eyebrow` | text | Small line above the title. | Antetítulo |
+| `values.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `values.items` | list of group (2 to 6) | Two to six values, one card each. | Valores |
+| `values.items[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Ícono |
+| `values.items[].title` | text | Name of the value. | Nombre |
+| `values.items[].text` | text | One or two sentences about the value. | Texto |
+| `brands` | group | The brands of the catalog, as chips; each one links to the search results of its brand. With no brand, the section is not shown. | Marcas |
+| `brands.eyebrow` | text | Small line above the title. | Antetítulo |
+| `brands.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `brands.moreLabel` | text | Button under the brand chips on a phone, which shows the first ten; it shows the rest. | Botón: ver todas las marcas |
+| `closing` | group | A band with a question and two buttons. | Banda final |
 | `closing.title` | text | Large text of the band, e.g. "¿Listo para pedir?". | Pregunta |
 | `closing.shop` | link | The first button, to the shop: its text and its path, e.g. "Ver productos" and `/tienda/`. | Botón: tienda |
 | `closing.whatsappLabel` | text | Text of the WhatsApp button, which opens WhatsApp with the store greeting, e.g. "Escríbenos por WhatsApp". | Botón de WhatsApp |
 
-### `contacts.yaml` (`template: "contacts"`)
+### `contacts.yaml` (`template: "contacts"`) (Contacto)
+
+A list of sections in `sections`, shown in list order, as on Nosotros: move, hide, add or remove items the same way. It takes the types `heading`, `contact` and `map`, and every type of `home.yaml` except `hero`, with the same fields (see the table above). A section borrowed from the home page holds its own words: editing its questions here does not change the home page's.
+
+The `heading` holds the page's main title, so the list has it exactly once, and it is always shown; it can move. A list without it or with two is refused, with a message in Spanish and English. It has no `hidden` field, so the CMS offers no switch for it. The `contact` section (the cards and the form) goes once, hidden or not: a second one is refused, so the page never draws two forms. The `map` is optional and goes once, hidden or not, and a second one is refused the same way: with no map in the list, with the map hidden, or with no location or map link in the store settings, the page draws no map. Its anchor is always `mapa`, so no other section of the page may take that anchor. The footer's address and the address card's link go to the map while the page draws it; otherwise to the store's directions in Google Maps, and otherwise to the contact page. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `eyebrow` | text | Small label above the heading. | Etiqueta superior |
-| `headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
-| `lead` | text | Paragraph under the heading. | Texto |
-| `cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with (placeholder `{store}`). | WhatsApp: etiqueta, texto, mensaje inicial |
-| `cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
-| `cards.address.label` | text | Address card label. The address and city come from the settings. | Dirección: etiqueta |
-| `cards.hours.label`, `.helper` | text | Hours card: label, small line. The hours come from the settings. | Horario: etiqueta, texto |
-| `cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
-| `cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
-| `form.title` | text | Heading above the form. | Formulario: título |
-| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. The name is optional: the label says so ("Nombre (opcional)"). The form has no phone field. | Formulario: nombre |
-| `form.messageLabel`, `form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
-| `form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
-| `form.note` | text | Note under the button. | Formulario: nota |
-| `form.errors.message` | text | Message for the required field left empty: the message. | Formulario: errores |
+| `sections` | list of sections | The sections of the page, in page order. Each holds its own words: editing the questions or another section here does not change the home page. | Secciones |
+| `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The `heading` has no such field. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link to this page (`/contacto/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page. The `map` has none: its anchor is always `mapa`. | Ancla |
+| `heading` | group | The main title of the page: a small label, the title and a paragraph. It goes once; it can move and is always shown. | Encabezado |
+| `heading.eyebrow` | text | Small label above the heading. | Etiqueta superior |
+| `heading.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
+| `heading.lead` | text | Paragraph under the heading. | Texto |
+| `contact` | group | The contact cards and the form, in one section. It goes once, hidden or not: a second one is refused. | Contacto |
+| `contact.cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with (placeholder `{store}`). | WhatsApp: etiqueta, texto, mensaje inicial |
+| `contact.cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
+| `contact.cards.address.label` | text | Address card label. The address and city come from the settings. Its link goes to the map of this page while the map is shown, else to the store's directions in Google Maps. | Dirección: etiqueta |
+| `contact.cards.hours.label`, `.helper` | text | Hours card: label, small line. The hours come from the settings. | Horario: etiqueta, texto |
+| `contact.cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
+| `contact.cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
+| `contact.form.title` | text | Heading above the form. | Formulario: título |
+| `contact.form.nameLabel`, `contact.form.namePlaceholder` | text | Name field label and example text. The name is optional: the label says so ("Nombre (opcional)"). The form has no phone field. | Formulario: nombre |
+| `contact.form.messageLabel`, `contact.form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
+| `contact.form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
+| `contact.form.note` | text | Note under the button. | Formulario: nota |
+| `contact.form.errors.message` | text | Message for the required field left empty: the message. | Formulario: errores |
+| `map` | group | The store map: the frame, its placeholder text and the directions button. Optional and once, hidden or not; not drawn with no location or map link in the settings. | Mapa |
 | `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
 | `map.fallback` | text | Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: `{city}`, the store city. | Mapa: texto de espera |
 | `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |
@@ -467,6 +512,18 @@ The page lists the products that match `?q=` (the text of the header search and 
 | `minCharsHint` | text | Line shown instead of the result count while the text is too short; the page shows every product. `{min}` is the fewest letters, e.g. "Escribe al menos {min} letras para buscar." | Pista: escribe más letras |
 | `loadErrorText` | text | Line shown instead of the result count when the search could not be loaded in time; the page lists every product, e.g. "No pudimos cargar la búsqueda. Mostramos todos los productos." | Error de carga |
 | `relevanceLabel` | text | Name of the first sort option while a text is searched (best match first), e.g. "Relevancia". With no text that option keeps its name on the Tienda page. | Orden: relevancia |
+
+### `info.yaml` (`template: "info"`) (the words around the information pages)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `homeLabel` | text | First item of the breadcrumb: the home page, e.g. "Inicio". | Inicio (migas) |
+| `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
+| `askTitle` | text | Heading of the box with the WhatsApp button. | Caja de dudas: título |
+| `askText` | text | Line under that heading. Placeholders: the store values. | Caja de dudas: texto |
+| `askLabel` | text | Text of the WhatsApp button. | Caja de dudas: botón |
+| `askMessage` | text | Text the WhatsApp chat opens with. Placeholders: the store values. | Caja de dudas: mensaje |
+| `moreTitle` | text | Heading of the list of the other information pages. | Lista de otras páginas: título |
 
 ---
 
@@ -575,10 +632,10 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 
 The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`) are lists of links, each with a text (`label`) and an address (`href`), the same link group as the page buttons. Editors add, remove and move the items; the desktop and phone menus both take the list.
 
-- **Addresses.** A path of the site (`/nosotros/`, starting with one slash) or a full `https://` address. The form refuses any other form. A full address opens in a new tab, with the usual hint for screen readers.
+- **Addresses.** A path of the site (`/nosotros/`, starting with one slash) or a full `https://` address. The form refuses any other form. A full address opens in a new tab, with the usual hint for screen readers. A page's path may be typed with or without its final slash (`/contacto` or `/contacto/`), by one rule everywhere: the menu and the help list draw it with the slash, so the current page is marked and the host does not redirect; the query and the anchor stay after it. A file, a path whose last part has a dot (`/search-index.json`), is kept as written.
 - **Anchors.** `/#name` goes to that element when the home page draws it: a visible section, or a visible question with that anchor. Any other `/#name` (a hidden section or question, a question with no anchor, a missing id) goes to `/#preguntas`. A link to a path with an anchor (`/contacto/#mapa`) is kept as written. An anchor never stops a publish.
 - **Combos.** An item to `/tienda/combos/` shows only when the catalog has a combo.
-- **Publish check.** The sitemap endpoint (`src/pages/sitemap.xml.ts`) checks the links once per build, against the pages the build writes. A path that is no page stops the publish, with a message in Spanish and in English that names the item and the address (for example `/no-existe/`). A link to a hidden category stops it too, with a message that names the category (see "Hidden categories"). The same check covers every page copy (`src/content/pages/*.yaml`): a catalog address (`/tienda/<handle>/`, `/producto/<handle>/`) that names no category or product stops the publish, and a link to a hidden product or category, or to `/tienda/combos/` in a catalog with no combo, stops it too. The message names the file (`pages/home`), the address and, for a hidden one, its name. A category with no product on sale keeps its page, so a link to it passes. The check is not in the header, the footer or the pages, so the page on screen in the CMS preview stays while an address is half typed, and it saves. It runs in every build, preview builds included, because the CMS checks a publish with a preview build. So a preview rebuilt while a wrong link is saved fails too: the last good preview keeps serving and the message names the link.
+- **Publish check.** The sitemap endpoint (`src/pages/sitemap.xml.ts`) checks the links once per build, against the pages the build writes. A path that is no page stops the publish, with a message in Spanish and in English that names the item and the address (for example `/no-existe/`). A link to a hidden category stops it too, with a message that names the category (see "Hidden categories"). The same check covers every page copy (`src/content/pages/*.yaml`). The value of an `href` field (every button, card and link of a page) that is a path of the site (`/nosotros/`, `/contacto`) and names no page stops the publish, with or without its final slash. Any other text of the copy is checked only for a catalog address (`/tienda/<handle>/`, `/producto/<handle>/`, `/info/<name>/`), so a text such as `/mes` is not a link and passes. A link to a hidden product or category, or to `/tienda/combos/` in a catalog with no combo, stops the publish too. Copy and text links are drawn as written, so one typed without its final slash is drawn without it and the host redirects it. The message names the file (`pages/home`), the address and, for a hidden one, its name. A category with no product on sale keeps its page, so a link to it passes. Information pages count as pages when shown: a link to a hidden one (from the menu, the help list or page copy, or from the text of another page) names it, and a copy text that is `/info/<name>/` with no such page stops the publish. In the text of each shown information page (`src/content/info/*.md`), every link to a path of the site is checked, not only catalog addresses: it must be a page, category or product the build writes. The message names the file (`info/<name>`). Links to other sites, `mailto:`, `tel:` and `#…` on the same page are not checked. The check is not in the header, the footer or the pages, so the page on screen in the CMS preview stays while an address is half typed, and it saves. It runs in every build, preview builds included, because the CMS checks a publish with a preview build. So a preview rebuilt while a wrong link is saved fails too: the last good preview keeps serving and the message names the link.
 - **Width.** The main links show from the narrowest width the menu fits: 821 px (the nav breakpoint), else 1024 px, else 1200 px. Below that width the links are hidden and the menu button opens the drawer; the WhatsApp button, the search, the theme toggle and the cart stay as they are. The header switches at that width through the classes in `Header.astro` (`SWITCH`), each written out in full.
 - **How a menu fits.** `linkWidthOf` in `src/lib/site/menu-width.ts`: for the labels, `4 px` per link, `8 px` per character (spaces included), `11 px` per capital letter, and the gaps between links must fit the room the header leaves at the width, less 8 px. Measured with Chromium on the header: the room is 386 px at 821 px (gap 12 px) and 442 px at 901 px (gap 28 px, the tighter check for the 821 tier), 549 px at 1024 px and 725 px at 1200 px. Today's menu (five links, 34 characters, five of them capitals) needs about 355 px of the 386 px at 821 px. A capital counts above the widest one measured (10.8 px), so an all-caps menu moves to the next width. A lowercase letter counts as 8 px, and a wide one (`M`, `W`) can exceed that, so check a menu at the edge of its width before publishing it. Both stores share one link font (Manrope 600, 15 px), and 150 real labels of the catalog and the menus average about 7.2 px per lowercase letter. Lowering the count to 7.6 px was measured and refused: menus of short names that fit by the estimate ran up to 1.7 px past the margin (105 of about 126,000 random menus, most with a repeated name; with distinct names, 1 of about 123,000, by 0.7 px). The same sample at 8 px had no overflow, so the count stays 8.
 - **Too long.** A menu that fits no width stops the publish, with a message in Spanish and in English: shorten a text or remove an item. The check runs in the sitemap endpoint, like the link check, and a CMS preview build skips it, so a half-typed label does not blank the CMS preview; the header draws from the widest width meanwhile.
@@ -590,7 +647,7 @@ The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`)
 | --- | --- | --- | --- |
 | `nav` | list of link, 1 to 8 | The main menu, in the order the links show. Desktop and phone menus both take this list. Add, remove or move a link in the list. If they do not fit a medium-sized screen, the menu button shows there instead. A link to `/tienda/combos/` shows only when the catalog has a combo. The limit of 8 is `MAX_MENU_LINKS` in `src/lib/settings/schemas/header.ts`; long names may not all fit, and then the publish says so. Whether the links fit the desktop bar depends on their letters, and is decided at publish: from 821 px, else 1024 px, else 1200 px, else the publish stops. See "Links in the menus" below. | Menú principal |
 | `nav[].label` | text | Text of the link. | Texto |
-| `nav[].href` | text | Where it goes: a path of the site (`/nosotros/`) or a full `https://` address. A full address opens in a new tab. A path must be a page the build writes, or the publish stops. | Enlace |
+| `nav[].href` | text | Where it goes: a path of the site (`/nosotros/`) or a full `https://` address. A full address opens in a new tab. A path must be a page the build writes, with or without its final slash, or the publish stops. | Enlace |
 | `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
 | `skipLabel` | text | Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus. | Enlace: saltar al contenido |
 | `aria.logo` | text | Screen-reader name of the logo link. Placeholder: `{store}`. | Accesible: logo |

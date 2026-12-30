@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Collection, Product } from '../commerce/types';
-import { type HomeSection, shownSections } from './sections';
+import { type PageSection, shownSections } from './sections';
 
 function makeProduct(
   overrides: Partial<Product> & Pick<Product, 'handle'>,
@@ -32,25 +32,25 @@ const hero = {
   whatsappButtonLabel: 'Pedir',
   chips: ['a', 'b'],
   featuredProduct: 'whey',
-} satisfies HomeSection;
+} satisfies PageSection;
 const categories = {
   ...head,
   type: 'categories',
   link,
   handles: ['proteinas'],
-} satisfies HomeSection;
+} satisfies PageSection;
 const featured = {
   ...head,
   type: 'featured',
   link,
   products: ['combo', 'whey'],
-} satisfies HomeSection;
+} satisfies PageSection;
 const combos = {
   ...head,
   type: 'combos',
   lead: 'Texto.',
   link,
-} satisfies HomeSection;
+} satisfies PageSection;
 const faq = {
   ...head,
   type: 'faq',
@@ -59,13 +59,13 @@ const faq = {
   askLabel: 'Preguntar',
   askMessage: 'Hola.',
   items: [],
-} satisfies HomeSection;
+} satisfies PageSection;
 const howToOrder = {
   ...head,
   type: 'howToOrder',
   steps: [],
   button: { label: 'Empezar' },
-} satisfies HomeSection;
+} satisfies PageSection;
 
 const whey = makeProduct({
   handle: 'whey',
@@ -86,6 +86,7 @@ const catalog = {
     handle === proteinas.handle ? proteinas : null,
 };
 const STORE = {
+  city: 'Quito, Ecuador',
   instagram: {
     handle: '@biofitproec',
     url: 'https://www.instagram.com/biofitproec/',
@@ -99,7 +100,7 @@ const social = {
   ...head,
   type: 'social',
   lead: 'Texto.',
-} as unknown as HomeSection;
+} as unknown as PageSection;
 
 describe('shownSections', () => {
   it('keeps the list order, whatever it is', async () => {
@@ -121,7 +122,7 @@ describe('shownSections', () => {
     'passes a %s section only its copy',
     async (type) => {
       // Only `type` matters here; the rest of the copy is passed through untouched.
-      const section = { ...faq, type } as unknown as HomeSection;
+      const section = { ...faq, type } as unknown as PageSection;
 
       expect(await shownSections([section], catalog, STORE)).toEqual([
         { type, copy: section },
@@ -146,7 +147,9 @@ describe('shownSections', () => {
   });
 
   it('leaves out the social section when the store has no account, and its heading with it', async () => {
-    const shown = await shownSections([social, faq], catalog, {});
+    const shown = await shownSections([social, faq], catalog, {
+      city: STORE.city,
+    });
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
   });
@@ -248,5 +251,107 @@ describe('a section whose picks are all hidden', () => {
     );
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
+  });
+});
+
+describe('the brands section', () => {
+  const brands = {
+    ...head,
+    type: 'brands',
+    moreLabel: 'Ver todas',
+  } satisfies PageSection;
+
+  it('takes each brand of the catalog once', async () => {
+    const products = [
+      makeProduct({ handle: 'a', brand: 'Herbalmax' }),
+      makeProduct({ handle: 'b', brand: 'Herbalmax' }),
+    ];
+    const [shown] = await shownSections(
+      [brands],
+      { ...catalog, products },
+      STORE,
+    );
+
+    expect(shown).toEqual({
+      type: 'brands',
+      copy: brands,
+      brands: ['Herbalmax'],
+    });
+  });
+
+  it('is left out when no product has a brand', async () => {
+    expect(await shownSections([brands], catalog, STORE)).toEqual([]);
+  });
+});
+
+describe('the contact page: heading, contact and map', () => {
+  const CONTACT_STORE = {
+    ...STORE,
+    address: 'Calle 1',
+    city: 'Quito',
+    mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1',
+  };
+  const heading = {
+    type: 'heading',
+    eyebrow: 'Contacto',
+    headline: 'Hablemos',
+    lead: 'Texto.',
+  } as unknown as PageSection;
+  const contact = {
+    type: 'contact',
+    hidden: false,
+    cards: {},
+    form: {},
+  } as unknown as PageSection;
+  const map = {
+    type: 'map',
+    hidden: false,
+    title: 'Mapa',
+    fallback: 'Mapa · {city}',
+    directions: 'Cómo llegar',
+  } as unknown as Extract<PageSection, { type: 'map' }>;
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Calle 1, Quito')}`;
+
+  it('gives the map its embed and its directions, and the address card the map of the page', async () => {
+    const shown = await shownSections(
+      [heading, contact, map],
+      catalog,
+      CONTACT_STORE,
+    );
+    expect(shown.map((section) => section.type)).toEqual([
+      'heading',
+      'contact',
+      'map',
+    ]);
+    expect(shown[1]).toMatchObject({ addressLink: '/contacto/#mapa' });
+    expect(shown[2]).toMatchObject({
+      src: 'https://www.google.com/maps/embed?pb=1',
+      href: directions,
+    });
+  });
+
+  it('leaves the map out when the page hides it, and sends the address to the directions', async () => {
+    const shown = await shownSections(
+      [heading, contact, { ...map, hidden: true }],
+      catalog,
+      CONTACT_STORE,
+    );
+    expect(shown.map((section) => section.type)).toEqual([
+      'heading',
+      'contact',
+    ]);
+    expect(shown[1]).toMatchObject({ addressLink: directions });
+  });
+
+  it('leaves the map out when the store has no map, and the address goes to the directions', async () => {
+    const shown = await shownSections([heading, contact, map], catalog, {
+      ...CONTACT_STORE,
+      mapEmbedUrl: undefined,
+    });
+    expect(shown.map((section) => section.type)).toEqual([
+      'heading',
+      'contact',
+    ]);
+    expect(shown[1]).toMatchObject({ addressLink: directions });
   });
 });

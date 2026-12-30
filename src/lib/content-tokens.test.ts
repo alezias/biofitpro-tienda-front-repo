@@ -63,6 +63,7 @@ const PAGES = [
   'contacts',
   'search',
   'not-found',
+  'info',
 ];
 const SETTINGS = [
   'store',
@@ -131,7 +132,7 @@ const TAKES: Record<string, Record<string, readonly string[]>> = {
   'pages/contacts.yaml': {
     'meta.title': store,
     'meta.description': store,
-    'cards.whatsapp.prefill': store,
+    'contact.cards.whatsapp.prefill': store,
     'map.fallback': store,
   },
   'pages/search.yaml': {
@@ -173,6 +174,7 @@ const TAKES: Record<string, Record<string, readonly string[]>> = {
     ordersHeading: ['count'],
     ariaOrderStatus: ['ref'],
   },
+  'pages/info.yaml': { askText: store, askMessage: store },
   'settings/product-card.yaml': {
     ariaAdd: ['title'],
     ariaChoose: ['title'],

@@ -43,11 +43,14 @@ const COPY = {
   instagram: card('Instagram'),
 };
 
+/** The address card's link when the contact page draws its map. */
+const MAP_LINK = '/contacto/#mapa';
+
 describe('ContactCards', () => {
   it('opens the WhatsApp card with the prefill and the store name filled in', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ContactCards, {
-      props: { copy: COPY },
+      props: { copy: COPY, addressLink: MAP_LINK },
     });
     const text = '¡Hola Otra Tienda! Quiero hacer una consulta.';
     expect(html).toContain(
@@ -58,7 +61,7 @@ describe('ContactCards', () => {
   it('gives the phone card the business phone of the store, not the WhatsApp number', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ContactCards, {
-      props: { copy: COPY },
+      props: { copy: COPY, addressLink: MAP_LINK },
     });
     expect(html).toContain('href="tel:+593999999999"');
     expect(html).toContain('aria-label="Teléfono: ');
@@ -69,7 +72,7 @@ describe('ContactCards', () => {
   it('gives the WhatsApp card the resolved order number', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ContactCards, {
-      props: { copy: COPY },
+      props: { copy: COPY, addressLink: MAP_LINK },
     });
     expect(html).toContain(
       `aria-label="WhatsApp: ${formatPhoneDisplay('593986424406')} (pestaña nueva)"`,
@@ -87,7 +90,7 @@ describe('ContactCards', () => {
     };
     const render = async () =>
       (await AstroContainer.create()).renderToString(ContactCards, {
-        props: { copy: COPY },
+        props: { copy: COPY, addressLink: MAP_LINK },
       });
 
     it('keeps the WhatsApp card full width and first', async () => {
@@ -172,7 +175,7 @@ describe('contact cards a store may not have', () => {
 
   const render = async () =>
     (await AstroContainer.create()).renderToString(ContactCards, {
-      props: { copy: COPY },
+      props: { copy: COPY, addressLink: MAP_LINK },
     });
   const cardOf = (html: string, label: string): string => {
     const item = html
@@ -207,18 +210,32 @@ describe('contact cards a store may not have', () => {
     expect(html).not.toContain('>Horario</p>');
   });
 
-  it('does not link the address without a map on the contact page', async () => {
-    const html = await render();
-    expect(html).not.toContain('href="/contacto/#mapa"');
-    expect(html).toContain('>Calle 1</p>');
+  /** The link of the address card, rendered with the given address link. */
+  const addressCardWith = async (addressLink: string) => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ContactCards, {
+      props: { copy: COPY, addressLink },
+    });
+    return html.split('<a ').find((part) => part.includes('>Calle 1</a>'));
+  };
+
+  it('links the address to the map of the contact page while the page shows it', async () => {
+    expect(await addressCardWith(MAP_LINK)).toContain(`href="${MAP_LINK}"`);
+    expect(await addressCardWith(MAP_LINK)).not.toContain('target="_blank"');
   });
 
-  it('links the address to the map on the contact page when the store has one', async () => {
-    mockStore = {
-      ...mockStore,
-      mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1',
-    };
-    expect(await render()).toContain('href="/contacto/#mapa"');
+  it('links the address to the store directions, in a new tab, when the page shows no map', async () => {
+    const directions = 'https://www.google.com/maps/search/?q=calle';
+    const tag = await addressCardWith(directions);
+    expect(tag).toContain(`href="${directions}"`);
+    expect(tag).toContain('target="_blank"');
+    expect(tag).toContain('(pestaña nueva)');
+  });
+
+  it('links the address to the contact page when the page has no directions to give', async () => {
+    const tag = await addressCardWith('/contacto/');
+    expect(tag).toContain('href="/contacto/"');
+    expect(tag).not.toContain('target="_blank"');
   });
 
   it('lets the phone card stand alone on a phone, with its full corners', async () => {

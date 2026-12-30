@@ -20,6 +20,18 @@ export const messages = {
     es: 'Usa solo letras minúsculas sin tilde, números y guiones simples.',
     en: 'Use lowercase letters, digits and single hyphens.',
   },
+  mainSectionMissing: {
+    es: 'Falta la sección "{section}": tiene el título principal de la página. Agrégala, una sola vez.',
+    en: 'The "{section}" section is missing: it holds the main title of the page. Add it, once.',
+  },
+  mainSectionRepeated: {
+    es: 'La sección "{section}" ya está en la página: tiene el título principal y va una sola vez. Quita esta.',
+    en: 'The "{section}" section is already on the page: it holds the main title and goes once. Remove this one.',
+  },
+  sectionRepeated: {
+    es: 'La sección "{section}" ya está en la página y va una sola vez. Quita esta.',
+    en: 'The "{section}" section is already on the page and goes once. Remove this one.',
+  },
   heroNeedsPackshots: {
     es: 'La portada de tipo "producto" necesita uno o dos productos: agrégalos en "Productos de portada".',
     en: 'The producto hero needs one or two packshots: add product handles under packshots.',
@@ -39,6 +51,18 @@ export const messages = {
   hiddenCategoryListLink: {
     es: 'El enlace "{label}" ({list}) lleva a la categoría oculta "{title}". Muéstrala o cambia el enlace.',
     en: 'The link "{label}" ({list}) goes to the hidden category "{title}". Show it or change the link.',
+  },
+  hiddenInfoLink: {
+    es: '{file}: el enlace {link} lleva a la página de información oculta "{title}". Muéstrala o cambia el enlace.',
+    en: '{file}: the link {link} goes to the hidden information page "{title}". Show it or change the link.',
+  },
+  hiddenInfoListLink: {
+    es: 'El enlace "{label}" ({list}) lleva a la página de información oculta "{title}". Muéstrala o cambia el enlace.',
+    en: 'The link "{label}" ({list}) goes to the hidden information page "{title}". Show it or change the link.',
+  },
+  textLinkNotPage: {
+    es: '{file}: el enlace {link} no lleva a ninguna página del sitio. Corrige la dirección o quita el enlace.',
+    en: '{file}: the link {link} goes to no page of the site. Fix the address or remove the link.',
   },
   copyLinkNotPage: {
     es: '{file}: el enlace {link} no lleva a ninguna página del sitio: no hay categoría ni producto con esa dirección. Corrige la dirección o quita el enlace.',

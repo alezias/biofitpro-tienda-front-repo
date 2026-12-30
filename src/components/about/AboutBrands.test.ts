@@ -6,10 +6,12 @@ async function render(brands: string[]): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(AboutBrands, {
     props: {
-      eyebrow: 'Marcas',
-      title: 'Marcas de la tienda',
+      copy: {
+        eyebrow: 'Marcas',
+        title: 'Marcas de la tienda',
+        moreLabel: 'Ver todas',
+      },
       brands,
-      moreLabel: 'Ver todas',
     },
   });
 }
