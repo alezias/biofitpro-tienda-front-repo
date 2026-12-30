@@ -1,0 +1,50 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import InfoAside from '../../components/info/InfoAside.astro';
+import InfoText from '../../components/info/InfoText.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import { getInfoPage, listInfoPages } from '../../lib/info';
+import { moreHelp } from '../../lib/info/list';
+import { getPage } from '../../lib/pages';
+import { routes } from '../../lib/routes';
+import { parseEmphasis, plainHeading } from '../../lib/text';
+
+export async function getStaticPaths() {
+  // A CMS preview also has the page of a hidden file, so an editor sees it while preparing it.
+  const drafts = Boolean(import.meta.env.CMS_PREVIEW);
+  const pages = await listInfoPages();
+  return pages.filter((page) => drafts || !page.draft).map((page) => ({ params: { id: page.id } }));
+}
+
+// Read by id at render time (not via getStaticPaths props) so a CMS preview that overlays draft
+// content renders the draft.
+const page = await getInfoPage(Astro.params.id!);
+if (!page || (page.draft && !import.meta.env.CMS_PREVIEW)) return Astro.redirect('/404');
+const T = await getPage('info');
+const { Content } = await render(page.entry);
+const others = moreHelp(await listInfoPages(), page.id);
+const name = plainHeading(page.title);
+---
+
+<Layout title={page.seoTitle || name} description={page.seoDescription || page.summary}>
+  <div class="page-container pb-12 pt-4 sm:pb-20 md:pt-6">
+    <Breadcrumb ariaLabel={T.breadcrumbLabel} items={[{ label: T.homeLabel, href: routes.home() }, { label: name }]} />
+    <div class="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16">
+      <article class="min-w-0">
+        <h1 class="font-heading text-h1-phone font-title heading-style leading-10 tracking-[-0.01em] text-ink md:text-h1 md:leading-(--text-h1--line-height)">
+          {
+            parseEmphasis(page.title).map((part) =>
+              part.emphasis ? <em class="heading-emphasis text-primary">{part.text}</em> : part.text,
+            )
+          }
+        </h1>
+        <p class="mt-4 max-w-[560px] text-lead leading-7 text-ink-muted">{page.summary}</p>
+        <InfoText>
+          <Content />
+        </InfoText>
+      </article>
+      <InfoAside copy={T} others={others} />
+    </div>
+  </div>
+</Layout>

@@ -81,6 +81,8 @@ export interface UnknownLink {
   readonly list: 'menu' | 'help';
   readonly link: SiteLink;
   readonly hiddenTitle?: string;
+  /** The title of the hidden information page a link goes to. */
+  readonly hiddenPageTitle?: string;
 }
 
 /**
@@ -95,17 +97,33 @@ export function hiddenCategoryTitle(
     ?.title;
 }
 
+/** The title of the hidden information page a link goes to, or undefined. `handle` is its file name. */
+export function hiddenInfoTitle(
+  link: SiteLink,
+  hidden: readonly Pick<Collection, 'handle' | 'title'>[],
+): string | undefined {
+  return hidden.find((page) => pathOf(link.href) === routes.info(page.handle))
+    ?.title;
+}
+
 /**
  * The build's message for links that name no page: one line per link, in Spanish and then in English, with the
- * label and the address, so the editor can find the item. A link to a hidden category names the category instead.
+ * label and the address, so the editor can find the item. A link to a hidden category or information page names it instead.
  */
 export function unknownLinksError(unknown: readonly UnknownLink[]): string {
   return LANGUAGES.flatMap((language) =>
-    unknown.map(({ list, link, hiddenTitle }) => {
+    unknown.map(({ list, link, hiddenTitle, hiddenPageTitle }) => {
       const listName = message(
         list === 'menu' ? 'menuList' : 'helpList',
         language,
       );
+      if (hiddenPageTitle !== undefined) {
+        return message('hiddenInfoListLink', language, {
+          label: link.label,
+          list: listName,
+          title: hiddenPageTitle,
+        });
+      }
       return hiddenTitle === undefined
         ? message('linkNotPage', language, {
             label: link.label,

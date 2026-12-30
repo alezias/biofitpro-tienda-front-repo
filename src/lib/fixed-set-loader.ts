@@ -22,6 +22,7 @@ export const PAGE_DOCUMENTS = [
   'contacts',
   'search',
   'not-found',
+  'info',
 ] as const;
 
 /** The documents every settings collection needs: the file names of src/content/settings/. */

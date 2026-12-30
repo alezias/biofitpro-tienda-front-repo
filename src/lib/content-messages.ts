@@ -40,6 +40,18 @@ export const messages = {
     es: 'El enlace "{label}" ({list}) lleva a la categoría oculta "{title}". Muéstrala o cambia el enlace.',
     en: 'The link "{label}" ({list}) goes to the hidden category "{title}". Show it or change the link.',
   },
+  hiddenInfoLink: {
+    es: '{file}: el enlace {link} lleva a la página de información oculta "{title}". Muéstrala o cambia el enlace.',
+    en: '{file}: the link {link} goes to the hidden information page "{title}". Show it or change the link.',
+  },
+  hiddenInfoListLink: {
+    es: 'El enlace "{label}" ({list}) lleva a la página de información oculta "{title}". Muéstrala o cambia el enlace.',
+    en: 'The link "{label}" ({list}) goes to the hidden information page "{title}". Show it or change the link.',
+  },
+  textLinkNotPage: {
+    es: '{file}: el enlace {link} no lleva a ninguna página del sitio. Corrige la dirección o quita el enlace.',
+    en: '{file}: the link {link} goes to no page of the site. Fix the address or remove the link.',
+  },
   copyLinkNotPage: {
     es: '{file}: el enlace {link} no lleva a ninguna página del sitio: no hay categoría ni producto con esa dirección. Corrige la dirección o quita el enlace.',
     en: '{file}: the link {link} goes to no page of the site: there is no category or product at that address. Fix the address or remove the link.',

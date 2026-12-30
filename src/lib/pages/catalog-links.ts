@@ -1,20 +1,32 @@
 /**
- * Catalog links in page copy: an address of a category (/tienda/<category>/), the combos page
- * (/tienda/combos/) or a product (/producto/<product>/) typed in a copy file of src/content/pages/.
+ * Links in page copy and in the text of the information pages. In a copy file of src/content/pages/, an
+ * address of a category (/tienda/<category>/), the combos page (/tienda/combos/), a product
+ * (/producto/<product>/) or an information page (/info/<page>/) typed as a whole text. In the text of an
+ * information page, every link to a path of the site.
  * The sitemap endpoint checks them once per build, with the menu and footer links: an address that
- * names no page the build writes stops the publish, and so does a link to a hidden category or
- * product (the message names it), or to the combos page of a catalog with no combo. The check is not
- * in the pages themselves, so a half-typed address does not blank the CMS preview.
+ * names no page the build writes stops the publish, and so does a link to a hidden category, product or
+ * information page (the message names it), or to the combos page of a catalog with no combo. The check is
+ * not in the pages themselves, so a half-typed address does not blank the CMS preview.
  */
 import type { Collection, Product } from '../commerce/types';
 import { message } from '../content-messages';
 import { type Language, LANGUAGES } from '../content-text';
 import { routes } from '../routes';
+import { linksInHtml, sitePathOf } from './text-links';
 
-/** The hidden entries of the catalog a link can name, with the title the message shows. */
+/** The hidden entries a link can name, with the title the message shows. */
 export interface HiddenCatalog {
   readonly categories: readonly Pick<Collection, 'handle' | 'title'>[];
   readonly products: readonly Pick<Product, 'handle' | 'title'>[];
+  /** The hidden information pages, by file name. */
+  readonly info?: readonly Pick<Product, 'handle' | 'title'>[];
+}
+
+/** The rendered text of an information page: `file` names it in the message, `address` is its page. */
+export interface TextDocument {
+  readonly file: string;
+  readonly address: string;
+  readonly html: string;
 }
 
 /** A copy file and its content: `file` names it in the message (`pages/home`). */
@@ -23,18 +35,26 @@ export interface CopyDocument {
   readonly copy: unknown;
 }
 
-/** A link in a copy file that names no page the build writes, and why it is refused. */
+/** A link in a copy file or a text that names no page the build writes, and why it is refused. */
 export interface CopyLinkProblem {
   readonly file: string;
-  /** The address as the copy file writes it. */
+  /** The address as the file writes it. */
   readonly href: string;
-  readonly reason: 'hiddenCategory' | 'hiddenProduct' | 'noCombos' | 'notPage';
-  /** The name of the hidden category or product, for those two reasons. */
+  readonly reason:
+    | 'hiddenCategory'
+    | 'hiddenProduct'
+    | 'hiddenInfo'
+    | 'noCombos'
+    | 'notPage';
+  /** The name of the hidden category, product or information page, for those three reasons. */
   readonly title?: string;
 }
 
 /** A catalog address, with an optional trailing slash, query or fragment: kind and handle. */
-const CATALOG_PATH = /^\/(tienda|producto)\/([^/?#]+)\/?(?:[?#].*)?$/;
+const CATALOG_PATH = /^\/(tienda|producto|info)\/([^/?#]+)\/?(?:[?#].*)?$/;
+
+/** An address under the shop or a product, where the message can say what is missing. */
+const SHOP_PATH = /^\/(?:tienda|producto)\//;
 
 /** Every string in a parsed copy file, at any depth, in document order. */
 function stringsIn(value: unknown): string[] {
@@ -63,6 +83,7 @@ export function catalogPageOf(text: string): string | undefined {
   const [, kind, segment = ''] = CATALOG_PATH.exec(text) ?? [];
   if (kind === undefined) return undefined;
   const handle = handleOf(segment);
+  if (kind === 'info') return routes.info(handle);
   return kind === 'tienda' ? routes.category(handle) : routes.product(handle);
 }
 
@@ -80,7 +101,7 @@ export function missingCatalogLinks(
   });
 }
 
-/** Why a missing page is missing: it is a hidden category or product, the combos page, or no page at all. */
+/** Why a missing page is missing: it is a hidden entry, the combos page, or no page at all. */
 function reasonOf(
   page: string,
   hidden: HiddenCatalog,
@@ -93,6 +114,8 @@ function reasonOf(
     (item) => routes.product(item.handle) === page,
   );
   if (product) return { reason: 'hiddenProduct', title: product.title };
+  const info = hidden.info?.find((item) => routes.info(item.handle) === page);
+  if (info) return { reason: 'hiddenInfo', title: info.title };
   return { reason: page === routes.combos() ? 'noCombos' : 'notPage' };
 }
 
@@ -114,6 +137,25 @@ export function copyLinkProblems(
   );
 }
 
+/**
+ * The problems of the texts: every link to a path of the site that names no page of `pages`, with its
+ * document and the reason. A link that leaves the site or stays on its own page is not checked.
+ */
+export function textLinkProblems(
+  documents: readonly TextDocument[],
+  pages: ReadonlySet<string>,
+  hidden: HiddenCatalog,
+): CopyLinkProblem[] {
+  return documents.flatMap(({ file, address, html }) =>
+    linksInHtml(html).flatMap((href) => {
+      const path = sitePathOf(href, address);
+      if (path === undefined) return [];
+      const page = catalogPageOf(path) ?? path;
+      return pages.has(page) ? [] : [{ file, href, ...reasonOf(page, hidden) }];
+    }),
+  );
+}
+
 function problemText(problem: CopyLinkProblem, language: Language): string {
   const values = {
     file: problem.file,
@@ -125,10 +167,16 @@ function problemText(problem: CopyLinkProblem, language: Language): string {
       return message('hiddenCategoryLink', language, values);
     case 'hiddenProduct':
       return message('hiddenProductLink', language, values);
+    case 'hiddenInfo':
+      return message('hiddenInfoLink', language, values);
     case 'noCombos':
       return message('comboLinkNoCombos', language, values);
     case 'notPage':
-      return message('copyLinkNotPage', language, values);
+      return message(
+        SHOP_PATH.test(problem.href) ? 'copyLinkNotPage' : 'textLinkNotPage',
+        language,
+        values,
+      );
   }
 }
 

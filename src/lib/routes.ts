@@ -52,6 +52,8 @@ export const routes = {
     query === undefined || query === ''
       ? SEARCH_PATH
       : `${SEARCH_PATH}?${SEARCH_PARAM}=${encodeURIComponent(query)}`,
+  /** An information page, under its own prefix so it can never take the address of another page. */
+  info: (id: string) => `/info/${segment(id)}/`,
   about: () => '/nosotros/',
   contact: () => CONTACT_PATH,
   /** The map section on the contact page. */
