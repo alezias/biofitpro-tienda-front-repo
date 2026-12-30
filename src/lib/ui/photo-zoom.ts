@@ -86,9 +86,10 @@ export function resolveZoom(
  * Wires one photo frame (the element with data-photo-zoom). It needs the button
  * ([data-zoom-button], with data-label-in and data-label-out), the photo ([data-zoom-photo]) and
  * the layer that scales ([data-zoom-stage]); with any of them missing it does nothing. The button
- * and a click on the photo toggle the zoom, Escape closes it, and a click elsewhere does not.
- * A change of the photo's source closes it. Returns a function that removes what the script put
- * on the document.
+ * and a click on a photo toggle the zoom, Escape closes it, and a click elsewhere does not. A frame
+ * with several photos marks the one on screen with data-current, and the zoom works on that one. A
+ * change of photo (that mark, or a photo's source) closes it. Returns a function that removes what
+ * the script put on the document.
  */
 export function initPhotoZoom(
   root: HTMLElement,
@@ -97,6 +98,9 @@ export function initPhotoZoom(
   const button = root.querySelector<HTMLButtonElement>('[data-zoom-button]');
   const photo = root.querySelector<HTMLElement>('[data-zoom-photo]');
   const stage = root.querySelector<HTMLElement>('[data-zoom-stage]');
+  const onScreen = (): HTMLElement | null =>
+    root.querySelector<HTMLElement>('[data-current] [data-zoom-stage]') ??
+    stage;
   const zoomIn = button?.dataset.labelIn;
   const zoomOut = button?.dataset.labelOut;
   if (!button || !photo || !stage || !zoomIn || !zoomOut) return () => {};
@@ -111,7 +115,8 @@ export function initPhotoZoom(
     button.setAttribute('aria-label', view.label);
   };
   const setOrigin = (origin: Point): void => {
-    stage.style.transformOrigin = formatOrigin(origin);
+    const layer = onScreen();
+    if (layer) layer.style.transformOrigin = formatOrigin(origin);
   };
   const toggle = (origin: Point): void => {
     open = !open;
@@ -125,14 +130,15 @@ export function initPhotoZoom(
   };
 
   button.addEventListener('click', () => toggle(CENTER_ORIGIN));
-  photo.addEventListener('click', (event) =>
+  root.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('[data-zoom-photo]')) return;
     toggle(
       originFromPointer(
         { x: event.clientX, y: event.clientY },
         root.getBoundingClientRect(),
       ),
-    ),
-  );
+    );
+  });
   root.addEventListener('pointermove', (event) => {
     if (!open || event.pointerType === 'touch') return;
     setOrigin(
@@ -148,9 +154,10 @@ export function initPhotoZoom(
   doc.addEventListener('keydown', onKeydown);
 
   const observer = new MutationObserver(close);
-  observer.observe(photo, {
+  observer.observe(root, {
+    subtree: true,
     attributes: true,
-    attributeFilter: ['src', 'srcset'],
+    attributeFilter: ['src', 'srcset', 'data-current'],
   });
 
   return () => {

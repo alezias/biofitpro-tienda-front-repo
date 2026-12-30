@@ -102,7 +102,7 @@ One piece, `src/components/ui/ProductPhoto.astro`, draws the product photo on th
 - `--photo-style: fill`: a photo with its own background, such as clothing, covers its frame edge to edge and is cropped to it.
 - `--photo-shape`: the frame of a card's photo, written as `1 / 1` (square) or `4 / 5` (tall). In `fill` the product page's frame takes it too; in `cutout` that frame keeps its set height.
 
-The build reads both (`src/lib/photo-theme.ts`), because the image width asked for depends on the style, and stops on a missing or misspelled value. A product with no photo shows one neutral drawing in either style. The large packshots of the `HeroProducto` home hero and the banner of `HeroLifestyle` are composed pictures and do not follow these tokens.
+The build reads both (`src/lib/photo-theme.ts`), because the image width asked for depends on the style, and stops on a missing or misspelled value. A product with no photo shows one neutral drawing in either style. On the product page, a product with two or more photos shows them in a row that snaps to each one, with small photos under it from `md` and dots on a phone; the same two tokens apply to all of them. The large packshots of the `HeroProducto` home hero and the banner of `HeroLifestyle` are composed pictures and do not follow these tokens.
 
 ## Category accents and icons
 

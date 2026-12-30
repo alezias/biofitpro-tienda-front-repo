@@ -121,6 +121,7 @@ const TAKES: Record<string, Record<string, readonly string[]>> = {
   'pages/product.yaml': {
     servingsTemplate: ['servings'],
     addCountToCart: ['count'],
+    photoButtonLabel: ['n', 'total'],
     ...plural('askTitle', ['count']),
     askQuestion: ['product'],
     freeShippingBadge: ['threshold'],
