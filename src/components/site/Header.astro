@@ -1,6 +1,6 @@
 ---
 /**
- * The sticky header. On desktop: the logo, the five main links, the WhatsApp button, the search
+ * The sticky header. On desktop: the logo, the main links, the WhatsApp button, the search
  * button, the theme toggle and the cart button with its count. On mobile: the logo, the search
  * button, the cart button and the menu button, which opens the nav drawer. The search button opens
  * the panel of SearchPanel.astro, which hangs under the row. The header gets a border after the
@@ -11,8 +11,11 @@ import logo from '../../assets/site/logo.png';
 import { hasCombos } from '../../lib/catalog/listing';
 import { commerce } from '../../lib/commerce';
 import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { getPage } from '../../lib/pages';
 import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { currentNavHref, routes } from '../../lib/routes';
+import { questionAnchorsOf } from '../../lib/pages/question-anchors';
+import { isExternalLink } from '../../lib/site/address';
 import { navLinks } from '../../lib/site/links';
 import { DARK_LOGO } from '../../lib/site/logo';
 import Button from '../ui/Button.astro';
@@ -22,8 +25,12 @@ import ThemeToggle from './ThemeToggle.astro';
 
 const header = await getSettings('header');
 const search = await getSettings('search');
+const site = await getSettings('site');
 const whatsapp = await getWhatsApp();
-const links = navLinks(header, hasCombos(await commerce.listProducts()));
+const links = navLinks(header, {
+  withCombos: hasCombos(await commerce.listProducts()),
+  questions: questionAnchorsOf(await getPage('home')),
+});
 const logoLabel = fillStore(header.aria.logo, await getStoreValues());
 const path = Astro.url.pathname;
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
@@ -56,10 +63,13 @@ const currentHref = currentNavHref(
     <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-body font-semibold nav:flex min-[901px]:gap-7">
       {links.map((link) => {
         const current = link.href === currentHref;
+        const external = isExternalLink(link.href);
         return (
           <a
             href={link.href}
-            data-astro-prefetch="hover"
+            data-astro-prefetch={external ? undefined : 'hover'}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener' : undefined}
             data-press="dim"
             aria-current={current ? 'page' : undefined}
             class:list={[
@@ -68,6 +78,7 @@ const currentHref = currentNavHref(
             ]}
           >
             {link.label}
+            {external && <span class="sr-only"> {site.newTabHint}</span>}
           </a>
         );
       })}

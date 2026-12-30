@@ -1,33 +1,107 @@
 /**
- * The links of the header menu and of the footer's help column: each label comes from the settings
- * and each address from the routes, so a page moves in one place. Pure: the components pass the
- * settings they read.
+ * The links of the header menu and of the footer's help column. Each is a list the editor writes: a label
+ * and an address, which is a path of the site or a full https:// address. This module turns the lists into
+ * the links a page shows, and checks the addresses against the pages the build writes. Pure: the components
+ * and the sitemap pass the settings and the catalog they read.
  */
+
+import { message } from '../content-messages';
+import { LANGUAGES } from '../content-text';
 import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
+import { isExternalLink } from './address';
 
 export interface SiteLink {
   label: string;
   href: string;
 }
 
+/** The questions of the home page, by anchor: those it shows, and every one that has an anchor. */
+export interface QuestionAnchors {
+  readonly shown: ReadonlySet<string>;
+  readonly all: ReadonlySet<string>;
+}
+
+/** What a link list needs to decide which of its links show, and where they go. */
+export interface LinkContext {
+  /** Whether the catalog has a combo, so the combos page exists. */
+  readonly withCombos: boolean;
+  readonly questions: QuestionAnchors;
+}
+
+/** The part of an address before its query and fragment: `/#faq-pagos` is `/`, `/tienda/?q=1` is `/tienda/`. */
+function pathOf(href: string): string {
+  return href.split(/[?#]/, 1)[0] ?? '';
+}
+
 /**
- * The main links, in header order. The combos link is in them only when the catalog has combos
- * (`withCombos`), so a store without combos has no link to its empty page.
+ * The links that show, in list order, each with the address it goes to. An item to the combos page is left
+ * out when the catalog has no combo. An item to a question of the home page goes to the questions section
+ * (`/#preguntas`) when that question is not shown, as the footer always did; any other address stays as written,
+ * so an anchor never hides a link.
+ */
+function siteLinks(
+  items: readonly SiteLink[],
+  context: LinkContext,
+): SiteLink[] {
+  return items.flatMap((item) => {
+    if (pathOf(item.href) === routes.combos() && !context.withCombos) {
+      return [];
+    }
+    const anchor = item.href.startsWith('/#') ? item.href.slice(2) : undefined;
+    if (
+      anchor !== undefined &&
+      context.questions.all.has(anchor) &&
+      !context.questions.shown.has(anchor)
+    ) {
+      return [{ label: item.label, href: routes.faq() }];
+    }
+    return [{ label: item.label, href: item.href }];
+  });
+}
+
+/**
+ * The main links, in the order the editor gave them. Each address is as the header settings hold it, with
+ * the rules of `siteLinks`.
  */
 export function navLinks(
   header: Settings<'header'>,
-  withCombos: boolean,
+  context: LinkContext,
 ): SiteLink[] {
-  return [
-    { label: header.nav.home, href: routes.home() },
-    { label: header.nav.shop, href: routes.shop() },
-    ...(withCombos
-      ? [{ label: header.nav.combos, href: routes.combos() }]
-      : []),
-    { label: header.nav.about, href: routes.about() },
-    { label: header.nav.contact, href: routes.contact() },
-  ];
+  return siteLinks(header.nav, context);
+}
+
+/** The links of a list whose address is a path that is no page the build writes (`pagePaths`). A full https:// address is not checked. */
+export function unknownPageLinks(
+  links: readonly SiteLink[],
+  pagePaths: readonly string[],
+): SiteLink[] {
+  const pages = new Set(pagePaths);
+  return links.filter(
+    (link) => !isExternalLink(link.href) && !pages.has(pathOf(link.href)),
+  );
+}
+
+/** A link that names no page, and the list it is in. */
+export interface UnknownLink {
+  readonly list: 'menu' | 'help';
+  readonly link: SiteLink;
+}
+
+/**
+ * The build's message for links that name no page: one line per link, in Spanish and then in English, with the
+ * label and the address, so the editor can find the item.
+ */
+export function unknownLinksError(unknown: readonly UnknownLink[]): string {
+  return LANGUAGES.flatMap((language) =>
+    unknown.map(({ list, link }) =>
+      message('linkNotPage', language, {
+        label: link.label,
+        list: message(list === 'menu' ? 'menuList' : 'helpList', language),
+        href: link.href,
+      }),
+    ),
+  ).join('\n');
 }
 
 /** A social account of the store: its handle as shown, and its profile link. */
@@ -86,26 +160,13 @@ export function storeMapUrl(
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, ${city}`)}`;
 }
 
-/** The anchor of the home page question about payments, as home.yaml names it. */
-const PAYMENT_QUESTION_ANCHOR = 'faq-pagos';
-
-/** The anchor of the home page question about shipping costs, as home.yaml names it. */
-const SHIPPING_QUESTION_ANCHOR = 'faq-envios';
-
 /**
- * The "Ayuda" column of the footer. The payment and shipping links open their question on the home page
- * when `questionAnchors` (the anchors of the shown questions) has it, else they go to the questions section.
+ * The "Ayuda" column of the footer, with the rules of `siteLinks`. An empty list gives no links, and the
+ * column is not drawn.
  */
 export function footerHelpLinks(
   footer: Settings<'footer'>,
-  questionAnchors: ReadonlySet<string> = new Set(),
+  context: LinkContext,
 ): SiteLink[] {
-  const question = (anchor: string): string =>
-    questionAnchors.has(anchor) ? `${routes.home()}#${anchor}` : routes.faq();
-  return [
-    { label: footer.help.faq, href: routes.faq() },
-    { label: footer.help.payment, href: question(PAYMENT_QUESTION_ANCHOR) },
-    { label: footer.help.shipping, href: question(SHIPPING_QUESTION_ANCHOR) },
-    { label: footer.help.about, href: routes.about() },
-  ];
+  return siteLinks(footer.help, context);
 }

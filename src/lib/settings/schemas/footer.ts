@@ -5,7 +5,7 @@ import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
 
 export const footerSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, kind, text } = fieldKit(language);
+  const { t, kind, text, menuLink } = fieldKit(language);
   return z.object({
     kind: kind('footer'),
     tagline: text({
@@ -34,39 +34,13 @@ export const footerSchema = (language: Language = DEFAULT_LANGUAGE) => {
       es: ['Título: ayuda', 'Título de la columna de ayuda.'],
       en: 'Heading of the help column.',
     }),
-    help: t(
-      z.object({
-        faq: text({
-          es: [
-            'Enlace: preguntas',
-            'Texto del enlace a las preguntas (las de la página de inicio).',
-          ],
-          en: 'Label of the questions link (home page questions).',
-        }),
-        payment: text({
-          es: [
-            'Enlace: pagos',
-            'Texto del enlace a los pagos (las preguntas de la página de inicio).',
-          ],
-          en: 'Label of the payment link (home page questions).',
-        }),
-        shipping: text({
-          es: [
-            'Enlace: envíos',
-            'Texto del enlace a los envíos (las preguntas de la página de inicio).',
-          ],
-          en: 'Label of the shipping link (home page questions).',
-        }),
-        about: text({
-          es: ['Enlace: nosotros', 'Texto del enlace a Nosotros.'],
-          en: 'Label of the about link.',
-        }),
-      }),
-      {
-        es: ['Enlaces de ayuda', 'Enlaces de la columna de ayuda.'],
-        en: 'Links of the help column.',
-      },
-    ),
+    help: t(z.array(menuLink), {
+      es: [
+        'Enlaces de ayuda',
+        'Enlaces de la columna de ayuda, en el orden en que se muestran. Un enlace a una pregunta de la página de inicio (/#nombre) va a esa pregunta si se muestra; si no, va a las preguntas. Sin enlaces, la columna no aparece.',
+      ],
+      en: 'Links of the help column, in the order they show. A link to a home page question (/#name) opens it when it is shown; otherwise it goes to the questions. With no links, the column is not shown.',
+    }),
     contactTitle: text({
       es: ['Título: contacto', 'Título de la columna de contacto.'],
       en: 'Heading of the contact column.',

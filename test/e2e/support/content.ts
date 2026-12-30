@@ -69,8 +69,14 @@ export interface CartCopy {
   ariaOrderStatus: string;
 }
 
+/** A link of the menu or the help column: its text and its address. */
+interface MenuLink {
+  label: string;
+  href: string;
+}
+
 export interface HeaderCopy {
-  nav: { shop: string; contact: string };
+  nav: MenuLink[];
   aria: { cart: string; menu: string };
   theme: { toLight: string; toDark: string };
 }
@@ -179,13 +185,22 @@ export const brandFallback = (): string =>
   readYaml<{ brandFallback?: string }>(
     join(CONTENT, 'settings', 'product-card.yaml'),
   ).brandFallback ?? '';
-/** The labels of the footer's payment and shipping links, which open their questions on the home page. */
-export const footerHelpCopy = (): { payment: string; shipping: string } =>
-  readYaml<{ help: { payment: string; shipping: string } }>(
+/** The text of the footer's help link to an address (such as /#faq-envios), as the footer settings give it. */
+export const helpLabel = (href: string): string => {
+  const link = readYaml<{ help: MenuLink[] }>(
     join(CONTENT, 'settings', 'footer.yaml'),
-  ).help;
+  ).help.find((item) => item.href === href);
+  if (!link) throw new Error(`No help link to ${href} in footer.yaml`);
+  return link.label;
+};
 export const headerCopy = (): HeaderCopy =>
   readYaml(join(CONTENT, 'settings', 'header.yaml'));
+/** The text of the main menu's link to an address (such as /contacto/), as the header settings give it. */
+export const menuLabel = (href: string): string => {
+  const link = headerCopy().nav.find((item) => item.href === href);
+  if (!link) throw new Error(`No menu link to ${href} in header.yaml`);
+  return link.label;
+};
 export const searchCopy = (): SearchCopy =>
   readYaml(join(CONTENT, 'settings', 'search.yaml'));
 export const navDrawerCopy = (): NavDrawerCopy =>

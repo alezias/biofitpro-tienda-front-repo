@@ -178,7 +178,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 | `meta.title` | text | – | Page name in the browser tab and search results, e.g. "Nosotros". The site adds the separator and the store name (`site.yaml`, `titleSeparator`): "Nosotros — BioFitPro". Empty: the home page title. | Título SEO |
 | `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholders: `{store}`, the store name, and `{city}`, the store city. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
-| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists, or the build stops. | Enlace |
+| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists, or the build stops. The menu and help links (`header.yaml`, `footer.yaml`) take only a path or a full `https://` address, and their paths must be pages (see "Links in the menus"). | Enlace |
 | `….src` (in an image) | image | ✓ | The image file. | Imagen |
 | `….alt` (in an image) | text | default `""` | Describes the image for screen readers. | Texto alternativo |
 
@@ -192,7 +192,7 @@ the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eye
 and, where the design has one, `lead` and `link`. Words between `*asterisks*` in a heading or the
 banner headline are emphasized. A `combos` section with no combo in the catalog is not shown. The same goes for the combos page: with no combo in the catalog the store has no combos page, no Combos link in the menu, no Combos chip and no sitemap entry for it (`src/lib/catalog/listing.ts`, `hasCombos`). A link in the copy to `/tienda/combos/` is still accepted by the build check, so in that store it leads to the 404 page.
 
-The footer's help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The footer's payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
+The footer's default help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The default payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. An anchor of a menu or help link works the same way (see "Links in the menus"). Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
 `featuredProduct`, `packshots`, `products` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build, and so does a product listed twice in `products`.
 
@@ -544,11 +544,23 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 | `text` | text | Text of the bar. `*word*` is drawn in the accent color. Placeholder: `{threshold}`, the free-shipping threshold. | Anuncio |
 | `phoneText` | text (optional) | Shorter line shown on phones only, where the bar must fit one line. `*word*` is drawn in the accent color. Placeholder: `{threshold}`. Empty or missing: phones show `text`. | Anuncio en el teléfono |
 
+### Links in the menus
+
+The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`) are lists of links, each with a text (`label`) and an address (`href`), the same link group as the page buttons. Editors add, remove and move the items; the desktop and phone menus both take the list.
+
+- **Addresses.** A path of the site (`/nosotros/`, starting with one slash) or a full `https://` address. The form refuses any other form. A full address opens in a new tab, with the usual hint for screen readers.
+- **Anchors.** `/#name` names a question of the home page. A shown question opens; a question that is not shown goes to `/#preguntas`. An anchor that names no question is kept as written. An anchor never stops a publish.
+- **Combos.** An item to `/tienda/combos/` shows only when the catalog has a combo.
+- **Publish check.** The sitemap endpoint (`src/pages/sitemap.xml.ts`) checks the links once per build, against the pages the build writes. A path that is no page stops the publish, with a message in Spanish and in English that names the item and the address (for example `/no-existe/`). The check is not in the header or the footer, so a half-typed address does not blank the CMS preview.
+- **Sizes.** The menu has 1 to 5 links (`MAX_MENU_LINKS`); the help list may be empty, and then its column is not drawn.
+
 ### `header.yaml` (`kind: "header"`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `nav.home`, `nav.shop`, `nav.combos`, `nav.about`, `nav.contact` | text | Labels of the main menu, in the order they show. The addresses come from the routes. The Combos link shows only when the catalog has a combo. | Menú: Inicio, Tienda, Combos, Nosotros, Contacto |
+| `nav` | list of link, 1 to 5 | The main menu, in the order the links show. Desktop and phone menus both take this list. Add, remove or move a link in the list. A link to `/tienda/combos/` shows only when the catalog has a combo. The limit of 5 is `MAX_MENU_LINKS` in `src/lib/settings/schemas/header.ts`: five links of six to eight letters fit on the desktop bar from 821 px up, but labels of about ten letters fit three at most, and a fourth pushes the cart button past the edge (measured with Chromium at 821 px). Menu links are checked at publish, see "Links in the menus" below. | Menú principal |
+| `nav[].label` | text | Text of the link. | Texto |
+| `nav[].href` | text | Where it goes: a path of the site (`/nosotros/`) or a full `https://` address. A full address opens in a new tab. A path must be a page the build writes, or the publish stops. | Enlace |
 | `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
 | `skipLabel` | text | Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus. | Enlace: saltar al contenido |
 | `aria.logo` | text | Screen-reader name of the logo link. Placeholder: `{store}`. | Accesible: logo |
@@ -567,8 +579,8 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 | `shopTitle` | text | Heading of the shop column. | Título: tienda |
 | `shopAllLabel` | text | Link under the shop links on the phone, to the whole shop. | Enlace: ver toda la tienda |
 | `helpTitle` | text | Heading of the help column. | Título: ayuda |
-| `help.faq`, `help.payment`, `help.shipping` | text | Links of the help column that go to the questions on the home page. | Enlaces: preguntas, pagos, envíos |
-| `help.about` | text | Link of the help column to Nosotros. | Enlace: nosotros |
+| `help` | list of link, may be empty | Links of the help column, in the order they show. Empty: the column is not drawn. The same rules as the menu links (`header.yaml`, `nav`): a link to a question of the home page (`/#faq-pagos`) opens it when the home page shows it, and goes to the questions otherwise. | Enlaces de ayuda |
+| `help[].label`, `help[].href` | text | Text and address of a help link, as `nav[].label` and `nav[].href`. | Texto, Enlace |
 | `contactTitle` | text | Heading of the contact column. | Título: contacto |
 | `whatsappLabel`, `instagramLabel`, `tiktokLabel` | text | Captions before the WhatsApp number and the social handles. | Etiquetas de contacto |
 | `legalLine` | text | Legal line at the bottom. Placeholders: `{year}`, `{store}`. | Línea legal |

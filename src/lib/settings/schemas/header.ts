@@ -1,45 +1,35 @@
 /** The `header` settings group: src/content/settings/header.yaml. */
 import { z } from 'astro/zod';
+import { message } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
 
+/**
+ * The most links the main menu holds: the five of today's menu, whose labels are six to eight letters. On the
+ * desktop bar from the nav breakpoint (821 px) up, five of those fit. Labels of about eight letters fit four at
+ * most, and of about ten letters three: a link past that pushes the cart button past the content edge. The
+ * limit is a count, so it cannot see the label length: see docs/content-model.md, "header.yaml".
+ */
+export const MAX_MENU_LINKS = 5;
+
 export const headerSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, kind, text } = fieldKit(language);
+  const { t, kind, text, menuLink } = fieldKit(language);
   return z.object({
     kind: kind('header'),
     nav: t(
-      z.object({
-        home: text({
-          es: ['Menú: Inicio', 'Texto del enlace de inicio.'],
-          en: 'Label of the home link.',
+      z
+        .array(menuLink)
+        .min(1, { error: message('menuEmpty', language), abort: true })
+        .max(MAX_MENU_LINKS, {
+          error: message('menuFull', language, { max: MAX_MENU_LINKS }),
         }),
-        shop: text({
-          es: ['Menú: Tienda', 'Texto del enlace de la tienda.'],
-          en: 'Label of the shop link.',
-        }),
-        combos: text({
-          es: [
-            'Menú: Combos',
-            'Texto del enlace de los combos. El enlace solo se muestra si hay algún combo en el catálogo.',
-          ],
-          en: 'Label of the combos link. The link shows only when the catalog has a combo.',
-        }),
-        about: text({
-          es: ['Menú: Nosotros', 'Texto del enlace de Nosotros.'],
-          en: 'Label of the about link.',
-        }),
-        contact: text({
-          es: ['Menú: Contacto', 'Texto del enlace de contacto.'],
-          en: 'Label of the contact link.',
-        }),
-      }),
       {
         es: [
           'Menú principal',
-          'Textos del menú principal, en el orden en que se muestran.',
+          `Enlaces del menú principal, en el orden en que se muestran. Entre 1 y ${MAX_MENU_LINKS}. Un enlace a /tienda/combos/ se muestra solo si hay combos en el catálogo.`,
         ],
-        en: 'Labels of the main menu, in the order they show.',
+        en: `Links of the main menu, in the order they show. From 1 to ${MAX_MENU_LINKS}. A link to /tienda/combos/ shows only when the catalog has combos.`,
       },
     ),
     whatsappLabel: text({

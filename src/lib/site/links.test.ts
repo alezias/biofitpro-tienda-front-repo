@@ -4,12 +4,25 @@ import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
 import {
   footerHelpLinks,
+  type LinkContext,
   navLinks,
   socialAccount,
   storeLocation,
   storeMapEmbedUrl,
   storeMapUrl,
+  unknownLinksError,
+  unknownPageLinks,
 } from './links';
+
+const NO_QUESTIONS = { shown: new Set<string>(), all: new Set<string>() };
+const ALL_QUESTIONS = {
+  shown: new Set(['faq-pagos', 'faq-envios']),
+  all: new Set(['faq-pagos', 'faq-envios']),
+};
+const context = (
+  withCombos: boolean,
+  questions = ALL_QUESTIONS,
+): LinkContext => ({ withCombos, questions });
 
 /** The page file that serves each route, as a path under src/pages. */
 const PAGE_FILES = new Map<string, string>([
@@ -22,17 +35,16 @@ const PAGE_FILES = new Map<string, string>([
 ]);
 
 const makeHeader = (
-  nav: Partial<Settings<'header'>['nav']> = {},
+  nav: Settings<'header'>['nav'] = [
+    { label: 'Inicio', href: '/' },
+    { label: 'Tienda', href: '/tienda/' },
+    { label: 'Combos', href: '/tienda/combos/' },
+    { label: 'Nosotros', href: '/nosotros/' },
+    { label: 'Contacto', href: '/contacto/' },
+  ],
 ): Settings<'header'> => ({
   kind: 'header',
-  nav: {
-    home: 'Inicio',
-    shop: 'Tienda',
-    combos: 'Combos',
-    about: 'Nosotros',
-    contact: 'Contacto',
-    ...nav,
-  },
+  nav,
   whatsappLabel: 'WhatsApp',
   skipLabel: 'Saltar al contenido',
   aria: {
@@ -51,12 +63,12 @@ const makeFooter = (): Settings<'footer'> => ({
   shopTitle: 'Tienda',
   shopAllLabel: 'Ver toda la tienda',
   helpTitle: 'Ayuda',
-  help: {
-    faq: 'Preguntas frecuentes',
-    payment: 'Medios de pago',
-    shipping: 'Envíos',
-    about: 'Nosotros',
-  },
+  help: [
+    { label: 'Preguntas frecuentes', href: '/#preguntas' },
+    { label: 'Medios de pago', href: '/#faq-pagos' },
+    { label: 'Envíos', href: '/#faq-envios' },
+    { label: 'Nosotros', href: '/nosotros/' },
+  ],
   contactTitle: 'Contacto',
   whatsappLabel: 'WhatsApp',
   instagramLabel: 'Instagram',
@@ -65,8 +77,8 @@ const makeFooter = (): Settings<'footer'> => ({
 });
 
 describe('navLinks', () => {
-  it('builds the main links from the header labels and the routes, in header order', () => {
-    expect(navLinks(makeHeader(), true)).toEqual([
+  it('shows the menu items in the order the settings give them, with their addresses', () => {
+    expect(navLinks(makeHeader(), context(true))).toEqual([
       { label: 'Inicio', href: '/' },
       { label: 'Tienda', href: '/tienda/' },
       { label: 'Combos', href: '/tienda/combos/' },
@@ -75,8 +87,8 @@ describe('navLinks', () => {
     ]);
   });
 
-  it('leaves the combos link out when the catalog has no combo', () => {
-    expect(navLinks(makeHeader(), false)).toEqual([
+  it('leaves out an item to the combos page when the catalog has no combo', () => {
+    expect(navLinks(makeHeader(), context(false))).toEqual([
       { label: 'Inicio', href: '/' },
       { label: 'Tienda', href: '/tienda/' },
       { label: 'Nosotros', href: '/nosotros/' },
@@ -84,28 +96,49 @@ describe('navLinks', () => {
     ]);
   });
 
-  it('takes each label from the settings, not from a literal', () => {
-    expect(navLinks(makeHeader({ home: 'Home' }), true)[0]).toEqual({
-      label: 'Home',
-      href: '/',
-    });
+  it('shows a menu item of any label, in any position, and a full https address as written', () => {
+    const header = makeHeader([
+      { label: 'Proteínas', href: '/tienda/proteinas/' },
+      { label: 'Nosotros', href: '/nosotros/' },
+      { label: 'Guía', href: 'https://example.com/guia' },
+    ]);
+    expect(navLinks(header, context(false))).toEqual([
+      { label: 'Proteínas', href: '/tienda/proteinas/' },
+      { label: 'Nosotros', href: '/nosotros/' },
+      { label: 'Guía', href: 'https://example.com/guia' },
+    ]);
+  });
+
+  it('sends a link to a hidden question to the questions section, and keeps a shown one', () => {
+    const header = makeHeader([
+      { label: 'Pagos', href: '/#faq-pagos' },
+      { label: 'Envíos', href: '/#faq-envios' },
+    ]);
+    expect(
+      navLinks(
+        header,
+        context(false, {
+          shown: new Set(['faq-pagos']),
+          all: new Set(['faq-pagos', 'faq-envios']),
+        }),
+      ),
+    ).toEqual([
+      { label: 'Pagos', href: '/#faq-pagos' },
+      { label: 'Envíos', href: '/#preguntas' },
+    ]);
+  });
+
+  it('keeps an anchor that names no question, so an anchor never hides a link', () => {
+    const header = makeHeader([{ label: 'Mapa', href: '/contacto/#mapa' }]);
+    expect(navLinks(header, context(false, NO_QUESTIONS))).toEqual([
+      { label: 'Mapa', href: '/contacto/#mapa' },
+    ]);
   });
 });
 
 describe('footerHelpLinks', () => {
-  it('points the help links at the questions on the home page and at Nosotros', () => {
-    expect(footerHelpLinks(makeFooter())).toEqual([
-      { label: 'Preguntas frecuentes', href: '/#preguntas' },
-      { label: 'Medios de pago', href: '/#preguntas' },
-      { label: 'Envíos', href: '/#preguntas' },
-      { label: 'Nosotros', href: '/nosotros/' },
-    ]);
-  });
-
-  it('opens the payment and shipping questions when the home page shows them', () => {
-    expect(
-      footerHelpLinks(makeFooter(), new Set(['faq-pagos', 'faq-envios'])),
-    ).toEqual([
+  it('shows the help links as the footer settings give them', () => {
+    expect(footerHelpLinks(makeFooter(), context(false))).toEqual([
       { label: 'Preguntas frecuentes', href: '/#preguntas' },
       { label: 'Medios de pago', href: '/#faq-pagos' },
       { label: 'Envíos', href: '/#faq-envios' },
@@ -113,13 +146,73 @@ describe('footerHelpLinks', () => {
     ]);
   });
 
-  it('keeps the questions section for a question the home page does not show', () => {
-    expect(footerHelpLinks(makeFooter(), new Set(['faq-pagos']))).toEqual([
+  it('sends a payment or shipping link to the questions section when the home page does not show it', () => {
+    expect(
+      footerHelpLinks(
+        makeFooter(),
+        context(false, {
+          shown: new Set(['faq-pagos']),
+          all: new Set(['faq-pagos', 'faq-envios']),
+        }),
+      ),
+    ).toEqual([
       { label: 'Preguntas frecuentes', href: '/#preguntas' },
       { label: 'Medios de pago', href: '/#faq-pagos' },
       { label: 'Envíos', href: '/#preguntas' },
       { label: 'Nosotros', href: '/nosotros/' },
     ]);
+  });
+
+  it('gives no links, and so no column, for an empty list', () => {
+    expect(
+      footerHelpLinks({ ...makeFooter(), help: [] }, context(false)),
+    ).toEqual([]);
+  });
+});
+
+describe('unknownPageLinks', () => {
+  const pages = ['/', '/tienda/', '/nosotros/', '/buscar/'];
+
+  it('names the links whose path is no page, and leaves the full https addresses and the anchors', () => {
+    expect(
+      unknownPageLinks(
+        [
+          { label: 'Inicio', href: '/' },
+          { label: 'Nada', href: '/no-existe/' },
+          { label: 'Ayuda', href: '/#preguntas' },
+          { label: 'Guía', href: 'https://example.com/no-existe/' },
+          { label: 'Nosotros', href: '/nosotros' },
+        ],
+        pages,
+      ),
+    ).toEqual([
+      { label: 'Nada', href: '/no-existe/' },
+      { label: 'Nosotros', href: '/nosotros' },
+    ]);
+  });
+});
+
+describe('unknownLinksError', () => {
+  it('names the item and its address, in Spanish and then in English', () => {
+    expect(
+      unknownLinksError([
+        {
+          list: 'menu',
+          link: { label: 'Proteínas', href: '/no-existe/' },
+        },
+        {
+          list: 'help',
+          link: { label: 'Envíos', href: '/envios/' },
+        },
+      ]),
+    ).toBe(
+      [
+        'El enlace "Proteínas" (menú principal, ajustes del encabezado) lleva a "/no-existe/", que no es una página del sitio. Corrige la dirección o quita el enlace.',
+        'El enlace "Envíos" (columna de ayuda, ajustes del pie de página) lleva a "/envios/", que no es una página del sitio. Corrige la dirección o quita el enlace.',
+        'The link "Proteínas" (main menu, header settings) goes to "/no-existe/", which is not a page of the site. Fix the address or remove the link.',
+        'The link "Envíos" (help column, footer settings) goes to "/envios/", which is not a page of the site. Fix the address or remove the link.',
+      ].join('\n'),
+    );
   });
 });
 
@@ -244,10 +337,13 @@ describe('socialAccount', () => {
 });
 
 describe('header and footer links', () => {
+  // The questions are not shown, so a question link goes to the questions section, which is a route.
+  const hidden = context(true, { shown: new Set(), all: ALL_QUESTIONS.all });
   const addresses = () =>
-    [...navLinks(makeHeader(), true), ...footerHelpLinks(makeFooter())].map(
-      (link) => link.href,
-    );
+    [
+      ...navLinks(makeHeader(), hidden),
+      ...footerHelpLinks(makeFooter(), hidden),
+    ].map((link) => link.href);
 
   it('has no link address that is not a route', () => {
     const known = new Set(PAGE_FILES.keys());
