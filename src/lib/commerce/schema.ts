@@ -86,9 +86,9 @@ export function catalogSchemas({
     src: t(imageSrc, {
       es: [
         'Imagen',
-        'La imagen: un archivo de src/assets/ (catálogo local) o una URL (Shopify).',
+        'Foto del producto. Elige una del sitio o sube una nueva.',
       ],
-      en: 'The image: a file under src/assets/ (local catalog) or a URL (Shopify).',
+      en: 'A photo of the product. Choose one from the site or upload a new one.',
     }),
     alt: t(z.string().default(''), {
       es: [
