@@ -1,8 +1,9 @@
 /**
- * Links in page copy and in the text of the information pages. In a copy file of src/content/pages/, an
- * address of a category (/tienda/<category>/), the combos page (/tienda/combos/), a product
- * (/producto/<product>/) or an information page (/info/<page>/) typed as a whole text. In the text of an
- * information page, every link to a path of the site.
+ * Links in page copy and in the text of the information pages. In a copy file of src/content/pages/, the value of
+ * an `href` field is a link address: a path of the site (one slash, then no space: /contacto, /nosotros/) is
+ * checked, with or without its final slash (`pageOfAddress`). Any other text of the copy is checked only for a
+ * catalog address (/tienda/<category>/, /producto/<product>/, /info/<page>/), so a text such as "/mes" is not a
+ * link. In the text of an information page, every link to a path of the site.
  * The sitemap endpoint checks them once per build, with the menu and footer links: an address that
  * names no page the build writes stops the publish, and so does a link to a hidden category, product or
  * information page (the message names it), or to the combos page of a catalog with no combo. The check is
@@ -10,8 +11,8 @@
  */
 import type { Collection, Product } from '../commerce/types';
 import { message } from '../content-messages';
-import { type Language, LANGUAGES } from '../content-text';
-import { routes } from '../routes';
+import { LANGUAGES, type Language } from '../content-text';
+import { isFilePath, pageOfAddress, pathOfAddress, routes } from '../routes';
 import { linksInHtml, sitePathOf } from './text-links';
 
 /** The hidden entries a link can name, with the title the message shows. */
@@ -56,12 +57,22 @@ const CATALOG_PATH = /^\/(tienda|producto|info)\/([^/?#]+)\/?(?:[?#].*)?$/;
 /** An address under the shop or a product, where the message can say what is missing. */
 const SHOP_PATH = /^\/(?:tienda|producto)\//;
 
-/** Every string in a parsed copy file, at any depth, in document order. */
-function stringsIn(value: unknown): string[] {
-  if (typeof value === 'string') return [value];
-  if (Array.isArray(value)) return value.flatMap(stringsIn);
+/** A string of a copy file: its text, and whether it is a link address (it sits under an `href` key). */
+interface CopyText {
+  readonly text: string;
+  readonly isLink: boolean;
+}
+
+/** Every string in a parsed copy file, at any depth, in document order, with whether it is a link address. */
+function copyTextsIn(value: unknown, isLink = false): CopyText[] {
+  if (typeof value === 'string') return [{ text: value, isLink }];
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => copyTextsIn(item, isLink));
+  }
   if (value !== null && typeof value === 'object') {
-    return Object.values(value).flatMap(stringsIn);
+    return Object.entries(value).flatMap(([key, item]) =>
+      copyTextsIn(item, key === 'href'),
+    );
   }
   return [];
 }
@@ -87,16 +98,37 @@ export function catalogPageOf(text: string): string | undefined {
   return kind === 'tienda' ? routes.category(handle) : routes.product(handle);
 }
 
+/** A whole text that is a path of the site: one slash, then no space or backslash, as the menu's addresses are. */
+const SITE_PATH = /^\/(?!\/)[^\s\\]*$/;
+
 /**
- * The catalog addresses in `copy` that name no page of `pages`, each once, in document order, with the
- * page each names. `pages` is the list of the pages the build writes.
+ * The page a whole text names, with its final slash: a catalog address, or any other path of the site that is
+ * not a file. Undefined for other text, such as a sentence that holds a path, and for a file: the build copies
+ * the images of the copy to `/_astro/`, and those are files, not pages.
  */
-export function missingCatalogLinks(
+function pageOfText(text: string): string | undefined {
+  const catalogPage = catalogPageOf(text);
+  if (catalogPage !== undefined) return catalogPage;
+  if (!SITE_PATH.test(text) || isFilePath(pathOfAddress(text)))
+    return undefined;
+  return pageOfAddress(text);
+}
+
+/**
+ * The addresses in `copy` that name no page of `pages`, each once, in document order, with the page each names.
+ * A value of an `href` field is checked as a link address (any path of the site); any other text only for a
+ * catalog address. `pages` is the list of the pages the build writes.
+ */
+export function missingPageLinks(
   copy: unknown,
   pages: ReadonlySet<string>,
 ): { href: string; page: string }[] {
-  return [...new Set(stringsIn(copy))].flatMap((href) => {
-    const page = catalogPageOf(href);
+  const isLinkByText = new Map<string, boolean>();
+  for (const { text, isLink } of copyTextsIn(copy)) {
+    isLinkByText.set(text, (isLinkByText.get(text) ?? false) || isLink);
+  }
+  return [...isLinkByText].flatMap(([href, isLink]) => {
+    const page = isLink ? pageOfText(href) : catalogPageOf(href);
     return page === undefined || pages.has(page) ? [] : [{ href, page }];
   });
 }
@@ -120,8 +152,8 @@ function reasonOf(
 }
 
 /**
- * The problems of the copy documents: every catalog address that names no page of `pages`, with its
- * document and the reason. `hidden` lists the hidden categories and products, so a link to one says so.
+ * The problems of the copy documents: every link address that names no page of `pages`, with its document and
+ * the reason. `hidden` lists the hidden categories and products, so a link to one says so.
  */
 export function copyLinkProblems(
   documents: readonly CopyDocument[],
@@ -129,7 +161,7 @@ export function copyLinkProblems(
   hidden: HiddenCatalog,
 ): CopyLinkProblem[] {
   return documents.flatMap(({ file, copy }) =>
-    missingCatalogLinks(copy, pages).map(({ href, page }) => ({
+    missingPageLinks(copy, pages).map(({ href, page }) => ({
       file,
       href,
       ...reasonOf(page, hidden),
@@ -150,7 +182,7 @@ export function textLinkProblems(
     linksInHtml(html).flatMap((href) => {
       const path = sitePathOf(href, address);
       if (path === undefined) return [];
-      const page = catalogPageOf(path) ?? path;
+      const page = catalogPageOf(path) ?? pageOfAddress(path);
       return pages.has(page) ? [] : [{ file, href, ...reasonOf(page, hidden) }];
     }),
   );

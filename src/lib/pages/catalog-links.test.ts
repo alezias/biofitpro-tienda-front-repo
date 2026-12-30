@@ -5,7 +5,7 @@ import {
   catalogPageOf,
   copyLinkProblems,
   copyLinksError,
-  missingCatalogLinks,
+  missingPageLinks,
 } from './catalog-links';
 import { contactsSchema } from './schemas/contacts';
 
@@ -52,7 +52,7 @@ describe('catalogPageOf', () => {
   });
 });
 
-describe('missingCatalogLinks', () => {
+describe('missingPageLinks', () => {
   it('finds the addresses that name no page, at any depth, in order', () => {
     const copy = {
       meta: {},
@@ -66,7 +66,7 @@ describe('missingCatalogLinks', () => {
         },
       ],
     };
-    expect(missingCatalogLinks(copy, makePages(true))).toEqual([
+    expect(missingPageLinks(copy, makePages(true))).toEqual([
       { href: '/tienda/geles/', page: '/tienda/geles/' },
       { href: '/producto/omega-3/', page: '/producto/omega-3/' },
     ]);
@@ -83,11 +83,26 @@ describe('missingCatalogLinks', () => {
     '/tienda/',
     '/',
     '/nosotros/',
+    '/nosotros',
+    '/contacto',
+    '/tienda',
+    '/buscar',
+    '/_astro/hero-lifestyle.BGmZr6FZ.jpg',
     'https://example.com/tienda/geles/',
     'Ver /tienda/geles/ en la tienda',
-    '/tienda/geles/extra/',
   ])('accepts %s', (href) => {
-    expect(missingCatalogLinks({ href }, makePages(true))).toEqual([]);
+    expect(missingPageLinks({ href }, makePages(true))).toEqual([]);
+  });
+
+  it.each([
+    ['/no-existe', '/no-existe/'],
+    ['/no-existe/?x=1#y', '/no-existe/'],
+    ['/tienda/geles/extra', '/tienda/geles/extra/'],
+    ['/contacto/extra/', '/contacto/extra/'],
+  ])('reports %s, which names the page %s', (href, page) => {
+    expect(missingPageLinks({ href }, makePages(true))).toEqual([
+      { href, page },
+    ]);
   });
 
   it.each([
@@ -101,29 +116,48 @@ describe('missingCatalogLinks', () => {
     '/tienda/__proto__/',
     '/producto/constructor/',
   ])('reports %s', (href) => {
-    expect(missingCatalogLinks({ href }, makePages(true))).toEqual([
+    expect(missingPageLinks({ href }, makePages(true))).toEqual([
       { href, page: catalogPageOf(href) },
     ]);
   });
 
   it('reports the combos address when the catalog has no combo, and accepts it when it has one', () => {
     const copy = { href: '/tienda/combos/' };
-    expect(missingCatalogLinks(copy, makePages(false))).toEqual([
+    expect(missingPageLinks(copy, makePages(false))).toEqual([
       { href: '/tienda/combos/', page: '/tienda/combos/' },
     ]);
-    expect(missingCatalogLinks(copy, makePages(true))).toEqual([]);
+    expect(missingPageLinks(copy, makePages(true))).toEqual([]);
   });
 
   it('reports an address once, however often it appears', () => {
     const copy = ['/tienda/geles/', { a: '/tienda/geles/' }];
-    expect(missingCatalogLinks(copy, makePages(true))).toEqual([
+    expect(missingPageLinks(copy, makePages(true))).toEqual([
+      { href: '/tienda/geles/', page: '/tienda/geles/' },
+    ]);
+  });
+
+  it('does not read a path in a text field as a link, so "/mes" passes', () => {
+    const copy = {
+      unit: '/mes',
+      sections: [{ price: '/kg', note: '/no-existe' }],
+    };
+    expect(missingPageLinks(copy, makePages(true))).toEqual([]);
+  });
+
+  it('checks a value of an href field as a link, and a catalog address in any other text', () => {
+    const copy = {
+      link: { label: 'Ver', href: '/mes' },
+      note: '/tienda/geles/',
+    };
+    expect(missingPageLinks(copy, makePages(true))).toEqual([
+      { href: '/mes', page: '/mes/' },
       { href: '/tienda/geles/', page: '/tienda/geles/' },
     ]);
   });
 
   it('skips values that are not text', () => {
     const copy = { n: 3, flag: true, none: null, nothing: undefined };
-    expect(missingCatalogLinks(copy, makePages(true))).toEqual([]);
+    expect(missingPageLinks(copy, makePages(true))).toEqual([]);
   });
 });
 
@@ -207,6 +241,21 @@ describe('copyLinkProblems', () => {
         href: '/tienda/geles/',
         reason: 'notPage',
       },
+    ]);
+  });
+
+  it('accepts a page address with no final slash, and refuses one that is no page', () => {
+    expect(
+      copyLinkProblems(
+        [
+          { file: 'pages/about', copy: { href: '/contacto' } },
+          { file: 'pages/not-found', copy: { href: '/no-existe' } },
+        ],
+        makePages(true),
+        NO_HIDDEN,
+      ),
+    ).toEqual([
+      { file: 'pages/not-found', href: '/no-existe', reason: 'notPage' },
     ]);
   });
 });
