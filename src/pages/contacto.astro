@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import SectionList from '../components/sections/SectionList.astro';
 import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
+import { contactSpaceAbove } from '../lib/pages/contact-spacing';
 import { shownSections } from '../lib/pages/sections';
 import { fillStore, getStore, getStoreValues } from '../lib/settings';
 
@@ -27,5 +28,5 @@ const column = ownTop ? GAP : `${GAP} pt-8 sm:pt-14`;
 ---
 
 <Layout localBusiness title={fillStore(contacts.meta.title ?? '', values)} description={fillStore(contacts.meta.description ?? '', values)}>
-  <SectionList sections={sections} class={column} />
+  <SectionList sections={sections} class={column} spaceAbove={contactSpaceAbove} />
 </Layout>
