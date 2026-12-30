@@ -35,6 +35,13 @@ export function parseEmphasis(source: string): TextPart[] {
   return parts;
 }
 
+/** A heading as plain text: the emphasized words without their asterisks. */
+export function plainHeading(source: string): string {
+  return parseEmphasis(source)
+    .map((part) => part.text)
+    .join('');
+}
+
 /**
  * Joins the two ends of a time range such as "9:00 a 17:00" with no-break spaces, so the range
  * wraps as one piece and "17:00" never sits alone on a line. The rest of the text is unchanged.

@@ -81,11 +81,11 @@ describe('checkFixedSet', () => {
       [
         'Archivo no permitido en la colección "pages":',
         '  src/content/pages/extra.yaml',
-        'Solo existen estos documentos: about, collection, contacts, home, not-found, product, search. Borre el archivo (o los archivos) de arriba.',
+        'Solo existen estos documentos: about, collection, contacts, home, info, not-found, product, search. Borre el archivo (o los archivos) de arriba.',
         '',
         'Not allowed in the "pages" collection:',
         '  src/content/pages/extra.yaml',
-        'Only these documents exist: about, collection, contacts, home, not-found, product, search. Delete the file(s) above.',
+        'Only these documents exist: about, collection, contacts, home, info, not-found, product, search. Delete the file(s) above.',
       ].join('\n'),
     );
   });

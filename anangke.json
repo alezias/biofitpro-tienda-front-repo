@@ -22,6 +22,16 @@
       "body": "hidden",
       "permalink": "/tienda/{id}/"
     },
+    "info": {
+      "label": {
+        "one": "Página de información",
+        "many": "Páginas de información",
+        "new": "Nueva página"
+      },
+      "newEntryFormat": "md",
+      "body": "shown",
+      "permalink": "/info/{id}/"
+    },
     "pages": { "label": "Páginas", "fixed": true, "body": "hidden" },
     "settings": { "label": "Ajustes", "fixed": true, "shared": true },
     "data:src/data/settings": { "readOnly": true }

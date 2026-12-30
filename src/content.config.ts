@@ -13,6 +13,7 @@ import {
   REQUIRED_SETTINGS_DOCUMENTS,
   withFixedSet,
 } from './lib/fixed-set-loader';
+import { infoSchema } from './lib/info/schema';
 import { pagesSchema } from './lib/pages/schema';
 import { settingsSchema } from './lib/settings/schema';
 
@@ -115,9 +116,16 @@ const settings = defineCollection({
   schema: settingsSchema(language),
 });
 
+// Information pages: one Markdown file each, at /info/<file name>/. Always local files, like the page copy.
+const info = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/info' }),
+  schema: infoSchema(language),
+});
+
 export const collections = {
   products,
   categories,
+  info,
   pages,
   settings,
 };
