@@ -8,11 +8,13 @@ import { routes } from '../routes';
 
 /**
  * The paths of the pages the build writes for these categories and products: the fixed pages, the combos
- * page when the catalog has a combo, then one page per category and per product, in the order given.
+ * page when the catalog has a combo, then one page per category and per product, in the order given, the
+ * contact and about pages, and one page per information page.
  */
 export function pagePaths(
   collections: readonly Pick<Collection, 'handle'>[],
   products: readonly Pick<Product, 'handle' | 'isCombo'>[],
+  infoPages: readonly { readonly id: string }[] = [],
 ): string[] {
   return [
     routes.home(),
@@ -22,6 +24,7 @@ export function pagePaths(
     ...products.map((product) => routes.product(product.handle)),
     routes.about(),
     routes.contact(),
+    ...infoPages.map((page) => routes.info(page.id)),
   ];
 }
 

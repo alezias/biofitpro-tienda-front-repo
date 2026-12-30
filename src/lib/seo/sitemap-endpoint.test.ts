@@ -16,6 +16,9 @@ const { getSettings, getPage } = vi.hoisted(() => ({
 vi.mock('../settings', () => ({ getSettings }));
 vi.mock('../pages', () => ({ getPage }));
 
+const { listInfoPages } = vi.hoisted(() => ({ listInfoPages: vi.fn() }));
+vi.mock('../info', () => ({ listInfoPages }));
+
 /** The route context with only the site address, which is all the endpoint reads. */
 function contextFor(site: URL | undefined): APIContext {
   return { site } as unknown as APIContext;
@@ -50,6 +53,8 @@ beforeEach(() => {
   );
   getPage.mockReset();
   getPage.mockResolvedValue({ sections: [] });
+  listInfoPages.mockReset();
+  listInfoPages.mockResolvedValue([]);
 });
 
 describe('sitemap.xml endpoint', () => {
@@ -137,6 +142,96 @@ describe('sitemap.xml endpoint', () => {
         'The link "Ver creatinas" (main menu, header settings) goes to the hidden category "Creatinas". Show it or change the link.',
       ].join('\n'),
     );
+  });
+
+  describe('the information pages', () => {
+    const shown = {
+      id: 'envios',
+      title: 'Envíos y *entregas*',
+      draft: false,
+      html: '',
+    };
+    const hidden = {
+      id: 'cambios',
+      title: 'Cambios y *devoluciones*',
+      draft: true,
+      html: '<a href="/info/no-existe/">x</a>',
+    };
+
+    beforeEach(() => {
+      listCollections.mockResolvedValue([]);
+      listProducts.mockResolvedValue([
+        { handle: 'omega-6', title: 'Omega 6', draft: true },
+      ]);
+    });
+
+    it('lists a shown page, accepts a link to it, and neither lists a hidden one nor reads its text', async () => {
+      listInfoPages.mockResolvedValue([shown, hidden]);
+      getSettings.mockImplementation(async (kind: string) =>
+        kind === 'header'
+          ? {
+              ...TEST_SETTINGS.header,
+              nav: [{ label: 'Envíos', href: '/info/envios/' }],
+            }
+          : TEST_SETTINGS.footer,
+      );
+      const res = await GET(contextFor(new URL('https://tienda.example')));
+      const xml = await res.text();
+      expect(xml).toContain(
+        '<loc>https://tienda.example/info/envios/</loc></url>\n</urlset>',
+      );
+      expect(xml).not.toContain('/info/cambios/');
+    });
+
+    it('stops the publish for a menu link and a page copy link to a hidden page, naming it', async () => {
+      listInfoPages.mockResolvedValue([hidden]);
+      getSettings.mockImplementation(async (kind: string) =>
+        kind === 'header'
+          ? {
+              ...TEST_SETTINGS.header,
+              nav: [{ label: 'Cambios', href: '/info/cambios/' }],
+            }
+          : TEST_SETTINGS.footer,
+      );
+      getPage.mockImplementation(async (name: string) =>
+        name === 'about'
+          ? { button: { href: '/info/cambios/' } }
+          : { sections: [] },
+      );
+      await expect(
+        GET(contextFor(new URL('https://tienda.example'))),
+      ).rejects.toThrow(
+        new Error(
+          [
+            'El enlace "Cambios" (menú principal, ajustes del encabezado) lleva a la página de información oculta "Cambios y devoluciones". Muéstrala o cambia el enlace.',
+            'The link "Cambios" (main menu, header settings) goes to the hidden information page "Cambios y devoluciones". Show it or change the link.',
+            'pages/about: el enlace /info/cambios/ lleva a la página de información oculta "Cambios y devoluciones". Muéstrala o cambia el enlace.',
+            'pages/about: the link /info/cambios/ goes to the hidden information page "Cambios y devoluciones". Show it or change the link.',
+          ].join('\n'),
+        ),
+      );
+    });
+
+    it('stops the publish for the links inside the text of a shown page', async () => {
+      listInfoPages.mockResolvedValue([
+        {
+          ...shown,
+          html: '<p><a href="/producto/omega-6/">a</a> <a href="/info/otra/">b</a> <a href="/nosotros/">c</a> <a href="https://example.com/x">d</a></p>',
+        },
+      ]);
+      await expect(
+        GET(contextFor(new URL('https://tienda.example'))),
+      ).rejects.toThrow(
+        new Error(
+          [
+            'info/envios: el enlace /producto/omega-6/ lleva al producto oculto "Omega 6". Muéstralo o cambia el enlace.',
+            'info/envios: el enlace /info/otra/ no lleva a ninguna página del sitio. Corrige la dirección o quita el enlace.',
+            'info/envios: the link /producto/omega-6/ goes to the hidden product "Omega 6". Show it or change the link.',
+            'info/envios: the link /info/otra/ goes to no page of the site. Fix the address or remove the link.',
+          ].join('\n'),
+        ),
+      );
+    });
   });
 
   it('lists the fixed pages alone when the catalog is empty', async () => {

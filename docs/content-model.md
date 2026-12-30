@@ -172,6 +172,29 @@ A category with no product on sale (a new one, or one whose products are all hid
 
 ---
 
+## Information pages
+
+### `info`: one page per file
+
+`src/content/info/<name>.md`, at `/info/<name>/`. The prefix keeps a new page from taking the address of a page of the site. The fields are the frontmatter; the Markdown text below it is the text of the page. The CMS adds, hides and deletes these pages ("Páginas de información", "Nueva página"). Both stores' files are local, with any commerce provider.
+
+| Key | Type | Req. | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- | --- |
+| `title` | text | ✓ | Heading of the page; words between `*asterisks*` are emphasized. Placeholders: `{store}`, `{city}`, `{threshold}`, `{surcharge}`. | Título |
+| `summary` | text | ✓ | Line under the heading, and the search-result text when `meta.description` is empty. Same placeholders. | Resumen |
+| `draft` | yes/no | default no | A hidden page is not on the site. A CMS shows the field as its "Mostrar en el sitio" switch. | Oculto |
+| `order` | number | – | Position in "Más ayuda", lower first. A page with no number shows first; several without one, by file name. | Orden |
+| `meta` | group | – | Search engines and link previews. | SEO |
+| `meta.title` | text | – | Name in the browser tab and search results. Empty: the page title. Same placeholders. | Título SEO |
+| `meta.description` | text | – | Search-result and link-preview text. Empty: the summary. Same placeholders. | Descripción SEO |
+| *(Markdown body)* | text | – | The text of the page: headings, lists, bold and links. A level 1 heading is shown as level 2. **No placeholders here**: `{store}` would show as typed. | Texto |
+
+- The page shows the path "Inicio / title", the title, the summary and the text. Beside it (below it on a phone) are the box with the WhatsApp button and "Más ayuda", the other shown pages (at most five, by `order`); with none, that list is left out. The words of both boxes are in `pages/info` (below).
+- A shown page is in the sitemap. The pages do not add themselves to the footer: add the link (`/info/<name>/`) to the help list in `footer.yaml`.
+- A hidden page has no address and is in no list. A CMS preview build (`CMS_PREVIEW`) makes its page. A menu, footer, page-copy or page-text link to it stops the publish (see "Publish check" under "Links in the menus"). The links inside its own text are checked once it is shown.
+
+---
+
 ## Page copy
 
 One collection, `pages`: one file per page in `src/content/pages/`. Each file's `template` field says
@@ -179,7 +202,7 @@ which page it is, and picks that page's fields (a Zod discriminated union, `page
 `src/lib/pages/schema.ts`). In the CMS the documents are `pages/<file name>`, and each shows only
 its page's fields. Pages read them with `getPage('<file name>')`. All fields are required unless marked.
 
-The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`, `search` and `not-found`. Do not create or rename a page document. A file with any other name fails every full build (`src/lib/fixed-set-loader.ts`, which runs once when the collection loads), with a message in Spanish and English that names the file; delete it. A missing page also fails the build.
+The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`, `search`, `not-found` and `info`. Do not create or rename a page document. A file with any other name fails every full build (`src/lib/fixed-set-loader.ts`, which runs once when the collection loads), with a message in Spanish and English that names the file; delete it. A missing page also fails the build.
 
 - **`template`:** set it to the file name (`home.yaml` has `template: "home"`). `getPage` fails the
   build when they differ. When a page file is created in the CMS, the CMS asks for the type first;
@@ -204,7 +227,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 | `meta.title` | text | – | Page name in the browser tab and search results, e.g. "Nosotros". The site adds the separator and the store name (`site.yaml`, `titleSeparator`): "Nosotros — BioFitPro". Empty: the home page title. | Título SEO |
 | `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholders: `{store}`, the store name, and `{city}`, the store city. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
-| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists and is not hidden, or the publish stops. The menu and help links (`header.yaml`, `footer.yaml`) take only a path or a full `https://` address, and their paths must be pages (see "Links in the menus"). | Enlace |
+| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`), a product (`/producto/<handle>/`) or an information page (`/info/<name>/`) must name one that exists and is not hidden, or the publish stops. The menu and help links (`header.yaml`, `footer.yaml`) take only a path or a full `https://` address, and their paths must be pages (see "Links in the menus"). | Enlace |
 | `….src` (in an image) | image | ✓ | The image file. | Imagen |
 | `….alt` (in an image) | text | default `""` | Describes the image for screen readers. | Texto alternativo |
 
@@ -479,6 +502,18 @@ The page lists the products that match `?q=` (the text of the header search and 
 | `loadErrorText` | text | Line shown instead of the result count when the search could not be loaded in time; the page lists every product, e.g. "No pudimos cargar la búsqueda. Mostramos todos los productos." | Error de carga |
 | `relevanceLabel` | text | Name of the first sort option while a text is searched (best match first), e.g. "Relevancia". With no text that option keeps its name on the Tienda page. | Orden: relevancia |
 
+### `info.yaml` (`template: "info"`) (the words around the information pages)
+
+| Key | Type | Explanation | Etiqueta (ES) |
+| --- | --- | --- | --- |
+| `homeLabel` | text | First item of the breadcrumb: the home page, e.g. "Inicio". | Inicio (migas) |
+| `breadcrumbLabel` | text | Accessible name of the breadcrumb, e.g. "Ruta de navegación". | Accesible: ruta |
+| `askTitle` | text | Heading of the box with the WhatsApp button. | Caja de dudas: título |
+| `askText` | text | Line under that heading. Placeholders: the store values. | Caja de dudas: texto |
+| `askLabel` | text | Text of the WhatsApp button. | Caja de dudas: botón |
+| `askMessage` | text | Text the WhatsApp chat opens with. Placeholders: the store values. | Caja de dudas: mensaje |
+| `moreTitle` | text | Heading of the list of the other information pages. | Lista de otras páginas: título |
+
 ---
 
 ## Settings
@@ -589,7 +624,7 @@ The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`)
 - **Addresses.** A path of the site (`/nosotros/`, starting with one slash) or a full `https://` address. The form refuses any other form. A full address opens in a new tab, with the usual hint for screen readers.
 - **Anchors.** `/#name` goes to that element when the home page draws it: a visible section, or a visible question with that anchor. Any other `/#name` (a hidden section or question, a question with no anchor, a missing id) goes to `/#preguntas`. A link to a path with an anchor (`/contacto/#mapa`) is kept as written. An anchor never stops a publish.
 - **Combos.** An item to `/tienda/combos/` shows only when the catalog has a combo.
-- **Publish check.** The sitemap endpoint (`src/pages/sitemap.xml.ts`) checks the links once per build, against the pages the build writes. A path that is no page stops the publish, with a message in Spanish and in English that names the item and the address (for example `/no-existe/`). A link to a hidden category stops it too, with a message that names the category (see "Hidden categories"). The same check covers every page copy (`src/content/pages/*.yaml`): a catalog address (`/tienda/<handle>/`, `/producto/<handle>/`) that names no category or product stops the publish, and a link to a hidden product or category, or to `/tienda/combos/` in a catalog with no combo, stops it too. The message names the file (`pages/home`), the address and, for a hidden one, its name. A category with no product on sale keeps its page, so a link to it passes. The check is not in the header, the footer or the pages, so the page on screen in the CMS preview stays while an address is half typed, and it saves. It runs in every build, preview builds included, because the CMS checks a publish with a preview build. So a preview rebuilt while a wrong link is saved fails too: the last good preview keeps serving and the message names the link.
+- **Publish check.** The sitemap endpoint (`src/pages/sitemap.xml.ts`) checks the links once per build, against the pages the build writes. A path that is no page stops the publish, with a message in Spanish and in English that names the item and the address (for example `/no-existe/`). A link to a hidden category stops it too, with a message that names the category (see "Hidden categories"). The same check covers every page copy (`src/content/pages/*.yaml`): a catalog address (`/tienda/<handle>/`, `/producto/<handle>/`) that names no category or product stops the publish, and a link to a hidden product or category, or to `/tienda/combos/` in a catalog with no combo, stops it too. The message names the file (`pages/home`), the address and, for a hidden one, its name. A category with no product on sale keeps its page, so a link to it passes. Information pages count as pages when shown: a link to a hidden one (from the menu, the help list or page copy, or from the text of another page) names it, and a copy text that is `/info/<name>/` with no such page stops the publish. In the text of each shown information page (`src/content/info/*.md`), every link to a path of the site is checked, not only catalog addresses: it must be a page, category or product the build writes. The message names the file (`info/<name>`). Links to other sites, `mailto:`, `tel:` and `#…` on the same page are not checked. The check is not in the header, the footer or the pages, so the page on screen in the CMS preview stays while an address is half typed, and it saves. It runs in every build, preview builds included, because the CMS checks a publish with a preview build. So a preview rebuilt while a wrong link is saved fails too: the last good preview keeps serving and the message names the link.
 - **Width.** The main links show from the narrowest width the menu fits: 821 px (the nav breakpoint), else 1024 px, else 1200 px. Below that width the links are hidden and the menu button opens the drawer; the WhatsApp button, the search, the theme toggle and the cart stay as they are. The header switches at that width through the classes in `Header.astro` (`SWITCH`), each written out in full.
 - **How a menu fits.** `linkWidthOf` in `src/lib/site/menu-width.ts`: for the labels, `4 px` per link, `8 px` per character (spaces included), `11 px` per capital letter, and the gaps between links must fit the room the header leaves at the width, less 8 px. Measured with Chromium on the header: the room is 386 px at 821 px (gap 12 px) and 442 px at 901 px (gap 28 px, the tighter check for the 821 tier), 549 px at 1024 px and 725 px at 1200 px. Today's menu (five links, 34 characters, five of them capitals) needs about 355 px of the 386 px at 821 px. A capital counts above the widest one measured (10.8 px), so an all-caps menu moves to the next width. A lowercase letter counts as 8 px, and a wide one (`M`, `W`) can exceed that, so check a menu at the edge of its width before publishing it. Both stores share one link font (Manrope 600, 15 px), and 150 real labels of the catalog and the menus average about 7.2 px per lowercase letter. Lowering the count to 7.6 px was measured and refused: menus of short names that fit by the estimate ran up to 1.7 px past the margin (105 of about 126,000 random menus, most with a repeated name; with distinct names, 1 of about 123,000, by 0.7 px). The same sample at 8 px had no overflow, so the count stays 8.
 - **Too long.** A menu that fits no width stops the publish, with a message in Spanish and in English: shorten a text or remove an item. The check runs in the sitemap endpoint, like the link check, and a CMS preview build skips it, so a half-typed label does not blank the CMS preview; the header draws from the widest width meanwhile.

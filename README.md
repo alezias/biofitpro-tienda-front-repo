@@ -46,7 +46,8 @@ Each folder in `src/content/` is a collection. Keys are in English. Values and C
 | --- | --- | --- |
 | `products/` | The catalog. The Markdown body is the product description. | Product. The file name is the handle: `/producto/<handle>/`. |
 | `categories/` | Categories and their SKU code. | Category. The file name is the handle: `/tienda/<handle>/`. |
-| `pages/` | Copy of each page: `home`, `about`, `contacts`, `collection`, `product`, `not-found`. | Page. `template` must match the file name. |
+| `info/` | Information pages; the Markdown body is the text of the page. | Page. The file name is the address: `/info/<file name>/`. |
+| `pages/` | Copy of each page: `home`, `about`, `contacts`, `collection`, `product`, `search`, `not-found`, `info`. | Page. `template` must match the file name. |
 | `settings/` | Store data and shell copy: `store`, `whatsapp`, `site`, `announcement`, `header`, `footer`, `nav-drawer`, `cart`, `product-card`, `search`. | Group. `kind` must match the file name. |
 
 Other data and assets:
