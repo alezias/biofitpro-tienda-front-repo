@@ -212,6 +212,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 
 The home page is a list of sections in `sections`, shown in list order. To move a section, move
 its item in the list; to hide one, set `hidden: true`; to add one, add an item with its `type`.
+Nosotros is built the same way (see `about.yaml`), and takes every type below except `hero`.
 Each item names its kind in `type`: `hero`, `categories`, `featured`, `howToOrder`, `goals`,
 `combos`, `faq`, `offers` or `social`, and has the fields of that kind below (`hero.eyebrow` is
 the `eyebrow` of the item whose `type` is `hero`). Each section heading has `eyebrow`, `title`
@@ -387,27 +388,37 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `relatedLinkLabel` | text | Link to the product's category, e.g. "Ver más". | Enlace de relacionados |
 | `relatedCount` | number | How many related products to show: a whole number from 1 to 8. | Cantidad de relacionados |
 
-### `about.yaml` (`template: "about"`)
+### `about.yaml` (`template: "about"`) (Nosotros)
+
+A list of sections in `sections`, shown in list order, as on the home page: move, hide, add or remove items the same way. It takes the types `story`, `values`, `brands` and `closing`, and every type of `home.yaml` except `hero`, with the same fields (see the table above). A section borrowed from the home page holds its own words: editing the questions here does not change the home page's.
+
+The `story` holds the page's main title, so the list has it exactly once and it cannot be hidden; it can move. A list without it, with two, or with a hidden one is refused, with a message in Spanish and English. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Menu and footer links to `/#name` mean the home page's sections only, never these. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `story` | group | Top of the page: the story of the shop. | Historia |
+| `sections` | list of sections | The sections of the page, in page order. Each holds its own words: editing the questions, the steps or another section here does not change the home page. | Secciones |
+| `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The `story` cannot be hidden. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link to this page (`/nosotros/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page, questions included. | Ancla |
+| `story` | group | The story of the shop, with the main title of the page. It goes once and cannot be hidden. | Historia |
 | `story.eyebrow` | text | Small line above the heading. | Antetítulo |
 | `story.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
 | `story.paragraphs` | list of text (1 to 3) | One to three paragraphs under the heading. The first is the larger lead. | Párrafos |
 | `story.buttons` | list of link (1 to 2) | One or two buttons: the first is the main one. | Botones |
-| `story.image` | image | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
-| `valuesEyebrow` | text | Small line above the values heading. | Antetítulo de valores |
-| `valuesTitle` | text | Heading of the values. A phrase in single asterisks is shown in the accent color. | Título de valores |
-| `values` | list of group (2 to 6) | Two to six values, one card each. | Valores |
-| `values[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Ícono |
-| `values[].title` | text | Name of the value. | Nombre |
-| `values[].text` | text | One or two sentences about the value. | Texto |
-| `brandsEyebrow` | text | Small line above the brands heading. | Antetítulo de marcas |
-| `brandsTitle` | text | Heading above the brand chips, which are the catalog brands. A phrase in single asterisks is shown in the accent color. Each chip links to the search results of its brand. | Título de marcas |
-| `brandsMoreLabel` | text | Button under the brand chips on a phone, which shows the first ten; it shows the rest. | Botón: ver todas las marcas |
-| `closing` | group | The band before the footer: a question and two buttons. | Banda final |
+| `story.image` | image (optional) | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
+| `values` | group | What the shop cares about, in cards. | Valores |
+| `values.eyebrow` | text | Small line above the title. | Antetítulo |
+| `values.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `values.items` | list of group (2 to 6) | Two to six values, one card each. | Valores |
+| `values.items[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Ícono |
+| `values.items[].title` | text | Name of the value. | Nombre |
+| `values.items[].text` | text | One or two sentences about the value. | Texto |
+| `brands` | group | The brands of the catalog, as chips; each one links to the search results of its brand. With no brand, the section is not shown. | Marcas |
+| `brands.eyebrow` | text | Small line above the title. | Antetítulo |
+| `brands.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
+| `brands.moreLabel` | text | Button under the brand chips on a phone, which shows the first ten; it shows the rest. | Botón: ver todas las marcas |
+| `closing` | group | A band with a question and two buttons. | Banda final |
 | `closing.title` | text | Large text of the band, e.g. "¿Listo para pedir?". | Pregunta |
 | `closing.shop` | link | The first button, to the shop: its text and its path, e.g. "Ver productos" and `/tienda/`. | Botón: tienda |
 | `closing.whatsappLabel` | text | Text of the WhatsApp button, which opens WhatsApp with the store greeting, e.g. "Escríbenos por WhatsApp". | Botón de WhatsApp |
