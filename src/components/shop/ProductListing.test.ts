@@ -151,6 +151,14 @@ describe('ProductListing', () => {
     );
   });
 
+  it('hides the sort menu without JavaScript by a media query, not a noscript block', async () => {
+    const html = await render();
+    expect(html).toContain(
+      '<div data-listing-sort-field class="noscript:hidden ',
+    );
+    expect(html).not.toContain('<noscript');
+  });
+
   it('hides the sort label on a phone, where the menu is a compact control, and shows it from sm', async () => {
     const html = await render();
     expect(html).toContain(

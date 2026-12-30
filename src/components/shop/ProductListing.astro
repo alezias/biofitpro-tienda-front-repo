@@ -3,8 +3,8 @@
  * The product grid of a listing page: the sort menu, the result count, the cards (4 columns, 2 on mobile),
  * the empty state and "Ver más productos". The HTML holds every card in catalog order. The script in
  * src/lib/ui/listing.ts shows the first page and wires the controls. The sort menu is rendered in place,
- * so it never pops in. Without JavaScript the page shows every product and a rule in a noscript block
- * hides the sort menu. A page can narrow the grid to some products with the listing's handles event
+ * so it never pops in. Without JavaScript the page shows every product and a `scripting: none` media query
+ * hides the sort menu (no noscript block: the CMS preview would apply its rules). A page can narrow the grid to some products with the listing's handles event
  * (see src/lib/ui/listing.ts), and `emptyText` is the message for a list with no product. A page can put
  * its own line in the sort row (the `summary` slot) and its own empty state (the `empty` slot).
  */
@@ -39,13 +39,6 @@ const total = products.length;
   ) : (
     <div data-listing data-page-size={LISTING_PAGE_SIZE} data-count-one={copy.resultCount.one} data-count-many={copy.resultCount.many} data-listing-keep-place={keepPlace ? '' : undefined}>
       {keepPlace && <script is:inline set:html={LISTING_RESTORE_SCRIPT} />}
-      <noscript>
-        <style is:inline>
-          [data-listing-sort-field] {
-            display: none;
-          }
-        </style>
-      </noscript>
       <div data-grow={reveal ? '1' : undefined} class="flex items-center justify-between gap-2 sm:gap-4">
         <div class:list={['flex grow flex-wrap items-center gap-x-4 gap-y-2', showCount ? 'shrink-0' : 'min-w-0']}>
           <slot name="summary" />
@@ -57,7 +50,7 @@ const total = products.length;
             )
           }
         </div>
-        <div data-listing-sort-field class={showCount ? 'min-w-0' : 'shrink-0'}>
+        <div data-listing-sort-field class:list={['noscript:hidden', showCount ? 'min-w-0' : 'shrink-0']}>
           <div class="flex min-w-0 items-center gap-3">
             <label for="listing-sort" class="sr-only text-body font-medium text-ink sm:not-sr-only">
               {copy.sortLabel}

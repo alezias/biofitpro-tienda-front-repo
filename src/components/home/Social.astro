@@ -119,13 +119,6 @@ const snapshotShown = snapshotClasses({
         <Button variant="primary" size="sm" href={tiktok.url}>{copy.tiktok.followLabel}</Button>
       </header>
       {/* The creator embed's frame is 390, 470 or 496 px tall, depending on the card's width. Each reserved height is the frame plus its 18 px margins, for the widths where that frame applies: the page does not shift when the embed loads, and the space under it stays small. */}
-      <noscript>
-        <style is:inline>
-          [data-tiktok-placeholder] * {
-            animation: none;
-          }
-        </style>
-      </noscript>
       <div data-tiktok-card class="group relative max-[360px]:-mx-5 min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
         <blockquote
           class="tiktok-embed"
@@ -195,7 +188,7 @@ const snapshotShown = snapshotClasses({
                       class="size-full rounded-[4px] object-cover"
                     />
                   ) : (
-                    <span class="rounded-[4px] bg-plinth motion-safe:animate-pulse group-data-[tiktok-stalled]:animate-none" />
+                    <span class="rounded-[4px] bg-plinth motion-safe:animate-pulse group-data-[tiktok-stalled]:animate-none noscript:animate-none" />
                   );
                 })
               }
