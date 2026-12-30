@@ -351,6 +351,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `imageZoom` | yes/no (default yes) | Show the zoom button on the product photo. No: no button and no zoom script. Products without a photo never get it. | Zoom de la foto |
 | `zoomInLabel` | text | Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto". | Nombre: ampliar |
 | `zoomOutLabel` | text | Accessible name of the zoom button while the photo is enlarged, e.g. "Reducir foto". | Nombre: reducir |
+| `photoButtonLabel` | text (default "Ver foto {n} de {total}") | Accessible name of each small photo under the main photo, when the product has two or more. `{n}` is the photo's number and `{total}` how many there are. | Nombre: foto pequeña |
 | `assurance` | list of group | Assurance row under the product info: up to 4 items, in order. An empty list hides the row. | Garantías |
 | `assurance[].icon` | choice | One of `truck`, `clock`, `shield`, `check`, `phone`. | Ícono |
 | `assurance[].text` | text | A short promise in the row under the product information. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Texto |

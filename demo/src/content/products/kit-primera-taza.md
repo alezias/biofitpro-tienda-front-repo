@@ -4,6 +4,8 @@ sku: "MAD-ACC-006"
 images:
   - src: "../../assets/products/kit-primera-taza.webp"
     alt: "Kit primera taza"
+  - src: "../../assets/products/taza.webp"
+    alt: "Taza Pacto, incluida en el kit"
 variants:
   - id: "mad-acc-006"
     sku: "MAD-ACC-006"

@@ -27,6 +27,7 @@ freeShippingBadge: "Envío gratis desde {threshold}"
 imageZoom: true
 zoomInLabel: "Ampliar foto"
 zoomOutLabel: "Reducir foto"
+photoButtonLabel: "Ver foto {n} de {total}"
 assurance:
   - icon: "truck"
     text: "Envío gratis en {threshold}+"

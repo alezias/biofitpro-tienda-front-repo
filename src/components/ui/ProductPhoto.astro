@@ -4,7 +4,8 @@
  * product page and the small box of a hero's card. The theme picks one of two styles for the whole
  * store: a cut-out on a plinth, or a photo that fills its frame (src/lib/photo-theme.ts). A
  * product without a photo shows one neutral drawing. What sits on top of the photo (badges, the
- * zoom button) is the slot.
+ * zoom button) is the slot. On the product page, a product with more photos gets them side by side
+ * in a row that scrolls and stops at each one.
  */
 import { Image } from 'astro:assets';
 import type { ProductImage } from '../../lib/commerce';
@@ -12,12 +13,17 @@ import { photoTheme } from '../../lib/photo-theme';
 
 interface Props {
   image?: ProductImage | undefined;
-  place: 'card' | 'combo' | 'page' | 'thumb';
+  place: 'card' | 'combo' | 'page' | 'thumb' | 'choice';
+  /** The photos after the first, for the product page only. */
+  more?: readonly ProductImage[] | undefined;
+  /** The name of the row of photos: what a screen reader says when it gets the focus. */
+  name?: string | undefined;
   /** The product page's zoom: the frame gets the state, and the photo the layer the script scales. */
   zoom?: boolean;
 }
 
-const { image, place, zoom = false } = Astro.props;
+const { image, place, zoom = false, more = [], name } = Astro.props;
+const row = place === 'page' && image !== undefined && more.length > 0;
 const { style, shape } = photoTheme();
 const fill = style === 'fill';
 
@@ -27,8 +33,10 @@ const TILE = 'relative aspect-(--photo-shape) overflow-hidden bg-plinth';
 // The product page. A cut-out frame has a set height, and on a phone the open frame is 1.4 times as tall (the
 // photo's height is a share of it, so the photo grows too). A filling frame takes the theme's shape, no taller
 // on desktop than the cut-out one. The classes are written out in full: Tailwind reads class names, not built strings.
-const PAGE_CUTOUT = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:h-[min(560px,calc(100svh-200px))]';
-const PAGE_FILL = 'relative mx-auto aspect-(--photo-shape) w-full overflow-hidden rounded-card bg-plinth md:sticky md:top-24 md:w-[min(100%,calc(min(560px,100svh-200px)*var(--photo-shape)))]';
+const PAGE_CUTOUT = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:h-[min(560px,calc(100svh-200px))]';
+const PAGE_FILL = 'relative mx-auto aspect-(--photo-shape) w-full overflow-hidden rounded-card bg-plinth md:w-[min(100%,calc(min(560px,100svh-200px)*var(--photo-shape)))]';
+// With a row of photos, the box around the frame and the small photos is what sticks.
+const PAGE_STICKY = row ? undefined : 'md:sticky md:top-24';
 const PAGE_GROWS = 'max-md:data-[zoom=open]:h-[calc(clamp(184px,30vh,230px)*1.4)] max-md:motion-safe:transition-[height] max-md:motion-safe:duration-300';
 const THUMB = 'flex size-16 shrink-0 items-center justify-center rounded-xl bg-plinth';
 
@@ -37,10 +45,12 @@ const FRAME = {
   combo: fill ? `${TILE} -mx-3 -mt-3 rounded-t-card` : `${TILE} rounded-plinth`,
   page: [
     fill ? PAGE_FILL : PAGE_CUTOUT,
+    PAGE_STICKY,
     zoom && 'group/frame',
     zoom && !fill && PAGE_GROWS,
   ],
   thumb: fill ? `${THUMB} overflow-hidden` : THUMB,
+  choice: fill ? `${THUMB} overflow-hidden` : THUMB,
 }[place];
 
 // The layer the zoom scales. A cut-out frame grows on a phone, so its layer scales only from md up; a filling
@@ -70,6 +80,7 @@ const PHOTO = {
     zoom && 'cursor-zoom-in group-data-[zoom=open]/frame:cursor-zoom-out',
   ],
   thumb: fill ? 'size-full object-cover' : 'size-14 object-contain',
+  choice: fill ? 'size-full object-cover' : 'size-14 object-contain',
 }[place];
 
 // The widths the photo is drawn at, for the browser's choice of file: the widest it gets in each range. A cut-out
@@ -90,11 +101,21 @@ const sized = {
   combo: { widths: fill ? [320, 480, 640, 960] : [320, 480], sizes: '(min-width: 768px) 33vw, 100vw' },
   page: { widths: [480, 640, 960], sizes: PAGE_SIZES, ...eager },
   thumb: { width: 64, height: 64 },
+  // The small photo that chooses one of the product page's row: sharp on a dense screen.
+  choice: { widths: [128, 192], sizes: '64px' },
 }[place];
-// The product page names its photo; elsewhere the title beside it does.
-const alt = place === 'page' ? (image?.alt ?? '') : '';
+// Only the first photo of the row loads early.
+const later = { widths: [480, 640, 960], sizes: PAGE_SIZES, loading: 'lazy' as const };
+// The product page names its photos; elsewhere the title beside them does.
+const photos = (image ? [image, ...(row ? more : [])] : []).map((item, index) => ({
+  item,
+  first: index === 0,
+  alt: place === 'page' ? item.alt : '',
+  load: index === 0 ? sized : later,
+}));
 const zoomAttrs = zoom ? { 'data-zoom-photo': '' } : {};
-const Frame = place === 'thumb' ? 'span' : 'div';
+const Frame = place === 'thumb' || place === 'choice' ? 'span' : 'div';
+const small = place === 'thumb' || place === 'choice';
 ---
 
 <Frame
@@ -107,23 +128,23 @@ const Frame = place === 'thumb' ? 'span' : 'div';
     )
   }
   {
-    image &&
-      (() => {
-        const photo = image.source ? (
-          <Image src={image.source} alt={alt} class:list={PHOTO} {...sized} {...zoomAttrs} />
+    (() => {
+      const drawn = photos.map(({ item, first, alt, load }) => {
+        const photo = item.source ? (
+          <Image src={item.source} alt={alt} class:list={PHOTO} {...load} {...zoomAttrs} />
         ) : (
           <img
-            src={image.src}
+            src={item.src}
             alt={alt}
-            loading={eager?.loading ?? 'lazy'}
-            fetchpriority={eager?.fetchpriority}
+            loading={first ? (eager?.loading ?? 'lazy') : 'lazy'}
+            fetchpriority={first ? eager?.fetchpriority : undefined}
             decoding="async"
             class:list={PHOTO}
             {...zoomAttrs}
           />
         );
         return place === 'page' ? (
-          <div data-grow="1" class:list={stageClass} {...(zoom ? { 'data-zoom-stage': '' } : {})}>
+          <div data-grow={first ? '1' : undefined} class:list={stageClass} {...(zoom ? { 'data-zoom-stage': '' } : {})}>
             {photo}
             {/* The floor shadow sits right under the photo, so a tall plinth does not leave it far below. */}
             {!fill && <span aria-hidden="true" class="-mt-3 h-4 w-[56%] shrink-0 rounded-[50%] bg-plinth-deep opacity-70 md:-mt-4 md:h-6" />}
@@ -131,7 +152,29 @@ const Frame = place === 'thumb' ? 'span' : 'div';
         ) : (
           photo
         );
-      })()
+      });
+      return row ? (
+        // Scrolls and snaps with no script. A row that scrolls must take the focus, so the arrows move it in every
+        // browser; the lint rule does not know that case.
+        /* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */
+        <div
+          data-photo-row
+          tabindex="0"
+          role="group"
+          aria-label={name}
+          class="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-card [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
+        >
+          {drawn.map((slide, index) => (
+            <div data-photo-slide data-current={index === 0 ? '' : undefined} class="relative w-full shrink-0 snap-start snap-always overflow-hidden">
+              {slide}
+            </div>
+          ))}
+        </div>
+        /* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */
+      ) : (
+        drawn
+      );
+    })()
   }
   {
     !image && (
@@ -147,7 +190,7 @@ const Frame = place === 'thumb' ? 'span' : 'div';
         stroke-linejoin="round"
         class:list={[
           'text-photo-placeholder',
-          place === 'thumb' ? 'size-10' : 'absolute left-1/2 top-1/2 size-[46%] -translate-x-1/2 -translate-y-1/2',
+          small ? 'size-10' : 'absolute left-1/2 top-1/2 size-[46%] -translate-x-1/2 -translate-y-1/2',
           // Clear of the product page's badge on a phone.
           place === 'page' && !fill && 'max-md:top-[calc(50%_+_20px)]',
         ]}

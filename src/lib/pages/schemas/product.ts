@@ -2,7 +2,7 @@
 import { z } from 'astro/zod';
 import { requiredError } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
-import { STORE_TOKENS } from '../../content-tokens';
+import { STORE_TOKENS, tokenHelp } from '../../content-tokens';
 import { sharedFields } from '../shared';
 
 /** The icons of the assurance row: names of the storefront icon set. */
@@ -28,6 +28,9 @@ export const BUY_TEXT_DEFAULTS = {
   askViewCart: 'Ver mi carrito',
   askCancel: 'Cancelar',
 };
+
+/** The name of a small photo's button, for a file without it and for content parsed before the field existed. */
+export const PHOTO_BUTTON_LABEL = 'Ver foto {n} de {total}';
 
 export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, string, text } = sharedFields(language);
@@ -276,6 +279,21 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Accessible name of the zoom button while the photo is enlarged, e.g. "Reducir foto".',
     }),
+    photoButtonLabel: t(
+      string(['n', 'total'])
+        .min(1, requiredError(language))
+        .default(PHOTO_BUTTON_LABEL),
+      tokenHelp(
+        {
+          es: [
+            'Nombre: foto pequeña',
+            'Nombre de cada foto pequeña bajo la foto grande, para lectores de pantalla, cuando el producto tiene dos o más fotos. Conserva {n} (el número de la foto) y {total} (cuántas hay). Ej.: "Ver foto {n} de {total}".',
+          ],
+          en: 'Accessible name of each small photo under the main photo, when the product has two or more. {n} is the photo\'s number and {total} how many there are, e.g. "Ver foto {n} de {total}".',
+        },
+        ['n', 'total'],
+      ),
+    ),
     assurance: t(
       z
         .array(

@@ -13,9 +13,11 @@ function localPhoto(): ImageMetadata {
   };
 }
 
-async function render(image?: ProductImage): Promise<string> {
+async function render(...images: ProductImage[]): Promise<string> {
   const container = await AstroContainer.create();
-  return container.renderToString(ProductGallery, { props: { image } });
+  return container.renderToString(ProductGallery, {
+    props: { images, chooseLabel: 'Ver foto {n} de {total}' },
+  });
 }
 
 /** The first `<img>` opening tag of the markup. */
@@ -57,7 +59,7 @@ describe('ProductGallery main photo', () => {
   });
 
   it('renders no img for a product without a photo (the drawing for no photo)', async () => {
-    const html = await render(undefined);
+    const html = await render();
     expect(html).not.toMatch(/<img\b/);
     expect(html).toContain('<svg');
   });
@@ -65,7 +67,35 @@ describe('ProductGallery main photo', () => {
 
 describe('ProductGallery frame', () => {
   it('on desktop is 560 px tall or the screen less 200 px, whichever is less', async () => {
-    const html = await render(undefined);
+    const html = await render();
     expect(html).toContain('md:h-[min(560px,calc(100svh-200px))]');
+  });
+});
+
+describe('ProductGallery with several photos', () => {
+  const first = { src: 'https://images.example.com/a.webp', alt: 'Frente' };
+  const second = { src: 'https://images.example.com/b.webp', alt: 'Reverso' };
+
+  it('shows them all, only the first loading early, each with a button to choose it', async () => {
+    const html = await render(first, second);
+    const photos = html.match(/<img\b[^>]*images\.example[^>]*>/g) ?? [];
+    const large = photos.filter((tag) => attr(tag, 'alt') !== undefined);
+    expect(
+      large.map((tag) => [attr(tag, 'alt'), attr(tag, 'loading')]),
+    ).toEqual([
+      ['Frente', 'eager'],
+      ['Reverso', 'lazy'],
+    ]);
+    expect(attr(large[1] ?? '', 'fetchpriority')).toBeUndefined();
+    expect(
+      [...html.matchAll(/aria-label="(Ver foto[^"]*)"/g)].map((m) => m[1]),
+    ).toEqual(['Ver foto 1 de 2', 'Ver foto 2 de 2']);
+    expect(html.match(/data-photo-dot[\s=>]/g)).toHaveLength(2);
+  });
+
+  it('draws no row, dots or buttons for one photo', async () => {
+    const html = await render(first);
+    expect(html).not.toMatch(/data-photo-(row|slide|dot|choose|gallery)/);
+    expect(html).toContain('md:sticky md:top-24');
   });
 });

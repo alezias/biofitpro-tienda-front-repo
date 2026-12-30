@@ -1,0 +1,41 @@
+---
+/**
+ * The small photos under the product photo, from md up: each one shows its photo in the row above.
+ * It is drawn only for a product with two or more photos, so the script below ships only with one;
+ * the script also keeps the dots of a phone (src/lib/ui/photo-row.ts). Without scripts the small
+ * photos could choose nothing, so they are not shown.
+ */
+import type { ProductImage } from '../../lib/commerce';
+import { fill } from '../../lib/text';
+import ProductPhoto from '../ui/ProductPhoto.astro';
+
+interface Props {
+  images: readonly ProductImage[];
+  /** The name of each button, with {n} and {total}. */
+  label: string;
+}
+
+const { images, label } = Astro.props;
+---
+
+<div class="mt-3 hidden flex-wrap justify-center gap-2 md:flex md:noscript:hidden">
+  {
+    images.map((image, index) => (
+      <button
+        type="button"
+        data-photo-choose
+        aria-label={fill(label, { n: index + 1, total: images.length })}
+        aria-current={index === 0 ? 'true' : 'false'}
+        class="relative rounded-xl border-2 border-line aria-[current=true]:border-ink"
+      >
+        <ProductPhoto image={image} place="choice" />
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { initPhotoRow } from '../../lib/ui/photo-row';
+
+  document.querySelectorAll<HTMLElement>('[data-photo-gallery]').forEach((root) => initPhotoRow(root));
+</script>
