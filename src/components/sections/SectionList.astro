@@ -25,9 +25,11 @@ interface Props {
   sections: ShownSection[];
   /** Classes of the column, for a page with its own gap. */
   class?: string | undefined;
+  /** Extra classes of space above a section, given the type before it, for a page with uneven gaps. */
+  spaceAbove?: ((previous: SectionType, current: SectionType) => string | undefined) | undefined;
 }
 
-const { sections, class: className } = Astro.props;
+const { sections, class: className, spaceAbove } = Astro.props;
 
 // One component per section type; a type without a component fails the type check.
 const COMPONENTS = {
@@ -57,7 +59,10 @@ const COMPONENTS = {
       const Component = COMPONENTS[section.type] as (
         props: ShownSection & { first: boolean },
       ) => unknown;
-      return <Component {...section} first={index === 0} />;
+      const previous = sections[index - 1];
+      const space = previous && spaceAbove?.(previous.type, section.type);
+      const drawn = <Component {...section} first={index === 0} />;
+      return space ? <div class={space}>{drawn}</div> : drawn;
     })
   }
 </div>
