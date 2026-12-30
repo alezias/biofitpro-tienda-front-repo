@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 64
+order: 640
 size: "550 ml"
 benefits:
   - "Aporta compuestos vegetales con propiedades antioxidantes."

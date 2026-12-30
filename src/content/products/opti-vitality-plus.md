@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "vitaminas-para-ninos"
-order: 88
+order: 880
 brand: "Madval Health"
 benefits:
   - "Estimula el apetito"

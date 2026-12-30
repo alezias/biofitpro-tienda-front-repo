@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "vitaminas-para-ninos"
-order: 91
+order: 910
 benefits:
   - "Apoya el crecimiento en niños y niñas"
   - "Favorece el desarrollo físico saludable"

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "potencia-masculina"
-order: 104
+order: 1040
 benefits:
   - "Apoya la salud de la próstata"
   - "Mejora el rendimiento y vitalidad masculina"

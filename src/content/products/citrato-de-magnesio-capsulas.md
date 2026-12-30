@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 45
+order: 450
 brand: "Labmac"
 size: "100 cápsulas"
 benefits:

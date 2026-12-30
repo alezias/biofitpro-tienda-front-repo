@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 73
+order: 730
 brand: "Monverd"
 benefits:
   - "Aporta vitaminas y nutrientes esenciales"

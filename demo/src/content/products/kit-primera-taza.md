@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "accesorios"
-order: 17
+order: 170
 includes:
   - "Sobremesa 250 g"
   - "Gotero y jarra"

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "volumen-y-curvas"
-order: 31
+order: 310
 size: "300 g"
 benefits:
   - "Ayudan al aumento de masa muscular en piernas ya que contienen proteína"

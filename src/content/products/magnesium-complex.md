@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 48
+order: 480
 brand: "Toplux Nutrition"
 size: "90 cápsulas"
 benefits:

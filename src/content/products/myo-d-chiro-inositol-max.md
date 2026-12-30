@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 102
+order: 1020
 brand: "Herbalmax"
 benefits:
   - "Ayuda a regular el ciclo menstrual"

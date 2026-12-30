@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 12
+order: 120
 benefits:
   - "Ayuda a reducir grasa corporal"
   - "Contribuye a la pérdida de peso"

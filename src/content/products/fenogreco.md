@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "volumen-y-curvas"
-order: 25
+order: 250
 brand: "Natural Medix"
 size: "100 cápsulas"
 benefits:

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "accesorios"
-order: 14
+order: 140
 size: "350 ml"
 benefits:
   - "Hecho para el uso de todos los días, en casa o en la oficina."

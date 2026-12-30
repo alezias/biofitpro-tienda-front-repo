@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 101
+order: 1010
 brand: "Nature's Garden"
 size: "40 cápsulas"
 benefits:

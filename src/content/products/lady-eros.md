@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 98
+order: 980
 brand: "Labmac"
 size: "60 cápsulas"
 benefits:

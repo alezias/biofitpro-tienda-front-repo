@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "potencia-masculina"
-order: 108
+order: 1080
 brand: "La Milenaria"
 size: "60 cápsulas"
 benefits:

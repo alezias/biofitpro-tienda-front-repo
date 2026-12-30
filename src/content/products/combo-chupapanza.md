@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 22
+order: 220
 benefits: []
 includes:
   - "Seven Lax Laxante y Desparasitante Natural"

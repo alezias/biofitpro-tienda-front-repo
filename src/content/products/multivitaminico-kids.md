@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "vitaminas-para-ninos"
-order: 92
+order: 920
 brand: "Monverd"
 size: "1 lb"
 servings: 45

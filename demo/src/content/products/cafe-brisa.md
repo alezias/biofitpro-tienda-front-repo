@@ -25,7 +25,7 @@ variants:
       currency: "USD"
 categories:
   - "mezclas"
-order: 13
+order: 130
 variantKind: "option"
 benefits:
   - "Una mezcla equilibrada, pensada para la taza de todos los días."

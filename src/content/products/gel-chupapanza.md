@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 17
+order: 170
 brand: "Artrin"
 benefits:
   - "Ayuda a reducir medidas en el abdomen"

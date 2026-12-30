@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 79
+order: 790
 brand: "La Colmena"
 size: "500 ml"
 benefits:

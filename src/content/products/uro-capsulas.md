@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 95
+order: 950
 brand: "PositivHealth"
 size: "60 cápsulas veganas"
 benefits:

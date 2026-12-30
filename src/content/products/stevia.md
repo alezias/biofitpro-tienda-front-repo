@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 63
+order: 630
 brand: "Monverd"
 benefits:
   - "Endulza alimentos y bebidas con pocas o ninguna caloría, según la presentación."
