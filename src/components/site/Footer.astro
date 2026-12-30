@@ -5,6 +5,7 @@
  * social links), and the legal line with the health disclaimer when the store has one. The address in the contact block
  * links to the map on the contact page.
  */
+import { listedCategories } from '../../lib/catalog/listed-categories';
 import { hasCombos } from '../../lib/catalog/listing';
 import { commerce } from '../../lib/commerce';
 import { formatPhoneDisplay, whatsappTextUrl } from '../../lib/checkout/whatsapp';
@@ -39,9 +40,10 @@ const COLUMNS_WITHOUT_HELP =
 const hasMap = storeMapEmbedUrl(store.location, store.mapEmbedUrl) !== undefined;
 const instagram = socialAccount(store.instagram);
 const tiktok = socialAccount(store.tiktok);
-const categories = (await commerce.listCollections()).filter(
-  (c) => c.handle !== 'frontpage',
-);
+const categories = listedCategories(
+  await commerce.listCollections(),
+  await commerce.listProducts(),
+).filter((c) => c.handle !== 'frontpage');
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
 const legal = fillStore(footer.legalLine, await getStoreValues(), { year: new Date().getFullYear() });
 // On the phone the shop column shows its first links and then the link to the whole shop. From the

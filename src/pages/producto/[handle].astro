@@ -32,8 +32,9 @@ const product = await commerce.getProduct(Astro.params.handle!, {
   drafts: Boolean(import.meta.env.CMS_PREVIEW),
 });
 if (!product) return Astro.redirect('/404');
-const categoryHandle = product.collectionHandles[0];
-const category = categoryHandle ? await commerce.getCollection(categoryHandle) : null;
+// The breadcrumb takes the first of the product's categories that is not hidden: a hidden one has no page, so the path leaves it out.
+const categories = await Promise.all(product.collectionHandles.map((handle) => commerce.getCollection(handle)));
+const category = categories.find((c) => c !== null) ?? null;
 const store = await getStore();
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 const related = relatedProducts(await commerce.listProducts(), product, T.relatedCount);

@@ -12,10 +12,10 @@ const home = await getPage('home');
 const values = await getStoreValues();
 const store = await getStore();
 const products = await commerce.listProducts();
-const collections = await commerce.listCollections();
+const collections = await commerce.listCollections({ drafts: true });
 assertCatalogLinks(
   home,
-  { categories: collections.map((c) => c.handle), products: await commerce.listProducts({ drafts: true }) },
+  { categories: collections, products: await commerce.listProducts({ drafts: true }) },
   'src/content/pages/home.yaml',
 );
 const sections = await shownSections(

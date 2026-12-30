@@ -2,15 +2,18 @@
  * Links in page copy that name a catalog page: /tienda/<category>/ and /producto/<product>/. A page
  * calls assertCatalogLinks() while it renders, so a link to a category or product that does not
  * exist stops the build with the address in the message, instead of shipping a link to the 404 page.
- * So does a link to a hidden product, which has no page; the message names the product.
+ * So does a link to a hidden category or product, which has no page; the message names it.
  */
-import type { Product } from '../commerce/types';
+import type { Collection, Product } from '../commerce/types';
 import { message } from '../content-messages';
 import { COMBOS_SEGMENT } from '../routes';
 
-/** The catalog the page loads: the category handles, and every product, the hidden ones too. */
+/** The catalog the page loads: every category and every product, the hidden ones too. */
 export interface CatalogHandles {
-  readonly categories: readonly string[];
+  readonly categories: readonly Pick<
+    Collection,
+    'handle' | 'title' | 'draft'
+  >[];
   readonly products: readonly Pick<Product, 'handle' | 'title' | 'draft'>[];
 }
 
@@ -41,7 +44,10 @@ export function missingCatalogLinks(
   copy: unknown,
   catalog: CatalogHandles,
 ): string[] {
-  const categories = new Set([...catalog.categories, COMBOS_SEGMENT]);
+  const categories = new Set([
+    ...catalog.categories.filter((c) => !c.draft).map((c) => c.handle),
+    COMBOS_SEGMENT,
+  ]);
   const products = new Set(
     catalog.products.filter((p) => !p.draft).map((p) => p.handle),
   );
@@ -55,21 +61,37 @@ export function missingCatalogLinks(
   return [...new Set(missing)];
 }
 
-/** The hidden product an address leads to, when it leads to one. */
-function hiddenProduct(
+/**
+ * The hidden category or product an address leads to, with the message key that tells it, when it leads
+ * to one; undefined for any other address.
+ */
+function hiddenTargetOf(
   link: string,
   catalog: CatalogHandles,
-): CatalogHandles['products'][number] | undefined {
+):
+  | { key: 'hiddenCategoryLink' | 'hiddenProductLink'; title: string }
+  | undefined {
   const [, kind, segment = ''] = CATALOG_PATH.exec(link) ?? [];
-  if (kind !== 'producto') return undefined;
   const handle = handleOf(segment);
-  return catalog.products.find((p) => p.draft && p.handle === handle);
+  if (kind === 'tienda') {
+    const category = catalog.categories.find(
+      (c) => c.draft && c.handle === handle,
+    );
+    return category && { key: 'hiddenCategoryLink', title: category.title };
+  }
+  if (kind === 'producto') {
+    const product = catalog.products.find(
+      (p) => p.draft && p.handle === handle,
+    );
+    return product && { key: 'hiddenProductLink', title: product.title };
+  }
+  return undefined;
 }
 
 /**
  * Stops the build when `copy` links to a category or product with no page; `file` names the copy file.
- * A link to a hidden product is told in Spanish and then in English, since the page that throws does
- * not know the editor's language.
+ * A link to a hidden category or product is told in Spanish and then in English, since the page that
+ * throws does not know the editor's language.
  */
 export function assertCatalogLinks(
   copy: unknown,
@@ -78,12 +100,12 @@ export function assertCatalogLinks(
 ): void {
   const missing = missingCatalogLinks(copy, catalog);
   for (const link of missing) {
-    const hidden = hiddenProduct(link, catalog);
+    const hidden = hiddenTargetOf(link, catalog);
     if (hidden) {
       const name = file.replace('src/content/', '').replace('.yaml', '');
       const values = { file: name, link, title: hidden.title };
       throw new Error(
-        `${message('hiddenProductLink', 'es', values)} / ${message('hiddenProductLink', 'en', values)}`,
+        `${message(hidden.key, 'es', values)} / ${message(hidden.key, 'en', values)}`,
       );
     }
   }

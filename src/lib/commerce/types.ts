@@ -62,6 +62,7 @@ export interface Collection {
   accent?: 'default' | 'accent-1' | 'accent-2' | 'accent-3';
   icon?: IconName;
   order?: number;
+  draft?: boolean; // hidden from the site; only set when true
 }
 
 export interface CartLine {
@@ -88,6 +89,11 @@ export interface CommerceProvider {
     handle: string,
     opts?: { drafts?: boolean },
   ): Promise<Product | null>;
-  listCollections(): Promise<Collection[]>;
-  getCollection(handle: string): Promise<Collection | null>;
+  /** A hidden category is left out unless `drafts` asks for it. */
+  listCollections(opts?: { drafts?: boolean }): Promise<Collection[]>;
+  /** A hidden category is null unless `drafts` asks for it. */
+  getCollection(
+    handle: string,
+    opts?: { drafts?: boolean },
+  ): Promise<Collection | null>;
 }

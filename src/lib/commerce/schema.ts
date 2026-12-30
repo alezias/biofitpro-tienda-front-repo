@@ -417,6 +417,14 @@ export function catalogSchemas({
       es: ['Orden', 'Posición en las listas: el menor va primero.'],
       en: 'Position in listings: lower first.',
     }),
+    // A CMS shows a top-level boolean with this name as its "show on the site" switch.
+    draft: t(z.boolean().default(false), {
+      es: [
+        'Oculto',
+        'Una categoría oculta no sale en el sitio: ni en las listas, ni en el pie, ni en el buscador, ni en la portada, ni en el mapa del sitio, y no tiene página (solo la vista previa de la CMS la muestra). Sus productos siguen a la venta en Tienda y en el buscador, y sus páginas quitan la categoría de la ruta. Un menú o un botón que la enlace impide publicar. Si es nueva, publícala oculta primero para ver aquí su página.',
+      ],
+      en: 'A hidden category is not on the site: in no list, footer, search, home tile or sitemap, and with no page (only the CMS preview shows its page). Its products stay on sale in Tienda and in search, and their pages leave the category out of the path. A menu or button link to it stops the publish. For a new one, publish it hidden first to see its page here.',
+    }),
     accent: t(
       z
         .enum(['default', 'accent-1', 'accent-2', 'accent-3'])

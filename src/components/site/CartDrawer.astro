@@ -8,6 +8,7 @@
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
+import { listedCategories } from '../../lib/catalog/listed-categories';
 import { commerce } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
@@ -17,7 +18,10 @@ const values = await getStoreValues();
 const freeShipping = values.threshold !== undefined;
 // The empty state offers the first four categories in catalog order; the frontpage collection is not one.
 const EMPTY_CATEGORIES = 4;
-const categories = (await commerce.listCollections())
+const categories = listedCategories(
+  await commerce.listCollections(),
+  await commerce.listProducts(),
+)
   .filter((c) => c.handle !== 'frontpage')
   .slice(0, EMPTY_CATEGORIES);
 ---

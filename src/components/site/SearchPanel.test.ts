@@ -30,6 +30,9 @@ vi.mock('../../lib/settings', () => ({
 
 vi.mock('../../lib/commerce', () => ({
   commerce: {
+    listProducts: async () => [
+      { handle: 'whey', collectionHandles: ['proteinas', 'fibras'] },
+    ],
     listCollections: async () => [
       { handle: 'frontpage', title: 'Portada' },
       { handle: 'proteinas', title: 'Proteínas' },

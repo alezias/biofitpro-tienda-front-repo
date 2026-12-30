@@ -16,7 +16,7 @@ const products = await commerce.listProducts();
 assertCatalogLinks(
   T,
   {
-    categories: (await commerce.listCollections()).map((c) => c.handle),
+    categories: await commerce.listCollections({ drafts: true }),
     products: await commerce.listProducts({ drafts: true }),
   },
   'src/content/pages/about.yaml',

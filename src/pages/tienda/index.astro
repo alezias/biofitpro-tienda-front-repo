@@ -5,6 +5,7 @@ import CategoryChips from '../../components/shop/CategoryChips.astro';
 import CategoryHeader from '../../components/shop/CategoryHeader.astro';
 import ProductListing from '../../components/shop/ProductListing.astro';
 import SearchBox from '../../components/site/SearchBox.astro';
+import { listedCategories } from '../../lib/catalog/listed-categories';
 import { hasCombos } from '../../lib/catalog/listing';
 import { freeShippingBadge } from '../../lib/checkout/shipping';
 import { commerce } from '../../lib/commerce';
@@ -18,7 +19,7 @@ const [products, collections, store] = await Promise.all([
   commerce.listCollections(),
   getStore(),
 ]);
-const categories = collections.filter((c) => c.handle !== 'frontpage');
+const categories = listedCategories(collections, products).filter((c) => c.handle !== 'frontpage');
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 ---
 

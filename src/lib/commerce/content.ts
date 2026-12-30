@@ -153,6 +153,7 @@ export function toCollection(entry: CategoryEntry): Collection {
     accent: d.accent,
     icon: d.icon,
     order: d.order,
+    ...(d.draft && { draft: true }),
   };
 }
 
@@ -183,15 +184,22 @@ export async function getProduct(
   return toProduct(entry);
 }
 
-export async function listCollections(): Promise<Collection[]> {
+/** The categories in listing order. A hidden one (`draft`) is left out unless `drafts` asks for it. */
+export async function listCollections(
+  opts: { drafts?: boolean } = {},
+): Promise<Collection[]> {
   return (await getCollection('categories'))
+    .filter((entry) => opts.drafts || !entry.data.draft)
     .sort(byCategoryOrder)
     .map(toCollection);
 }
 
+/** One category by handle; null for a handle that names none, and for a hidden one unless `drafts` asks for it. */
 export async function getCollectionByHandle(
   handle: string,
+  opts: { drafts?: boolean } = {},
 ): Promise<Collection | null> {
   const entry = await getEntry('categories', handle);
-  return entry ? toCollection(entry) : null;
+  if (!entry || (entry.data.draft && !opts.drafts)) return null;
+  return toCollection(entry);
 }

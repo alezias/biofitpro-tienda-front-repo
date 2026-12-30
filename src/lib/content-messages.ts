@@ -32,6 +32,14 @@ export const messages = {
     es: '{file}: el enlace {link} lleva al producto oculto "{title}". Muéstralo o cambia el enlace.',
     en: '{file}: the link {link} goes to the hidden product "{title}". Show it or change the link.',
   },
+  hiddenCategoryLink: {
+    es: '{file}: el enlace {link} lleva a la categoría oculta "{title}". Muéstrala o cambia el enlace.',
+    en: '{file}: the link {link} goes to the hidden category "{title}". Show it or change the link.',
+  },
+  hiddenCategoryListLink: {
+    es: 'El enlace "{label}" ({list}) lleva a la categoría oculta "{title}". Muéstrala o cambia el enlace.',
+    en: 'The link "{label}" ({list}) goes to the hidden category "{title}". Show it or change the link.',
+  },
   strayPrice: {
     es: 'Quita la línea "price": un producto local no tiene precio propio, su precio es el de la variante más barata.',
     en: 'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',

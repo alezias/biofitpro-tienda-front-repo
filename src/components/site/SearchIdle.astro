@@ -5,6 +5,7 @@
  * page. `terms="buttons"` gives buttons that the box's script fills the field with (data-search-term).
  * `terms="links"` gives links to the results page for the term, for a page with no field to fill.
  */
+import { listedCategories } from '../../lib/catalog/listed-categories';
 import { commerce } from '../../lib/commerce';
 import { routes } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
@@ -16,9 +17,10 @@ interface Props {
 
 const { terms } = Astro.props;
 const search = await getSettings('search');
-const categories = (await commerce.listCollections()).filter(
-  (c) => c.handle !== 'frontpage',
-);
+const categories = listedCategories(
+  await commerce.listCollections(),
+  await commerce.listProducts(),
+).filter((c) => c.handle !== 'frontpage');
 
 const HEADING = 'mb-2 text-note font-bold uppercase leading-4 tracking-[0.04em] text-ink-muted';
 ---

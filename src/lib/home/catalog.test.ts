@@ -63,6 +63,10 @@ describe('categoryTiles', () => {
         handle: 'creatina-monohidratada',
         collectionHandles: ['creatinas'],
       }),
+      makeProduct({
+        handle: 'cuidado-diario',
+        collectionHandles: ['cuidado-femenino'],
+      }),
     ];
     expect(
       await categoryTiles(
@@ -75,7 +79,7 @@ describe('categoryTiles', () => {
       {
         handle: 'cuidado-femenino',
         title: 'Cuidado Femenino',
-        count: 0,
+        count: 1,
         accent: 'accent-2',
         icon: 'heart',
         href: '/tienda/cuidado-femenino/',
@@ -111,16 +115,38 @@ describe('categoryTiles', () => {
 
   it('falls back to the default accent and the leaf icon when the category sets neither', async () => {
     const categories = [makeCategory({ handle: 'fibras' })];
-    expect(await categoryTiles(['fibras'], reader(categories), [])).toEqual([
+    const products = [
+      makeProduct({ handle: 'fibra', collectionHandles: ['fibras'] }),
+    ];
+    expect(
+      await categoryTiles(['fibras'], reader(categories), products),
+    ).toEqual([
       {
         handle: 'fibras',
         title: 'fibras',
-        count: 0,
+        count: 1,
         accent: 'default',
         icon: 'leaf',
         href: '/tienda/fibras/',
       },
     ]);
+  });
+
+  it('has no tile for a hidden category or one with no product on sale', async () => {
+    const categories = [
+      makeCategory({ handle: 'oculta', draft: true }),
+      makeCategory({ handle: 'vacia' }),
+      makeCategory({ handle: 'fibras' }),
+    ];
+    const products = [
+      makeProduct({ handle: 'fibra', collectionHandles: ['oculta', 'fibras'] }),
+    ];
+    const tiles = await categoryTiles(
+      ['oculta', 'vacia', 'fibras'],
+      reader(categories),
+      products,
+    );
+    expect(tiles.map((tile) => tile.handle)).toEqual(['fibras']);
   });
 
   it('names the handle that matches no category, and the file to add', async () => {

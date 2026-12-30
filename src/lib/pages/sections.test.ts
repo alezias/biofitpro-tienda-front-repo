@@ -238,4 +238,15 @@ describe('a section whose picks are all hidden', () => {
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
   });
+
+  it('leaves out the categories section when its only category is hidden, and its heading with it', async () => {
+    const hidden: Collection = { ...proteinas, draft: true };
+    const shown = await shownSections(
+      [categories, faq],
+      { ...catalog, getCollection: async () => hidden },
+      STORE,
+    );
+
+    expect(shown.map((section) => section.type)).toEqual(['faq']);
+  });
 });
