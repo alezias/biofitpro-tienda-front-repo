@@ -234,6 +234,110 @@ describe('sitemap.xml endpoint', () => {
     });
   });
 
+  describe('an address with or without its final slash', () => {
+    beforeEach(() => {
+      listCollections.mockResolvedValue([{ handle: 'proteinas' }]);
+      listProducts.mockResolvedValue([
+        { handle: 'whey', collectionHandles: ['proteinas'] },
+      ]);
+      listInfoPages.mockResolvedValue([
+        {
+          id: 'envios',
+          title: 'Envíos',
+          draft: false,
+          html: '<p><a href="/contacto">a</a> <a href="/tienda/proteinas#top">b</a></p>',
+        },
+      ]);
+    });
+
+    it('is accepted in the menu, the help list, the page copy and the text of an information page', async () => {
+      getSettings.mockImplementation(async (kind: string) =>
+        kind === 'header'
+          ? {
+              ...TEST_SETTINGS.header,
+              nav: [
+                { label: 'Contacto', href: '/contacto' },
+                { label: 'Proteínas', href: '/tienda/proteinas' },
+              ],
+            }
+          : {
+              ...TEST_SETTINGS.footer,
+              help: [
+                { label: 'Proteínas', href: '/tienda/proteinas?orden=precio' },
+              ],
+            },
+      );
+      getPage.mockImplementation(async (name: string) =>
+        name === 'about'
+          ? {
+              sections: [
+                {
+                  type: 'categories',
+                  link: { label: 'Ver', href: '/contacto' },
+                },
+                {
+                  type: 'categories',
+                  link: { label: 'Ver', href: '/tienda/proteinas' },
+                },
+              ],
+            }
+          : { sections: [] },
+      );
+      const res = await GET(contextFor(new URL('https://tienda.example')));
+      expect(res.status).toBe(200);
+    });
+
+    it('stops the publish for an address that is no page, with or without its final slash, in each place', async () => {
+      getSettings.mockImplementation(async (kind: string) =>
+        kind === 'header'
+          ? {
+              ...TEST_SETTINGS.header,
+              nav: [{ label: 'Nada', href: '/no-existe' }],
+            }
+          : {
+              ...TEST_SETTINGS.footer,
+              help: [{ label: 'Nada', href: '/no-existe/' }],
+            },
+      );
+      getPage.mockImplementation(async (name: string) =>
+        name === 'about'
+          ? {
+              sections: [
+                {
+                  type: 'categories',
+                  link: { label: 'Ver', href: '/no-existe' },
+                },
+              ],
+            }
+          : { sections: [] },
+      );
+      listInfoPages.mockResolvedValue([
+        {
+          id: 'envios',
+          title: 'Envíos',
+          draft: false,
+          html: '<p><a href="/no-existe">a</a></p>',
+        },
+      ]);
+      await expect(
+        GET(contextFor(new URL('https://tienda.example'))),
+      ).rejects.toThrow(
+        new Error(
+          [
+            'El enlace "Nada" (menú principal, ajustes del encabezado) lleva a "/no-existe/", que no es una página del sitio. Corrige la dirección o quita el enlace.',
+            'El enlace "Nada" (columna de ayuda, ajustes del pie de página) lleva a "/no-existe/", que no es una página del sitio. Corrige la dirección o quita el enlace.',
+            'The link "Nada" (main menu, header settings) goes to "/no-existe/", which is not a page of the site. Fix the address or remove the link.',
+            'The link "Nada" (help column, footer settings) goes to "/no-existe/", which is not a page of the site. Fix the address or remove the link.',
+            'pages/about: el enlace /no-existe no lleva a ninguna página del sitio. Corrige la dirección o quita el enlace.',
+            'info/envios: el enlace /no-existe no lleva a ninguna página del sitio. Corrige la dirección o quita el enlace.',
+            'pages/about: the link /no-existe goes to no page of the site. Fix the address or remove the link.',
+            'info/envios: the link /no-existe goes to no page of the site. Fix the address or remove the link.',
+          ].join('\n'),
+        ),
+      );
+    });
+  });
+
   it('lists the fixed pages alone when the catalog is empty', async () => {
     listCollections.mockResolvedValue([]);
     listProducts.mockResolvedValue([]);

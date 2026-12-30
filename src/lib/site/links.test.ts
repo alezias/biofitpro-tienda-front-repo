@@ -4,6 +4,7 @@ import { routes } from '../routes';
 import type { Settings } from '../settings/schema';
 import {
   footerHelpLinks,
+  hiddenCategoryTitle,
   type LinkContext,
   navLinks,
   socialAccount,
@@ -123,6 +124,35 @@ describe('navLinks', () => {
       { label: 'Mapa', href: '/contacto/#mapa' },
     ]);
   });
+
+  it('draws a page address with its final slash, keeping its query and anchor', () => {
+    const header = makeHeader([
+      { label: 'Contacto', href: '/contacto' },
+      { label: 'Proteínas', href: '/tienda/proteinas?orden=precio#top' },
+      { label: 'Mapa', href: '/contacto#mapa' },
+      { label: 'Guía', href: 'https://example.com/guia' },
+    ]);
+    expect(navLinks(header, context(false))).toEqual([
+      { label: 'Contacto', href: '/contacto/' },
+      { label: 'Proteínas', href: '/tienda/proteinas/?orden=precio#top' },
+      { label: 'Mapa', href: '/contacto/#mapa' },
+      { label: 'Guía', href: 'https://example.com/guia' },
+    ]);
+  });
+
+  it('leaves out the combos page without its final slash when the catalog has no combo', () => {
+    const header = makeHeader([
+      { label: 'Combos', href: '/tienda/combos' },
+      { label: 'Tienda', href: '/tienda' },
+    ]);
+    expect(navLinks(header, context(false))).toEqual([
+      { label: 'Tienda', href: '/tienda/' },
+    ]);
+    expect(navLinks(header, context(true))).toEqual([
+      { label: 'Combos', href: '/tienda/combos/' },
+      { label: 'Tienda', href: '/tienda/' },
+    ]);
+  });
 });
 
 describe('footerHelpLinks', () => {
@@ -146,10 +176,38 @@ describe('footerHelpLinks', () => {
     ]);
   });
 
+  it('draws a help link to a page without its final slash with the slash', () => {
+    const footer = {
+      ...makeFooter(),
+      help: [{ label: 'Nosotros', href: '/nosotros' }],
+    };
+    expect(footerHelpLinks(footer, context(false))).toEqual([
+      { label: 'Nosotros', href: '/nosotros/' },
+    ]);
+  });
+
   it('gives no links, and so no column, for an empty list', () => {
     expect(
       footerHelpLinks({ ...makeFooter(), help: [] }, context(false)),
     ).toEqual([]);
+  });
+});
+
+describe('hiddenCategoryTitle', () => {
+  it('names the hidden category a link goes to, with or without its final slash', () => {
+    const hidden = [{ handle: 'omega', title: 'Omega' }];
+    expect(
+      hiddenCategoryTitle({ label: 'Omega', href: '/tienda/omega' }, hidden),
+    ).toBe('Omega');
+    expect(
+      hiddenCategoryTitle({ label: 'Omega', href: '/tienda/omega/' }, hidden),
+    ).toBe('Omega');
+    expect(
+      hiddenCategoryTitle(
+        { label: 'Proteínas', href: '/tienda/proteinas' },
+        hidden,
+      ),
+    ).toBeUndefined();
   });
 });
 
@@ -165,12 +223,13 @@ describe('unknownPageLinks', () => {
           { label: 'Ayuda', href: '/#preguntas' },
           { label: 'Guía', href: 'https://example.com/no-existe/' },
           { label: 'Nosotros', href: '/nosotros' },
+          { label: 'Envíos', href: '/envios' },
         ],
         pages,
       ),
     ).toEqual([
       { label: 'Nada', href: '/no-existe/' },
-      { label: 'Nosotros', href: '/nosotros' },
+      { label: 'Envíos', href: '/envios' },
     ]);
   });
 });
