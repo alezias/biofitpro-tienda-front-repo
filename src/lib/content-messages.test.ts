@@ -19,6 +19,8 @@ describe('messages', () => {
       'countryFormat',
       'helpList',
       'heroNeedsPackshots',
+      'hiddenCategoryLink',
+      'hiddenCategoryListLink',
       'hiddenProductLink',
       'httpsUrlFormat',
       'linkFormat',

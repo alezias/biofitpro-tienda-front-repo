@@ -137,7 +137,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 - Its SKU and variant ids still count as taken.
 - Inicio skips it in `featuredProduct`, `packshots` and `products`, which keep their entry for when it is shown again. A `featured` section with every pick hidden is not shown.
 - A typed link to its page (`/producto/<handle>/`) in the copy of Inicio, Nosotros or the 404 page stops the build, with a message that names the product.
-- A category or Combos with every product hidden behaves as one with none.
+- A category with every product hidden is left out of the lists and keeps its page (see "Hidden categories").
 - A CMS preview build also has the page of a hidden product, so it can be checked before it is shown; its lists still leave it out.
 - In the CMS, a new product's page opens in the preview only after its first publish: publish it hidden first to see its page there.
 
@@ -155,8 +155,21 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
 | `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
 | `order` | number | – | Position in listings, lower first. | Orden |
+| `draft` | yes/no | default no | A hidden category is not on the site and stays saved to show later (see "Hidden categories" below). A CMS shows the field as its "Mostrar en el sitio" switch, which is on when `draft` is off. For a new one, publish it hidden first to see its page in the CMS preview. | Oculto |
 | `accent` | choice | default `default` | Color of the category tile on the home page: "default" (the store color) or one of the three accent colors of the theme: "accent-1", "accent-2" or "accent-3". | Color de acento |
 | `icon` | choice | default `leaf` | Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf. | Ícono |
+
+#### Hidden categories
+
+`draft: true` hides a category without deleting it, as a hidden product (see above).
+
+- It has no page on the site and is in no list: not the chips of Tienda or of the 404 page, not the footer, the search suggestions, the cart's empty state, the home tiles, the sitemap or the category names of the search index. A CMS preview build (`CMS_PREVIEW`) also makes its page, so an editor can check it; its lists still leave it out.
+- Its products stay on sale in Tienda and in search. A product's page leaves the category out of its breadcrumb when the category is hidden, and takes the first of its other categories that is not.
+- Inicio's `categories` section has no tile for it; a section with no tile left is not shown. The pick stays in the file.
+- A menu, footer or page-copy link to it stops the build (or the publish), with a message in Spanish and in English that names the category.
+- Combos are not a category: the combos page lists the combo products, which stay on sale, so hiding a category removes no combo. A store with no combo still has no combos page.
+
+A category with no product on sale (a new one, or one whose products are all hidden) is left out of the same lists by itself, and comes back with its first product on sale. Its page stays, so a link to it never breaks and never stops a publish. The rules are in `src/lib/catalog/listed-categories.ts`.
 
 ---
 
@@ -208,7 +221,7 @@ banner headline are emphasized. A `combos` section with no combo in the catalog 
 
 The footer's default help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The default payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. An anchor of a menu or help link works the same way (see "Links in the menus"). Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
-`featuredProduct`, `packshots`, `products` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build, and so does a product listed twice in `products`; a hidden product is skipped.
+`featuredProduct`, `packshots`, `products` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build, and so does a product listed twice in `products`; a hidden product or category is skipped, and a `categories` section with no tile left is not shown.
 
 Lists take a range of items, not a fixed count; the section lays out any count in its range.
 
@@ -565,7 +578,7 @@ The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`)
 - **Addresses.** A path of the site (`/nosotros/`, starting with one slash) or a full `https://` address. The form refuses any other form. A full address opens in a new tab, with the usual hint for screen readers.
 - **Anchors.** `/#name` goes to that element when the home page draws it: a visible section, or a visible question with that anchor. Any other `/#name` (a hidden section or question, a question with no anchor, a missing id) goes to `/#preguntas`. A link to a path with an anchor (`/contacto/#mapa`) is kept as written. An anchor never stops a publish.
 - **Combos.** An item to `/tienda/combos/` shows only when the catalog has a combo.
-- **Publish check.** The sitemap endpoint (`src/pages/sitemap.xml.ts`) checks the links once per build, against the pages the build writes. A path that is no page stops the publish, with a message in Spanish and in English that names the item and the address (for example `/no-existe/`). The check is not in the header or the footer, so a half-typed address does not blank the CMS preview.
+- **Publish check.** The sitemap endpoint (`src/pages/sitemap.xml.ts`) checks the links once per build, against the pages the build writes. A path that is no page stops the publish, with a message in Spanish and in English that names the item and the address (for example `/no-existe/`). A link to a hidden category stops it too, with a message that names the category (see "Hidden categories"). A category with no product on sale keeps its page, so a link to it passes. The check is not in the header or the footer, so a half-typed address does not blank the CMS preview.
 - **Width.** The main links show from the narrowest width the menu fits: 821 px (the nav breakpoint), else 1024 px, else 1200 px. Below that width the links are hidden and the menu button opens the drawer; the WhatsApp button, the search, the theme toggle and the cart stay as they are. The header switches at that width through the classes in `Header.astro` (`SWITCH`), each written out in full.
 - **How a menu fits.** `linkWidthOf` in `src/lib/site/menu-width.ts`: for the labels, `4 px` per link, `8 px` per character (spaces included), `11 px` per capital letter, and the gaps between links must fit the room the header leaves at the width, less 8 px. Measured with Chromium on the header: the room is 386 px at 821 px (gap 12 px) and 442 px at 901 px (gap 28 px, the tighter check for the 821 tier), 549 px at 1024 px and 725 px at 1200 px. Today's menu (five links, 34 characters, five of them capitals) needs about 355 px of the 386 px at 821 px. A capital counts above the widest one measured (10.8 px), so an all-caps menu moves to the next width. A lowercase letter counts as 8 px, and a wide one (`M`, `W`) can exceed that, so check a menu at the edge of its width before publishing it.
 - **Too long.** A menu that fits no width stops the publish, with a message in Spanish and in English: shorten a text or remove an item. The check runs in the sitemap endpoint, like the link check, so a half-typed label does not blank the CMS preview; the header draws from the widest width meanwhile.

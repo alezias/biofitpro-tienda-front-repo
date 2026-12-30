@@ -3,11 +3,12 @@
  * products its lists name and the hero's product card. The entries home.yaml names are read one by one,
  * by name, so a CMS can list those documents for the page. The readers are passed in, so the rules
  * can be tested without Astro. A handle that names nothing in the catalog stops the build, and the
- * message names the handle. A hidden product is skipped: its pick stays in the file for when it is
- * shown again.
+ * message names the handle. A hidden product or category is skipped: its pick stays in the file for
+ * when it is shown again.
  */
 import type { ImageMetadata } from 'astro';
 import type { z } from 'astro/zod';
+import { isListed } from '../catalog/listed-categories';
 import type { CatalogRef } from '../commerce/schema';
 import type { Collection, CommerceProvider, Product } from '../commerce/types';
 import { routes } from '../routes';
@@ -47,16 +48,24 @@ async function readByName<T>(
   );
 }
 
-/** The category tiles, in the order of the links. Each count is the products listed in that category. */
-export function categoryTiles(
+/**
+ * The category tiles, in the order of the links. Each count is the products listed in that category. A
+ * hidden category, or one with no product on sale, has no tile: its pick stays in the file for when it is shown.
+ */
+export async function categoryTiles(
   links: readonly CatalogLink[],
   getCollection: CommerceProvider['getCollection'],
   products: readonly Product[],
 ): Promise<CategoryTile[]> {
-  return Promise.all(
-    links.map(async (link) => {
+  const tiles = await Promise.all(
+    links.map(async (link): Promise<CategoryTile | undefined> => {
       const handle = handleOf(link);
-      const category = await readByName(getCollection, handle, 'category');
+      const category = await readByName(
+        (name) => getCollection(name, { drafts: true }),
+        handle,
+        'category',
+      );
+      if (!isListed(category, products)) return undefined;
       return {
         handle,
         title: category.title,
@@ -68,6 +77,7 @@ export function categoryTiles(
       };
     }),
   );
+  return tiles.filter((tile): tile is CategoryTile => tile !== undefined);
 }
 
 /** Most combos the Combos section shows. */

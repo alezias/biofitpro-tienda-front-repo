@@ -505,3 +505,25 @@ describe('a hidden product', () => {
     ).not.toHaveProperty('draft');
   });
 });
+
+describe('a hidden category', () => {
+  const cat = (id: string, draft?: boolean) =>
+    ({ id, data: { title: id, description: '', draft } }) as never;
+
+  it('is in no list, and is not read by name, unless the hidden ones are asked for', async () => {
+    getCollection.mockResolvedValue([cat('shown'), cat('hidden', true)]);
+    expect((await listCollections()).map((c) => c.handle)).toEqual(['shown']);
+    expect(
+      (await listCollections({ drafts: true })).map((c) => c.handle),
+    ).toEqual(['hidden', 'shown']);
+    getEntry.mockResolvedValue(cat('hidden', true));
+    expect(await getCollectionByHandle('hidden')).toBeNull();
+    expect(
+      (await getCollectionByHandle('hidden', { drafts: true }))?.draft,
+    ).toBe(true);
+  });
+
+  it('leaves a shown category without the mark', () => {
+    expect(toCollection(cat('shown', false))).not.toHaveProperty('draft');
+  });
+});

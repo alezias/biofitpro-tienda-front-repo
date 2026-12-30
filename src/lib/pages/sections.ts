@@ -105,12 +105,14 @@ async function withCatalog(
   }
 }
 
-/** A section with nothing to show is left out: featured or combos with no shown product, social with no account. */
+/** A section with nothing to show is left out: featured or combos with no shown product, categories with no shown tile, social with no account. */
 function hasContent(section: ShownSection): boolean {
   switch (section.type) {
     case 'featured':
     case 'combos':
       return section.products.length > 0;
+    case 'categories':
+      return section.tiles.length > 0;
     case 'social':
       return Boolean(section.instagram || section.tiktok);
     default:

@@ -5,6 +5,7 @@
  * and the sitemap pass the settings and the catalog they read.
  */
 
+import type { Collection } from '../commerce/types';
 import { message } from '../content-messages';
 import { LANGUAGES } from '../content-text';
 import { routes } from '../routes';
@@ -75,25 +76,48 @@ export function unknownPageLinks(
   );
 }
 
-/** A link that names no page, and the list it is in. */
+/** A link that names no page, and the list it is in. A link to a hidden category also gives its title. */
 export interface UnknownLink {
   readonly list: 'menu' | 'help';
   readonly link: SiteLink;
+  readonly hiddenTitle?: string;
+}
+
+/**
+ * The title of the hidden category a link goes to, or undefined. A category's page is `routes.category`
+ * of its handle, so the link's path is compared with that.
+ */
+export function hiddenCategoryTitle(
+  link: SiteLink,
+  hidden: readonly Pick<Collection, 'handle' | 'title'>[],
+): string | undefined {
+  return hidden.find((c) => pathOf(link.href) === routes.category(c.handle))
+    ?.title;
 }
 
 /**
  * The build's message for links that name no page: one line per link, in Spanish and then in English, with the
- * label and the address, so the editor can find the item.
+ * label and the address, so the editor can find the item. A link to a hidden category names the category instead.
  */
 export function unknownLinksError(unknown: readonly UnknownLink[]): string {
   return LANGUAGES.flatMap((language) =>
-    unknown.map(({ list, link }) =>
-      message('linkNotPage', language, {
-        label: link.label,
-        list: message(list === 'menu' ? 'menuList' : 'helpList', language),
-        href: link.href,
-      }),
-    ),
+    unknown.map(({ list, link, hiddenTitle }) => {
+      const listName = message(
+        list === 'menu' ? 'menuList' : 'helpList',
+        language,
+      );
+      return hiddenTitle === undefined
+        ? message('linkNotPage', language, {
+            label: link.label,
+            list: listName,
+            href: link.href,
+          })
+        : message('hiddenCategoryListLink', language, {
+            label: link.label,
+            list: listName,
+            title: hiddenTitle,
+          });
+    }),
   ).join('\n');
 }
 

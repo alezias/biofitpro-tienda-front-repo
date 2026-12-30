@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { routes } from '../routes';
-import { sitemapPaths, sitemapXml } from './sitemap';
+import { pagePaths, sitemapXml } from './sitemap';
 
 const SITE = new URL('https://tienda.example');
 
-describe('sitemapPaths', () => {
+describe('pagePaths', () => {
   it('lists the fixed pages, then each category and product, then about and contact', () => {
     expect(
-      sitemapPaths(
+      pagePaths(
         [{ handle: 'fibras' }],
         [{ handle: 'fibra-6-en-1', isCombo: true }, { handle: 'biotina' }],
       ),
@@ -25,7 +25,7 @@ describe('sitemapPaths', () => {
 
   it('leaves the combos page out when the catalog has no combo', () => {
     expect(
-      sitemapPaths(
+      pagePaths(
         [{ handle: 'fibras' }],
         [{ handle: 'biotina', isCombo: false }],
       ),
@@ -40,7 +40,7 @@ describe('sitemapPaths', () => {
   });
 
   it('leaves the search page out, with or without a text', () => {
-    const paths = sitemapPaths([{ handle: 'fibras' }], [{ handle: 'biotina' }]);
+    const paths = pagePaths([{ handle: 'fibras' }], [{ handle: 'biotina' }]);
     expect(paths).not.toContain(routes.search());
     expect(paths.some((path) => path.startsWith(routes.search()))).toBe(false);
     expect(paths.some((path) => path.includes('buscar'))).toBe(false);
@@ -48,7 +48,7 @@ describe('sitemapPaths', () => {
 
   it('encodes each handle as one path segment', () => {
     expect(
-      sitemapPaths([{ handle: 'a b' }], [{ handle: 'x/y', isCombo: true }]),
+      pagePaths([{ handle: 'a b' }], [{ handle: 'x/y', isCombo: true }]),
     ).toStrictEqual([
       '/',
       '/tienda/',
@@ -61,7 +61,7 @@ describe('sitemapPaths', () => {
   });
 
   it('lists the fixed pages alone when the catalog is empty', () => {
-    expect(sitemapPaths([], [])).toStrictEqual([
+    expect(pagePaths([], [])).toStrictEqual([
       '/',
       '/tienda/',
       '/nosotros/',

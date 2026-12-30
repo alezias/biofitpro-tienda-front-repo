@@ -52,8 +52,8 @@ describe('sitemap.xml endpoint', () => {
   it('answers 200 with XML that lists each page of the catalog once, from the site address', async () => {
     listCollections.mockResolvedValue([{ handle: 'fibras' }]);
     listProducts.mockResolvedValue([
-      { handle: 'fibra-6-en-1', isCombo: true },
-      { handle: 'biotina' },
+      { handle: 'fibra-6-en-1', isCombo: true, collectionHandles: ['fibras'] },
+      { handle: 'biotina', collectionHandles: ['fibras'] },
     ]);
     const res = await GET(contextFor(new URL('https://tienda.example')));
     expect(res.status).toBe(200);
@@ -74,6 +74,63 @@ describe('sitemap.xml endpoint', () => {
         '  <url><loc>https://tienda.example/contacto/</loc></url>',
         '</urlset>',
         '',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves a hidden category and one with no product on sale out of the sitemap, and accepts a menu link to the latter', async () => {
+    listCollections.mockResolvedValue([
+      { handle: 'fibras', title: 'Fibras' },
+      { handle: 'oculta', title: 'Oculta', draft: true },
+      { handle: 'vacia', title: 'Vacía' },
+    ]);
+    listProducts.mockResolvedValue([
+      { handle: 'biotina', collectionHandles: ['fibras', 'oculta'] },
+    ]);
+    getSettings.mockImplementation(async (kind: string) =>
+      kind === 'header'
+        ? {
+            ...TEST_SETTINGS.header,
+            nav: [{ label: 'Vacía', href: '/tienda/vacia/' }],
+          }
+        : TEST_SETTINGS.footer,
+    );
+    const res = await GET(contextFor(new URL('https://tienda.example')));
+    expect(await res.text()).toBe(
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url><loc>https://tienda.example/</loc></url>',
+        '  <url><loc>https://tienda.example/tienda/</loc></url>',
+        '  <url><loc>https://tienda.example/tienda/fibras/</loc></url>',
+        '  <url><loc>https://tienda.example/producto/biotina/</loc></url>',
+        '  <url><loc>https://tienda.example/nosotros/</loc></url>',
+        '  <url><loc>https://tienda.example/contacto/</loc></url>',
+        '</urlset>',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('stops the build, naming the hidden category in both languages, when a menu link goes to it', async () => {
+    listCollections.mockResolvedValue([
+      { handle: 'oculta', title: 'Creatinas', draft: true },
+    ]);
+    listProducts.mockResolvedValue([]);
+    getSettings.mockImplementation(async (kind: string) =>
+      kind === 'header'
+        ? {
+            ...TEST_SETTINGS.header,
+            nav: [{ label: 'Ver creatinas', href: '/tienda/oculta/' }],
+          }
+        : TEST_SETTINGS.footer,
+    );
+    await expect(
+      GET(contextFor(new URL('https://tienda.example'))),
+    ).rejects.toThrow(
+      [
+        'El enlace "Ver creatinas" (menú principal, ajustes del encabezado) lleva a la categoría oculta "Creatinas". Muéstrala o cambia el enlace.',
+        'The link "Ver creatinas" (main menu, header settings) goes to the hidden category "Creatinas". Show it or change the link.',
       ].join('\n'),
     );
   });
