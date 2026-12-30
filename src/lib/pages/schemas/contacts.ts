@@ -28,7 +28,11 @@ const HEADING: MainSection<'heading'> = {
   name: { es: 'Encabezado', en: 'Heading' },
 };
 
-const MAP_NAME = { es: 'Mapa', en: 'Map' } as const;
+/** The names the repeat message gives the sections that go once. */
+const ONCE_NAMES = {
+  contact: { es: 'Contacto', en: 'Contact' },
+  map: { es: 'Mapa', en: 'Map' },
+} as const;
 
 export const contactsSchema = (
   image: ImageFactory,
@@ -253,9 +257,9 @@ export const contactsSchema = (
     {
       es: [
         'Contacto',
-        'Las tarjetas de contacto y el formulario, en una sola sección.',
+        'Las tarjetas de contacto y el formulario, en una sola sección. Va una sola vez, esté oculta o no: la página tiene un solo formulario.',
       ],
-      en: 'Contact cards and the form, in one section.',
+      en: 'Contact cards and the form, in one section. It goes once, hidden or not: the page has one form.',
     },
   );
 
@@ -292,9 +296,9 @@ export const contactsSchema = (
     {
       es: [
         'Mapa',
-        'El mapa de la tienda, con su texto de espera y el botón de cómo llegar. Sin ubicación ni enlace del mapa en los ajustes, no se muestra. Va una sola vez; su ancla es siempre "mapa".',
+        'El mapa de la tienda, con su texto de espera y el botón de cómo llegar. Sin ubicación ni enlace del mapa en los ajustes, no se muestra. Va una sola vez, esté oculto o no; su ancla es siempre "mapa".',
       ],
-      en: 'The store map, with its placeholder text and directions button. With no location or map link in the settings it is not shown. It goes once; its anchor is always "mapa".',
+      en: 'The store map, with its placeholder text and directions button. With no location or map link in the settings it is not shown. It goes once, hidden or not; its anchor is always "mapa".',
     },
   );
 
@@ -309,18 +313,21 @@ export const contactsSchema = (
             ? [CONTACT_MAP_ANCHOR]
             : [];
           sectionRules(language, HEADING, reserved)(sections, ctx);
-          // The map has one fixed anchor, so a second map is refused.
-          const maps = sections.flatMap((s, index) =>
-            s.type === 'map' ? [index] : [],
-          );
-          for (const index of maps.slice(1)) {
-            ctx.addIssue({
-              code: 'custom',
-              message: message('sectionRepeated', language, {
-                section: MAP_NAME[language],
-              }),
-              path: [index, 'type'],
-            });
+          // The contact section holds the page's only form, and the map has one fixed anchor: each goes once.
+          // A repeat is refused whatever its `hidden` says, so a hidden repeat is refused too.
+          for (const type of ['contact', 'map'] as const) {
+            const at = sections.flatMap((s, index) =>
+              s.type === type ? [index] : [],
+            );
+            for (const index of at.slice(1)) {
+              ctx.addIssue({
+                code: 'custom',
+                message: message('sectionRepeated', language, {
+                  section: ONCE_NAMES[type][language],
+                }),
+                path: [index, 'type'],
+              });
+            }
           }
         }),
       {

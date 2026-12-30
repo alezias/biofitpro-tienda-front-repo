@@ -1,3 +1,4 @@
+import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../routes';
 import {
@@ -6,6 +7,7 @@ import {
   copyLinksError,
   missingCatalogLinks,
 } from './catalog-links';
+import { contactsSchema } from './schemas/contacts';
 
 /** The pages the build writes for a catalog of two categories and two products, with or without combos. */
 const makePages = (withCombos: boolean): Set<string> =>
@@ -270,5 +272,57 @@ describe('copyLinksError', () => {
         'pages/home: the link /tienda/geles/ goes to no page of the site: there is no category or product at that address. Fix the address or remove the link.',
       ].join('\n'),
     );
+  });
+});
+
+describe('the contacts page: a link in a section borrowed from the home page', () => {
+  // A categories section, borrowed from Inicio, with the link that the file gives it: the page's copy is
+  // checked as a whole, so the borrowed section's link is checked like the page's own.
+  const borrowedLink = (href: string) =>
+    contactsSchema(() => z.string()).parse({
+      meta: {},
+      sections: [
+        {
+          type: 'heading',
+          eyebrow: 'Contacto',
+          headline: 'Hablemos de tu *pedido*',
+          lead: 'Texto.',
+        },
+        {
+          type: 'categories',
+          eyebrow: 'Tienda',
+          title: 'Categorías',
+          link: { label: 'Ver todo', href },
+          handles: ['proteinas', 'creatinas'],
+        },
+      ],
+    });
+
+  it('reports a borrowed link that names no page, in the contacts file', () => {
+    const problems = copyLinkProblems(
+      [{ file: 'pages/contacts', copy: borrowedLink('/tienda/geles/') }],
+      makePages(true),
+      NO_HIDDEN,
+    );
+    expect(problems).toEqual([
+      { file: 'pages/contacts', href: '/tienda/geles/', reason: 'notPage' },
+    ]);
+    // The sitemap endpoint stops the publish with this error when there is any problem.
+    expect(copyLinksError(problems)).toContain('pages/contacts');
+  });
+
+  it('gives no problem for a borrowed link to a page the build writes', () => {
+    expect(
+      copyLinkProblems(
+        [
+          {
+            file: 'pages/contacts',
+            copy: borrowedLink(routes.category('proteinas')),
+          },
+        ],
+        makePages(true),
+        NO_HIDDEN,
+      ),
+    ).toEqual([]);
   });
 });

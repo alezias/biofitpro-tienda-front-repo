@@ -450,7 +450,7 @@ The `story` holds the page's main title, so the list has it exactly once, and it
 
 A list of sections in `sections`, shown in list order, as on Nosotros: move, hide, add or remove items the same way. It takes the types `heading`, `contact` and `map`, and every type of `home.yaml` except `hero`, with the same fields (see the table above). A section borrowed from the home page holds its own words: editing its questions here does not change the home page's.
 
-The `heading` holds the page's main title, so the list has it exactly once, and it is always shown; it can move. A list without it or with two is refused, with a message in Spanish and English. It has no `hidden` field, so the CMS offers no switch for it. The `map` is optional and goes once: with no map in the list, with the map hidden, or with no location or map link in the store settings, the page draws no map. Its anchor is always `mapa`, so no other section of the page may take that anchor. The footer's address and the address card's link go to the map while the page draws it; otherwise to the store's directions in Google Maps, and otherwise to the contact page. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
+The `heading` holds the page's main title, so the list has it exactly once, and it is always shown; it can move. A list without it or with two is refused, with a message in Spanish and English. It has no `hidden` field, so the CMS offers no switch for it. The `contact` section (the cards and the form) goes once, hidden or not: a second one is refused, so the page never draws two forms. The `map` is optional and goes once, hidden or not, and a second one is refused the same way: with no map in the list, with the map hidden, or with no location or map link in the store settings, the page draws no map. Its anchor is always `mapa`, so no other section of the page may take that anchor. The footer's address and the address card's link go to the map while the page draws it; otherwise to the store's directions in Google Maps, and otherwise to the contact page. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
@@ -463,7 +463,7 @@ The `heading` holds the page's main title, so the list has it exactly once, and 
 | `heading.eyebrow` | text | Small label above the heading. | Etiqueta superior |
 | `heading.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
 | `heading.lead` | text | Paragraph under the heading. | Texto |
-| `contact` | group | The contact cards and the form, in one section. | Contacto |
+| `contact` | group | The contact cards and the form, in one section. It goes once, hidden or not: a second one is refused. | Contacto |
 | `contact.cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with (placeholder `{store}`). | WhatsApp: etiqueta, texto, mensaje inicial |
 | `contact.cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
 | `contact.cards.address.label` | text | Address card label. The address and city come from the settings. Its link goes to the map of this page while the map is shown, else to the store's directions in Google Maps. | Dirección: etiqueta |
@@ -476,7 +476,7 @@ The `heading` holds the page's main title, so the list has it exactly once, and 
 | `contact.form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
 | `contact.form.note` | text | Note under the button. | Formulario: nota |
 | `contact.form.errors.message` | text | Message for the required field left empty: the message. | Formulario: errores |
-| `map` | group | The store map: the frame, its placeholder text and the directions button. Optional and once; not drawn with no location or map link in the settings. | Mapa |
+| `map` | group | The store map: the frame, its placeholder text and the directions button. Optional and once, hidden or not; not drawn with no location or map link in the settings. | Mapa |
 | `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
 | `map.fallback` | text | Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: `{city}`, the store city. | Mapa: texto de espera |
 | `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |

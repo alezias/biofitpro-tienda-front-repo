@@ -96,6 +96,70 @@ describe('contactsSchema', () => {
     ]);
   });
 
+  it('refuses a hidden second map too: the repeat is refused whatever its switch says', () => {
+    const second = parse([
+      makeHeading(),
+      makeContact(),
+      makeMap(),
+      { ...makeMap(), hidden: true },
+    ]);
+    expect(second.success).toBe(false);
+    expect(second.error?.issues.map((issue) => issue.path)).toEqual([
+      ['sections', 3, 'type'],
+    ]);
+  });
+
+  it('refuses a second contact section, so the page never draws two forms', () => {
+    const second = parse([
+      makeHeading(),
+      makeContact(),
+      makeContact(),
+      makeMap(),
+    ]);
+    expect(second.success).toBe(false);
+    expect(second.error?.issues.map((issue) => issue.path)).toEqual([
+      ['sections', 2, 'type'],
+    ]);
+  });
+
+  it('refuses a hidden second contact section too', () => {
+    const second = parse([
+      makeHeading(),
+      makeContact(),
+      { ...makeContact(), hidden: true },
+    ]);
+    expect(second.success).toBe(false);
+    expect(second.error?.issues.map((issue) => issue.path)).toEqual([
+      ['sections', 2, 'type'],
+    ]);
+  });
+
+  it('accepts one contact section, shown or hidden', () => {
+    expect(
+      parse([makeHeading(), { ...makeContact(), hidden: true }, makeMap()])
+        .success,
+    ).toBe(true);
+    expect(parse([makeHeading(), makeContact(), makeMap()]).success).toBe(true);
+  });
+
+  it('says a repeated contact section in Spanish, and in English for the English schema', () => {
+    const sections = [makeHeading(), makeContact(), makeContact()];
+    const es = contactsSchema(image, 'es').safeParse({
+      ...makeContacts(),
+      sections,
+    });
+    expect(es.error?.issues[0]?.message).toBe(
+      'La sección "Contacto" ya está en la página y va una sola vez. Quita esta.',
+    );
+    const en = contactsSchema(image, 'en').safeParse({
+      ...makeContacts(),
+      sections,
+    });
+    expect(en.error?.issues[0]?.message).toBe(
+      'The "Contact" section is already on the page and goes once. Remove this one.',
+    );
+  });
+
   it('refuses another section that takes the anchor of the map', () => {
     const contact = { ...makeContact(), anchor: 'mapa' };
     const result = parse([makeHeading(), contact, makeMap()]);
