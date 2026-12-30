@@ -96,6 +96,10 @@ export const messages = {
     es: 'Producto {handle}: las variantes "{first}" y "{second}" quedan con el mismo ID "{id}". Cambia el nombre de una o escribe otro ID.',
     en: 'Product {handle}: variants "{first}" and "{second}" end up with the same id "{id}". Rename one or enter another id.',
   },
+  variantIdShared: {
+    es: 'Los productos {first} y {second} tienen una variante con el mismo ID "{id}". Cambia el nombre de una variante o escribe otro ID.',
+    en: 'Products {first} and {second} have a variant with the same id "{id}". Rename a variant or enter another id.',
+  },
   skuRepeated: {
     es: 'El SKU "{sku}" lo usan {first} y {second}.',
     en: 'SKU "{sku}" is used by {first} and {second}.',

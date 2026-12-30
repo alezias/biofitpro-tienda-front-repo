@@ -69,29 +69,36 @@ export function fillCodes(
   };
 }
 
-/** A message for each two variants of one product that end up with the same id: the cart could not tell them apart. */
+/**
+ * A message for each two variants that end up with the same id, in one product or in two: the cart could
+ * not tell them apart.
+ */
 export function checkVariantIds(
   products: readonly (StoredCodes & { handle: string })[],
   language: Language,
 ): string[] {
-  return products.flatMap((product) => {
-    const seen = new Map<string, string>();
-    return fillCodes(product.handle, product).variants.flatMap(
-      ({ id, title }) => {
-        const first = seen.get(id);
-        if (first === undefined) {
-          seen.set(id, title);
-          return [];
-        }
-        return [
-          message('variantIdRepeated', language, {
-            handle: product.handle,
-            id,
-            first,
-            second: title,
-          }),
-        ];
-      },
-    );
-  });
+  const seen = new Map<string, { handle: string; title: string }>();
+  return products.flatMap((product) =>
+    fillCodes(product.handle, product).variants.flatMap(({ id, title }) => {
+      const first = seen.get(id);
+      if (first === undefined) {
+        seen.set(id, { handle: product.handle, title });
+        return [];
+      }
+      return [
+        first.handle === product.handle
+          ? message('variantIdRepeated', language, {
+              handle: product.handle,
+              id,
+              first: first.title,
+              second: title,
+            })
+          : message('variantIdShared', language, {
+              id,
+              first: first.handle,
+              second: product.handle,
+            }),
+      ];
+    }),
+  );
 }

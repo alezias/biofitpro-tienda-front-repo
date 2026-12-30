@@ -44,6 +44,7 @@ describe('messages', () => {
       'tokenUnknown',
       'unsetStoreValue',
       'variantIdRepeated',
+      'variantIdShared',
       'variantTitleNeeded',
       'verificationTokenFormat',
     ]);

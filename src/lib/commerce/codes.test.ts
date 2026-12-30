@@ -39,6 +39,19 @@ describe('fillCodes', () => {
 });
 
 describe('checkVariantIds', () => {
+  it('names both products when two of them end up with one id', () => {
+    const products = [
+      { handle: 'a', variants: [{ title: 'b' }, { title: 'c' }] },
+      { handle: 'a-b', variants: [{}] },
+    ];
+    expect(checkVariantIds(products, 'es')).toEqual([
+      'Los productos a y a-b tienen una variante con el mismo ID "a-b". Cambia el nombre de una variante o escribe otro ID.',
+    ]);
+    expect(checkVariantIds(products, 'en')).toEqual([
+      'Products a and a-b have a variant with the same id "a-b". Rename a variant or enter another id.',
+    ]);
+  });
+
   it('names two variants of a product that end up with one id', () => {
     expect(
       checkVariantIds(
