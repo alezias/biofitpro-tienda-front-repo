@@ -4,8 +4,10 @@ import {
   CONTACT_MAP_ANCHOR,
   comboSegmentCollisions,
   currentNavHref,
+  pageOfAddress,
   routes,
   SEARCH_PARAM,
+  withFinalSlash,
 } from './routes';
 
 const NAV_HREFS = [
@@ -15,6 +17,36 @@ const NAV_HREFS = [
   routes.about(),
   routes.contact(),
 ];
+
+describe('withFinalSlash', () => {
+  it.each([
+    ['/contacto', '/contacto/'],
+    ['/tienda/proteinas?orden=precio', '/tienda/proteinas/?orden=precio'],
+    ['/contacto#mapa', '/contacto/#mapa'],
+    ['/buscar?q=proteina', '/buscar/?q=proteina'],
+    ['/contacto/', '/contacto/'],
+    ['/contacto/#mapa', '/contacto/#mapa'],
+    ['/', '/'],
+    ['/#preguntas', '/#preguntas'],
+    ['/search-index.json', '/search-index.json'],
+    ['/cart-prices.json?v=2', '/cart-prices.json?v=2'],
+    ['https://example.com/contacto', 'https://example.com/contacto'],
+    ['//example.com/contacto', '//example.com/contacto'],
+  ])('draws %s as %s', (href, drawn) => {
+    expect(withFinalSlash(href)).toBe(drawn);
+  });
+});
+
+describe('pageOfAddress', () => {
+  it.each([
+    ['/contacto#mapa', '/contacto/'],
+    ['/tienda/proteinas?orden=precio', '/tienda/proteinas/'],
+    ['/tienda/proteinas/', '/tienda/proteinas/'],
+    ['/search-index.json', '/search-index.json'],
+  ])('names the page of %s as %s', (href, page) => {
+    expect(pageOfAddress(href)).toBe(page);
+  });
+});
 
 describe('currentNavHref', () => {
   it.each([

@@ -66,6 +66,43 @@ export const routes = {
   cartPrices: () => '/cart-prices.json',
 };
 
+/** The part of an address before its query and fragment: `/tienda/?q=1` is `/tienda/`, `/contacto#mapa` is `/contacto`. */
+export function pathOfAddress(href: string): string {
+  return href.split(/[?#]/, 1)[0] ?? '';
+}
+
+/**
+ * Whether a path is a file rather than a page: its last part has a dot, as `/search-index.json` or an image
+ * the build copies to `/_astro/`. A file is never given a final slash.
+ */
+export function isFilePath(path: string): boolean {
+  return path.slice(path.lastIndexOf('/') + 1).includes('.');
+}
+
+/**
+ * The address with the final slash that the build writes a page with: `/contacto` is `/contacto/`, and a query
+ * or a fragment stays after it (`/tienda/proteinas?orden=precio` is `/tienda/proteinas/?orden=precio`). A file
+ * (`isFilePath`) is kept as written, and so is anything that is not a path of the site, such as a full https://
+ * address.
+ */
+export function withFinalSlash(href: string): string {
+  const path = pathOfAddress(href);
+  if (
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    path.endsWith('/') ||
+    isFilePath(path)
+  ) {
+    return href;
+  }
+  return `${path}/${href.slice(path.length)}`;
+}
+
+/** The address of the page an address names: its path with the final slash, without its query or fragment. */
+export function pageOfAddress(href: string): string {
+  return withFinalSlash(pathOfAddress(href));
+}
+
 /** Addresses below a nav link's own address that the link also covers: a product page is part of the shop. */
 const SECTION_PREFIXES = new Map<string, readonly string[]>([
   [routes.shop(), ['/producto/']],
