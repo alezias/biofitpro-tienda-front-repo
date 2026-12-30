@@ -237,6 +237,7 @@ describe('settingsSchema, one branch per group', () => {
         'healthDisclaimer',
         'mapEmbedUrl',
       ],
+      footer: ['help'],
       whatsapp: ['phone'],
       announcement: ['phoneText'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
