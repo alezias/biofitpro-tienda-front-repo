@@ -59,8 +59,6 @@ export interface Collection {
   accent?: 'default' | 'accent-1' | 'accent-2' | 'accent-3';
   icon?: IconName;
   order?: number;
-  /** Handles of the products that go first in this category, in order. Unset: none (see firstInOrder in ../catalog/listing.ts). */
-  firstProducts?: string[];
 }
 
 export interface CartLine {

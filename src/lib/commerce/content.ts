@@ -135,9 +135,6 @@ export function toCollection(entry: CategoryEntry): Collection {
     accent: d.accent,
     icon: d.icon,
     order: d.order,
-    firstProducts: d.firstProducts?.map((p) =>
-      typeof p === 'string' ? p : p.id,
-    ),
   };
 }
 

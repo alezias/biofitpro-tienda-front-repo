@@ -4,15 +4,10 @@
  */
 import { z } from 'astro/zod';
 import { SORT_MODES } from '../../catalog/listing';
-import type { CatalogRef } from '../../commerce/schema';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { sharedFields } from '../shared';
 
-/** The listing pages' copy. `productRef` is the link to a product, which `firstCombos` holds (a `reference()` for local files). */
-export const collectionSchema = (
-  language: Language = DEFAULT_LANGUAGE,
-  productRef: CatalogRef = z.string(),
-) => {
+export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, text } = sharedFields(language);
   return z.object({
     homeLabel: text({
@@ -56,13 +51,6 @@ export const collectionSchema = (
         'Botón de la fila de categorías y título de la lista de combos. Solo se muestra si hay algún combo en el catálogo. Ej.: "Combos".',
       ],
       en: 'Chip and title of the combos list, e.g. "Combos". Shown only when the catalog has a combo.',
-    }),
-    firstCombos: t(z.array(productRef).optional(), {
-      es: [
-        'Combos primero',
-        'Combos que van primero, en este orden, en la página Combos y en Inicio, que muestra los 3 primeros. Los demás siguen por su número de Orden. Un producto que no es combo se ignora.',
-      ],
-      en: 'Combos that go first, in this order, on the Combos page and on the home page, which shows the first 3. The rest follow by their Order number. A product that is not a combo is ignored.',
     }),
     freeShippingBadge: text(
       {

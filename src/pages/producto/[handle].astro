@@ -33,7 +33,7 @@ const categoryHandle = product.collectionHandles[0];
 const category = categoryHandle ? await commerce.getCollection(categoryHandle) : null;
 const store = await getStore();
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
-const related = relatedProducts(await commerce.listProducts(), product, T.relatedCount, category);
+const related = relatedProducts(await commerce.listProducts(), product, T.relatedCount);
 const crumbs = productCrumbs(product, category, T.breadcrumbHome, T.breadcrumbShop);
 const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
   zoomIn: T.zoomInLabel,

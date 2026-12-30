@@ -408,20 +408,3 @@ describe('listing', () => {
     expect(await getCollectionByHandle('x')).toBeNull();
   });
 });
-
-describe('toCollection with picked products', () => {
-  it('maps the picked products of a category to their handles, from references or text', () => {
-    const entry = (firstProducts: unknown) =>
-      ({
-        id: 'mezclas',
-        data: { title: 'M', description: 'd', firstProducts },
-      }) as never;
-    expect(
-      toCollection(
-        entry([{ collection: 'products', id: 'sobremesa' }, 'brisa']),
-      ).firstProducts,
-    ).toEqual(['sobremesa', 'brisa']);
-    expect(toCollection(entry(undefined)).firstProducts).toBeUndefined();
-    expect(toCollection(entry([])).firstProducts).toEqual([]);
-  });
-});

@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { z } from 'astro/zod';
 // js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
@@ -129,19 +128,5 @@ describe('src/content/pages/collection.yaml', () => {
       one: '{shown} de {total} producto',
       many: '{shown} de {total} productos',
     });
-  });
-});
-
-describe('collectionSchema firstCombos', () => {
-  it('takes a list of product links, and is optional', () => {
-    const schema = collectionSchema(undefined, z.string());
-    expect(
-      schema.parse({ ...makeCollection(), firstCombos: ['a', 'b'] })
-        .firstCombos,
-    ).toEqual(['a', 'b']);
-    expect(
-      schema.parse({ ...makeCollection(), firstCombos: [] }).firstCombos,
-    ).toEqual([]);
-    expect(schema.parse(makeCollection()).firstCombos).toBeUndefined();
   });
 });
