@@ -33,8 +33,14 @@ const TILE = 'relative aspect-(--photo-shape) overflow-hidden bg-plinth';
 // The product page. A cut-out frame has a set height, and on a phone the open frame is 1.4 times as tall (the
 // photo's height is a share of it, so the photo grows too). A filling frame takes the theme's shape, no taller
 // on desktop than the cut-out one. The classes are written out in full: Tailwind reads class names, not built strings.
-const PAGE_CUTOUT = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth md:h-[min(560px,calc(100svh-200px))]';
-const PAGE_FILL = 'relative mx-auto aspect-(--photo-shape) w-full overflow-hidden rounded-card bg-plinth md:w-[min(100%,calc(min(560px,100svh-200px)*var(--photo-shape)))]';
+const PAGE_CUTOUT = 'relative h-[clamp(184px,30vh,230px)] overflow-hidden rounded-card bg-plinth';
+const PAGE_FILL = 'relative mx-auto aspect-(--photo-shape) w-full overflow-hidden rounded-card bg-plinth';
+// From md the frame is as tall as the screen allows. With a row of photos it leaves room under it for the small
+// photos, so they are on screen from the start.
+const CUTOUT_HEIGHT = row ? 'md:h-[min(560px,calc(100svh-276px))]' : 'md:h-[min(560px,calc(100svh-200px))]';
+const FILL_WIDTH = row
+  ? 'md:w-[min(100%,calc(min(560px,100svh-276px)*var(--photo-shape)))]'
+  : 'md:w-[min(100%,calc(min(560px,100svh-200px)*var(--photo-shape)))]';
 // With a row of photos, the box around the frame and the small photos is what sticks.
 const PAGE_STICKY = row ? undefined : 'md:sticky md:top-24';
 const PAGE_GROWS = 'max-md:data-[zoom=open]:h-[calc(clamp(184px,30vh,230px)*1.4)] max-md:motion-safe:transition-[height] max-md:motion-safe:duration-300';
@@ -45,12 +51,14 @@ const FRAME = {
   combo: fill ? `${TILE} -mx-3 -mt-3 rounded-t-card` : `${TILE} rounded-plinth`,
   page: [
     fill ? PAGE_FILL : PAGE_CUTOUT,
+    fill ? FILL_WIDTH : CUTOUT_HEIGHT,
     PAGE_STICKY,
     zoom && 'group/frame',
     zoom && !fill && PAGE_GROWS,
   ],
   thumb: fill ? `${THUMB} overflow-hidden` : THUMB,
-  choice: fill ? `${THUMB} overflow-hidden` : THUMB,
+  // Less round than the hero's box: at this size that radius would draw a circle.
+  choice: 'flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-plinth',
 }[place];
 
 // The layer the zoom scales. A cut-out frame grows on a phone, so its layer scales only from md up; a filling

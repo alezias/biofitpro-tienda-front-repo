@@ -26,7 +26,7 @@ const { images, label } = Astro.props;
         data-photo-choose
         aria-label={fill(label, { n: index + 1, total: images.length })}
         aria-current={index === 0 ? 'true' : 'false'}
-        class="relative rounded-xl border-2 border-line aria-[current=true]:border-ink"
+        class="relative rounded-md border-2 border-line aria-[current=true]:border-ink"
       >
         <ProductPhoto image={image} place="choice" />
       </button>
