@@ -134,6 +134,25 @@ describe('missingPageLinks', () => {
     ]);
   });
 
+  it('does not read a path in a text field as a link, so "/mes" passes', () => {
+    const copy = {
+      unit: '/mes',
+      sections: [{ price: '/kg', note: '/no-existe' }],
+    };
+    expect(missingPageLinks(copy, makePages(true))).toEqual([]);
+  });
+
+  it('checks a value of an href field as a link, and a catalog address in any other text', () => {
+    const copy = {
+      link: { label: 'Ver', href: '/mes' },
+      note: '/tienda/geles/',
+    };
+    expect(missingPageLinks(copy, makePages(true))).toEqual([
+      { href: '/mes', page: '/mes/' },
+      { href: '/tienda/geles/', page: '/tienda/geles/' },
+    ]);
+  });
+
   it('skips values that are not text', () => {
     const copy = { n: 3, flag: true, none: null, nothing: undefined };
     expect(missingPageLinks(copy, makePages(true))).toEqual([]);
