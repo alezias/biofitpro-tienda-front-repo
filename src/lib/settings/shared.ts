@@ -3,6 +3,8 @@ import { z } from 'astro/zod';
 import { message, requiredError } from '../content-messages';
 import { type FieldText, type Language, labeler } from '../content-text';
 import { checkTokens, tokenHelp } from '../content-tokens';
+import { LINK_HREF_TEXT, LINK_LABEL_TEXT } from '../pages/shared';
+import { isSiteAddress } from '../site/address';
 
 /**
  * A text that may also be empty, as a cleared form field leaves it: "" passes, and any other value must pass
@@ -84,6 +86,21 @@ export function fieldKit(language: Language) {
       field,
     );
 
+  /** An address of a link: a path of the site or a full https:// address, and nothing else. */
+  const siteAddress = (field: FieldText) =>
+    t(
+      string()
+        .min(1, { ...requiredError(language), abort: true })
+        .refine(isSiteAddress, { error: message('linkFormat', language) }),
+      field,
+    );
+
+  /** One link of a list: its text and its address, the same link group the page buttons use. */
+  const menuLink = z.object({
+    label: text(LINK_LABEL_TEXT),
+    href: siteAddress(LINK_HREF_TEXT),
+  });
+
   /** A count in copy: the text for exactly one, and the text for any other number. */
   const plural = (field: FieldText) =>
     t(
@@ -139,6 +156,8 @@ export function fieldKit(language: Language) {
     text,
     httpsUrl,
     optionalHttpsUrl,
+    siteAddress,
+    menuLink,
     plural,
     verificationToken,
     serviceId,

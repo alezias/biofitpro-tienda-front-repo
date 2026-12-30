@@ -7,6 +7,7 @@
 
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { type FilledVariant, fillCodes } from './codes';
 import type {
   Collection,
   Money,
@@ -96,11 +97,12 @@ function filled(items: readonly string[]): string[] {
 export function toProduct(entry: ProductEntry): Product {
   const d = entry.data;
   const body = entry.body ?? '';
+  const codes = fillCodes(entry.id, d);
   return {
     id: d.id || entry.id,
     handle: entry.id,
     title: d.title,
-    sku: d.sku,
+    sku: codes.sku,
     // Internal fields (reviewNote, catalogPage) are left out on purpose: they never reach the site.
     // `||`, not `??`: a form that clears an optional field may save it as an empty string.
     description: d.description || plainText(body),
@@ -109,13 +111,20 @@ export function toProduct(entry: ProductEntry): Product {
     // Local files store no price (the schema refuses one), so it is the lowest variant price. Shopify sends its own.
     price: d.price ?? lowestVariantPrice(d.variants),
     compareAtPrice: d.compareAtPrice,
-    variants: d.variants.map(({ id, sku, title, price, available }) => ({
-      id,
-      sku,
-      title,
-      price,
-      available,
-    })),
+    variants: d.variants.map(({ price, available }, index) => {
+      // The filled codes are in the stored order, so each variant has its own at the same place.
+      const { id, sku, title, idFilled } = codes.variants[
+        index
+      ] as FilledVariant;
+      return {
+        id,
+        sku,
+        title,
+        price,
+        available,
+        ...(idFilled && { idFilled }),
+      };
+    }),
     tags: filled(d.tags),
     collectionHandles: filled(
       d.categories.map((c) => (typeof c === 'string' ? c : c.id)),
@@ -129,6 +138,7 @@ export function toProduct(entry: ProductEntry): Product {
     isCombo: d.isCombo,
     promo: d.promo || undefined,
     variantKind: d.variantKind,
+    ...(d.draft && { draft: true }),
   };
 }
 
@@ -143,13 +153,19 @@ export function toCollection(entry: CategoryEntry): Collection {
     accent: d.accent,
     icon: d.icon,
     order: d.order,
+    ...(d.draft && { draft: true }),
   };
 }
 
+/**
+ * The catalog in listing order. A hidden product (`draft`) is in no list unless `drafts` asks for it:
+ * only the code that must still know about one does.
+ */
 export async function listProducts(
-  opts: { collection?: string; limit?: number } = {},
+  opts: { collection?: string; limit?: number; drafts?: boolean } = {},
 ): Promise<Product[]> {
   let out = (await getCollection('products'))
+    .filter((entry) => opts.drafts || !entry.data.draft)
     .sort(byProductOrder)
     .map(toProduct);
   const { collection } = opts;
@@ -158,20 +174,32 @@ export async function listProducts(
   return opts.limit ? out.slice(0, opts.limit) : out;
 }
 
-export async function getProduct(handle: string): Promise<Product | null> {
+/** One product by handle; null for a handle that names none, and for a hidden product unless `drafts` asks for it. */
+export async function getProduct(
+  handle: string,
+  opts: { drafts?: boolean } = {},
+): Promise<Product | null> {
   const entry = await getEntry('products', handle);
-  return entry ? toProduct(entry) : null;
+  if (!entry || (entry.data.draft && !opts.drafts)) return null;
+  return toProduct(entry);
 }
 
-export async function listCollections(): Promise<Collection[]> {
+/** The categories in listing order. A hidden one (`draft`) is left out unless `drafts` asks for it. */
+export async function listCollections(
+  opts: { drafts?: boolean } = {},
+): Promise<Collection[]> {
   return (await getCollection('categories'))
+    .filter((entry) => opts.drafts || !entry.data.draft)
     .sort(byCategoryOrder)
     .map(toCollection);
 }
 
+/** One category by handle; null for a handle that names none, and for a hidden one unless `drafts` asks for it. */
 export async function getCollectionByHandle(
   handle: string,
+  opts: { drafts?: boolean } = {},
 ): Promise<Collection | null> {
   const entry = await getEntry('categories', handle);
-  return entry ? toCollection(entry) : null;
+  if (!entry || (entry.data.draft && !opts.drafts)) return null;
+  return toCollection(entry);
 }

@@ -118,6 +118,26 @@ describe('toProduct', () => {
     expect(p.price).toEqual(usd(14));
   });
 
+  it('fills the codes a minimal product leaves empty, by its file name', () => {
+    const p = toProduct(
+      productEntry('te-verde', {
+        sku: undefined,
+        variants: [{ price: usd(7), available: true }],
+      }),
+    );
+    expect(p.sku).toBe('te-verde');
+    expect(p.variants).toEqual([
+      {
+        id: 'te-verde',
+        sku: 'te-verde',
+        title: 'Default',
+        price: usd(7),
+        available: true,
+        idFilled: true,
+      },
+    ]);
+  });
+
   it('keeps a price the source stores, as Shopify does', () => {
     const p = toProduct(productEntry('whey', { price: usd(9) }));
     expect(p.price).toEqual(usd(9));
@@ -454,5 +474,56 @@ describe('listing', () => {
     expect(getEntry).toHaveBeenCalledWith('categories', 'a');
     getEntry.mockResolvedValueOnce(undefined);
     expect(await getCollectionByHandle('x')).toBeNull();
+  });
+});
+
+describe('a hidden product', () => {
+  const catalog = () => [
+    productEntry('shown', { draft: false }),
+    productEntry('hidden', { draft: true, order: 1 }),
+  ];
+
+  it('is in no list unless the hidden ones are asked for', async () => {
+    getCollection.mockImplementation(async () => catalog());
+    const handles = async (opts?: Parameters<typeof listProducts>[0]) =>
+      (await listProducts(opts)).map((p) => p.handle);
+    expect(await handles()).toEqual(['shown']);
+    expect(await handles({ collection: 'proteinas' })).toEqual(['shown']);
+    expect(await handles({ limit: 2 })).toEqual(['shown']);
+    expect(await handles({ drafts: true })).toEqual(['shown', 'hidden']);
+  });
+
+  it('is not read by name unless the hidden ones are asked for', async () => {
+    getEntry.mockResolvedValue(productEntry('hidden', { draft: true }));
+    expect(await getProduct('hidden')).toBeNull();
+    expect((await getProduct('hidden', { drafts: true }))?.draft).toBe(true);
+  });
+
+  it('leaves a shown product without the mark', () => {
+    expect(
+      toProduct(productEntry('shown', { draft: false })),
+    ).not.toHaveProperty('draft');
+  });
+});
+
+describe('a hidden category', () => {
+  const cat = (id: string, draft?: boolean) =>
+    ({ id, data: { title: id, description: '', draft } }) as never;
+
+  it('is in no list, and is not read by name, unless the hidden ones are asked for', async () => {
+    getCollection.mockResolvedValue([cat('shown'), cat('hidden', true)]);
+    expect((await listCollections()).map((c) => c.handle)).toEqual(['shown']);
+    expect(
+      (await listCollections({ drafts: true })).map((c) => c.handle),
+    ).toEqual(['hidden', 'shown']);
+    getEntry.mockResolvedValue(cat('hidden', true));
+    expect(await getCollectionByHandle('hidden')).toBeNull();
+    expect(
+      (await getCollectionByHandle('hidden', { drafts: true }))?.draft,
+    ).toBe(true);
+  });
+
+  it('leaves a shown category without the mark', () => {
+    expect(toCollection(cat('shown', false))).not.toHaveProperty('draft');
   });
 });

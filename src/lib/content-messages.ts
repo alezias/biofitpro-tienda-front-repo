@@ -28,6 +28,18 @@ export const messages = {
     es: 'El producto "{product}" ya está en la lista. Cada producto se muestra una sola vez: quítalo o elige otro.',
     en: 'The product "{product}" is already in the list; each product shows once.',
   },
+  hiddenProductLink: {
+    es: '{file}: el enlace {link} lleva al producto oculto "{title}". Muéstralo o cambia el enlace.',
+    en: '{file}: the link {link} goes to the hidden product "{title}". Show it or change the link.',
+  },
+  hiddenCategoryLink: {
+    es: '{file}: el enlace {link} lleva a la categoría oculta "{title}". Muéstrala o cambia el enlace.',
+    en: '{file}: the link {link} goes to the hidden category "{title}". Show it or change the link.',
+  },
+  hiddenCategoryListLink: {
+    es: 'El enlace "{label}" ({list}) lleva a la categoría oculta "{title}". Muéstrala o cambia el enlace.',
+    en: 'The link "{label}" ({list}) goes to the hidden category "{title}". Show it or change the link.',
+  },
   strayPrice: {
     es: 'Quita la línea "price": un producto local no tiene precio propio, su precio es el de la variante más barata.',
     en: 'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',
@@ -76,6 +88,34 @@ export const messages = {
     es: 'Escribe la dirección completa, empezando por https://.',
     en: 'Write the full address, starting with https://.',
   },
+  linkFormat: {
+    es: 'Escribe una ruta del sitio, que empiece por /, como /nosotros/, o la dirección completa, que empiece por https://.',
+    en: 'Write a path of the site, starting with /, such as /nosotros/, or the full address, starting with https://.',
+  },
+  menuEmpty: {
+    es: 'El menú necesita al menos un enlace: escribe uno.',
+    en: 'The menu needs at least one link: enter one.',
+  },
+  menuFull: {
+    es: 'El menú admite como máximo {max} enlaces: quita uno para agregar otro.',
+    en: 'The menu holds at most {max} links: remove one to add another.',
+  },
+  menuTooLong: {
+    es: 'El menú principal es demasiado largo para la cabecera: acorta un texto o quita un elemento.',
+    en: 'The main menu is too long for the header: shorten a text or remove an item.',
+  },
+  menuList: {
+    es: 'menú principal, ajustes del encabezado',
+    en: 'main menu, header settings',
+  },
+  helpList: {
+    es: 'columna de ayuda, ajustes del pie de página',
+    en: 'help column, footer settings',
+  },
+  linkNotPage: {
+    es: 'El enlace "{label}" ({list}) lleva a "{href}", que no es una página del sitio. Corrige la dirección o quita el enlace.',
+    en: 'The link "{label}" ({list}) goes to "{href}", which is not a page of the site. Fix the address or remove the link.',
+  },
   verificationTokenFormat: {
     es: 'Pega solo el código, sin espacios, comillas ni los signos < >.',
     en: 'Paste only the code, with no spaces, quotes or angle brackets.',
@@ -83,6 +123,22 @@ export const messages = {
   serviceIdFormat: {
     es: 'Este ID no tiene el formato correcto: cópialo tal como aparece en el servicio.',
     en: 'This ID is not in the right format: copy it as the service shows it.',
+  },
+  categoryNeeded: {
+    es: 'Elige al menos una categoría.',
+    en: 'Pick at least one category.',
+  },
+  variantTitleNeeded: {
+    es: 'Con dos o más variantes, cada una necesita un nombre.',
+    en: 'With two or more variants, each one needs a name.',
+  },
+  variantIdRepeated: {
+    es: 'Producto {handle}: las variantes "{first}" y "{second}" quedan con el mismo ID "{id}". Cambia el nombre de una o escribe otro ID.',
+    en: 'Product {handle}: variants "{first}" and "{second}" end up with the same id "{id}". Rename one or enter another id.',
+  },
+  variantIdShared: {
+    es: 'Los productos {first} y {second} tienen una variante con el mismo ID "{id}". Cambia el nombre de una variante o escribe otro ID.',
+    en: 'Products {first} and {second} have a variant with the same id "{id}". Rename a variant or enter another id.',
   },
   skuRepeated: {
     es: 'El SKU "{sku}" lo usan {first} y {second}.',

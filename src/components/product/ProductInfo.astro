@@ -36,6 +36,9 @@ const order = orderProductOf(product);
 const selected = defaultVariant(order.variants);
 if (!selected) throw new Error(`Product ${product.handle} has no variant to order`);
 
+// The CMS finds a variant by its stored id, so with a made-up one its mark names the whole list.
+const priceMark = `products/${product.handle}#variants${product.variants.some((v) => v.idFilled) ? '' : `[id=${selected.id}].price.amount`}`;
+
 const legend = product.variantKind === 'option' ? copy.optionLegend : copy.flavorLegend;
 const hasChoice = order.variants.length > 1;
 const listed = product.isCombo ? (product.includes ?? []) : (product.benefits ?? []);
@@ -84,7 +87,7 @@ const VARIANT_CHIP =
         <s {...cmsMark(`products/${product.handle}#compareAtPrice.amount`)} class="text-price-sm text-ink-muted">{formatMoney(product.compareAtPrice.amount, product.compareAtPrice.currency)}</s>
       )}
       {/* The script moves the mark along with the chosen flavor. */}
-      <span data-product-price {...cmsMark(`products/${product.handle}#variants[id=${selected.id}].price.amount`)} class="font-body text-price-detail font-extrabold leading-10 tracking-[-0.01em] tabular-nums text-ink md:text-price-lg">
+      <span data-product-price {...cmsMark(priceMark)} class="font-body text-price-detail font-extrabold leading-10 tracking-[-0.01em] tabular-nums text-ink md:text-price-lg">
         {formatMoney(selected.price.amount, selected.price.currency)}
       </span>
       {facts && <span class="text-label font-medium text-ink-muted">{facts}</span>}

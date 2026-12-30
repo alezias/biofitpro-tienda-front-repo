@@ -1,6 +1,7 @@
 import type { APIContext } from 'astro';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../../pages/sitemap.xml';
+import { menuTooLongError } from '../site/menu-width';
 
 const { listCollections, listProducts } = vi.hoisted(() => ({
   listCollections: vi.fn(),
@@ -8,22 +9,51 @@ const { listCollections, listProducts } = vi.hoisted(() => ({
 }));
 vi.mock('../commerce', () => ({ commerce: { listCollections, listProducts } }));
 
+const { getSettings, getPage } = vi.hoisted(() => ({
+  getSettings: vi.fn(),
+  getPage: vi.fn(),
+}));
+vi.mock('../settings', () => ({ getSettings }));
+vi.mock('../pages', () => ({ getPage }));
+
 /** The route context with only the site address, which is all the endpoint reads. */
 function contextFor(site: URL | undefined): APIContext {
   return { site } as unknown as APIContext;
 }
 
+/** The menu and the help column the test store has: their addresses are the pages the sitemap lists. */
+const TEST_SETTINGS = {
+  header: {
+    kind: 'header',
+    nav: [
+      { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda/' },
+      { label: 'Contacto', href: '/contacto/' },
+    ],
+  },
+  footer: {
+    kind: 'footer',
+    help: [{ label: 'Preguntas frecuentes', href: '/#preguntas' }],
+  },
+};
+
 beforeEach(() => {
   listCollections.mockReset();
   listProducts.mockReset();
+  getSettings.mockReset();
+  getSettings.mockImplementation(async (kind: string) =>
+    kind === 'header' ? TEST_SETTINGS.header : TEST_SETTINGS.footer,
+  );
+  getPage.mockReset();
+  getPage.mockResolvedValue({ sections: [] });
 });
 
 describe('sitemap.xml endpoint', () => {
   it('answers 200 with XML that lists each page of the catalog once, from the site address', async () => {
     listCollections.mockResolvedValue([{ handle: 'fibras' }]);
     listProducts.mockResolvedValue([
-      { handle: 'fibra-6-en-1', isCombo: true },
-      { handle: 'biotina' },
+      { handle: 'fibra-6-en-1', isCombo: true, collectionHandles: ['fibras'] },
+      { handle: 'biotina', collectionHandles: ['fibras'] },
     ]);
     const res = await GET(contextFor(new URL('https://tienda.example')));
     expect(res.status).toBe(200);
@@ -44,6 +74,63 @@ describe('sitemap.xml endpoint', () => {
         '  <url><loc>https://tienda.example/contacto/</loc></url>',
         '</urlset>',
         '',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves a hidden category and one with no product on sale out of the sitemap, and accepts a menu link to the latter', async () => {
+    listCollections.mockResolvedValue([
+      { handle: 'fibras', title: 'Fibras' },
+      { handle: 'oculta', title: 'Oculta', draft: true },
+      { handle: 'vacia', title: 'Vacía' },
+    ]);
+    listProducts.mockResolvedValue([
+      { handle: 'biotina', collectionHandles: ['fibras', 'oculta'] },
+    ]);
+    getSettings.mockImplementation(async (kind: string) =>
+      kind === 'header'
+        ? {
+            ...TEST_SETTINGS.header,
+            nav: [{ label: 'Vacía', href: '/tienda/vacia/' }],
+          }
+        : TEST_SETTINGS.footer,
+    );
+    const res = await GET(contextFor(new URL('https://tienda.example')));
+    expect(await res.text()).toBe(
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url><loc>https://tienda.example/</loc></url>',
+        '  <url><loc>https://tienda.example/tienda/</loc></url>',
+        '  <url><loc>https://tienda.example/tienda/fibras/</loc></url>',
+        '  <url><loc>https://tienda.example/producto/biotina/</loc></url>',
+        '  <url><loc>https://tienda.example/nosotros/</loc></url>',
+        '  <url><loc>https://tienda.example/contacto/</loc></url>',
+        '</urlset>',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('stops the build, naming the hidden category in both languages, when a menu link goes to it', async () => {
+    listCollections.mockResolvedValue([
+      { handle: 'oculta', title: 'Creatinas', draft: true },
+    ]);
+    listProducts.mockResolvedValue([]);
+    getSettings.mockImplementation(async (kind: string) =>
+      kind === 'header'
+        ? {
+            ...TEST_SETTINGS.header,
+            nav: [{ label: 'Ver creatinas', href: '/tienda/oculta/' }],
+          }
+        : TEST_SETTINGS.footer,
+    );
+    await expect(
+      GET(contextFor(new URL('https://tienda.example'))),
+    ).rejects.toThrow(
+      [
+        'El enlace "Ver creatinas" (menú principal, ajustes del encabezado) lleva a la categoría oculta "Creatinas". Muéstrala o cambia el enlace.',
+        'The link "Ver creatinas" (main menu, header settings) goes to the hidden category "Creatinas". Show it or change the link.',
       ].join('\n'),
     );
   });
@@ -74,6 +161,75 @@ describe('sitemap.xml endpoint', () => {
     );
     expect(listCollections).not.toHaveBeenCalled();
     expect(listProducts).not.toHaveBeenCalled();
+  });
+
+  it('stops the build, naming the item and its address, when a menu link names no page', async () => {
+    listCollections.mockResolvedValue([{ handle: 'fibras' }]);
+    listProducts.mockResolvedValue([]);
+    getSettings.mockImplementation(async (kind: string) =>
+      kind === 'header'
+        ? {
+            ...TEST_SETTINGS.header,
+            nav: [{ label: 'Proteínas', href: '/no-existe/' }],
+          }
+        : TEST_SETTINGS.footer,
+    );
+    await expect(
+      GET(contextFor(new URL('https://tienda.example'))),
+    ).rejects.toThrow(
+      [
+        'El enlace "Proteínas" (menú principal, ajustes del encabezado) lleva a "/no-existe/", que no es una página del sitio. Corrige la dirección o quita el enlace.',
+        'The link "Proteínas" (main menu, header settings) goes to "/no-existe/", which is not a page of the site. Fix the address or remove the link.',
+      ].join('\n'),
+    );
+  });
+
+  it.each([
+    ['eight names of sixty-one letters', [8, 8, 8, 8, 8, 8, 8, 5], 200],
+    ['eight names of sixty-two letters', [8, 8, 8, 8, 8, 8, 7, 7], 'stop'],
+  ])(
+    'publishes a menu of %s with the links it has, and stops it when the names are too long',
+    async (_, counts, outcome) => {
+      getSettings.mockImplementation(async (kind: string) =>
+        kind === 'header'
+          ? {
+              ...TEST_SETTINGS.header,
+              nav: counts.map((n) => ({
+                label: 'o'.repeat(n),
+                href: '/nosotros/',
+              })),
+            }
+          : TEST_SETTINGS.footer,
+      );
+      listCollections.mockResolvedValue([]);
+      listProducts.mockResolvedValue([]);
+      const attempt = GET(contextFor(new URL('https://tienda.example')));
+      if (outcome === 200) {
+        expect((await attempt).status).toBe(200);
+      } else {
+        await expect(attempt).rejects.toThrow(menuTooLongError());
+      }
+    },
+  );
+
+  it('accepts a menu link to the combos page when the catalog has a combo, and drops it when it has none', async () => {
+    getSettings.mockImplementation(async (kind: string) =>
+      kind === 'header'
+        ? {
+            ...TEST_SETTINGS.header,
+            nav: [{ label: 'Combos', href: '/tienda/combos/' }],
+          }
+        : TEST_SETTINGS.footer,
+    );
+    listCollections.mockResolvedValue([]);
+    listProducts.mockResolvedValue([{ handle: 'fibra', isCombo: true }]);
+    const withCombo = await GET(contextFor(new URL('https://tienda.example')));
+    expect(withCombo.status).toBe(200);
+    listProducts.mockResolvedValue([{ handle: 'biotina', isCombo: false }]);
+    const withoutCombo = await GET(
+      contextFor(new URL('https://tienda.example')),
+    );
+    expect(withoutCombo.status).toBe(200);
   });
 
   it('fails instead of writing a partial sitemap when the catalog cannot be read', async () => {

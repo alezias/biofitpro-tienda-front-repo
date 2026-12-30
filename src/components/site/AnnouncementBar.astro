@@ -9,17 +9,21 @@ import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 import { parseEmphasis } from '../../lib/text';
 
 const announcement = await getSettings('announcement');
+// A file saved before the switch has no key, which means on.
+const shown = announcement.show !== false;
 const values = await getStoreValues();
 const parts = parseEmphasis(fillStore(announcement.text, values));
 // `||`, not `??`: a form may save the empty phone text as an empty string.
 const phoneParts = parseEmphasis(fillStore(announcement.phoneText || announcement.text, values));
 ---
 
-<p class="bg-surface-inverse px-4 py-1.5 text-center text-caption font-semibold leading-4 tracking-[0.02em] text-on-inverse md:py-2 md:text-note md:leading-5">
-  <span class="md:hidden">
-    {phoneParts.map((part) => (part.emphasis ? <strong class="text-highlight">{part.text}</strong> : part.text))}
-  </span>
-  <span class="hidden md:inline">
-    {parts.map((part) => (part.emphasis ? <strong class="text-highlight">{part.text}</strong> : part.text))}
-  </span>
-</p>
+{shown && (
+  <p class="bg-surface-inverse px-4 py-1.5 text-center text-caption font-semibold leading-4 tracking-[0.02em] text-on-inverse md:py-2 md:text-note md:leading-5">
+    <span class="md:hidden">
+      {phoneParts.map((part) => (part.emphasis ? <strong class="text-highlight">{part.text}</strong> : part.text))}
+    </span>
+    <span class="hidden md:inline">
+      {parts.map((part) => (part.emphasis ? <strong class="text-highlight">{part.text}</strong> : part.text))}
+    </span>
+  </p>
+)}

@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('../../lib/commerce', () => ({
-  commerce: { listCollections: async () => [] },
+  commerce: { listCollections: async () => [], listProducts: async () => [] },
 }));
 
 // The home page's questions: the footer opens the payment and shipping ones by their anchors.
@@ -59,12 +59,12 @@ vi.mock('../../lib/settings', () => ({
           shopTitle: 'Tienda',
           shopAllLabel: 'Ver todo',
           helpTitle: 'Ayuda',
-          help: {
-            faq: 'Preguntas',
-            payment: 'Pagos',
-            shipping: 'Envíos',
-            about: 'Nosotros',
-          },
+          help: [
+            { label: 'Preguntas', href: '/#preguntas' },
+            { label: 'Pagos', href: '/#faq-pagos' },
+            { label: 'Envíos', href: '/#faq-envios' },
+            { label: 'Nosotros', href: '/nosotros/' },
+          ],
           contactTitle: 'Contacto',
           whatsappLabel: 'WhatsApp',
           instagramLabel: 'Instagram',

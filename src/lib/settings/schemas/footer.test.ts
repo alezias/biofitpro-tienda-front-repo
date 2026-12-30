@@ -10,12 +10,12 @@ const makeFooter = (): Settings<'footer'> => ({
   shopTitle: 'Tienda',
   shopAllLabel: 'Ver toda la tienda',
   helpTitle: 'Ayuda',
-  help: {
-    faq: 'Preguntas frecuentes',
-    payment: 'Medios de pago',
-    shipping: 'Envíos',
-    about: 'Nosotros',
-  },
+  help: [
+    { label: 'Preguntas frecuentes', href: '/#preguntas' },
+    { label: 'Medios de pago', href: '/#faq-pagos' },
+    { label: 'Envíos', href: '/#faq-envios' },
+    { label: 'Nosotros', href: '/nosotros/' },
+  ],
   contactTitle: 'Contacto',
   whatsappLabel: 'WhatsApp',
   instagramLabel: 'Instagram',
@@ -28,14 +28,20 @@ describe('footerSchema', () => {
     expect(footerSchema().parse(makeFooter())).toEqual(makeFooter());
   });
 
-  it('refuses a file that lacks any one of its keys', () => {
+  it('refuses a file that lacks any one of its keys but help', () => {
     const data = makeFooter();
     const accepted = Object.keys(data).filter((key) => {
       const file: Record<string, unknown> = { ...data };
       delete file[key];
       return footerSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual([]);
+    expect(accepted).toEqual(['help']);
+  });
+
+  it('reads a file with no help key as an empty list, so the column is not drawn', () => {
+    const file: Record<string, unknown> = { ...makeFooter() };
+    delete file.help;
+    expect(footerSchema().parse(file).help).toEqual([]);
   });
 
   it('refuses an empty shop-all label', () => {
@@ -44,21 +50,25 @@ describe('footerSchema', () => {
     ).toBe(false);
   });
 
-  it.each(['faq', 'payment', 'shipping', 'about'])(
-    'refuses an empty help link %s, and a missing one',
-    (key) => {
-      const footer = makeFooter();
+  it('accepts an empty help list, so the column is not drawn', () => {
+    expect(
+      footerSchema().safeParse({ ...makeFooter(), help: [] }).success,
+    ).toBe(true);
+  });
+
+  it('refuses a help link with an empty label or address, and one with no address', () => {
+    const footer = makeFooter();
+    for (const link of [
+      { label: '', href: '/nosotros/' },
+      { label: 'Nosotros', href: '' },
+      { label: 'Nosotros' },
+      { label: 'Nosotros', href: 'nosotros/' },
+    ]) {
       expect(
-        footerSchema().safeParse({
-          ...footer,
-          help: { ...footer.help, [key]: '' },
-        }).success,
+        footerSchema().safeParse({ ...footer, help: [link] }).success,
       ).toBe(false);
-      const help: Record<string, unknown> = { ...footer.help };
-      delete help[key];
-      expect(footerSchema().safeParse({ ...footer, help }).success).toBe(false);
-    },
-  );
+    }
+  });
 
   it('describes every field', () => {
     expect(undescribedFields(footerSchema())).toEqual([]);
