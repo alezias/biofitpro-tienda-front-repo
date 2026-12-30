@@ -1,7 +1,7 @@
 /**
  * The `about` page (Nosotros): src/content/pages/about.yaml, a list of sections shown in list order. It takes
  * its own types (story, values, brands, closing) and the shared ones (./sections.ts). The story holds the
- * page's main title, so it is in the list exactly once and cannot be hidden.
+ * page's main title, so it is in the list exactly once and is always shown.
  */
 import { z } from 'astro/zod';
 import type { IconName } from '../../../components/icons/icon-paths';
@@ -44,8 +44,9 @@ export const aboutSchema = (
     otherPageHelp(routes.about()),
   );
 
-  const story = t(
-    mainSection(STORY).extend({
+  const story = mainSection(
+    STORY,
+    {
       eyebrow: text({
         es: ['Antetítulo', 'Línea pequeña sobre el título.'],
         en: 'Small line above the heading.',
@@ -101,13 +102,13 @@ export const aboutSchema = (
           en: 'Photo beside the text. Leave the whole field out to hide the photo slot.',
         },
       ),
-    }),
+    },
     {
       es: [
         'Historia',
-        'La historia de la tienda, con el título principal de la página. Va una sola vez y no se puede ocultar.',
+        'La historia de la tienda, con el título principal de la página. Va una sola vez.',
       ],
-      en: 'The story of the shop, with the main title of the page. It goes once and cannot be hidden.',
+      en: 'The story of the shop, with the main title of the page. It goes once.',
     },
   );
 

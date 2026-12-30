@@ -12,7 +12,6 @@ const link = { label: 'Contacto', href: '/contacto/' };
 const sectionsOfAbout = () => ({
   story: {
     type: 'story',
-    hidden: false,
     eyebrow: 'Nosotros',
     headline: 'Nutrición para entrenar mejor',
     paragraphs: ['Primer párrafo', 'Segundo párrafo'],
@@ -141,20 +140,28 @@ describe('aboutSchema', () => {
     ]);
   });
 
-  it.each([
-    [
-      'es',
-      'La sección "Historia" no se puede ocultar: tiene el título principal de la página. Puedes moverla.',
-    ],
-    [
-      'en',
-      'The "Story" section cannot be hidden: it holds the main title of the page. You can move it.',
-    ],
-  ] as const)('refuses a hidden story (%s)', (language, text) => {
-    const story = { ...sectionsOfAbout().story, hidden: true };
-    expect(issues(withSections(story), language)).toEqual([
-      ['sections.0.hidden', text],
-    ]);
+  // A file written before the switch went, or by hand, can still carry it.
+  it.each([true, false])(
+    'drops "hidden: %s" from the story, which is then shown',
+    (hidden) => {
+      const story = { ...sectionsOfAbout().story, hidden };
+      const { hidden: _gone, ...kept } = story;
+      expect(aboutSchema(image).parse(withSections(story))).toEqual(
+        withSections(kept),
+      );
+    },
+  );
+
+  it('offers no switch to hide the story, and says that it can move', () => {
+    const schema = aboutSchema(image, 'en');
+    const [story] = schema.shape.sections.element.options;
+    expect(Object.keys(story.shape)).not.toContain('hidden');
+    expect(story.description).toBe(
+      'The story of the shop, with the main title of the page. It goes once. It can move in the list, but it is always shown.',
+    );
+    expect(
+      aboutSchema(image).shape.sections.element.options[0].description,
+    ).toContain('Puedes moverla en la lista, pero siempre se muestra.');
   });
 
   it('lets another section be hidden', () => {

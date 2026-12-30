@@ -157,7 +157,8 @@ export async function shownSections(
 ): Promise<ShownSection[]> {
   const shown = await Promise.all(
     sections
-      .filter((section) => !section.hidden)
+      // The section with the page's main title has no `hidden` field.
+      .filter((section) => !('hidden' in section && section.hidden))
       .map((section) => withCatalog(section, catalog, store)),
   );
   return shown.filter(hasContent);

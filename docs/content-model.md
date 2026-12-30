@@ -392,16 +392,16 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 
 A list of sections in `sections`, shown in list order, as on the home page: move, hide, add or remove items the same way. It takes the types `story`, `values`, `brands` and `closing`, and every type of `home.yaml` except `hero`, with the same fields (see the table above). A section borrowed from the home page holds its own words: editing the questions here does not change the home page's.
 
-The `story` holds the page's main title, so the list has it exactly once and it cannot be hidden; it can move. A list without it, with two, or with a hidden one is refused, with a message in Spanish and English. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Menu and footer links to `/#name` mean the home page's sections only, never these. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
+The `story` holds the page's main title, so the list has it exactly once, and it is always shown; it can move. A list without it or with two is refused, with a message in Spanish and English. It has no `hidden` field, so the CMS offers no switch for it. A file that still carries `hidden` on the `story` builds without an error: the key is ignored and the story shows. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Menu and footer links to `/#name` mean the home page's sections only, never these. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
 | `sections` | list of sections | The sections of the page, in page order. Each holds its own words: editing the questions, the steps or another section here does not change the home page. | Secciones |
 | `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
-| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The `story` cannot be hidden. | Oculta |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The `story` has no such field. | Oculta |
 | `sections[].anchor` | text (optional) | Name of the section in a link to this page (`/nosotros/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page, questions included. | Ancla |
-| `story` | group | The story of the shop, with the main title of the page. It goes once and cannot be hidden. | Historia |
+| `story` | group | The story of the shop, with the main title of the page. It goes once; it can move in the list and is always shown. | Historia |
 | `story.eyebrow` | text | Small line above the heading. | Antetítulo |
 | `story.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
 | `story.paragraphs` | list of text (1 to 3) | One to three paragraphs under the heading. The first is the larger lead. | Párrafos |

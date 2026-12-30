@@ -88,7 +88,7 @@ function sectionIssues(
   return issues;
 }
 
-/** The section that holds a page's main title: it is in the list exactly once and cannot be hidden. */
+/** The section that holds a page's main title: it is in the list exactly once and is always shown. */
 export interface MainSection<T extends string = string> {
   type: T;
   /** The name the editor knows the section by. */
@@ -748,27 +748,21 @@ export function sectionKit(
     },
   );
 
-  /** The section with the page's main title: it can move, but not be hidden. */
-  const mainSection = <T extends string>({ type, name }: MainSection<T>) =>
-    section(type).extend({
-      hidden: t(
-        z
-          .boolean()
-          .default(false)
-          .refine(
-            (hidden) => !hidden,
-            message('mainSectionHidden', language, {
-              section: name[language],
-            }),
-          ),
-        {
-          es: [
-            'Oculta',
-            'Esta sección no se puede ocultar: tiene el título principal de la página. Puedes moverla en la lista.',
-          ],
-          en: 'This section cannot be hidden: it holds the main title of the page. It can move in the list.',
-        },
-      ),
+  /**
+   * The section with the page's main title, with its own fields. It has no `hidden` field, so it is
+   * always shown: a file that still carries one loses it when read. Its help says that it can move.
+   */
+  const mainSection = <T extends string, F extends z.ZodRawShape>(
+    { type }: MainSection<T>,
+    fields: F,
+    { es: [title, description], en }: FieldText,
+  ) =>
+    t(section(type).omit({ hidden: true }).extend(fields), {
+      es: [
+        title,
+        `${description} Puedes moverla en la lista, pero siempre se muestra.`,
+      ],
+      en: `${en} It can move in the list, but it is always shown.`,
     });
 
   return {
