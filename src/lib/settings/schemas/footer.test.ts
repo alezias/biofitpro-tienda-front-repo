@@ -28,14 +28,20 @@ describe('footerSchema', () => {
     expect(footerSchema().parse(makeFooter())).toEqual(makeFooter());
   });
 
-  it('refuses a file that lacks any one of its keys', () => {
+  it('refuses a file that lacks any one of its keys but help', () => {
     const data = makeFooter();
     const accepted = Object.keys(data).filter((key) => {
       const file: Record<string, unknown> = { ...data };
       delete file[key];
       return footerSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual([]);
+    expect(accepted).toEqual(['help']);
+  });
+
+  it('reads a file with no help key as an empty list, so the column is not drawn', () => {
+    const file: Record<string, unknown> = { ...makeFooter() };
+    delete file.help;
+    expect(footerSchema().parse(file).help).toEqual([]);
   });
 
   it('refuses an empty shop-all label', () => {

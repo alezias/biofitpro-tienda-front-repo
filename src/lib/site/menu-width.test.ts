@@ -28,6 +28,12 @@ describe('linkWidthOf', () => {
     expect(linkWidthOf(Array(7).fill(TEN_LETTERS))).toBeUndefined();
   });
 
+  it('moves an all-caps menu off the nav breakpoint, since capitals are wider', () => {
+    expect(
+      linkWidthOf(['INICIO', 'TIENDA', 'COMBOS', 'NOSOTROS', 'CONTACTO']),
+    ).toBe(1024);
+  });
+
   it('counts the letters of a label, so longer labels need a wider bar', () => {
     const short = linkWidthOf(['Tienda', 'Combos', 'Inicio', 'Ofertas']);
     const long = linkWidthOf([
@@ -41,17 +47,17 @@ describe('linkWidthOf', () => {
   });
 });
 
-/** Labels of the given letter counts; each is made of "o", which the width check counts as one letter each. */
+/** Labels of the given letter counts; each is made of "o", a lowercase letter the width check counts as one letter. */
 const lettersOf = (counts: number[]): string[] =>
   counts.map((n) => 'o'.repeat(n));
 
 describe('linkWidthOf at eight links', () => {
-  it('fits eight short names of fifty-five letters on the widest bar', () => {
-    expect(linkWidthOf(lettersOf([7, 7, 7, 7, 7, 7, 7, 6]))).toBe(1200);
+  it('fits eight names of sixty-one letters on the widest bar', () => {
+    expect(linkWidthOf(lettersOf([8, 8, 8, 8, 8, 8, 8, 5]))).toBe(1200);
   });
 
-  it('gives no width for eight names of fifty-six letters', () => {
-    expect(linkWidthOf(lettersOf([7, 7, 7, 7, 7, 7, 7, 7]))).toBeUndefined();
+  it('gives no width for eight names of sixty-two letters', () => {
+    expect(linkWidthOf(lettersOf([8, 8, 8, 8, 8, 8, 7, 7]))).toBeUndefined();
   });
 });
 

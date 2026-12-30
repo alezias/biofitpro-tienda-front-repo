@@ -128,12 +128,11 @@ describe('sitemap.xml endpoint', () => {
   });
 
   it.each([
-    ['eight short names of fifty-five letters', 55, 200],
-    ['eight names of fifty-six letters', 56, 'stop'],
+    ['eight names of sixty-one letters', [8, 8, 8, 8, 8, 8, 8, 5], 200],
+    ['eight names of sixty-two letters', [8, 8, 8, 8, 8, 8, 7, 7], 'stop'],
   ])(
     'publishes a menu of %s with the links it has, and stops it when the names are too long',
-    async (_, letters, outcome) => {
-      const counts = [7, 7, 7, 7, 7, 7, 7, letters - 49];
+    async (_, counts, outcome) => {
       getSettings.mockImplementation(async (kind: string) =>
         kind === 'header'
           ? {

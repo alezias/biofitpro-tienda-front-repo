@@ -37,22 +37,32 @@ const ROOMS: Record<LinkWidth, readonly Room[]> = {
 
 /** Room kept free at the end of the row. */
 const SAFETY = 8;
-/** Width of one link beyond its letters: its padding and the side bearings of its text. */
-const ITEM_WIDTH = 10;
-/** Width of one character of a label, a little above the average of the labels measured. */
+/** Width of one link beyond its text: its padding, measured at 4 px. */
+const ITEM_WIDTH = 4;
+/** Width of one letter that is not a capital, a little above the average of the labels measured. */
 const LETTER_WIDTH = 8;
+/** Width of one capital: they measure 9.6 px on average and up to 10.8 px, so each counts as 11. */
+const CAPITAL_WIDTH = 11;
+const CAPITAL = /\p{Lu}/u;
 
-function fits(count: number, letters: number, { room, gap }: Room): boolean {
-  const needed =
-    count * ITEM_WIDTH + letters * LETTER_WIDTH + Math.max(count - 1, 0) * gap;
+/** Estimated width of a label's text. Capitals count wider, so an all-caps menu moves to a wider bar. */
+function textWidthOf(label: string): number {
+  return [...label].reduce(
+    (sum, char) => sum + (CAPITAL.test(char) ? CAPITAL_WIDTH : LETTER_WIDTH),
+    0,
+  );
+}
+
+function fits(count: number, text: number, { room, gap }: Room): boolean {
+  const needed = count * ITEM_WIDTH + text + Math.max(count - 1, 0) * gap;
   return needed <= room - SAFETY;
 }
 
 /** The narrowest width the labels fit from, or undefined when no width fits them all. */
 export function linkWidthOf(labels: readonly string[]): LinkWidth | undefined {
-  const letters = labels.reduce((sum, label) => sum + [...label].length, 0);
+  const text = labels.reduce((sum, label) => sum + textWidthOf(label), 0);
   return LINK_WIDTHS.find((width) =>
-    ROOMS[width].every((room) => fits(labels.length, letters, room)),
+    ROOMS[width].every((room) => fits(labels.length, text, room)),
   );
 }
 

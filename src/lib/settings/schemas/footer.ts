@@ -34,7 +34,7 @@ export const footerSchema = (language: Language = DEFAULT_LANGUAGE) => {
       es: ['Título: ayuda', 'Título de la columna de ayuda.'],
       en: 'Heading of the help column.',
     }),
-    help: t(z.array(menuLink), {
+    help: t(z.array(menuLink).default([]), {
       es: [
         'Enlaces de ayuda',
         'Enlaces de la columna de ayuda, en el orden en que se muestran. Un enlace a una pregunta de la página de inicio (/#nombre) va a esa pregunta si se muestra; si no, va a las preguntas. Sin enlaces, la columna no aparece.',
