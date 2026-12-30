@@ -569,6 +569,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 | --- | --- | --- | --- |
 | `text` | text | Text of the bar. `*word*` is drawn in the accent color. Placeholder: `{threshold}`, the free-shipping threshold. | Anuncio |
 | `phoneText` | text (optional) | Shorter line shown on phones only, where the bar must fit one line. `*word*` is drawn in the accent color. Placeholder: `{threshold}`. Empty or missing: phones show `text`. | Anuncio en el teléfono |
+| `show` | yes/no | Shows the bar above the header. On by default: a missing value also shows it. Off: no bar is drawn and the page starts at the header. | Mostrar barra |
 
 ### Links in the menus
 

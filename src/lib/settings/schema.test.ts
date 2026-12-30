@@ -67,6 +67,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     kind: 'announcement',
     text: 'Envío *GRATIS* en compras desde {threshold} · Entrega el mismo día en Quito',
     phoneText: 'Envío *GRATIS* desde {threshold} · Mismo día en Quito',
+    show: true,
   }),
   header: () => ({
     kind: 'header',
@@ -239,7 +240,7 @@ describe('settingsSchema, one branch per group', () => {
       ],
       footer: ['help'],
       whatsapp: ['phone'],
-      announcement: ['phoneText'],
+      announcement: ['phoneText', 'show'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
       'product-card': ['brandFallback'],
       cart: [
