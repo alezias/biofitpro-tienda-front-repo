@@ -14,6 +14,7 @@ import {
   unknownLinksError,
   unknownPageLinks,
 } from '../lib/site/links';
+import { linkWidthOf, menuTooLongError } from '../lib/site/menu-width';
 
 export const GET: APIRoute = async ({ site }) => {
   if (!site)
@@ -28,21 +29,27 @@ export const GET: APIRoute = async ({ site }) => {
   const paths = sitemapPaths(collections, products);
   // The links of the menu and of the help column must name a page the build writes. This runs once per
   // build, here, and not in the header or the footer: a half-typed address would blank every page of the
-  // CMS preview. The search page is written too, though the sitemap leaves it out.
+  // CMS preview. The search page is written too, though the sitemap leaves it out. The menu must also fit
+  // one of the widths the header draws its links from; a menu that fits none stops the publish here too.
   const context = {
     withCombos: hasCombos(products),
     anchors: homeAnchorsOf(home),
   };
   const pages = [...paths, routes.search()];
+  const menu = navLinks(header, context);
   const unknown: UnknownLink[] = [
-    ...unknownPageLinks(navLinks(header, context), pages).map(
+    ...unknownPageLinks(menu, pages).map(
       (link): UnknownLink => ({ list: 'menu', link }),
     ),
     ...unknownPageLinks(footerHelpLinks(footer, context), pages).map(
       (link): UnknownLink => ({ list: 'help', link }),
     ),
   ];
-  if (unknown.length > 0) throw new Error(unknownLinksError(unknown));
+  const problems: string[] = [];
+  if (unknown.length > 0) problems.push(unknownLinksError(unknown));
+  if (linkWidthOf(menu.map((link) => link.label)) === undefined)
+    problems.push(menuTooLongError());
+  if (problems.length > 0) throw new Error(problems.join('\n'));
   return new Response(sitemapXml(site, paths), {
     headers: { 'Content-Type': 'application/xml; charset=utf-8' },
   });

@@ -24,6 +24,7 @@ describe('messages', () => {
       'menuEmpty',
       'menuFull',
       'menuList',
+      'menuTooLong',
       'orWord',
       'orderPrefixFormat',
       'phoneFormat',

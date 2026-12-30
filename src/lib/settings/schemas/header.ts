@@ -6,10 +6,9 @@ import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
 
 /**
- * The most links the main menu holds: the five of today's menu, whose labels are six to eight letters. On the
- * desktop bar from the nav breakpoint (821 px) up, five of those fit. Labels of about eight letters fit four at
- * most, and of about ten letters three: a link past that pushes the cart button past the content edge. The
- * limit is a count, so it cannot see the label length: see docs/content-model.md, "header.yaml".
+ * The most links the main menu holds: the five of today's menu. The count is a bound only: whether the links
+ * fit the desktop bar depends on their letters, and is checked at publish (linkWidthOf in site/menu-width.ts).
+ * See docs/content-model.md, "Links in the menus".
  */
 export const MAX_MENU_LINKS = 5;
 

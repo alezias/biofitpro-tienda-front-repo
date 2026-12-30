@@ -88,6 +88,10 @@ export const messages = {
     es: 'El menú admite como máximo {max} enlaces: quita uno para agregar otro.',
     en: 'The menu holds at most {max} links: remove one to add another.',
   },
+  menuTooLong: {
+    es: 'El menú principal es demasiado largo para la cabecera: acorta un texto o quita un elemento.',
+    en: 'The main menu is too long for the header: shorten a text or remove an item.',
+  },
   menuList: {
     es: 'menú principal, ajustes del encabezado',
     en: 'main menu, header settings',

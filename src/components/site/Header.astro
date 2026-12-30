@@ -18,6 +18,7 @@ import { homeAnchorsOf } from '../../lib/pages/home-anchors';
 import { isExternalLink } from '../../lib/site/address';
 import { navLinks } from '../../lib/site/links';
 import { DARK_LOGO } from '../../lib/site/logo';
+import { type LinkWidth, linkWidthOf, WIDEST_LINK_WIDTH } from '../../lib/site/menu-width';
 import Button from '../ui/Button.astro';
 import Icon from '../icons/Icon.astro';
 import SearchPanel from './SearchPanel.astro';
@@ -38,6 +39,18 @@ const currentHref = currentNavHref(
   path,
   links.map((link) => link.href),
 );
+// The width the main links show from: the narrowest the menu fits (see menu-width.ts). A menu that fits
+// none draws from the widest, so the preview is never blank; the publish stops on it.
+const linkWidth: LinkWidth =
+  linkWidthOf(links.map((link) => link.label)) ?? WIDEST_LINK_WIDTH;
+// The main links and the menu button switch at that width. Each class is written in full, so Tailwind
+// builds it; the 821 px entries are the nav: variant the rest of the header uses.
+const SWITCH: Record<LinkWidth, { links: string; button: string }> = {
+  821: { links: 'nav:flex', button: 'nav:hidden' },
+  1024: { links: 'min-[1024px]:flex', button: 'min-[1024px]:hidden' },
+  1200: { links: 'min-[1200px]:flex', button: 'min-[1200px]:hidden' },
+};
+const shown = SWITCH[linkWidth];
 // From 821 to 900 px the row, with the search button in it, is wider than the container at the
 // usual gaps. The narrower row and link gaps there, and below 1024 px the middle row gap, keep the
 // cart button inside the content edge.
@@ -60,7 +73,7 @@ const currentHref = currentNavHref(
       )}
     </a>
 
-    <nav aria-label={header.aria.nav} class="hidden items-center gap-3 text-body font-semibold nav:flex min-[901px]:gap-7">
+    <nav aria-label={header.aria.nav} class={`hidden items-center gap-3 text-body font-semibold ${shown.links} min-[901px]:gap-7`}>
       {links.map((link) => {
         const current = link.href === currentHref;
         const external = isExternalLink(link.href);
@@ -119,7 +132,7 @@ const currentHref = currentNavHref(
         aria-label={header.aria.menu}
         aria-controls="nav-drawer"
         aria-expanded="false"
-        class="inline-flex size-11 items-center justify-center rounded-icon-button text-ink transition hover:bg-primary-soft nav:hidden"
+        class={`inline-flex size-11 items-center justify-center rounded-icon-button text-ink transition hover:bg-primary-soft ${shown.button}`}
       >
         <Icon name="menu" size={20} />
       </button>
