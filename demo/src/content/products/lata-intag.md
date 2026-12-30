@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "accesorios"
-order: 7
+order: 70
 size: "500 g"
 benefits:
   - "Hecho para el uso de todos los días, en casa o en la oficina."

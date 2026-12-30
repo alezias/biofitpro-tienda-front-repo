@@ -14,7 +14,7 @@ import {
   cartCopy,
   categories,
   fill,
-  headerCopy,
+  menuLabel,
   productPageCopy,
   productWithFlavours,
   storeValues,
@@ -200,7 +200,7 @@ test('the lines survive a page change and a reload, and "Vaciar" empties them', 
   // Another page: the count and the line are still there.
   await page
     .getByRole('banner')
-    .getByRole('link', { name: headerCopy().nav.contact })
+    .getByRole('link', { name: menuLabel('/contacto/') })
     .click();
   await expect(page).toHaveURL(/\/contacto\/$/);
   await expect(cartButton(page)).toHaveText('1');

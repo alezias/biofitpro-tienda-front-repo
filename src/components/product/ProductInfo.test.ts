@@ -80,10 +80,11 @@ function makeProduct(): Product {
 /** Renders the component to HTML and parses it into a DOM, so the test queries elements, not strings. */
 async function renderInfo(
   mobileBar?: 'labeled' | 'compact',
+  product: Product = makeProduct(),
 ): Promise<Window['document']> {
   const container = await AstroContainer.create();
   const html = await container.renderToString(ProductInfo, {
-    props: { product: makeProduct(), copy: { ...COPY, mobileBar } },
+    props: { product, copy: { ...COPY, mobileBar } },
   });
   const doc = new Window().document;
   doc.body.innerHTML = html;
@@ -241,6 +242,16 @@ describe('ProductInfo marks in the CMS preview', () => {
         .querySelector('[data-bar-short] [data-cms]')
         ?.getAttribute('data-cms'),
     ).toBe('pages/product#orderNow');
+  });
+
+  it('names the list of variants when the price is of one with no stored id', async () => {
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    const product = makeProduct();
+    const variants = product.variants.map((v) => ({ ...v, idFilled: true }));
+    const doc = await renderInfo('compact', { ...product, variants });
+    expect(
+      doc.querySelector('[data-product-price]')?.getAttribute('data-cms'),
+    ).toBe(`products/${product.handle}#variants`);
   });
 
   it('names the add button and the WhatsApp button of the labeled bar', async () => {

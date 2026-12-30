@@ -4,9 +4,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { cartDrawer, expectCartOpen } from './support/cart';
 import {
-  headerCopy,
   homeHeroButton,
   homeSectionLink,
+  menuLabel,
   ownWhatsAppPhone,
   productPageCopy,
   products,
@@ -200,7 +200,7 @@ test('an FAQ question, an arrow link and a text link each answer a press in thei
   // A text link of the header does not shrink: it dims.
   const shop = page
     .getByRole('banner')
-    .getByRole('link', { name: headerCopy().nav.shop, exact: true });
+    .getByRole('link', { name: menuLabel('/tienda/'), exact: true });
   await whilePressed(page, shop, async () => {
     await expect(shop).toHaveCSS('opacity', '0.6');
     await expect(shop).toHaveCSS('scale', 'none');

@@ -21,6 +21,7 @@ import {
   type Language,
   labeler,
 } from '../content-text';
+import { given } from './codes';
 import { ICON_NAMES } from './icons';
 import {
   CATEGORY_CODE,
@@ -104,42 +105,44 @@ export function catalogSchemas({
     .trim()
     .min(1, { ...requiredError(language), abort: true });
   const patterns = skuSettings && skuPatterns(skuSettings);
+  // A local product may leave its codes empty: the site fills them in (./codes.ts). A remote catalog sends its own.
+  const local = priceSource === 'variants';
   const formatMessage =
     skuSettings &&
     message('skuFormat', language, {
       prefix: skuSettings.prefix,
       number: skuNumberExample(skuSettings),
     });
-  const productSku = patterns
-    ? anySku.regex(patterns.product, formatMessage)
-    : anySku;
-  const variantSku = patterns
-    ? anySku.regex(patterns.variant, formatMessage)
-    : anySku;
+  /** A SKU field: in a remote catalog it is required; in a local one it may also be left empty. */
+  const skuField = (pattern: RegExp | undefined) => {
+    if (!local) {
+      return pattern ? anySku.regex(pattern, formatMessage) : anySku;
+    }
+    const sku = z.string().trim();
+    // One plain string with one pattern, so the CMS keeps an ordinary text field.
+    return (
+      pattern
+        ? sku.regex(new RegExp(`^$|${pattern.source}`), formatMessage)
+        : sku
+    ).optional();
+  };
+  const productSku = skuField(patterns?.product);
+  const variantSku = skuField(patterns?.variant);
+  const requiredText = z.string(requiredError(language));
+  /** A text the site requires of a remote catalog and fills in for a local one. */
+  const codeText = () => (local ? z.string().optional() : requiredText);
 
   const variant = z.object({
-    id: t(z.string(requiredError(language)), {
-      es: [
-        'ID de la variante',
-        'Identificador único de la variante; el carrito lo usa. No lo cambies si ya hay pedidos.',
-      ],
-      en: 'Unique id of the variant; the cart uses it. Never change it once orders exist.',
-    }),
-    sku: t(variantSku, {
-      es: [
-        'SKU de la variante',
-        'SKU de la variante: el SKU del producto, con un -SUFIJO opcional (p. ej. BFP-PRO-001-CHOC).',
-      ],
-      en: "Variant SKU: the product's SKU, optionally with -SUFFIX (e.g. BFP-PRO-001-CHOC).",
-    }),
     title: t(
-      z.string(requiredError(language)).min(1, requiredError(language)),
+      local
+        ? z.string().optional()
+        : requiredText.min(1, requiredError(language)),
       {
         es: [
           'Nombre de la variante',
-          'Lo que elige el cliente, p. ej. "M" o "Chocolate". "Default" para un producto con una sola variante.',
+          'Lo que elige el cliente, p. ej. "M" o "Chocolate". Con una sola variante puede quedar vacío; con dos o más, cada una necesita el suyo.',
         ],
-        en: 'What the customer picks, e.g. "M" or "Chocolate". "Default" for a single-variant product.',
+        en: 'What the customer picks, e.g. "M" or "Chocolate". It can stay empty for a single variant; with two or more, each needs its own.',
       },
     ),
     price: money({
@@ -153,17 +156,60 @@ export function catalogSchemas({
       ],
       en: 'Whether it can be bought. Off: shown crossed out. Default on.',
     }),
+    sku: t(variantSku, {
+      es: [
+        'SKU de la variante',
+        'Puede quedar vacío. Si lo escribes: el SKU del producto, con un -SUFIJO opcional (p. ej. BFP-PRO-001-CHOC).',
+      ],
+      en: "It can stay empty. If entered: the product's SKU, optionally with -SUFFIX (e.g. BFP-PRO-001-CHOC).",
+    }),
+    id: t(codeText(), {
+      es: [
+        'ID de la variante',
+        'Identifica la variante en el carrito. Puede quedar vacío: el sitio lo arma con el nombre del archivo y el de la variante, y entonces cambiar ese nombre cambia el ID. Agregar una segunda variante también cambia el ID vacío de la primera: un carrito guardado con ella dirá que ya no está disponible. No cambies un ID escrito si ya hay pedidos.',
+      ],
+      en: 'Identifies the variant in the cart. It can stay empty: the site makes it from the file name and the variant name, and renaming the variant then changes it. Adding a second variant also changes the empty id of the first: a saved cart holding it then says it is no longer available. Never change a stored id once orders exist.',
+    }),
   });
+
+  // Every variant needs a name once there is a choice to make.
+  const variantList = local
+    ? z
+        .array(variant)
+        .min(1)
+        .superRefine((list, ctx) => {
+          if (list.length < 2) return;
+          list.forEach((item, index) => {
+            if (given(item.title)) return;
+            ctx.addIssue({
+              code: 'custom',
+              path: [index, 'title'],
+              message: message('variantTitleNeeded', language),
+              input: item.title,
+            });
+          });
+        })
+    : z.array(variant).min(1);
+  // An item a form adds and leaves empty names no category.
+  const categoryList = local
+    ? z
+        .array(categoryRef, {
+          error: ({ input }) =>
+            input === undefined
+              ? message('categoryNeeded', language)
+              : undefined,
+        })
+        .min(1, message('categoryNeeded', language))
+        .refine(
+          (list) =>
+            list.length === 0 ||
+            list.some((ref) => given(typeof ref === 'string' ? ref : ref.id)),
+          message('categoryNeeded', language),
+        )
+    : z.array(categoryRef).default([]);
 
   // The English help of each field is its explanation in docs/content-model.md (the master glossary).
   const productFields = z.object({
-    id: t(z.string().optional(), {
-      es: [
-        'ID interno',
-        'Identificador interno. Opcional: si falta, se usa el nombre del archivo, que también es la dirección (handle) del producto.',
-      ],
-      en: 'Internal id. Optional: defaults to the file name, which is also the URL handle.',
-    }),
     title: t(
       z.string(requiredError(language)).min(1, requiredError(language)),
       {
@@ -171,12 +217,20 @@ export function catalogSchemas({
         en: 'Product name, as shown on the site.',
       },
     ),
-    sku: t(productSku, {
+    images: t(z.array(productImage).default([]), {
+      es: ['Fotos', 'Fotos del producto; la primera es la principal.'],
+      en: 'Product photos; the first is the main one.',
+    }),
+    variants: t(variantList, {
       es: [
-        'SKU',
-        'SKU del producto: <PREFIJO>-<CÓDIGO DE CATEGORÍA>-<NÚMERO>, p. ej. BFP-PRO-001. Único.',
+        'Variantes',
+        'Lo que el cliente puede elegir (talla, sabor…). Al menos una.',
       ],
-      en: 'Product SKU: <PREFIX>-<CATEGORY CODE>-<NUMBER>, e.g. BFP-PRO-001. Unique.',
+      en: 'What the customer chooses from (size, flavor…). At least one.',
+    }),
+    categories: t(categoryList, {
+      es: ['Categorías', 'Categorías en las que se lista el producto.'],
+      en: 'Categories the product is listed in.',
     }),
     description: t(z.string().optional(), {
       es: [
@@ -192,10 +246,6 @@ export function catalogSchemas({
       ],
       en: 'Description as HTML, filled by Shopify. Local products use the Markdown text below the fields.',
     }),
-    images: t(z.array(productImage).default([]), {
-      es: ['Fotos', 'Fotos del producto; la primera es la principal.'],
-      en: 'Product photos; the first is the main one.',
-    }),
     price: money({
       es: [
         'Precio',
@@ -210,13 +260,6 @@ export function catalogSchemas({
       ],
       en: 'Former price. Set and higher than the price: the product shows as on sale.',
     }).optional(),
-    variants: t(z.array(variant).min(1), {
-      es: [
-        'Variantes',
-        'Lo que el cliente puede elegir (talla, sabor…). Al menos una.',
-      ],
-      en: 'What the customer chooses from (size, flavor…). At least one.',
-    }),
     tags: t(z.array(z.string()).default([]), {
       es: [
         'Etiquetas',
@@ -224,16 +267,20 @@ export function catalogSchemas({
       ],
       en: 'Words for search and filters within a category, e.g. "vegan".',
     }),
-    categories: t(z.array(categoryRef).default([]), {
-      es: ['Categorías', 'Categorías en las que se lista el producto.'],
-      en: 'Categories the product is listed in.',
-    }),
     order: t(z.number().optional(), {
       es: [
         'Orden',
-        'Posición en las listas: el menor va primero. Sin número: después de los ordenados, por nombre de archivo.',
+        'Posición en las listas: el menor va primero. Un producto nuevo, sin número, va primero hasta que se le ponga uno. Varios sin número: por nombre de archivo.',
       ],
-      en: 'Position in listings: lower first. Without it, after the ordered products, by file name.',
+      en: 'Position in listings: lower first. A new product, with no number, shows first until it gets one. Several without one: by file name.',
+    }),
+    // A CMS shows a top-level boolean with this name as its "show on the site" switch.
+    draft: t(z.boolean().default(false), {
+      es: [
+        'Oculto',
+        'Un producto oculto no sale en el sitio (ni en listas, ni en el buscador, ni tiene página) y queda guardado para mostrarlo después.',
+      ],
+      en: 'A hidden product is not on the site (in no list or search, and with no page) and stays saved to show later.',
     }),
     brand: t(z.string().optional(), {
       es: [
@@ -299,6 +346,20 @@ export function catalogSchemas({
       ],
       en: 'INTERNAL, never shown on the site. The page of the source (PDF) catalog this product is on.',
     }),
+    sku: t(productSku, {
+      es: [
+        'SKU',
+        'Puede quedar vacío. Si lo escribes: <PREFIJO>-<CÓDIGO DE CATEGORÍA>-<NÚMERO>, p. ej. BFP-PRO-001. Único.',
+      ],
+      en: 'It can stay empty. If entered: <PREFIX>-<CATEGORY CODE>-<NUMBER>, e.g. BFP-PRO-001. Unique.',
+    }),
+    id: t(z.string().optional(), {
+      es: [
+        'ID interno',
+        'Identificador interno. Opcional: si falta, se usa el nombre del archivo, que también es la dirección (handle) del producto.',
+      ],
+      en: 'Internal id. Optional: defaults to the file name, which is also the URL handle.',
+    }),
   });
 
   // A stored price in a local file would drift from the variant prices, so it is refused, not ignored.
@@ -355,6 +416,14 @@ export function catalogSchemas({
     order: t(z.number().optional(), {
       es: ['Orden', 'Posición en las listas: el menor va primero.'],
       en: 'Position in listings: lower first.',
+    }),
+    // A CMS shows a top-level boolean with this name as its "show on the site" switch.
+    draft: t(z.boolean().default(false), {
+      es: [
+        'Oculto',
+        'Una categoría oculta no sale en el sitio: ni en las listas, ni en el pie, ni en el buscador, ni en la portada, ni en el mapa del sitio, y no tiene página (solo la vista previa de la CMS la muestra). Sus productos siguen a la venta en Tienda y en el buscador, y sus páginas quitan la categoría de la ruta. Un menú o un botón que la enlace impide publicar.',
+      ],
+      en: 'A hidden category is not on the site: in no list, footer, search, home tile or sitemap, and with no page (only the CMS preview shows its page). Its products stay on sale in Tienda and in search, and their pages leave the category out of the path. A menu or button link to it stops the publish.',
     }),
     accent: t(
       z

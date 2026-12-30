@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 38
+order: 380
 brand: "Universy Natural"
 size: "60 cápsulas"
 benefits:

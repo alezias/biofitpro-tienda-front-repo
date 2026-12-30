@@ -22,6 +22,7 @@ const makeProduct = () => ({
   imageZoom: true,
   zoomInLabel: 'Ampliar foto',
   zoomOutLabel: 'Reducir foto',
+  photoButtonLabel: 'Foto {n}/{total}',
   assurance: [{ icon: 'truck', text: 'Envío gratis en {threshold}+' }],
   relatedEyebrow: 'También',
   relatedTitle: 'Productos *relacionados*',

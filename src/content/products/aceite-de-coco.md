@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 59
+order: 590
 brand: "Herbalmax"
 size: "275 ml"
 benefits:

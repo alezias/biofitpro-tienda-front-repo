@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "jarabes"
-order: 83
+order: 830
 size: "1 litro"
 benefits:
   - "Apoya el funcionamiento saludable del sistema urinario."

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 35
+order: 350
 brand: "Herbalmax"
 benefits:
   - "Fortalece huesos y dientes"

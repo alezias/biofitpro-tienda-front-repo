@@ -63,20 +63,21 @@ The field-by-field reference, with the Spanish CMS labels, is [docs/content-mode
 - The category code is 2 to 5 capital letters or digits. It is the category's `skuCode`, and the category's products must use it.
 - A variant's SKU may add a suffix (`BFP-PRO-001-CHOC`); a variant without one uses the product's SKU. The imported catalog gives a suffix to every flavor or option.
 - Each SKU is unique in the catalog. The build checks the SKUs.
+- SKUs are optional: the site fills an empty one from the file name, and checks only the ones you write.
 - `npm run sku:next -- PRO` prints the next free SKU for the code `PRO`. Without a code, it lists every code and its next SKU.
 - Changing the prefix invalidates every existing SKU.
 
 ## Add a product
 
-1. Pick the category and run `npm run sku:next -- <CODE>` to get the SKU.
+1. Pick the category. A SKU is optional; for one, run `npm run sku:next -- <CODE>`.
 2. Put the photo in `src/assets/products/<handle>.webp`.
-3. Create `src/content/products/<handle>.md`. Copy an existing file, such as `berberina.md`, and change it. The frontmatter holds `title`, `sku`, `images`, `variants` and `categories`. The Markdown below it is the description.
+3. Create `src/content/products/<handle>.md`. Copy an existing file, such as `berberina.md`, and change it. The frontmatter holds `title`, `images`, `variants` (each with a `price`) and `categories`; only `images` may be left out. The Markdown below it is the description.
 4. Run `npm run build`.
 
 Notes:
 
 - Each variant has its own `price`, with `amount` and `currency: "USD"`. A local product must not have a product-level `price`: the CMS form shows no such field, and the build fails on one in a file.
-- A variant `id` must be unique. Do not change it once there are orders.
+- A variant `id` must be unique and may be left empty (see [docs/content-model.md](docs/content-model.md)). Do not change a written one once there are orders.
 - In the CMS, the same fields are in the `products` collection.
 
 ## Catalog import and the CMS

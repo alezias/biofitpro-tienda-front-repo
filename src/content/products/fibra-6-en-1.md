@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "fibras"
-order: 8
+order: 80
 brand: "Monverd"
 size: "300 g"
 benefits:

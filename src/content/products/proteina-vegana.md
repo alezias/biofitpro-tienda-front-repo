@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "proteinas"
-order: 3
+order: 30
 brand: "Monverd"
 size: "3 lb"
 servings: 45

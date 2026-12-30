@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "volumen-y-curvas"
-order: 23
+order: 230
 brand: "Pfizer"
 size: "40 tabletas"
 benefits:

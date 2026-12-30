@@ -344,6 +344,38 @@ describe('initPhotoZoom: closing', () => {
   });
 });
 
+describe('initPhotoZoom: a frame with several photos', () => {
+  const slide = (src: string, current: string) =>
+    `<div ${current}><div data-zoom-stage><img data-zoom-photo src="${src}" alt=""></div></div>`;
+  const markup = `<div id="root" data-photo-zoom data-zoom="closed">
+    ${slide('/a.jpg', '')}${slide('/b.jpg', 'data-current')}
+    <button type="button" data-zoom-button data-label-in="Ampliar" data-label-out="Reducir"></button>
+  </div>`;
+
+  it('zooms the photo on screen, by the button and by a tap on it', () => {
+    const { root, button } = start(markup);
+    const stages = root.querySelectorAll<HTMLElement>('[data-zoom-stage]');
+    button.click();
+    expect([...stages].map((s) => s.style.transformOrigin)).toEqual([
+      '',
+      '50% 50%',
+    ]);
+    button.click();
+    root.querySelectorAll<HTMLElement>('[data-zoom-photo]')[1]?.click();
+    expect(root.dataset.zoom).toBe('open');
+  });
+
+  it('closes when another photo comes on screen', async () => {
+    const { root, button } = start(markup);
+    button.click();
+    const [first, second] = root.querySelectorAll('#root > div');
+    second?.removeAttribute('data-current');
+    first?.setAttribute('data-current', '');
+    await Promise.resolve();
+    expect(root.dataset.zoom).toBe('closed');
+  });
+});
+
 describe('initPhotoZoom: a frame it cannot wire', () => {
   const button =
     '<button type="button" data-zoom-button data-label-in="Ampliar" data-label-out="Reducir"></button>';

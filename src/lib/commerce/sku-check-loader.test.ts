@@ -145,3 +145,47 @@ describe('withSkuCheck', () => {
     ).toBe(stub);
   });
 });
+
+describe('checkSkus with codes left empty', () => {
+  const stored = (
+    id: string,
+    data: Record<string, unknown>,
+  ): { id: string; data: object } => ({
+    id,
+    data: { categories: ['proteinas'], variants: [{}], ...data },
+  });
+  const check = (entries: object[]) =>
+    checkSkus(
+      context(
+        projectWith({ 'proteinas.yaml': 'skuCode: PRO\n' }),
+        entries as never,
+      ),
+      { settings, format: true, categoriesDir: 'cats', language: 'en' },
+    );
+
+  it('checks nothing the site fills in', async () => {
+    await expect(
+      check([
+        stored('a', {}),
+        stored('b', { variants: [{ title: 'M' }, { title: 'L' }] }),
+      ]),
+    ).resolves.toBeUndefined();
+  });
+
+  it('keeps the category code and uniqueness of a SKU stored on a variant alone', async () => {
+    const variants = [{ title: 'M', sku: 'BFP-CRE-001-M' }];
+    await expect(check([stored('a', { variants })])).rejects.toThrow(
+      'Product a: SKU "BFP-CRE-001-M" has category code CRE',
+    );
+    const same = [{ sku: 'BFP-PRO-001' }];
+    await expect(
+      check([stored('a', { variants: same }), stored('b', { variants: same })]),
+    ).rejects.toThrow('SKU "BFP-PRO-001" is used by');
+  });
+
+  it('stops on two variants with one id, without the SKU tip', async () => {
+    await expect(
+      check([stored('a', { variants: [{ title: 'M' }, { title: 'm' }] })]),
+    ).rejects.toThrow(/^Product a: variants "M" and "m" end up[^\n]*$/);
+  });
+});

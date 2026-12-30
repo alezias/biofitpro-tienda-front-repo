@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "accesorios"
-order: 8
+order: 80
 size: "30 g"
 benefits:
   - "Pensado para preparar buen café en casa, sin complicaciones."

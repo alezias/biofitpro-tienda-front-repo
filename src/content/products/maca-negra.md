@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "potencia-masculina"
-order: 106
+order: 1060
 brand: "Natura Mix"
 benefits:
   - "Aumenta la energía y vitalidad masculina"

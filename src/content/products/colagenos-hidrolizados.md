@@ -31,7 +31,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 74
+order: 740
 brand: "Monverd"
 size: "900 g"
 benefits:

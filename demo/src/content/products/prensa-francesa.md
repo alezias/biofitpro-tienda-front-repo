@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "accesorios"
-order: 15
+order: 150
 size: "600 ml"
 benefits:
   - "Pensado para preparar buen café en casa, sin complicaciones."

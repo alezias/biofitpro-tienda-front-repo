@@ -12,6 +12,24 @@ import { checkTokens, STORE_TOKENS, tokenHelp } from '../content-tokens';
 /** An image field: the image's path (or Astro's image metadata) in the site, a string in tests. */
 type ImageField = z.ZodType<{ src: string } | string>;
 
+/** The text a link shows: the label of every link group, page buttons and the menu lists alike. */
+export const LINK_LABEL_TEXT: FieldText = {
+  es: [
+    'Texto',
+    'Lo que se lee dentro del botón o del enlace. Ej.: "Ver productos".',
+  ],
+  en: 'Text of the link or button.',
+};
+
+/** Where a link goes: the address of every link group, page buttons and the menu lists alike. */
+export const LINK_HREF_TEXT: FieldText = {
+  es: [
+    'Enlace',
+    'Adónde lleva: una ruta del sitio (/nosotros/) o un enlace completo.',
+  ],
+  en: 'Where it goes: a path on the site (/nosotros/) or a full URL.',
+};
+
 /** Builds an image field. The site passes Astro's `image()`, which turns a file under src/assets/ into metadata. */
 export type ImageFactory = () => ImageField;
 
@@ -30,20 +48,8 @@ export function sharedFields(language: Language) {
   const link = (field: FieldText) =>
     t(
       z.object({
-        label: text({
-          es: [
-            'Texto',
-            'Lo que se lee dentro del botón o del enlace. Ej.: "Ver productos".',
-          ],
-          en: 'Text of the link or button.',
-        }),
-        href: text({
-          es: [
-            'Enlace',
-            'Adónde lleva: una ruta del sitio (/nosotros/) o un enlace completo.',
-          ],
-          en: 'Where it goes: a path on the site (/nosotros/) or a full URL.',
-        }),
+        label: text(LINK_LABEL_TEXT),
+        href: text(LINK_HREF_TEXT),
       }),
       field,
     );

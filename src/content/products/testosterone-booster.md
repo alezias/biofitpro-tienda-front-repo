@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "potencia-masculina"
-order: 105
+order: 1050
 brand: "Natural Factors"
 size: "90 cápsulas"
 benefits:

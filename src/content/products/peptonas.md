@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "volumen-y-curvas"
-order: 27
+order: 270
 size: "100 cápsulas"
 benefits:
   - "Ayudan a aumentar el volumen de los glúteos"

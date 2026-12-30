@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 56
+order: 560
 brand: "Green's & Natural"
 size: "50 softgels"
 benefits:

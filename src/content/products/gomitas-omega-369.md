@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "vitaminas-para-ninos"
-order: 89
+order: 890
 brand: "Sottcor"
 size: "130 gomitas"
 benefits:

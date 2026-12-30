@@ -25,7 +25,7 @@ variants:
       currency: "USD"
 categories:
   - "origenes"
-order: 9
+order: 90
 variantKind: "option"
 benefits:
   - "Café de un solo origen, para reconocer el sabor propio de cada lugar."

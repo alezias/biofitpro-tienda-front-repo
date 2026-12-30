@@ -24,6 +24,8 @@ export interface ProductVariant {
   title: string; // e.g. "M / Black"
   price: Money;
   available: boolean;
+  /** Set when the file stores no id and the site made one, so no stored field carries it. */
+  idFilled?: boolean;
 }
 
 export interface Product {
@@ -48,6 +50,7 @@ export interface Product {
   isCombo?: boolean;
   promo?: string; // orange pill, e.g. "3 x $50.00"
   variantKind?: 'flavor' | 'option';
+  draft?: boolean; // hidden from the site; only set when true
 }
 
 export interface Collection {
@@ -59,6 +62,7 @@ export interface Collection {
   accent?: 'default' | 'accent-1' | 'accent-2' | 'accent-3';
   icon?: IconName;
   order?: number;
+  draft?: boolean; // hidden from the site; only set when true
 }
 
 export interface CartLine {
@@ -75,11 +79,21 @@ export interface CartLine {
 
 /** Contract every commerce provider implements. */
 export interface CommerceProvider {
+  /** A hidden product is left out unless `drafts` asks for it. */
   listProducts(opts?: {
     collection?: string;
     limit?: number;
+    drafts?: boolean;
   }): Promise<Product[]>;
-  getProduct(handle: string): Promise<Product | null>;
-  listCollections(): Promise<Collection[]>;
-  getCollection(handle: string): Promise<Collection | null>;
+  getProduct(
+    handle: string,
+    opts?: { drafts?: boolean },
+  ): Promise<Product | null>;
+  /** A hidden category is left out unless `drafts` asks for it. */
+  listCollections(opts?: { drafts?: boolean }): Promise<Collection[]>;
+  /** A hidden category is null unless `drafts` asks for it. */
+  getCollection(
+    handle: string,
+    opts?: { drafts?: boolean },
+  ): Promise<Collection | null>;
 }
