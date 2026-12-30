@@ -71,13 +71,13 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
   }),
   header: () => ({
     kind: 'header',
-    nav: {
-      home: 'Inicio',
-      shop: 'Tienda',
-      combos: 'Combos',
-      about: 'Nosotros',
-      contact: 'Contacto',
-    },
+    nav: [
+      { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda/' },
+      { label: 'Combos', href: '/tienda/combos/' },
+      { label: 'Nosotros', href: '/nosotros/' },
+      { label: 'Contacto', href: '/contacto/' },
+    ],
     whatsappLabel: 'WhatsApp',
     skipLabel: 'Saltar al contenido',
     aria: {
@@ -95,12 +95,12 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     shopTitle: 'Tienda',
     shopAllLabel: 'Ver toda la tienda',
     helpTitle: 'Ayuda',
-    help: {
-      faq: 'Preguntas frecuentes',
-      payment: 'Medios de pago',
-      shipping: 'Envíos',
-      about: 'Nosotros',
-    },
+    help: [
+      { label: 'Preguntas frecuentes', href: '/#preguntas' },
+      { label: 'Medios de pago', href: '/#faq-pagos' },
+      { label: 'Envíos', href: '/#faq-envios' },
+      { label: 'Nosotros', href: '/nosotros/' },
+    ],
     contactTitle: 'Contacto',
     whatsappLabel: 'WhatsApp',
     instagramLabel: 'Instagram',
@@ -238,6 +238,7 @@ describe('settingsSchema, one branch per group', () => {
         'healthDisclaimer',
         'mapEmbedUrl',
       ],
+      footer: ['help'],
       whatsapp: ['phone'],
       announcement: ['phoneText', 'show'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],

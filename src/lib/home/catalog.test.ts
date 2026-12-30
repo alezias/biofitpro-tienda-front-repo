@@ -268,3 +268,31 @@ describe('buildImage', () => {
     expect(buildImage(meta)).toBeUndefined();
   });
 });
+
+describe('a hidden pick', () => {
+  const products = () => [
+    makeProduct({ handle: 'whey-protein' }),
+    makeProduct({ handle: 'omega-3', draft: true }),
+  ];
+
+  /** A reader that gives a hidden product only when asked for, as the provider does. */
+  const providerReader = (items: Product[]) => {
+    return async (handle: string, opts?: { drafts?: boolean }) =>
+      items.find((p) => p.handle === handle && (opts?.drafts || !p.draft)) ??
+      null;
+  };
+
+  it('is skipped in a list, which keeps the order of the others', async () => {
+    const picked = await linkedProducts(providerReader(products()), [
+      'omega-3',
+      'whey-protein',
+    ]);
+    expect(picked.map((p) => p.handle)).toEqual(['whey-protein']);
+  });
+
+  it('gives no hero card', async () => {
+    expect(
+      await heroProduct(providerReader(products()), 'omega-3'),
+    ).toBeUndefined();
+  });
+});

@@ -105,9 +105,10 @@ async function withCatalog(
   }
 }
 
-/** A section with nothing to show is left out: a combos section with no combo, a social one with no account. */
+/** A section with nothing to show is left out: featured or combos with no shown product, social with no account. */
 function hasContent(section: ShownSection): boolean {
   switch (section.type) {
+    case 'featured':
     case 'combos':
       return section.products.length > 0;
     case 'social':

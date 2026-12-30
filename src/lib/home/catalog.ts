@@ -3,7 +3,8 @@
  * products its lists name and the hero's product card. The entries home.yaml names are read one by one,
  * by name, so a CMS can list those documents for the page. The readers are passed in, so the rules
  * can be tested without Astro. A handle that names nothing in the catalog stops the build, and the
- * message names the handle.
+ * message names the handle. A hidden product is skipped: its pick stays in the file for when it is
+ * shown again.
  */
 import type { ImageMetadata } from 'astro';
 import type { z } from 'astro/zod';
@@ -77,25 +78,37 @@ export function comboProducts(products: readonly Product[]): Product[] {
   return products.filter((p) => p.isCombo === true).slice(0, COMBOS_LIMIT);
 }
 
-/** The product whose card sits on the hero photo. Unset (missing or empty) means no card. */
+/** A product by name, read with the hidden ones too, so that a hidden pick is not taken for a wrong handle. */
+function pickedProduct(
+  getProduct: CommerceProvider['getProduct'],
+  link: CatalogLink,
+): Promise<Product> {
+  return readByName(
+    (handle) => getProduct(handle, { drafts: true }),
+    handleOf(link),
+    'product',
+  );
+}
+
+/** The product whose card sits on the hero photo. Unset (missing or empty) or hidden means no card. */
 export async function heroProduct(
   getProduct: CommerceProvider['getProduct'],
   link: CatalogLink | undefined,
 ): Promise<Product | undefined> {
   if (!link) return undefined;
-  return readByName(getProduct, handleOf(link), 'product');
+  const product = await pickedProduct(getProduct, link);
+  return product.draft ? undefined : product;
 }
 
-/** The products a list of links names (hero packshots, Destacados), in the order of the links. Unset means none. */
-export function linkedProducts(
+/** The shown products a list of links names (hero packshots, Destacados), in the order of the links. Unset means none. */
+export async function linkedProducts(
   getProduct: CommerceProvider['getProduct'],
   links: readonly CatalogLink[] | undefined,
 ): Promise<Product[]> {
-  return Promise.all(
-    (links ?? []).map((link) =>
-      readByName(getProduct, handleOf(link), 'product'),
-    ),
+  const picked = await Promise.all(
+    (links ?? []).map((link) => pickedProduct(getProduct, link)),
   );
+  return picked.filter((product) => !product.draft);
 }
 
 function isBuildImage(src: { src: string }): src is ImageMetadata {

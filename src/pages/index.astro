@@ -15,7 +15,7 @@ const products = await commerce.listProducts();
 const collections = await commerce.listCollections();
 assertCatalogLinks(
   home,
-  { categories: collections.map((c) => c.handle), products: products.map((p) => p.handle) },
+  { categories: collections.map((c) => c.handle), products: await commerce.listProducts({ drafts: true }) },
   'src/content/pages/home.yaml',
 );
 const sections = await shownSections(

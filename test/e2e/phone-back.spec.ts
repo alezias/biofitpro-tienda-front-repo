@@ -4,15 +4,16 @@
 // the cache on; every test first checks that Back really restored the page (`pageshow.persisted`), so none of them
 // can pass on a page that was loaded again.
 import type { Page } from '@playwright/test';
+import { type BackWatch, expect, test } from './support/back-cache';
 import { addProduct, cartButton, cartDrawer } from './support/cart';
 import {
   cartCopy,
   headerCopy,
+  menuLabel,
   navDrawerCopy,
   productWithFlavours,
   searchCopy,
 } from './support/content';
-import { type BackWatch, expect, test } from './support/back-cache';
 
 interface RestoreLog {
   /** The `persisted` flag of every `pageshow` the page has seen since the recording started. */
@@ -80,7 +81,7 @@ test.describe('Back to a page the browser kept @mobile', () => {
       await expect(drawer).toBeInViewport();
       await back.quiet();
       await drawer
-        .getByRole('link', { name: headerCopy().nav.contact, exact: true })
+        .getByRole('link', { name: menuLabel('/contacto/'), exact: true })
         .click();
       await expect(page).toHaveURL('/contacto/');
       await goBackToCachedPage(page, back);

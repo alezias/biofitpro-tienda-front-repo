@@ -7,7 +7,10 @@ import {
 
 const makeCatalog = (): CatalogHandles => ({
   categories: ['proteinas', 'creatinas', 'niños'],
-  products: ['whey-protein'],
+  products: [
+    { handle: 'whey-protein', title: 'Whey' },
+    { handle: 'omega-6', title: 'Omega 6', draft: true },
+  ],
 });
 
 describe('missingCatalogLinks', () => {
@@ -92,5 +95,27 @@ describe('assertCatalogLinks', () => {
     expect(
       assertCatalogLinks(['/tienda/proteinas/'], makeCatalog(), 'home.yaml'),
     ).toBeUndefined();
+  });
+});
+
+describe('a link to a hidden product', () => {
+  it('stops the build and names the product in both languages', () => {
+    expect(() =>
+      assertCatalogLinks(
+        ['/producto/omega-6/'],
+        makeCatalog(),
+        'src/content/pages/home.yaml',
+      ),
+    ).toThrow(
+      new Error(
+        'pages/home: el enlace /producto/omega-6/ lleva al producto oculto "Omega 6". Muéstralo o cambia el enlace. / pages/home: the link /producto/omega-6/ goes to the hidden product "Omega 6". Show it or change the link.',
+      ),
+    );
+  });
+
+  it('is not told as hidden when the address is a category', () => {
+    expect(() =>
+      assertCatalogLinks(['/tienda/omega-6/'], makeCatalog(), 'home.yaml'),
+    ).toThrow('home.yaml: no category or product for /tienda/omega-6/.');
   });
 });

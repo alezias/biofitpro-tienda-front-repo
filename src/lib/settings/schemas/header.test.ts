@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { undescribedFields } from '../../pages/shared';
 import type { Settings } from '../schema';
-import { headerSchema } from './header';
+import { headerSchema, MAX_MENU_LINKS } from './header';
+
+const makeLinks = (count: number): Settings<'header'>['nav'] =>
+  Array.from({ length: count }, (_, index) => ({
+    label: `Enlace ${index + 1}`,
+    href: `/nosotros/?n=${index + 1}`,
+  }));
 
 const makeHeader = (): Settings<'header'> => ({
   kind: 'header',
-  nav: {
-    home: 'Inicio',
-    shop: 'Tienda',
-    combos: 'Combos',
-    about: 'Nosotros',
-    contact: 'Contacto',
-  },
+  nav: [
+    { label: 'Inicio', href: '/' },
+    { label: 'Tienda', href: '/tienda/' },
+    { label: 'Combos', href: '/tienda/combos/' },
+    { label: 'Nosotros', href: '/nosotros/' },
+    { label: 'Contacto', href: '/contacto/' },
+  ],
   whatsappLabel: 'WhatsApp',
   skipLabel: 'Saltar al contenido',
   aria: {
@@ -44,21 +50,82 @@ describe('headerSchema', () => {
     ).toBe(false);
   });
 
-  it.each(['home', 'shop', 'combos', 'about', 'contact'])(
-    'refuses an empty label of the %s menu link, and a missing one',
-    (key) => {
-      const header = makeHeader();
-      expect(
-        headerSchema().safeParse({
-          ...header,
-          nav: { ...header.nav, [key]: '' },
-        }).success,
-      ).toBe(false);
-      const nav: Record<string, unknown> = { ...header.nav };
-      delete nav[key];
-      expect(headerSchema().safeParse({ ...header, nav }).success).toBe(false);
-    },
-  );
+  it('accepts a menu of one link up to the most the bar holds', () => {
+    const header = makeHeader();
+    expect(
+      headerSchema().safeParse({ ...header, nav: makeLinks(1) }).success,
+    ).toBe(true);
+    expect(
+      headerSchema().safeParse({
+        ...header,
+        nav: makeLinks(MAX_MENU_LINKS),
+      }).success,
+    ).toBe(true);
+  });
+
+  it('refuses an empty menu, with the message of the language', () => {
+    const result = headerSchema().safeParse({ ...makeHeader(), nav: [] });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe(
+      'El menú necesita al menos un enlace: escribe uno.',
+    );
+  });
+
+  it('refuses a menu longer than the most the bar holds, with its limit in the message', () => {
+    const result = headerSchema().safeParse({
+      ...makeHeader(),
+      nav: makeLinks(MAX_MENU_LINKS + 1),
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe(
+      `El menú admite como máximo ${MAX_MENU_LINKS} enlaces: quita uno para agregar otro.`,
+    );
+  });
+
+  it('refuses a menu link with an empty label, and one with no label', () => {
+    const header = makeHeader();
+    expect(
+      headerSchema().safeParse({
+        ...header,
+        nav: [{ label: '', href: '/nosotros/' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      headerSchema().safeParse({
+        ...header,
+        nav: [{ href: '/nosotros/' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it.each([
+    'nosotros/',
+    '//example.com/',
+    'http://example.com/',
+    'mailto:ventas@example.com',
+    '',
+  ])('refuses the address %j of a menu link', (href) => {
+    const header = makeHeader();
+    expect(
+      headerSchema().safeParse({
+        ...header,
+        nav: [{ label: 'Enlace', href }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts a path of the site and a full https address in a menu link', () => {
+    const header = makeHeader();
+    expect(
+      headerSchema().safeParse({
+        ...header,
+        nav: [
+          { label: 'Proteínas', href: '/tienda/proteinas/' },
+          { label: 'Guía', href: 'https://example.com/guia' },
+        ],
+      }).success,
+    ).toBe(true);
+  });
 
   it.each(['logo', 'nav', 'cart', 'menu'])(
     'refuses an empty screen-reader name %s',
