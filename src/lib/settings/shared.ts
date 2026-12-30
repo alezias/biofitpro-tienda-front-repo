@@ -26,7 +26,7 @@ export function emptyOr<S extends z.ZodType<string>>(check: S) {
 }
 
 /** What a cleared form field leaves behind: "" or a group with nothing in it. Anything else is returned as it is. */
-function cleared(value: unknown): unknown {
+export function cleared(value: unknown): unknown {
   const emptyGroup =
     typeof value === 'object' &&
     value !== null &&

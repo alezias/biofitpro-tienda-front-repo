@@ -4,6 +4,10 @@
  * component takes the section's props as shownSections() builds them.
  */
 import type { SectionType, ShownSection } from '../../lib/pages/sections';
+import AboutBrands from '../about/AboutBrands.astro';
+import AboutClosing from '../about/AboutClosing.astro';
+import AboutStory from '../about/AboutStory.astro';
+import AboutValues from '../about/AboutValues.astro';
 import CategoryTiles from '../home/CategoryTiles.astro';
 import Combos from '../home/Combos.astro';
 import Faq from '../home/Faq.astro';
@@ -16,9 +20,11 @@ import Social from '../home/Social.astro';
 
 interface Props {
   sections: ShownSection[];
+  /** Classes of the column, for a page with its own gap. */
+  class?: string | undefined;
 }
 
-const { sections } = Astro.props;
+const { sections, class: className } = Astro.props;
 
 // One component per section type; a type without a component fails the type check.
 const COMPONENTS = {
@@ -31,17 +37,21 @@ const COMPONENTS = {
   faq: Faq,
   offers: Offers,
   social: Social,
+  story: AboutStory,
+  values: AboutValues,
+  brands: AboutBrands,
+  closing: AboutClosing,
 } satisfies Record<SectionType, unknown>;
 ---
 
-<div class="page-column">
+<div class:list={['page-column', className]}>
   {
-    sections.map((section) => {
+    sections.map((section, index) => {
       // The type of the section picks its component, and each component takes that type's props.
       const Component = COMPONENTS[section.type] as (
-        props: ShownSection,
+        props: ShownSection & { first: boolean },
       ) => unknown;
-      return <Component {...section} />;
+      return <Component {...section} first={index === 0} />;
     })
   }
 </div>

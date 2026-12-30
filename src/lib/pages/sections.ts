@@ -1,8 +1,9 @@
 /**
- * The sections of the home page as the page shows them: each visible section of home.yaml, in
- * list order, with what it takes from the catalog beside its copy. SectionList renders the result
- * with one component per section type.
+ * The sections of a page as the page shows them: each visible section of its list, in list order, with
+ * what it takes from the catalog beside its copy. SectionList renders the result with one component per
+ * section type.
  */
+import { distinctBrands } from '../commerce/brands';
 import type { CommerceProvider, Product } from '../commerce/types';
 import {
   type CategoryTile,
@@ -15,10 +16,12 @@ import type { Settings } from '../settings/schema';
 import { type SocialAccount, socialAccount } from '../site/links';
 import type { Page } from './index';
 
-/** One section of home.yaml, any type. */
-export type HomeSection = Page<'home'>['sections'][number];
-export type SectionType = HomeSection['type'];
-type SectionCopy<T extends SectionType> = Extract<HomeSection, { type: T }>;
+/** One section of a page made of sections, any type. */
+export type PageSection =
+  | Page<'home'>['sections'][number]
+  | Page<'about'>['sections'][number];
+export type SectionType = PageSection['type'];
+type SectionCopy<T extends SectionType> = Extract<PageSection, { type: T }>;
 
 type NoData = Record<never, never>;
 
@@ -34,6 +37,10 @@ interface CatalogData {
   offers: NoData;
   /** The store's accounts: a missing one is not shown. */
   social: { instagram?: SocialAccount; tiktok?: SocialAccount };
+  story: NoData;
+  values: NoData;
+  brands: { brands: string[] };
+  closing: NoData;
 }
 
 /** A section ready to render: its type, its copy and its catalog data. These are the props of its component. */
@@ -53,7 +60,7 @@ export type Catalog = Pick<CommerceProvider, 'getProduct' | 'getCollection'> & {
 };
 
 async function withCatalog(
-  section: HomeSection,
+  section: PageSection,
   catalog: Catalog,
   store: SocialStore,
 ): Promise<ShownSection> {
@@ -102,10 +109,24 @@ async function withCatalog(
         instagram: socialAccount(store.instagram),
         tiktok: socialAccount(store.tiktok),
       };
+    case 'story':
+      return { type: 'story', copy: section };
+    case 'values':
+      return { type: 'values', copy: section };
+    case 'brands':
+      return {
+        type: 'brands',
+        copy: section,
+        brands: distinctBrands(
+          catalog.products.map((product) => product.brand),
+        ),
+      };
+    case 'closing':
+      return { type: 'closing', copy: section };
   }
 }
 
-/** A section with nothing to show is left out: featured or combos with no shown product, categories with no shown tile, social with no account. */
+/** A section with nothing to show is left out: featured or combos with no shown product, categories with no shown tile, social with no account, brands with no brand. */
 function hasContent(section: ShownSection): boolean {
   switch (section.type) {
     case 'featured':
@@ -115,6 +136,8 @@ function hasContent(section: ShownSection): boolean {
       return section.tiles.length > 0;
     case 'social':
       return Boolean(section.instagram || section.tiktok);
+    case 'brands':
+      return section.brands.length > 0;
     default:
       return true;
   }
@@ -128,13 +151,14 @@ export type SocialStore = Pick<Settings<'store'>, 'instagram' | 'tiktok'>;
  * accounts give the social section its cards; without any, that section is left out too.
  */
 export async function shownSections(
-  sections: readonly HomeSection[],
+  sections: readonly PageSection[],
   catalog: Catalog,
   store: SocialStore,
 ): Promise<ShownSection[]> {
   const shown = await Promise.all(
     sections
-      .filter((section) => !section.hidden)
+      // The section with the page's main title has no `hidden` field.
+      .filter((section) => !('hidden' in section && section.hidden))
       .map((section) => withCatalog(section, catalog, store)),
   );
   return shown.filter(hasContent);

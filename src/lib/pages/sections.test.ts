@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Collection, Product } from '../commerce/types';
-import { type HomeSection, shownSections } from './sections';
+import { type PageSection, shownSections } from './sections';
 
 function makeProduct(
   overrides: Partial<Product> & Pick<Product, 'handle'>,
@@ -32,25 +32,25 @@ const hero = {
   whatsappButtonLabel: 'Pedir',
   chips: ['a', 'b'],
   featuredProduct: 'whey',
-} satisfies HomeSection;
+} satisfies PageSection;
 const categories = {
   ...head,
   type: 'categories',
   link,
   handles: ['proteinas'],
-} satisfies HomeSection;
+} satisfies PageSection;
 const featured = {
   ...head,
   type: 'featured',
   link,
   products: ['combo', 'whey'],
-} satisfies HomeSection;
+} satisfies PageSection;
 const combos = {
   ...head,
   type: 'combos',
   lead: 'Texto.',
   link,
-} satisfies HomeSection;
+} satisfies PageSection;
 const faq = {
   ...head,
   type: 'faq',
@@ -59,13 +59,13 @@ const faq = {
   askLabel: 'Preguntar',
   askMessage: 'Hola.',
   items: [],
-} satisfies HomeSection;
+} satisfies PageSection;
 const howToOrder = {
   ...head,
   type: 'howToOrder',
   steps: [],
   button: { label: 'Empezar' },
-} satisfies HomeSection;
+} satisfies PageSection;
 
 const whey = makeProduct({
   handle: 'whey',
@@ -99,7 +99,7 @@ const social = {
   ...head,
   type: 'social',
   lead: 'Texto.',
-} as unknown as HomeSection;
+} as unknown as PageSection;
 
 describe('shownSections', () => {
   it('keeps the list order, whatever it is', async () => {
@@ -121,7 +121,7 @@ describe('shownSections', () => {
     'passes a %s section only its copy',
     async (type) => {
       // Only `type` matters here; the rest of the copy is passed through untouched.
-      const section = { ...faq, type } as unknown as HomeSection;
+      const section = { ...faq, type } as unknown as PageSection;
 
       expect(await shownSections([section], catalog, STORE)).toEqual([
         { type, copy: section },
@@ -248,5 +248,35 @@ describe('a section whose picks are all hidden', () => {
     );
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
+  });
+});
+
+describe('the brands section', () => {
+  const brands = {
+    ...head,
+    type: 'brands',
+    moreLabel: 'Ver todas',
+  } satisfies PageSection;
+
+  it('takes each brand of the catalog once', async () => {
+    const products = [
+      makeProduct({ handle: 'a', brand: 'Herbalmax' }),
+      makeProduct({ handle: 'b', brand: 'Herbalmax' }),
+    ];
+    const [shown] = await shownSections(
+      [brands],
+      { ...catalog, products },
+      STORE,
+    );
+
+    expect(shown).toEqual({
+      type: 'brands',
+      copy: brands,
+      brands: ['Herbalmax'],
+    });
+  });
+
+  it('is left out when no product has a brand', async () => {
+    expect(await shownSections([brands], catalog, STORE)).toEqual([]);
   });
 });

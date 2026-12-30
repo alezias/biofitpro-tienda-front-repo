@@ -2,20 +2,27 @@
 import { Image } from 'astro:assets';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
-import { imageSrc, isImageMetadata, type Page } from '../../lib/pages';
+import { imageSrc, isImageMetadata } from '../../lib/pages';
+import type { SectionProps } from '../../lib/pages/sections';
 
-interface Props {
-  story: Page<'about'>['story'];
-}
+type Props = SectionProps<'story'> & {
+  /** True when nothing is above it: only then does it keep space above and below its own. */
+  first: boolean;
+};
 
-const { story } = Astro.props;
+const { copy: story, first } = Astro.props;
+const BOX = first
+  ? 'page-container grid items-center gap-10 pb-4 pt-6 sm:pb-8 md:pt-12'
+  : 'page-container grid items-center gap-10';
 const PHOTO = 'aspect-[4/3] w-full object-cover md:aspect-[4/5]';
 ---
 
 <section
+  id={story.anchor}
   class:list={[
-    'page-container grid items-center gap-10 pb-4 pt-6 sm:pb-8 md:pt-12',
+    BOX,
     story.image && 'md:grid-cols-[1.1fr_1fr]',
+    story.anchor && 'scroll-mt-24',
   ]}
 >
   <div data-grow="1">

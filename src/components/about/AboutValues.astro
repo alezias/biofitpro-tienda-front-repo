@@ -2,18 +2,15 @@
 import Icon from '../icons/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import { columnClasses } from '../../lib/ui/columns';
-import type { Page } from '../../lib/pages';
+import type { SectionProps } from '../../lib/pages/sections';
 
-interface Props {
-  eyebrow: string;
-  title: string;
-  values: Page<'about'>['values'];
-}
+type Props = SectionProps<'values'>;
 
-const { eyebrow, title, values } = Astro.props;
+const { copy } = Astro.props;
+const { eyebrow, title, items: values } = copy;
 ---
 
-<section class="page-container">
+<section id={copy.anchor} class:list={['page-container', copy.anchor && 'scroll-mt-24']}>
   <div data-grow>
     <SectionHeading eyebrow={eyebrow} title={title} />
   </div>

@@ -284,14 +284,15 @@ describe('sitemap.xml endpoint', () => {
   });
 
   describe('the links of the page copy', () => {
-    /** The copy of the About page holds one button per address; the other pages hold no link. */
+    /** The About page holds one button per address in a borrowed section; the other pages hold no link. */
     const aboutCopyLinks = (...hrefs: string[]) =>
       getPage.mockImplementation(async (name: string) =>
         name === 'about'
           ? {
-              story: {
-                buttons: hrefs.map((href) => ({ label: 'Ver', href })),
-              },
+              sections: hrefs.map((href) => ({
+                type: 'categories',
+                link: { label: 'Ver', href },
+              })),
             }
           : { sections: [] },
       );

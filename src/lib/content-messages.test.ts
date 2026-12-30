@@ -29,6 +29,8 @@ describe('messages', () => {
       'httpsUrlFormat',
       'linkFormat',
       'linkNotPage',
+      'mainSectionMissing',
+      'mainSectionRepeated',
       'menuEmpty',
       'menuFull',
       'menuList',

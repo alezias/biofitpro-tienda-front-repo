@@ -111,11 +111,11 @@ The home page (Inicio) is a list of sections in `sections` in `src/content/pages
 
 To add a section type:
 
-1. Add its schema in `src/lib/pages/schemas/home.ts`: a `z.object` that starts with `section('<type>')`, and add it to the `z.discriminatedUnion('type', [...])` list.
+1. Add its schema as a `z.object` that starts with `section('<type>')`, and add it to the page's `z.discriminatedUnion('type', [...])` list. A type every page may use goes in the `shared` list of `src/lib/pages/schemas/sections.ts`; a type of one page goes in that page's schema (`schemas/home.ts`, `schemas/about.ts`).
 2. Add its catalog data to `CatalogData` in `src/lib/pages/sections.ts` (use `NoData` if it takes nothing from the catalog), and add a case to `withCatalog()`.
 3. Write the component in `src/components/home/`, and add it to `COMPONENTS` in `src/components/sections/SectionList.astro`. The `satisfies` check fails until you do.
-4. Add the section to `src/content/pages/home.yaml`.
-5. Cover it with tests in `src/lib/pages/sections.test.ts` and `src/lib/pages/schemas/home.test.ts`, and update the `home.yaml` table in `docs/content-model.md`.
+4. Add the section to the page's file in `src/content/pages/`.
+5. Cover it with tests in `src/lib/pages/sections.test.ts` and the page schema's test, and update the page's table in `docs/content-model.md`.
 
 ## Rebrand
 
