@@ -446,26 +446,37 @@ The `story` holds the page's main title, so the list has it exactly once, and it
 | `closing.shop` | link | The first button, to the shop: its text and its path, e.g. "Ver productos" and `/tienda/`. | Botón: tienda |
 | `closing.whatsappLabel` | text | Text of the WhatsApp button, which opens WhatsApp with the store greeting, e.g. "Escríbenos por WhatsApp". | Botón de WhatsApp |
 
-### `contacts.yaml` (`template: "contacts"`)
+### `contacts.yaml` (`template: "contacts"`) (Contacto)
+
+A list of sections in `sections`, shown in list order, as on Nosotros: move, hide, add or remove items the same way. It takes the types `heading`, `contact` and `map`, and every type of `home.yaml` except `hero`, with the same fields (see the table above). A section borrowed from the home page holds its own words: editing its questions here does not change the home page's.
+
+The `heading` holds the page's main title, so the list has it exactly once, and it is always shown; it can move. A list without it or with two is refused, with a message in Spanish and English. It has no `hidden` field, so the CMS offers no switch for it. The `map` is optional and goes once: with no map in the list, with the map hidden, or with no location or map link in the store settings, the page draws no map. Its anchor is always `mapa`, so no other section of the page may take that anchor. The footer's address and the address card's link go to the map while the page draws it; otherwise to the store's directions in Google Maps, and otherwise to the contact page. Each anchor is used once on the page. Sections with nothing to show are left out, as on the home page. Catalog links in any section, borrowed ones too, are checked at publish as the rest of the page copy.
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
 | `meta` | group | See shared fields. | SEO |
-| `eyebrow` | text | Small label above the heading. | Etiqueta superior |
-| `headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
-| `lead` | text | Paragraph under the heading. | Texto |
-| `cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with (placeholder `{store}`). | WhatsApp: etiqueta, texto, mensaje inicial |
-| `cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
-| `cards.address.label` | text | Address card label. The address and city come from the settings. | Dirección: etiqueta |
-| `cards.hours.label`, `.helper` | text | Hours card: label, small line. The hours come from the settings. | Horario: etiqueta, texto |
-| `cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
-| `cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
-| `form.title` | text | Heading above the form. | Formulario: título |
-| `form.nameLabel`, `form.namePlaceholder` | text | Name field label and example text. The name is optional: the label says so ("Nombre (opcional)"). The form has no phone field. | Formulario: nombre |
-| `form.messageLabel`, `form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
-| `form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
-| `form.note` | text | Note under the button. | Formulario: nota |
-| `form.errors.message` | text | Message for the required field left empty: the message. | Formulario: errores |
+| `sections` | list of sections | The sections of the page, in page order. Each holds its own words: editing the questions or another section here does not change the home page. | Secciones |
+| `sections[].type` | choice | Kind of section. Set when the section is added; do not change it. | Tipo de sección |
+| `sections[].hidden` | yes/no (default no) | Hide the section without deleting its copy. The `heading` has no such field. | Oculta |
+| `sections[].anchor` | text (optional) | Name of the section in a link to this page (`/contacto/#name`): lowercase letters, digits and hyphens. Each anchor is used once on the page. The `map` has none: its anchor is always `mapa`. | Ancla |
+| `heading` | group | The main title of the page: a small label, the title and a paragraph. It goes once; it can move and is always shown. | Encabezado |
+| `heading.eyebrow` | text | Small label above the heading. | Etiqueta superior |
+| `heading.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
+| `heading.lead` | text | Paragraph under the heading. | Texto |
+| `contact` | group | The contact cards and the form, in one section. | Contacto |
+| `contact.cards.whatsapp.label`, `.helper`, `.prefill` | text | WhatsApp card (highlighted): label, small line, text the link opens with (placeholder `{store}`). | WhatsApp: etiqueta, texto, mensaje inicial |
+| `contact.cards.phone.label`, `.helper` | text | Phone card: label, small line. The number comes from the settings. | Teléfono: etiqueta, texto |
+| `contact.cards.address.label` | text | Address card label. The address and city come from the settings. Its link goes to the map of this page while the map is shown, else to the store's directions in Google Maps. | Dirección: etiqueta |
+| `contact.cards.hours.label`, `.helper` | text | Hours card: label, small line. The hours come from the settings. | Horario: etiqueta, texto |
+| `contact.cards.tiktok.label`, `.helper` | text | TikTok card: label, small line. The handle and link come from the settings. | TikTok: etiqueta, texto |
+| `contact.cards.instagram.label`, `.helper` | text | Instagram card: label, small line. The handle and link come from the settings. | Instagram: etiqueta, texto |
+| `contact.form.title` | text | Heading above the form. | Formulario: título |
+| `contact.form.nameLabel`, `contact.form.namePlaceholder` | text | Name field label and example text. The name is optional: the label says so ("Nombre (opcional)"). The form has no phone field. | Formulario: nombre |
+| `contact.form.messageLabel`, `contact.form.messagePlaceholder` | text | Message field label and example text. | Formulario: mensaje |
+| `contact.form.submitLabel` | text | Button that opens WhatsApp with the message. | Formulario: botón |
+| `contact.form.note` | text | Note under the button. | Formulario: nota |
+| `contact.form.errors.message` | text | Message for the required field left empty: the message. | Formulario: errores |
+| `map` | group | The store map: the frame, its placeholder text and the directions button. Optional and once; not drawn with no location or map link in the settings. | Mapa |
 | `map.title` | text | Title of the map frame, read by screen readers. | Mapa: título |
 | `map.fallback` | text | Text on the placeholder behind the map, shown while it loads or if it is blocked. Placeholder: `{city}`, the store city. | Mapa: texto de espera |
 | `map.directions` | text | Label of the button under the map that opens the address in Google Maps in a new tab, e.g. "Cómo llegar". | Mapa: botón de cómo llegar |

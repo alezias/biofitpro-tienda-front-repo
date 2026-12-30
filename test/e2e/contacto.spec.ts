@@ -2,7 +2,7 @@
 // coordinates, and the map pins the same point. The WhatsApp card is pressed once, and nothing is sent: the fixtures
 // abort every request to WhatsApp and record its address.
 import {
-  contactsCopy,
+  contactsSection,
   fill,
   storeLocation,
   storeMapEmbedFallback,
@@ -18,7 +18,7 @@ test('"Cómo llegar" links to the route to the store coordinates', async ({
   const location = storeLocation();
   const link = page
     .getByRole('main')
-    .getByRole('link', { name: contactsCopy().map.directions });
+    .getByRole('link', { name: contactsSection('map').directions });
   const href = await link.getAttribute('href');
   expect(href).not.toBeNull();
   const url = new URL(String(href));
@@ -44,7 +44,7 @@ test('the map frame pins the store coordinates, with no key', async ({
 }) => {
   await page.goto('/contacto/');
   const location = storeLocation();
-  await expect(page.getByTitle(contactsCopy().map.title)).toHaveAttribute(
+  await expect(page.getByTitle(contactsSection('map').title)).toHaveAttribute(
     'src',
     location
       ? `https://www.google.com/maps?q=${location.lat},${location.lng}&output=embed`
@@ -57,7 +57,7 @@ test('the WhatsApp card opens the greeting, and the chat is never sent', async (
   traffic,
 }) => {
   await page.goto('/contacto/');
-  const copy = contactsCopy();
+  const copy = contactsSection('contact');
   const card = page
     .getByRole('main')
     .getByRole('link', { name: copy.cards.whatsapp.label });

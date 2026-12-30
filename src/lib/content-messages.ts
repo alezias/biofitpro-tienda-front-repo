@@ -28,6 +28,10 @@ export const messages = {
     es: 'La sección "{section}" ya está en la página: tiene el título principal y va una sola vez. Quita esta.',
     en: 'The "{section}" section is already on the page: it holds the main title and goes once. Remove this one.',
   },
+  sectionRepeated: {
+    es: 'La sección "{section}" ya está en la página y va una sola vez. Quita esta.',
+    en: 'The "{section}" section is already on the page and goes once. Remove this one.',
+  },
   heroNeedsPackshots: {
     es: 'La portada de tipo "producto" necesita uno o dos productos: agrégalos en "Productos de portada".',
     en: 'The producto hero needs one or two packshots: add product handles under packshots.',

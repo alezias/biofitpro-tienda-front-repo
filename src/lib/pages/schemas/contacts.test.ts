@@ -1,17 +1,24 @@
+import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import { undescribedFields } from '../shared';
 import { contactsSchema } from './contacts';
 
-const makeContacts = () => ({
-  meta: {},
+const image = () => z.string();
+
+const makeHeading = () => ({
+  type: 'heading',
   eyebrow: 'Contacto',
   headline: 'Hablemos de tu *pedido*',
   lead: 'Escríbenos por WhatsApp.',
+});
+
+const makeContact = () => ({
+  type: 'contact',
   cards: {
     whatsapp: {
       label: 'WhatsApp',
       helper: 'Respondemos pedidos y dudas',
-      prefill: '¡Hola BioFitPro!',
+      prefill: '¡Hola {store}!',
     },
     phone: { label: 'Teléfono', helper: 'Llamadas y mensajes' },
     address: { label: 'Dirección' },
@@ -27,84 +34,106 @@ const makeContacts = () => ({
     messagePlaceholder: 'Cuéntanos qué necesitas',
     submitLabel: 'Enviar por WhatsApp',
     note: 'Se abrirá WhatsApp con tu mensaje listo para enviar.',
-    errors: {
-      message: 'Escribe tu mensaje.',
-    },
-  },
-  map: {
-    title: 'Mapa de ubicación de BioFitPro',
-    fallback: 'Mapa de ubicación · Quito, Ecuador',
-    directions: 'Cómo llegar',
+    errors: { message: 'Escribe tu mensaje.' },
   },
 });
 
+const makeMap = () => ({
+  type: 'map',
+  title: 'Mapa de ubicación de BioFitPro',
+  fallback: 'Mapa de ubicación · {city}',
+  directions: 'Cómo llegar',
+});
+
+const makeContacts = () => ({
+  meta: {},
+  sections: [makeHeading(), makeContact(), makeMap()],
+});
+
+const parse = (sections: unknown[]) =>
+  contactsSchema(image).safeParse({ ...makeContacts(), sections });
+
 describe('contactsSchema', () => {
-  it('parses a complete file without changing it', () => {
-    expect(contactsSchema().parse(makeContacts())).toEqual(makeContacts());
+  it('parses a complete file, with the default of the hidden switch on each section that has one', () => {
+    const contact = makeContact();
+    const map = makeMap();
+    expect(contactsSchema(image).parse(makeContacts())).toEqual({
+      meta: {},
+      sections: [
+        makeHeading(),
+        { ...contact, hidden: false },
+        { ...map, hidden: false },
+      ],
+    });
   });
 
-  it.each(['meta', 'eyebrow', 'headline', 'lead', 'cards', 'form', 'map'])(
-    'requires %s',
-    (key) => {
-      const file: Record<string, unknown> = { ...makeContacts() };
-      delete file[key];
-      expect(contactsSchema().safeParse(file).success).toBe(false);
-    },
-  );
-
-  it.each(['whatsapp', 'phone', 'address', 'hours', 'tiktok', 'instagram'])(
-    'requires the %s card',
-    (key) => {
-      const cards: Record<string, unknown> = { ...makeContacts().cards };
-      delete cards[key];
-      expect(
-        contactsSchema().safeParse({ ...makeContacts(), cards }).success,
-      ).toBe(false);
-    },
-  );
-
-  it('requires the WhatsApp card to have a prefilled text', () => {
-    const whatsapp: Record<string, unknown> = {
-      ...makeContacts().cards.whatsapp,
-    };
-    delete whatsapp.prefill;
-    expect(
-      contactsSchema().safeParse({
-        ...makeContacts(),
-        cards: { ...makeContacts().cards, whatsapp },
-      }).success,
-    ).toBe(false);
+  it('requires the heading, which holds the main title', () => {
+    const result = parse([makeContact(), makeMap()]);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toContain('"Encabezado"');
   });
 
-  it('requires the map to have a directions label', () => {
-    const map: Record<string, unknown> = { ...makeContacts().map };
-    delete map.directions;
-    expect(contactsSchema().safeParse({ ...makeContacts(), map }).success).toBe(
+  it('refuses a second heading', () => {
+    expect(parse([makeHeading(), makeContact(), makeHeading()]).success).toBe(
       false,
     );
   });
 
-  it('requires the error text of the message field', () => {
-    const form = { ...makeContacts().form, errors: {} };
+  it('gives the heading no hidden switch, so a file that carries one loses it', () => {
+    const [heading] = contactsSchema(image).parse({
+      ...makeContacts(),
+      sections: [{ ...makeHeading(), hidden: true }, makeContact()],
+    }).sections;
+    expect(heading).not.toHaveProperty('hidden');
+  });
+
+  it('accepts the map without a section, and refuses a second map', () => {
+    expect(parse([makeHeading(), makeContact()]).success).toBe(true);
+    const second = parse([makeHeading(), makeContact(), makeMap(), makeMap()]);
+    expect(second.success).toBe(false);
+    expect(second.error?.issues.map((issue) => issue.path)).toEqual([
+      ['sections', 3, 'type'],
+    ]);
+  });
+
+  it('refuses another section that takes the anchor of the map', () => {
+    const contact = { ...makeContact(), anchor: 'mapa' };
+    const result = parse([makeHeading(), contact, makeMap()]);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['sections', 1, 'anchor']);
+  });
+
+  it('requires the WhatsApp card to have a prefilled text', () => {
+    const contact = makeContact();
+    const whatsapp: Record<string, unknown> = { ...contact.cards.whatsapp };
+    delete whatsapp.prefill;
     expect(
-      contactsSchema().safeParse({ ...makeContacts(), form }).success,
+      parse([
+        makeHeading(),
+        { ...contact, cards: { ...contact.cards, whatsapp } },
+        makeMap(),
+      ]).success,
     ).toBe(false);
   });
 
-  it('no longer holds a phone field or the error texts of fields that may stay empty', () => {
-    const form = {
-      ...makeContacts().form,
-      phoneLabel: 'WhatsApp',
-      phonePlaceholder: '09XXXXXXXX',
-      errors: { name: 'Escribe tu nombre.', phone: 'Falta', message: 'Falta' },
-    };
-    const parsed = contactsSchema().parse({ ...makeContacts(), form });
-    expect(Object.keys(parsed.form)).not.toContain('phoneLabel');
-    expect(Object.keys(parsed.form)).not.toContain('phonePlaceholder');
-    expect(Object.keys(parsed.form.errors)).toEqual(['message']);
+  it('requires the map to have a directions label', () => {
+    const map: Record<string, unknown> = { ...makeMap() };
+    delete map.directions;
+    expect(parse([makeHeading(), makeContact(), map]).success).toBe(false);
+  });
+
+  it('no longer holds a phone field on the form', () => {
+    const contact = makeContact();
+    const form = { ...contact.form, phoneLabel: 'WhatsApp' };
+    const result = parse([makeHeading(), { ...contact, form }, makeMap()]);
+    expect(result.success).toBe(true);
+    const parsed = result.data?.sections[1];
+    expect(
+      parsed?.type === 'contact' && Object.keys(parsed.form),
+    ).not.toContain('phoneLabel');
   });
 
   it('describes every field', () => {
-    expect(undescribedFields(contactsSchema())).toEqual([]);
+    expect(undescribedFields(contactsSchema(image))).toEqual([]);
   });
 });

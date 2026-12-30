@@ -1,0 +1,20 @@
+---
+/**
+ * The page's heading: a small label, the main title and a paragraph. It keeps its space above only when it is
+ * first in the list; otherwise the page column gives that space (see contacto.astro). It is the one section
+ * that is always shown.
+ */
+import type { SectionProps } from '../../lib/pages/sections';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+type Props = SectionProps<'heading'> & {
+  /** True when nothing is above it: only then does it keep space above its own box. */
+  first: boolean;
+};
+
+const { copy: heading, first } = Astro.props;
+---
+
+<section data-grow="1" id={heading.anchor} class:list={['page-container pb-2', first && 'pt-8 sm:pt-14', heading.anchor && 'scroll-mt-24']}>
+  <SectionHeading level="h1" eyebrow={heading.eyebrow} title={heading.headline} lead={heading.lead} />
+</section>

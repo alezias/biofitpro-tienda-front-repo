@@ -42,9 +42,11 @@ function sectionIssues(
     items?: readonly object[];
   }[],
   language: Language,
+  reserved: readonly string[],
 ): SectionIssue[] {
   const issues: SectionIssue[] = [];
-  const seen = new Set<string>();
+  // An anchor the page reserves for its own element (the map's `mapa`) counts as used from the start.
+  const seen = new Set<string>(reserved);
   const use = (anchor: string, path: (string | number)[]) => {
     if (seen.has(anchor)) {
       issues.push({
@@ -115,14 +117,21 @@ function mainSectionIssues(
   }));
 }
 
-/** The check of a page's whole list: the rules of every list, and its main section when it has one. */
-export function sectionRules(language: Language, main?: MainSection) {
+/**
+ * The check of a page's whole list: the rules of every list, its main section when it has one, and the
+ * anchors the page reserves (`reserved`).
+ */
+export function sectionRules(
+  language: Language,
+  main?: MainSection,
+  reserved: readonly string[] = [],
+) {
   return (
     sections: Parameters<typeof sectionIssues>[0],
     ctx: z.RefinementCtx,
   ) => {
     const issues = [
-      ...sectionIssues(sections, language),
+      ...sectionIssues(sections, language, reserved),
       ...(main ? mainSectionIssues(sections, main, language) : []),
     ];
     for (const issue of issues) ctx.addIssue({ code: 'custom', ...issue });

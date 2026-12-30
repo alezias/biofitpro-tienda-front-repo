@@ -5,6 +5,7 @@ import Footer from './Footer.astro';
 const state = vi.hoisted(() => ({
   hours: 'Martes a sábado, 10:00 a 18:30' as string | undefined,
   faqHidden: false,
+  mapHidden: false,
   healthDisclaimer: 'Aviso' as string | undefined,
   address: 'Calle Uno y Calle Dos' as string | undefined,
   mapEmbedUrl: 'https://www.google.com/maps/embed?pb=1' as string | undefined,
@@ -33,6 +34,7 @@ vi.mock('../../lib/pages', () => ({
         hidden: state.faqHidden,
         items: state.questions,
       },
+      { type: 'map', hidden: state.mapHidden },
     ],
   }),
 }));
@@ -84,6 +86,7 @@ vi.mock('../../lib/settings', () => ({
 beforeEach(() => {
   state.hours = 'Martes a sábado, 10:00 a 18:30';
   state.faqHidden = false;
+  state.mapHidden = false;
   state.healthDisclaimer = 'Aviso';
   state.address = 'Calle Uno y Calle Dos';
   state.mapEmbedUrl = 'https://www.google.com/maps/embed?pb=1';
@@ -144,11 +147,20 @@ describe('the footer contact column without some details', () => {
     expect(html).not.toMatch(/<li>\s*<a[^>]*><\/a>\s*<\/li>/);
   });
 
-  it('keeps the address plain text when the store has no map to link to', async () => {
+  it('links the address to the store directions in a new tab when the store has no map to show', async () => {
     state.mapEmbedUrl = undefined;
     const html = await render();
-    expect(html).toContain('<li>Calle Uno y Calle Dos</li>');
     expect(html).not.toContain('href="/contacto/#mapa"');
+    expect(html).toMatch(
+      /<a href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=[^"]+" target="_blank" rel="noopener" data-press="dim"[^>]*>Calle Uno y Calle Dos<span class="sr-only"> \(abre pestaña\)<\/span><\/a>/,
+    );
+  });
+
+  it('links the address to the store directions when the contact page hides its map', async () => {
+    state.mapHidden = true;
+    const html = await render();
+    expect(html).not.toContain('href="/contacto/#mapa"');
+    expect(html).toContain('href="https://www.google.com/maps/search/');
   });
 
   it('links the address to the map on the contact page when the store has one', async () => {

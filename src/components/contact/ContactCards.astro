@@ -2,8 +2,8 @@
 /**
  * The contact cards: WhatsApp (highlighted), phone, and the address, hours, TikTok and Instagram when the
  * store has them. Labels and helper texts come from the page copy; the numbers, handles, address and links
- * come from the settings, so they are edited in one place. The address card links to the map section of the
- * same page, and only when the store has a map.
+ * come from the settings, so they are edited in one place. The address card goes where the page says
+ * (addressLink): the map section of the same page while it is shown, else the store's directions.
  *
  * From the sm breakpoint every card is a tile of a two-column grid. On a phone the grid is
  * compact: WhatsApp stays the full-width primary card, phone, hours and address are three rows of
@@ -11,18 +11,20 @@
  * page stays the same; only the order on screen changes.
  */
 import { formatPhoneDisplay, whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
-import type { Page } from '../../lib/pages';
 import { cmsMark } from '../../lib/cms-mark';
-import { routes } from '../../lib/routes';
+import type { SectionProps } from '../../lib/pages/sections';
 import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { whatsAppPhoneField } from '../../lib/settings/whatsapp-phone';
-import { socialAccount, storeMapEmbedUrl } from '../../lib/site/links';
+import { isExternalLink } from '../../lib/site/address';
+import { socialAccount } from '../../lib/site/links';
 import { keepTimeRangeTogether } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
 import type { IconName } from '../icons/icon-paths';
 
 interface Props {
-  copy: Page<'contacts'>['cards'];
+  copy: SectionProps<'contact'>['copy']['cards'];
+  /** Where the address card goes: the map of this page, or the store's directions (see addressLink). */
+  addressLink: string;
 }
 
 /**
@@ -55,7 +57,7 @@ interface ContactCard {
   mark?: string;
 }
 
-const { copy } = Astro.props;
+const { copy, addressLink } = Astro.props;
 const store = await getStore();
 const { newTabHint } = await getSettings('site');
 const whatsapp = await getWhatsApp();
@@ -63,8 +65,6 @@ const values = await getStoreValues();
 // The WhatsApp card and its link use the resolved order number; the phone card shows the business phone.
 const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
-// The address card links to the map of this page, and only when the store has one.
-const hasMap = storeMapEmbedUrl(store.location, store.mapEmbedUrl) !== undefined;
 const tiktok = socialAccount(store.tiktok);
 const instagram = socialAccount(store.instagram);
 
@@ -113,8 +113,8 @@ const addressCard: ContactCard | undefined = store.address
       label: copy.address.label,
       value: store.address,
       helper: store.city,
-      // The map on this page, not Google Maps: the map section holds the external link.
-      href: hasMap ? routes.contactMap() : undefined,
+      href: addressLink,
+      external: isExternalLink(addressLink) ? true : undefined,
     }
   : undefined;
 
