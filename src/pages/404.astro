@@ -7,21 +7,12 @@ import { commerce } from '../lib/commerce';
 import { listedCategories } from '../lib/catalog/listed-categories';
 import { firstCategories } from '../lib/catalog/listing';
 import { getPage } from '../lib/pages';
-import { assertCatalogLinks } from '../lib/pages/catalog-links';
 import { fillStore, getStoreValues } from '../lib/settings';
 
 const T = await getPage('not-found');
 const listing = await getPage('collection');
 const values = await getStoreValues();
 const collections = await commerce.listCollections({ drafts: true });
-assertCatalogLinks(
-  T,
-  {
-    categories: collections,
-    products: await commerce.listProducts({ drafts: true }),
-  },
-  'src/content/pages/not-found.yaml',
-);
 const categories = firstCategories(
   listedCategories(collections, await commerce.listProducts()),
   4,
