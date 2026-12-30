@@ -1,5 +1,5 @@
 import type { APIContext } from 'astro';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../../pages/sitemap.xml';
 import { menuTooLongError } from '../site/menu-width';
 
@@ -36,6 +36,10 @@ const TEST_SETTINGS = {
     help: [{ label: 'Preguntas frecuentes', href: '/#preguntas' }],
   },
 };
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 beforeEach(() => {
   listCollections.mockReset();
@@ -182,6 +186,77 @@ describe('sitemap.xml endpoint', () => {
         'The link "Proteínas" (main menu, header settings) goes to "/no-existe/", which is not a page of the site. Fix the address or remove the link.',
       ].join('\n'),
     );
+  });
+
+  describe('the links of the page copy', () => {
+    /** The copy of the About page holds one button per address; the other pages hold no link. */
+    const aboutCopyLinks = (...hrefs: string[]) =>
+      getPage.mockImplementation(async (name: string) =>
+        name === 'about'
+          ? {
+              story: {
+                buttons: hrefs.map((href) => ({ label: 'Ver', href })),
+              },
+            }
+          : { sections: [] },
+      );
+
+    it('stops the publish, naming the document, the address and the hidden product in both languages', async () => {
+      listCollections.mockResolvedValue([]);
+      listProducts.mockResolvedValue([
+        { handle: 'omega-6', title: 'Omega 6', draft: true },
+      ]);
+      aboutCopyLinks('/producto/omega-6/');
+      await expect(
+        GET(contextFor(new URL('https://tienda.example'))),
+      ).rejects.toThrow(
+        new Error(
+          [
+            'pages/about: el enlace /producto/omega-6/ lleva al producto oculto "Omega 6". Muéstralo o cambia el enlace.',
+            'pages/about: the link /producto/omega-6/ goes to the hidden product "Omega 6". Show it or change the link.',
+          ].join('\n'),
+        ),
+      );
+    });
+
+    it('stops the publish for an address that names no page, and for the combos page with no combo', async () => {
+      listCollections.mockResolvedValue([{ handle: 'fibras' }]);
+      listProducts.mockResolvedValue([
+        { handle: 'biotina', isCombo: false, collectionHandles: ['fibras'] },
+      ]);
+      aboutCopyLinks('/tienda/geles/', '/tienda/combos/');
+      await expect(
+        GET(contextFor(new URL('https://tienda.example'))),
+      ).rejects.toThrow(
+        new Error(
+          [
+            'pages/about: el enlace /tienda/geles/ no lleva a ninguna página del sitio: no hay categoría ni producto con esa dirección. Corrige la dirección o quita el enlace.',
+            'pages/about: el enlace /tienda/combos/ lleva a los combos, y el catálogo no tiene ninguno. Agrega un combo o quita el enlace.',
+            'pages/about: the link /tienda/geles/ goes to no page of the site: there is no category or product at that address. Fix the address or remove the link.',
+            'pages/about: the link /tienda/combos/ goes to the combos, and the catalog has none. Add a combo or remove the link.',
+          ].join('\n'),
+        ),
+      );
+    });
+
+    it('accepts a link to a category with no product on sale, which keeps its page', async () => {
+      listCollections.mockResolvedValue([{ handle: 'vacia', title: 'Vacía' }]);
+      listProducts.mockResolvedValue([]);
+      aboutCopyLinks('/tienda/vacia/');
+      const res = await GET(contextFor(new URL('https://tienda.example')));
+      expect(res.status).toBe(200);
+    });
+
+    it('skips the checks in a CMS preview build, so the page still renders', async () => {
+      vi.stubEnv('CMS_PREVIEW', 'true');
+      listCollections.mockResolvedValue([]);
+      listProducts.mockResolvedValue([
+        { handle: 'omega-6', title: 'Omega 6', draft: true },
+      ]);
+      aboutCopyLinks('/producto/omega-6/');
+      const res = await GET(contextFor(new URL('https://tienda.example')));
+      expect(res.status).toBe(200);
+    });
   });
 
   it.each([

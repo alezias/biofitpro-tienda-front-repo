@@ -16,6 +16,8 @@ describe('messages', () => {
       'anchorUsed',
       'bothOrNeither',
       'categoryNeeded',
+      'comboLinkNoCombos',
+      'copyLinkNotPage',
       'countryFormat',
       'helpList',
       'heroNeedsPackshots',

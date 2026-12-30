@@ -26,9 +26,9 @@ export const headerSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Menú principal',
-          `Enlaces del menú principal, en el orden en que se muestran. Entre 1 y ${MAX_MENU_LINKS}. Los nombres largos pueden no caber todos en la barra de escritorio: si no caben, la publicación lo avisa. Un enlace a /tienda/combos/ se muestra solo si hay combos en el catálogo.`,
+          `Enlaces del menú principal, en el orden en que se muestran. Entre 1 y ${MAX_MENU_LINKS}. Los nombres largos pueden no caber todos en la barra de escritorio: si no caben, la publicación lo avisa. Si no caben en una pantalla mediana, ahí se ve el botón de menú. Un enlace a /tienda/combos/ se muestra solo si hay combos en el catálogo.`,
         ],
-        en: `Links of the main menu, in the order they show. From 1 to ${MAX_MENU_LINKS}. Long names may not all fit the desktop bar: if they do not, the publish says so. A link to /tienda/combos/ shows only when the catalog has combos.`,
+        en: `Links of the main menu, in the order they show. From 1 to ${MAX_MENU_LINKS}. Long names may not all fit the desktop bar: if they do not, the publish says so. If they do not fit a medium-sized screen, the menu button shows there instead. A link to /tienda/combos/ shows only when the catalog has combos.`,
       },
     ),
     whatsappLabel: text({

@@ -40,6 +40,14 @@ export const messages = {
     es: 'El enlace "{label}" ({list}) lleva a la categoría oculta "{title}". Muéstrala o cambia el enlace.',
     en: 'The link "{label}" ({list}) goes to the hidden category "{title}". Show it or change the link.',
   },
+  copyLinkNotPage: {
+    es: '{file}: el enlace {link} no lleva a ninguna página del sitio: no hay categoría ni producto con esa dirección. Corrige la dirección o quita el enlace.',
+    en: '{file}: the link {link} goes to no page of the site: there is no category or product at that address. Fix the address or remove the link.',
+  },
+  comboLinkNoCombos: {
+    es: '{file}: el enlace {link} lleva a los combos, y el catálogo no tiene ninguno. Agrega un combo o quita el enlace.',
+    en: '{file}: the link {link} goes to the combos, and the catalog has none. Add a combo or remove the link.',
+  },
   strayPrice: {
     es: 'Quita la línea "price": un producto local no tiene precio propio, su precio es el de la variante más barata.',
     en: 'Remove the price line: a local product has no price of its own, its price is the lowest variant price.',

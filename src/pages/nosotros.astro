@@ -7,20 +7,11 @@ import AboutValues from '../components/about/AboutValues.astro';
 import { commerce } from '../lib/commerce';
 import { distinctBrands } from '../lib/commerce/brands';
 import { getPage } from '../lib/pages';
-import { assertCatalogLinks } from '../lib/pages/catalog-links';
 import { fillStore, getStoreValues } from '../lib/settings';
 
 const T = await getPage('about');
 const values = await getStoreValues();
 const products = await commerce.listProducts();
-assertCatalogLinks(
-  T,
-  {
-    categories: await commerce.listCollections({ drafts: true }),
-    products: await commerce.listProducts({ drafts: true }),
-  },
-  'src/content/pages/about.yaml',
-);
 const brands = distinctBrands(products.map((product) => product.brand));
 ---
 
