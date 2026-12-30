@@ -21,13 +21,16 @@ const values = await getStoreValues();
 const headingFont = themeFontFile('heading');
 
 export async function getStaticPaths() {
-  const products = await commerce.listProducts();
+  // A CMS preview also has the page of a hidden product, so an editor sees it while preparing it.
+  const products = await commerce.listProducts({ drafts: Boolean(import.meta.env.CMS_PREVIEW) });
   return products.map((p) => ({ params: { handle: p.handle } }));
 }
 
 // Read by handle at render time (not via getStaticPaths props) so a CMS preview
 // that overlays draft content renders the draft.
-const product = await commerce.getProduct(Astro.params.handle!);
+const product = await commerce.getProduct(Astro.params.handle!, {
+  drafts: Boolean(import.meta.env.CMS_PREVIEW),
+});
 if (!product) return Astro.redirect('/404');
 const categoryHandle = product.collectionHandles[0];
 const category = categoryHandle ? await commerce.getCollection(categoryHandle) : null;

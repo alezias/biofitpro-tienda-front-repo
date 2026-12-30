@@ -138,6 +138,7 @@ export function toProduct(entry: ProductEntry): Product {
     isCombo: d.isCombo,
     promo: d.promo || undefined,
     variantKind: d.variantKind,
+    ...(d.draft && { draft: true }),
   };
 }
 
@@ -155,10 +156,15 @@ export function toCollection(entry: CategoryEntry): Collection {
   };
 }
 
+/**
+ * The catalog in listing order. A hidden product (`draft`) is in no list unless `drafts` asks for it:
+ * only the code that must still know about one does.
+ */
 export async function listProducts(
-  opts: { collection?: string; limit?: number } = {},
+  opts: { collection?: string; limit?: number; drafts?: boolean } = {},
 ): Promise<Product[]> {
   let out = (await getCollection('products'))
+    .filter((entry) => opts.drafts || !entry.data.draft)
     .sort(byProductOrder)
     .map(toProduct);
   const { collection } = opts;
@@ -167,9 +173,14 @@ export async function listProducts(
   return opts.limit ? out.slice(0, opts.limit) : out;
 }
 
-export async function getProduct(handle: string): Promise<Product | null> {
+/** One product by handle; null for a handle that names none, and for a hidden product unless `drafts` asks for it. */
+export async function getProduct(
+  handle: string,
+  opts: { drafts?: boolean } = {},
+): Promise<Product | null> {
   const entry = await getEntry('products', handle);
-  return entry ? toProduct(entry) : null;
+  if (!entry || (entry.data.draft && !opts.drafts)) return null;
+  return toProduct(entry);
 }
 
 export async function listCollections(): Promise<Collection[]> {

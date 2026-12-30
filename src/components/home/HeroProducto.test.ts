@@ -92,3 +92,12 @@ describe('HeroProducto chips', () => {
     ).toEqual(['Envío gratis desde $30', 'Marcas reconocidas']);
   });
 });
+
+describe('HeroProducto with no shown pick', () => {
+  it('hides the empty photo column', async () => {
+    const column = (await render()).match(
+      /<div data-grow class="([^"]*h-\[390px\][^"]*)"/,
+    );
+    expect(column?.[1]?.split(' ')).toContain('hidden');
+  });
+});
