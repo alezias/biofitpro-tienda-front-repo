@@ -118,6 +118,26 @@ describe('toProduct', () => {
     expect(p.price).toEqual(usd(14));
   });
 
+  it('fills the codes a minimal product leaves empty, by its file name', () => {
+    const p = toProduct(
+      productEntry('te-verde', {
+        sku: undefined,
+        variants: [{ price: usd(7), available: true }],
+      }),
+    );
+    expect(p.sku).toBe('te-verde');
+    expect(p.variants).toEqual([
+      {
+        id: 'te-verde',
+        sku: 'te-verde',
+        title: 'Default',
+        price: usd(7),
+        available: true,
+        idFilled: true,
+      },
+    ]);
+  });
+
   it('keeps a price the source stores, as Shopify does', () => {
     const p = toProduct(productEntry('whey', { price: usd(9) }));
     expect(p.price).toEqual(usd(9));

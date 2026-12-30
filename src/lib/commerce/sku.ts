@@ -11,6 +11,7 @@
  */
 import { message } from '../content-messages';
 import type { Language } from '../content-text';
+import { fillCodes, given, type StoredVariant } from './codes';
 
 export interface SkuSettings {
   prefix: string;
@@ -84,8 +85,9 @@ export function nextSku(
 
 export interface SkuCheckProduct {
   handle: string;
-  sku: string;
-  variants: { title: string; sku: string }[];
+  /** Left empty, the site fills it in (./codes.ts): only a stored SKU is checked. */
+  sku?: string;
+  variants: StoredVariant[];
   /** The `skuCode` of each of the product's categories, by category handle (undefined when the category has none). */
   categoryCodes: Record<string, string | undefined>;
 }
@@ -93,6 +95,7 @@ export interface SkuCheckProduct {
 /**
  * Every SKU problem in the catalog, as messages that name the entries involved and suggest a free SKU, in `language`.
  * - Always: two products or variants with the same SKU. A variant may share its own product's SKU (single variant).
+ * - Only stored SKUs are checked: the ones the site fills in cannot break these rules.
  * - With `format`: SKUs not in the format, variants not under their product's SKU, and a SKU whose category code is
  *   not the `skuCode` of one of the product's categories.
  */
@@ -101,7 +104,11 @@ export function checkCatalogSkus(
   settings: SkuSettings,
   { format, language }: { format: boolean; language: Language },
 ): string[] {
-  const all = products.flatMap((p) => [p.sku, ...p.variants.map((v) => v.sku)]);
+  const all = products.flatMap((p) =>
+    [p.sku, ...p.variants.map((v) => v.sku)].filter(
+      (sku): sku is string => given(sku) !== undefined,
+    ),
+  );
   const suggest = (code: string) => nextSku(all, code, settings);
   const nextFree = (sku: string) => message('skuNextFree', language, { sku });
   const errors: string[] = [];
@@ -109,14 +116,25 @@ export function checkCatalogSkus(
 
   for (const p of products) {
     let sharedOwn = false;
-    const entries = [
-      {
-        sku: p.sku,
-        where: message('skuOwnerProduct', language, { handle: p.handle }),
-        product: true,
-      },
-    ].concat(
-      p.variants.map((v) => ({
+    const own = given(p.sku);
+    const filled = fillCodes(p.handle, p).variants;
+    // The variants that store a SKU, named as the site names them.
+    const variants = p.variants.flatMap((v, i) => {
+      const sku = given(v.sku);
+      return sku ? [{ sku, title: filled[i]?.title ?? '' }] : [];
+    });
+    const entries = (
+      own
+        ? [
+            {
+              sku: own,
+              where: message('skuOwnerProduct', language, { handle: p.handle }),
+              product: true,
+            },
+          ]
+        : []
+    ).concat(
+      variants.map((v) => ({
         sku: v.sku,
         where: message('skuOwnerVariant', language, {
           handle: p.handle,
@@ -126,7 +144,7 @@ export function checkCatalogSkus(
       })),
     );
     for (const e of entries) {
-      if (!e.product && e.sku === p.sku && !sharedOwn) {
+      if (!e.product && e.sku === own && !sharedOwn) {
         sharedOwn = true; // a variant without a suffix: the product's own SKU
         continue;
       }
@@ -149,48 +167,66 @@ export function checkCatalogSkus(
         Object.values(p.categoryCodes).filter((c): c is string => !!c),
       ),
     ];
-    const parsed = parseSku(p.sku, settings);
-    if (!parsed || parsed.suffix) {
-      const hint = codes[0]
-        ? ` ${message('skuExample', language, { sku: suggest(codes[0]) })}`
-        : '';
-      errors.push(
-        message('skuNotInFormat', language, {
-          handle: p.handle,
-          sku: p.sku,
-          format: skuFormat(settings, language),
-        }) + hint,
-      );
-    } else if (!codes.includes(parsed.code)) {
+    /** A SKU that must be in the format, with the code of one of the product's categories. */
+    const checkOwnSku = (sku: string) => {
+      const parsed = parseSku(sku, settings);
+      if (!parsed || parsed.suffix) {
+        const hint = codes[0]
+          ? ` ${message('skuExample', language, { sku: suggest(codes[0]) })}`
+          : '';
+        errors.push(
+          message('skuNotInFormat', language, {
+            handle: p.handle,
+            sku,
+            format: skuFormat(settings, language),
+          }) + hint,
+        );
+      } else if (!codes.includes(parsed.code)) {
+        errors.push(wrongCode(sku, parsed.code));
+      }
+    };
+    const wrongCode = (sku: string, code: string): string => {
       const or = message('orWord', language);
       const missing = Object.entries(p.categoryCodes)
         .filter(([, c]) => !c)
         .map(([h]) => h);
-      errors.push(
-        codes.length
-          ? `${message('skuCategoryMismatch', language, {
-              handle: p.handle,
-              sku: p.sku,
-              code: parsed.code,
-              categories: Object.keys(p.categoryCodes).join(', '),
-              codes: codes.join(` ${or} `),
-            })} ${nextFree(codes.map(suggest).join(` ${or} `))}`
-          : missing.length
-            ? message('skuNoSkuCode', language, {
-                handle: p.handle,
-                sku: p.sku,
-                code: parsed.code,
-                categories: missing.join(', '),
-              })
-            : message('skuNoCategory', language, {
-                handle: p.handle,
-                sku: p.sku,
-                code: parsed.code,
-              }),
-      );
+      if (codes.length) {
+        return `${message('skuCategoryMismatch', language, {
+          handle: p.handle,
+          sku,
+          code,
+          categories: Object.keys(p.categoryCodes).join(', '),
+          codes: codes.join(` ${or} `),
+        })} ${nextFree(codes.map(suggest).join(` ${or} `))}`;
+      }
+      return missing.length
+        ? message('skuNoSkuCode', language, {
+            handle: p.handle,
+            sku,
+            code,
+            categories: missing.join(', '),
+          })
+        : message('skuNoCategory', language, {
+            handle: p.handle,
+            sku,
+            code,
+          });
+    };
+
+    if (!own) {
+      // With no product SKU to hang from, a stored variant SKU keeps the format and category code by itself.
+      for (const v of variants) {
+        const parsed = parseSku(v.sku, settings);
+        if (!parsed) checkOwnSku(v.sku);
+        else if (!codes.includes(parsed.code))
+          errors.push(wrongCode(v.sku, parsed.code));
+      }
+      continue;
     }
-    for (const v of p.variants) {
-      if (v.sku === p.sku) continue;
+    checkOwnSku(own);
+    const parsed = parseSku(own, settings);
+    for (const v of variants) {
+      if (v.sku === own) continue;
       const pv = parseSku(v.sku, settings);
       if (!pv?.suffix || (parsed && pv.base !== parsed.base)) {
         const suffix =
@@ -203,8 +239,8 @@ export function checkCatalogSkus(
             handle: p.handle,
             title: v.title,
             variantSku: v.sku,
-            sku: p.sku,
-            example: `${p.sku}-${suffix}`,
+            sku: own,
+            example: `${own}-${suffix}`,
           }),
         );
       }

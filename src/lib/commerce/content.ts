@@ -7,6 +7,7 @@
 
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { type FilledVariant, fillCodes } from './codes';
 import type {
   Collection,
   Money,
@@ -96,11 +97,12 @@ function filled(items: readonly string[]): string[] {
 export function toProduct(entry: ProductEntry): Product {
   const d = entry.data;
   const body = entry.body ?? '';
+  const codes = fillCodes(entry.id, d);
   return {
     id: d.id || entry.id,
     handle: entry.id,
     title: d.title,
-    sku: d.sku,
+    sku: codes.sku,
     // Internal fields (reviewNote, catalogPage) are left out on purpose: they never reach the site.
     // `||`, not `??`: a form that clears an optional field may save it as an empty string.
     description: d.description || plainText(body),
@@ -109,13 +111,20 @@ export function toProduct(entry: ProductEntry): Product {
     // Local files store no price (the schema refuses one), so it is the lowest variant price. Shopify sends its own.
     price: d.price ?? lowestVariantPrice(d.variants),
     compareAtPrice: d.compareAtPrice,
-    variants: d.variants.map(({ id, sku, title, price, available }) => ({
-      id,
-      sku,
-      title,
-      price,
-      available,
-    })),
+    variants: d.variants.map(({ price, available }, index) => {
+      // The filled codes are in the stored order, so each variant has its own at the same place.
+      const { id, sku, title, idFilled } = codes.variants[
+        index
+      ] as FilledVariant;
+      return {
+        id,
+        sku,
+        title,
+        price,
+        available,
+        ...(idFilled && { idFilled }),
+      };
+    }),
     tags: filled(d.tags),
     collectionHandles: filled(
       d.categories.map((c) => (typeof c === 'string' ? c : c.id)),
