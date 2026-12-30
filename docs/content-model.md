@@ -113,7 +113,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `variants[].available` | yes/no | default yes | Whether it can be bought. No: shown crossed out. | Disponible |
 | `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
 | `categories` | list of category | default `[]` | Categories the product is listed in (picked from `categories`). | Categorías |
-| `order` | number | – | Position in listings, lower first. Without it: after the ordered ones, by file name. | Orden |
+| `order` | number | – | Position in listings, lower first. A new product, with no number, shows first until it gets one. Several without one: by file name. | Orden |
 | `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
 | `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
 | `servings` | integer ≥ 1 | – | Servings per package. | Porciones |

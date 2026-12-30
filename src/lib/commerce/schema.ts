@@ -231,9 +231,9 @@ export function catalogSchemas({
     order: t(z.number().optional(), {
       es: [
         'Orden',
-        'Posición en las listas: el menor va primero. Sin número: después de los ordenados, por nombre de archivo.',
+        'Posición en las listas: el menor va primero. Un producto nuevo, sin número, va primero hasta que se le ponga uno. Varios sin número: por nombre de archivo.',
       ],
-      en: 'Position in listings: lower first. Without it, after the ordered products, by file name.',
+      en: 'Position in listings: lower first. A new product, with no number, shows first until it gets one. Several without one: by file name.',
     }),
     brand: t(z.string().optional(), {
       es: [

@@ -50,10 +50,18 @@ function plainText(markdown: string): string {
     .trim();
 }
 
-function byOrder<T extends { id: string; data: { order?: number } }>(
-  a: T,
-  b: T,
-): number {
+/** Products: the lowest `order` first. A product with no number goes before the numbered ones, and products that tie (or have none) by file name. */
+function byProductOrder(a: ProductEntry, b: ProductEntry): number {
+  const ao = a.data.order;
+  const bo = b.data.order;
+  if (ao === bo) return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  if (ao === undefined) return -1;
+  if (bo === undefined) return 1;
+  return ao - bo;
+}
+
+/** Categories: the lowest `order` first. A category with no number goes last, and categories that tie (or have none) by file name. */
+function byCategoryOrder(a: CategoryEntry, b: CategoryEntry): number {
   const ao = a.data.order ?? Number.POSITIVE_INFINITY;
   const bo = b.data.order ?? Number.POSITIVE_INFINITY;
   return ao === bo ? a.id.localeCompare(b.id) : ao - bo;
@@ -141,7 +149,9 @@ export function toCollection(entry: CategoryEntry): Collection {
 export async function listProducts(
   opts: { collection?: string; limit?: number } = {},
 ): Promise<Product[]> {
-  let out = (await getCollection('products')).sort(byOrder).map(toProduct);
+  let out = (await getCollection('products'))
+    .sort(byProductOrder)
+    .map(toProduct);
   const { collection } = opts;
   if (collection)
     out = out.filter((p) => p.collectionHandles.includes(collection));
@@ -154,7 +164,9 @@ export async function getProduct(handle: string): Promise<Product | null> {
 }
 
 export async function listCollections(): Promise<Collection[]> {
-  return (await getCollection('categories')).sort(byOrder).map(toCollection);
+  return (await getCollection('categories'))
+    .sort(byCategoryOrder)
+    .map(toCollection);
 }
 
 export async function getCollectionByHandle(
