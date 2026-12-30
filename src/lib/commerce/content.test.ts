@@ -476,3 +476,32 @@ describe('listing', () => {
     expect(await getCollectionByHandle('x')).toBeNull();
   });
 });
+
+describe('a hidden product', () => {
+  const catalog = () => [
+    productEntry('shown', { draft: false }),
+    productEntry('hidden', { draft: true, order: 1 }),
+  ];
+
+  it('is in no list unless the hidden ones are asked for', async () => {
+    getCollection.mockImplementation(async () => catalog());
+    const handles = async (opts?: Parameters<typeof listProducts>[0]) =>
+      (await listProducts(opts)).map((p) => p.handle);
+    expect(await handles()).toEqual(['shown']);
+    expect(await handles({ collection: 'proteinas' })).toEqual(['shown']);
+    expect(await handles({ limit: 2 })).toEqual(['shown']);
+    expect(await handles({ drafts: true })).toEqual(['shown', 'hidden']);
+  });
+
+  it('is not read by name unless the hidden ones are asked for', async () => {
+    getEntry.mockResolvedValue(productEntry('hidden', { draft: true }));
+    expect(await getProduct('hidden')).toBeNull();
+    expect((await getProduct('hidden', { drafts: true }))?.draft).toBe(true);
+  });
+
+  it('leaves a shown product without the mark', () => {
+    expect(
+      toProduct(productEntry('shown', { draft: false })),
+    ).not.toHaveProperty('draft');
+  });
+});

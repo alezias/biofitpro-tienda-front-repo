@@ -18,6 +18,7 @@ describe('messages', () => {
       'categoryNeeded',
       'countryFormat',
       'heroNeedsPackshots',
+      'hiddenProductLink',
       'httpsUrlFormat',
       'orWord',
       'orderPrefixFormat',

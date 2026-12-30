@@ -166,9 +166,9 @@ export function catalogSchemas({
     id: t(codeText(), {
       es: [
         'ID de la variante',
-        'Identifica la variante en el carrito. Puede quedar vacío: el sitio lo arma con el nombre del archivo y el de la variante, y entonces cambiar ese nombre cambia el ID. No cambies un ID escrito si ya hay pedidos.',
+        'Identifica la variante en el carrito. Puede quedar vacío: el sitio lo arma con el nombre del archivo y el de la variante, y entonces cambiar ese nombre cambia el ID. Agregar una segunda variante también cambia el ID vacío de la primera: un carrito guardado con ella dirá que ya no está disponible. No cambies un ID escrito si ya hay pedidos.',
       ],
-      en: 'Identifies the variant in the cart. It can stay empty: the site makes it from the file name and the variant name, and renaming the variant then changes it. Never change a stored id once orders exist.',
+      en: 'Identifies the variant in the cart. It can stay empty: the site makes it from the file name and the variant name, and renaming the variant then changes it. Adding a second variant also changes the empty id of the first: a saved cart holding it then says it is no longer available. Never change a stored id once orders exist.',
     }),
   });
 
@@ -273,6 +273,14 @@ export function catalogSchemas({
         'Posición en las listas: el menor va primero. Un producto nuevo, sin número, va primero hasta que se le ponga uno. Varios sin número: por nombre de archivo.',
       ],
       en: 'Position in listings: lower first. A new product, with no number, shows first until it gets one. Several without one: by file name.',
+    }),
+    // A CMS shows a top-level boolean with this name as its "show on the site" switch.
+    draft: t(z.boolean().default(false), {
+      es: [
+        'Oculto',
+        'Un producto oculto no sale en el sitio (ni en listas, ni en el buscador, ni tiene página) y queda guardado para mostrarlo después. Si es nuevo, publícalo primero oculto para ver aquí su página.',
+      ],
+      en: 'A hidden product is not on the site (in no list or search, and with no page) and stays saved to show later. For a new one, publish it hidden first to see its page here.',
     }),
     brand: t(z.string().optional(), {
       es: [

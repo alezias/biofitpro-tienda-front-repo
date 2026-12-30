@@ -63,7 +63,8 @@ const productMeta = product && cardMeta(product, (await getSettings('product-car
       </ul>
     </div>
 
-    <div data-grow class="relative h-[390px] md:h-[480px]">
+    {/* With every pick hidden there is nothing to show beside the copy, so the empty circle goes too. */}
+    <div data-grow class:list={['relative h-[390px] md:h-[480px]', packshots.length === 0 && !product && 'hidden']}>
       <div
         aria-hidden="true"
         class="absolute left-1/2 top-2.5 size-[300px] -translate-x-1/2 rounded-full bg-plinth md:left-auto md:right-4 md:top-4 md:size-[448px] md:translate-x-0"

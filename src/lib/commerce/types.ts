@@ -50,6 +50,7 @@ export interface Product {
   isCombo?: boolean;
   promo?: string; // orange pill, e.g. "3 x $50.00"
   variantKind?: 'flavor' | 'option';
+  draft?: boolean; // hidden from the site; only set when true
 }
 
 export interface Collection {
@@ -77,11 +78,16 @@ export interface CartLine {
 
 /** Contract every commerce provider implements. */
 export interface CommerceProvider {
+  /** A hidden product is left out unless `drafts` asks for it. */
   listProducts(opts?: {
     collection?: string;
     limit?: number;
+    drafts?: boolean;
   }): Promise<Product[]>;
-  getProduct(handle: string): Promise<Product | null>;
+  getProduct(
+    handle: string,
+    opts?: { drafts?: boolean },
+  ): Promise<Product | null>;
   listCollections(): Promise<Collection[]>;
   getCollection(handle: string): Promise<Collection | null>;
 }
