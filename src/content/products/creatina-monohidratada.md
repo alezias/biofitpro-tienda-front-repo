@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "creatinas"
-order: 7
+order: 70
 brand: "Monverd"
 size: "454 g (1 lb)"
 servings: 90

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "gomitas"
-order: 94
+order: 940
 brand: "Sottcor"
 size: "130 gomitas"
 benefits:

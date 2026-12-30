@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Product } from '../commerce/types';
 import {
-  categoryOrder,
   phoneTrail,
   productCrumbs,
   productFacts,
@@ -208,58 +207,5 @@ describe('relatedProducts', () => {
     expect(
       relatedProducts([other, same, odd], odd, 4).map((p) => p.handle),
     ).toEqual(['same', 'other']);
-  });
-});
-
-describe('categoryOrder and the related products of a category with a list', () => {
-  const catalog = [
-    makeProduct('a', ['mezclas']),
-    makeProduct('b', ['mezclas']),
-    makeProduct('c', ['mezclas']),
-    makeProduct('d', ['otra']),
-  ];
-  const current = makeProduct('a', ['mezclas']);
-
-  it('puts the picked products of the category first, and ignores a name outside it', () => {
-    const mezclas = { handle: 'mezclas', firstProducts: ['d', 'c'] };
-    expect(categoryOrder(catalog, mezclas).map((p) => p.handle)).toEqual([
-      'c',
-      'a',
-      'b',
-      'd',
-    ]);
-  });
-
-  it('keeps the catalog order for a category with no list, or with a list of other names', () => {
-    const expected = ['a', 'b', 'c', 'd'];
-    expect(
-      categoryOrder(catalog, { handle: 'mezclas' }).map((p) => p.handle),
-    ).toEqual(expected);
-    expect(
-      categoryOrder(catalog, { handle: 'mezclas', firstProducts: ['d'] }).map(
-        (p) => p.handle,
-      ),
-    ).toEqual(expected);
-    expect(categoryOrder(catalog, null).map((p) => p.handle)).toEqual(expected);
-  });
-
-  it('shows the picked product first among the related products, and the rest as before', () => {
-    const mezclas = { handle: 'mezclas', firstProducts: ['d', 'c'] };
-    expect(
-      relatedProducts(catalog, current, 8, mezclas).map((p) => p.handle),
-    ).toEqual(['c', 'b', 'd']);
-  });
-
-  it('gives the related products of a category with no list as before', () => {
-    expect(
-      relatedProducts(catalog, current, 8, { handle: 'mezclas' }).map(
-        (p) => p.handle,
-      ),
-    ).toEqual(['b', 'c', 'd']);
-    expect(relatedProducts(catalog, current, 8).map((p) => p.handle)).toEqual([
-      'b',
-      'c',
-      'd',
-    ]);
   });
 });

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 11
+order: 110
 size: "60 cápsulas"
 benefits:
   - "Ayuda a reducir grasa corporal"

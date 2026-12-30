@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "jarabes"
-order: 82
+order: 820
 benefits:
   - "Ayuda a mantener la salud de las articulaciones."
   - "Contribuye a mejorar la movilidad y flexibilidad."

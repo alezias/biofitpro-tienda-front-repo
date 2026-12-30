@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "jarabes"
-order: 84
+order: 840
 brand: "Labmac"
 benefits:
   - "Aporta compuestos vegetales con propiedades antioxidantes."

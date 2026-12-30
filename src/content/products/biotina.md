@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 51
+order: 510
 brand: "Natural Factors"
 size: "100 cápsulas"
 benefits:

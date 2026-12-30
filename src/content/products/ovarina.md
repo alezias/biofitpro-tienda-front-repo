@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 103
+order: 1030
 brand: "Natural Medix"
 size: "100 cápsulas"
 benefits:

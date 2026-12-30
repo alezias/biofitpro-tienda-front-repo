@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 100
+order: 1000
 brand: "Natural Factors"
 size: "100 cápsulas vegetarianas"
 benefits:

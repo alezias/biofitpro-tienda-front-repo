@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "volumen-y-curvas"
-order: 26
+order: 260
 brand: "Sottcor"
 size: "130 gomitas"
 benefits:

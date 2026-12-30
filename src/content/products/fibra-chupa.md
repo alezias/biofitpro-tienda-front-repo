@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "fibras"
-order: 9
+order: 90
 brand: "Blessani"
 size: "400 g"
 benefits:

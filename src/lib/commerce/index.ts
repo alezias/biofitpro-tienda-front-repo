@@ -12,16 +12,10 @@
  */
 
 import * as content from './content';
-import { checkoutProviderName, commerceProviderName } from './env';
+import { checkoutProviderName } from './env';
 import type { CommerceProvider } from './types';
 
 export const checkoutProvider = checkoutProviderName();
-
-/**
- * Whether the hand-picked lists (`firstProducts` of a category, `firstCombos` of the listing copy) are read. The
- * Shopify catalog keeps its own order, so with it they are not.
- */
-export const readsPickedLists = commerceProviderName() === 'content';
 
 export const commerce: CommerceProvider = {
   listProducts: content.listProducts,

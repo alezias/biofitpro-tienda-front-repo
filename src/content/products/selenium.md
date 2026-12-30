@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 61
+order: 610
 brand: "Only Natural"
 size: "100 tabletas"
 benefits:

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "vitaminas-para-ninos"
-order: 90
+order: 900
 size: "300 g"
 benefits:
   - "Apoya el crecimiento en niños y niñas"

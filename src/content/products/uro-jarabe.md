@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 96
+order: 960
 brand: "PositivHealth"
 benefits:
   - "Ayudan a mantener el equilibrio de la flora vaginal"

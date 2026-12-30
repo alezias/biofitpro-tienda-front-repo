@@ -3,7 +3,6 @@
  * list order, with what it takes from the catalog beside its copy. SectionList renders the result
  * with one component per section type.
  */
-import type { HandleLink } from '../catalog/listing';
 import type { CommerceProvider, Product } from '../commerce/types';
 import {
   type CategoryTile,
@@ -48,13 +47,9 @@ export type SectionProps<T extends SectionType> = Extract<
   { type: T }
 >;
 
-/**
- * The full product list, and the readers of one entry by name. `firstCombos` is the picked combos of the
- * listing copy (see firstInOrder); unset, the combos keep the catalog order.
- */
+/** The full product list, and the readers of one entry by name. */
 export type Catalog = Pick<CommerceProvider, 'getProduct' | 'getCollection'> & {
   products: readonly Product[];
-  firstCombos?: readonly HandleLink[] | null;
 };
 
 async function withCatalog(
@@ -90,7 +85,7 @@ async function withCatalog(
       return {
         type: 'combos',
         copy: section,
-        products: comboProducts(catalog.products, catalog.firstCombos),
+        products: comboProducts(catalog.products),
       };
     case 'howToOrder':
       return { type: 'howToOrder', copy: section };

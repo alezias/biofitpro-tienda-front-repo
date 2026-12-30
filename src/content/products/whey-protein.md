@@ -25,7 +25,7 @@ variants:
       currency: "USD"
 categories:
   - "proteinas"
-order: 1
+order: 10
 brand: "Monverd"
 size: "4 lb"
 servings: 60

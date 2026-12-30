@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "potencia-masculina"
-order: 107
+order: 1070
 brand: "Labmac"
 size: "100 cápsulas"
 benefits:

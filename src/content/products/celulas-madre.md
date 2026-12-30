@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 75
+order: 750
 brand: "Monverd"
 benefits:
   - "Ayuda a aumentar los niveles de hierro"

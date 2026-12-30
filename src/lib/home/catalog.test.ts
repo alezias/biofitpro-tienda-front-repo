@@ -268,31 +268,3 @@ describe('buildImage', () => {
     expect(buildImage(meta)).toBeUndefined();
   });
 });
-
-describe('comboProducts with the picked combos', () => {
-  it('puts the picked combos first, in their order, and skips a name that is not a combo', () => {
-    const products = [
-      makeProduct({ handle: 'a', isCombo: true }),
-      makeProduct({ handle: 'b' }),
-      makeProduct({ handle: 'c', isCombo: true }),
-      makeProduct({ handle: 'd', isCombo: true }),
-      makeProduct({ handle: 'e', isCombo: true }),
-    ];
-    expect(
-      comboProducts(products, [{ id: 'e' }, 'b', 'x', 'd']).map(
-        (p) => p.handle,
-      ),
-    ).toEqual(['e', 'd', 'a']);
-  });
-
-  it('keeps the catalog order with no list', () => {
-    const products = [
-      makeProduct({ handle: 'a', isCombo: true }),
-      makeProduct({ handle: 'c', isCombo: true }),
-    ];
-    expect(comboProducts(products, null).map((p) => p.handle)).toEqual([
-      'a',
-      'c',
-    ]);
-  });
-});

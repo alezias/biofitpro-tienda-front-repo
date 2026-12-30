@@ -120,31 +120,6 @@ export function itemsByHandles<T extends HandleItem>(
 }
 
 /**
- * A link to a product as a content file keeps it: the reference object, or the handle as text (Shopify).
- * The lists that go first (`firstProducts`, `firstCombos`) are made of these.
- */
-export type HandleLink = string | { readonly id: string };
-
-/**
- * The items with the picked ones first: the picked items in the list's order, then the rest in the order
- * they came. A name that no item has, or one given twice, is skipped, and so is a name whose item is not in
- * `items` (a product of another category, or one that is not a combo). A list that is null or undefined gives
- * the items as they are.
- */
-export function firstInOrder<T extends HandleItem>(
-  items: readonly T[],
-  picked: readonly HandleLink[] | null | undefined,
-): T[] {
-  if (!picked) return [...items];
-  const first = itemsByHandles(
-    items,
-    picked.map((link) => (typeof link === 'string' ? link : link.id)),
-  );
-  const taken = new Set<T>(first);
-  return [...first, ...items.filter((item) => !taken.has(item))];
-}
-
-/**
  * The items a listing starts from, in their default order. With no handles (null or undefined) they
  * are all the items, in the order given. With handles they are the items those handles name, in the
  * order of the handles. Each returned item carries its place in that order as `index`, so `sortItems`

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 58
+order: 580
 brand: "Herbalmax"
 size: "100 softgels"
 benefits:

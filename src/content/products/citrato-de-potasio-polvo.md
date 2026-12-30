@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 46
+order: 460
 brand: "Only Natural"
 size: "200 g"
 benefits:

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "jarabes"
-order: 81
+order: 810
 size: "1 litro"
 benefits:
   - "Apoya los procesos naturales de depuración del organismo."

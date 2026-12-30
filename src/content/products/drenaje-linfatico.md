@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 16
+order: 160
 brand: "Nature's Sunshine"
 size: "2 fl oz (59 ml)"
 benefits:

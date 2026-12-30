@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "gomitas"
-order: 93
+order: 930
 brand: "Suiza Pharma"
 benefits:
   - "Mejora la hidratación de la piel"
