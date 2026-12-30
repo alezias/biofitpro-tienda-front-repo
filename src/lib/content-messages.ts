@@ -80,6 +80,34 @@ export const messages = {
     es: 'Escribe la dirección completa, empezando por https://.',
     en: 'Write the full address, starting with https://.',
   },
+  linkFormat: {
+    es: 'Escribe una ruta del sitio, que empiece por /, como /nosotros/, o la dirección completa, que empiece por https://.',
+    en: 'Write a path of the site, starting with /, such as /nosotros/, or the full address, starting with https://.',
+  },
+  menuEmpty: {
+    es: 'El menú necesita al menos un enlace: escribe uno.',
+    en: 'The menu needs at least one link: enter one.',
+  },
+  menuFull: {
+    es: 'El menú admite como máximo {max} enlaces: quita uno para agregar otro.',
+    en: 'The menu holds at most {max} links: remove one to add another.',
+  },
+  menuTooLong: {
+    es: 'El menú principal es demasiado largo para la cabecera: acorta un texto o quita un elemento.',
+    en: 'The main menu is too long for the header: shorten a text or remove an item.',
+  },
+  menuList: {
+    es: 'menú principal, ajustes del encabezado',
+    en: 'main menu, header settings',
+  },
+  helpList: {
+    es: 'columna de ayuda, ajustes del pie de página',
+    en: 'help column, footer settings',
+  },
+  linkNotPage: {
+    es: 'El enlace "{label}" ({list}) lleva a "{href}", que no es una página del sitio. Corrige la dirección o quita el enlace.',
+    en: 'The link "{label}" ({list}) goes to "{href}", which is not a page of the site. Fix the address or remove the link.',
+  },
   verificationTokenFormat: {
     es: 'Pega solo el código, sin espacios, comillas ni los signos < >.',
     en: 'Paste only the code, with no spaces, quotes or angle brackets.',

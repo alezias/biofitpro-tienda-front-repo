@@ -544,9 +544,9 @@ export function homeSchema(
                     {
                       es: [
                         'Ancla',
-                        'Nombre de la pregunta en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. Puede quedar vacía: la pregunta se muestra igual, sin enlace. El pie de página necesita "faq-pagos" en la pregunta de pagos y "faq-envios" en la de envíos.',
+                        'Nombre de la pregunta en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. Puede quedar vacía: la pregunta se muestra igual, sin enlace. Los enlaces del pie de página a esta pregunta usan ese nombre (/#nombre); si la pregunta no se muestra, el enlace va a las preguntas.',
                       ],
-                      en: 'Name of the question in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. It can stay empty: the question shows without a link. The footer needs "faq-pagos" on the payment question and "faq-envios" on the shipping question.',
+                      en: 'Name of the question in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. It can stay empty: the question shows without a link. A footer or menu link to this question uses that name (/#name); when the question is not shown, the link goes to the questions.',
                     },
                   ),
                   question: text({

@@ -1,7 +1,7 @@
 // The questions: a footer link opens its question on the home page and scrolls to it. The open question and the
 // scroll are what a browser shows, so the specs run here, on the desktop project.
 import type { Locator, Page } from '@playwright/test';
-import { footerHelpCopy } from './support/content';
+import { helpLabel } from './support/content';
 import { expect, test } from './support/fixtures';
 
 /** The top edge of the question's summary in the viewport, in pixels. */
@@ -12,11 +12,10 @@ const summaryTop = (question: Locator) =>
 
 /** Follows the footer's shipping link from Nosotros, and checks that the question lands under the header. */
 async function landsUnderHeader(page: Page): Promise<void> {
-  const help = footerHelpCopy();
   await page.goto('/nosotros/');
   await page
     .getByRole('contentinfo')
-    .getByRole('link', { name: help.shipping, exact: true })
+    .getByRole('link', { name: helpLabel('/#faq-envios'), exact: true })
     .click();
 
   await expect(page).toHaveURL(/\/#faq-envios$/);
@@ -45,11 +44,10 @@ test('on a phone the shipping question also lands under the header', async ({
 test('a second click on the footer link reopens the shipping question after it was closed', async ({
   page,
 }) => {
-  const help = footerHelpCopy();
   await page.goto('/');
   const link = page
     .getByRole('contentinfo')
-    .getByRole('link', { name: help.shipping, exact: true });
+    .getByRole('link', { name: helpLabel('/#faq-envios'), exact: true });
   const question = page.locator('#faq-envios');
 
   await link.click();
