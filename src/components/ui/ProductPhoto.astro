@@ -68,7 +68,9 @@ const STAGE_FILL = 'absolute inset-0';
 const stageZoom = fill
   ? 'group-data-[zoom=open]/frame:scale-140 motion-safe:transition-transform motion-safe:duration-200'
   : 'md:group-data-[zoom=open]/frame:scale-140 md:motion-safe:transition-transform md:motion-safe:duration-200';
-const stageClass = [fill ? STAGE_FILL : STAGE_CUTOUT, zoom && stageZoom];
+// With a row of photos, a phone's dots need free space under the cut-out, so its share of the frame is a little smaller.
+const DOTS_ROOM = row && !fill ? 'max-md:pb-4' : undefined;
+const stageClass = [fill ? STAGE_FILL : STAGE_CUTOUT, DOTS_ROOM, zoom && stageZoom];
 
 const HOVER = 'motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]';
 const COVER = 'absolute inset-0 size-full object-cover';
