@@ -114,7 +114,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `compareAtPrice` | money | – | Former price. When set and higher than `price`, the product shows as on sale. | Precio anterior |
 | `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
 | `order` | number | – | Position in listings, lower first. A new product, with no number, shows first until it gets one. Several without one: by file name. | Orden |
-| `draft` | yes/no | default no | A hidden product is not on the site and stays saved to show later (see "Hidden products" below). For a new one, publish it hidden first to see its page in the CMS preview. A CMS shows the field as its "Mostrar en el sitio" switch, which is on when `draft` is off. | Oculto |
+| `draft` | yes/no | default no | A hidden product is not on the site and stays saved to show later (see "Hidden products" below). A CMS shows the field as its "Mostrar en el sitio" switch, which is on when `draft` is off. | Oculto |
 | `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
 | `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
 | `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
@@ -139,7 +139,6 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 - A typed link to its page (`/producto/<handle>/`) in any page copy stops the publish, with a message that names the product and the document (see "Publish check" under "Links in the menus"). The page itself still renders in the CMS preview.
 - A category with every product hidden is left out of the lists and keeps its page (see "Hidden categories").
 - A CMS preview build also has the page of a hidden product, so it can be checked before it is shown; its lists still leave it out.
-- In the CMS, a new product's page opens in the preview only after its first publish: publish it hidden first to see its page there.
 
 ### `categories`: one category per file
 
@@ -155,7 +154,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `image.alt` | text | default `""` | Describes the picture for screen readers. | Texto alternativo |
 | `skuCode` | text | – | Code of the category in product SKUs: 2–5 capitals or digits, e.g. `PRO`. Its products must use it (the build checks). | Código para SKU |
 | `order` | number | – | Position in listings, lower first. | Orden |
-| `draft` | yes/no | default no | A hidden category is not on the site and stays saved to show later (see "Hidden categories" below). A CMS shows the field as its "Mostrar en el sitio" switch, which is on when `draft` is off. For a new one, publish it hidden first to see its page in the CMS preview. | Oculto |
+| `draft` | yes/no | default no | A hidden category is not on the site and stays saved to show later (see "Hidden categories" below). A CMS shows the field as its "Mostrar en el sitio" switch, which is on when `draft` is off. | Oculto |
 | `accent` | choice | default `default` | Color of the category tile on the home page: "default" (the store color) or one of the three accent colors of the theme: "accent-1", "accent-2" or "accent-3". | Color de acento |
 | `icon` | choice | default `leaf` | Icon of the category tile on the home page: dumbbell, bolt, flame, curves, capsule, heart, shield, smile or leaf. | Ícono |
 
