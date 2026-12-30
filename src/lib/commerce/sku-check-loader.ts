@@ -13,6 +13,7 @@
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { message } from '../content-messages';
 import type { Language } from '../content-text';
+import { checkVariantIds, type StoredVariant } from './codes';
 import {
   checkCatalogSkus,
   type SkuCheckProduct,
@@ -58,8 +59,8 @@ async function categoryCodes(
 }
 
 type ProductData = {
-  sku: string;
-  variants: { title: string; sku: string }[];
+  sku?: string;
+  variants: StoredVariant[];
   categories: ({ id: string } | string)[];
 };
 
@@ -80,10 +81,15 @@ export async function checkSkus(
       categoryCodes: Object.fromEntries(handles.map((h) => [h, codes.get(h)])),
     };
   });
-  const errors = checkCatalogSkus(products, options.settings, {
+  const skuErrors = checkCatalogSkus(products, options.settings, {
     format: options.format,
     language: options.language,
   });
+  // A remote catalog sends its own ids, so only the local one can end up with two alike.
+  const errors = [
+    ...(options.format ? checkVariantIds(products, options.language) : []),
+    ...skuErrors,
+  ];
   if (errors.length) {
     // The first problem is the first line: a CMS may show that line alone.
     const [first = '', ...others] = errors;
@@ -91,7 +97,7 @@ export async function checkSkus(
       [
         first,
         ...others.map((error) => `  ${error}`),
-        message('skuNextTip', options.language),
+        ...(skuErrors.length ? [message('skuNextTip', options.language)] : []),
       ].join('\n'),
     );
   }

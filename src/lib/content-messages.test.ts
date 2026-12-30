@@ -15,6 +15,7 @@ describe('messages', () => {
       'anchorFormat',
       'anchorUsed',
       'bothOrNeither',
+      'categoryNeeded',
       'countryFormat',
       'helpList',
       'heroNeedsPackshots',
@@ -49,6 +50,9 @@ describe('messages', () => {
       'tokenNotTaken',
       'tokenUnknown',
       'unsetStoreValue',
+      'variantIdRepeated',
+      'variantIdShared',
+      'variantTitleNeeded',
       'verificationTokenFormat',
     ]);
   });

@@ -35,7 +35,69 @@ const product = {
   ],
 };
 
+/** The same product as a local file: a category, and no price of its own. */
+const localProduct = {
+  ...product,
+  price: undefined,
+  categories: ['proteinas'],
+};
+
 describe('catalogSchemas', () => {
+  it('lets a local product and its only variant leave every code empty', () => {
+    const { product: schema } = catalogSchemas({
+      ...base,
+      sku: { prefix: 'BFP', minDigits: 3 },
+      priceSource: 'variants',
+    });
+    for (const empty of [undefined, '', '  ']) {
+      const result = schema.safeParse({
+        ...localProduct,
+        sku: empty,
+        variants: [
+          { id: empty, sku: empty, title: empty, price: { amount: 1 } },
+        ],
+      });
+      expect(result.error).toBeUndefined();
+    }
+  });
+
+  it('needs a name on each of two or more local variants', () => {
+    const { product: schema } = catalogSchemas({
+      ...base,
+      priceSource: 'variants',
+      language: 'en',
+    });
+    const result = schema.safeParse({
+      ...localProduct,
+      variants: [
+        { title: 'M', price: { amount: 1 } },
+        { price: { amount: 1 } },
+      ],
+    });
+    expect(result.error?.issues.map((i) => [i.path, i.message])).toEqual([
+      [
+        ['variants', 1, 'title'],
+        'With two or more variants, each one needs a name.',
+      ],
+    ]);
+  });
+
+  it.each([undefined, [], ['']])(
+    'needs a category on a local product: %j',
+    (categories) => {
+      const { product: schema } = catalogSchemas({
+        ...base,
+        priceSource: 'variants',
+        language: 'en',
+      });
+      expect(
+        schema
+          .safeParse({ ...localProduct, categories })
+          .error?.issues.map((i) => [i.path, i.message]),
+      ).toEqual([[['categories'], 'Pick at least one category.']]);
+    },
+  );
+
   it('fills defaults on a minimal product', () => {
     const p = catalogSchemas(base).product.parse(product);
     expect(p.price?.currency).toBe('USD');
@@ -204,7 +266,7 @@ describe('catalogSchemas', () => {
         priceSource: 'variants',
         language,
       });
-      const result = local.safeParse(product);
+      const result = local.safeParse({ ...localProduct, price: product.price });
       expect(result.success).toBe(false);
       expect(
         result.error?.issues.map((issue) => [
@@ -220,9 +282,10 @@ describe('catalogSchemas', () => {
       ...base,
       priceSource: 'variants',
     });
-    expect(local.safeParse(product).error?.issues[0]?.message).toBe(
-      strayPriceMessage.es,
-    );
+    expect(
+      local.safeParse({ ...localProduct, price: product.price }).error
+        ?.issues[0]?.message,
+    ).toBe(strayPriceMessage.es);
   });
 
   it('accepts a local product without a price', () => {
@@ -230,9 +293,7 @@ describe('catalogSchemas', () => {
       ...base,
       priceSource: 'variants',
     });
-    expect(local.safeParse({ ...product, price: undefined }).success).toBe(
-      true,
-    );
+    expect(local.safeParse(localProduct).success).toBe(true);
   });
 
   // The same call Astro makes to write .astro/collections/products.schema.json, the file a CMS reads.
@@ -265,7 +326,7 @@ describe('catalogSchemas', () => {
         priceSource: 'variants',
         language: 'en',
       });
-      const result = local.safeParse({ ...product, price });
+      const result = local.safeParse({ ...localProduct, price });
       expect(
         result.error?.issues.map((issue) => [
           issue.path.join('.'),

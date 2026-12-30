@@ -89,30 +89,30 @@ When a collection, a page or one of the fields it names is renamed, change it he
 
 `src/content/products/<handle>.md`. The file name is the URL handle (`/producto/<handle>/`). The fields
 are the frontmatter; the Markdown text below it is the product description shown on the product page.
+A product needs only a `title`, one variant with a price and one category: the site fills in the codes left
+empty (`src/lib/commerce/codes.ts`), and an empty text counts as missing. Fields are listed in the form's order.
 With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the files are not used.
 
 The catalog import (`npm run import:catalog`) writes these files and the `categories` files from the handoff catalog. Who owns them is the `catalogSource` in `scripts/import-catalog.config.json`, which is not a settings file, so editors cannot change it in the CMS. With `"cms"` (the value now) the products and categories are edited in the CMS, and the import stops before it writes or deletes anything, unless `--overwrite-cms-edits` is passed. With `"import"` it runs as before. See the README, "Catalog import and the CMS".
 
 | Key | Type | Req. | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- | --- |
-| `id` | text | – | Internal id. Defaults to the file name. | ID interno |
 | `title` | text | ✓ | Product name, as shown on the site. | Nombre |
-| `sku` | text | ✓ | Product SKU: `<PREFIX>-<CATEGORY CODE>-<NUMBER>`, e.g. `BFP-PRO-001`. Unique in the catalog; the code must be one of the product's categories' `skuCode`. `npm run sku:next -- <CODE>` gives the next free one. | SKU |
-| `description` | text | – | Plain-text summary for search results and link previews. Empty: taken from the description text. | Resumen (buscadores) |
-| `descriptionHtml` | text | – | Description as HTML, filled by Shopify. Local products use the Markdown text instead. | Descripción HTML (Shopify) |
 | `images` | list of group | default `[]` | Product photos; the first is the main one. | Fotos |
 | `images[].src` | image | ✓ | The photo: a file under `src/assets/` (local) or a URL (Shopify). | Imagen |
 | `images[].alt` | text | default `""` | Describes the photo for screen readers and search engines. | Texto alternativo |
-| `price` | money | – (Shopify only) | Local products store no price. The schema a CMS reads has no `price` field for them, so the form shows none, and a `price` line written in a local file still fails the build. Their price is the lowest variant price, available variants first (all variants if none is available). Shopify sends its own price. | – (no se edita; no aparece en el formulario) |
-| `compareAtPrice` | money | – | Former price. When set and higher than `price`, the product shows as on sale. | Precio anterior |
 | `variants` | list of group | ✓ (≥ 1) | What the customer chooses from (size, flavor…). | Variantes |
-| `variants[].id` | text | ✓ | Unique id of the variant; the cart uses it. Don't change it once orders exist. | ID de la variante |
-| `variants[].sku` | text | ✓ | The product's SKU, optionally with `-SUFFIX` (`BFP-PRO-001-CHOC`). Without a suffix: the product's only variant. | SKU de la variante |
-| `variants[].title` | text | ✓ | What the customer picks, e.g. `M`, `Chocolate`. `Default` for a single-variant product (not shown). | Nombre de la variante |
+| `variants[].title` | text | ✓ with 2 or more | What the customer picks, e.g. `M`, `Chocolate`. Left empty on the only variant: `Default` (not shown). | Nombre de la variante |
 | `variants[].price` | money | ✓ | Price of this variant. | Precio de la variante |
 | `variants[].available` | yes/no | default yes | Whether it can be bought. No: shown crossed out. | Disponible |
+| `variants[].sku` | text | – | The product's SKU, optionally with `-SUFFIX` (`BFP-PRO-001-CHOC`). With no product SKU stored, a stored variant SKU keeps the format and the category code on its own. Left empty: the product's SKU for the only variant, else the variant id. | SKU de la variante |
+| `variants[].id` | text | – | Unique id of the variant; the cart uses it. Don't change a stored one once orders exist. Left empty: the file name for the only variant, else the file name plus the variant's title as a slug (`whey-vainilla`). Renaming such a variant changes its id, so a cart that holds it says the product is no longer available. Two variants of a product with the same id stop the build. | ID de la variante |
+| `categories` | list of category | ✓ (≥ 1) | Categories the product is listed in (picked from `categories`). Optional with Shopify. | Categorías |
+| `description` | text | – | Plain-text summary for search results and link previews. Empty: taken from the description text. | Resumen (buscadores) |
+| `descriptionHtml` | text | – | Description as HTML, filled by Shopify. Local products use the Markdown text instead. | Descripción HTML (Shopify) |
+| `price` | money | – (Shopify only) | Local products store no price. The schema a CMS reads has no `price` field for them, so the form shows none, and a `price` line written in a local file still fails the build. Their price is the lowest variant price, available variants first (all variants if none is available). Shopify sends its own price. | – (no se edita; no aparece en el formulario) |
+| `compareAtPrice` | money | – | Former price. When set and higher than `price`, the product shows as on sale. | Precio anterior |
 | `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
-| `categories` | list of category | default `[]` | Categories the product is listed in (picked from `categories`). | Categorías |
 | `order` | number | – | Position in listings, lower first. A new product, with no number, shows first until it gets one. Several without one: by file name. | Orden |
 | `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
 | `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
@@ -124,6 +124,8 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
 | `reviewNote` | text | – | **INTERNAL.** A note for editors, e.g. "the combo photo shows an item the list omits". Never shown on the site. | Nota de revisión (interna) |
 | `catalogPage` | integer ≥ 1 | – | **INTERNAL.** The page of the source (PDF) catalog this product is on. Never shown on the site. | Página del catálogo (interna) |
+| `sku` | text | – | Product SKU: `<PREFIX>-<CATEGORY CODE>-<NUMBER>`, e.g. `BFP-PRO-001`. Left empty (Shopify fills its own): the file name. A stored one must be unique in the catalog and use the `skuCode` of one of the product's categories. `npm run sku:next -- <CODE>` gives the next free one. | SKU |
+| `id` | text | – | Internal id. Defaults to the file name. | ID interno |
 | *(Markdown body)* | text | – | The description on the product page (Markdown: paragraphs, lists, bold). | Descripción |
 
 ### `categories`: one category per file
