@@ -13,10 +13,11 @@ import { DEFAULT_LANGUAGE, type Language, labeler } from '../content-text';
 import { aboutSchema } from './schemas/about';
 import { collectionSchema } from './schemas/collection';
 import { contactsSchema } from './schemas/contacts';
-import { type CatalogRefs, homeSchema } from './schemas/home';
+import { homeSchema } from './schemas/home';
 import { notFoundSchema } from './schemas/not-found';
 import { productSchema } from './schemas/product';
 import { searchSchema } from './schemas/search';
+import type { CatalogRefs } from './schemas/sections';
 import type { ImageFactory } from './shared';
 
 const template = <N extends string>(name: N, language: Language) =>
@@ -38,7 +39,7 @@ export function pageSchemas(
     home: homeSchema(image, language, refs),
     collection: collectionSchema(language),
     product: productSchema(language),
-    about: aboutSchema(image, language),
+    about: aboutSchema(image, language, refs),
     contacts: contactsSchema(language),
     search: searchSchema(language),
     'not-found': notFoundSchema(language),

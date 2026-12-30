@@ -207,9 +207,16 @@ export const navDrawerCopy = (): NavDrawerCopy =>
   readYaml(join(CONTENT, 'settings', 'nav-drawer.yaml'));
 export const productPageCopy = (): ProductPageCopy =>
   readYaml(join(CONTENT, 'pages', 'product.yaml'));
-export const brandsMoreLabel = (): string =>
-  readYaml<{ brandsMoreLabel: string }>(join(CONTENT, 'pages', 'about.yaml'))
-    .brandsMoreLabel;
+export const brandsMoreLabel = (): string => {
+  const { sections } = readYaml<{
+    sections: { type: string; moreLabel?: string }[];
+  }>(join(CONTENT, 'pages', 'about.yaml'));
+  const label = sections.find(
+    (section) => section.type === 'brands',
+  )?.moreLabel;
+  if (!label) throw new Error('No brands section in about.yaml');
+  return label;
+};
 export const collectionCopy = (): CollectionCopy =>
   readYaml(join(CONTENT, 'pages', 'collection.yaml'));
 export const searchPageCopy = (): SearchPageCopy =>

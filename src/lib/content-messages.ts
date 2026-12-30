@@ -20,6 +20,18 @@ export const messages = {
     es: 'Usa solo letras minúsculas sin tilde, números y guiones simples.',
     en: 'Use lowercase letters, digits and single hyphens.',
   },
+  mainSectionMissing: {
+    es: 'Falta la sección "{section}": tiene el título principal de la página. Agrégala, una sola vez.',
+    en: 'The "{section}" section is missing: it holds the main title of the page. Add it, once.',
+  },
+  mainSectionRepeated: {
+    es: 'La sección "{section}" ya está en la página: tiene el título principal y va una sola vez. Quita esta.',
+    en: 'The "{section}" section is already on the page: it holds the main title and goes once. Remove this one.',
+  },
+  mainSectionHidden: {
+    es: 'La sección "{section}" no se puede ocultar: tiene el título principal de la página. Puedes moverla.',
+    en: 'The "{section}" section cannot be hidden: it holds the main title of the page. You can move it.',
+  },
   heroNeedsPackshots: {
     es: 'La portada de tipo "producto" necesita uno o dos productos: agrégalos en "Productos de portada".',
     en: 'The producto hero needs one or two packshots: add product handles under packshots.',

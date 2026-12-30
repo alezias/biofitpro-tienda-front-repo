@@ -1,29 +1,33 @@
 ---
+// Nosotros: the sections listed in src/content/pages/about.yaml, in list order.
 import Layout from '../layouts/Layout.astro';
-import AboutBrands from '../components/about/AboutBrands.astro';
-import AboutClosing from '../components/about/AboutClosing.astro';
-import AboutStory from '../components/about/AboutStory.astro';
-import AboutValues from '../components/about/AboutValues.astro';
+import SectionList from '../components/sections/SectionList.astro';
 import { commerce } from '../lib/commerce';
-import { distinctBrands } from '../lib/commerce/brands';
 import { getPage } from '../lib/pages';
-import { fillStore, getStoreValues } from '../lib/settings';
+import { shownSections } from '../lib/pages/sections';
+import { fillStore, getStore, getStoreValues } from '../lib/settings';
 
-const T = await getPage('about');
+const about = await getPage('about');
 const values = await getStoreValues();
+const store = await getStore();
 const products = await commerce.listProducts();
-const brands = distinctBrands(products.map((product) => product.brand));
+const sections = await shownSections(
+  about.sections,
+  {
+    products,
+    getProduct: commerce.getProduct,
+    getCollection: commerce.getCollection,
+  },
+  store,
+);
+// The story brings its own space under the header, and the combos band starts right there. Any other
+// section moved to the top takes the same space from the column.
+const top = sections[0]?.type;
+const ownTop = top === 'story' || top === 'combos';
+const GAP = '[--column-gap:calc(var(--spacing)*14)] sm:[--column-gap:calc(var(--spacing)*20)]';
+const column = ownTop ? GAP : `${GAP} pt-6 md:pt-12`;
 ---
 
-<Layout title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
-  <div class="page-column [--column-gap:calc(var(--spacing)*14)] sm:[--column-gap:calc(var(--spacing)*20)]">
-    <AboutStory story={T.story} />
-    <AboutValues eyebrow={T.valuesEyebrow} title={T.valuesTitle} values={T.values} />
-    {
-      brands.length > 0 && (
-        <AboutBrands eyebrow={T.brandsEyebrow} title={T.brandsTitle} brands={brands} moreLabel={T.brandsMoreLabel} />
-      )
-    }
-    <AboutClosing closing={T.closing} />
-  </div>
+<Layout title={fillStore(about.meta.title ?? '', values)} description={fillStore(about.meta.description ?? '', values)}>
+  <SectionList sections={sections} class={column} />
 </Layout>

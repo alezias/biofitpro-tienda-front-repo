@@ -24,7 +24,7 @@ const GREETING = '¡Hola Marca! Quiero hacer un pedido.';
 async function render(): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(AboutClosing, {
-    props: { closing: CLOSING },
+    props: { copy: CLOSING },
   });
 }
 
