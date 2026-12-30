@@ -41,6 +41,20 @@ describe('linkWidthOf', () => {
   });
 });
 
+/** Labels of the given letter counts; each is made of "o", which the width check counts as one letter each. */
+const lettersOf = (counts: number[]): string[] =>
+  counts.map((n) => 'o'.repeat(n));
+
+describe('linkWidthOf at eight links', () => {
+  it('fits eight short names of fifty-five letters on the widest bar', () => {
+    expect(linkWidthOf(lettersOf([7, 7, 7, 7, 7, 7, 7, 6]))).toBe(1200);
+  });
+
+  it('gives no width for eight names of fifty-six letters', () => {
+    expect(linkWidthOf(lettersOf([7, 7, 7, 7, 7, 7, 7, 7]))).toBeUndefined();
+  });
+});
+
 describe('menuTooLongError', () => {
   it('says the menu is too long in Spanish and then in English', () => {
     expect(menuTooLongError()).toBe(

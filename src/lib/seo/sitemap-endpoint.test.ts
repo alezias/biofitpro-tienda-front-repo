@@ -1,6 +1,7 @@
 import type { APIContext } from 'astro';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../../pages/sitemap.xml';
+import { menuTooLongError } from '../site/menu-width';
 
 const { listCollections, listProducts } = vi.hoisted(() => ({
   listCollections: vi.fn(),
@@ -125,6 +126,35 @@ describe('sitemap.xml endpoint', () => {
       ].join('\n'),
     );
   });
+
+  it.each([
+    ['eight short names of fifty-five letters', 55, 200],
+    ['eight names of fifty-six letters', 56, 'stop'],
+  ])(
+    'publishes a menu of %s with the links it has, and stops it when the names are too long',
+    async (_, letters, outcome) => {
+      const counts = [7, 7, 7, 7, 7, 7, 7, letters - 49];
+      getSettings.mockImplementation(async (kind: string) =>
+        kind === 'header'
+          ? {
+              ...TEST_SETTINGS.header,
+              nav: counts.map((n) => ({
+                label: 'o'.repeat(n),
+                href: '/nosotros/',
+              })),
+            }
+          : TEST_SETTINGS.footer,
+      );
+      listCollections.mockResolvedValue([]);
+      listProducts.mockResolvedValue([]);
+      const attempt = GET(contextFor(new URL('https://tienda.example')));
+      if (outcome === 200) {
+        expect((await attempt).status).toBe(200);
+      } else {
+        await expect(attempt).rejects.toThrow(menuTooLongError());
+      }
+    },
+  );
 
   it('accepts a menu link to the combos page when the catalog has a combo, and drops it when it has none', async () => {
     getSettings.mockImplementation(async (kind: string) =>
