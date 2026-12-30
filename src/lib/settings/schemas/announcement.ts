@@ -31,5 +31,12 @@ export const announcementSchema = (language: Language = DEFAULT_LANGUAGE) => {
         STORE_TOKENS,
       ),
     ),
+    show: t(z.boolean().default(true), {
+      es: [
+        'Mostrar barra',
+        'Muestra la barra sobre el encabezado. Encendida por defecto: si falta en el archivo, se muestra. Apagada: no se dibuja la barra y la página empieza en el encabezado.',
+      ],
+      en: 'Shows the bar above the header. On by default: a missing value also shows it. Off: no bar is drawn and the page starts at the header.',
+    }),
   });
 };
