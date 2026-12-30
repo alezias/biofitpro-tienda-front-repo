@@ -17,7 +17,7 @@ assertCatalogLinks(
   T,
   {
     categories: collections.map((c) => c.handle),
-    products: (await commerce.listProducts()).map((p) => p.handle),
+    products: await commerce.listProducts({ drafts: true }),
   },
   'src/content/pages/not-found.yaml',
 );

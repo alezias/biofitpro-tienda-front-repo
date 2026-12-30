@@ -106,7 +106,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `variants[].price` | money | ✓ | Price of this variant. | Precio de la variante |
 | `variants[].available` | yes/no | default yes | Whether it can be bought. No: shown crossed out. | Disponible |
 | `variants[].sku` | text | – | The product's SKU, optionally with `-SUFFIX` (`BFP-PRO-001-CHOC`). With no product SKU stored, a stored variant SKU keeps the format and the category code on its own. Left empty: the product's SKU for the only variant, else the variant id. | SKU de la variante |
-| `variants[].id` | text | – | Unique id of the variant; the cart uses it. Don't change a stored one once orders exist. Left empty: the file name for the only variant, else the file name plus the variant's title as a slug (`whey-vainilla`). Renaming such a variant changes its id, so a cart that holds it says the product is no longer available. Two variants of a product with the same id stop the build. | ID de la variante |
+| `variants[].id` | text | – | Unique id of the variant; the cart uses it. Don't change a stored one once orders exist. Left empty: the file name for the only variant, else the file name plus the variant's title as a slug (`whey-vainilla`). Renaming such a variant changes its id, and so does adding a second variant to a product whose only one has no stored id: a cart that holds it says the product is no longer available. Two variants of a product with the same id stop the build. | ID de la variante |
 | `categories` | list of category | ✓ (≥ 1) | Categories the product is listed in (picked from `categories`). Optional with Shopify. | Categorías |
 | `description` | text | – | Plain-text summary for search results and link previews. Empty: taken from the description text. | Resumen (buscadores) |
 | `descriptionHtml` | text | – | Description as HTML, filled by Shopify. Local products use the Markdown text instead. | Descripción HTML (Shopify) |
@@ -114,6 +114,7 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `compareAtPrice` | money | – | Former price. When set and higher than `price`, the product shows as on sale. | Precio anterior |
 | `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
 | `order` | number | – | Position in listings, lower first. A new product, with no number, shows first until it gets one. Several without one: by file name. | Orden |
+| `draft` | yes/no | default no | A hidden product is not on the site and stays saved to show later (see "Hidden products" below). For a new one, publish it hidden first to see its page in the CMS preview. A CMS shows the field as its "Mostrar en el sitio" switch, which is on when `draft` is off. | Oculto |
 | `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
 | `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
 | `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
@@ -127,6 +128,18 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | `sku` | text | – | Product SKU: `<PREFIX>-<CATEGORY CODE>-<NUMBER>`, e.g. `BFP-PRO-001`. Left empty (Shopify fills its own): the file name. A stored one must be unique in the catalog and use the `skuCode` of one of the product's categories. `npm run sku:next -- <CODE>` gives the next free one. | SKU |
 | `id` | text | – | Internal id. Defaults to the file name. | ID interno |
 | *(Markdown body)* | text | – | The description on the product page (Markdown: paragraphs, lists, bold). | Descripción |
+
+#### Hidden products
+
+`draft: true` hides a product without deleting it, to prepare a new one or to take one down for a while.
+
+- It has no page and is in no list, count, search result, sitemap, price file or related products. A cart saved with it says it is no longer available, as for a deleted one.
+- Its SKU and variant ids still count as taken.
+- Inicio skips it in `featuredProduct`, `packshots` and `products`, which keep their entry for when it is shown again. A `featured` section with every pick hidden is not shown.
+- A typed link to its page (`/producto/<handle>/`) in the copy of Inicio, Nosotros or the 404 page stops the build, with a message that names the product.
+- A category or Combos with every product hidden behaves as one with none.
+- A CMS preview build also has the page of a hidden product, so it can be checked before it is shown; its lists still leave it out.
+- In the CMS, a new product's page opens in the preview only after its first publish: publish it hidden first to see its page there.
 
 ### `categories`: one category per file
 
@@ -179,7 +192,7 @@ The set of pages is fixed: `home`, `collection`, `product`, `about`, `contacts`,
 | `meta.title` | text | – | Page name in the browser tab and search results, e.g. "Nosotros". The site adds the separator and the store name (`site.yaml`, `titleSeparator`): "Nosotros — BioFitPro". Empty: the home page title. | Título SEO |
 | `meta.description` | text | – | Search-result and link-preview text. Empty: the site default. Placeholders: `{store}`, the store name, and `{city}`, the store city. | Descripción SEO |
 | `….label` (in a link) | text | ✓ | Text of the link or button. | Texto |
-| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists, or the build stops. The menu and help links (`header.yaml`, `footer.yaml`) take only a path or a full `https://` address, and their paths must be pages (see "Links in the menus"). | Enlace |
+| `….href` (in a link) | text | ✓ | Where it goes: a path (`/nosotros/`) or a full URL. A path to a category (`/tienda/<handle>/`) or a product (`/producto/<handle>/`) must name one that exists and is not hidden, or the build stops. The menu and help links (`header.yaml`, `footer.yaml`) take only a path or a full `https://` address, and their paths must be pages (see "Links in the menus"). | Enlace |
 | `….src` (in an image) | image | ✓ | The image file. | Imagen |
 | `….alt` (in an image) | text | default `""` | Describes the image for screen readers. | Texto alternativo |
 
@@ -195,7 +208,7 @@ banner headline are emphasized. A `combos` section with no combo in the catalog 
 
 The footer's default help links go to the section with `anchor: "preguntas"` (the `faq` section); keep that anchor, and keep that section shown. The default payment and shipping links open the questions with the anchors `faq-pagos` and `faq-envios` when the home page shows them, and go to `preguntas` otherwise. An anchor of a menu or help link works the same way (see "Links in the menus"). Each anchor is used once on the page, questions included; a repeated one is refused. A `producto` hero without `packshots` is refused.
 
-`featuredProduct`, `packshots`, `products` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build, and so does a product listed twice in `products`.
+`featuredProduct`, `packshots`, `products` and `handles` link to catalog entries: picked from `products` or `categories` with the local catalog, typed handles with Shopify. A code that names no entry stops the build, and so does a product listed twice in `products`; a hidden product is skipped.
 
 Lists take a range of items, not a fixed count; the section lays out any count in its range.
 

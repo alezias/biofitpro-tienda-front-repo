@@ -226,3 +226,16 @@ describe('shownSections', () => {
     ).rejects.toThrow('no product with the handle "nope"');
   });
 });
+
+describe('a section whose picks are all hidden', () => {
+  it('leaves out the featured section, and its heading with it', async () => {
+    const hidden = makeProduct({ handle: 'whey', draft: true });
+    const shown = await shownSections(
+      [{ ...featured, products: ['whey'] }, faq],
+      { ...catalog, getProduct: async () => hidden },
+      STORE,
+    );
+
+    expect(shown.map((section) => section.type)).toEqual(['faq']);
+  });
+});

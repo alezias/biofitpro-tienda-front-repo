@@ -232,16 +232,21 @@ interface ProductFile {
   tags?: string[];
   categories: string[];
   isCombo?: boolean;
+  draft?: boolean;
   variants: (Omit<Variant, 'available'> & { available?: boolean })[];
 }
 
-/** Every product, in file order. The handle is the file name. */
+/** Every product on the site (hidden ones left out), in file order. The handle is the file name. */
 export function products(): Product[] {
   const folder = join(CONTENT, 'products');
   return readdirSync(folder)
     .filter((name) => name.endsWith('.md'))
-    .map((name) => {
-      const data = readFrontMatter<ProductFile>(join(folder, name));
+    .map((name) => ({
+      name,
+      data: readFrontMatter<ProductFile>(join(folder, name)),
+    }))
+    .filter(({ data }) => !data.draft)
+    .map(({ name, data }) => {
       return {
         handle: name.slice(0, -'.md'.length),
         title: data.title,
