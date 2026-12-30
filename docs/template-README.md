@@ -127,7 +127,8 @@ src/assets/pages/              # page images
 - The file name is the URL handle: `src/content/products/ship-it-tee.md` → `/products/ship-it-tee`.
 - `categories` in a product references category files by handle.
 - `order` (optional, lower first) sorts products and categories; without it, file name order.
-- `sku` is required on every product and on every variant. See **SKUs** below.
+- A product needs a `title`, one variant with a price and one category. `sku` and the variants' `id`,
+  `sku` and `title` may be left empty (with two or more variants each needs a `title`). See **SKUs** below.
 - **Internal fields, CMS only:** `reviewNote` (text, for editors to flag catalog discrepancies,
   e.g. a combo photo showing an item the list omits) and `catalogPage` (the page of the source
   catalog). They appear in the CMS form but are never rendered on the site: `toProduct()` in
@@ -151,6 +152,8 @@ src/assets/pages/              # page images
 - A variant's SKU is its product's SKU, with or without a suffix. Without one, it is the
   product's only variant (single-variant products).
 - No two products or variants may share a SKU.
+- Every SKU is optional. The site fills an empty one: the file name for a product, the product's SKU for its
+  only variant, else the variant's id. Only stored SKUs are checked.
 
 The schema checks the format of each file (the CMS shows the message on the field); once the
 products load (`src/lib/commerce/sku-check-loader.ts`), the build checks the whole catalog and fails with every problem, naming both entries and the next

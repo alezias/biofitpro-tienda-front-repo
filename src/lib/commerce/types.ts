@@ -24,6 +24,8 @@ export interface ProductVariant {
   title: string; // e.g. "M / Black"
   price: Money;
   available: boolean;
+  /** Set when the file stores no id and the site made one, so no stored field carries it. */
+  idFilled?: boolean;
 }
 
 export interface Product {

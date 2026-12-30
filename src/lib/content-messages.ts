@@ -84,6 +84,18 @@ export const messages = {
     es: 'Este ID no tiene el formato correcto: cópialo tal como aparece en el servicio.',
     en: 'This ID is not in the right format: copy it as the service shows it.',
   },
+  categoryNeeded: {
+    es: 'Elige al menos una categoría.',
+    en: 'Pick at least one category.',
+  },
+  variantTitleNeeded: {
+    es: 'Con dos o más variantes, cada una necesita un nombre.',
+    en: 'With two or more variants, each one needs a name.',
+  },
+  variantIdRepeated: {
+    es: 'Producto {handle}: las variantes "{first}" y "{second}" quedan con el mismo ID "{id}". Cambia el nombre de una o escribe otro ID.',
+    en: 'Product {handle}: variants "{first}" and "{second}" end up with the same id "{id}". Rename one or enter another id.',
+  },
   skuRepeated: {
     es: 'El SKU "{sku}" lo usan {first} y {second}.',
     en: 'SKU "{sku}" is used by {first} and {second}.',
