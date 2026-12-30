@@ -12,7 +12,7 @@ import { getPage } from '../../lib/pages';
 import { routes } from '../../lib/routes';
 import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { whatsAppPhoneField } from '../../lib/settings/whatsapp-phone';
-import { questionAnchorsOf } from '../../lib/pages/question-anchors';
+import { homeAnchorsOf } from '../../lib/pages/home-anchors';
 import { isExternalLink } from '../../lib/site/address';
 import { footerHelpLinks, socialAccount, storeMapEmbedUrl } from '../../lib/site/links';
 import { keepTimeRangeTogether } from '../../lib/text';
@@ -28,7 +28,7 @@ const phoneField = whatsAppPhoneField(await getSettings('whatsapp'));
 const home = await getPage('home');
 const helpLinks = footerHelpLinks(footer, {
   withCombos: hasCombos(await commerce.listProducts()),
-  questions: questionAnchorsOf(home),
+  anchors: homeAnchorsOf(home),
 });
 // With no help link the help column is not drawn, and the grid takes three columns instead of four.
 const COLUMNS =

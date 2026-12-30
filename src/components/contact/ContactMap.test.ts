@@ -33,12 +33,12 @@ const FOOTER = {
   shopTitle: 'Tienda',
   shopAllLabel: 'Ver todo',
   helpTitle: 'Ayuda',
-  help: {
-    faq: 'Preguntas',
-    payment: 'Pagos',
-    shipping: 'Envíos',
-    about: 'Nosotros',
-  },
+  help: [
+    { label: 'Preguntas', href: '/#preguntas' },
+    { label: 'Pagos', href: '/#faq-pagos' },
+    { label: 'Envíos', href: '/#faq-envios' },
+    { label: 'Nosotros', href: '/nosotros/' },
+  ],
   contactTitle: 'Contacto',
   whatsappLabel: 'WhatsApp',
   instagramLabel: 'Instagram',
@@ -66,7 +66,7 @@ vi.mock('../../lib/settings', async (importOriginal) => ({
 }));
 
 vi.mock('../../lib/commerce', () => ({
-  commerce: { listCollections: async () => [] },
+  commerce: { listCollections: async () => [], listProducts: async () => [] },
 }));
 
 // The footer reads the home page's questions; this file has no home page to read.

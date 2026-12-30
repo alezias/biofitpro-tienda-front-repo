@@ -14,15 +14,12 @@ import {
   unknownPageLinks,
 } from './links';
 
-const NO_QUESTIONS = { shown: new Set<string>(), all: new Set<string>() };
-const ALL_QUESTIONS = {
-  shown: new Set(['faq-pagos', 'faq-envios']),
-  all: new Set(['faq-pagos', 'faq-envios']),
-};
+const NO_ANCHORS: ReadonlySet<string> = new Set<string>();
+const ALL_ANCHORS: ReadonlySet<string> = new Set(['faq-pagos', 'faq-envios']);
 const context = (
   withCombos: boolean,
-  questions = ALL_QUESTIONS,
-): LinkContext => ({ withCombos, questions });
+  anchors: ReadonlySet<string> = ALL_ANCHORS,
+): LinkContext => ({ withCombos, anchors });
 
 /** The page file that serves each route, as a path under src/pages. */
 const PAGE_FILES = new Map<string, string>([
@@ -114,15 +111,7 @@ describe('navLinks', () => {
       { label: 'Pagos', href: '/#faq-pagos' },
       { label: 'Envíos', href: '/#faq-envios' },
     ]);
-    expect(
-      navLinks(
-        header,
-        context(false, {
-          shown: new Set(['faq-pagos']),
-          all: new Set(['faq-pagos', 'faq-envios']),
-        }),
-      ),
-    ).toEqual([
+    expect(navLinks(header, context(false, new Set(['faq-pagos'])))).toEqual([
       { label: 'Pagos', href: '/#faq-pagos' },
       { label: 'Envíos', href: '/#preguntas' },
     ]);
@@ -130,7 +119,7 @@ describe('navLinks', () => {
 
   it('keeps an anchor that names no question, so an anchor never hides a link', () => {
     const header = makeHeader([{ label: 'Mapa', href: '/contacto/#mapa' }]);
-    expect(navLinks(header, context(false, NO_QUESTIONS))).toEqual([
+    expect(navLinks(header, context(false, NO_ANCHORS))).toEqual([
       { label: 'Mapa', href: '/contacto/#mapa' },
     ]);
   });
@@ -148,13 +137,7 @@ describe('footerHelpLinks', () => {
 
   it('sends a payment or shipping link to the questions section when the home page does not show it', () => {
     expect(
-      footerHelpLinks(
-        makeFooter(),
-        context(false, {
-          shown: new Set(['faq-pagos']),
-          all: new Set(['faq-pagos', 'faq-envios']),
-        }),
-      ),
+      footerHelpLinks(makeFooter(), context(false, new Set(['faq-pagos']))),
     ).toEqual([
       { label: 'Preguntas frecuentes', href: '/#preguntas' },
       { label: 'Medios de pago', href: '/#faq-pagos' },
@@ -338,7 +321,7 @@ describe('socialAccount', () => {
 
 describe('header and footer links', () => {
   // The questions are not shown, so a question link goes to the questions section, which is a route.
-  const hidden = context(true, { shown: new Set(), all: ALL_QUESTIONS.all });
+  const hidden = context(true, NO_ANCHORS);
   const addresses = () =>
     [
       ...navLinks(makeHeader(), hidden),

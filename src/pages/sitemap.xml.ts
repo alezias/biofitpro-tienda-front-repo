@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { hasCombos } from '../lib/catalog/listing';
 import { commerce } from '../lib/commerce';
 import { getPage } from '../lib/pages';
-import { questionAnchorsOf } from '../lib/pages/question-anchors';
+import { homeAnchorsOf } from '../lib/pages/home-anchors';
 import { routes } from '../lib/routes';
 import { sitemapPaths, sitemapXml } from '../lib/seo/sitemap';
 import { getSettings } from '../lib/settings';
@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ site }) => {
   // CMS preview. The search page is written too, though the sitemap leaves it out.
   const context = {
     withCombos: hasCombos(products),
-    questions: questionAnchorsOf(home),
+    anchors: homeAnchorsOf(home),
   };
   const pages = [...paths, routes.search()];
   const unknown: UnknownLink[] = [

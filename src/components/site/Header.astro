@@ -14,7 +14,7 @@ import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { getPage } from '../../lib/pages';
 import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
 import { currentNavHref, routes } from '../../lib/routes';
-import { questionAnchorsOf } from '../../lib/pages/question-anchors';
+import { homeAnchorsOf } from '../../lib/pages/home-anchors';
 import { isExternalLink } from '../../lib/site/address';
 import { navLinks } from '../../lib/site/links';
 import { DARK_LOGO } from '../../lib/site/logo';
@@ -29,7 +29,7 @@ const site = await getSettings('site');
 const whatsapp = await getWhatsApp();
 const links = navLinks(header, {
   withCombos: hasCombos(await commerce.listProducts()),
-  questions: questionAnchorsOf(await getPage('home')),
+  anchors: homeAnchorsOf(await getPage('home')),
 });
 const logoLabel = fillStore(header.aria.logo, await getStoreValues());
 const path = Astro.url.pathname;

@@ -16,17 +16,12 @@ export interface SiteLink {
   href: string;
 }
 
-/** The questions of the home page, by anchor: those it shows, and every one that has an anchor. */
-export interface QuestionAnchors {
-  readonly shown: ReadonlySet<string>;
-  readonly all: ReadonlySet<string>;
-}
-
 /** What a link list needs to decide which of its links show, and where they go. */
 export interface LinkContext {
   /** Whether the catalog has a combo, so the combos page exists. */
   readonly withCombos: boolean;
-  readonly questions: QuestionAnchors;
+  /** The ids the home page draws (see homeAnchorsOf). */
+  readonly anchors: ReadonlySet<string>;
 }
 
 /** The part of an address before its query and fragment: `/#faq-pagos` is `/`, `/tienda/?q=1` is `/tienda/`. */
@@ -36,9 +31,9 @@ function pathOf(href: string): string {
 
 /**
  * The links that show, in list order, each with the address it goes to. An item to the combos page is left
- * out when the catalog has no combo. An item to a question of the home page goes to the questions section
- * (`/#preguntas`) when that question is not shown, as the footer always did; any other address stays as written,
- * so an anchor never hides a link.
+ * out when the catalog has no combo. An item to `/#name` goes to the questions section (`/#preguntas`) when the
+ * home page does not draw `name`: a hidden section or question, or one with no anchor, as the footer always did.
+ * Any other address stays as written, so a link to a path with an anchor is never hidden.
  */
 function siteLinks(
   items: readonly SiteLink[],
@@ -48,11 +43,9 @@ function siteLinks(
     if (pathOf(item.href) === routes.combos() && !context.withCombos) {
       return [];
     }
-    const anchor = item.href.startsWith('/#') ? item.href.slice(2) : undefined;
     if (
-      anchor !== undefined &&
-      context.questions.all.has(anchor) &&
-      !context.questions.shown.has(anchor)
+      item.href.startsWith('/#') &&
+      !context.anchors.has(item.href.slice(2))
     ) {
       return [{ label: item.label, href: routes.faq() }];
     }
