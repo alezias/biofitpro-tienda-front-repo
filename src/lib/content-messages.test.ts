@@ -40,6 +40,7 @@ describe('messages', () => {
       'phoneFormat',
       'productRepeated',
       'required',
+      'sectionRepeated',
       'serviceIdFormat',
       'skuCategoryMismatch',
       'skuCodeFormat',

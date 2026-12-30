@@ -68,8 +68,11 @@ function settingsCopy(): Copy[] {
 /** The WhatsApp messages of the page copy: the contact card's greeting and the FAQ's question. */
 function pageCopy(): Copy[] {
   const contacts = readYaml('pages/contacts.yaml') as {
-    cards: { whatsapp: { prefill?: unknown } };
+    sections: { type?: unknown; cards?: { whatsapp: { prefill?: unknown } } }[];
   };
+  const contact = contacts.sections.find(
+    (section) => section.type === 'contact',
+  );
   const home = readYaml('pages/home.yaml') as {
     sections: { type?: unknown; askMessage?: unknown }[];
   };
@@ -80,7 +83,7 @@ function pageCopy(): Copy[] {
     {
       label: 'pages/contacts.yaml cards.whatsapp.prefill',
       text: required(
-        contacts.cards.whatsapp.prefill,
+        contact?.cards?.whatsapp.prefill,
         'pages/contacts.yaml cards.whatsapp.prefill',
       ),
       allowed,

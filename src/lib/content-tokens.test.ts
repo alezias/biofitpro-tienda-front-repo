@@ -132,7 +132,7 @@ const TAKES: Record<string, Record<string, readonly string[]>> = {
   'pages/contacts.yaml': {
     'meta.title': store,
     'meta.description': store,
-    'cards.whatsapp.prefill': store,
+    'contact.cards.whatsapp.prefill': store,
     'map.fallback': store,
   },
   'pages/search.yaml': {

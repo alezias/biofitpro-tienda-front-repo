@@ -178,6 +178,18 @@ export function storeMapEmbedUrl(
 }
 
 /**
+ * Where the store's address links: to the map of the contact page while that page draws its map, else to the
+ * store's directions, else to the contact page. A link to a map that is not drawn would lead nowhere.
+ */
+export function addressLink(
+  mapShown: boolean,
+  directions: string | undefined,
+): string {
+  if (mapShown) return routes.contactMap();
+  return directions ?? routes.contact();
+}
+
+/**
  * The "Cómo llegar" link: directions to the store's coordinates when the settings give a location, else
  * a Google Maps search for the street address and the city. Undefined when there is neither, so the
  * button is left out. The map embed on the contact page is an iframe source, not a place to link to.

@@ -1,34 +1,26 @@
 ---
 /**
- * The store's map section: the Google Maps embed from the settings, lazy-loaded, 300 px high on a
- * phone and 360 px from sm up, and the "Cómo llegar" button under it. With the store's coordinates the
- * embed and the button both use them, so the map shows a pin on that exact point; without them the
- * embed link and an address search are used. The section carries the map anchor that the footer and the
- * address card link to. A placeholder sits behind the frame, so the card is not empty while the map loads
+ * The store's map section: the Google Maps embed from the store settings, lazy-loaded, 300 px high on a
+ * phone and 360 px from sm up, and the "Cómo llegar" button under it. The page passes the embed (`src`) and the
+ * directions link (`href`), which shownSections() takes from the store: with the coordinates, the pin is on
+ * that exact point and the route starts there. The section carries the fixed anchor `mapa` that the footer and
+ * the address card link to. A placeholder sits behind the frame, so the card is not empty while the map loads
  * or when it is blocked; the button is outside the frame, so it stays usable then.
  */
-import type { Page } from '../../lib/pages';
+import type { SectionProps } from '../../lib/pages/sections';
 import { CONTACT_MAP_ANCHOR } from '../../lib/routes';
-import { fillStore, getStore, getStoreValues } from '../../lib/settings';
-import { storeMapEmbedUrl, storeMapUrl } from '../../lib/site/links';
+import { fillStore, getStoreValues } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
 
-interface Props {
-  copy: Page<'contacts'>['map'];
-}
+type Props = SectionProps<'map'>;
 
-const { copy } = Astro.props;
-const store = await getStore();
+const { copy, src, href } = Astro.props;
 const values = await getStoreValues();
-// The map needs a location or a map link in the settings; without either, the section is not shown.
-const mapSrc = storeMapEmbedUrl(store.location, store.mapEmbedUrl);
-// The button needs a location or an address to route to.
-const directions = storeMapUrl(store.address, store.city, store.location);
 ---
 
 {
-  mapSrc && (
+  src && (
     <section id={CONTACT_MAP_ANCHOR} class="page-container scroll-mt-24 pb-6">
       <div data-grow class="flex flex-col items-start gap-4">
         <div class="relative h-[300px] w-full sm:h-[360px] overflow-hidden rounded-card border border-line bg-surface-tint">
@@ -40,14 +32,14 @@ const directions = storeMapUrl(store.address, store.city, store.location);
           </div>
           <iframe
             class="absolute inset-0 h-full w-full border-0"
-            src={mapSrc}
+            src={src}
             title={copy.title}
             loading="lazy"
             referrerpolicy="strict-origin-when-cross-origin"
           ></iframe>
         </div>
-        {directions && (
-          <Button variant="secondary" icon="map-pin" external href={directions}>
+        {href && (
+          <Button variant="secondary" icon="map-pin" external href={href}>
             {copy.directions}
           </Button>
         )}

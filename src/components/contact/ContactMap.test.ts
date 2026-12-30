@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONTACT_MAP_ANCHOR, routes } from '../../lib/routes';
-import { storeMapUrl } from '../../lib/site/links';
+import { storeMapEmbedUrl, storeMapUrl } from '../../lib/site/links';
 import Footer from '../site/Footer.astro';
 import ContactCards from './ContactCards.astro';
 import ContactMap from './ContactMap.astro';
@@ -71,7 +71,7 @@ vi.mock('../../lib/commerce', () => ({
 
 // The footer reads the home page's questions; this file has no home page to read.
 vi.mock('../../lib/pages', () => ({
-  getPage: async () => ({ sections: [] }),
+  getPage: async () => ({ sections: [{ type: 'map', hidden: false }] }),
 }));
 
 const MAP_COPY = {
@@ -97,6 +97,21 @@ async function render(
   return container.renderToString(component, { props });
 }
 
+/** The map section's props, as shownSections() takes them from the store: the embed and the directions link. */
+function mapProps(): { src?: string; href?: string } {
+  return {
+    src: storeMapEmbedUrl(
+      mockStore.location as Parameters<typeof storeMapEmbedUrl>[0],
+      mockStore.mapEmbedUrl,
+    ),
+    href: storeMapUrl(
+      mockStore.address,
+      mockStore.city ?? '',
+      mockStore.location as Parameters<typeof storeMapUrl>[2],
+    ),
+  };
+}
+
 /** The opening tag of the first element whose attributes match `attribute`. */
 function openingTag(html: string, attribute: RegExp): string {
   const tag = [...html.matchAll(/<[a-z][^>]*>/g)].find((m) =>
@@ -108,7 +123,7 @@ function openingTag(html: string, attribute: RegExp): string {
 
 describe('the map anchor', () => {
   it('is the id of exactly one element, the map section', async () => {
-    const html = await render(ContactMap, { copy: MAP_COPY });
+    const html = await render(ContactMap, { copy: MAP_COPY, ...mapProps() });
     expect(
       html.match(new RegExp(`id="${CONTACT_MAP_ANCHOR}"`, 'g')),
     ).toHaveLength(1);
@@ -119,7 +134,7 @@ describe('the map anchor', () => {
 
   it('is on a section that clears the sticky header', async () => {
     const section = openingTag(
-      await render(ContactMap, { copy: MAP_COPY }),
+      await render(ContactMap, { copy: MAP_COPY, ...mapProps() }),
       /^<section /,
     );
     expect(section).toContain('scroll-mt-24');
@@ -127,7 +142,10 @@ describe('the map anchor', () => {
 
   it('is what the footer address and the address card link to', async () => {
     const footer = await render(Footer);
-    const cards = await render(ContactCards, { copy: CARDS_COPY });
+    const cards = await render(ContactCards, {
+      copy: CARDS_COPY,
+      addressLink: routes.contactMap(),
+    });
 
     const footerLink = openingTag(
       footer,
@@ -150,6 +168,7 @@ describe('the placeholder text', () => {
   it('fills {city} with the store city line', async () => {
     const html = await render(ContactMap, {
       copy: { ...MAP_COPY, fallback: 'Mapa · {city}' },
+      ...mapProps(),
     });
     expect(html).toContain('Mapa · Quito, Ecuador</p>');
   });
@@ -158,7 +177,7 @@ describe('the placeholder text', () => {
 describe('the spacing', () => {
   it('leaves the space above it to the page column, and keeps its bottom space before the footer', async () => {
     const tag = openingTag(
-      await render(ContactMap, { copy: MAP_COPY }),
+      await render(ContactMap, { copy: MAP_COPY, ...mapProps() }),
       /^<section /,
     );
     expect(tag.match(/\bpt-[^\s"]+/g)).toBeNull();
@@ -168,7 +187,7 @@ describe('the spacing', () => {
 
 describe('the map frame', () => {
   it('is 300 px high on a phone and 360 px from sm up', async () => {
-    const html = await render(ContactMap, { copy: MAP_COPY });
+    const html = await render(ContactMap, { copy: MAP_COPY, ...mapProps() });
     const frame = openingTag(html, /class="relative h-\[300px\]/);
     expect(frame).toContain('h-[300px]');
     expect(frame).toContain('sm:h-[360px]');
@@ -177,7 +196,7 @@ describe('the map frame', () => {
 
   it('loads the embed link of the store settings, lazily', async () => {
     const iframe = openingTag(
-      await render(ContactMap, { copy: MAP_COPY }),
+      await render(ContactMap, { copy: MAP_COPY, ...mapProps() }),
       /^<iframe /,
     );
     expect(iframe).toContain(`src="${STORE.mapEmbedUrl}"`);
@@ -187,7 +206,7 @@ describe('the map frame', () => {
 
 describe('the directions button', () => {
   it('opens the Google Maps search for the address in a new tab, outside the map frame', async () => {
-    const html = await render(ContactMap, { copy: MAP_COPY });
+    const html = await render(ContactMap, { copy: MAP_COPY, ...mapProps() });
     const link = openingTag(html, /^<a /);
     expect(link).toContain(
       `href="${(storeMapUrl(STORE.address, STORE.city) ?? '').replaceAll('&', '&amp;')}"`,
@@ -199,7 +218,7 @@ describe('the directions button', () => {
   });
 
   it('tells screen readers that it opens a new tab, with text that is not drawn', async () => {
-    const html = await render(ContactMap, { copy: MAP_COPY });
+    const html = await render(ContactMap, { copy: MAP_COPY, ...mapProps() });
     expect(html).toContain(
       'Cómo llegar<span class="sr-only"> (abre pestaña)</span>',
     );
@@ -216,7 +235,7 @@ describe('the map location', () => {
   it('puts the embed pin on the coordinates when the store has a location', async () => {
     mockStore = { ...STORE, location: LOCATION };
     const iframe = openingTag(
-      await render(ContactMap, { copy: MAP_COPY }),
+      await render(ContactMap, { copy: MAP_COPY, ...mapProps() }),
       /^<iframe /,
     );
     expect(iframe).toContain(
@@ -230,7 +249,7 @@ describe('the map location', () => {
   it('points the directions button at the coordinates when the store has a location', async () => {
     mockStore = { ...STORE, location: LOCATION };
     const link = openingTag(
-      await render(ContactMap, { copy: MAP_COPY }),
+      await render(ContactMap, { copy: MAP_COPY, ...mapProps() }),
       /^<a /,
     );
     expect(link).toContain(
@@ -257,7 +276,10 @@ describe('the new-tab hint', () => {
   });
 
   it('ends the label of an external contact card and leaves the others as they are', async () => {
-    const cards = await render(ContactCards, { copy: CARDS_COPY });
+    const cards = await render(ContactCards, {
+      copy: CARDS_COPY,
+      addressLink: routes.contactMap(),
+    });
     expect(openingTag(cards, /aria-label="WhatsApp: /)).toMatch(
       /aria-label="WhatsApp: [^"]* \(abre pestaña\)"/,
     );
@@ -283,7 +305,7 @@ describe('a store with no map', () => {
 
   it('shows no map section, frame or button when neither a location nor a map link is set', async () => {
     mockStore = { ...STORE, mapEmbedUrl: undefined };
-    const html = await render(ContactMap, { copy: MAP_COPY });
+    const html = await render(ContactMap, { copy: MAP_COPY, ...mapProps() });
     expect(html).not.toContain('<section');
     expect(html).not.toContain('<iframe');
     expect(html).not.toContain('Cómo llegar');
@@ -291,7 +313,7 @@ describe('a store with no map', () => {
 
   it('shows the map from its link, with no directions button when there is no address', async () => {
     mockStore = { ...STORE, address: undefined };
-    const html = await render(ContactMap, { copy: MAP_COPY });
+    const html = await render(ContactMap, { copy: MAP_COPY, ...mapProps() });
     expect(html).toContain('<iframe ');
     expect(html).toContain('Mapa de ubicación');
     expect(html).not.toContain('Cómo llegar');

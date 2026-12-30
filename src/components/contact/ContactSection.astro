@@ -1,0 +1,18 @@
+---
+/**
+ * The contact section: the contact cards and the form side by side from the large breakpoint, one column
+ * below it. The address card's link comes from the page (addressLink, see src/lib/site/links.ts).
+ */
+import type { SectionProps } from '../../lib/pages/sections';
+import ContactCards from './ContactCards.astro';
+import ContactForm from './ContactForm.astro';
+
+type Props = SectionProps<'contact'>;
+
+const { copy, addressLink } = Astro.props;
+---
+
+<section id={copy.anchor} class:list={['page-container grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start', copy.anchor && 'scroll-mt-24']}>
+  <ContactCards copy={copy.cards} addressLink={addressLink} />
+  <ContactForm copy={copy.form} />
+</section>

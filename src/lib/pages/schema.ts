@@ -41,7 +41,7 @@ export function pageSchemas(
     collection: collectionSchema(language),
     product: productSchema(language),
     about: aboutSchema(image, language, refs),
-    contacts: contactsSchema(language),
+    contacts: contactsSchema(image, language, refs),
     search: searchSchema(language),
     'not-found': notFoundSchema(language),
     info: infoPageSchema(language),
