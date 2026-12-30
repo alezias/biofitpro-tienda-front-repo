@@ -85,10 +85,9 @@ export const GET: APIRoute = async ({ site }) => {
   if (linkWidthOf(menu.map((link) => link.label)) === undefined)
     problems.push(menuTooLongError());
   if (copyProblems.length > 0) problems.push(copyLinksError(copyProblems));
-  // A CMS preview build skips the checks, since they stop the publish: the preview must render whatever a
-  // half-typed address says. Only the build that publishes (a normal build) is refused.
-  if (problems.length > 0 && !import.meta.env.CMS_PREVIEW)
-    throw new Error(problems.join('\n'));
+  // Every build refuses, the preview ones too: the CMS checks a publish with a preview build, so skipping
+  // there would let a broken link be published. The page on screen is rendered on its own and stays.
+  if (problems.length > 0) throw new Error(problems.join('\n'));
   return new Response(sitemapXml(site, paths), {
     headers: { 'Content-Type': 'application/xml; charset=utf-8' },
   });

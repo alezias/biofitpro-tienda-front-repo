@@ -247,15 +247,16 @@ describe('sitemap.xml endpoint', () => {
       expect(res.status).toBe(200);
     });
 
-    it('skips the checks in a CMS preview build, so the page still renders', async () => {
+    it('stops a CMS preview build too, since the CMS checks a publish with one', async () => {
       vi.stubEnv('CMS_PREVIEW', 'true');
       listCollections.mockResolvedValue([]);
       listProducts.mockResolvedValue([
         { handle: 'omega-6', title: 'Omega 6', draft: true },
       ]);
       aboutCopyLinks('/producto/omega-6/');
-      const res = await GET(contextFor(new URL('https://tienda.example')));
-      expect(res.status).toBe(200);
+      await expect(
+        GET(contextFor(new URL('https://tienda.example'))),
+      ).rejects.toThrow('/producto/omega-6/');
     });
   });
 
