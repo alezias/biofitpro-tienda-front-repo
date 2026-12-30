@@ -461,7 +461,8 @@ export function planCatalog(catalog: Catalog): CatalogPlan {
       );
     handles.add(p.handle);
     skus.add(p.sku);
-    const entry = mapProduct(p, { order: index + 1 });
+    // Gaps of 10, so an editor can put a product between two others.
+    const entry = mapProduct(p, { order: (index + 1) * 10 });
     files.push({
       path: `src/content/products/${p.handle}.md`,
       content: renderProduct(entry),

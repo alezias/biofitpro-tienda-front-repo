@@ -674,6 +674,8 @@ describe('planCatalog', () => {
   it('plans one product file per product and one category file per category, and the photos', () => {
     const plan = planCatalog(makeCatalog([makeProduct()]));
 
+    // Gaps of 10 between products.
+    expect(plan.files[0]?.content).toContain('order: 10\n');
     expect(plan.files.map((f) => f.path)).toEqual([
       'src/content/products/omega-3.md',
       'src/content/categories/suplementos-y-vitaminas.yaml',

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 14
+order: 140
 brand: "Natural Medix"
 size: "100 cápsulas"
 benefits:

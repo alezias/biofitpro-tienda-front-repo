@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "volumen-y-curvas"
-order: 30
+order: 300
 benefits: []
 includes:
   - "Peptonas"

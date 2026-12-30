@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 62
+order: 620
 size: "60 tabletas"
 benefits:
   - "Favorece la salud del hígado, gracias a los compuestos antioxidantes de la silimarina."

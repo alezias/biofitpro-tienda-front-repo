@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 18
+order: 180
 size: "1 sobre"
 benefits:
   - "Ayuda a aliviar el estreñimiento"

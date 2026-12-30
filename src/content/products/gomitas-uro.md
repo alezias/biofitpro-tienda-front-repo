@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 97
+order: 970
 brand: "PositivHealth"
 size: "130 gomitas"
 benefits:

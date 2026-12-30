@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 60
+order: 600
 brand: "Herbalmax"
 size: "100 cápsulas"
 benefits:

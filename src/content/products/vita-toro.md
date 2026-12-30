@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 49
+order: 490
 brand: "Nature's Garden"
 size: "500 ml"
 benefits:

@@ -497,9 +497,9 @@ export function homeSchema(
     {
       es: [
         'Combos',
-        'Combos: los productos marcados como combo. La sección muestra 3 como máximo, en el orden de «Combos primero» de la página Tienda y después en el del catálogo; el resto solo está en la tienda.',
+        'Combos: los productos marcados como combo. La sección muestra 3 como máximo, en el orden del catálogo; el resto solo está en la tienda.',
       ],
-      en: 'Combos: the products flagged as combos. The section shows at most 3, in the order of "Combos primero" on the shop page and then catalog order; the rest are only in the shop.',
+      en: 'Combos: the products flagged as combos. The section shows at most 3, in catalog order; the rest are only in the shop.',
     },
   );
 

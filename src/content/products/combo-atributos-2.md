@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "volumen-y-curvas"
-order: 29
+order: 290
 benefits: []
 includes:
   - "Vibazina"

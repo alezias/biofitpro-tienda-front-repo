@@ -355,27 +355,75 @@ describe('listing', () => {
     productEntry('z', { categories: [] }),
   ];
 
-  it('orders by `order`, then by id, unordered last', async () => {
+  it('orders by `order`, then by id, unordered first', async () => {
     getCollection.mockResolvedValue(entries());
     expect((await listProducts()).map((p) => p.handle)).toEqual([
+      'z',
       'c',
       'a',
       'b',
-      'z',
     ]);
   });
 
-  it('puts an unordered product after an ordered one, whichever comes first', async () => {
+  it('puts an unordered product before an ordered one, whichever comes first', async () => {
     getCollection.mockResolvedValue([
       productEntry('z'),
       productEntry('a', { order: 1 }),
     ]);
-    expect((await listProducts()).map((p) => p.handle)).toEqual(['a', 'z']);
+    expect((await listProducts()).map((p) => p.handle)).toEqual(['z', 'a']);
     getCollection.mockResolvedValue([
       productEntry('a', { order: 1 }),
       productEntry('z'),
     ]);
-    expect((await listProducts()).map((p) => p.handle)).toEqual(['a', 'z']);
+    expect((await listProducts()).map((p) => p.handle)).toEqual(['z', 'a']);
+  });
+
+  it('lists several unordered products first, by file name', async () => {
+    getCollection.mockResolvedValue([
+      productEntry('d'),
+      productEntry('a', { order: 5 }),
+      productEntry('c'),
+      productEntry('b'),
+    ]);
+    expect((await listProducts()).map((p) => p.handle)).toEqual([
+      'b',
+      'c',
+      'd',
+      'a',
+    ]);
+  });
+
+  it('compares file names by character, not by locale', async () => {
+    getCollection.mockResolvedValue([
+      productEntry('alfa'),
+      productEntry('Zeta'),
+    ]);
+    expect((await listProducts()).map((p) => p.handle)).toEqual([
+      'Zeta',
+      'alfa',
+    ]);
+    getCollection.mockResolvedValue([
+      productEntry('a', { order: 1 }),
+      productEntry('B', { order: 1 }),
+    ]);
+    expect((await listProducts()).map((p) => p.handle)).toEqual(['B', 'a']);
+  });
+
+  it('lists the categories by `order`, unordered last, then by file name', async () => {
+    const cat = (id: string, order?: number) =>
+      ({ id, data: { title: id, description: '', order } }) as never;
+    getCollection.mockResolvedValue([
+      cat('b'),
+      cat('a', 2),
+      cat('c', 1),
+      cat('d'),
+    ]);
+    expect((await listCollections()).map((c) => c.handle)).toEqual([
+      'c',
+      'a',
+      'b',
+      'd',
+    ]);
   });
 
   it('filters by collection and limits', async () => {
@@ -406,22 +454,5 @@ describe('listing', () => {
     expect(getEntry).toHaveBeenCalledWith('categories', 'a');
     getEntry.mockResolvedValueOnce(undefined);
     expect(await getCollectionByHandle('x')).toBeNull();
-  });
-});
-
-describe('toCollection with picked products', () => {
-  it('maps the picked products of a category to their handles, from references or text', () => {
-    const entry = (firstProducts: unknown) =>
-      ({
-        id: 'mezclas',
-        data: { title: 'M', description: 'd', firstProducts },
-      }) as never;
-    expect(
-      toCollection(
-        entry([{ collection: 'products', id: 'sobremesa' }, 'brisa']),
-      ).firstProducts,
-    ).toEqual(['sobremesa', 'brisa']);
-    expect(toCollection(entry(undefined)).firstProducts).toBeUndefined();
-    expect(toCollection(entry([])).firstProducts).toEqual([]);
   });
 });

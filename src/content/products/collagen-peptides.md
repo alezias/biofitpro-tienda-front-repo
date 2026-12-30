@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "colageno-con-proteina"
-order: 5
+order: 50
 brand: "Monverd"
 size: "2 lb (908 g)"
 benefits:

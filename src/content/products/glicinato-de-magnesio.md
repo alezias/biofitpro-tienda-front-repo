@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 76
+order: 760
 brand: "Monverd"
 size: "350 g"
 servings: 25

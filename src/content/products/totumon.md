@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "jarabes"
-order: 87
+order: 870
 brand: "Monverd"
 benefits:
   - "Apoya el funcionamiento normal del sistema inmunitario."

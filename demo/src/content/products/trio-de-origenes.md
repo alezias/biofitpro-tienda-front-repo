@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "origenes"
-order: 16
+order: 160
 includes:
   - "Loja 250 g"
   - "Intag 250 g"

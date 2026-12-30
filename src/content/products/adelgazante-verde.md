@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "perdida-de-peso"
-order: 13
+order: 130
 size: "60 cápsulas"
 benefits:
   - "Ayudan a reducir grasa abdominal"

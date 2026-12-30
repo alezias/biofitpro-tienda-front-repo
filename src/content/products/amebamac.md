@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "desparasitantes"
-order: 77
+order: 770
 brand: "Labmac"
 size: "120 ml"
 benefits: []

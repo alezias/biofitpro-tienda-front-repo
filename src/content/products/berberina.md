@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 50
+order: 500
 brand: "VitaHealth"
 size: "60 cápsulas"
 benefits:

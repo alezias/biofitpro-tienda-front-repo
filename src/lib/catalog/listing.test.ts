@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   comboProducts,
   firstCategories,
-  firstInOrder,
   handlesFromDetail,
   hasCombos,
   isSortMode,
@@ -390,54 +389,5 @@ describe('firstCategories', () => {
       'Frontpage',
       'frontpage-2',
     ]);
-  });
-});
-
-describe('firstInOrder', () => {
-  const items = [
-    { handle: 'a' },
-    { handle: 'b' },
-    { handle: 'c' },
-    { handle: 'd' },
-  ];
-  const handles = (list: readonly { handle: string }[]) =>
-    list.map((item) => item.handle);
-
-  it('puts the picked items first, in the order of the list, then the rest in the order they came', () => {
-    expect(handles(firstInOrder(items, ['c', 'a']))).toEqual([
-      'c',
-      'a',
-      'b',
-      'd',
-    ]);
-  });
-
-  it('takes the reference objects of a content file as well as handles', () => {
-    expect(handles(firstInOrder(items, [{ id: 'd' }, 'b']))).toEqual([
-      'd',
-      'b',
-      'a',
-      'c',
-    ]);
-  });
-
-  it('skips a name no item has, a name given twice, and a name of an item outside the list', () => {
-    const inList = [{ handle: 'a' }, { handle: 'b' }];
-    expect(handles(firstInOrder(inList, ['x', 'b', 'b', 'z', 'a']))).toEqual([
-      'b',
-      'a',
-    ]);
-    expect(handles(firstInOrder(inList, ['d']))).toEqual(['a', 'b']);
-  });
-
-  it('gives the items as they are with no list, and with an empty list', () => {
-    expect(handles(firstInOrder(items, undefined))).toEqual([
-      'a',
-      'b',
-      'c',
-      'd',
-    ]);
-    expect(handles(firstInOrder(items, null))).toEqual(['a', 'b', 'c', 'd']);
-    expect(handles(firstInOrder(items, []))).toEqual(['a', 'b', 'c', 'd']);
   });
 });

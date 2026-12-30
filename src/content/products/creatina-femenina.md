@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "creatinas"
-order: 6
+order: 60
 brand: "Monverd"
 size: "300 g"
 servings: 60

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "jarabes"
-order: 80
+order: 800
 size: "1 litro"
 benefits:
   - "Favorece el bienestar de los riñones y las vías urinarias."

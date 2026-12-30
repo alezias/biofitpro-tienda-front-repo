@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "mezclas"
-order: 18
+order: 180
 includes:
   - "Sobremesa 250 g"
   - "Madrugada 250 g"

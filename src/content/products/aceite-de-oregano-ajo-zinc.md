@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 42
+order: 420
 brand: "Herbalmax"
 benefits:
   - "Refuerza el sistema inmunológico"

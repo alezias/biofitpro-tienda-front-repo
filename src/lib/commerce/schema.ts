@@ -40,20 +40,17 @@ export type CatalogRef = z.ZodType<{ collection: string; id: string } | string>;
  * `priceSource`: "variants" (local catalog) has no price field, so the CMS form shows none, and refuses a
  * stored product price, since the price is the lowest variant price (./content.ts). "stored" (Shopify) keeps
  * the price its catalog sends.
- * `productRef`: the link to a product, which a category's `firstProducts` holds (a `reference()` for local files).
  * `language`: the language of the labels, the help and the messages an editor sees.
  */
 export function catalogSchemas({
   imageSrc,
   categoryRef,
-  productRef = z.string(),
   sku: skuSettings,
   priceSource = 'stored',
   language = DEFAULT_LANGUAGE,
 }: {
   imageSrc: ImageSrc;
   categoryRef: CatalogRef;
-  productRef?: CatalogRef;
   sku?: SkuSettings;
   priceSource?: 'stored' | 'variants';
   language?: Language;
@@ -234,9 +231,9 @@ export function catalogSchemas({
     order: t(z.number().optional(), {
       es: [
         'Orden',
-        'Posición en las listas: el menor va primero. Lo que está en "Productos primero" de su categoría o en "Combos primero" va antes. Sin número: después de los ordenados, por nombre de archivo.',
+        'Posición en las listas: el menor va primero. Un producto nuevo, sin número, va primero hasta que se le ponga uno. Varios sin número: por nombre de archivo.',
       ],
-      en: 'Position in listings: lower first. A product in its category\'s "Productos primero" or in "Combos primero" goes before these. Without it, after the ordered products, by file name.',
+      en: 'Position in listings: lower first. A new product, with no number, shows first until it gets one. Several without one: by file name.',
     }),
     brand: t(z.string().optional(), {
       es: [
@@ -358,13 +355,6 @@ export function catalogSchemas({
     order: t(z.number().optional(), {
       es: ['Orden', 'Posición en las listas: el menor va primero.'],
       en: 'Position in listings: lower first.',
-    }),
-    firstProducts: t(z.array(productRef).optional(), {
-      es: [
-        'Productos primero',
-        'Productos que van primero en esta categoría, en este orden. Los demás siguen por su número de Orden. Un producto que no es de esta categoría se ignora.',
-      ],
-      en: 'Products that go first in this category, in this order. The rest follow by their Order number. A product that is not in this category is ignored.',
     }),
     accent: t(
       z

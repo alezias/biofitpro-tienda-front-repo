@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "cuidado-femenino"
-order: 99
+order: 990
 brand: "Labmac"
 size: "100 tabletas"
 benefits:

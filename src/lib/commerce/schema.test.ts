@@ -630,16 +630,3 @@ describe('catalogSchemas', () => {
     }
   });
 });
-
-describe('category firstProducts', () => {
-  it('takes a list of product links, and is unset when none is given', () => {
-    const { category } = catalogSchemas({ ...base, productRef: z.string() });
-    expect(
-      category.parse({
-        title: 'Mezclas',
-        firstProducts: ['sobremesa', 'brisa'],
-      }).firstProducts,
-    ).toEqual(['sobremesa', 'brisa']);
-    expect(category.parse({ title: 'Mezclas' }).firstProducts).toBeUndefined();
-  });
-});

@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 37
+order: 370
 brand: "Natural Factors"
 benefits:
   - "Ayuda a reducir el estrés y la ansiedad"

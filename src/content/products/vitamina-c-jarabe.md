@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "jarabes"
-order: 86
+order: 860
 brand: "Natural Factors"
 size: "500 ml"
 benefits:

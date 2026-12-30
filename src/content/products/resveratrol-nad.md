@@ -13,7 +13,7 @@ variants:
       currency: "USD"
 categories:
   - "suplementos-y-vitaminas"
-order: 39
+order: 390
 brand: "Monverd"
 benefits:
   - "Potente acción antioxidante"
