@@ -98,10 +98,10 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | Key | Type | Req. | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- | --- |
 | `title` | text | ✓ | Product name, as shown on the site. | Nombre |
-| `images` | list of group | default `[]` | Product photos; the first is the main one. | Fotos |
+| `images` | list of group | default `[]` | Product photos; the first is the main one. | Fotos (each one: Foto) |
 | `images[].src` | image | ✓ | The photo: a file under `src/assets/` (local) or a URL (Shopify). | Imagen |
 | `images[].alt` | text | default `""` | Describes the photo for screen readers and search engines. | Texto alternativo |
-| `variants` | list of group | ✓ (≥ 1) | What the customer chooses from (size, flavor…). | Variantes |
+| `variants` | list of group | ✓ (≥ 1) | What the customer chooses from (size, flavor…). | Variantes (each one: Variante) |
 | `variants[].title` | text | ✓ with 2 or more | What the customer picks, e.g. `M`, `Chocolate`. Left empty on the only variant: `Default` (not shown). | Nombre de la variante |
 | `variants[].price` | money | ✓ | Price of this variant. | Precio de la variante |
 | `variants[].available` | yes/no | default yes | Whether it can be bought. No: shown crossed out. | Disponible |

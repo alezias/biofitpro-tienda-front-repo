@@ -657,6 +657,28 @@ describe('catalogSchemas', () => {
     },
   );
 
+  it.each([
+    ['es', undefined, 'Foto', 'Variante'],
+    ['es', 'variants', 'Foto', 'Variante'],
+    ['en', undefined, 'Photo', 'Variant'],
+    ['en', 'variants', 'Photo', 'Variant'],
+  ] as const)(
+    'names one photo and one variant in the %s schema (price source %s)',
+    (language, priceSource, photo, variant) => {
+      const { properties } = z.toJSONSchema(
+        catalogSchemas({ ...base, language, priceSource }).product,
+        { io: 'input' },
+      ) as unknown as {
+        properties: Record<
+          'images' | 'variants',
+          { items: { title?: string } }
+        >;
+      };
+      expect(properties.images.items.title).toBe(photo);
+      expect(properties.variants.items.title).toBe(variant);
+    },
+  );
+
   const titleOf = (language?: Language) =>
     (
       z.toJSONSchema(catalogSchemas({ ...base, language }).product, {
