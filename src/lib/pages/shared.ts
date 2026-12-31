@@ -6,7 +6,7 @@
  */
 import { z } from 'astro/zod';
 import { requiredError } from '../content-messages';
-import { type FieldText, type Language, labeler } from '../content-text';
+import { type FieldText, type Language, labeler, namer } from '../content-text';
 import { checkTokens, STORE_TOKENS, tokenHelp } from '../content-tokens';
 
 /** An image field: the image's path (or Astro's image metadata) in the site, a string in tests. */
@@ -36,6 +36,7 @@ export type ImageFactory = () => ImageField;
 /** The shapes the page schemas share, labelled in one language. */
 export function sharedFields(language: Language) {
   const t = labeler(language);
+  const named = namer(language);
 
   /** A string that refuses every placeholder but the ones given. */
   const string = (tokens: readonly string[] = []) =>
@@ -105,7 +106,7 @@ export function sharedFields(language: Language) {
       field,
     );
 
-  return { t, string, text, link, meta, picture };
+  return { t, named, string, text, link, meta, picture };
 }
 
 type Described = {

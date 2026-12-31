@@ -1,7 +1,6 @@
 ---
 /**
- * The small photos under the product photo, from md up and, in a narrower window, for a mouse,
- * which cannot swipe: each one shows its photo in the row above.
+ * The small photos under the product photo, from md up: each one shows its photo in the row above.
  * It is drawn only for a product with two or more photos, so the script below ships only with one;
  * the script also keeps the dots of a phone (src/lib/ui/photo-row.ts). Without scripts the small
  * photos could choose nothing, so they are not shown.
@@ -19,7 +18,7 @@ interface Props {
 const { images, label } = Astro.props;
 ---
 
-<div class="mt-3 hidden flex-wrap justify-center gap-2 pointer-fine:flex md:flex pointer-fine:noscript:hidden md:noscript:hidden">
+<div class="mt-3 hidden flex-wrap justify-center gap-2 md:flex md:noscript:hidden">
   {
     images.map((image, index) => (
       <button

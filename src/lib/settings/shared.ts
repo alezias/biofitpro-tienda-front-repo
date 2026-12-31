@@ -1,7 +1,7 @@
 /** Helpers shared by the settings groups in ./schemas/. */
 import { z } from 'astro/zod';
 import { message, requiredError } from '../content-messages';
-import { type FieldText, type Language, labeler } from '../content-text';
+import { type FieldText, type Language, labeler, namer } from '../content-text';
 import { checkTokens, tokenHelp } from '../content-tokens';
 import { LINK_HREF_TEXT, LINK_LABEL_TEXT } from '../pages/shared';
 import { isSiteAddress } from '../site/address';
@@ -46,6 +46,7 @@ export function optionalNumber(check: z.ZodNumber) {
 /** The helpers every group uses, labelled in one language. */
 export function fieldKit(language: Language) {
   const t = labeler(language);
+  const named = namer(language);
 
   const kind = <K extends string>(name: K) =>
     t(z.literal(name), {
@@ -96,10 +97,13 @@ export function fieldKit(language: Language) {
     );
 
   /** One link of a list: its text and its address, the same link group the page buttons use. */
-  const menuLink = z.object({
-    label: text(LINK_LABEL_TEXT),
-    href: siteAddress(LINK_HREF_TEXT),
-  });
+  const menuLink = named(
+    z.object({
+      label: text(LINK_LABEL_TEXT),
+      href: siteAddress(LINK_HREF_TEXT),
+    }),
+    { es: 'Enlace', en: 'Link' },
+  );
 
   /** A count in copy: the text for exactly one, and the text for any other number. */
   const plural = (field: FieldText) =>
@@ -151,6 +155,7 @@ export function fieldKit(language: Language) {
 
   return {
     t,
+    named,
     kind,
     string,
     text,

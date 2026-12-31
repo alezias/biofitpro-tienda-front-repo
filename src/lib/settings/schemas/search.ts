@@ -4,7 +4,7 @@ import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { fieldKit } from '../shared';
 
 export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, kind, string, text, plural } = fieldKit(language);
+  const { t, named, kind, string, text, plural } = fieldKit(language);
   return z.object({
     kind: kind('search'),
     openLabel: text({
@@ -70,13 +70,19 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Heading of the category links, shown while the field is empty.',
     }),
-    popular: t(z.array(string().trim().min(1)).min(0).max(8), {
-      es: [
-        'Términos populares',
-        'Términos de búsqueda populares, que se muestran como botones mientras el campo está vacío: de 0 a 8, cada uno un texto no vacío, p. ej. "proteína".',
-      ],
-      en: 'Popular search terms, shown as buttons while the field is empty: 0 to 8, each a non-empty text, e.g. "proteína".',
-    }),
+    popular: t(
+      z
+        .array(named(string().trim().min(1), { es: 'Término', en: 'Term' }))
+        .min(0)
+        .max(8),
+      {
+        es: [
+          'Términos populares',
+          'Términos de búsqueda populares, que se muestran como botones mientras el campo está vacío: de 0 a 8, cada uno un texto no vacío, p. ej. "proteína".',
+        ],
+        en: 'Popular search terms, shown as buttons while the field is empty: 0 to 8, each a non-empty text, e.g. "proteína".',
+      },
+    ),
     emptyText: text(
       {
         es: [

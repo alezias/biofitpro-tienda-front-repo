@@ -8,7 +8,7 @@ import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { sharedFields } from '../shared';
 
 export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, text } = sharedFields(language);
+  const { t, named, text } = sharedFields(language);
   return z.object({
     homeLabel: text({
       es: [
@@ -71,22 +71,25 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
     }),
     sortOptions: t(
       z.array(
-        z.object({
-          value: t(z.enum(SORT_MODES), {
-            es: [
-              'Valor (interno)',
-              'Valor interno: popular, price-asc o price-desc. No lo cambies.',
-            ],
-            en: 'Internal value: popular, price-asc or price-desc. Keep as is.',
+        named(
+          z.object({
+            value: t(z.enum(SORT_MODES), {
+              es: [
+                'Valor (interno)',
+                'Valor interno: popular, price-asc o price-desc. No lo cambies.',
+              ],
+              en: 'Internal value: popular, price-asc or price-desc. Keep as is.',
+            }),
+            label: text({
+              es: [
+                'Texto',
+                'Lo que se lee en esa opción del menú de orden. Ej.: "Precio: menor a mayor".',
+              ],
+              en: 'Option text.',
+            }),
           }),
-          label: text({
-            es: [
-              'Texto',
-              'Lo que se lee en esa opción del menú de orden. Ej.: "Precio: menor a mayor".',
-            ],
-            en: 'Option text.',
-          }),
-        }),
+          { es: 'Opción', en: 'Option' },
+        ),
       ),
       {
         es: [
