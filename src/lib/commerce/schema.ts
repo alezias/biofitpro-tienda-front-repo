@@ -58,6 +58,12 @@ export function catalogSchemas({
 }) {
   const t = labeler(language);
 
+  /** Names one item of a list. The CMS form uses it on the list's add button ("Añadir foto"). */
+  const named = <S extends z.ZodType>(
+    item: S,
+    names: Record<Language, string>,
+  ): S => item.meta({ title: names[language] });
+
   /** A money field: the amount and its currency, labelled as `field` says. */
   const money = (field: FieldText) =>
     t(
@@ -84,11 +90,8 @@ export function catalogSchemas({
 
   const productImage = z.object({
     src: t(imageSrc, {
-      es: [
-        'Imagen',
-        'Foto del producto. Elige una del sitio o sube una nueva.',
-      ],
-      en: 'A photo of the product. Choose one from the site or upload a new one.',
+      es: ['Imagen', 'Elige una foto del sitio o sube una nueva.'],
+      en: 'Choose a photo from the site or upload a new one.',
     }),
     alt: t(z.string().default(''), {
       es: [
@@ -172,10 +175,11 @@ export function catalogSchemas({
     }),
   });
 
+  const variantItem = named(variant, { es: 'Variante', en: 'Variant' });
   // Every variant needs a name once there is a choice to make.
   const variantList = local
     ? z
-        .array(variant)
+        .array(variantItem)
         .min(1)
         .superRefine((list, ctx) => {
           if (list.length < 2) return;
@@ -189,7 +193,7 @@ export function catalogSchemas({
             });
           });
         })
-    : z.array(variant).min(1);
+    : z.array(variantItem).min(1);
   // An item a form adds and leaves empty names no category.
   const categoryList = local
     ? z
@@ -217,10 +221,13 @@ export function catalogSchemas({
         en: 'Product name, as shown on the site.',
       },
     ),
-    images: t(z.array(productImage).default([]), {
-      es: ['Fotos', 'Fotos del producto; la primera es la principal.'],
-      en: 'Product photos; the first is the main one.',
-    }),
+    images: t(
+      z.array(named(productImage, { es: 'Foto', en: 'Photo' })).default([]),
+      {
+        es: ['Fotos', 'Fotos del producto; la primera es la principal.'],
+        en: 'Product photos; the first is the main one.',
+      },
+    ),
     variants: t(variantList, {
       es: [
         'Variantes',
