@@ -6,7 +6,7 @@
  * that exact point and the route starts there. The section carries the fixed anchor `mapa` that the footer and
  * the address card link to. A placeholder sits behind the frame, so the card is not empty while the map loads
  * or when it is blocked; the button is outside the frame, so it stays usable then. In the CMS preview the frame
- * names the setting its place comes from, so a click on the map opens it; a click around it opens the section.
+ * names the store's location, so a click on the map opens it; a click around it opens the section.
  */
 import { cmsMark } from '../../lib/cms-mark';
 import type { SectionProps } from '../../lib/pages/sections';
@@ -17,7 +17,7 @@ import Button from '../ui/Button.astro';
 
 type Props = SectionProps<'map'>;
 
-const { copy, src, href, field } = Astro.props;
+const { copy, src, href } = Astro.props;
 const values = await getStoreValues();
 ---
 
@@ -33,7 +33,7 @@ const values = await getStoreValues();
             <p class="rounded-pill bg-surface-raised px-4 py-2 text-label leading-5 font-semibold text-ink">{fillStore(copy.fallback, values)}</p>
           </div>
           <iframe
-            {...cmsMark(`settings/store#${field}`)}
+            {...cmsMark('settings/store#location')}
             class="absolute inset-0 h-full w-full border-0"
             src={src}
             title={copy.title}

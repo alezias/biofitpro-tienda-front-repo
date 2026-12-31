@@ -325,9 +325,12 @@ export function sectionKit(
               t(
                 z.object({
                   number: text({
-                    es: ['Número', 'Número del paso. Ej.: "01".'],
-                    en: 'Number on the step, e.g. "01".',
-                  }),
+                    es: [
+                      'Número',
+                      'Número del paso. Ej.: "01". Vacío: el paso va sin número.',
+                    ],
+                    en: 'Number on the step, e.g. "01". Empty: the step has no number.',
+                  }).optional(),
                   title: text({
                     es: [
                       'Título del paso',
@@ -398,9 +401,12 @@ export function sectionKit(
               t(
                 z.object({
                   number: text({
-                    es: ['Número', 'Número de la tarjeta. Ej.: "01".'],
-                    en: 'Number on the card, e.g. "01".',
-                  }),
+                    es: [
+                      'Número',
+                      'Número de la tarjeta. Ej.: "01". Vacío: la tarjeta va sin número.',
+                    ],
+                    en: 'Number on the card, e.g. "01". Empty: the card has no number.',
+                  }).optional(),
                   title: text({
                     es: [
                       'Título del objetivo',

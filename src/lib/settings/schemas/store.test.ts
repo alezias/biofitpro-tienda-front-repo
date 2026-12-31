@@ -216,10 +216,10 @@ describe('storeSchema', () => {
     'says in both languages that the %s changes together with the rest of the location',
     (key) => {
       expect(storeSchema().shape[key].meta()?.description).toContain(
-        'Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'Dirección, ciudad, localidad y ubicación en el mapa cambian juntos.',
       );
       expect(storeSchema('en').shape[key].meta()?.description).toContain(
-        'Address, city, locality and map link change together.',
+        'Address, city, locality and map location change together.',
       );
     },
   );
@@ -370,11 +370,11 @@ describe('storeSchema', () => {
     expect(storeSchema().shape.city.meta()).toEqual({
       title: 'Ciudad',
       description:
-        'Línea de ciudad del pie de página y del bloque de contacto; el sitio la usa también donde un texto escribe {city}. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'Línea de ciudad del pie de página y del bloque de contacto; el sitio la usa también donde un texto escribe {city}. Dirección, ciudad, localidad y ubicación en el mapa cambian juntos.',
     });
     expect(storeSchema('en').shape.city.meta()).toEqual({
       description:
-        'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map link change together.',
+        'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map location change together.',
     });
   });
 });

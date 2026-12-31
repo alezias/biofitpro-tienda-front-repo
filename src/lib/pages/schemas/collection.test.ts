@@ -16,7 +16,11 @@ const makeCollection = () => ({
   combosLabel: 'Combos',
   freeShippingBadge: 'Envío gratis desde {threshold}',
   sortLabel: 'Ordenar',
-  sortOptions: [{ value: 'popular', label: 'Más pedidos' }],
+  sortOptions: {
+    popular: 'Más pedidos',
+    priceAsc: 'Precio: menor a mayor',
+    priceDesc: 'Precio: mayor a menor',
+  },
   resultCount: {
     one: 'Mostrando {shown} de {total} producto',
     many: 'Mostrando {shown} de {total} productos',
@@ -80,32 +84,16 @@ describe('collectionSchema', () => {
     expect(collectionSchema().parse(file)).toEqual(makeCollection());
   });
 
-  it.each(['popular', 'price-asc', 'price-desc'])(
-    'accepts the sort value %s',
-    (value) => {
-      const file = {
-        ...makeCollection(),
-        sortOptions: [{ value, label: 'Orden' }],
-      };
-      expect(collectionSchema().safeParse(file).success).toBe(true);
+  it.each(['popular', 'priceAsc', 'priceDesc'] as const)(
+    'needs the text of the sort option %s',
+    (key) => {
+      const { [key]: _, ...sortOptions } = makeCollection().sortOptions;
+      expect(
+        collectionSchema().safeParse({ ...makeCollection(), sortOptions })
+          .success,
+      ).toBe(false);
     },
   );
-
-  it.each(['title', 'featured', 'Popular', ''])(
-    'refuses the sort value %j',
-    (value) => {
-      const file = {
-        ...makeCollection(),
-        sortOptions: [{ value, label: 'Orden' }],
-      };
-      expect(collectionSchema().safeParse(file).success).toBe(false);
-    },
-  );
-
-  it('requires a label on each sort option', () => {
-    const file = { ...makeCollection(), sortOptions: [{ value: 'popular' }] };
-    expect(collectionSchema().safeParse(file).success).toBe(false);
-  });
 
   it('describes every field', () => {
     expect(undescribedFields(collectionSchema())).toEqual([]);

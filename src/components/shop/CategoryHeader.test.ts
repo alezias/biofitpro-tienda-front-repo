@@ -11,7 +11,7 @@ const SEARCH = {
   inputLabel: 'Buscar productos',
   placeholder: 'Buscar por producto',
   escHint: 'Esc',
-  clearLabel: 'Borrar búsqueda',
+  ariaClear: 'Borrar búsqueda',
   resultsLabel: 'Resultados de la búsqueda',
   popularLabel: 'Populares',
   categoriesLabel: 'Categorías',

@@ -76,7 +76,7 @@ describe('panelCopy', () => {
       inputLabel: 'i',
       placeholder: 'p',
       escHint: 'e',
-      clearLabel: 'cl',
+      ariaClear: 'cl',
       resultsLabel: 'r',
       popularLabel: 'pl',
       categoriesLabel: 'cat',
