@@ -66,6 +66,10 @@ Only examples, but the editor reads them as the store's own:
 
 Not names, but fixed for one country: `src/lib/locale.ts` (region `EC`), `src/lib/money.ts` (prices in `$`, two decimals), `src/lib/analytics/events.ts`, `src/lib/checkout/totals.ts` and `src/lib/commerce/schema.ts` (currency `USD`), `src/lib/checkout/whatsapp.ts` (Ecuador's 593 numbers), and `anangke.json` (the fixed page route `/tienda/combos/`).
 
+**Spanish text in core code**
+
+- `src/lib/content-defaults.ts`: the Spanish defaults of the hidden texts and switches that a store file may leave out, grouped by document. A store in another language writes those values in its files, or changes this file.
+
 ## Tests that expect BioFitPro's catalog or icons
 
 Method, on 2026-12-30: the unit tests (`npx vitest run`) ran with the repository's own files (185 files; 4,464 tests pass, 2 are skipped), then on a copy outside the repository with `demo/`'s `src/content`, `src/assets`, `src/data/settings/sku.json`, `src/styles/theme.css` and icons put over it, as `build-demo` does. The browser tests are listed below.

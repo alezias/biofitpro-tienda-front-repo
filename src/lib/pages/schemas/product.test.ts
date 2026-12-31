@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { BUY_TEXT_DEFAULTS, TEXT_DEFAULTS } from '../../content-defaults';
 import { undescribedFields } from '../shared';
-import { BUY_TEXT_DEFAULTS, productSchema } from './product';
+import { productSchema } from './product';
 
 const makeProduct = () => ({
   breadcrumbLabel: 'Ruta',
@@ -31,23 +32,15 @@ const makeProduct = () => ({
 });
 
 const REQUIRED_TEXT = [
-  'breadcrumbLabel',
   'breadcrumbHome',
   'breadcrumbShop',
   'flavorLegend',
   'optionLegend',
-  'unavailableLabel',
   'servingsTemplate',
   'includesTitle',
-  'benefitsTitle',
-  'quantityLabel',
-  'quantityDecrease',
-  'quantityIncrease',
   'addToCart',
   'orderWhatsapp',
   'freeShippingBadge',
-  'zoomInLabel',
-  'zoomOutLabel',
   'assurance',
   'relatedEyebrow',
   'relatedTitle',
@@ -107,6 +100,23 @@ describe('productSchema', () => {
     const file: Record<string, unknown> = { ...makeProduct() };
     delete file[key];
     expect(productSchema().safeParse(file).success).toBe(false);
+  });
+
+  it.each([
+    'breadcrumbLabel',
+    'unavailableLabel',
+    'benefitsTitle',
+    'quantityLabel',
+    'quantityDecrease',
+    'quantityIncrease',
+    'zoomInLabel',
+    'zoomOutLabel',
+  ] as const)('gives %s its default when the file leaves it out', (key) => {
+    const file: Record<string, unknown> = { ...makeProduct() };
+    delete file[key];
+    expect(productSchema().parse(file)[key]).toBe(
+      TEXT_DEFAULTS.pages.product[key],
+    );
   });
 
   it.each([0, 4])('accepts %i assurance items', (count) => {

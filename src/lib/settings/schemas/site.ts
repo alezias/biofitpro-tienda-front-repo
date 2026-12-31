@@ -1,5 +1,6 @@
 /** The `site` settings group: src/content/settings/site.yaml. */
 import { z } from 'astro/zod';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
@@ -15,13 +16,17 @@ export const siteSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Store name, written once here. Other copy names it with the placeholder {store}; the footer shows it as the logo text.',
     }),
-    titleSeparator: text({
-      es: [
-        'Separador del título',
-        'Va entre el nombre de la página y el de la tienda en la pestaña del navegador: "Nosotros — BioFitPro".',
-      ],
-      en: 'Goes between the page name and the store name in the browser tab: "About — BioFitPro".',
-    }),
+    titleSeparator: text(
+      {
+        es: [
+          'Separador del título',
+          'Va entre el nombre de la página y el de la tienda en la pestaña del navegador: "Nosotros — BioFitPro".',
+        ],
+        en: 'Goes between the page name and the store name in the browser tab: "About — BioFitPro".',
+      },
+      [],
+      TEXT_DEFAULTS.settings.site.titleSeparator,
+    ),
     defaultTitle: text(
       {
         es: [
@@ -52,13 +57,17 @@ export const siteSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
       STORE_TOKENS,
     ),
-    newTabHint: text({
-      es: [
-        'Aviso de pestaña nueva',
-        'Aviso, con sus paréntesis, que oyen los lectores de pantalla tras el texto de un enlace que se abre en una pestaña nueva. No se ve en la página.',
-      ],
-      en: 'Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab. It is not shown on the page.',
-    }),
+    newTabHint: text(
+      {
+        es: [
+          'Aviso de pestaña nueva',
+          'Aviso, con sus paréntesis, que oyen los lectores de pantalla tras el texto de un enlace que se abre en una pestaña nueva. No se ve en la página.',
+        ],
+        en: 'Hint, with its parentheses, that screen readers hear after the text of a link that opens in a new tab. It is not shown on the page.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.site.newTabHint,
+    ),
     googleSiteVerification: verificationToken({
       es: [
         'Verificación de Google Search Console',

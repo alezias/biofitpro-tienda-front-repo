@@ -11,12 +11,3 @@ nav:
   - label: "Contacto"
     href: "/contacto/"
 whatsappLabel: "WhatsApp"
-skipLabel: "Saltar al contenido"
-aria:
-  logo: "{store}, ir al inicio"
-  nav: "Principal"
-  cart: "Abrir carrito"
-  menu: "Abrir menú"
-theme:
-  toLight: "Activar modo claro"
-  toDark: "Activar modo oscuro"

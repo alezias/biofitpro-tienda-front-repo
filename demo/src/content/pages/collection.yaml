@@ -1,8 +1,6 @@
 template: "collection"
 homeLabel: "Inicio"
 shopLabel: "Tienda"
-breadcrumbLabel: "Ruta de navegación"
-categoriesLabel: "Categorías"
 allLabel: "Todos"
 combosLabel: "Combos"
 freeShippingBadge: "Envío gratis desde {threshold}"

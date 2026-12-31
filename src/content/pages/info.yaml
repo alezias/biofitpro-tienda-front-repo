@@ -1,6 +1,5 @@
 template: "info"
 homeLabel: "Inicio"
-breadcrumbLabel: "Ruta de navegación"
 askTitle: "¿Tienes otra duda?"
 askText: "Escríbenos y te respondemos."
 askLabel: "Preguntar por WhatsApp"

@@ -61,9 +61,21 @@ export function fieldKit(language: Language) {
   const string = (tokens: readonly string[] = []) =>
     checkTokens(z.string(requiredError(language)), tokens, language);
 
-  /** A required text, with the placeholders the site fills in it. */
-  const text = (field: FieldText, tokens: readonly string[] = []) =>
-    t(string(tokens).min(1, requiredError(language)), tokenHelp(field, tokens));
+  /**
+   * A required text, with the placeholders the site fills in it. A fallback is the default the schema gives
+   * when the file leaves the text out (src/lib/content-defaults.ts).
+   */
+  const text = (
+    field: FieldText,
+    tokens: readonly string[] = [],
+    fallback?: string,
+  ) => {
+    const schema = string(tokens).min(1, requiredError(language));
+    return t(
+      fallback === undefined ? schema : schema.default(fallback),
+      tokenHelp(field, tokens),
+    );
+  };
 
   /** Links and the map go into href and iframe src, and the CMS edits them: only https is allowed. */
   const httpsUrl = (field: FieldText) =>

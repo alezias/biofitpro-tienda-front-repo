@@ -5,6 +5,7 @@ import {
   META_PIXEL_ID_PATTERN,
   TIKTOK_PIXEL_ID_PATTERN,
 } from '../../analytics/ids';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { fieldKit } from '../shared';
 
@@ -33,12 +34,15 @@ export const analyticsSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'TikTok Pixel ID: capital letters and digits. Leave empty to keep the TikTok Pixel off.',
     }),
-    consentRequired: t(z.boolean().default(false), {
-      es: [
-        'Pedir consentimiento',
-        'Espera el permiso del visitante antes de medir las visitas. Encendido: ningún servicio carga ni envía eventos hasta que el visitante acepte; aún no hay aviso para aceptar, así que déjalo apagado hasta que exista. La medición además tiene que estar activada en el sitio publicado; eso lo hace el desarrollador.',
-      ],
-      en: "Waits for the visitor's permission before measuring visits. On: no service loads or sends an event until the visitor accepts; there is no consent banner yet, so leave it off until one exists. Measuring also has to be switched on for the published site; the developer does that.",
-    }),
+    consentRequired: t(
+      z.boolean().default(TEXT_DEFAULTS.settings.analytics.consentRequired),
+      {
+        es: [
+          'Pedir consentimiento',
+          'Espera el permiso del visitante antes de medir las visitas. Encendido: ningún servicio carga ni envía eventos hasta que el visitante acepte; aún no hay aviso para aceptar, así que déjalo apagado hasta que exista. La medición además tiene que estar activada en el sitio publicado; eso lo hace el desarrollador.',
+        ],
+        en: "Waits for the visitor's permission before measuring visits. On: no service loads or sends an event until the visitor accepts; there is no consent banner yet, so leave it off until one exists. Measuring also has to be switched on for the published site; the developer does that.",
+      },
+    ),
   });
 };

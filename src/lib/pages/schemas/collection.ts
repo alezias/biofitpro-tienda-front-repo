@@ -3,6 +3,7 @@
  * with {n} placeholders is filled in by the page (see src/lib/text.ts).
  */
 import { z } from 'astro/zod';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { sharedFields } from '../shared';
 
@@ -23,20 +24,28 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Name of the store: the title of the Tienda page and its breadcrumb item, e.g. "Tienda".',
     }),
-    breadcrumbLabel: text({
-      es: [
-        'Accesible: ruta',
-        'Nombre de la ruta de navegación para lectores de pantalla. Ej.: "Ruta de navegación".',
-      ],
-      en: 'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
-    }),
-    categoriesLabel: text({
-      es: [
-        'Accesible: categorías',
-        'Nombre de la fila de categorías para lectores de pantalla. Ej.: "Categorías".',
-      ],
-      en: 'Accessible name of the row of category chips, e.g. "Categorías".',
-    }),
+    breadcrumbLabel: text(
+      {
+        es: [
+          'Accesible: ruta',
+          'Nombre de la ruta de navegación para lectores de pantalla. Ej.: "Ruta de navegación".',
+        ],
+        en: 'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.collection.breadcrumbLabel,
+    ),
+    categoriesLabel: text(
+      {
+        es: [
+          'Accesible: categorías',
+          'Nombre de la fila de categorías para lectores de pantalla. Ej.: "Categorías".',
+        ],
+        en: 'Accessible name of the row of category chips, e.g. "Categorías".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.collection.categoriesLabel,
+    ),
     allLabel: text({
       es: [
         'Filtro "todos"',

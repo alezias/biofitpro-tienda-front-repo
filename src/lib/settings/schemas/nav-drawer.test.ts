@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { undescribedFields } from '../../pages/shared';
 import type { Settings } from '../schema';
 import { navDrawerSchema } from './nav-drawer';
@@ -16,15 +17,26 @@ describe('navDrawerSchema', () => {
     expect(navDrawerSchema().parse(makeNavDrawer())).toEqual(makeNavDrawer());
   });
 
-  it.each(['ariaDrawer', 'ariaNav', 'ariaClose', 'cartLabel'])(
-    'requires %s, and refuses it empty',
+  it.each(['cartLabel'])('requires %s, and refuses it empty', (key) => {
+    const file: Record<string, unknown> = { ...makeNavDrawer() };
+    expect(navDrawerSchema().safeParse({ ...file, [key]: '' }).success).toBe(
+      false,
+    );
+    delete file[key];
+    expect(navDrawerSchema().safeParse(file).success).toBe(false);
+  });
+
+  it.each(['ariaDrawer', 'ariaNav', 'ariaClose'] as const)(
+    'refuses %s empty, and gives it its default when the file leaves it out',
     (key) => {
       const file: Record<string, unknown> = { ...makeNavDrawer() };
       expect(navDrawerSchema().safeParse({ ...file, [key]: '' }).success).toBe(
         false,
       );
       delete file[key];
-      expect(navDrawerSchema().safeParse(file).success).toBe(false);
+      expect(navDrawerSchema().parse(file)[key]).toBe(
+        TEXT_DEFAULTS.settings['nav-drawer'][key],
+      );
     },
   );
 

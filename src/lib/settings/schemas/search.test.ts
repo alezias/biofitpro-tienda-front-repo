@@ -44,7 +44,17 @@ describe('searchSchema', () => {
       delete file[key];
       return searchSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual(['viewAllTopLabel']);
+    // The texts with a default in src/lib/content-defaults.ts may be left out, as the optional top link label may.
+    expect(accepted).toEqual([
+      'openLabel',
+      'closeLabel',
+      'inputLabel',
+      'escHint',
+      'ariaClear',
+      'resultsLabel',
+      'viewAllBaseLabel',
+      'viewAllTopLabel',
+    ]);
   });
 
   it('accepts a file without the top link label, from a content cache made before it', () => {

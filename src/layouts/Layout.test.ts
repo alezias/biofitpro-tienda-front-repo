@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { THEME_COLOR } from '../lib/seo/brand';
 import { LANGUAGE, OG_LOCALE } from '../lib/locale';
+import { THEME_COLOR } from '../lib/seo/brand';
 import { fillStore, getSettings, getStoreValues } from '../lib/settings';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import Layout from './Layout.astro';
@@ -24,6 +24,13 @@ vi.mock('astro:content', async () => {
   // js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
   // @ts-expect-error -- untyped module
   const { load } = await import('js-yaml');
+  const { settingsSchema } = await import('../lib/settings/schema');
+  const settings = settingsSchema();
+  // Settings are parsed with their schema, as the build parses them, so the defaults of the fields left out come in.
+  const settingsFile = (collection: string, path: string) => {
+    const data = load(readFileSync(path, 'utf8'));
+    return collection === 'settings' ? settings.parse(data) : data;
+  };
   return {
     // The footer reads the home page's questions, so the pages collection is read from its folder too.
     getEntry: async (collection: string, id: string) => ({
@@ -35,15 +42,13 @@ vi.mock('astro:content', async () => {
             ? siteFile.data
             : id === 'whatsapp' && whatsappFile.data
               ? whatsappFile.data
-              : load(
-                  readFileSync(
-                    fileURLToPath(
-                      new URL(
-                        `../content/${collection === 'pages' ? 'pages' : 'settings'}/${id}.yaml`,
-                        import.meta.url,
-                      ),
+              : settingsFile(
+                  collection,
+                  fileURLToPath(
+                    new URL(
+                      `../content/${collection === 'pages' ? 'pages' : 'settings'}/${id}.yaml`,
+                      import.meta.url,
                     ),
-                    'utf8',
                   ),
                 ),
     }),
