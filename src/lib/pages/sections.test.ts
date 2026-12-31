@@ -327,7 +327,16 @@ describe('the contact page: heading, contact and map', () => {
     expect(shown[2]).toMatchObject({
       src: 'https://www.google.com/maps/embed?pb=1',
       href: directions,
+      field: 'mapEmbedUrl',
     });
+  });
+
+  it('names the location as the setting of the map when the store has its coordinates', async () => {
+    const shown = await shownSections([map], catalog, {
+      ...CONTACT_STORE,
+      location: { lat: -0.1, lng: -78.5 },
+    });
+    expect(shown[0]).toMatchObject({ field: 'location' });
   });
 
   it('leaves the map out when the page hides it, and sends the address to the directions', async () => {
