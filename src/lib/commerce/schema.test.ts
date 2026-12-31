@@ -657,6 +657,45 @@ describe('catalogSchemas', () => {
     },
   );
 
+  it.each([
+    ['es', undefined],
+    ['es', 'variants'],
+    ['en', undefined],
+    ['en', 'variants'],
+  ] as const)(
+    'names one item of each product list in the %s schema (price source %s)',
+    (language, priceSource) => {
+      const { properties } = z.toJSONSchema(
+        catalogSchemas({ ...base, language, priceSource }).product,
+        { io: 'input' },
+      ) as unknown as {
+        properties: Record<string, { items?: { title?: string } }>;
+      };
+      const names = Object.entries(properties).flatMap(([key, field]) =>
+        field.items ? [[key, field.items.title]] : [],
+      );
+      const expected = {
+        es: {
+          images: 'Foto',
+          variants: 'Variante',
+          categories: 'Categoría',
+          tags: 'Etiqueta',
+          benefits: 'Beneficio',
+          includes: 'Producto',
+        },
+        en: {
+          images: 'Photo',
+          variants: 'Variant',
+          categories: 'Category',
+          tags: 'Tag',
+          benefits: 'Benefit',
+          includes: 'Product',
+        },
+      };
+      expect(Object.fromEntries(names)).toEqual(expected[language]);
+    },
+  );
+
   const titleOf = (language?: Language) =>
     (
       z.toJSONSchema(catalogSchemas({ ...base, language }).product, {

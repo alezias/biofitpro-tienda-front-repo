@@ -33,6 +33,9 @@ export function openQuestionAt(
   return target;
 }
 
+/** The windows already wired, so a second start adds no listener and scrolls nowhere. */
+const wired = new WeakSet<object>();
+
 /**
  * Opens the question of the current address now, and again whenever the fragment changes or a link
  * to a question on this page is clicked. A modified click (a new tab) or one with another button
@@ -42,6 +45,8 @@ export function initFaqLinks(
   doc: Document = document,
   win: Pick<Window, 'location' | 'addEventListener'> = window,
 ): void {
+  if (wired.has(win)) return;
+  wired.add(win);
   const open = (): void => {
     openQuestionAt(doc, win.location.hash);
   };

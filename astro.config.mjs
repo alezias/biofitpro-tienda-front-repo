@@ -18,5 +18,10 @@ export default defineConfig({
   prefetch: { prefetchAll: false },
   vite: {
     plugins: [tailwindcss()],
+    // Scripts sent to the browser cannot read the environment. The CMS preview server makes this same
+    // definition itself; here it serves a preview build made by hand.
+    define: process.env.CMS_PREVIEW
+      ? { 'import.meta.env.CMS_PREVIEW': 'true' }
+      : {},
   },
 });

@@ -98,28 +98,28 @@ The catalog import (`npm run import:catalog`) writes these files and the `catego
 | Key | Type | Req. | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- | --- |
 | `title` | text | ✓ | Product name, as shown on the site. | Nombre |
-| `images` | list of group | default `[]` | Product photos; the first is the main one. | Fotos |
+| `images` | list of group | default `[]` | Product photos; the first is the main one. | Fotos (each one: Foto) |
 | `images[].src` | image | ✓ | The photo: a file under `src/assets/` (local) or a URL (Shopify). | Imagen |
 | `images[].alt` | text | default `""` | Describes the photo for screen readers and search engines. | Texto alternativo |
-| `variants` | list of group | ✓ (≥ 1) | What the customer chooses from (size, flavor…). | Variantes |
+| `variants` | list of group | ✓ (≥ 1) | What the customer chooses from (size, flavor…). | Variantes (each one: Variante) |
 | `variants[].title` | text | ✓ with 2 or more | What the customer picks, e.g. `M`, `Chocolate`. Left empty on the only variant: `Default` (not shown). | Nombre de la variante |
 | `variants[].price` | money | ✓ | Price of this variant. | Precio de la variante |
 | `variants[].available` | yes/no | default yes | Whether it can be bought. No: shown crossed out. | Disponible |
 | `variants[].sku` | text | – | The product's SKU, optionally with `-SUFFIX` (`BFP-PRO-001-CHOC`). With no product SKU stored, a stored variant SKU keeps the format and the category code on its own. Left empty: the product's SKU for the only variant, else the variant id. | SKU de la variante |
 | `variants[].id` | text | – | Unique id of the variant; the cart uses it. Don't change a stored one once orders exist. Left empty: the file name for the only variant, else the file name plus the variant's title as a slug (`whey-vainilla`). Renaming such a variant changes its id, and so does adding a second variant to a product whose only one has no stored id: a cart that holds it says the product is no longer available. Two variants of a product with the same id stop the build. | ID de la variante |
-| `categories` | list of category | ✓ (≥ 1) | Categories the product is listed in (picked from `categories`). Optional with Shopify. | Categorías |
+| `categories` | list of category | ✓ (≥ 1) | Categories the product is listed in (picked from `categories`). Optional with Shopify. | Categorías (each one: Categoría) |
 | `description` | text | – | Plain-text summary for search results and link previews. Empty: taken from the description text. | Resumen (buscadores) |
 | `descriptionHtml` | text | – | Description as HTML, filled by Shopify. Local products use the Markdown text instead. | Descripción HTML (Shopify) |
 | `price` | money | – (Shopify only) | Local products store no price. The schema a CMS reads has no `price` field for them, so the form shows none, and a `price` line written in a local file still fails the build. Their price is the lowest variant price, available variants first (all variants if none is available). Shopify sends its own price. | – (no se edita; no aparece en el formulario) |
 | `compareAtPrice` | money | – | Former price. When set and higher than `price`, the product shows as on sale. | Precio anterior |
-| `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas |
+| `tags` | list of text | default `[]` | Words for search and for the filter chips of a category, e.g. `vegano`. | Etiquetas (each one: Etiqueta) |
 | `order` | number | – | Position in listings, lower first. A new product, with no number, shows first until it gets one. Several without one: by file name. | Orden |
 | `draft` | yes/no | default no | A hidden product is not on the site and stays saved to show later (see "Hidden products" below). A CMS shows the field as its "Mostrar en el sitio" switch, which is on when `draft` is off. | Oculto |
 | `brand` | text | – | Brand shown on the card and the product page, e.g. "Monverd". | Marca |
 | `size` | text | – | Net content as printed on the label, e.g. "4 lb" or "120 softgels". | Contenido |
 | `servings` | integer ≥ 1 | – | Servings per package. | Porciones |
-| `benefits` | list of text | default `[]` | Benefits listed on the product page, one per item. | Beneficios |
-| `includes` | list of text | default `[]` | Items of a combo, in order. | Incluye (combos) |
+| `benefits` | list of text | default `[]` | Benefits listed on the product page, one per item. | Beneficios (each one: Beneficio) |
+| `includes` | list of text | default `[]` | Items of a combo, in order. | Incluye (combos) (each one: Producto) |
 | `isCombo` | yes/no | default no | Marks a combo: the combo badge, the Combos page and "Combos listos". | Es combo |
 | `promo` | text | – | Offer label shown as an orange pill, e.g. "3 x $50.00". | Promoción |
 | `variantKind` | choice | default `flavor` | What the variants are: "flavor" (sabores) or "option" (presentations and other choices). | Tipo de variantes |
