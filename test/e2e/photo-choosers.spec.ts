@@ -1,4 +1,4 @@
-// How a product's photos are chosen in a narrow window: small photos for a mouse, dots on a touch phone. No
+// How a product's photos are chosen in a narrow window: by a swipe with dots, never with small photos. No
 // product of the store has two photos yet, so the spec puts the classes of the two parts, read from their
 // components, on a real product page: what is checked is what the built stylesheet shows.
 import { readFileSync } from 'node:fs';
@@ -38,14 +38,12 @@ async function openWithChoosers(page: Page) {
   return { small: page.locator('#small-photos'), dots: page.locator('#dots') };
 }
 
-test('a mouse in a narrow window gets the small photos, not the dots', async ({
-  page,
-}) => {
+test('a narrow window gets the dots with a mouse too', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 800 });
   const { small, dots } = await openWithChoosers(page);
 
-  await expect(small).toBeVisible();
-  await expect(dots).toBeHidden();
+  await expect(dots).toBeVisible();
+  await expect(small).toBeHidden();
 });
 
 test('a touch phone gets the dots, not the small photos @mobile', async ({
