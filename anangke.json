@@ -64,6 +64,7 @@
     }
   },
   "uiHints": {
+    "products.body": { "label": "Descripción" },
     "products.id": { "hidden": true },
     "products.descriptionHtml": { "hidden": true },
     "products.catalogPage": { "hidden": true },
