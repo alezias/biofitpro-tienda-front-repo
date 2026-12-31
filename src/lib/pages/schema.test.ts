@@ -42,6 +42,19 @@ describe('pagesSchema', () => {
     ).toBe(false);
   });
 
+  it.each([
+    ['es', /^Estos textos se usan en /],
+    ['en', /^These texts are used on /],
+  ] as const)(
+    'says on the shared documents, in %s, where their texts are used',
+    (language, line) => {
+      const described = pagesSchema(image, language).options.flatMap((o) =>
+        line.test(o.description ?? '') ? [o.shape.template.value] : [],
+      );
+      expect(described).toEqual(['collection', 'product', 'info']);
+    },
+  );
+
   it('no longer accepts the removed pages', () => {
     for (const template of [
       'faq',
