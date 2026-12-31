@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { THEME_KEY } from '../store-names';
 import {
   applyTheme,
   bindThemeToggles,
@@ -8,7 +9,6 @@ import {
   readTheme,
   saveTheme,
   syncThemeToggle,
-  THEME_KEY,
   THEME_RESTORE_SCRIPT,
   type Theme,
   type ThemeStorage,

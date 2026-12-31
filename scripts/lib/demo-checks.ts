@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { TEST_WHATSAPP_PHONE } from '../../src/lib/settings/whatsapp-phone.ts';
+import { SAVED_DATA_KEYS } from '../../src/lib/store-names.ts';
 
 /** A file by its path under the folder it was read from, with forward slashes. */
 type Files = ReadonlyMap<string, Buffer>;
@@ -25,7 +26,7 @@ const TEXT_FILE =
 /** Files of the store's public/ that the demo shares: the fonts, their licence and the response headers. */
 const SHARED_PUBLIC = /^(?:fonts\/|_headers$)/;
 /** The names under which the browser keeps the theme, the cart and the orders. A visitor never reads them. */
-const SAVED_DATA_KEYS = /biofitpro-(?:theme|cart|orders|last-order)/g;
+const SAVED_DATA_KEY_PATTERN = new RegExp(SAVED_DATA_KEYS.join('|'), 'g');
 const STORE_NAME = /biofit/i;
 const NOINDEX = /<meta name="robots" content="noindex[^"]*"/;
 const CLOSED_ROBOTS = 'User-agent: *\nDisallow: /\n';
@@ -74,7 +75,7 @@ export function checkDemoSite({
     }
     if (!TEXT_FILE.test(path)) continue;
     const text = bytes.toString();
-    if (STORE_NAME.test(text.replace(SAVED_DATA_KEYS, ''))) {
+    if (STORE_NAME.test(text.replace(SAVED_DATA_KEY_PATTERN, ''))) {
       problems.push(`${path} names the store (BioFitPro).`);
     }
     if (storePhones.some((phone) => holdsPhone(text, phone))) {

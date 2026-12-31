@@ -9,9 +9,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { LIVE_SITE_URL } from '../src/lib/store-names.ts';
 
 const LIGHTHOUSE = 'lighthouse@13.9.1';
-const LIVE_SITE = 'https://biofitproec.zirqi.com';
 const DEFAULT_PAGES = ['/', '/tienda/', '/producto/whey-protein/'];
 const RUNS = 3;
 const OUT_DIR = 'reports/lighthouse';
@@ -116,7 +116,7 @@ function measure(url: string, outPath: string): Row {
 
 function main(): void {
   const { values, positionals } = parseArgs({
-    options: { site: { type: 'string', default: LIVE_SITE } },
+    options: { site: { type: 'string', default: LIVE_SITE_URL } },
     allowPositionals: true,
   });
   const urls = pageUrls(values.site, positionals);

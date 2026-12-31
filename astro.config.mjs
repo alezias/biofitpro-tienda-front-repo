@@ -2,14 +2,13 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-
-// The public address of the store: the sitemap, robots.txt and the share tags are built from it. Set SITE_URL in
-// the build environment; until then the placeholder address is used.
-const SITE_PLACEHOLDER = 'https://biofitpro-store.pages.dev';
+import { SITE_PLACEHOLDER_URL } from './src/lib/store-names';
 
 // https://astro.build/config
 export default defineConfig({
-  site: process.env.SITE_URL || SITE_PLACEHOLDER,
+  // The public address of the store: the sitemap, robots.txt and the share tags are built from it. Set SITE_URL in
+  // the build environment; until then the placeholder address (src/lib/store-names.ts) is used.
+  site: process.env.SITE_URL || SITE_PLACEHOLDER_URL,
   // Stylesheets stay external. Inlining the page CSS (about 12 KB compressed) repeats it in every page's HTML and
   // did not make the first paint faster on the measured pages.
   build: { inlineStylesheets: 'auto' },

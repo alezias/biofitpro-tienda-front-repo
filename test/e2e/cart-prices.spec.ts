@@ -2,6 +2,7 @@
 // the order message, a sold-out flavor leaves the cart, and a cart that already matches shows no note.
 // Nothing is ever sent: the fixtures abort every request to WhatsApp and record its address.
 import type { Page } from '@playwright/test';
+import { CART_KEY } from '../../src/lib/store-names';
 import {
   addProduct,
   cartButton,
@@ -34,15 +35,18 @@ async function openStoredCart(
 ): Promise<void> {
   await page.goto('/');
   await page.evaluate(
-    (line) => localStorage.setItem('biofitpro-cart', JSON.stringify([line])),
+    ({ key, line }) => localStorage.setItem(key, JSON.stringify([line])),
     {
-      variantId: variant.id,
-      sku: variant.sku,
-      productHandle: product.handle,
-      title: product.title,
-      variantTitle: variant.title,
-      price: { amount, currency: 'USD' },
-      quantity: 2,
+      key: CART_KEY,
+      line: {
+        variantId: variant.id,
+        sku: variant.sku,
+        productHandle: product.handle,
+        title: product.title,
+        variantTitle: variant.title,
+        price: { amount, currency: 'USD' },
+        quantity: 2,
+      },
     },
   );
   await page.reload();

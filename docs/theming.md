@@ -28,7 +28,7 @@ Every color, font, radius and shadow the site shows is a token in one file, `src
 | Brand name and titles | `src/content/settings/site.yaml` (`name`, `defaultTitle`, `defaultDescription`) | `getSettings('site')` in `src/lib/settings`; other copy names the store with the placeholder `{store}` |
 | Category accents | `--color-cat-<accent>` and `--color-cat-<accent>-soft`, in both blocks | The category field `accent`: `default`, `accent-1`, `accent-2` or `accent-3` |
 | Category icons | `ICON_NAMES` in `src/lib/commerce/icons.ts`; the drawings in `src/components/icons/icon-paths.ts` | The category field `icon` |
-| Dark switch | `THEME_KEY` in `src/lib/ui/theme.ts`; the script in the head of `src/layouts/Layout.astro` | `dark` on `<html>`, read from localStorage before the first paint |
+| Dark switch | `THEME_KEY` in `src/lib/store-names.ts`, read by `src/lib/ui/theme.ts`; the script in the head of `src/layouts/Layout.astro` | `dark` on `<html>`, read from localStorage before the first paint |
 
 The BioFitPro look comes from the owner's design system. The `@theme` and `.dark` blocks of `theme.css` hold the same values in a different format. `base.css` adds `.dark img`, which dims images slightly, and `.dark img[data-logo-dark]`, which leaves a dark-mode logo picture as it is.
 

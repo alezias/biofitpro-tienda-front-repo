@@ -22,26 +22,21 @@ A store changes these files. The rest of the repository is core.
 
 Everything else: the rest of `src/` (components, layouts, pages, `src/lib/`, the other styles), `scripts/`, `tooling/`, `test/`, `.github/`, `.githooks/`, `docs/`, `anangke.json` (the CMS contract, shared by the stores), `astro.config.mjs` and `package.json`.
 
-## Names and addresses outside the store files
+## Names and addresses
 
-These are BioFitPro's. A new store changes them. Each one was found by search and checked in its file.
+A new store changes its names and addresses in one module, `src/lib/store-names.ts`: the four keys of the data the site saves in the browser, each under the prefix `biofitpro-` (an existing store keeps their values, see below), the placeholder address (`astro.config.mjs`, used when `SITE_URL` is not set), the live address (`scripts/lighthouse.ts`), the demo's address (`scripts/build-demo.ts`) and the project name (`tooling/project.config.ts`, which also names the worktree folder).
+
+The files below cannot import that module, so a new store changes them by hand. These are BioFitPro's. Each one was found by search and checked in its file.
 
 **Package, Worker, repository**
 
 - `package.json`: the name `biofitpro-store`, the description, the repository URL.
 - `wrangler.jsonc`: the Worker `biofitpro-store` and the route `biofitproec.zirqi.com`. The name must match the Worker in Cloudflare, or the build fails.
 - `demo/wrangler.jsonc`: the Worker `madrugal-demo` and the route `madrugal.zirqi.com`. Its name must match the Worker in Cloudflare too.
-- `tooling/project.config.ts`: the project name `biofitpro-store`, and the worktree folder name `biofitpro-store-wt`.
 - `tooling/security/gitleaks.toml`: the title `biofitpro-store`.
 - `.github/workflows/ci.yml`, `mutation-branch.yml`, `mutation-full.yml`: the commit author `biofitpro-store CI`.
 - `.devtemplate.json`: the name, title, description and repository of this project.
 - `README.md`: the title, the description, the Worker address, the catalog paragraph.
-
-**Addresses in code**
-
-- `astro.config.mjs`: the placeholder `https://biofitpro-store.pages.dev`, used when `SITE_URL` is not set.
-- `scripts/lighthouse.ts`: the live address `https://biofitproec.zirqi.com`.
-- `scripts/build-demo.ts`: the demo address `https://madrugal.zirqi.com`.
 
 **Test phone in code**
 
@@ -102,11 +97,11 @@ The browser tests (`test/e2e/`), run the same way: 103 pass and 14 fail, each be
 
 These keys hold visitors' data in their browser. Renaming one drops that data for every visitor: the cart, the saved orders or the chosen theme.
 
-- `biofitpro-cart`: the cart (`src/lib/cart.ts`).
-- `biofitpro-orders`: the recent orders sent to WhatsApp (`src/lib/cart.ts`).
-- `biofitpro-last-order`: the single order kept before the list existed. The code reads it once and clears it (`LEGACY_ORDER_KEY`).
-- `biofitpro-theme`: the light or dark choice (`src/lib/ui/theme.ts`). The script in each page's head reads it before the first paint.
+- `biofitpro-cart` (`CART_KEY`): the cart (`src/lib/cart.ts`).
+- `biofitpro-orders` (`ORDERS_KEY`): the recent orders sent to WhatsApp (`src/lib/cart.ts`).
+- `biofitpro-last-order` (`LEGACY_ORDER_KEY`): the single order kept before the list existed. The code reads it once and clears it.
+- `biofitpro-theme` (`THEME_KEY`): the light or dark choice (`src/lib/ui/theme.ts`). The script in each page's head reads it before the first paint.
 
-If a key has to change, read the old key first, as `biofitpro-last-order` is handled, and remove it after the move. The end-to-end tests in `test/e2e/` and the demo checks in `scripts/lib/demo-checks.ts` use these names too.
+The four keys are defined only in `src/lib/store-names.ts`, and a unit test fixes their values as written text. If a key has to change, read the old key first, as `biofitpro-last-order` is handled, and remove it after the move. The end-to-end tests in `test/e2e/` and the demo checks in `scripts/lib/demo-checks.ts` read the keys from the module too.
 
 The SKU prefix in `src/data/settings/sku.json` is data, not a name, but it has the same risk: changing it invalidates every existing SKU ([content-model.md](content-model.md)).

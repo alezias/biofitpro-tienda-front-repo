@@ -5,7 +5,7 @@
  * and does the same read as readTheme(), so the two must change together.
  */
 
-export const THEME_KEY = 'biofitpro-theme';
+import { THEME_KEY } from '../store-names';
 
 /**
  * The inline script in the head of the page. It puts the stored theme on the document before the
