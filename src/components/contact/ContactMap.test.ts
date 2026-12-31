@@ -98,7 +98,10 @@ async function render(
 }
 
 /** The map section's props, as shownSections() takes them from the store: the embed and the directions link. */
-function mapProps(): { src?: string; href?: string } {
+function mapProps(): {
+  src?: string;
+  href?: string;
+} {
   return {
     src: storeMapEmbedUrl(
       mockStore.location as Parameters<typeof storeMapEmbedUrl>[0],
@@ -201,6 +204,31 @@ describe('the map frame', () => {
     );
     expect(iframe).toContain(`src="${STORE.mapEmbedUrl}"`);
     expect(iframe).toContain('loading="lazy"');
+  });
+});
+
+describe('the CMS mark of the map', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    mockStore = STORE;
+  });
+
+  const frame = async (): Promise<string> =>
+    openingTag(
+      await render(ContactMap, { copy: MAP_COPY, ...mapProps() }),
+      /^<iframe /,
+    );
+
+  it('names the location of the store, also while it has none', async () => {
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    expect(await frame()).toContain('data-cms="settings/store#location"');
+    mockStore = { ...STORE, location: { lat: -0.1, lng: -78.5 } };
+    expect(await frame()).toContain('data-cms="settings/store#location"');
+  });
+
+  it('is not on the live site', async () => {
+    vi.stubEnv('CMS_PREVIEW', '');
+    expect(await frame()).not.toContain('data-cms');
   });
 });
 

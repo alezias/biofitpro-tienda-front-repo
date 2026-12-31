@@ -296,9 +296,9 @@ export const contactsSchema = (
     {
       es: [
         'Mapa',
-        'El mapa de la tienda, con su texto de espera y el botón de cómo llegar. Sin ubicación ni enlace del mapa en los ajustes, no se muestra. Va una sola vez, esté oculto o no; su ancla es siempre "mapa".',
+        'El mapa de la tienda, con su texto de espera y el botón de cómo llegar. Sin ubicación en los ajustes ni enlace de respaldo, no se muestra. Va una sola vez, esté oculto o no; su ancla es siempre "mapa".',
       ],
-      en: 'The store map, with its placeholder text and directions button. With no location or map link in the settings it is not shown. It goes once, hidden or not; its anchor is always "mapa".',
+      en: 'The store map, with its placeholder text and directions button. With no location in the settings and no fallback link it is not shown. It goes once, hidden or not; its anchor is always "mapa".',
     },
   );
 

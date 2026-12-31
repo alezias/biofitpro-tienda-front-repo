@@ -3,12 +3,11 @@
  * with {n} placeholders is filled in by the page (see src/lib/text.ts).
  */
 import { z } from 'astro/zod';
-import { SORT_MODES } from '../../catalog/listing';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { sharedFields } from '../shared';
 
 export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, named, text } = sharedFields(language);
+  const { t, text } = sharedFields(language);
   return z.object({
     homeLabel: text({
       es: [
@@ -70,33 +69,35 @@ export const collectionSchema = (language: Language = DEFAULT_LANGUAGE) => {
       en: 'Label of the sort menu, e.g. "Ordenar".',
     }),
     sortOptions: t(
-      z.array(
-        named(
-          z.object({
-            value: t(z.enum(SORT_MODES), {
-              es: [
-                'Valor (interno)',
-                'Valor interno: popular, price-asc o price-desc. No lo cambies.',
-              ],
-              en: 'Internal value: popular, price-asc or price-desc. Keep as is.',
-            }),
-            label: text({
-              es: [
-                'Texto',
-                'Lo que se lee en esa opción del menú de orden. Ej.: "Precio: menor a mayor".',
-              ],
-              en: 'Option text.',
-            }),
-          }),
-          { es: 'Opción', en: 'Option' },
-        ),
-      ),
+      z.object({
+        popular: text({
+          es: [
+            'Más pedidos',
+            'Primera opción: el orden de la lista. Ej.: "Más pedidos".',
+          ],
+          en: 'First option: the order of the list, e.g. "Más pedidos".',
+        }),
+        priceAsc: text({
+          es: [
+            'Precio: de menor a mayor',
+            'Segunda opción. Ej.: "Precio: menor a mayor".',
+          ],
+          en: 'Second option, the lowest price first, e.g. "Precio: menor a mayor".',
+        }),
+        priceDesc: text({
+          es: [
+            'Precio: de mayor a menor',
+            'Tercera opción. Ej.: "Precio: mayor a menor".',
+          ],
+          en: 'Third option, the highest price first, e.g. "Precio: mayor a menor".',
+        }),
+      }),
       {
         es: [
           'Opciones de orden',
-          'Opciones del menú para ordenar, en el orden en que se muestran.',
+          'Los textos de las tres opciones del menú para ordenar.',
         ],
-        en: 'Sort menu options, in the order they show.',
+        en: 'Texts of the three options of the sort menu.',
       },
     ),
     resultCount: t(

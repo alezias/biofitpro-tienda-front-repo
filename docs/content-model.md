@@ -51,6 +51,12 @@ it; without a title it shows its own default (the key, with camelCase split: "Gr
 - **UI hints** (`uiHints` in the CMS repository, keyed `<collection>.<path>`) still win over the schema title,
   and apply to every union branch that has the path. So keep **one meaning per field name inside a collection**,
   or give the field another name when it needs another label.
+- **Fields left out of the forms.** The CMS edits content: words, photos, prices, facts, and which sections show and in what
+  order. A field that is part of how the store works has the hint `"hidden": true` in `anangke.json`: the CMS shows no field
+  for it, and a developer edits it in the file. These are the names only screen readers read, layout and behavior switches,
+  the currency and the ids of the catalog, the lines of the WhatsApp order, and the texts of the checkout's errors. A test
+  (`src/lib/cms-forms.test.ts`) checks that each hint names a field, that every field labelled "Accesible: …" has one, and
+  that none hides a field a new product, category or list item needs. The tables below list these fields too.
 - `data:` documents (the JSON files) have no schema, so they can get labels only through hints.
 
 **To add a field,** write its text beside it, in the helper of its schema file: `text` (and `link`, `meta`,
@@ -285,7 +291,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `howToOrder.eyebrow` | text | Small line above the title. | Antetítulo |
 | `howToOrder.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `howToOrder.steps` | list of group (3 to 5) | Three to five steps, in order, side by side on wide screens. | Pasos |
-| `howToOrder.steps[].number` | text | Number on the step, e.g. `01`. | Número |
+| `howToOrder.steps[].number` | text (optional) | Number on the step, e.g. `01`. Empty: the step has no number. | Número |
 | `howToOrder.steps[].title` | text | Heading of the step. | Título del paso |
 | `howToOrder.steps[].text` | text | Paragraph of the step. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Texto del paso |
 | `howToOrder.button` | group | Button that starts an order. | Botón de inicio de pedido |
@@ -295,7 +301,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `goals.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
 | `goals.lead` | text | Paragraph under the title. | Texto |
 | `goals.items` | list of group (1 to 4) | One to four goal cards, in order. | Objetivos |
-| `goals.items[].number` | text | Number on the card, e.g. `01`. | Número |
+| `goals.items[].number` | text (optional) | Number on the card, e.g. `01`. Empty: the card has no number. | Número |
 | `goals.items[].title` | text | Heading of the goal. | Título del objetivo |
 | `goals.items[].text` | text | Paragraph of the goal. | Texto del objetivo |
 | `goals.items[].image` | group (optional) | Picture of the goal. | Imagen del objetivo |
@@ -363,9 +369,10 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". Shown only when the catalog has a combo. | Combos |
 | `freeShippingBadge` | text | Badge in the page header. `{threshold}` becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}". | Envío gratis |
 | `sortLabel` | text | Label of the sort menu, e.g. "Ordenar". | Etiqueta de orden |
-| `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden (each one: Opción) |
-| `sortOptions[].value` | text | Internal value: `popular`, `price-asc` or `price-desc`. Keep as is. | Valor (interno) |
-| `sortOptions[].label` | text | Option text. | Texto |
+| `sortOptions` | group | Texts of the three options of the sort menu. The options and their order are fixed in the code (`SORT_MODES`). | Opciones de orden |
+| `sortOptions.popular` | text | First option: the order of the list, e.g. "Más pedidos". | Más pedidos |
+| `sortOptions.priceAsc` | text | Second option, the lowest price first, e.g. "Precio: menor a mayor". | Precio: de menor a mayor |
+| `sortOptions.priceDesc` | text | Third option, the highest price first, e.g. "Precio: mayor a menor". | Precio: de mayor a menor |
 | `resultCount` | group | Count above the grid. Has `one` and `many`; `{shown}` and `{total}` are filled in. | Contador |
 | `resultCount.one`, `resultCount.many` | text | Text for exactly one product, and for any other number, e.g. "{shown} de {total} producto" and "{shown} de {total} productos". | Uno, varios |
 | `loadMoreLabel` | text | Button under the grid that shows the next page of products, e.g. "Ver más productos". | Ver más |
@@ -560,11 +567,11 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `city` | text | City line of the footer and the contact block; also what the placeholder `{city}` shows in copy. Address, city, locality and map link change together. | Ciudad |
-| `locality` | text, optional | The city alone (for example `Quito`), which Google and maps read as part of the store address (`addressLocality` in the structured data); empty uses `city`. Nothing on the site shows it. Address, city, locality and map link change together. | Localidad para buscadores |
+| `city` | text | City line of the footer and the contact block; also what the placeholder `{city}` shows in copy. Address, city, locality and map location change together. | Ciudad |
+| `locality` | text, optional | The city alone (for example `Quito`), which Google and maps read as part of the store address (`addressLocality` in the structured data); empty uses `city`. Nothing on the site shows it. Address, city, locality and map location change together. | Localidad para buscadores |
 | `countryCode` | text, optional | Two-letter country code in capitals (`EC`), which Google and maps read as part of the address (the structured data) and which the web manifest adds to the store name. No page shows it. | Código de país |
 | `phone` | text | The business phone: digits only, country code first (593…, not 09…), 8 to 15 digits (`593963744467` is the demo number). Shown on the contact phone card (as `0963744467`, with a `tel:` link) and in the structured data for search engines. Also receives the WhatsApp orders, unless `whatsapp.yaml` names another number. | Teléfono de la tienda (solo dígitos, con código de país) |
-| `address` | text, optional | Street address, in the footer and the contact block. Empty or missing: the address card and the footer address are left out, and the structured data has no street. Address, city, locality and map link change together. | Dirección |
+| `address` | text, optional | Street address, in the footer and the contact block. Empty or missing: the address card and the footer address are left out, and the structured data has no street. Address, city, locality and map location change together. | Dirección |
 | `hours` | text, optional | Opening hours line, in the contact block of the footer and on the contact page. Empty or missing: the hours card and the footer line are left out, and the structured data has no hours. | Horario |
 | `tiktok.handle` | text, optional | TikTok handle, as shown. The account shows only with both `handle` and `url`. | Usuario de TikTok |
 | `tiktok.url` | text, optional | TikTok profile link (https only). Empty or missing: the TikTok card on the contact page, its footer link, its card on the home page and its structured data are left out. | Enlace de TikTok |
@@ -577,7 +584,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 | `businessLine` | text, optional | What the store sells, in a few words, lower case, no final period. The web manifest's description reads "Tienda en línea de {name}: {businessLine}, {city}." Empty or missing: only the name and the city. | Qué vende la tienda |
 | `orderPrefix` | text, optional | The letters the order reference starts with: 1 to 6 capitals or digits (`MAD` gives `MAD-MMDD-XXXX`). Empty or missing: the reference starts with the date. Orders already saved keep their reference. | Letras del código de pedido |
 | `location` | object, optional | Map location of the store: `lat` (number, -90 to 90) and `lng` (number, -180 to 180), copied from Google Maps (right-click the pin). With it, the contact map puts its pin on that point, "Cómo llegar" opens the route to it, and the structured data gets `geo`. Both `lat` and `lng`, or neither. Empty or missing: the map uses `mapEmbedUrl` and the button searches the address (with no address either, the button is left out). Its help text is the CMS label. | Ubicación en el mapa (opcional) |
-| `mapEmbedUrl` | text, optional | Map embed link: the `src` of the map iframe (https only). It names the coordinates of the store (`https://www.google.com/maps?q=<latitude>,<longitude>&output=embed`, no key), so the map shows a pin on that exact point and not a name search. Used only when `location` is empty. Empty or missing, with no `location`: there is no map section, and no "Cómo llegar" button (the address does not link to a map then). Address, city, locality and map link change together. | Enlace del mapa |
+| `mapEmbedUrl` | text, optional | Map embed link: the `src` of the map iframe (https only). It names the coordinates of the store (`https://www.google.com/maps?q=<latitude>,<longitude>&output=embed`, no key), so the map shows a pin on that exact point and not a name search. Used only when `location` is empty. Empty or missing, with no `location`: there is no map section, and no "Cómo llegar" button (the address does not link to a map then). Address, city, locality and map location change together. | Enlace del mapa |
 | `reviewUrl` | text, optional | Link where customers leave a Google review (https only). The QR code and the follow-up message that use it are offline, so nothing on the site shows it yet. Empty or missing: not set. | Enlace para dejar una reseña |
 
 **A store without free shipping or card surcharge.** The two values are independent. Without `freeShippingThreshold` the site leaves out, on its own, the free-shipping badges (product cards, product page, shop and category headers), the cart's free-shipping bar, the empty cart's `emptyLine2` and the free-shipping line of the WhatsApp message (`shippingFreeNote`); the message and the cart still say `shippingPendingNote` and `shippingPendingValue`. Those four texts (`freeShippingBadge` in `product.yaml` and `collection.yaml`, `emptyLine2`, `shippingFreeNote`) may keep their `{threshold}`. Every other page or settings text that names `{threshold}` or `{surcharge}` while its value is not set stops the build (and the CMS preview) with a message naming the file and the field. A promise written in plain words ("Envío gratis") is not detected: review the copy.
@@ -749,7 +756,7 @@ The "Envío gratis" badge (`badges.envio`) appears on its own on products whose 
 | `inputLabel` | text | Label of the search field, e.g. "Buscar productos". Screen readers read it; it may be hidden on screen. | Campo de búsqueda |
 | `placeholder` | text | Hint text inside the empty search field, e.g. "Buscar producto o marca". | Texto del campo |
 | `escHint` | text | Key hint on the search field that closes it, e.g. "Esc". | Atajo para cerrar |
-| `clearLabel` | text | Screen-reader name of the button that empties the field. | Accesible: borrar búsqueda |
+| `ariaClear` | text | Screen-reader name of the button that empties the field. | Accesible: borrar búsqueda |
 | `resultsLabel` | text | Screen-reader name of the list of results. | Accesible: resultados |
 | `popularLabel` | text | Heading of the popular terms, shown while the field is empty, e.g. "Populares". | Título: populares |
 | `categoriesLabel` | text | Heading of the category links, shown while the field is empty, e.g. "Categorías". | Título: categorías |

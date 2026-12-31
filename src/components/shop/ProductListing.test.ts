@@ -71,7 +71,11 @@ function makeProduct(): Product {
 /** The page's copy of the collection: only the parts the listing reads. */
 const COPY = {
   sortLabel: 'Ordenar',
-  sortOptions: [{ value: 'popular', label: 'Más pedidos' }],
+  sortOptions: {
+    popular: 'Más pedidos',
+    priceAsc: 'Menor precio',
+    priceDesc: 'Mayor precio',
+  },
   resultCount: {
     one: 'Mostrando {shown} de {total} producto',
     many: 'Mostrando {shown} de {total} productos',
@@ -165,5 +169,18 @@ describe('ProductListing', () => {
       'class="sr-only text-body font-medium text-ink sm:not-sr-only">',
     );
     expect(html).toContain('<select id="listing-sort" data-listing-sort');
+  });
+
+  it('offers the three orders, always in the same order, with the texts of the page', async () => {
+    const html = await render();
+    expect(
+      [...html.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)</g)].map(
+        ([, value, label]) => [value, label],
+      ),
+    ).toEqual([
+      ['popular', 'Más pedidos'],
+      ['price-asc', 'Menor precio'],
+      ['price-desc', 'Mayor precio'],
+    ]);
   });
 });
