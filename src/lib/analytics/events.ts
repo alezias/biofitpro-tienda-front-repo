@@ -4,8 +4,7 @@
  * no phone, name, address, contact-form text or number typed in an offers form.
  */
 
-/** Every price and value is in dollars. */
-export const CURRENCY = 'USD';
+import type { CURRENCY } from '../locale';
 
 /** One product line of an event. `id` is the SKU, `variant` the flavor or option, `price` one unit in dollars. */
 export interface AnalyticsItem {

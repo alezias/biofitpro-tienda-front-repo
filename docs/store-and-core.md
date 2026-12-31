@@ -55,11 +55,12 @@ Only examples, but the editor reads them as the store's own:
 - `src/lib/settings/schemas/search.ts`: "proteína" as a popular search.
 - `src/lib/settings/schemas/store.ts`: "Quito" as the city, "café en grano" as what the store sells.
 - `src/lib/pages/schemas/product.ts`: "Quito: mismo día" as a delivery promise.
-- `src/lib/content-messages.ts`: "EC para Ecuador" for the country code.
+- `src/lib/content-messages.ts`: "EC para Ecuador" for the country code, and "593…" for the phone.
+- `src/lib/settings/schemas/store.ts` and `whatsapp.ts`: "593…" in the phone help.
 
 **Country, currency and phone format in core code**
 
-Not names, but fixed for one country: `src/lib/locale.ts` (region `EC`), `src/lib/money.ts` (prices in `$`, two decimals), `src/lib/analytics/events.ts`, `src/lib/checkout/totals.ts` and `src/lib/commerce/schema.ts` (currency `USD`), `src/lib/checkout/whatsapp.ts` (Ecuador's 593 numbers), and `anangke.json` (the fixed page route `/tienda/combos/`).
+Not names, but fixed for one market. `src/lib/locale.ts` holds them all: the country (`REGION`), the currency (`CURRENCY`, and its sign `CURRENCY_SIGN` for prices), the number format of prices (`MONEY_LOCALE`) and the local phone format (`PHONE_CODE`, `PHONE_LOCAL_DIGITS`, `PHONE_TRUNK`). The price functions in `src/lib/money.ts`, the analytics items, the cart totals, the catalog schema's default currency and the WhatsApp number format read them from there. A store in another country changes that file and its texts in `src/content/`. Other matches of "USD", "EC" or "593" in core code are help examples (above), the test phone (`src/lib/settings/whatsapp-phone.ts`) and the browser locale of the tests (`tooling/playwright.config.ts`). `anangke.json` is fixed to the page route `/tienda/combos/`.
 
 **Spanish text in core code**
 

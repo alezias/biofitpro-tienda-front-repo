@@ -43,7 +43,7 @@ const ICONS: WebManifest['icons'] = [
 
 /**
  * The manifest of the store. The name is the store name followed by the country code when the store
- * settings have one ("Marca EC"); the short name is the store name alone, cut to 12 characters. The
+ * settings have one; the short name is the store name alone, cut to 12 characters. The
  * description names what the store sells only when the settings say it.
  */
 export function webManifest(

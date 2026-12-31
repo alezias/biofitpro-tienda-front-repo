@@ -4,10 +4,8 @@
  */
 
 import type { CartLine } from '../commerce/types';
+import { CURRENCY } from '../locale';
 import { shippingStatus } from './shipping';
-
-/** The currency a cart without lines is shown in. */
-const DEFAULT_CURRENCY = 'USD';
 
 /** The price of a line: its unit price times its quantity, in the line's own currency. */
 export function lineTotal(line: CartLine): number {
@@ -24,9 +22,9 @@ export function cartUnits(lines: readonly CartLine[]): number {
   return lines.reduce((n, line) => n + line.quantity, 0);
 }
 
-/** The currency of the cart: the first line's. */
+/** The currency of the cart: the first line's, or the store's for a cart without lines. */
 export function cartCurrency(lines: readonly CartLine[]): string {
-  return lines[0]?.price.currency ?? DEFAULT_CURRENCY;
+  return lines[0]?.price.currency ?? CURRENCY;
 }
 
 /** What the cart shows in its header, bar and totals, computed from the lines. */

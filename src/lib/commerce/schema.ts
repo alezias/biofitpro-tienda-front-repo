@@ -22,6 +22,7 @@ import {
   labeler,
   namer,
 } from '../content-text';
+import { CURRENCY } from '../locale';
 import { given } from './codes';
 import { ICON_NAMES } from './icons';
 import {
@@ -78,12 +79,12 @@ export function catalogSchemas({
             en: 'Amount in the currency, e.g. 45 or 12.5.',
           },
         ),
-        currency: t(z.string().length(3).default('USD'), {
+        currency: t(z.string().length(3).default(CURRENCY), {
           es: [
             'Moneda',
-            'Código ISO 4217 de la moneda, p. ej. USD. Por defecto USD.',
+            `Código ISO 4217 de la moneda, p. ej. ${CURRENCY}. Por defecto ${CURRENCY}.`,
           ],
-          en: 'ISO 4217 currency code, e.g. USD. Default USD.',
+          en: `ISO 4217 currency code, e.g. ${CURRENCY}. Default ${CURRENCY}.`,
         }),
       }),
       field,
