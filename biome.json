@@ -13,7 +13,6 @@
       "!**/.astro",
       "!**/test/fixtures",
       "!internal",
-      "!docs/handoff",
       "!reports"
     ]
   },

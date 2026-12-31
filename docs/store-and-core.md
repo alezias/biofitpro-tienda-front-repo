@@ -20,7 +20,7 @@ A store changes these files. The rest of the repository is core.
 
 ## Core
 
-Everything else: the rest of `src/` (components, layouts, pages, `src/lib/`, the other styles), `scripts/`, `tooling/`, `test/`, `.github/`, `.githooks/`, `docs/` except `docs/handoff/`, `anangke.json` (the CMS contract, shared by the stores), `astro.config.mjs` and `package.json`.
+Everything else: the rest of `src/` (components, layouts, pages, `src/lib/`, the other styles), `scripts/`, `tooling/`, `test/`, `.github/`, `.githooks/`, `docs/`, `anangke.json` (the CMS contract, shared by the stores), `astro.config.mjs` and `package.json`.
 
 ## Names and addresses outside the store files
 
@@ -51,11 +51,6 @@ These are BioFitPro's. A new store changes them. Each one was found by search an
 
 - `scripts/lib/demo-checks.ts`: `STORE_NAME`, the BioFitPro name that the demo build refuses to find in the demo site.
 
-**BioFitPro catalog import**
-
-- `scripts/import-biofitpro-catalog.ts` (with its test), run by `npm run import:catalog`. It reads `docs/handoff/catalog/products.json`, takes the photos from `--photos` or `BIOFITPRO_PHOTOS`, and accepts only SKUs that start with `BFP-`.
-- `docs/handoff/catalog/`: the catalog input (`products.json`, `sku-scheme.md`, `catalog-palette.md`, `summary.md`).
-
 **Examples in the CMS help**
 
 Only examples, but the editor reads them as the store's own:
@@ -70,10 +65,6 @@ Only examples, but the editor reads them as the store's own:
 **Country, currency and phone format in core code**
 
 Not names, but fixed for one country: `src/lib/locale.ts` (region `EC`), `src/lib/money.ts` (prices in `$`, two decimals), `src/lib/analytics/events.ts`, `src/lib/checkout/totals.ts` and `src/lib/commerce/schema.ts` (currency `USD`), `src/lib/checkout/whatsapp.ts` (Ecuador's 593 numbers), and `anangke.json` (the fixed page route `/tienda/combos/`).
-
-**Found and not used**
-
-- `assets/logo/njx-shop-light.png` and `assets/logo/njx-shop-dark.png` at the top of the repository: no file refers to them.
 
 ## Tests that expect BioFitPro's catalog or icons
 

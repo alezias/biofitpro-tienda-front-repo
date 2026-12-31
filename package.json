@@ -9,7 +9,6 @@
     "build:demo": "node scripts/build-demo.ts",
     "preview": "astro preview",
     "test:shopify": "node scripts/test-shopify-fixture.mjs",
-    "import:catalog": "node scripts/import-biofitpro-catalog.ts",
     "sku:next": "node scripts/sku-next.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test -c tooling/playwright.config.ts",

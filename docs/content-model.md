@@ -99,8 +99,6 @@ A product needs only a `title`, one variant with a price and one category: the s
 empty (`src/lib/commerce/codes.ts`), and an empty text counts as missing. Fields are listed in the form's order.
 With `COMMERCE_PROVIDER=shopify`, Shopify fills this collection instead and the files are not used.
 
-The catalog import (`npm run import:catalog`) writes these files and the `categories` files from the handoff catalog. Who owns them is the `catalogSource` in `scripts/import-catalog.config.json`, which is not a settings file, so editors cannot change it in the CMS. With `"cms"` (the value now) the products and categories are edited in the CMS, and the import stops before it writes or deletes anything, unless `--overwrite-cms-edits` is passed. With `"import"` it runs as before. See the README, "Catalog import and the CMS".
-
 | Key | Type | Req. | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- | --- |
 | `title` | text | ✓ | Product name, as shown on the site. | Nombre |
