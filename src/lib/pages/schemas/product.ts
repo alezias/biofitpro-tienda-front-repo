@@ -33,7 +33,7 @@ export const BUY_TEXT_DEFAULTS = {
 export const PHOTO_BUTTON_LABEL = 'Ver foto {n} de {total}';
 
 export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
-  const { t, string, text } = sharedFields(language);
+  const { t, named, string, text } = sharedFields(language);
   return z.object({
     breadcrumbLabel: text({
       es: [
@@ -297,25 +297,28 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
     assurance: t(
       z
         .array(
-          z.object({
-            icon: t(z.enum(ASSURANCE_ICONS), {
-              es: [
-                'Ícono',
-                'Ícono antes del texto: truck (camión), clock (reloj), shield (escudo), check (visto) o phone (teléfono).',
-              ],
-              en: 'Icon before the text: truck, clock, shield, check or phone.',
-            }),
-            text: text(
-              {
+          named(
+            z.object({
+              icon: t(z.enum(ASSURANCE_ICONS), {
                 es: [
-                  'Texto',
-                  'Una promesa corta en la fila bajo la información del producto. Ej.: "Quito: mismo día". Puedes usar {threshold}, {surcharge} y {store}: el sitio los rellena.',
+                  'Ícono',
+                  'Ícono antes del texto: truck (camión), clock (reloj), shield (escudo), check (visto) o phone (teléfono).',
                 ],
-                en: 'A short promise in the row under the product information, e.g. "Quito: mismo día". You can use {threshold}, {surcharge} and {store}: the site fills them in.',
-              },
-              STORE_TOKENS,
-            ),
-          }),
+                en: 'Icon before the text: truck, clock, shield, check or phone.',
+              }),
+              text: text(
+                {
+                  es: [
+                    'Texto',
+                    'Una promesa corta en la fila bajo la información del producto. Ej.: "Quito: mismo día". Puedes usar {threshold}, {surcharge} y {store}: el sitio los rellena.',
+                  ],
+                  en: 'A short promise in the row under the product information, e.g. "Quito: mismo día". You can use {threshold}, {surcharge} and {store}: the site fills them in.',
+                },
+                STORE_TOKENS,
+              ),
+            }),
+            { es: 'Garantía', en: 'Assurance' },
+          ),
         )
         .max(4),
       {

@@ -20,6 +20,7 @@ import {
   type FieldText,
   type Language,
   labeler,
+  namer,
 } from '../content-text';
 import { given } from './codes';
 import { ICON_NAMES } from './icons';
@@ -58,11 +59,7 @@ export function catalogSchemas({
 }) {
   const t = labeler(language);
 
-  /** Names one item of a list. The CMS form uses it on the list's add button ("Añadir foto"). */
-  const named = <S extends z.ZodType>(
-    item: S,
-    names: Record<Language, string>,
-  ): S => item.meta({ title: names[language] });
+  const named = namer(language);
 
   /** A money field: the amount and its currency, labelled as `field` says. */
   const money = (field: FieldText) =>
