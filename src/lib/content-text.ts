@@ -47,3 +47,12 @@ export type Labeler = <S extends z.ZodType>(schema: S, text: FieldText) => S;
 export function labeler(language: Language): Labeler {
   return (schema, text) => schema.meta(fieldMeta(text, language));
 }
+
+/**
+ * Names one item of a list, in the language it was made for. The CMS form uses the name on the list's add
+ * button ("Añadir foto"). It is for an item with no label of its own; a labelled one is named by its label.
+ */
+export function namer(language: Language) {
+  return <S extends z.ZodType>(item: S, names: Record<Language, string>): S =>
+    item.meta({ title: names[language] });
+}

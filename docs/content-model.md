@@ -363,7 +363,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `combosLabel` | text | Chip and title of the combos list, e.g. "Combos". Shown only when the catalog has a combo. | Combos |
 | `freeShippingBadge` | text | Badge in the page header. `{threshold}` becomes the free-shipping amount, e.g. "Envío gratis desde {threshold}". | Envío gratis |
 | `sortLabel` | text | Label of the sort menu, e.g. "Ordenar". | Etiqueta de orden |
-| `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden |
+| `sortOptions` | list of group | Sort menu options, in the order they show. | Opciones de orden (each one: Opción) |
 | `sortOptions[].value` | text | Internal value: `popular`, `price-asc` or `price-desc`. Keep as is. | Valor (interno) |
 | `sortOptions[].label` | text | Option text. | Texto |
 | `resultCount` | group | Count above the grid. Has `one` and `many`; `{shown}` and `{total}` are filled in. | Contador |
@@ -403,7 +403,7 @@ Lists take a range of items, not a fixed count; the section lays out any count i
 | `zoomInLabel` | text | Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto". | Nombre: ampliar |
 | `zoomOutLabel` | text | Accessible name of the zoom button while the photo is enlarged, e.g. "Reducir foto". | Nombre: reducir |
 | `photoButtonLabel` | text (default "Ver foto {n} de {total}") | Accessible name of each small photo under the main photo, when the product has two or more. `{n}` is the photo's number and `{total}` how many there are. | Nombre: foto pequeña |
-| `assurance` | list of group | Assurance row under the product info: up to 4 items, in order. An empty list hides the row. | Garantías |
+| `assurance` | list of group | Assurance row under the product info: up to 4 items, in order. An empty list hides the row. | Garantías (each one: Garantía) |
 | `assurance[].icon` | choice | One of `truck`, `clock`, `shield`, `check`, `phone`. | Ícono |
 | `assurance[].text` | text | A short promise in the row under the product information. You can use `{threshold}`, `{surcharge}` and `{store}`: the site fills them in. | Texto |
 | `relatedEyebrow` | text | Small label above the related products, e.g. "También te puede gustar". | Etiqueta de relacionados |
@@ -427,13 +427,13 @@ The `story` holds the page's main title, so the list has it exactly once, and it
 | `story` | group | The story of the shop, with the main title of the page. It goes once; it can move in the list and is always shown. | Historia |
 | `story.eyebrow` | text | Small line above the heading. | Antetítulo |
 | `story.headline` | text | Main heading. A phrase in single asterisks is shown in the accent color. | Título |
-| `story.paragraphs` | list of text (1 to 3) | One to three paragraphs under the heading. The first is the larger lead. | Párrafos |
+| `story.paragraphs` | list of text (1 to 3) | One to three paragraphs under the heading. The first is the larger lead. | Párrafos (each one: Párrafo) |
 | `story.buttons` | list of link (1 to 2) | One or two buttons: the first is the main one. | Botones |
 | `story.image` | image (optional) | Photo beside the text. Leave the whole field out to hide the photo slot. | Foto (opcional) |
 | `values` | group | What the shop cares about, in cards. | Valores |
 | `values.eyebrow` | text | Small line above the title. | Antetítulo |
 | `values.title` | text | Heading. Words between *asterisks* are emphasized. | Título |
-| `values.items` | list of group (2 to 6) | Two to six values, one card each. | Valores |
+| `values.items` | list of group (2 to 6) | Two to six values, one card each. | Valores (each one: Valor) |
 | `values.items[].icon` | choice: shield, heart, truck, leaf | The drawing on the card. | Ícono |
 | `values.items[].title` | text | Name of the value. | Nombre |
 | `values.items[].text` | text | One or two sentences about the value. | Texto |
@@ -645,7 +645,7 @@ The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`)
 
 | Key | Type | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- |
-| `nav` | list of link, 1 to 8 | The main menu, in the order the links show. Desktop and phone menus both take this list. Add, remove or move a link in the list. If they do not fit a medium-sized screen, the menu button shows there instead. A link to `/tienda/combos/` shows only when the catalog has a combo. The limit of 8 is `MAX_MENU_LINKS` in `src/lib/settings/schemas/header.ts`; long names may not all fit, and then the publish says so. Whether the links fit the desktop bar depends on their letters, and is decided at publish: from 821 px, else 1024 px, else 1200 px, else the publish stops. See "Links in the menus" below. | Menú principal |
+| `nav` | list of link, 1 to 8 | The main menu, in the order the links show. Desktop and phone menus both take this list. Add, remove or move a link in the list. If they do not fit a medium-sized screen, the menu button shows there instead. A link to `/tienda/combos/` shows only when the catalog has a combo. The limit of 8 is `MAX_MENU_LINKS` in `src/lib/settings/schemas/header.ts`; long names may not all fit, and then the publish says so. Whether the links fit the desktop bar depends on their letters, and is decided at publish: from 821 px, else 1024 px, else 1200 px, else the publish stops. See "Links in the menus" below. | Menú principal (each one: Enlace) |
 | `nav[].label` | text | Text of the link. | Texto |
 | `nav[].href` | text | Where it goes: a path of the site (`/nosotros/`) or a full `https://` address. A full address opens in a new tab. A path must be a page the build writes, with or without its final slash, or the publish stops. | Enlace |
 | `whatsappLabel` | text | Label of the WhatsApp button. | Botón de WhatsApp |
@@ -666,7 +666,7 @@ The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`)
 | `shopTitle` | text | Heading of the shop column. | Título: tienda |
 | `shopAllLabel` | text | Link under the shop links on the phone, to the whole shop. | Enlace: ver toda la tienda |
 | `helpTitle` | text | Heading of the help column. | Título: ayuda |
-| `help` | list of link, may be empty | Links of the help column, in the order they show. Empty, or the key left out (a cleared field the CMS drops): the column is not drawn. The same rules as the menu links (`header.yaml`, `nav`): a link to a question of the home page (`/#faq-pagos`) opens it when the home page shows it, and goes to the questions otherwise. | Enlaces de ayuda |
+| `help` | list of link, may be empty | Links of the help column, in the order they show. Empty, or the key left out (a cleared field the CMS drops): the column is not drawn. The same rules as the menu links (`header.yaml`, `nav`): a link to a question of the home page (`/#faq-pagos`) opens it when the home page shows it, and goes to the questions otherwise. | Enlaces de ayuda (each one: Enlace) |
 | `help[].label`, `help[].href` | text | Text and address of a help link, as `nav[].label` and `nav[].href`. | Texto, Enlace |
 | `contactTitle` | text | Heading of the contact column. | Título: contacto |
 | `whatsappLabel`, `instagramLabel`, `tiktokLabel` | text | Captions before the WhatsApp number and the social handles. | Etiquetas de contacto |
@@ -753,7 +753,7 @@ The "Envío gratis" badge (`badges.envio`) appears on its own on products whose 
 | `resultsLabel` | text | Screen-reader name of the list of results. | Accesible: resultados |
 | `popularLabel` | text | Heading of the popular terms, shown while the field is empty, e.g. "Populares". | Título: populares |
 | `categoriesLabel` | text | Heading of the category links, shown while the field is empty, e.g. "Categorías". | Título: categorías |
-| `popular` | list of text (0 to 8) | Popular search terms, shown as buttons while the field is empty. Each is a non-empty text; the list may be empty. Examples: "proteína", "creatina". | Términos populares |
+| `popular` | list of text (0 to 8) | Popular search terms, shown as buttons while the field is empty. Each is a non-empty text; the list may be empty. Examples: "proteína", "creatina". | Términos populares (each one: Término) |
 | `emptyText` | text | Message when no product matches. Placeholder: `{q}`, the text the buyer typed, e.g. "No encontramos resultados para «{q}»." | Sin resultados |
 | `resultCount` | group | Result count in the heading of the results. Each has `one` and `many`; `{n}` becomes the number. | Conteo de resultados |
 | `resultCount.one`, `resultCount.many` | text | Text for exactly one, and for any other number, e.g. "{n} resultado" and "{n} resultados". | Uno, varios |

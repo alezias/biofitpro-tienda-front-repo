@@ -36,7 +36,8 @@ export const aboutSchema = (
   language: Language = DEFAULT_LANGUAGE,
   refs: CatalogRefs = TYPED_REFS,
 ) => {
-  const { t, string, text, link, meta, picture } = sharedFields(language);
+  const { t, named, string, text, link, meta, picture } =
+    sharedFields(language);
   const { headingShape, section, mainSection, shared } = sectionKit(
     image,
     language,
@@ -58,13 +59,19 @@ export const aboutSchema = (
         ],
         en: 'Main heading. A phrase in single asterisks is shown in the accent color.',
       }),
-      paragraphs: t(z.array(string()).min(1).max(3), {
-        es: [
-          'Párrafos',
-          'De uno a tres párrafos bajo el título. El primero se ve más grande.',
-        ],
-        en: 'One to three paragraphs under the heading. The first is the larger lead.',
-      }),
+      paragraphs: t(
+        z
+          .array(named(string(), { es: 'Párrafo', en: 'Paragraph' }))
+          .min(1)
+          .max(3),
+        {
+          es: [
+            'Párrafos',
+            'De uno a tres párrafos bajo el título. El primero se ve más grande.',
+          ],
+          en: 'One to three paragraphs under the heading. The first is the larger lead.',
+        },
+      ),
       buttons: t(
         z
           .array(
@@ -119,26 +126,29 @@ export const aboutSchema = (
         items: t(
           z
             .array(
-              z.object({
-                icon: t(z.enum(VALUE_ICONS), {
-                  es: [
-                    'Ícono',
-                    'El dibujo de la tarjeta: shield (escudo), heart (corazón), truck (camión) o leaf (hoja).',
-                  ],
-                  en: 'The drawing on the card.',
+              named(
+                z.object({
+                  icon: t(z.enum(VALUE_ICONS), {
+                    es: [
+                      'Ícono',
+                      'El dibujo de la tarjeta: shield (escudo), heart (corazón), truck (camión) o leaf (hoja).',
+                    ],
+                    en: 'The drawing on the card.',
+                  }),
+                  title: text({
+                    es: [
+                      'Nombre',
+                      'Título corto de la tarjeta de valor. Ej.: "Entrega".',
+                    ],
+                    en: 'Name of the value.',
+                  }),
+                  text: text({
+                    es: ['Texto', 'Una o dos frases sobre el valor.'],
+                    en: 'One or two sentences about the value.',
+                  }),
                 }),
-                title: text({
-                  es: [
-                    'Nombre',
-                    'Título corto de la tarjeta de valor. Ej.: "Entrega".',
-                  ],
-                  en: 'Name of the value.',
-                }),
-                text: text({
-                  es: ['Texto', 'Una o dos frases sobre el valor.'],
-                  en: 'One or two sentences about the value.',
-                }),
-              }),
+                { es: 'Valor', en: 'Value' },
+              ),
             )
             .min(2)
             .max(6),
