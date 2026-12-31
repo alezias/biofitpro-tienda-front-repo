@@ -78,13 +78,24 @@ module.exports = {
         'Modules that ship to the browser must not import astro:*, data files, settings readers or server-only commerce modules. Type-only imports are allowed: they are erased at build and add nothing to the bundle.',
       severity: 'error',
       from: {
-        path: '^src/lib/(analytics/|cart\\.ts$|checkout/|catalog/|contact/|home/|locale\\.ts$|money\\.ts$|text\\.ts$|ui/)',
+        path: '^src/lib/(analytics/|cart\\.ts$|checkout/|catalog/|contact/|home/|locale\\.ts$|money\\.ts$|shopify/(checkout|env)\\.ts$|text\\.ts$|ui/)',
         pathNot: TESTS,
       },
       to: {
-        path: '^(astro:|src/data/|src/lib/settings/|src/lib/commerce/(index|content|shopify-loader|sku-check-loader)\\.ts$)',
+        path: '^(astro:|src/data/|src/lib/settings/|src/lib/commerce/(index|content|sku-check-loader|sources)\\.ts$|src/lib/shopify/(api|loader|source)\\.ts$)',
         dependencyTypesNot: ['type-only'],
       },
+    },
+    {
+      name: 'shopify-is-removable',
+      comment:
+        'The Shopify module can be taken out (docs/catalog-sources.md): outside its folder, only the two registration points import it.',
+      severity: 'error',
+      from: {
+        pathNot:
+          '^src/lib/(shopify/|commerce/sources\\.ts$|ui/hosted-checkouts\\.ts$)',
+      },
+      to: { path: '^src/lib/shopify/' },
     },
     {
       name: 'content-language-server-only',

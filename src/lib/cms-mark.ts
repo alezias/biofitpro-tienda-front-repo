@@ -1,8 +1,8 @@
 /**
  * The marks the site's CMS reads in its preview, for what a click cannot find by itself: a formatted price, a
  * count, a text drawn by a script. `data-cms` names a field as `<collection>/<document>#<field>`, or `none`
- * for a value the site works out. A build outside the preview carries no mark, and neither does a Shopify
- * catalog, whose products the CMS does not edit.
+ * for a value the site works out. A build outside the preview carries no mark, and neither does a catalog
+ * kept elsewhere (./commerce/sources.ts), whose products the CMS does not edit.
  */
 import { commerceProviderName } from './commerce/env';
 

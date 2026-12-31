@@ -6,9 +6,9 @@
 import { trackOrderSent } from '../analytics/calls';
 import type { CartConfig } from '../checkout/browser-config';
 import { placeWhatsAppOrder } from '../checkout/order';
-import { shopifyCheckoutUrl } from '../checkout/shopify-cart';
 import type { CartLine } from '../commerce/types';
 import { byId } from './cart-view';
+import { type CheckoutUrl, HOSTED_CHECKOUTS } from './hosted-checkouts';
 
 /** What a checkout needs from the drawer. */
 export interface CheckoutHost {
@@ -58,17 +58,21 @@ function whatsAppCheckout(host: CheckoutHost): Checkout {
   };
 }
 
-function shopifyCheckout(host: CheckoutHost): Checkout {
+/** A checkout on the provider's own site: the shopper is sent there to pay. */
+function hostedCheckout(
+  host: CheckoutHost,
+  load: () => Promise<CheckoutUrl>,
+): Checkout {
+  // Fetched as the page starts, so it is there by the first press. A failure shows at the press.
+  void load().catch(() => {});
   async function send(lines: CartLine[]): Promise<void> {
     const button = byId(host.doc, 'cart-checkout') as HTMLButtonElement;
     const label = byId(host.doc, 'cart-checkout-label');
     button.disabled = true;
     label.textContent = host.config().copy.checkoutPreparing;
     try {
-      location.href = await shopifyCheckoutUrl(lines, {
-        domain: import.meta.env.PUBLIC_SHOPIFY_DOMAIN ?? '',
-        token: import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN ?? '',
-      });
+      const checkoutUrl = await load();
+      location.href = await checkoutUrl(lines);
     } catch (err) {
       const { copy } = host.config();
       host.showNote(copy.checkoutFailedPrefix + (err as Error).message);
@@ -99,6 +103,6 @@ export function chooseCheckout(
   host: CheckoutHost,
 ): Checkout {
   if (name === 'whatsapp') return whatsAppCheckout(host);
-  if (name === 'shopify') return shopifyCheckout(host);
-  return noCheckout(host);
+  const hosted = HOSTED_CHECKOUTS.get(name ?? '');
+  return hosted ? hostedCheckout(host, hosted) : noCheckout(host);
 }

@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cartLines, lastOrders } from '../cart';
-import { shopifyCheckoutUrl } from '../checkout/shopify-cart';
 import type { CartLine } from '../commerce/types';
 import { type CheckoutHost, chooseCheckout } from './cart-checkout';
 
-vi.mock('../checkout/shopify-cart', () => ({ shopifyCheckoutUrl: vi.fn() }));
+// A made-up hosted checkout, so these tests hold whatever is registered.
+const hosted = vi.hoisted(() => ({ url: vi.fn(), load: vi.fn() }));
+vi.mock('./hosted-checkouts', () => ({
+  HOSTED_CHECKOUTS: new Map([['hosted', hosted.load]]),
+}));
 
 const line = (): CartLine => ({
   variantId: 'v1',
@@ -53,6 +56,8 @@ let opened: { href: string; target: string; rel: string }[] = [];
 
 beforeEach(() => {
   opened = [];
+  hosted.url.mockReset();
+  hosted.load.mockReset().mockResolvedValue(hosted.url);
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
     this: HTMLAnchorElement,
   ) {
@@ -96,25 +101,31 @@ describe('chooseCheckout', () => {
     expect(cartLines.get()).toEqual([line()]);
   });
 
-  it('goes to the address Shopify gives', async () => {
+  it('goes to the address a hosted checkout gives', async () => {
     const page = { href: '' };
     vi.stubGlobal('location', page);
-    vi.mocked(shopifyCheckoutUrl).mockResolvedValue('https://shop.test/pay');
-    const checkout = chooseCheckout('shopify', makeHost());
+    hosted.url.mockResolvedValue('https://shop.test/pay');
+    const checkout = chooseCheckout('hosted', makeHost());
+    // Fetched at the start, before any press.
+    expect(hosted.load).toHaveBeenCalledTimes(1);
     checkout.send(cartLines.get());
     expect(checkout.checksPrices).toBe(false);
     expect(document.getElementById('cart-checkout-label')?.textContent).toBe(
       'Preparando…',
     );
     await vi.waitFor(() => expect(page.href).toBe('https://shop.test/pay'));
+    expect(hosted.url.mock.calls).toEqual([[[line()]]]);
   });
 
-  it('gives the button back with the message when Shopify refuses', async () => {
-    vi.mocked(shopifyCheckoutUrl).mockImplementation(async () => {
+  it.each([
+    ['the provider refuses', () => hosted.url],
+    ['its code cannot be fetched', () => hosted.load],
+  ])('gives the button back with the message when %s', async (_, failing) => {
+    failing().mockImplementation(async () => {
       throw new Error('sin stock');
     });
     const host = makeHost();
-    chooseCheckout('shopify', host).send(cartLines.get());
+    chooseCheckout('hosted', host).send(cartLines.get());
     await vi.waitFor(() =>
       expect(host.showNote.mock.calls).toEqual([['Falló: sin stock']]),
     );

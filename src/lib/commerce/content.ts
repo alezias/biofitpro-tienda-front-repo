@@ -1,7 +1,7 @@
 /**
  * Content provider — reads the catalog from the `products` and `categories`
  * content collections (src/content.config.ts). Whatever fills them (local
- * Markdown/YAML files, or the Shopify loader at build time), pages get the same
+ * Markdown/YAML files, or a remote source's loader at build time), pages get the same
  * provider-agnostic `Product` / `Collection` shapes.
  */
 
@@ -108,7 +108,7 @@ export function toProduct(entry: ProductEntry): Product {
     description: d.description || plainText(body),
     descriptionHtml: d.descriptionHtml || entry.rendered?.html || undefined,
     images: d.images.map(imageOf),
-    // Local files store no price (the schema refuses one), so it is the lowest variant price. Shopify sends its own.
+    // Local files store no price (the schema refuses one), so it is the lowest variant price. A remote source may send its own.
     price: d.price ?? lowestVariantPrice(d.variants),
     compareAtPrice: d.compareAtPrice,
     variants: d.variants.map(({ price, available }, index) => {

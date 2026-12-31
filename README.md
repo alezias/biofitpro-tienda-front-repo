@@ -82,7 +82,7 @@ Notes:
 
 ## Switch the providers
 
-**Catalog.** `COMMERCE_PROVIDER=content` (the default) reads the files in `src/content/`, which the CMS edits too. `COMMERCE_PROVIDER=shopify` reads the catalog from Shopify at build time. Set `PUBLIC_SHOPIFY_DOMAIN` and `PUBLIC_SHOPIFY_STOREFRONT_TOKEN`. With `shopify`, the product and category files are not used.
+**Catalog.** `COMMERCE_PROVIDER=content` (the default) reads the files in `src/content/`, which the CMS edits too. `COMMERCE_PROVIDER=shopify` reads the catalog from Shopify at build time. Set `PUBLIC_SHOPIFY_DOMAIN` and `PUBLIC_SHOPIFY_STOREFRONT_TOKEN`. Shopify is a module that [comes off](docs/catalog-sources.md). With `shopify`, the product and category files are not used.
 
 **Checkout.** `CHECKOUT_PROVIDER=whatsapp` (the default with `content`) opens a WhatsApp message with the order, sent to the number in `phone`. `CHECKOUT_PROVIDER=shopify` uses Shopify's checkout, and is an error without `COMMERCE_PROVIDER=shopify`. `CHECKOUT_PROVIDER=none` shows that checkout is not available.
 

@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cmsMark, cmsMarksOn } from './cms-mark';
 
+// A made-up remote source, so this test holds whatever is registered.
+vi.mock('./commerce/sources', () => ({
+  REMOTE_SOURCES: [],
+  remoteSource: (name: string) => (name === 'remote' ? { name } : undefined),
+}));
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -20,9 +26,9 @@ describe('cmsMark', () => {
     expect(cmsMarksOn()).toBe(true);
   });
 
-  it('writes nothing when the catalog comes from Shopify', () => {
+  it('writes nothing when the catalog is kept elsewhere', () => {
     vi.stubEnv('CMS_PREVIEW', 'true');
-    vi.stubEnv('COMMERCE_PROVIDER', 'shopify');
+    vi.stubEnv('COMMERCE_PROVIDER', 'remote');
     expect(cmsMark('settings/store#phone')).toEqual({});
   });
 });

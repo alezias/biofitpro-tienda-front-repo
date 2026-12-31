@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CartLine } from '../commerce/types';
-import { shopifyCheckoutUrl } from './shopify-cart';
+import { checkoutUrl, shopifyCheckoutUrl } from './checkout';
 
 const config = { domain: 'shop.example', token: 'public-token' };
 
@@ -216,5 +216,25 @@ describe('shopifyCheckoutUrl', () => {
     await expect(shopifyCheckoutUrl(lines, config, doFetch)).rejects.toThrow(
       new Error('First problem'),
     );
+  });
+});
+
+describe('checkoutUrl', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("asks the build's store with the real fetch", async () => {
+    vi.stubEnv('PUBLIC_SHOPIFY_DOMAIN', config.domain);
+    vi.stubEnv('PUBLIC_SHOPIFY_STOREFRONT_TOKEN', config.token);
+    const { doFetch, calls } = answering({
+      data: { cartCreate: { cart: { checkoutUrl: 'https://shop/pay' } } },
+    });
+    vi.stubGlobal('fetch', doFetch);
+    await expect(checkoutUrl(lines)).resolves.toBe('https://shop/pay');
+    expect(calls.map((c) => c.url)).toEqual([
+      'https://shop.example/api/2025-07/graphql.json',
+    ]);
   });
 });
