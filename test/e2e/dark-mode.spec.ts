@@ -1,8 +1,7 @@
 // The saved theme is applied before the first paint: a visitor who chose dark never sees a light flash.
+import { THEME_KEY } from '../../src/lib/store-names';
 import { headerCopy } from './support/content';
 import { expect, test } from './support/fixtures';
-
-const THEME_KEY = 'biofitpro-theme';
 
 /** Records when `<html>` gets the dark class, on the page's own clock, from before any script of the page runs. */
 const WATCH_DARK = `
