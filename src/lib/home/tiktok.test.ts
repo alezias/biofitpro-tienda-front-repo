@@ -7,6 +7,7 @@ import {
   observeOnce,
   onEmbedLoaded,
   snapshotClasses,
+  startTikTok,
   TIKTOK_EMBED_SRC,
   TIKTOK_MIN_FRAME_HEIGHT,
   TIKTOK_NEAR_MARGIN,
@@ -383,5 +384,22 @@ describe('snapshotClasses', () => {
     expect(all).toContain('min-[600px]:max-[768px]:block');
     expect(all).toContain('min-[768px]:max-[1200px]:block');
     expect(all).toContain('min-[1200px]:block');
+  });
+});
+
+describe('startTikTok', () => {
+  it('loads the embed once for a card started twice', () => {
+    const doc = document.implementation.createHTMLDocument('redes');
+    doc.body.innerHTML = '<div data-tiktok-card></div>';
+    // With no IntersectionObserver the card loads the embed at once.
+    vi.stubGlobal('IntersectionObserver', undefined);
+    vi.useFakeTimers();
+
+    startTikTok(doc);
+    startTikTok(doc);
+
+    expect(doc.querySelectorAll('script')).toHaveLength(1);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 });

@@ -203,14 +203,7 @@ const snapshotShown = snapshotClasses({
 </section>
 
 <script>
-  import { loadEmbedScript, markStalled, observeOnce, onEmbedLoaded } from '../../lib/home/tiktok';
+  import { startTikTok } from '../../lib/home/tiktok';
 
-  const card = document.querySelector<HTMLElement>('[data-tiktok-card]');
-  if (card) {
-    onEmbedLoaded(card, () => card.setAttribute('data-tiktok-ready', ''));
-    observeOnce(card, () => {
-      loadEmbedScript(document);
-      markStalled(card);
-    });
-  }
+  startTikTok();
 </script>

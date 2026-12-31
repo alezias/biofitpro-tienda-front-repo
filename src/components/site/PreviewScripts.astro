@@ -1,0 +1,14 @@
+---
+/**
+ * The layout draws this in the CMS preview only. A component's script ships only on a page that draws
+ * the component, so a part added by the preview's patch would otherwise do nothing until the next
+ * build (src/lib/ui/preview-starts.ts).
+ */
+---
+
+<script>
+  // False in a site build, which then leaves the import out: its pages load no script for this.
+  if (__CMS_PREVIEW__) {
+    void import('../../lib/ui/preview-starts').then(({ startPreviewScripts }) => startPreviewScripts());
+  }
+</script>

@@ -5,6 +5,7 @@ import '../styles/global.css';
 import AnnouncementBar from '../components/site/AnnouncementBar.astro';
 import Header from '../components/site/Header.astro';
 import NavDrawer from '../components/site/NavDrawer.astro';
+import PreviewScripts from '../components/site/PreviewScripts.astro';
 import CartDrawer from '../components/site/CartDrawer.astro';
 import { CART_TEXT_DEFAULTS } from '../lib/settings/schemas/cart';
 import Footer from '../components/site/Footer.astro';
@@ -161,6 +162,7 @@ const bodyFont = themeFontFile('body');
     {cmsMarksOn() && <div id="cart-preview-data" hidden data-whatsapp={whatsappData} data-cart-copy={cartCopyData} />}
     <CartDrawer />
     <NavDrawer />
+    {import.meta.env.CMS_PREVIEW && <PreviewScripts />}
     <script>
       import { prefetch } from 'astro:prefetch';
       import { initGrow } from '../lib/ui/grow';

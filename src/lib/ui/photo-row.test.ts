@@ -70,6 +70,28 @@ describe('initPhotoRow', () => {
     expect(scrollTo.mock.calls).toEqual([[{ left: 300 }]]);
   });
 
+  it('counts a photo added later, and a second start adds no listener', () => {
+    const root = gallery();
+    const row = root.querySelector('[data-photo-row]') as HTMLElement;
+    Object.defineProperty(row, 'clientWidth', { value: 300 });
+    const scrollTo = vi.fn();
+    row.scrollTo = scrollTo;
+    initPhotoRow(root);
+    row.insertAdjacentHTML('beforeend', '<div data-photo-slide></div>');
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<span data-photo-dot></span><button data-photo-choose></button>',
+    );
+    row.scrollLeft = 600;
+    initPhotoRow(root);
+    expect(marked(root)).toEqual([
+      [false, false, true],
+      [false, false, true],
+    ]);
+    root.querySelectorAll<HTMLElement>('[data-photo-choose]')[2]?.click();
+    expect(scrollTo.mock.calls).toEqual([[{ left: 600 }]]);
+  });
+
   it('does nothing without a row', () => {
     document.body.innerHTML =
       '<div id="g"><button data-photo-choose></button></div>';

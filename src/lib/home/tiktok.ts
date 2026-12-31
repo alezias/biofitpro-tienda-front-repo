@@ -152,6 +152,21 @@ export function onEmbedLoaded(
   watchFrames();
 }
 
+/** The cards already started, so a second start loads the embed once. */
+const started = new WeakSet<Element>();
+
+/** Starts the document's TikTok card, if it has one: the embed loads when the card nears the screen. */
+export function startTikTok(doc: Document = document): void {
+  const card = doc.querySelector('[data-tiktok-card]');
+  if (!card || started.has(card)) return;
+  started.add(card);
+  onEmbedLoaded(card, () => card.setAttribute('data-tiktok-ready', ''));
+  observeOnce(card, () => {
+    loadEmbedScript(doc);
+    markStalled(card);
+  });
+}
+
 /**
  * Viewport ranges where each placeholder screenshot is shown. The live embed lays itself out by the
  * width of its card, and the card is narrow in a phone column, wide in a tablet column and narrow

@@ -82,65 +82,86 @@ export function resolveZoom(
   return enabled && hasPhoto ? labels : undefined;
 }
 
+/** The frames already wired, so a second start adds no listener. */
+const wired = new WeakSet<HTMLElement>();
+
 /**
  * Wires one photo frame (the element with data-photo-zoom). It needs the button
  * ([data-zoom-button], with data-label-in and data-label-out), the photo ([data-zoom-photo]) and
  * the layer that scales ([data-zoom-stage]); with any of them missing it does nothing. The button
  * and a click on a photo toggle the zoom, Escape closes it, and a click elsewhere does not. A frame
  * with several photos marks the one on screen with data-current, and the zoom works on that one. A
- * change of photo (that mark, or a photo's source) closes it. Returns a function that removes what
- * the script put on the document.
+ * change of photo (that mark, or a photo's source) closes it. The button, the photo and its layer
+ * are looked up when used, so a patched page's new ones work, and a second call adds nothing.
+ * Returns a function that removes what the script put on the document.
  */
 export function initPhotoZoom(
   root: HTMLElement,
   doc: Document = document,
 ): () => void {
-  const button = root.querySelector<HTMLButtonElement>('[data-zoom-button]');
-  const photo = root.querySelector<HTMLElement>('[data-zoom-photo]');
-  const stage = root.querySelector<HTMLElement>('[data-zoom-stage]');
+  const find = <T extends HTMLElement>(selector: string): T | null =>
+    root.querySelector<T>(selector);
+  /** The button and its two names, or undefined when the frame draws none. */
+  const control = ():
+    | { button: HTMLElement; labels: ZoomLabels }
+    | undefined => {
+    const button = find('[data-zoom-button]');
+    const zoomIn = button?.dataset.labelIn;
+    const zoomOut = button?.dataset.labelOut;
+    if (!button || !zoomIn || !zoomOut) return undefined;
+    return { button, labels: { zoomIn, zoomOut } };
+  };
   const onScreen = (): HTMLElement | null =>
-    root.querySelector<HTMLElement>('[data-current] [data-zoom-stage]') ??
-    stage;
-  const zoomIn = button?.dataset.labelIn;
-  const zoomOut = button?.dataset.labelOut;
-  if (!button || !photo || !stage || !zoomIn || !zoomOut) return () => {};
-  const labels: ZoomLabels = { zoomIn, zoomOut };
+    find('[data-current] [data-zoom-stage]') ?? find('[data-zoom-stage]');
+  if (
+    wired.has(root) ||
+    !control() ||
+    !find('[data-zoom-photo]') ||
+    !onScreen()
+  )
+    return () => {};
+  wired.add(root);
 
-  let open = false;
+  // Read from the frame, so a patch that draws it closed again is followed.
+  const isOpen = (): boolean => root.dataset.zoom === 'open';
 
-  const render = (): void => {
-    const view = zoomView(open, labels);
+  const render = (open: boolean): void => {
+    const found = control();
+    if (!found) return;
+    const view = zoomView(open, found.labels);
     root.dataset.zoom = view.open ? 'open' : 'closed';
-    button.setAttribute('aria-pressed', view.pressed);
-    button.setAttribute('aria-label', view.label);
+    found.button.setAttribute('aria-pressed', view.pressed);
+    found.button.setAttribute('aria-label', view.label);
   };
   const setOrigin = (origin: Point): void => {
     const layer = onScreen();
     if (layer) layer.style.transformOrigin = formatOrigin(origin);
   };
   const toggle = (origin: Point): void => {
-    open = !open;
+    const open = !isOpen();
     if (open) setOrigin(origin);
-    render();
+    render(open);
   };
   const close = (): void => {
-    if (!open) return;
-    open = false;
-    render();
+    if (isOpen()) render(false);
   };
 
-  button.addEventListener('click', () => toggle(CENTER_ORIGIN));
   root.addEventListener('click', (event) => {
-    if (!(event.target as Element).closest('[data-zoom-photo]')) return;
-    toggle(
-      originFromPointer(
-        { x: event.clientX, y: event.clientY },
-        root.getBoundingClientRect(),
-      ),
-    );
+    const target = event.target as Element;
+    // A patch can turn this element into the box around another frame, which then answers for itself.
+    const frame = target.closest('[data-photo-zoom]');
+    if (frame && frame !== root) return;
+    if (target.closest('[data-zoom-button]')) toggle(CENTER_ORIGIN);
+    else if (target.closest('[data-zoom-photo]'))
+      toggle(
+        originFromPointer(
+          { x: event.clientX, y: event.clientY },
+          root.getBoundingClientRect(),
+        ),
+      );
   });
   root.addEventListener('pointermove', (event) => {
-    if (!open || event.pointerType === 'touch') return;
+    if (!isOpen() || event.pointerType === 'touch') return;
     setOrigin(
       originFromPointer(
         { x: event.clientX, y: event.clientY },
