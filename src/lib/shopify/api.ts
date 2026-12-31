@@ -5,11 +5,11 @@
  *   PUBLIC_SHOPIFY_STOREFRONT_TOKEN=xxxx   (Storefront API access token)
  *
  * Build time only: `fetchShopifyProducts` / `fetchShopifyCollections` feed the Shopify
- * content loader (./shopify-loader.ts), which fills the same `products` and
+ * content loader (./loader.ts), which fills the same `products` and
  * `categories` collections that local files fill in content mode. The runtime checkout
- * (cart and hosted checkout URL) lives in ../checkout/shopify-cart.ts.
+ * (cart and hosted checkout URL) lives in ./checkout.ts.
  */
-import type { Money } from './types';
+import type { Money } from '../commerce/types';
 import { shopifyEnv } from './env';
 
 const API_VERSION = '2025-07';
@@ -166,7 +166,7 @@ export function fetchShopifyCollections(
   return fetchAll<ShopifyCollection>(COLLECTIONS_QUERY, 'collections', options);
 }
 
-// ── Mapping to the raw data of the content collections (see ./schema.ts) ─────
+// ── Mapping to the raw data of the content collections (see ../commerce/schema.ts) ─────
 
 function money(v: ShopifyMoney): Money {
   return { amount: Number(v.amount), currency: v.currencyCode };

@@ -50,14 +50,6 @@ describe('commerce provider', () => {
     expect(m.checkoutProvider).toBe('none');
   });
 
-  it('reports shopify checkout when it is set', async () => {
-    const m = await load({
-      COMMERCE_PROVIDER: 'shopify',
-      CHECKOUT_PROVIDER: 'shopify',
-    });
-    expect(m.checkoutProvider).toBe('shopify');
-  });
-
   it('has no checkout URL: checkout runs in the browser', async () => {
     const m = await load({});
     expect(Object.keys(m.commerce).sort()).toEqual([

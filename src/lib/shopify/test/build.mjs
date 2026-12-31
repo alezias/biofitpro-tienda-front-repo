@@ -3,21 +3,26 @@
  * End-to-end check of COMMERCE_PROVIDER=shopify without a live store.
  *
  * Starts a local server that answers the Storefront API queries from
- * test/fixtures/shopify/*.json (paginated two items per page, so the loader's
+ * ./fixtures/*.json (paginated two items per page, so the loader's
  * cursor handling runs), builds the site against it through the Shopify content
  * loader, and checks the pages it produced.
+ *
+ * The build runs on a copy of the site under reports/. The store's content names
+ * its own products and categories, which the fixture catalog does not have, so in
+ * the copy the home page drops them and every category link points at the shop.
  *
  * Usage: npm run test:shopify
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dump, load } from 'js-yaml';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const fixtures = path.join(root, 'test/fixtures/shopify');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../../../..');
+const fixtures = path.join(here, 'fixtures');
 const products = JSON.parse(
   fs.readFileSync(path.join(fixtures, 'products.json'), 'utf8'),
 );
@@ -77,7 +82,40 @@ function run(command, args, options) {
   });
 }
 
-const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'njx-shopify-'));
+// Inside the repository, so the copy finds node_modules; reports/ is ignored by git and the tools.
+fs.mkdirSync(path.join(root, 'reports'), { recursive: true });
+const site = fs.mkdtempSync(path.join(root, 'reports/shopify-fixture-'));
+const outDir = path.join(site, 'dist');
+
+function copySite() {
+  for (const entry of [
+    'src',
+    'public',
+    'astro.config.mjs',
+    'package.json',
+    'tsconfig.json',
+  ])
+    fs.cpSync(path.join(root, entry), path.join(site, entry), {
+      recursive: true,
+    });
+  const content = path.join(site, 'src/content');
+  for (const name of fs.readdirSync(content, { recursive: true })) {
+    if (!/\.(ya?ml|md)$/.test(name)) continue;
+    const file = path.join(content, name);
+    const text = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, text.replace(/\/tienda\/[a-z0-9-]+\//g, '/tienda/'));
+  }
+  const home = path.join(content, 'pages/home.yaml');
+  const page = load(fs.readFileSync(home, 'utf8'));
+  page.sections = page.sections.filter(
+    (section) => !section.handles && !section.products,
+  );
+  for (const section of page.sections) {
+    delete section.featuredProduct;
+    delete section.packshots;
+  }
+  fs.writeFileSync(home, dump(page));
+}
 
 let failed = false;
 const check = (ok, message) => {
@@ -86,20 +124,18 @@ const check = (ok, message) => {
 };
 
 try {
+  copySite();
   // Async spawn: the fixture server runs in this process and must keep answering during the build.
   const build = await run(
     process.execPath,
-    [
-      path.join(root, 'node_modules/astro/bin/astro.mjs'),
-      'build',
-      '--outDir',
-      outDir,
-    ],
+    [path.join(root, 'node_modules/astro/bin/astro.mjs'), 'build'],
     {
-      cwd: root,
+      cwd: site,
       env: {
         ...process.env,
         COMMERCE_PROVIDER: 'shopify',
+        // Unset, so the checkout is the catalog's own, whatever the machine says.
+        CHECKOUT_PROVIDER: '',
         PUBLIC_SHOPIFY_DOMAIN: 'fixture.myshopify.com',
         PUBLIC_SHOPIFY_STOREFRONT_TOKEN: TOKEN,
         SHOPIFY_STOREFRONT_ENDPOINT: `http://127.0.0.1:${port}/api/graphql.json`,
@@ -115,49 +151,53 @@ try {
       fs.existsSync(path.join(outDir, p))
         ? fs.readFileSync(path.join(outDir, p), 'utf8')
         : '';
+    // The product page hands its variants to the browser as JSON in an attribute.
+    const skuInPage = (sku) => `&quot;sku&quot;:&quot;${sku}&quot;`;
     for (const p of products)
       check(
-        read(`products/${p.handle}/index.html`).includes(p.title),
+        read(`producto/${p.handle}/index.html`).includes(p.title),
         `product page ${p.handle}`,
       );
     for (const c of collections)
       check(
-        read(`collections/${c.handle}/index.html`).includes(c.title),
+        read(`tienda/${c.handle}/index.html`).includes(c.title),
         `collection page ${c.handle}`,
       );
     check(
-      read('products/fixture-apron/index.html').includes(
+      read('producto/fixture-apron/index.html').includes(
         '<strong>Fixture Apron</strong>',
       ),
       'descriptionHtml rendered',
     );
     check(
-      read('products/fixture-mug/index.html').includes(
+      read('producto/fixture-mug/index.html').includes(
         'https://cdn.shopify.com/s/files/fixture/fixture-mug.jpg',
       ),
       'remote image URL kept',
     );
     check(
-      read('products/fixture-mug/index.html').includes(
-        'data-variant-sku="FIX-FIXTURE-MUG-2"',
+      read('producto/fixture-mug/index.html').includes(
+        skuInPage('FIX-FIXTURE-MUG-2'),
       ),
       'variant SKU from Shopify',
     );
     const towel = products.find((p) => p.handle === 'fixture-towel').variants
       .nodes[0];
     check(
-      read('products/fixture-towel/index.html').includes(
-        `data-variant-sku="${towel.id}"`,
-      ),
+      read(`producto/fixture-towel/index.html`).includes(skuInPage(towel.id)),
       'variant without a SKU falls back to its id',
     );
     check(
-      !fs.existsSync(path.join(outDir, 'products/ship-it-tee')),
+      !fs.existsSync(path.join(outDir, 'producto/whey-protein')),
       'local content catalog not used',
     );
     check(
-      read('about/index.html').length > 0,
+      read('nosotros/index.html').length > 0,
       'pages collection still built from local files',
+    );
+    check(
+      read('index.html').includes('data-checkout="shopify"'),
+      'Shopify checkout by default',
     );
     const productPages = requests.filter((r) => r.query === 'Products').length;
     check(
@@ -167,7 +207,7 @@ try {
   }
 } finally {
   server.close();
-  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.rmSync(site, { recursive: true, force: true });
 }
 
 process.exit(failed ? 1 : 0);

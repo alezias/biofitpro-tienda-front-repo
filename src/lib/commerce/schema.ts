@@ -1,14 +1,14 @@
 /**
  * The catalog schema, shared by every source that fills the `products` and
- * `categories` content collections (Markdown/YAML files, or the Shopify loader).
+ * `categories` content collections (Markdown/YAML files, or a remote source, ./source.ts).
  * It mirrors `Product` and `Collection` in ./types.ts; the content provider
  * (./content.ts) maps entries back to those types.
  *
  * Two fields depend on the source, so the schema is built by a factory:
  * - image `src`: Astro's `image()` for local files (optimized, and the CMS media
- *   picker works on it), or a plain URL string for remote images (Shopify CDN).
+ *   picker works on it), or a plain URL string for remote images.
  * - product → category links: `reference('categories')` for local files (the CMS
- *   offers a picker), or plain handles for Shopify.
+ *   offers a picker), or plain handles for a remote source.
  *
  * Every field carries its label and help in Spanish and English (../content-text.ts); the factory
  * takes the language the schema is built for.
@@ -32,16 +32,18 @@ import {
 } from './sku';
 
 /** Anything that parses to an image source: Astro's ImageMetadata or a URL string. */
-type ImageSrc = z.ZodType<{ src: string } | string>;
-/** A link to a catalog entry: a `reference()` for local files, or plain text holding the handle (Shopify). */
+export type ImageSrc = z.ZodType<{ src: string } | string>;
+/** A link to a catalog entry: a `reference()` for local files, or plain text holding the handle. */
 export type CatalogRef = z.ZodType<{ collection: string; id: string } | string>;
 
 /**
  * `sku`: when given, SKUs must follow the store's format (./sku.ts). Local catalogs pass it; a remote
- * catalog (Shopify) keeps its own SKUs, so only their uniqueness is checked (in ./content.ts).
+ * catalog keeps its own SKUs, so only their uniqueness is checked (in ./content.ts).
  * `priceSource`: "variants" (local catalog) has no price field, so the CMS form shows none, and refuses a
- * stored product price, since the price is the lowest variant price (./content.ts). "stored" (Shopify) keeps
- * the price its catalog sends.
+ * stored product price, since the price is the lowest variant price (./content.ts). "stored" keeps the price
+ * the catalog sends.
+ * `htmlDescription`: the catalog sends its descriptions as HTML. Without it there is no `descriptionHtml`
+ * field; a local product writes its description in the Markdown body.
  * `language`: the language of the labels, the help and the messages an editor sees.
  */
 export function catalogSchemas({
@@ -49,12 +51,14 @@ export function catalogSchemas({
   categoryRef,
   sku: skuSettings,
   priceSource = 'stored',
+  htmlDescription = false,
   language = DEFAULT_LANGUAGE,
 }: {
   imageSrc: ImageSrc;
   categoryRef: CatalogRef;
   sku?: SkuSettings;
   priceSource?: 'stored' | 'variants';
+  htmlDescription?: boolean;
   language?: Language;
 }) {
   const t = labeler(language);
@@ -378,20 +382,28 @@ export function catalogSchemas({
     }),
   });
 
+  // Only a source that sends HTML descriptions has the field. The type stays that of the full schema,
+  // as below: the content provider reads it from any source.
+  const fields: typeof productFields = htmlDescription
+    ? productFields
+    : (productFields.omit({
+        descriptionHtml: true,
+      }) as unknown as typeof productFields);
+
   // A stored price in a local file would drift from the variant prices, so it is refused, not ignored.
   // The local schema leaves `price` out of its fields, so the JSON schema a CMS reads has no price input,
   // and it keeps unknown keys so that a stray `price` reaches the check below instead of being dropped.
   // The type stays that of the full schema: the content provider reads `price` from either source.
   const product: typeof productFields =
     priceSource === 'variants'
-      ? (productFields
+      ? (fields
           .omit({ price: true })
           .loose()
           .refine((p) => p.price === undefined, {
             message: message('strayPrice', language),
             path: ['price'],
           }) as unknown as typeof productFields)
-      : productFields;
+      : fields;
 
   const category = z.object({
     id: t(z.string().optional(), {

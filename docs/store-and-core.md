@@ -20,7 +20,7 @@ A store changes these files. The rest of the repository is core.
 
 ## Core
 
-Everything else: the rest of `src/` (components, layouts, pages, `src/lib/`, the other styles), `scripts/`, `tooling/`, `test/`, `.github/`, `.githooks/`, `docs/`, `anangke.json` (the CMS contract, shared by the stores), `astro.config.mjs` and `package.json`.
+Everything else: the rest of `src/` (components, layouts, pages, `src/lib/`, the other styles), `scripts/`, `tooling/`, `test/`, `.github/`, `.githooks/`, `docs/`, `anangke.json` (the CMS contract, shared by the stores), `astro.config.mjs` and `package.json`. Shopify is a module of the core that comes off: [catalog-sources.md](catalog-sources.md).
 
 ## Names and addresses outside the store files
 

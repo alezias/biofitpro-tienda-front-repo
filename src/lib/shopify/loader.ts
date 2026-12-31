@@ -2,7 +2,7 @@
  * Content Loader API loaders that fill the `products` and `categories`
  * collections from the Shopify Storefront API at build time
  * (https://docs.astro.build/en/reference/content-loader-reference/).
- * Used only when COMMERCE_PROVIDER=shopify; see src/content.config.ts.
+ * Used only when COMMERCE_PROVIDER=shopify; see ./source.ts.
  */
 import type { Loader, LoaderContext } from 'astro/loaders';
 import {
@@ -11,7 +11,7 @@ import {
   fetchShopifyProducts,
   productEntryData,
   type ShopifyClientOptions,
-} from './shopify';
+} from './api';
 
 type Kind = 'products' | 'categories';
 

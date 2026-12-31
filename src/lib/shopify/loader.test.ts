@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadShopifyEntries, shopifyLoader } from './shopify-loader';
+import { loadShopifyEntries, shopifyLoader } from './loader';
 
 const ok = (data: unknown) => Response.json({ data }) as unknown as Response;
 const page = (nodes: unknown[]) => ({
