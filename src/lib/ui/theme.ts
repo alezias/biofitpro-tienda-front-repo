@@ -5,7 +5,7 @@
  * and does the same read as readTheme(), so the two must change together.
  */
 
-import { THEME_KEY } from '../store-names';
+import { THEME_KEY } from '../theme-key';
 
 /**
  * The inline script in the head of the page. It puts the stored theme on the document before the

@@ -4,8 +4,10 @@
  * docs/store-and-core.md. An existing store never changes a saved-data key: the visitor's cart and orders sit under
  * it, and a new key would open empty.
  *
- * Browser-safe: this module imports nothing, so browser code, the build and the scripts can all read it.
+ * Browser-safe: it imports only the theme key, so browser code, the build and the scripts can all read it.
  */
+
+import { THEME_KEY } from './theme-key.ts';
 
 // Each key starts with the store's prefix, biofitpro-. The keys are written out in full, not built from a prefix
 // constant: the bundled browser code would then hold the bare prefix as a string of its own, and the demo check
@@ -20,8 +22,8 @@ export const ORDERS_KEY = 'biofitpro-orders';
 /** The single order kept before the list existed: read once, then cleared (src/lib/cart.ts). */
 export const LEGACY_ORDER_KEY = 'biofitpro-last-order';
 
-/** The light or dark choice (src/lib/ui/theme.ts). The script in the head of each page reads it before the first paint. */
-export const THEME_KEY = 'biofitpro-theme';
+/** The light or dark choice, defined in theme-key.ts. The script in the head of each page reads it before the first paint. */
+export { THEME_KEY };
 
 /** Every saved-data key above. The demo check looks for them in the built demo. */
 export const SAVED_DATA_KEYS: readonly string[] = [

@@ -102,6 +102,6 @@ These keys hold visitors' data in their browser. Renaming one drops that data fo
 - `biofitpro-last-order` (`LEGACY_ORDER_KEY`): the single order kept before the list existed. The code reads it once and clears it.
 - `biofitpro-theme` (`THEME_KEY`): the light or dark choice (`src/lib/ui/theme.ts`). The script in each page's head reads it before the first paint.
 
-The four keys are defined only in `src/lib/store-names.ts`, and a unit test fixes their values as written text. If a key has to change, read the old key first, as `biofitpro-last-order` is handled, and remove it after the move. The end-to-end tests in `test/e2e/` and the demo checks in `scripts/lib/demo-checks.ts` read the keys from the module too.
+The four keys are defined in `src/lib/store-names.ts` (the theme key in `src/lib/theme-key.ts`, apart so that the theme button's script stays inside each page), and a unit test fixes their values as written text. If a key has to change, read the old key first, as `biofitpro-last-order` is handled, and remove it after the move. The end-to-end tests in `test/e2e/` and the demo checks in `scripts/lib/demo-checks.ts` read the keys from the module too.
 
 The SKU prefix in `src/data/settings/sku.json` is data, not a name, but it has the same risk: changing it invalidates every existing SKU ([content-model.md](content-model.md)).
