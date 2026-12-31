@@ -3,7 +3,7 @@
  * The photo of the product page, with the free-shipping badge when the store has a threshold. With
  * `zoom` labels and a photo, a round button in the top-right corner and a click on the photo enlarge
  * the same image (src/lib/ui/photo-zoom.ts keeps the state). A product with two or more photos shows
- * them all: a row in the frame, dots on a phone and small photos under it from md
+ * them all: a row in the frame, dots on a phone and small photos under it from md or for a mouse
  * (ProductPhotoChooser.astro). With one photo or none there is only the frame.
  */
 import type { ProductImage } from '../../lib/commerce';
@@ -47,7 +47,7 @@ const boxAttrs = several ? { 'data-photo-gallery': '', class: 'md:sticky md:top-
     {
       several && (
         // Which photo is on screen, on a phone. Without scripts they could not follow the swipe, so they go.
-        <span aria-hidden="true" data-photo-dots class="pointer-events-none absolute bottom-1 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 rounded-pill bg-surface-raised/90 p-1 md:hidden noscript:hidden">
+        <span aria-hidden="true" data-photo-dots class="pointer-events-none absolute bottom-1 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 rounded-pill bg-surface-raised/90 p-1 pointer-fine:hidden md:hidden noscript:hidden">
           {images.map((_, index) => (
             <span data-photo-dot data-current={index === 0 ? '' : undefined} class="size-1.5 rounded-pill bg-ink/25 data-current:bg-ink" />
           ))}

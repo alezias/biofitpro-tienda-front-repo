@@ -47,14 +47,7 @@ const { eyebrow, title, moreLabel } = copy;
 </section>
 
 <script>
-  for (const button of document.querySelectorAll<HTMLElement>('[data-brands-more] button')) {
-    button.addEventListener('click', () => {
-      const section = button.closest<HTMLElement>('[data-brands]');
-      if (!section) return;
-      const firstHidden = [...section.querySelectorAll<HTMLElement>('li')].find((item) => item.offsetParent === null);
-      section.dataset.open = '';
-      // The button goes away, so focus moves on to the first brand it showed.
-      firstHidden?.querySelector('a')?.focus({ preventScroll: true });
-    });
-  }
+  import { initBrands } from '../../lib/ui/brands';
+
+  initBrands();
 </script>
