@@ -658,24 +658,41 @@ describe('catalogSchemas', () => {
   );
 
   it.each([
-    ['es', undefined, 'Foto', 'Variante'],
-    ['es', 'variants', 'Foto', 'Variante'],
-    ['en', undefined, 'Photo', 'Variant'],
-    ['en', 'variants', 'Photo', 'Variant'],
+    ['es', undefined],
+    ['es', 'variants'],
+    ['en', undefined],
+    ['en', 'variants'],
   ] as const)(
-    'names one photo and one variant in the %s schema (price source %s)',
-    (language, priceSource, photo, variant) => {
+    'names one item of each product list in the %s schema (price source %s)',
+    (language, priceSource) => {
       const { properties } = z.toJSONSchema(
         catalogSchemas({ ...base, language, priceSource }).product,
         { io: 'input' },
       ) as unknown as {
-        properties: Record<
-          'images' | 'variants',
-          { items: { title?: string } }
-        >;
+        properties: Record<string, { items?: { title?: string } }>;
       };
-      expect(properties.images.items.title).toBe(photo);
-      expect(properties.variants.items.title).toBe(variant);
+      const names = Object.entries(properties).flatMap(([key, field]) =>
+        field.items ? [[key, field.items.title]] : [],
+      );
+      const expected = {
+        es: {
+          images: 'Foto',
+          variants: 'Variante',
+          categories: 'Categoría',
+          tags: 'Etiqueta',
+          benefits: 'Beneficio',
+          includes: 'Producto',
+        },
+        en: {
+          images: 'Photo',
+          variants: 'Variant',
+          categories: 'Category',
+          tags: 'Tag',
+          benefits: 'Benefit',
+          includes: 'Product',
+        },
+      };
+      expect(Object.fromEntries(names)).toEqual(expected[language]);
     },
   );
 

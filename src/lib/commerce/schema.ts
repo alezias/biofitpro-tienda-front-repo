@@ -194,10 +194,11 @@ export function catalogSchemas({
           });
         })
     : z.array(variantItem).min(1);
+  const categoryItem = named(categoryRef, { es: 'Categoría', en: 'Category' });
   // An item a form adds and leaves empty names no category.
   const categoryList = local
     ? z
-        .array(categoryRef, {
+        .array(categoryItem, {
           error: ({ input }) =>
             input === undefined
               ? message('categoryNeeded', language)
@@ -210,7 +211,7 @@ export function catalogSchemas({
             list.some((ref) => given(typeof ref === 'string' ? ref : ref.id)),
           message('categoryNeeded', language),
         )
-    : z.array(categoryRef).default([]);
+    : z.array(categoryItem).default([]);
 
   // The English help of each field is its explanation in docs/content-model.md (the master glossary).
   const productFields = z.object({
@@ -267,13 +268,16 @@ export function catalogSchemas({
       ],
       en: 'Former price. Set and higher than the price: the product shows as on sale.',
     }).optional(),
-    tags: t(z.array(z.string()).default([]), {
-      es: [
-        'Etiquetas',
-        'Palabras para la búsqueda y los filtros dentro de una categoría, p. ej. "vegano".',
-      ],
-      en: 'Words for search and filters within a category, e.g. "vegan".',
-    }),
+    tags: t(
+      z.array(named(z.string(), { es: 'Etiqueta', en: 'Tag' })).default([]),
+      {
+        es: [
+          'Etiquetas',
+          'Palabras para la búsqueda y los filtros dentro de una categoría, p. ej. "vegano".',
+        ],
+        en: 'Words for search and filters within a category, e.g. "vegan".',
+      },
+    ),
     order: t(z.number().optional(), {
       es: [
         'Orden',
@@ -307,17 +311,25 @@ export function catalogSchemas({
       es: ['Porciones', 'Porciones por envase.'],
       en: 'Servings per package.',
     }),
-    benefits: t(z.array(z.string()).default([]), {
-      es: [
-        'Beneficios',
-        'Beneficios que se listan en la página del producto, uno por línea.',
-      ],
-      en: 'Benefits listed on the product page, one per item.',
-    }),
-    includes: t(z.array(z.string()).default([]), {
-      es: ['Incluye (combos)', 'Productos de un combo, en orden.'],
-      en: 'Items of a combo, in order.',
-    }),
+    benefits: t(
+      z
+        .array(named(z.string(), { es: 'Beneficio', en: 'Benefit' }))
+        .default([]),
+      {
+        es: [
+          'Beneficios',
+          'Beneficios que se listan en la página del producto, uno por línea.',
+        ],
+        en: 'Benefits listed on the product page, one per item.',
+      },
+    ),
+    includes: t(
+      z.array(named(z.string(), { es: 'Producto', en: 'Product' })).default([]),
+      {
+        es: ['Incluye (combos)', 'Productos de un combo, en orden.'],
+        en: 'Items of a combo, in order.',
+      },
+    ),
     isCombo: t(z.boolean().default(false), {
       es: [
         'Es combo',
