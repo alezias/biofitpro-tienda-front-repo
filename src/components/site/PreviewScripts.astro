@@ -7,8 +7,9 @@
 ---
 
 <script>
-  // False in a site build, which then leaves the import out: its pages load no script for this.
-  if (__CMS_PREVIEW__) {
+  // The CMS preview server defines this value and sets no environment variable, so nothing else can
+  // be asked here. A site build leaves it undefined and drops the import: its pages load no script.
+  if (import.meta.env.CMS_PREVIEW) {
     void import('../../lib/ui/preview-starts').then(({ startPreviewScripts }) => startPreviewScripts());
   }
 </script>

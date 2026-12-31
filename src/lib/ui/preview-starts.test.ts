@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
+import component from '../../components/site/PreviewScripts.astro?raw';
 import { startPreviewScripts } from './preview-starts';
 
 const SLIDE =
@@ -43,6 +44,11 @@ describe('startPreviewScripts', () => {
     doc.querySelectorAll<HTMLElement>('[data-photo-choose]')[2]?.click();
 
     expect(scrollTo.mock.calls).toEqual([[{ left: 600 }]]);
+  });
+
+  it('is gated on the one value the CMS preview server defines', () => {
+    // Any other name would be false there, and the preview would get no script at all.
+    expect(component).toContain('if (import.meta.env.CMS_PREVIEW) {');
   });
 
   it('keeps one listener on a frame started twice', () => {

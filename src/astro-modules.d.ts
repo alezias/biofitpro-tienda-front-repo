@@ -6,6 +6,3 @@ declare module '*.astro' {
   const component: AstroComponentFactory;
   export default component;
 }
-
-/** Set by astro.config.mjs: true in the CMS preview build. */
-declare const __CMS_PREVIEW__: boolean;
