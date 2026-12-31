@@ -110,9 +110,9 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
     viewAllTopLabel: t(string().trim().min(1).optional(), {
       es: [
         'Enlace: ver todos junto al conteo',
-        'Texto del enlace que va junto al conteo de resultados, arriba de la lista, hacia la lista completa. Solo aparece cuando hay más resultados de los que caben en la lista. Puede quedar fuera: el sitio usa el texto de «Enlace: ver todos (sin cantidad)».',
+        'Texto del enlace que va junto al conteo de resultados, arriba de la lista, hacia la lista completa. Solo aparece cuando hay más resultados de los que caben en la lista. Vacío: el sitio usa uno general, como "Ver todos los resultados".',
       ],
-      en: 'Text of the link beside the result count, at the top of the results, to the full list. Shown only when more results match than the list holds. May be left out: the site then uses viewAllBaseLabel.',
+      en: 'Text of the link beside the result count, at the top of the results, to the full list. Shown only when more results match than the list holds. Empty: the site uses a general one, such as "Ver todos los resultados".',
     }),
     viewAllLabel: text(
       {
