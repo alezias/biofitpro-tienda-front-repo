@@ -1,5 +1,6 @@
 /** The `search` settings group: src/content/settings/search.yaml. */
 import { z } from 'astro/zod';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { fieldKit } from '../shared';
 
@@ -7,27 +8,39 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, named, kind, string, text, plural } = fieldKit(language);
   return z.object({
     kind: kind('search'),
-    openLabel: text({
-      es: [
-        'Accesible: abrir búsqueda',
-        'Nombre del botón del encabezado que abre la búsqueda, para lectores de pantalla.',
-      ],
-      en: 'Screen-reader name of the header button that opens the search.',
-    }),
-    closeLabel: text({
-      es: [
-        'Accesible: cerrar búsqueda',
-        'Nombre del botón que cierra la búsqueda, para lectores de pantalla.',
-      ],
-      en: 'Screen-reader name of the button that closes the search.',
-    }),
-    inputLabel: text({
-      es: [
-        'Campo de búsqueda',
-        'Etiqueta del campo de búsqueda. La leen los lectores de pantalla; puede estar oculta a la vista.',
-      ],
-      en: 'Label of the search field. Screen readers read it; it may be hidden on screen.',
-    }),
+    openLabel: text(
+      {
+        es: [
+          'Accesible: abrir búsqueda',
+          'Nombre del botón del encabezado que abre la búsqueda, para lectores de pantalla.',
+        ],
+        en: 'Screen-reader name of the header button that opens the search.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.search.openLabel,
+    ),
+    closeLabel: text(
+      {
+        es: [
+          'Accesible: cerrar búsqueda',
+          'Nombre del botón que cierra la búsqueda, para lectores de pantalla.',
+        ],
+        en: 'Screen-reader name of the button that closes the search.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.search.closeLabel,
+    ),
+    inputLabel: text(
+      {
+        es: [
+          'Campo de búsqueda',
+          'Etiqueta del campo de búsqueda. La leen los lectores de pantalla; puede estar oculta a la vista.',
+        ],
+        en: 'Label of the search field. Screen readers read it; it may be hidden on screen.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.search.inputLabel,
+    ),
     placeholder: text({
       es: [
         'Texto del campo',
@@ -35,27 +48,39 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Hint text inside the empty search field.',
     }),
-    escHint: text({
-      es: [
-        'Atajo para cerrar',
-        'Pista de la tecla que cierra la búsqueda, en el campo. Ej.: "Esc".',
-      ],
-      en: 'Key hint on the search field that closes it, e.g. "Esc".',
-    }),
-    ariaClear: text({
-      es: [
-        'Accesible: borrar búsqueda',
-        'Nombre del botón que vacía el campo, para lectores de pantalla.',
-      ],
-      en: 'Screen-reader name of the button that empties the field.',
-    }),
-    resultsLabel: text({
-      es: [
-        'Accesible: resultados',
-        'Nombre de la lista de resultados para lectores de pantalla.',
-      ],
-      en: 'Screen-reader name of the list of results.',
-    }),
+    escHint: text(
+      {
+        es: [
+          'Atajo para cerrar',
+          'Pista de la tecla que cierra la búsqueda, en el campo. Ej.: "Esc".',
+        ],
+        en: 'Key hint on the search field that closes it, e.g. "Esc".',
+      },
+      [],
+      TEXT_DEFAULTS.settings.search.escHint,
+    ),
+    ariaClear: text(
+      {
+        es: [
+          'Accesible: borrar búsqueda',
+          'Nombre del botón que vacía el campo, para lectores de pantalla.',
+        ],
+        en: 'Screen-reader name of the button that empties the field.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.search.ariaClear,
+    ),
+    resultsLabel: text(
+      {
+        es: [
+          'Accesible: resultados',
+          'Nombre de la lista de resultados para lectores de pantalla.',
+        ],
+        en: 'Screen-reader name of the list of results.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.search.resultsLabel,
+    ),
     popularLabel: text({
       es: [
         'Título: populares',
@@ -100,13 +125,17 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Result count in the heading of the results, e.g. "{n} resultados".',
     }),
-    viewAllBaseLabel: text({
-      es: [
-        'Enlace: ver todos (sin cantidad)',
-        'Texto del enlace hacia la lista completa antes de que se conozca la cantidad de resultados. No lleva {n}: el sitio lo reemplaza por el texto con cantidad en cuanto hay resultados.',
-      ],
-      en: 'Text of the link to the full list before the number of results is known. No placeholder: the site swaps it for the text with the count once there are results.',
-    }),
+    viewAllBaseLabel: text(
+      {
+        es: [
+          'Enlace: ver todos (sin cantidad)',
+          'Texto del enlace hacia la lista completa antes de que se conozca la cantidad de resultados. No lleva {n}: el sitio lo reemplaza por el texto con cantidad en cuanto hay resultados.',
+        ],
+        en: 'Text of the link to the full list before the number of results is known. No placeholder: the site swaps it for the text with the count once there are results.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.search.viewAllBaseLabel,
+    ),
     viewAllTopLabel: t(string().trim().min(1).optional(), {
       es: [
         'Enlace: ver todos junto al conteo',

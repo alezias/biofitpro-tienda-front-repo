@@ -42,9 +42,21 @@ export function sharedFields(language: Language) {
   const string = (tokens: readonly string[] = []) =>
     checkTokens(z.string(requiredError(language)), tokens, language);
 
-  /** A text field with its label and help, and the placeholders the page fills in it. */
-  const text = (field: FieldText, tokens: readonly string[] = []) =>
-    t(string(tokens), tokenHelp(field, tokens));
+  /**
+   * A text field with its label and help, and the placeholders the page fills in it. A fallback is the default
+   * the schema gives when the file leaves the field out (src/lib/content-defaults.ts).
+   */
+  const text = (
+    field: FieldText,
+    tokens: readonly string[] = [],
+    fallback?: string,
+  ) => {
+    const schema = string(tokens);
+    return t(
+      fallback === undefined ? schema : schema.default(fallback),
+      tokenHelp(field, tokens),
+    );
+  };
 
   const link = (field: FieldText) =>
     t(

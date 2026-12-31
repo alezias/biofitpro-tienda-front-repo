@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { CART_TEXT_DEFAULTS, TEXT_DEFAULTS } from '../../content-defaults';
 import { undescribedFields } from '../../pages/shared';
 import type { Settings } from '../schema';
-import { CART_TEXT_DEFAULTS, cartSchema } from './cart';
+import { cartSchema } from './cart';
 
 const makeCart = (): Settings<'cart'> => ({
   kind: 'cart',
@@ -59,10 +60,16 @@ describe('cartSchema', () => {
 
   it('refuses a file that lacks any key, except the texts with a default', () => {
     const data = makeCart();
+    const withDefault = new Set([
+      ...Object.keys(CART_TEXT_DEFAULTS),
+      ...Object.keys(TEXT_DEFAULTS.settings.cart),
+    ]);
     const accepted = Object.keys(data).filter(
       (key) => cartSchema().safeParse(without(data, key)).success,
     );
-    expect(accepted).toEqual(Object.keys(CART_TEXT_DEFAULTS));
+    expect(accepted).toEqual(
+      Object.keys(data).filter((key) => withDefault.has(key)),
+    );
     expect(cartSchema().parse(without(data, 'undoLabel'))).toEqual(data);
   });
 
@@ -75,7 +82,6 @@ describe('cartSchema', () => {
   it.each([
     'checkoutLabel',
     'clearLabel',
-    'ariaClear',
     'sentTitle',
     'sentSummaryMore',
     'sentBody',
@@ -84,7 +90,6 @@ describe('cartSchema', () => {
     'emptyButtonLabel',
     'ordersHeading',
     'orderStatusLabel',
-    'ariaOrderStatus',
     'unitPriceLabel',
   ])('requires a cart %s that is not empty', (key) => {
     expect(cartSchema().safeParse({ ...makeCart(), [key]: '' }).success).toBe(
@@ -94,6 +99,18 @@ describe('cartSchema', () => {
       false,
     );
   });
+
+  it.each(['ariaClear', 'ariaOrderStatus'] as const)(
+    'refuses a cart %s that is empty, and gives it its default when the file leaves it out',
+    (key) => {
+      expect(cartSchema().safeParse({ ...makeCart(), [key]: '' }).success).toBe(
+        false,
+      );
+      expect(cartSchema().parse(without(makeCart(), key))[key]).toBe(
+        TEXT_DEFAULTS.settings.cart[key],
+      );
+    },
+  );
 
   it.each(['showSubtotal', 'showPaymentNote'])(
     'accepts %s as true or false',

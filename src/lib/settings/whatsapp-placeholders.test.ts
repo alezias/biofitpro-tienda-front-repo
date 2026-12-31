@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from '../checkout/whatsapp';
+import { TEXT_DEFAULTS } from '../content-defaults';
 import { STORE_PLACEHOLDERS } from './values';
 
 /**
@@ -43,9 +44,15 @@ const required = (value: unknown, label: string): string => {
   return value;
 };
 
-/** The message templates of whatsapp.yaml: each text, with the placeholders its builder fills. */
+/**
+ * The message templates of whatsapp.yaml: each text, with the placeholders its builder fills. A template the file
+ * leaves out is read from its default, the text the store sends.
+ */
 function settingsCopy(): Copy[] {
-  const settings = readYaml('settings/whatsapp.yaml');
+  const settings = {
+    ...TEXT_DEFAULTS.settings.whatsapp,
+    ...readYaml('settings/whatsapp.yaml'),
+  };
   const lists: Readonly<Record<string, readonly string[] | undefined>> =
     WHATSAPP_TEMPLATE_PLACEHOLDERS;
   return Object.entries(settings).flatMap(([key, value]) =>

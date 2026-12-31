@@ -40,8 +40,16 @@ describe('whatsappSchema', () => {
     const accepted = Object.keys(data).filter(
       (key) => whatsappSchema().safeParse(without(data, key)).success,
     );
-    // The number is the one optional key: missing means the store's phone.
-    expect(accepted).toEqual(['phone']);
+    // The number is optional (missing means the store's phone), and so are the texts with a default in
+    // src/lib/content-defaults.ts.
+    expect(accepted).toEqual([
+      'phone',
+      'orderRefTemplate',
+      'lineTemplate',
+      'lineTemplateNoVariant',
+      'totalTemplate',
+      'missingPhoneMessage',
+    ]);
   });
 
   it.each([

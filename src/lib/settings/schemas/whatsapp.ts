@@ -1,5 +1,6 @@
 /** The `whatsapp` settings group: src/content/settings/whatsapp.yaml. */
 import { z } from 'astro/zod';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { message, requiredError } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from '../../placeholders';
@@ -49,13 +50,18 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
       tokensOf('header'),
     ),
     /** May be empty: the message then has no reference line. */
-    orderRefTemplate: t(string(tokensOf('orderRefTemplate')), {
-      es: [
-        'Línea del pedido',
-        'Línea tras el saludo en un pedido del carrito, con su referencia. Conserva {ref}: el sitio lo reemplaza por la referencia del pedido. Puede quedar vacía: el mensaje no lleva línea de referencia.',
-      ],
-      en: 'Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line.',
-    }),
+    orderRefTemplate: t(
+      string(tokensOf('orderRefTemplate')).default(
+        TEXT_DEFAULTS.settings.whatsapp.orderRefTemplate,
+      ),
+      {
+        es: [
+          'Línea del pedido',
+          'Línea tras el saludo en un pedido del carrito, con su referencia. Conserva {ref}: el sitio lo reemplaza por la referencia del pedido. Puede quedar vacía: el mensaje no lleva línea de referencia.',
+        ],
+        en: 'Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line.',
+      },
+    ),
     orderStatusTemplate: text(
       {
         es: [
@@ -93,6 +99,7 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'One line per item of the order. Starts with "- " (a list item in WhatsApp) and ends with the code. Placeholders: {qty} {title} {variant} {sku} {unitPrice} {lineTotal}.',
       },
       tokensOf('lineTemplate'),
+      TEXT_DEFAULTS.settings.whatsapp.lineTemplate,
     ),
     lineTemplateNoVariant: text(
       {
@@ -103,6 +110,7 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Same as the item line, for products without variants (no {variant}).',
       },
       tokensOf('lineTemplateNoVariant'),
+      TEXT_DEFAULTS.settings.whatsapp.lineTemplateNoVariant,
     ),
     totalTemplate: text(
       {
@@ -113,6 +121,7 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Total line of the order. Placeholder: {total}.',
       },
       tokensOf('totalTemplate'),
+      TEXT_DEFAULTS.settings.whatsapp.totalTemplate,
     ),
     shippingFreeNote: text(
       {
@@ -181,6 +190,7 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Error shown in place of the checkout link when no number is set.',
       },
       tokensOf('missingPhoneMessage'),
+      TEXT_DEFAULTS.settings.whatsapp.missingPhoneMessage,
     ),
   });
 };

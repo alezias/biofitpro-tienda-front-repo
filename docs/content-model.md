@@ -57,6 +57,20 @@ it; without a title it shows its own default (the key, with camelCase split: "Gr
   the currency and the ids of the catalog, the lines of the WhatsApp order, and the texts of the checkout's errors. A test
   (`src/lib/cms-forms.test.ts`) checks that each hint names a field, that every field labelled "Accesible: …" has one, and
   that none hides a field a new product, category or list item needs. The tables below list these fields too.
+  The hidden texts and switches below have a default in `src/lib/content-defaults.ts`, one object per document, and a
+  store file may leave them out: the default is used, and a value the file writes wins. They are optional, the
+  default being the Spanish text of the store. A store in another language writes its own values in the files, or
+  changes that file.
+  - `settings/header`: `skipLabel`, `aria` (`logo`, `nav`, `cart`, `menu`), `theme` (`toLight`, `toDark`)
+  - `settings/nav-drawer`: `ariaDrawer`, `ariaNav`, `ariaClose`
+  - `settings/product-card`: `ariaAdd`, `ariaChoose`, `ariaSoldOut`
+  - `settings/search`: `openLabel`, `closeLabel`, `inputLabel`, `resultsLabel`, `escHint`, `ariaClear`, `viewAllBaseLabel`
+  - `settings/cart`: `ariaDrawer`, `ariaClear`, `ariaClose`, `ariaRemove`, `ariaDecrease`, `ariaIncrease`, `ariaOrderStatus`, `checkoutPreparing`, `checkoutFailedPrefix`, `checkoutUnavailable`
+  - `settings/whatsapp`: `missingPhoneMessage`, `orderRefTemplate`, `lineTemplate`, `lineTemplateNoVariant`, `totalTemplate`
+  - `settings/site`: `titleSeparator`, `newTabHint`
+  - `settings/analytics`: `consentRequired`
+  - `pages/product`: `breadcrumbLabel`, `unavailableLabel`, `benefitsTitle`, `quantityLabel`, `quantityDecrease`, `quantityIncrease`, `mobileBar`, `imageZoom`, `zoomInLabel`, `zoomOutLabel`, `photoButtonLabel`
+  - `pages/collection`: `breadcrumbLabel`, `categoriesLabel`; `pages/search` and `pages/info`: `breadcrumbLabel`
 - `data:` documents (the JSON files) have no schema, so they can get labels only through hints.
 
 **To add a field,** write its text beside it, in the helper of its schema file: `text` (and `link`, `meta`,
@@ -534,7 +548,7 @@ The page lists the products that match `?q=` (the text of the header search and 
 
 ## Settings
 
-The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `address`, `hours`, `tiktok`, `instagram`, `linktree`, `location`, `mapEmbedUrl` and `reviewUrl` of `store`, `phone` of `whatsapp` and the two verification tokens of `site`, as their rows say).
+The settings are one collection, `settings`: one YAML file per group in `src/content/settings/`, read on each render through `src/lib/settings` (D14). Each file starts with `kind`, the group's name, which the schema uses to pick the group (`src/lib/settings/schema.ts`; each group's fields are in `src/lib/settings/schemas/<kind>.ts`, for example `store.ts` and `nav-drawer.ts`, and the helpers they share are in `src/lib/settings/shared.ts`). Keep `kind` as it is: the file name must equal it. All keys are required, except the hidden texts and switches with a default listed under "Fields left out of the forms", and every key is a text or a number unless the table says otherwise (the `analytics` group is the exception: every key is optional; so are `address`, `hours`, `tiktok`, `instagram`, `linktree`, `location`, `mapEmbedUrl` and `reviewUrl` of `store`, `phone` of `whatsapp` and the two verification tokens of `site`, as their rows say).
 
 The set of groups is fixed too: the eleven below, each named after its file, with `analytics` the only one that may be absent. A settings file with any other name fails every full build, with a message in Spanish and English that names the file; delete it. A missing required group also fails the build.
 

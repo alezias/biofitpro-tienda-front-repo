@@ -41,7 +41,8 @@ describe('headerSchema', () => {
       delete file[key];
       return headerSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual([]);
+    // These texts have a default in src/lib/content-defaults.ts, so a file may leave them out.
+    expect(accepted).toEqual(['skipLabel', 'aria', 'theme']);
   });
 
   it('refuses an empty skip label', () => {

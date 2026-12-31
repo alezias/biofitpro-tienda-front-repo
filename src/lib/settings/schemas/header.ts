@@ -1,5 +1,6 @@
 /** The `header` settings group: src/content/settings/header.yaml. */
 import { z } from 'astro/zod';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { message } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { STORE_TOKENS } from '../../content-tokens';
@@ -35,47 +36,66 @@ export const headerSchema = (language: Language = DEFAULT_LANGUAGE) => {
       es: ['Botón de WhatsApp', 'Texto del botón de WhatsApp del encabezado.'],
       en: 'Label of the WhatsApp button.',
     }),
-    skipLabel: text({
-      es: [
-        'Enlace: saltar al contenido',
-        'Texto del enlace que salta el encabezado y va al contenido de la página; solo se ve cuando recibe el foco del teclado.',
-      ],
-      en: 'Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus.',
-    }),
+    skipLabel: text(
+      {
+        es: [
+          'Enlace: saltar al contenido',
+          'Texto del enlace que salta el encabezado y va al contenido de la página; solo se ve cuando recibe el foco del teclado.',
+        ],
+        en: 'Label of the link that jumps past the header to the page content; it shows only when it has keyboard focus.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.header.skipLabel,
+    ),
     aria: t(
-      z.object({
-        logo: text(
-          {
-            es: [
-              'Accesible: logo',
-              'Nombre del enlace del logo para lectores de pantalla. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
-            ],
-            en: 'Screen-reader name of the logo link. Placeholder: {store}.',
-          },
-          STORE_TOKENS,
-        ),
-        nav: text({
-          es: [
-            'Accesible: menú principal',
-            'Nombre del menú principal para lectores de pantalla.',
-          ],
-          en: 'Screen-reader name of the main menu.',
-        }),
-        cart: text({
-          es: [
-            'Accesible: carrito',
-            'Nombre del botón del carrito para lectores de pantalla.',
-          ],
-          en: 'Screen-reader name of the cart button.',
-        }),
-        menu: text({
-          es: [
-            'Accesible: menú',
-            'Nombre del botón de menú en pantallas pequeñas, para lectores de pantalla.',
-          ],
-          en: 'Screen-reader name of the menu button on small screens.',
-        }),
-      }),
+      z
+        .object({
+          logo: text(
+            {
+              es: [
+                'Accesible: logo',
+                'Nombre del enlace del logo para lectores de pantalla. Conserva {store}: el sitio lo reemplaza por el nombre de la tienda.',
+              ],
+              en: 'Screen-reader name of the logo link. Placeholder: {store}.',
+            },
+            STORE_TOKENS,
+            TEXT_DEFAULTS.settings.header.aria.logo,
+          ),
+          nav: text(
+            {
+              es: [
+                'Accesible: menú principal',
+                'Nombre del menú principal para lectores de pantalla.',
+              ],
+              en: 'Screen-reader name of the main menu.',
+            },
+            [],
+            TEXT_DEFAULTS.settings.header.aria.nav,
+          ),
+          cart: text(
+            {
+              es: [
+                'Accesible: carrito',
+                'Nombre del botón del carrito para lectores de pantalla.',
+              ],
+              en: 'Screen-reader name of the cart button.',
+            },
+            [],
+            TEXT_DEFAULTS.settings.header.aria.cart,
+          ),
+          menu: text(
+            {
+              es: [
+                'Accesible: menú',
+                'Nombre del botón de menú en pantallas pequeñas, para lectores de pantalla.',
+              ],
+              en: 'Screen-reader name of the menu button on small screens.',
+            },
+            [],
+            TEXT_DEFAULTS.settings.header.aria.menu,
+          ),
+        })
+        .default(TEXT_DEFAULTS.settings.header.aria),
       {
         es: [
           'Nombres accesibles',
@@ -85,22 +105,32 @@ export const headerSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
     ),
     theme: t(
-      z.object({
-        toLight: text({
-          es: [
-            'Accesible: modo claro',
-            'Nombre del botón de tema para lectores de pantalla mientras la página está oscura.',
-          ],
-          en: 'Screen-reader name of the theme button while the page is dark.',
-        }),
-        toDark: text({
-          es: [
-            'Accesible: modo oscuro',
-            'Nombre del botón de tema para lectores de pantalla mientras la página está clara.',
-          ],
-          en: 'Screen-reader name of the theme button while the page is light.',
-        }),
-      }),
+      z
+        .object({
+          toLight: text(
+            {
+              es: [
+                'Accesible: modo claro',
+                'Nombre del botón de tema para lectores de pantalla mientras la página está oscura.',
+              ],
+              en: 'Screen-reader name of the theme button while the page is dark.',
+            },
+            [],
+            TEXT_DEFAULTS.settings.header.theme.toLight,
+          ),
+          toDark: text(
+            {
+              es: [
+                'Accesible: modo oscuro',
+                'Nombre del botón de tema para lectores de pantalla mientras la página está clara.',
+              ],
+              en: 'Screen-reader name of the theme button while the page is light.',
+            },
+            [],
+            TEXT_DEFAULTS.settings.header.theme.toDark,
+          ),
+        })
+        .default(TEXT_DEFAULTS.settings.header.theme),
       {
         es: [
           'Tema claro y oscuro',

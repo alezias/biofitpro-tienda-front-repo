@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { undescribedFields } from '../shared';
 import { collectionSchema } from './collection';
 
@@ -39,8 +40,6 @@ describe('collectionSchema', () => {
   it.each([
     'homeLabel',
     'shopLabel',
-    'breadcrumbLabel',
-    'categoriesLabel',
     'allLabel',
     'combosLabel',
     'freeShippingBadge',
@@ -54,6 +53,17 @@ describe('collectionSchema', () => {
     delete file[key];
     expect(collectionSchema().safeParse(file).success).toBe(false);
   });
+
+  it.each(['breadcrumbLabel', 'categoriesLabel'] as const)(
+    'gives %s its default when the file leaves it out',
+    (key) => {
+      const file: Record<string, unknown> = { ...makeCollection() };
+      delete file[key];
+      expect(collectionSchema().parse(file)[key]).toBe(
+        TEXT_DEFAULTS.pages.collection[key],
+      );
+    },
+  );
 
   it.each(['one', 'many'])('requires resultCount.%s', (key) => {
     const resultCount: Record<string, string> = {
