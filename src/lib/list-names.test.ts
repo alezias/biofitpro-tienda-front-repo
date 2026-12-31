@@ -42,8 +42,8 @@ it('names the item of every page and settings list for the add button of the CMS
 });
 
 it.each([
-  ['es', ['Enlace', 'Término', 'Párrafo', 'Valor', 'Opción', 'Garantía']],
-  ['en', ['Link', 'Term', 'Paragraph', 'Value', 'Option', 'Assurance']],
+  ['es', ['Enlace', 'Término', 'Párrafo', 'Valor', 'Garantía']],
+  ['en', ['Link', 'Term', 'Paragraph', 'Value', 'Assurance']],
 ] as const)(
   'names the items that have no label of their own, in %s',
   (language, names) => {

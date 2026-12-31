@@ -101,10 +101,8 @@ async function render(
 function mapProps(): {
   src?: string;
   href?: string;
-  field: 'location' | 'mapEmbedUrl';
 } {
   return {
-    field: mockStore.location ? 'location' : 'mapEmbedUrl',
     src: storeMapEmbedUrl(
       mockStore.location as Parameters<typeof storeMapEmbedUrl>[0],
       mockStore.mapEmbedUrl,
@@ -221,9 +219,9 @@ describe('the CMS mark of the map', () => {
       /^<iframe /,
     );
 
-  it('names the location, or the map link of a store without one', async () => {
+  it('names the location of the store, also while it has none', async () => {
     vi.stubEnv('CMS_PREVIEW', 'true');
-    expect(await frame()).toContain('data-cms="settings/store#mapEmbedUrl"');
+    expect(await frame()).toContain('data-cms="settings/store#location"');
     mockStore = { ...STORE, location: { lat: -0.1, lng: -78.5 } };
     expect(await frame()).toContain('data-cms="settings/store#location"');
   });

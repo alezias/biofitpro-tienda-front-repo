@@ -48,16 +48,16 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     city: text({
       es: [
         'Ciudad',
-        'Línea de ciudad del pie de página y del bloque de contacto; el sitio la usa también donde un texto escribe {city}. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'Línea de ciudad del pie de página y del bloque de contacto; el sitio la usa también donde un texto escribe {city}. Dirección, ciudad, localidad y ubicación en el mapa cambian juntos.',
       ],
-      en: 'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map link change together.',
+      en: 'City line of the footer and the contact block; also what the placeholder {city} shows in copy. Address, city, locality and map location change together.',
     }),
     locality: t(string().optional(), {
       es: [
         'Localidad para buscadores',
-        'La ciudad sola, sin país (por ejemplo, Quito), que Google y los mapas leen como parte de la dirección de la tienda. No se ve en el sitio. Opcional: vacío, se usa la línea de ciudad. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'La ciudad sola, sin país (por ejemplo, Quito), que Google y los mapas leen como parte de la dirección de la tienda. No se ve en el sitio. Opcional: vacío, se usa la línea de ciudad. Dirección, ciudad, localidad y ubicación en el mapa cambian juntos.',
       ],
-      en: 'The city alone, without the country (for example, Quito), which Google and maps read as part of the store address. It is not shown on the site. Optional: empty uses the city line. Address, city, locality and map link change together.',
+      en: 'The city alone, without the country (for example, Quito), which Google and maps read as part of the store address. It is not shown on the site. Optional: empty uses the city line. Address, city, locality and map location change together.',
     }),
     countryCode: t(
       emptyOr(
@@ -81,9 +81,9 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     address: t(string().optional(), {
       es: [
         'Dirección',
-        'Dirección de la tienda, en el pie de página y en el bloque de contacto. Vacía: desaparecen la tarjeta de dirección del contacto y la dirección del pie de página, y los datos para buscadores no llevan calle. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'Dirección de la tienda, en el pie de página y en el bloque de contacto. Vacía: desaparecen la tarjeta de dirección del contacto y la dirección del pie de página, y los datos para buscadores no llevan calle. Dirección, ciudad, localidad y ubicación en el mapa cambian juntos.',
       ],
-      en: 'Street address, in the footer and the contact block. Empty: the address card and the footer address are gone, and the structured data has no street. Address, city, locality and map link change together.',
+      en: 'Street address, in the footer and the contact block. Empty: the address card and the footer address are gone, and the structured data has no street. Address, city, locality and map location change together.',
     }),
     hours: t(string().optional(), {
       es: [
@@ -186,17 +186,17 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
       {
         es: [
           'Ubicación en el mapa (opcional)',
-          'Coordenadas de la tienda: el mapa de contacto pone el marcador en ese punto y «Cómo llegar» abre la ruta hasta él. Vacío: el mapa usa el enlace del mapa y el botón busca la dirección (si no hay dirección, el botón desaparece). Copia desde Google Maps: clic derecho sobre el marcador.',
+          'Coordenadas de la tienda: el mapa de contacto pone el marcador en ese punto y «Cómo llegar» abre la ruta hasta él. Vacío: el mapa usa el enlace de respaldo del sitio, si lo hay, y el botón busca la dirección (si no hay dirección, el botón desaparece). Copia desde Google Maps: clic derecho sobre el marcador.',
         ],
-        en: 'Store coordinates: the contact map puts the pin on that point, and the directions button opens the route to it. Empty: the map uses the map link and the button searches the address (with no address, the button is gone). Copy from Google Maps: right-click the pin.',
+        en: 'Store coordinates: the contact map puts the pin on that point, and the directions button opens the route to it. Empty: the map uses the fallback link of the site, if there is one, and the button searches the address (with no address, the button is gone). Copy from Google Maps: right-click the pin.',
       },
     ),
     mapEmbedUrl: optionalHttpsUrl({
       es: [
         'Enlace del mapa',
-        'El mapa que se ve en la página de contacto cuando "Ubicación en el mapa (opcional)" está vacía. Pega un enlace de Google Maps para insertar el mapa (solo https), por ejemplo https://www.google.com/maps?q=latitud,longitud&output=embed con los números de la tienda. El enlace corto de "Compartir" no sirve. Vacío, sin ubicación: no hay mapa, y desaparecen la sección del mapa, su botón "Cómo llegar" y el enlace de la dirección que lleva a él. Dirección, ciudad, localidad y enlace del mapa cambian juntos.',
+        'El mapa que se ve en la página de contacto cuando "Ubicación en el mapa (opcional)" está vacía. Pega un enlace de Google Maps para insertar el mapa (solo https), por ejemplo https://www.google.com/maps?q=latitud,longitud&output=embed con los números de la tienda. El enlace corto de "Compartir" no sirve. Vacío, sin ubicación: no hay mapa, y desaparecen la sección del mapa, su botón "Cómo llegar" y el enlace de la dirección que lleva a él. Dirección, ciudad, localidad y ubicación en el mapa cambian juntos.',
       ],
-      en: 'The map shown on the contact page when "Location" is empty. Paste a Google Maps embed link (https only), for example https://www.google.com/maps?q=latitude,longitude&output=embed with the numbers of the store. The short "Share" link does not work. Empty, with no location: there is no map, and the map section, its "Cómo llegar" button and the address link to it are gone. Address, city, locality and map link change together.',
+      en: 'The map shown on the contact page when "Location" is empty. Paste a Google Maps embed link (https only), for example https://www.google.com/maps?q=latitude,longitude&output=embed with the numbers of the store. The short "Share" link does not work. Empty, with no location: there is no map, and the map section, its "Cómo llegar" button and the address link to it are gone. Address, city, locality and map location change together.',
     }),
     reviewUrl: optionalHttpsUrl({
       es: [

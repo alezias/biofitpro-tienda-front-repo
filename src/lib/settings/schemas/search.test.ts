@@ -15,7 +15,7 @@ const makeSearch = (): Settings<'search'> => ({
   inputLabel: 'Buscar productos',
   placeholder: 'Buscar producto o marca',
   escHint: 'Esc',
-  clearLabel: 'Borrar búsqueda',
+  ariaClear: 'Borrar búsqueda',
   resultsLabel: 'Resultados de la búsqueda',
   popularLabel: 'Populares',
   categoriesLabel: 'Categorías',

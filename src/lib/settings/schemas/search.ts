@@ -42,7 +42,7 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Key hint on the search field that closes it, e.g. "Esc".',
     }),
-    clearLabel: text({
+    ariaClear: text({
       es: [
         'Accesible: borrar búsqueda',
         'Nombre del botón que vacía el campo, para lectores de pantalla.',

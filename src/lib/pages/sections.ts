@@ -17,7 +17,6 @@ import {
   addressLink,
   type SocialAccount,
   socialAccount,
-  storeLocation,
   storeMapEmbedUrl,
   storeMapUrl,
 } from '../site/links';
@@ -52,8 +51,8 @@ interface CatalogData {
   heading: NoData;
   /** The address card's link (see addressLink). */
   contact: { addressLink: string };
-  /** The map embed and the directions link of the store; a missing embed means no map to show. `field` is the store setting the embed comes from. */
-  map: { src?: string; href?: string; field: 'location' | 'mapEmbedUrl' };
+  /** The map embed and the directions link of the store; a missing embed means no map to show. */
+  map: { src?: string; href?: string };
 }
 
 /** A section ready to render: its type, its copy and its catalog data. These are the props of its component. */
@@ -154,7 +153,6 @@ async function withCatalog(
         copy: section,
         src: storeMapEmbedUrl(store.location, store.mapEmbedUrl),
         href: storeMapUrl(store.address, store.city, store.location),
-        field: storeLocation(store.location) ? 'location' : 'mapEmbedUrl',
       };
   }
 }
