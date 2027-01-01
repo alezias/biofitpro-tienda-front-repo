@@ -946,7 +946,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 
 **More on these fields:**
 
-- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` (`TEST_WHATSAPP_PHONE`); a build of `main` fails if the number resolves to it.
+- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` (`TEST_WHATSAPP_PHONE`); a build of `main` fails if the number resolves to it, or if this store `phone` is it (the contact page shows the store's phone even when the WhatsApp settings name another number).
 - `contactTemplateNoName`: the same message without the "Soy {name}." sentence.
 
 ### `site.yaml` (`kind: "site"`)

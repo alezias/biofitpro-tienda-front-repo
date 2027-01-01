@@ -14,7 +14,11 @@ import type {
 } from './schema';
 import { assertStoreValuesSet } from './store-value-texts';
 import { type StoreValues, storeValues } from './values';
-import { resolveWhatsAppPhone, whatsAppPhoneForBuild } from './whatsapp-phone';
+import {
+  assertLiveStorePhone,
+  resolveWhatsAppPhone,
+  whatsAppPhoneForBuild,
+} from './whatsapp-phone';
 
 export { fillStore, type StoreValues } from './values';
 
@@ -45,7 +49,12 @@ export async function getSettings<K extends SettingsKind>(
   return entry.data as Settings<K>;
 }
 
-export const getStore = () => getSettings('store');
+/** The store settings. A live build stops when the store's phone, which the contact page shows, is the test number. */
+export async function getStore(): Promise<Settings<'store'>> {
+  const store = await getSettings('store');
+  if (isProductionBuild()) assertLiveStorePhone(store.phone);
+  return store;
+}
 
 /**
  * The analytics settings. Every field is optional and the file itself may be missing (a content
