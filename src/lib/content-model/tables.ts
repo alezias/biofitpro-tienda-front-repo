@@ -430,11 +430,11 @@ function hiddenHints(uiHints: UiHints): ReadonlySet<string> {
   );
 }
 
-/** A cell of the table: one line, with a pipe escaped and angle brackets written out, so Markdown shows them. */
+/** A cell of the table: one line, with a pipe and a backslash escaped and angle brackets written out, so Markdown shows them. */
 function cell(text: string): string {
   return text
     .replace(/\s*\n\s*/g, ' ')
-    .replace(/\|/g, '\\|')
+    .replace(/[\\|]/g, '\\$&')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 }
