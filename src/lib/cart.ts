@@ -5,6 +5,7 @@
 import { persistentAtom } from '@nanostores/persistent';
 import type { CartLine } from './commerce/types';
 import { CART_KEY, LEGACY_ORDER_KEY, ORDERS_KEY } from './store-names';
+import { isRecord } from './text';
 
 export const cartLines = persistentAtom<CartLine[]>(CART_KEY, [], {
   encode: JSON.stringify,
@@ -90,10 +91,6 @@ export const ORDER_FUTURE_SKEW_MS = 5 * 60 * 1000;
 
 /** How many orders are kept: the one just sent and the three before it. A newer one pushes the oldest out. */
 export const MAX_SAVED_ORDERS = 4;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isCartLine(value: unknown): value is CartLine {
   if (!isRecord(value) || !isRecord(value.price)) return false;

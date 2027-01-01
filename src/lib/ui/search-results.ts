@@ -24,7 +24,7 @@ import {
   searchFromQuery,
 } from '../catalog/search';
 import { routes, SEARCH_PARAM } from '../routes';
-import { fill } from '../text';
+import { fill, isRecord, isText } from '../text';
 import {
   LISTING_COUNT_EVENT,
   LISTING_HANDLES_EVENT,
@@ -32,7 +32,7 @@ import {
   LISTING_READY_EVENT,
   type ListingCount,
 } from './listing';
-import { sharedIndexLoader } from './search-panel';
+import { sharedIndexLoader } from './search-index';
 
 /** The attribute on <html> while the ranking is not ready; the page's style hides the results under it. */
 export const SEARCH_PENDING_ATTRIBUTE = 'data-search-pending';
@@ -88,14 +88,6 @@ export interface SearchResultsCopy {
 
 /** The place in the empty message where the link goes. */
 const LINK_PLACEHOLDER = '{link}';
-
-function isText(value: unknown): value is string {
-  return typeof value === 'string';
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /** The copy from the text of its data attribute, or null when it is not JSON of the right shape. */
 export function parseResultsCopy(

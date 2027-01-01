@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, fill, keepTimeRangeTogether, parseEmphasis } from './text';
+import {
+  escapeHtml,
+  fill,
+  isRecord,
+  isText,
+  keepTimeRangeTogether,
+  parseEmphasis,
+} from './text';
 
 describe('fill', () => {
   it('replaces each {name} placeholder with its value', () => {
@@ -173,5 +180,30 @@ describe('keepTimeRangeTogether', () => {
     expect(keepTimeRangeTogether('8:30 a 12:00 y 14:00 a 18:30')).toBe(
       '8:30\u00a0a\u00a012:00 y 14:00\u00a0a\u00a018:30',
     );
+  });
+});
+
+describe('isText', () => {
+  it('is true for a string only', () => {
+    expect(['', 'a'].map(isText)).toEqual([true, true]);
+    expect([1, null, undefined, ['a']].map(isText)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+});
+
+describe('isRecord', () => {
+  it('is true for an object that is not null and not a list', () => {
+    expect([{}, { a: 1 }].map(isRecord)).toEqual([true, true]);
+    expect([null, [], 'a', 1, undefined].map(isRecord)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });
