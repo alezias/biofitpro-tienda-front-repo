@@ -26,6 +26,21 @@ export function whatsAppPhoneField(whatsapp: {
 export const TEST_WHATSAPP_PHONE = '593986424406';
 
 /**
+ * Throws when a live build would show the test number as the store's phone. The contact page shows that
+ * phone even when the WhatsApp settings name another number for the orders, so it is checked on its own.
+ * The message is in Spanish, then in English.
+ */
+export function assertLiveStorePhone(phone: string): void {
+  if (phone !== TEST_WHATSAPP_PHONE) return;
+  throw new Error(
+    [
+      `El sitio en vivo no puede mostrar el número de prueba ${phone}. Ponga el número de la tienda en src/content/settings/store.yaml (phone).`,
+      `The live site cannot show the test number ${phone}. Set the store's number in src/content/settings/store.yaml (phone).`,
+    ].join('\n'),
+  );
+}
+
+/**
  * The number this build puts behind every WhatsApp button: the test number on a preview, else the resolved
  * one. No number stays no number, so a preview still shows that it is missing. A production build that
  * resolves to the test number throws: the build fails and the version already published stays up.

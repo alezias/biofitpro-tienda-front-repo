@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assertLiveStorePhone,
   resolveWhatsAppPhone,
   TEST_WHATSAPP_PHONE,
   whatsAppPhoneForBuild,
@@ -58,6 +59,20 @@ describe('whatsAppPhoneForBuild', () => {
     expect(() =>
       whatsAppPhoneForBuild(TEST_WHATSAPP_PHONE, PRODUCTION),
     ).toThrow('test WhatsApp number');
+  });
+});
+
+describe('assertLiveStorePhone', () => {
+  it('stops a live build that shows the test number as the store phone, in Spanish and English', () => {
+    expect(() => assertLiveStorePhone(TEST_WHATSAPP_PHONE)).toThrow(
+      new Error(
+        `El sitio en vivo no puede mostrar el número de prueba ${TEST_WHATSAPP_PHONE}. Ponga el número de la tienda en src/content/settings/store.yaml (phone).\nThe live site cannot show the test number ${TEST_WHATSAPP_PHONE}. Set the store's number in src/content/settings/store.yaml (phone).`,
+      ),
+    );
+  });
+
+  it('accepts any other store phone', () => {
+    expect(() => assertLiveStorePhone(STORE.phone)).not.toThrow();
   });
 });
 
