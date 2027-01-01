@@ -4,8 +4,10 @@
  */
 import { persistentAtom } from '@nanostores/persistent';
 import type { CartLine } from './commerce/types';
+import { CART_KEY, LEGACY_ORDER_KEY, ORDERS_KEY } from './store-names';
+import { isRecord } from './text';
 
-export const cartLines = persistentAtom<CartLine[]>('biofitpro-cart', [], {
+export const cartLines = persistentAtom<CartLine[]>(CART_KEY, [], {
   encode: JSON.stringify,
   decode: JSON.parse,
 });
@@ -90,10 +92,6 @@ export const ORDER_FUTURE_SKEW_MS = 5 * 60 * 1000;
 /** How many orders are kept: the one just sent and the three before it. A newer one pushes the oldest out. */
 export const MAX_SAVED_ORDERS = 4;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function isCartLine(value: unknown): value is CartLine {
   if (!isRecord(value) || !isRecord(value.price)) return false;
   if (
@@ -158,7 +156,7 @@ export function parseLastOrders(text: string): LastOrder[] {
  * persistence library deletes the storage key for undefined, and deleting a missing key throws in
  * happy-dom, where every first read of an empty key does it.
  */
-export const lastOrders = persistentAtom<LastOrder[]>('biofitpro-orders', [], {
+export const lastOrders = persistentAtom<LastOrder[]>(ORDERS_KEY, [], {
   encode: JSON.stringify,
   decode: parseLastOrders,
 });
@@ -233,9 +231,6 @@ export function restoreLastOrder(ref: string, now: number = Date.now()): void {
   if (order) for (const line of order.lines) mergeLine({ ...line }, 'existing');
   lastOrders.set(freshOrders(now).filter((o) => o.ref !== ref));
 }
-
-/** The storage key that held the single last order before the list existed. */
-export const LEGACY_ORDER_KEY = 'biofitpro-last-order';
 
 /**
  * Moves an order saved under the old single-order key into the list, once: a fresh well-formed one

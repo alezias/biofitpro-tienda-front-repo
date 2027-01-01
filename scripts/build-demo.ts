@@ -19,10 +19,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { DEMO_SITE_URL } from '../src/lib/store-names.ts';
 import { checkDemoSite, readDemoSite } from './lib/demo-checks.ts';
-
-/** The demo's address: canonical links and the sitemap are built from it. */
-export const DEMO_SITE_URL = 'https://madrugal.zirqi.com';
 
 /** The files of the site, besides src/ and public/, that a build reads. */
 const ROOT_FILES = [

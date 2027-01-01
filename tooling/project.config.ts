@@ -2,9 +2,10 @@
 // scripts/check-comment-ids.ts). The scripts come from DevTemplate and stay the same in every project; this file is
 // the project's own. The types and their meaning: scripts/lib/project-config.ts.
 import type { ProjectConfig } from '../scripts/lib/project-config.ts';
+import { PROJECT_NAME } from '../src/lib/store-names.ts';
 
 const config: ProjectConfig = {
-  name: 'biofitpro-store',
+  name: PROJECT_NAME,
   packageManager: 'npm',
   defaultBranch: 'main',
   check: {
@@ -45,7 +46,7 @@ const config: ProjectConfig = {
     ],
   },
   worktrees: {
-    folder: '../biofitpro-store-wt',
+    folder: `../${PROJECT_NAME}-wt`,
     taskId: '^\\d+\\.\\d+[a-z]$',
   },
   mutation: {

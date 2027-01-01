@@ -1,5 +1,6 @@
 /** The `cart` settings group: src/content/settings/cart.yaml. */
 import { z } from 'astro/zod';
+import { CART_TEXT_DEFAULTS, TEXT_DEFAULTS } from '../../content-defaults';
 import { requiredError } from '../../content-messages';
 import {
   DEFAULT_LANGUAGE,
@@ -8,18 +9,6 @@ import {
 } from '../../content-text';
 import { STORE_TOKENS } from '../../content-tokens';
 import { fieldKit } from '../shared';
-
-/**
- * The texts added after the first launch. A build can restore cart settings parsed before a text existed,
- * so the schema and the layout both fall back to these.
- */
-export const CART_TEXT_DEFAULTS = {
-  undoRemoved: 'Se quitó {title}',
-  undoCleared: 'Se vació el carrito',
-  undoLabel: 'Deshacer',
-  priceChanged: 'Cambió el precio: {title} ahora cuesta {price}',
-  itemRemoved: 'Se quitó {title}: ya no está disponible',
-} as const;
 
 export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, kind, string, text } = fieldKit(language);
@@ -40,31 +29,43 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       es: ['Título del carrito', 'Título del panel del carrito.'],
       en: 'Heading of the cart drawer.',
     }),
-    ariaDrawer: text({
-      es: [
-        'Accesible: carrito',
-        'Nombre del panel del carrito para lectores de pantalla.',
-      ],
-      en: 'Screen-reader name of the cart drawer.',
-    }),
+    ariaDrawer: text(
+      {
+        es: [
+          'Accesible: carrito',
+          'Nombre del panel del carrito para lectores de pantalla.',
+        ],
+        en: 'Screen-reader name of the cart drawer.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.cart.ariaDrawer,
+    ),
     clearLabel: text({
       es: ['Vaciar', 'Texto del botón que vacía el carrito.'],
       en: 'Label of the button that empties the cart.',
     }),
-    ariaClear: text({
-      es: [
-        'Accesible: vaciar',
-        'Nombre del botón de vaciar el carrito para lectores de pantalla.',
-      ],
-      en: 'Screen-reader name of the empty-cart button.',
-    }),
-    ariaClose: text({
-      es: [
-        'Accesible: cerrar el carrito',
-        'Nombre del botón de cerrar el carrito para lectores de pantalla.',
-      ],
-      en: 'Screen-reader name of the close button.',
-    }),
+    ariaClear: text(
+      {
+        es: [
+          'Accesible: vaciar',
+          'Nombre del botón de vaciar el carrito para lectores de pantalla.',
+        ],
+        en: 'Screen-reader name of the empty-cart button.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.cart.ariaClear,
+    ),
+    ariaClose: text(
+      {
+        es: [
+          'Accesible: cerrar el carrito',
+          'Nombre del botón de cerrar el carrito para lectores de pantalla.',
+        ],
+        en: 'Screen-reader name of the close button.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.cart.ariaClose,
+    ),
     ariaRemove: text(
       {
         es: [
@@ -74,6 +75,7 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Screen-reader name of the remove button of a line. Placeholder: {title}.',
       },
       ['title'],
+      TEXT_DEFAULTS.settings.cart.ariaRemove,
     ),
     ariaDecrease: text(
       {
@@ -84,6 +86,7 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Screen-reader name of the minus button of a line. Placeholder: {title}.',
       },
       ['title'],
+      TEXT_DEFAULTS.settings.cart.ariaDecrease,
     ),
     ariaIncrease: text(
       {
@@ -94,6 +97,7 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Screen-reader name of the plus button of a line. Placeholder: {title}.',
       },
       ['title'],
+      TEXT_DEFAULTS.settings.cart.ariaIncrease,
     ),
     undoRemoved: laterText(
       'undoRemoved',
@@ -257,24 +261,36 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
       STORE_TOKENS,
     ),
-    checkoutPreparing: text({
-      es: [
-        'Preparando pago',
-        'Texto del botón mientras carga un pago externo.',
-      ],
-      en: 'Button text while a hosted checkout loads.',
-    }),
-    checkoutFailedPrefix: text({
-      es: [
-        'Prefijo de error',
-        'Texto que va antes del error cuando falla el pago.',
-      ],
-      en: 'Text before the error when the checkout fails.',
-    }),
-    checkoutUnavailable: text({
-      es: ['Sin checkout', 'Mensaje cuando no hay un pago conectado.'],
-      en: 'Message when no checkout is connected.',
-    }),
+    checkoutPreparing: text(
+      {
+        es: [
+          'Preparando pago',
+          'Texto del botón mientras carga un pago externo.',
+        ],
+        en: 'Button text while a hosted checkout loads.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.cart.checkoutPreparing,
+    ),
+    checkoutFailedPrefix: text(
+      {
+        es: [
+          'Prefijo de error',
+          'Texto que va antes del error cuando falla el pago.',
+        ],
+        en: 'Text before the error when the checkout fails.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.cart.checkoutFailedPrefix,
+    ),
+    checkoutUnavailable: text(
+      {
+        es: ['Sin checkout', 'Mensaje cuando no hay un pago conectado.'],
+        en: 'Message when no checkout is connected.',
+      },
+      [],
+      TEXT_DEFAULTS.settings.cart.checkoutUnavailable,
+    ),
     sentTitle: text({
       es: [
         'Pedido enviado: título',
@@ -339,6 +355,7 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Accessible name of each order-row link. Placeholder: {ref}, the order reference.',
       },
       ['ref'],
+      TEXT_DEFAULTS.settings.cart.ariaOrderStatus,
     ),
   });
 };

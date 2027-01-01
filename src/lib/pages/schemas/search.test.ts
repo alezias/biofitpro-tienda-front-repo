@@ -5,6 +5,7 @@ import { z } from 'astro/zod';
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { pagesSchema } from '../schema';
 import { undescribedFields } from '../shared';
 import { searchSchema } from './search';
@@ -34,10 +35,17 @@ describe('searchSchema', () => {
     expect(searchSchema().parse(makeSearch())).toEqual(makeSearch());
   });
 
+  it('gives breadcrumbLabel its default when the file leaves it out', () => {
+    const file: Record<string, unknown> = { ...makeSearch() };
+    delete file.breadcrumbLabel;
+    expect(searchSchema().parse(file).breadcrumbLabel).toBe(
+      TEXT_DEFAULTS.pages.search.breadcrumbLabel,
+    );
+  });
+
   it.each([
     'meta',
     'homeLabel',
-    'breadcrumbLabel',
     'pageLabel',
     'eyebrow',
     'title',

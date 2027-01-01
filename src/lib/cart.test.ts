@@ -11,7 +11,6 @@ import {
   isFreshOrder,
   LAST_ORDER_TTL_MS,
   type LastOrder,
-  LEGACY_ORDER_KEY,
   lastOrders,
   MAX_SAVED_ORDERS,
   migrateLegacyOrder,
@@ -27,6 +26,7 @@ import {
 } from './cart';
 import { cartSubtotal, cartUnits } from './checkout/totals';
 import type { CartLine } from './commerce/types';
+import { LEGACY_ORDER_KEY } from './store-names';
 
 const line = (variantId: string, price: number, quantity = 1): CartLine => ({
   variantId,

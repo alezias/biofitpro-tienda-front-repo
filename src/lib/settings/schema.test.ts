@@ -226,7 +226,20 @@ describe('settingsSchema, one branch per group', () => {
     const accepted = Object.keys(data).filter(
       (key) => settingsSchema().safeParse(without(data, key)).success,
     );
+    // The texts with a default in src/lib/content-defaults.ts may be left out.
     const optional: Partial<Record<SettingsKind, string[]>> = {
+      header: ['skipLabel', 'aria', 'theme'],
+      'nav-drawer': ['ariaDrawer', 'ariaNav', 'ariaClose'],
+      search: [
+        'openLabel',
+        'closeLabel',
+        'inputLabel',
+        'escHint',
+        'ariaClear',
+        'resultsLabel',
+        'viewAllBaseLabel',
+      ],
+      site: ['titleSeparator', 'newTabHint'],
       store: [
         'address',
         'hours',
@@ -239,16 +252,33 @@ describe('settingsSchema, one branch per group', () => {
         'mapEmbedUrl',
       ],
       footer: ['help'],
-      whatsapp: ['phone'],
+      whatsapp: [
+        'phone',
+        'orderRefTemplate',
+        'lineTemplate',
+        'lineTemplateNoVariant',
+        'totalTemplate',
+        'missingPhoneMessage',
+      ],
       announcement: ['phoneText', 'show'],
       analytics: ['ga4Id', 'metaPixelId', 'tiktokPixelId', 'consentRequired'],
-      'product-card': ['brandFallback'],
+      'product-card': ['ariaAdd', 'ariaChoose', 'ariaSoldOut', 'brandFallback'],
       cart: [
+        'ariaDrawer',
+        'ariaClear',
+        'ariaClose',
+        'ariaRemove',
+        'ariaDecrease',
+        'ariaIncrease',
         'undoRemoved',
         'undoCleared',
         'undoLabel',
         'priceChanged',
         'itemRemoved',
+        'checkoutPreparing',
+        'checkoutFailedPrefix',
+        'checkoutUnavailable',
+        'ariaOrderStatus',
       ],
     };
     expect(accepted).toEqual(optional[kind] ?? []);

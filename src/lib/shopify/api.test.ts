@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { catalogSchemas } from './schema';
+import { catalogSchemas } from '../commerce/schema';
 import {
   categoryEntryData,
   fetchShopifyCollections,
@@ -9,7 +9,7 @@ import {
   type ShopifyProduct,
   productEntryData,
   shopifyGql,
-} from './shopify';
+} from './api';
 
 afterEach(() => vi.unstubAllEnvs());
 

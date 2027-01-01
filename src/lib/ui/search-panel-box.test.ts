@@ -3,21 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SearchEntry } from '../catalog/search';
 import {
   ANNOUNCE_DELAY_MS,
-  attachDisclosure,
   buildOption,
   initSearchBox,
-  initSearchBoxes,
   optionId,
   prefixedOptionId,
   SEARCH_REPORT_DELAY_MS,
   type SearchBox,
   type SearchBoxChange,
-  type SearchPanel,
   type SearchPanelCopy,
   searchIds,
   searchPageUrl,
   searchResultsUrl,
-  sharedIndexLoader,
+} from './search-box';
+import {
+  attachDisclosure,
+  initSearchBoxes,
+  type SearchPanel,
 } from './search-panel';
 
 const makeCopy = (): SearchPanelCopy => ({
@@ -229,70 +230,6 @@ describe('buildOption: the id prefix', () => {
   it('uses "search" without a prefix', () => {
     expect(buildOption(template(), makeEntry('Whey'), 2, 'Desde').id).toBe(
       'search-option-2',
-    );
-  });
-});
-
-describe('sharedIndexLoader', () => {
-  it('gives the same loader for the same address and fetch, and fetches once', async () => {
-    const fetchFn = fakeFetch();
-    const first = sharedIndexLoader('/shared-a.json', fetchFn);
-    const second = sharedIndexLoader('/shared-a.json', fetchFn);
-    expect(second).toBe(first);
-    const [a, b] = await Promise.all([first(), second()]);
-    expect(a).toBe(b);
-    expect(a).toHaveLength(9);
-    expect(fetchFn).toHaveBeenCalledTimes(1);
-    expect(fetchFn).toHaveBeenCalledWith('/shared-a.json');
-  });
-
-  it('gives another loader for another address', async () => {
-    const fetchFn = fakeFetch();
-    const first = sharedIndexLoader('/shared-b.json', fetchFn);
-    const other = sharedIndexLoader('/shared-c.json', fetchFn);
-    expect(other).not.toBe(first);
-    await first();
-    await other();
-    expect(fetchFn).toHaveBeenCalledTimes(2);
-    expect(fetchFn).toHaveBeenNthCalledWith(1, '/shared-b.json');
-    expect(fetchFn).toHaveBeenNthCalledWith(2, '/shared-c.json');
-  });
-
-  it('gives a fresh loader when the fetch is another one', async () => {
-    const one = fakeFetch();
-    const two = fakeFetch();
-    const first = sharedIndexLoader('/shared-d.json', one);
-    const second = sharedIndexLoader('/shared-d.json', two);
-    expect(second).not.toBe(first);
-    await second();
-    expect(one).not.toHaveBeenCalled();
-    expect(two).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not keep a failed load', async () => {
-    const fetchFn = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce({ ok: false } as Response)
-      .mockResolvedValue({
-        ok: true,
-        json: async () => ({ entries: wheys() }),
-      } as unknown as Response);
-    const load = sharedIndexLoader('/shared-e.json', fetchFn);
-    expect(await load()).toBeNull();
-    expect(await sharedIndexLoader('/shared-e.json', fetchFn)()).toHaveLength(
-      9,
-    );
-    expect(fetchFn).toHaveBeenCalledTimes(2);
-  });
-
-  it('uses the global fetch by default', async () => {
-    const fetchFn = fakeFetch([makeEntry('Whey')]);
-    vi.stubGlobal('fetch', fetchFn);
-    const loaded = await sharedIndexLoader('/shared-f.json')();
-    expect(loaded).toHaveLength(1);
-    expect(fetchFn).toHaveBeenCalledWith('/shared-f.json');
-    expect(sharedIndexLoader('/shared-f.json')).toBe(
-      sharedIndexLoader('/shared-f.json', fetchFn),
     );
   });
 });

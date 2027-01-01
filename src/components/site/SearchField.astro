@@ -1,14 +1,14 @@
 ---
 /**
  * The field of a search box: the label, the icon, the combobox input, the Esc hint and the clear
- * button. Shared by the header's panel and the inline bar; src/lib/ui/search-panel.ts wires it.
+ * button. Shared by the header's panel and the inline bar; src/lib/ui/search-box.ts wires it.
  * Every id starts with the box's prefix, so two boxes on a page do not collide. The inline bar
  * has no Esc hint: it is narrow, and the hint would cut the placeholder short. Both pad for the clear
  * button only once there is text.
  */
 import { SEARCH_PARAM } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
-import { searchIds } from '../../lib/ui/search-panel';
+import { searchIds } from '../../lib/ui/search-box';
 import Icon from '../icons/Icon.astro';
 
 interface Props {

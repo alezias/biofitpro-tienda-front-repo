@@ -1,7 +1,8 @@
 /** Builds the item data of an event from cart lines, so every call site counts the same way. */
 import { variantLabel } from '../catalog/variant';
 import type { CartLine } from '../commerce/types';
-import { type AnalyticsItem, CURRENCY, type ItemsData } from './events';
+import { CURRENCY } from '../locale';
+import type { AnalyticsItem, ItemsData } from './events';
 
 /** Rounds to cents, so a sum of prices carries no floating-point tail. */
 const cents = (dollars: number): number => Math.round(dollars * 100) / 100;
@@ -20,7 +21,7 @@ function itemOf(line: CartLine): AnalyticsItem {
   return item;
 }
 
-/** The items and the total value (dollars, USD) of cart lines. */
+/** The items and the total value (in the store's currency) of cart lines. */
 export function itemsData(lines: readonly CartLine[]): ItemsData {
   const items = lines.map(itemOf);
   return {

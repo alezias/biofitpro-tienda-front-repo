@@ -1,9 +1,11 @@
 /**
  * The Shopify checkout of the cart drawer: creates a Storefront cart with the lines and returns its
  * checkout address. The storefront token is public (it reaches the browser with the page), and the
- * fetch is a parameter so a test can answer for Shopify.
+ * fetch is a parameter so a test can answer for Shopify. It runs in the browser; it is registered in
+ * ../ui/hosted-checkouts.ts.
  */
 import type { CartLine } from '../commerce/types';
+import { shopifyBrowserEnv } from './env';
 
 export interface ShopifyCartConfig {
   domain: string;
@@ -55,4 +57,9 @@ export async function shopifyCheckoutUrl(
   if (typeof url === 'string' && url !== '') return url;
   const message = result?.userErrors?.[0]?.message;
   throw new Error(typeof message === 'string' ? message : 'cartCreate failed');
+}
+
+/** The checkout of the store the build was made for. */
+export function checkoutUrl(lines: CartLine[]): Promise<string> {
+  return shopifyCheckoutUrl(lines, shopifyBrowserEnv());
 }

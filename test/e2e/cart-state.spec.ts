@@ -2,6 +2,7 @@
 // to clear. An empty cart shows the empty state, and the order history is one collapsed row. Visibility is what
 // the browser computes (a hidden element has no box), never a class name.
 import type { Page } from '@playwright/test';
+import { ORDERS_KEY } from '../../src/lib/store-names';
 import {
   addProduct,
   cartButton,
@@ -27,23 +28,26 @@ const linePartIds = ['cart-shipping', 'cart-totals', 'cart-checkout'];
 
 /** Saves one sent order in the browser's storage, as a real send does, and reloads so the page reads it. */
 async function seedPastOrder(page: Page, ref: string): Promise<void> {
-  await page.evaluate((orderRef) => {
-    const order = {
-      ref: orderRef,
-      createdAt: Date.now(),
-      lines: [
-        {
-          variantId: 'v1',
-          productHandle: 'p',
-          title: 'Producto',
-          variantTitle: 'Default Title',
-          price: { amount: 10, currency: 'USD' },
-          quantity: 1,
-        },
-      ],
-    };
-    localStorage.setItem('biofitpro-orders', JSON.stringify([order]));
-  }, ref);
+  await page.evaluate(
+    ({ key, orderRef }) => {
+      const order = {
+        ref: orderRef,
+        createdAt: Date.now(),
+        lines: [
+          {
+            variantId: 'v1',
+            productHandle: 'p',
+            title: 'Producto',
+            variantTitle: 'Default Title',
+            price: { amount: 10, currency: 'USD' },
+            quantity: 1,
+          },
+        ],
+      };
+      localStorage.setItem(key, JSON.stringify([order]));
+    },
+    { key: ORDERS_KEY, orderRef: ref },
+  );
   await page.reload();
 }
 

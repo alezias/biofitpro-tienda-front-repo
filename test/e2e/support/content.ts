@@ -6,6 +6,7 @@ import { join } from 'node:path';
 // js-yaml (a dev dependency) ships no type declarations; load() returns the parsed value.
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
+import { TEXT_DEFAULTS } from '../../../src/lib/content-defaults';
 import { resolveWhatsAppPhone } from '../../../src/lib/settings/whatsapp-phone';
 
 const CONTENT = join(import.meta.dirname, '..', '..', '..', 'src', 'content');
@@ -16,6 +17,10 @@ const readText = (path: string): string =>
 function readYaml<T>(path: string): T {
   return load(readText(path)) as T;
 }
+
+/** A file's copy over the defaults of the fields it leaves out (src/lib/content-defaults.ts). */
+const withDefaults = <T>(defaults: Partial<T>, path: string): T =>
+  ({ ...defaults, ...readYaml<Partial<T>>(path) }) as T;
 
 /** The front matter of a Markdown content file. */
 function readFrontMatter<T>(path: string): T {
@@ -146,7 +151,8 @@ export interface Category {
 
 /** The WhatsApp settings with the number resolved as the site does: its own, else the store's phone. */
 export const whatsapp = (): WhatsAppSettings => {
-  const settings = readYaml<WhatsAppSettings & { phone?: string }>(
+  const settings = withDefaults<WhatsAppSettings & { phone?: string }>(
+    TEXT_DEFAULTS.settings.whatsapp,
     join(CONTENT, 'settings', 'whatsapp.yaml'),
   );
   const store = readYaml<{ phone: string }>(
@@ -174,7 +180,10 @@ export const ownWhatsAppPhone = (): string =>
   readYaml<{ phone?: string }>(join(CONTENT, 'settings', 'whatsapp.yaml'))
     .phone ?? '';
 export const cartCopy = (): CartCopy =>
-  readYaml(join(CONTENT, 'settings', 'cart.yaml'));
+  withDefaults<CartCopy>(
+    TEXT_DEFAULTS.settings.cart,
+    join(CONTENT, 'settings', 'cart.yaml'),
+  );
 const contactsCopy = (): ContactsCopy =>
   readYaml(join(CONTENT, 'pages', 'contacts.yaml'));
 /** The section of one type of the contact page, as its YAML holds it (the page's sections are a list). */
@@ -215,7 +224,10 @@ export const helpLabel = (href: string): string => {
   return link.label;
 };
 export const headerCopy = (): HeaderCopy =>
-  readYaml(join(CONTENT, 'settings', 'header.yaml'));
+  withDefaults<HeaderCopy>(
+    TEXT_DEFAULTS.settings.header,
+    join(CONTENT, 'settings', 'header.yaml'),
+  );
 /** The text of the main menu's link to an address (such as /contacto/), as the header settings give it. */
 export const menuLabel = (href: string): string => {
   const link = headerCopy().nav.find((item) => item.href === href);
@@ -223,11 +235,20 @@ export const menuLabel = (href: string): string => {
   return link.label;
 };
 export const searchCopy = (): SearchCopy =>
-  readYaml(join(CONTENT, 'settings', 'search.yaml'));
+  withDefaults<SearchCopy>(
+    TEXT_DEFAULTS.settings.search,
+    join(CONTENT, 'settings', 'search.yaml'),
+  );
 export const navDrawerCopy = (): NavDrawerCopy =>
-  readYaml(join(CONTENT, 'settings', 'nav-drawer.yaml'));
+  withDefaults<NavDrawerCopy>(
+    TEXT_DEFAULTS.settings['nav-drawer'],
+    join(CONTENT, 'settings', 'nav-drawer.yaml'),
+  );
 export const productPageCopy = (): ProductPageCopy =>
-  readYaml(join(CONTENT, 'pages', 'product.yaml'));
+  withDefaults<ProductPageCopy>(
+    TEXT_DEFAULTS.pages.product,
+    join(CONTENT, 'pages', 'product.yaml'),
+  );
 export const brandsMoreLabel = (): string => {
   const { sections } = readYaml<{
     sections: { type: string; moreLabel?: string }[];
@@ -239,7 +260,10 @@ export const brandsMoreLabel = (): string => {
   return label;
 };
 export const collectionCopy = (): CollectionCopy =>
-  readYaml(join(CONTENT, 'pages', 'collection.yaml'));
+  withDefaults<CollectionCopy>(
+    TEXT_DEFAULTS.pages.collection,
+    join(CONTENT, 'pages', 'collection.yaml'),
+  );
 export const searchPageCopy = (): SearchPageCopy =>
   readYaml(join(CONTENT, 'pages', 'search.yaml'));
 

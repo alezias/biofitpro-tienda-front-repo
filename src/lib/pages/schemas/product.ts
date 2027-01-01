@@ -1,5 +1,10 @@
 /** The `product` page (every product page): src/content/pages/product.yaml. */
 import { z } from 'astro/zod';
+import {
+  BUY_TEXT_DEFAULTS,
+  PHOTO_BUTTON_LABEL,
+  TEXT_DEFAULTS,
+} from '../../content-defaults';
 import { requiredError } from '../../content-messages';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { STORE_TOKENS, tokenHelp } from '../../content-tokens';
@@ -11,37 +16,20 @@ const ASSURANCE_ICONS = ['truck', 'clock', 'shield', 'check', 'phone'] as const;
 /** The two styles of the phone's buy bar: with the labeled buttons, or in one compact row. */
 const MOBILE_BARS = ['labeled', 'compact'] as const;
 
-/**
- * The texts of the short buy bar and of the question asked before ordering one product with a filled cart.
- * The schema uses them for a file without these fields, and the product page for content parsed before the
- * fields existed (a restored build cache), which the schema never sees again.
- */
-export const BUY_TEXT_DEFAULTS = {
-  orderNow: 'Pedir solo esto',
-  addCountToCart: 'Agregar {count} al carrito',
-  askTitle: {
-    one: 'Ya tienes {count} producto en tu carrito',
-    many: 'Ya tienes {count} productos en tu carrito',
-  },
-  askQuestion: '¿Cómo quieres pedir {product}?',
-  askAdd: 'Agregarlo a mi carrito',
-  askViewCart: 'Ver mi carrito',
-  askCancel: 'Cancelar',
-};
-
-/** The name of a small photo's button, for a file without it and for content parsed before the field existed. */
-export const PHOTO_BUTTON_LABEL = 'Ver foto {n} de {total}';
-
 export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
   const { t, named, string, text } = sharedFields(language);
   return z.object({
-    breadcrumbLabel: text({
-      es: [
-        'Nombre de la ruta',
-        'Nombre de la ruta de navegación para lectores de pantalla. Ej.: "Ruta de navegación".',
-      ],
-      en: 'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
-    }),
+    breadcrumbLabel: text(
+      {
+        es: [
+          'Nombre de la ruta',
+          'Nombre de la ruta de navegación para lectores de pantalla. Ej.: "Ruta de navegación".',
+        ],
+        en: 'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.breadcrumbLabel,
+    ),
     breadcrumbHome: text({
       es: [
         'Migas: inicio',
@@ -70,13 +58,17 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Label above the option chips (presentations and other choices), e.g. "Presentación".',
     }),
-    unavailableLabel: text({
-      es: [
-        'Texto de agotado',
-        'Lo que leen los lectores de pantalla tras el nombre de una opción agotada. Ej.: "Agotado".',
-      ],
-      en: 'Read by screen readers after the name of an option that is sold out, e.g. "Agotado".',
-    }),
+    unavailableLabel: text(
+      {
+        es: [
+          'Texto de agotado',
+          'Lo que leen los lectores de pantalla tras el nombre de una opción agotada. Ej.: "Agotado".',
+        ],
+        en: 'Read by screen readers after the name of an option that is sold out, e.g. "Agotado".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.unavailableLabel,
+    ),
     servingsTemplate: text(
       {
         es: [
@@ -94,34 +86,50 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Heading of a combo\'s list of items, e.g. "Incluye".',
     }),
-    benefitsTitle: text({
-      es: [
-        'Título de beneficios',
-        'Título de la lista de beneficios; solo lo leen los lectores de pantalla. Ej.: "Beneficios".',
-      ],
-      en: 'Heading of the benefits list, read by screen readers only, e.g. "Beneficios".',
-    }),
-    quantityLabel: text({
-      es: [
-        'Nombre de la cantidad',
-        'Nombre del control de cantidad para lectores de pantalla. Ej.: "Cantidad".',
-      ],
-      en: 'Accessible name of the quantity control, e.g. "Cantidad".',
-    }),
-    quantityDecrease: text({
-      es: [
-        'Accesible: restar',
-        'Nombre del botón menos del control de cantidad para lectores de pantalla. Ej.: "Restar uno".',
-      ],
-      en: 'Accessible name of the minus button of the quantity control, e.g. "Restar uno".',
-    }),
-    quantityIncrease: text({
-      es: [
-        'Accesible: sumar',
-        'Nombre del botón más del control de cantidad para lectores de pantalla. Ej.: "Sumar uno".',
-      ],
-      en: 'Accessible name of the plus button of the quantity control, e.g. "Sumar uno".',
-    }),
+    benefitsTitle: text(
+      {
+        es: [
+          'Título de beneficios',
+          'Título de la lista de beneficios; solo lo leen los lectores de pantalla. Ej.: "Beneficios".',
+        ],
+        en: 'Heading of the benefits list, read by screen readers only, e.g. "Beneficios".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.benefitsTitle,
+    ),
+    quantityLabel: text(
+      {
+        es: [
+          'Nombre de la cantidad',
+          'Nombre del control de cantidad para lectores de pantalla. Ej.: "Cantidad".',
+        ],
+        en: 'Accessible name of the quantity control, e.g. "Cantidad".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.quantityLabel,
+    ),
+    quantityDecrease: text(
+      {
+        es: [
+          'Accesible: restar',
+          'Nombre del botón menos del control de cantidad para lectores de pantalla. Ej.: "Restar uno".',
+        ],
+        en: 'Accessible name of the minus button of the quantity control, e.g. "Restar uno".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.quantityDecrease,
+    ),
+    quantityIncrease: text(
+      {
+        es: [
+          'Accesible: sumar',
+          'Nombre del botón más del control de cantidad para lectores de pantalla. Ej.: "Sumar uno".',
+        ],
+        en: 'Accessible name of the plus button of the quantity control, e.g. "Sumar uno".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.quantityIncrease,
+    ),
     addToCart: text({
       es: [
         'Botón agregar al carrito',
@@ -241,13 +249,16 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Closes the panel and does nothing, e.g. "Cancelar".',
       },
     ),
-    mobileBar: t(z.enum(MOBILE_BARS).default('compact'), {
-      es: [
-        'Barra de compra en el móvil',
-        'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos) o compact (el normal; una sola fila baja: "Agregar al carrito" y un botón corto de WhatsApp). En computadora no cambia nada.',
-      ],
-      en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons) or compact (the default; one short row: "Agregar al carrito" and a short WhatsApp button). Desktop is not affected.',
-    }),
+    mobileBar: t(
+      z.enum(MOBILE_BARS).default(TEXT_DEFAULTS.pages.product.mobileBar),
+      {
+        es: [
+          'Barra de compra en el móvil',
+          'Estilo de la barra fija de abajo en el teléfono: labeled (dos filas con los botones escritos) o compact (el normal; una sola fila baja: "Agregar al carrito" y un botón corto de WhatsApp). En computadora no cambia nada.',
+        ],
+        en: 'Style of the fixed buy bar at the bottom of the phone screen: labeled (two rows with written buttons) or compact (the default; one short row: "Agregar al carrito" and a short WhatsApp button). Desktop is not affected.',
+      },
+    ),
     freeShippingBadge: text(
       {
         es: [
@@ -258,27 +269,35 @@ export const productSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
       ['threshold'],
     ),
-    imageZoom: t(z.boolean().default(true), {
+    imageZoom: t(z.boolean().default(TEXT_DEFAULTS.pages.product.imageZoom), {
       es: [
         'Zoom de la foto',
         'Muestra el botón de zoom en la foto del producto. Apagado: sin botón ni zoom, la foto queda como está. Los productos sin foto nunca lo tienen.',
       ],
       en: 'Show the zoom button on the product photo. Off: no button and no zoom script; the photo stays as it is. Products without a photo never get it.',
     }),
-    zoomInLabel: text({
-      es: [
-        'Nombre: ampliar',
-        'Nombre del botón de zoom mientras la foto está pequeña, para lectores de pantalla. Ej.: "Ampliar foto".',
-      ],
-      en: 'Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto".',
-    }),
-    zoomOutLabel: text({
-      es: [
-        'Nombre: reducir',
-        'Nombre del botón de zoom mientras la foto está ampliada, para lectores de pantalla. Ej.: "Reducir foto".',
-      ],
-      en: 'Accessible name of the zoom button while the photo is enlarged, e.g. "Reducir foto".',
-    }),
+    zoomInLabel: text(
+      {
+        es: [
+          'Nombre: ampliar',
+          'Nombre del botón de zoom mientras la foto está pequeña, para lectores de pantalla. Ej.: "Ampliar foto".',
+        ],
+        en: 'Accessible name of the zoom button while the photo is small, e.g. "Ampliar foto".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.zoomInLabel,
+    ),
+    zoomOutLabel: text(
+      {
+        es: [
+          'Nombre: reducir',
+          'Nombre del botón de zoom mientras la foto está ampliada, para lectores de pantalla. Ej.: "Reducir foto".',
+        ],
+        en: 'Accessible name of the zoom button while the photo is enlarged, e.g. "Reducir foto".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.product.zoomOutLabel,
+    ),
     photoButtonLabel: t(
       string(['n', 'total'])
         .min(1, requiredError(language))

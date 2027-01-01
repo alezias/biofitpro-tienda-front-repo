@@ -13,9 +13,8 @@ on:
   push:
     branches: [main]
     # A push that changes only notes (internal/, or docs/ except what a check reads) runs nothing. The patterns
-    # apply in order: everything, minus the notes, plus the docs files that checks read (decisions.md for the
-    # comment-id check, handoff/catalog/ for the catalog import tests). Dot-paths such as .github/ are listed so they
-    # always count. A pull request always runs in full. If a check of yours reads another docs file, upstream the
+    # apply in order: everything, minus the notes, plus the docs file that a check reads (decisions.md for the
+    # comment-id check). Dot-paths such as .github/ are listed so they always count. A pull request always runs in full. If a check of yours reads another docs file, upstream the
     # pattern to DevTemplate (this file is template-owned).
     paths:
       - '**'
@@ -24,7 +23,6 @@ on:
       - '!internal/**'
       - '!docs/**'
       - 'docs/decisions.md'
-      - 'docs/handoff/catalog/**'
   pull_request:
   workflow_dispatch:
 

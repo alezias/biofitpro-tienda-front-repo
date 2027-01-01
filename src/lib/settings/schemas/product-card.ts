@@ -1,5 +1,6 @@
 /** The `product-card` settings group: src/content/settings/product-card.yaml. */
 import { z } from 'astro/zod';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { STORE_TOKENS, tokenHelp } from '../../content-tokens';
 import { fieldKit } from '../shared';
@@ -45,6 +46,7 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Screen-reader name of the add button. Placeholder: {title}.',
       },
       ['title'],
+      TEXT_DEFAULTS.settings['product-card'].ariaAdd,
     ),
     ariaChoose: text(
       {
@@ -55,6 +57,7 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Screen-reader name of the link to a product with choices (it opens the product page). Placeholder: {title}.',
       },
       ['title'],
+      TEXT_DEFAULTS.settings['product-card'].ariaChoose,
     ),
     ariaSoldOut: text(
       {
@@ -65,6 +68,7 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
         en: 'Screen-reader name of a sold-out product. Placeholder: {title}.',
       },
       ['title'],
+      TEXT_DEFAULTS.settings['product-card'].ariaSoldOut,
     ),
     fromLabel: text({
       es: [

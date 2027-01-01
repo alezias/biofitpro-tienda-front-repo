@@ -1,7 +1,5 @@
 kind: "site"
 name: "Madrugal"
-titleSeparator: "—"
 defaultTitle: "{store} — Café para madrugar"
 defaultDescription: "Tienda de demostración de café: orígenes, mezclas y accesorios, con pedido por WhatsApp."
 shareImageAlt: "Logotipo de {store}, tienda de café de demostración"
-newTabHint: "(se abre en una pestaña nueva)"

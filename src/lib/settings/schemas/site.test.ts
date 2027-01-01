@@ -26,7 +26,8 @@ describe('siteSchema', () => {
       delete file[key];
       return siteSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual([]);
+    // These texts have a default in src/lib/content-defaults.ts, so a file may leave them out.
+    expect(accepted).toEqual(['titleSeparator', 'newTabHint']);
   });
 
   it.each(['name', 'newTabHint'])('refuses an empty %s', (key) => {

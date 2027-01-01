@@ -8,8 +8,7 @@
     "build": "astro build",
     "build:demo": "node scripts/build-demo.ts",
     "preview": "astro preview",
-    "test:shopify": "node scripts/test-shopify-fixture.mjs",
-    "import:catalog": "node scripts/import-biofitpro-catalog.ts",
+    "test:shopify": "node src/lib/shopify/test/build.mjs",
     "sku:next": "node scripts/sku-next.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test -c tooling/playwright.config.ts",
@@ -21,6 +20,7 @@
     "knip": "knip",
     "depcruise": "depcruise src --config tooling/dependency-cruiser/dependency-cruiser.cjs",
     "check:comments": "node scripts/check-comment-ids.ts",
+    "content-model": "node scripts/content-model.ts",
     "audit": "osv-scanner scan source -L package-lock.json --config tooling/security/osv-scanner.toml",
     "graph": "node scripts/graph.ts",
     "lighthouse": "node scripts/lighthouse.ts",
@@ -70,6 +70,7 @@
   "overrides": {
     "qs": "~6.16.2",
     "css-what": "^8.1.0",
+    "domutils": "^4.1.0",
     "minimatch": "^11.0.8"
   }
 }

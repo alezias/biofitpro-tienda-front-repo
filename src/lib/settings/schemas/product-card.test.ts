@@ -42,7 +42,13 @@ describe('productCardSchema', () => {
       delete file[key];
       return productCardSchema().safeParse(file).success;
     });
-    expect(accepted).toEqual(['brandFallback']);
+    // The texts with a default in src/lib/content-defaults.ts may be left out, as the brand fallback may.
+    expect(accepted).toEqual([
+      'ariaAdd',
+      'ariaChoose',
+      'ariaSoldOut',
+      'brandFallback',
+    ]);
   });
 
   it('fills a missing brand fallback with the store placeholder, and keeps an empty one', () => {

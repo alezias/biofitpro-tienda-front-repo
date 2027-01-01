@@ -3,6 +3,7 @@
  * placeholders are filled in by the page script (see src/lib/ui/search-results.ts).
  */
 import { z } from 'astro/zod';
+import { TEXT_DEFAULTS } from '../../content-defaults';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { sharedFields } from '../shared';
 
@@ -17,13 +18,17 @@ export const searchSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'First item of the breadcrumb: the home page, e.g. "Inicio".',
     }),
-    breadcrumbLabel: text({
-      es: [
-        'Accesible: ruta',
-        'Nombre de la ruta de navegación para lectores de pantalla. Ej.: "Ruta de navegación".',
-      ],
-      en: 'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
-    }),
+    breadcrumbLabel: text(
+      {
+        es: [
+          'Accesible: ruta',
+          'Nombre de la ruta de navegación para lectores de pantalla. Ej.: "Ruta de navegación".',
+        ],
+        en: 'Accessible name of the breadcrumb, e.g. "Ruta de navegación".',
+      },
+      [],
+      TEXT_DEFAULTS.pages.search.breadcrumbLabel,
+    ),
     pageLabel: text({
       es: [
         'Buscar (migas)',

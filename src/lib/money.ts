@@ -4,7 +4,7 @@
  * browser-safe: the catalog cards, the cart drawer and the WhatsApp message all use it.
  */
 
-import { MONEY_LOCALE } from './locale';
+import { CURRENCY_SIGN, MONEY_LOCALE } from './locale';
 
 /** An amount in its currency, such as "$1,234.50". A currency code the runtime does not know gives "5.00 CODE". */
 export function formatMoney(amount: number, currency: string): string {
@@ -20,11 +20,13 @@ export function formatMoney(amount: number, currency: string): string {
 
 /** A price as the card shows it: "$15.00", always two decimals and no thousands separator. */
 export function usd(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+  return `${CURRENCY_SIGN}${amount.toFixed(2)}`;
 }
 
-/** A dollar amount for copy: "$30" for whole dollars, "$30.50" otherwise. Works in whole cents, as shippingStatus does. */
+/** An amount for copy: "$30" for whole units, "$30.50" otherwise. Works in whole cents, as shippingStatus does. */
 export function thresholdText(amount: number): string {
   const cents = Math.round(amount * 100);
-  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
+  return cents % 100 === 0
+    ? `${CURRENCY_SIGN}${cents / 100}`
+    : `${CURRENCY_SIGN}${(cents / 100).toFixed(2)}`;
 }
