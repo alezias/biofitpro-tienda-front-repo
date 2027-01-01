@@ -64,6 +64,20 @@ export interface Drawer {
   open(): void;
   close(): void;
   isOpen(): boolean;
+  /**
+   * Shows or hides the drawer without moving focus, and without making the rest of the page inert or
+   * the backdrop catch taps, so the page stays usable behind it. The CMS preview uses it to show the
+   * panel that holds the field being edited.
+   */
+  reveal(show: boolean): void;
+}
+
+/** The drawer made for each panel, so the CMS preview can reach it (drawerOf). */
+const drawers = new WeakMap<HTMLElement, Drawer>();
+
+/** The drawer created for `panel`, or undefined when none was. */
+export function drawerOf(panel: HTMLElement): Drawer | undefined {
+  return drawers.get(panel);
 }
 
 /**
@@ -82,6 +96,8 @@ export function createDrawer(options: DrawerOptions): Drawer {
   let returnFocus: HTMLElement | null = null;
   // The parts of the page this drawer made inert, so closing gives back exactly those.
   const silenced: HTMLElement[] = [];
+  // Set while reveal() shows the drawer: the keys are left to the page, which is still usable.
+  let revealed = false;
 
   const isOpen = (): boolean => document.body.classList.contains(openClass);
 
@@ -113,8 +129,29 @@ export function createDrawer(options: DrawerOptions): Drawer {
     panel.removeAttribute('inert');
     silenceRest();
     trigger?.setAttribute('aria-expanded', 'true');
+    revealed = false;
+    if (backdrop) backdrop.style.pointerEvents = '';
     const [first] = focusableWithin(panel);
     (initialFocus ?? first ?? panel).focus();
+  }
+
+  function reveal(show: boolean): void {
+    if (show === isOpen()) return;
+    if (show) {
+      measureScrollbar();
+      document.body.classList.add(openClass);
+      panel.removeAttribute('inert');
+      trigger?.setAttribute('aria-expanded', 'true');
+      if (backdrop) backdrop.style.pointerEvents = 'none';
+      revealed = true;
+    } else {
+      document.body.classList.remove(openClass);
+      panel.setAttribute('inert', '');
+      restoreRest();
+      trigger?.setAttribute('aria-expanded', 'false');
+      if (backdrop) backdrop.style.pointerEvents = '';
+      revealed = false;
+    }
   }
 
   function close(): void {
@@ -150,7 +187,7 @@ export function createDrawer(options: DrawerOptions): Drawer {
   }
 
   function onKeydown(event: KeyboardEvent): void {
-    if (!isOpen()) return;
+    if (!isOpen() || revealed) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
@@ -183,5 +220,7 @@ export function createDrawer(options: DrawerOptions): Drawer {
     });
   }
 
-  return { open, close, isOpen };
+  const drawer: Drawer = { open, close, isOpen, reveal };
+  drawers.set(panel, drawer);
+  return drawer;
 }
