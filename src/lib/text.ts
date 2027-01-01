@@ -67,3 +67,17 @@ export function escapeHtml(text: string): string {
   ]);
   return text.replace(/[&<>"']/g, (ch) => escapes.get(ch) ?? ch);
 }
+
+/*
+ * The type checks for values read from JSON and storage. They live in this file, and not in one of
+ * their own, so that the build does not give them a script file that every page would have to request.
+ */
+
+export function isText(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+/** True for a plain object: not null and not a list. */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

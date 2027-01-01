@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it, vi } from 'vitest';
-import { parseCopy } from '../../lib/ui/search-panel';
+import { parseCopy } from '../../lib/ui/search-box';
 import SearchBox from './SearchBox.astro';
 
 const SEARCH = {

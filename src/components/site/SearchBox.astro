@@ -6,11 +6,11 @@
  * in a popover under it, over the content, without moving it. Empty, it offers the popular terms
  * and the categories; with text, the matching products. The inline bar is a GET form to the search
  * page with the field named `q`, so without scripts Enter still opens the results. All the behaviour is in
- * src/lib/ui/search-panel.ts. `idPrefix` starts every id, so two boxes on one page do not collide.
+ * src/lib/ui/search-box.ts and search-panel.ts. `idPrefix` starts every id, so two boxes on one page do not collide.
  */
 import { routes } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
-import { panelCopy, searchIds } from '../../lib/ui/search-panel';
+import { panelCopy, searchIds } from '../../lib/ui/search-box';
 import SearchBody from './SearchBody.astro';
 import SearchField from './SearchField.astro';
 

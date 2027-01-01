@@ -7,6 +7,7 @@
 import { cartLines } from './cart';
 import type { CartLine, Money, Product } from './commerce/types';
 import { routes } from './routes';
+import { isRecord } from './text';
 
 /** What the price list says about one variant. */
 export interface ListedVariant {
@@ -69,10 +70,6 @@ export function buildPriceList(products: readonly Product[]): PriceList {
     }
   }
   return { variants: Object.fromEntries(listed) };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 const isOptionalText = (value: unknown): boolean =>
