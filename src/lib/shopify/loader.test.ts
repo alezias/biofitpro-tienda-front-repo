@@ -43,7 +43,10 @@ describe('loadShopifyEntries', () => {
               minVariantPrice: { amount: '1', currencyCode: 'USD' },
             },
             compareAtPriceRange: null,
-            variants: { nodes: [] },
+            variants: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: [],
+            },
             collections: { nodes: [] },
           },
         ]),

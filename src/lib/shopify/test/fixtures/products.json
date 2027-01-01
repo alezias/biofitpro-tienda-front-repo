@@ -49,6 +49,16 @@
             "amount": "17",
             "currencyCode": "EUR"
           }
+        },
+        {
+          "id": "gid://shopify/ProductVariant/13",
+          "sku": "FIX-FIXTURE-MUG-3",
+          "title": "Small",
+          "availableForSale": true,
+          "price": {
+            "amount": "12",
+            "currencyCode": "EUR"
+          }
         }
       ]
     },

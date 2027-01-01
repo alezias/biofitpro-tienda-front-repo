@@ -76,6 +76,13 @@ interface PageInfo {
   hasNextPage: boolean;
   endCursor: string | null;
 }
+interface ShopifyVariant {
+  id: string;
+  sku: string | null;
+  title: string;
+  availableForSale: boolean;
+  price: ShopifyMoney;
+}
 export interface ShopifyProduct {
   id: string;
   handle: string;
@@ -86,15 +93,7 @@ export interface ShopifyProduct {
   images: { nodes: ShopifyImage[] };
   priceRange: { minVariantPrice: ShopifyMoney };
   compareAtPriceRange: { minVariantPrice: ShopifyMoney } | null;
-  variants: {
-    nodes: {
-      id: string;
-      sku: string | null;
-      title: string;
-      availableForSale: boolean;
-      price: ShopifyMoney;
-    }[];
-  };
+  variants: { pageInfo: PageInfo; nodes: ShopifyVariant[] };
   collections: { nodes: { handle: string }[] };
 }
 export interface ShopifyCollection {
@@ -104,6 +103,10 @@ export interface ShopifyCollection {
   description: string | null;
   image: ShopifyImage | null;
 }
+
+// The variants that come with each product. A product with more gets the rest from VARIANTS_QUERY.
+const VARIANT_FIELDS =
+  'id sku title availableForSale price { amount currencyCode }';
 
 const PRODUCTS_QUERY = /* GraphQL */ `
   query Products($first: Int!, $after: String) {
@@ -120,9 +123,21 @@ const PRODUCTS_QUERY = /* GraphQL */ `
         priceRange { minVariantPrice { amount currencyCode } }
         compareAtPriceRange { minVariantPrice { amount currencyCode } }
         variants(first: 50) {
-          nodes { id sku title availableForSale price { amount currencyCode } }
+          pageInfo { hasNextPage endCursor }
+          nodes { ${VARIANT_FIELDS} }
         }
         collections(first: 20) { nodes { handle } }
+      }
+    }
+  }
+`;
+
+const VARIANTS_QUERY = /* GraphQL */ `
+  query Variants($id: ID!, $first: Int!, $after: String) {
+    product(id: $id) {
+      variants(first: $first, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ${VARIANT_FIELDS} }
       }
     }
   }
@@ -154,10 +169,45 @@ async function fetchAll<N>(
   return out;
 }
 
-export function fetchShopifyProducts(
+/** The product with every variant: the ones past its first page are read one page after another. */
+async function withAllVariants(
+  product: ShopifyProduct,
+  options: ShopifyClientOptions,
+): Promise<ShopifyProduct> {
+  let { pageInfo } = product.variants;
+  const nodes = [...product.variants.nodes];
+  while (pageInfo.hasNextPage && pageInfo.endCursor) {
+    const data: { product: Pick<ShopifyProduct, 'variants'> | null } =
+      await shopifyGql(
+        VARIANTS_QUERY,
+        { id: product.id, first: PAGE_SIZE, after: pageInfo.endCursor },
+        options,
+      );
+    if (!data.product) {
+      throw new Error(
+        `Shopify Storefront API: "${product.handle}" was gone before all its variants were read. Build again.`,
+      );
+    }
+    nodes.push(...data.product.variants.nodes);
+    pageInfo = data.product.variants.pageInfo;
+  }
+  return { ...product, variants: { pageInfo, nodes } };
+}
+
+/** Every product with every variant. Products with more variants than one page are completed one after another. */
+export async function fetchShopifyProducts(
   options: ShopifyClientOptions = {},
 ): Promise<ShopifyProduct[]> {
-  return fetchAll<ShopifyProduct>(PRODUCTS_QUERY, 'products', options);
+  const products = await fetchAll<ShopifyProduct>(
+    PRODUCTS_QUERY,
+    'products',
+    options,
+  );
+  const complete: ShopifyProduct[] = [];
+  for (const product of products) {
+    complete.push(await withAllVariants(product, options));
+  }
+  return complete;
 }
 
 export function fetchShopifyCollections(
