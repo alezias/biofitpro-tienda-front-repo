@@ -384,6 +384,8 @@ export interface SearchBox {
   isOpen(): boolean;
   /** Puts focus in the field. */
   focus(): void;
+  /** Opens or closes the results without moving focus (a close keeps focus where it is). For the CMS preview. */
+  reveal(show: boolean): void;
   /** Starts loading the index, without opening anything. */
   preload(): void;
   /** Calls `listener` on every open and close; returns the function that stops it. */
@@ -546,7 +548,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
 
   const focus = (): void => input.focus();
 
-  const open = (): void => {
+  const expand = (): void => {
     if (opened) return;
     opened = true;
     setExpanded(true);
@@ -554,7 +556,17 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     notify(false);
     void ensureIndex();
     render();
+  };
+
+  const open = (): void => {
+    if (opened) return;
+    expand();
     focus();
+  };
+
+  const reveal = (show: boolean): void => {
+    if (show) expand();
+    else close(false);
   };
 
   const close = (restoreFocus = false): void => {
@@ -712,6 +724,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
     close,
     isOpen: () => opened,
     focus,
+    reveal,
     preload: () => {
       void ensureIndex();
     },

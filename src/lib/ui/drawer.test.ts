@@ -410,6 +410,28 @@ describe('createDrawer', () => {
     expect(document.activeElement).toBe(f.trigger);
   });
 
+  it('reveals the panel without moving focus, making the page inert, or letting the backdrop catch taps', () => {
+    const f = setup();
+    f.first.focus();
+    const drawer = createDrawer({
+      panel: f.panel,
+      backdrop: f.backdrop,
+      trigger: f.trigger,
+      openClass: f.openClass,
+    });
+    drawer.reveal(true);
+    expect(drawer.isOpen()).toBe(true);
+    expect(f.panel.hasAttribute('inert')).toBe(false);
+    expect(f.trigger.hasAttribute('inert')).toBe(false);
+    expect(f.backdrop.style.pointerEvents).toBe('none');
+    expect(press(f.last, 'Tab')).toBe(true);
+    expect(document.activeElement).toBe(f.first);
+    drawer.reveal(false);
+    expect(drawer.isOpen()).toBe(false);
+    expect(f.panel.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(f.first);
+  });
+
   it('wraps Tab from the last control to the first', () => {
     const f = setup();
     createDrawer({
