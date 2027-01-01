@@ -7,6 +7,7 @@
 
 import { isDefaultVariant } from '../catalog/variant';
 import type { CartLine, Money } from '../commerce/types';
+import { PHONE_CODE, PHONE_LOCAL_DIGITS, PHONE_TRUNK } from '../locale';
 import { formatMoney } from '../money';
 import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from '../placeholders';
 import type { WhatsAppSettings } from '../settings/schema';
@@ -21,12 +22,14 @@ export function whatsappPhone(phone: string): string {
   return phone.replace(/\D/g, '');
 }
 
-/** The number as the site shows it: Ecuador's 593 + 9 digits as 0 + 9 digits, any other number with a plus sign. */
+/** The number as the site shows it: the store's country code plus its local digits as the trunk prefix plus those digits, any other number with a plus sign. */
 export function formatPhoneDisplay(phone: string): string {
   const digits = whatsappPhone(phone);
   if (!digits) return '';
-  const ecuador = /^593(\d{9})$/.exec(digits);
-  return ecuador ? `0${ecuador[1]}` : `+${digits}`;
+  const local = new RegExp(`^${PHONE_CODE}(\\d{${PHONE_LOCAL_DIGITS}})$`).exec(
+    digits,
+  );
+  return local ? `${PHONE_TRUNK}${local[1]}` : `+${digits}`;
 }
 
 /** The one wa.me builder: every WhatsApp link on the site goes through here. */

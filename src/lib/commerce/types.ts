@@ -8,7 +8,7 @@ import type { IconName } from './icons';
 
 export interface Money {
   amount: number;
-  currency: string; // ISO 4217, e.g. "USD"
+  currency: string; // ISO 4217, the store's currency (src/lib/locale.ts)
 }
 
 export interface ProductImage {
