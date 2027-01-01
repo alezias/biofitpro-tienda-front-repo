@@ -205,6 +205,24 @@ describe('the generated tables of docs/content-model.md', () => {
   });
 });
 
+describe('tableOf', () => {
+  it('escapes a backslash and a pipe, so a text with both stays in its cell', () => {
+    const table = tableOf([
+      {
+        key: 'value',
+        hint: 'value',
+        type: 'text',
+        required: true,
+        fallback: '',
+        hidden: false,
+        help: String.raw`a \| b`,
+        label: 'V',
+      },
+    ]);
+    expect(table).toContain(String.raw`| a \\\| b | V |`);
+  });
+});
+
 describe('spliceTables', () => {
   it('writes each table between its marks, and writes it again unchanged', () => {
     const doc =
