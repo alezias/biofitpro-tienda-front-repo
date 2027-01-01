@@ -61,7 +61,7 @@ The field-by-field reference, with the Spanish CMS labels, is [docs/content-mode
 
 - Format: `BFP-<CATEGORY CODE>-<NUMBER>`, for example `BFP-PRO-001`. The prefix `BFP` and the minimum of 3 digits are in `src/data/settings/sku.json`.
 - The category code is 2 to 5 capital letters or digits. It is the category's `skuCode`, and the category's products must use it.
-- A variant's SKU may add a suffix (`BFP-PRO-001-CHOC`); a variant without one uses the product's SKU. The imported catalog gives a suffix to every flavor or option.
+- A variant's SKU may add a suffix (`BFP-PRO-001-CHOC`); a variant without one uses the product's SKU. Give every flavor or option a suffix.
 - Each SKU is unique in the catalog. The build checks the SKUs.
 - SKUs are optional: the site fills an empty one from the file name, and checks only the ones you write.
 - `npm run sku:next -- PRO` prints the next free SKU for the code `PRO`. Without a code, it lists every code and its next SKU.
