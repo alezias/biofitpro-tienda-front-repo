@@ -117,6 +117,34 @@ describe('chooseCheckout', () => {
     expect(hosted.url.mock.calls).toEqual([[[line()]]]);
   });
 
+  it('gives the button back when the shopper returns to the page as it was left', async () => {
+    const page = { href: '' };
+    vi.stubGlobal('location', page);
+    hosted.url.mockResolvedValue('https://shop.test/pay');
+    const comeBack = (persisted: boolean) => {
+      const event = new Event('pageshow');
+      Object.defineProperty(event, 'persisted', { value: persisted });
+      window.dispatchEvent(event);
+    };
+    const button = document.getElementById(
+      'cart-checkout',
+    ) as HTMLButtonElement;
+    const checkout = chooseCheckout('hosted', makeHost());
+    // The checkouts of the tests before this one listen to the same window: let them settle first.
+    comeBack(true);
+    // Nothing was sent yet: a button that is off for another reason stays off.
+    button.disabled = true;
+    comeBack(true);
+    expect(button.disabled).toBe(true);
+    checkout.send(cartLines.get());
+    await vi.waitFor(() => expect(page.href).toBe('https://shop.test/pay'));
+    comeBack(false);
+    expect(button.disabled).toBe(true);
+    comeBack(true);
+    expect(button.disabled).toBe(false);
+    expect(button.textContent).toBe('Enviar pedido');
+  });
+
   it.each([
     ['the provider refuses', () => hosted.url],
     ['its code cannot be fetched', () => hosted.load],
