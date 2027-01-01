@@ -20,6 +20,7 @@
     "knip": "knip",
     "depcruise": "depcruise src --config tooling/dependency-cruiser/dependency-cruiser.cjs",
     "check:comments": "node scripts/check-comment-ids.ts",
+    "content-model": "node scripts/content-model.ts",
     "audit": "osv-scanner scan source -L package-lock.json --config tooling/security/osv-scanner.toml",
     "graph": "node scripts/graph.ts",
     "lighthouse": "node scripts/lighthouse.ts",
