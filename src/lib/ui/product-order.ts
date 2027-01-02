@@ -14,8 +14,8 @@
  * in place (SHOW_PRODUCT_EVENT). A sold-out or unknown one changes nothing.
  * A compact buy bar on a phone is handed to buy-bar.ts, which moves it between its two layouts.
  * The site's CMS patches the page in place and then dispatches `cms:updated` on the document: the box reads
- * its product again and draws it, with the same flavor and quantity. In its preview the price carries a mark
- * that names the chosen flavor's price, and it follows the choice.
+ * its product and the WhatsApp settings again and draws them, with the same flavor and quantity. In its preview
+ * the price carries a mark that names the chosen flavor's price, and it follows the choice.
  */
 
 import { track } from '../analytics';
@@ -28,7 +28,10 @@ import {
   type OrderVariant,
   productCartLine,
 } from '../catalog/variant';
-import { parseWhatsAppSettings } from '../checkout/browser-config';
+import {
+  cartConfigSource,
+  parseWhatsAppSettings,
+} from '../checkout/browser-config';
 import { newWhatsAppOrder } from '../checkout/order';
 import type { CartLine } from '../commerce/types';
 import { formatMoney } from '../money';
@@ -50,14 +53,12 @@ function readJson<T>(raw: string | undefined): T | undefined {
 }
 
 /**
- * Wires one order box (the element with data-product-order). The WhatsApp settings are read from <body>
- * the way the cart reads them; a caller may pass them instead. Does nothing when the box's own data is missing.
+ * Wires one order box (the element with data-product-order). The WhatsApp settings are read where the cart
+ * reads them; a caller may pass them instead. Does nothing when the box's own data is missing.
  */
 export function initProductOrder(
   root: HTMLElement,
-  whatsapp: WhatsAppBrowserSettings = parseWhatsAppSettings(
-    document.body.dataset.whatsapp,
-  ),
+  given?: WhatsAppBrowserSettings,
   report: typeof track = track,
   readCart: () => readonly CartLine[] = () => cartLines.get(),
   search: string = window.location.search,
@@ -69,6 +70,9 @@ export function initProductOrder(
   const drawn = readProduct();
   if (!drawn) return;
   let product: OrderProduct = drawn;
+  const readWhatsApp = (): WhatsAppBrowserSettings =>
+    given ?? parseWhatsAppSettings(cartConfigSource(document).data.whatsapp);
+  let whatsapp = readWhatsApp();
   const wanted = new URLSearchParams(search).get(VARIANT_PARAM);
   const start =
     product.variants.find((v) => v.id === wanted && v.available) ??
@@ -272,7 +276,8 @@ export function initProductOrder(
     if (!choice) return;
     product = next;
     selected = choice;
-    // A saved order holds the old price and title.
+    whatsapp = readWhatsApp();
+    // A saved order holds the old number, price and title.
     orders.clear();
     render();
   });

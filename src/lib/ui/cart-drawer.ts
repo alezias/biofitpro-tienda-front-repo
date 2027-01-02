@@ -233,6 +233,12 @@ export function startCartDrawer(doc: Document = document): void {
   doc.addEventListener('cms:updated', () => {
     ({ whatsapp, copy, view } = readSettings());
     render();
+    // The patch put the built page's empty free-shipping bar back, so the redraw would grow it from zero.
+    if (import.meta.env.CMS_PREVIEW) {
+      const bar = byId(doc, 'cart-shipping-fill');
+      // Reading the animations also starts the one the redraw caused.
+      for (const animation of bar.getAnimations?.() ?? []) animation.finish();
+    }
   });
 
   if (import.meta.env.CMS_PREVIEW) {

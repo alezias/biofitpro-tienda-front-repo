@@ -421,6 +421,25 @@ describe('initProductOrder: a CMS update of the page', () => {
   ];
   const dearer = { ...vain, price: { amount: 41, currency: 'USD' } };
 
+  it("orders to the number the preview's element holds now", () => {
+    const root = mountOrderBox();
+    const data = document.createElement('div');
+    data.id = 'cart-preview-data';
+    data.dataset.whatsapp = JSON.stringify(WHATSAPP);
+    // The patch changes the element and not <body>, which keeps the built number.
+    document.body.dataset.whatsapp = data.dataset.whatsapp;
+    document.body.append(data);
+    initProductOrder(root);
+
+    data.dataset.whatsapp = JSON.stringify({
+      ...WHATSAPP,
+      phone: '593977777777',
+    });
+    document.dispatchEvent(new Event('cms:updated'));
+
+    expect(new URL(greenLink(root).href).pathname).toBe('/593977777777');
+  });
+
   it('stays on the chosen flavor and quantity with the new price everywhere', () => {
     const root = mountOrderBox();
     root.insertAdjacentHTML(
