@@ -12,7 +12,8 @@ import Footer from '../components/site/Footer.astro';
 import { analyticsConfigFor } from '../lib/analytics/config';
 import { analyticsSwitch } from '../lib/analytics/env';
 import { cmsMarksOn } from '../lib/cms-mark';
-import { checkoutProvider } from '../lib/commerce';
+import { checkoutProvider, commerce } from '../lib/commerce';
+import { cartSampleLines } from '../lib/ui/cart-samples';
 import {
   fillStore,
   getAnalytics,
@@ -92,6 +93,10 @@ const whatsappData = JSON.stringify(
   whatsappForBrowser(await getWhatsApp(), store),
 );
 const cartCopyData = JSON.stringify({ ...CART_TEXT_DEFAULTS, ...valuesOf(cart) });
+// The CMS preview draws sample carts from these while a cart text is edited.
+const cartSamples = cmsMarksOn()
+  ? JSON.stringify(cartSampleLines(await commerce.listProducts(), store.freeShippingThreshold ?? undefined))
+  : undefined;
 // Written only when the build has ANALYTICS=on and a service has an ID: without it the page carries no trace of the layer.
 const analyticsConfig = analyticsConfigFor(await getAnalytics(), analyticsSwitch());
 const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
@@ -159,7 +164,7 @@ const bodyFont = themeFontFile('body');
 
     <Footer />
     {/* The CMS preview patches the page in place and leaves the attributes of <body> as they were, so there the cart script reads them from this element, which the patch does update. */}
-    {cmsMarksOn() && <div id="cart-preview-data" hidden data-whatsapp={whatsappData} data-cart-copy={cartCopyData} />}
+    {cmsMarksOn() && <div id="cart-preview-data" hidden data-whatsapp={whatsappData} data-cart-copy={cartCopyData} data-samples={cartSamples} />}
     <CartDrawer />
     <NavDrawer />
     {import.meta.env.CMS_PREVIEW && <PreviewScripts />}

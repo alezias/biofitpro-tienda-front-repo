@@ -27,6 +27,8 @@ import { chooseCheckout, openInNewTab } from './cart-checkout';
 import {
   bindClear,
   byId,
+  CART_SAMPLE_EVENT,
+  type CartSample,
   focusSentTitle,
   lineChange,
   lineFromControl,
@@ -72,6 +74,8 @@ export function startCartDrawer(doc: Document = document): void {
   // What the check against today's catalog did. It stays until the drawer is opened again or the order is sent.
   let findings: CartFinding[] = [];
   const refreshCart = createCartRefresh();
+  // In the CMS preview, what is drawn instead of the cart while one of its texts is edited.
+  let sample: CartSample | undefined;
 
   const checkout = chooseCheckout(doc.body.dataset.checkout, {
     doc,
@@ -100,6 +104,11 @@ export function startCartDrawer(doc: Document = document): void {
   }
 
   function render(): void {
+    const sampled = import.meta.env.CMS_PREVIEW ? sample?.(view) : undefined;
+    if (sampled) {
+      renderCart(doc, sampled.lines, sampled.options);
+      return;
+    }
     const lines = cartLines.get();
     if (lines.length) sentRef = undefined;
     // Written on each draw, so a CMS edit of the note's text shows too.
@@ -225,6 +234,13 @@ export function startCartDrawer(doc: Document = document): void {
     ({ whatsapp, copy, view } = readSettings());
     render();
   });
+
+  if (import.meta.env.CMS_PREVIEW) {
+    doc.addEventListener(CART_SAMPLE_EVENT, (event) => {
+      sample = (event as CustomEvent<CartSample | null>).detail ?? undefined;
+      render();
+    });
+  }
 
   migrateLegacyOrder();
   forgetExpiredOrders();

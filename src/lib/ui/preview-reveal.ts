@@ -2,8 +2,10 @@
  * For the CMS preview only (preview-starts.ts). In Edit, the preview says on `document` which field
  * the person is editing (`cms:reveal`). This opens the panel that holds the field (the cart, the phone
  * menu or the search panel) and closes the other two. It moves no focus, since the person is typing in
- * the form, and it leaves the rest of the page usable, so they can pick another text.
+ * the form, and it leaves the rest of the page usable, so they can pick another text. For a text of
+ * the cart, the cart also draws a screen that holds it (cart-samples.ts).
  */
+import { startCartSamples } from './cart-samples';
 import { drawerOf } from './drawer';
 import { searchPanelOf } from './search-panel';
 
@@ -18,6 +20,8 @@ interface RevealPanel {
 interface RevealDetail {
   readonly document?: string;
   readonly element?: Element | null;
+  /** The field's path in its document, such as `sentTitle`; empty for a document itself. */
+  readonly path?: string;
   readonly waitUntil?: (promise: Promise<unknown>) => void;
 }
 
@@ -65,11 +69,18 @@ const wired = new WeakSet<Document>();
 export function startPreviewReveal(doc: Document = document): void {
   if (wired.has(doc)) return;
   wired.add(doc);
+  const showSample = startCartSamples(doc);
 
   doc.addEventListener('cms:reveal', (event) => {
     const detail = (event as CustomEvent<RevealDetail>).detail;
     const panels = panelsOf(doc);
-    const open = panelToOpen(detail, panels);
+    // Drawn first, so the wait below covers it too. A sample is in the cart, whatever else shows the text.
+    const sampled = showSample(
+      detail.document === 'settings/cart' ? detail.path : undefined,
+    );
+    const open = sampled
+      ? panels.find((panel) => panel.document === 'settings/cart')
+      : panelToOpen(detail, panels);
     for (const panel of panels) panel.reveal(panel === open);
     // The preview waits for this (1 s at most) before it scrolls to the field, so it ends when the panels have stopped sliding.
     detail.waitUntil?.(
