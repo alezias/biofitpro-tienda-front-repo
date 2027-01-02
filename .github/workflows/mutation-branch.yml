@@ -1,18 +1,15 @@
 # Mutation run of one pushed branch, on demand and without a PR. It does what the mutation-diff job of
 # ci.yml does: Stryker on the source files the branch changed against the base, judged by the floors (75 overall, 80
 # per file, unless tooling/mutation-waivers.json lowers one). Start it from the Actions tab or with
-#   gh workflow run mutation-branch.yml -f ref=<branch> [-f base=main]
-# The workflow file must be on main for the dispatch to find it. The branch to check is the `ref` input.
+#   gh workflow run mutation-branch.yml --ref <branch> [-f base=main]
+# The workflow file must be on main for the dispatch to find it. The branch to check is the one the run starts
+# on, so the run cannot write main's caches; the branch must carry this file.
 # It runs whatever the mutation level in tooling/project.config.ts (--even-if-off): someone asked for this run.
 name: mutation-branch
 
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: The pushed branch (or commit) to check
-        required: true
-        type: string
       base:
         description: The branch the changed files are taken against
         required: false
@@ -24,13 +21,12 @@ permissions:
 
 jobs:
   mutation:
-    name: mutation on the files of ${{ inputs.ref }}
+    name: mutation on the files of ${{ github.ref_name }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
