@@ -164,6 +164,32 @@ describe('getWhatsApp', () => {
     vi.unstubAllEnvs();
   });
 
+  it('sends the CMS preview to the test number of the settings, with no branch named', async () => {
+    mockFiles({ ...makeWhatsApp(), testPhone: '593977777777' });
+    vi.stubEnv('WORKERS_CI_BRANCH', '');
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    const whatsapp = await getWhatsApp();
+    expect(whatsapp.phone).toBe('593977777777');
+    expect(whatsapp).not.toHaveProperty('testPhone');
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['the live site, even with the CMS preview on', 'main', 'true'],
+    ['a local build', '', ''],
+  ])('never reads the test number on %s', async (_, branch, cmsPreview) => {
+    mockFiles({ ...makeWhatsApp(), testPhone: '593977777777' }, 'BioFitPro', {
+      ...makeStore(),
+      phone: '593200000001',
+    });
+    vi.stubEnv('WORKERS_CI_BRANCH', branch);
+    vi.stubEnv('CMS_PREVIEW', cmsPreview);
+    const whatsapp = await getWhatsApp();
+    expect(whatsapp.phone).toBe('593999999999');
+    expect(whatsapp).not.toHaveProperty('testPhone');
+    vi.unstubAllEnvs();
+  });
+
   it('stops the live site when the store phone is the test number, even when the WhatsApp settings name another', async () => {
     mockFiles(makeWhatsApp(), 'BioFitPro', {
       ...makeStore(),

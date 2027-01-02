@@ -42,6 +42,15 @@ function makeSite(
 }
 
 describe('checkDemoSite', () => {
+  it("takes the test number of the demo's settings as the one its links open", () => {
+    const own = PAGE.replaceAll('593986424406', '593977777777');
+    const site = makeSite({ 'index.html': own });
+    expect(checkDemoSite({ ...site, testPhone: '593977777777' })).toEqual([]);
+    expect(checkDemoSite(site)).toEqual([
+      'index.html orders from a number that is not the test number.',
+    ]);
+  });
+
   it('passes a closed demo with its own content', () => {
     expect(checkDemoSite(makeSite())).toEqual([]);
   });
@@ -166,6 +175,10 @@ describe('readDemoSite', () => {
       `phone: "${STORE_PHONE}"\nbusinessLine: "bebidas de muestra"\norderPrefix: "ZZ"\n`,
     );
     write('src/content/settings/whatsapp.yaml', 'phone: ""\n');
+    write(
+      'demo/src/content/settings/whatsapp.yaml',
+      'phone: ""\ntestPhone: "593977777777"\n',
+    );
     try {
       const site = readDemoSite(root, join(root, 'out'));
       expect([...site.built.keys()]).toEqual(['_astro/a.css']);
@@ -173,6 +186,7 @@ describe('readDemoSite', () => {
       expect(site.storePhones).toEqual([STORE_PHONE]);
       expect(site.storeLine).toBe('bebidas de muestra');
       expect(site.storeOrderPrefix).toBe('ZZ');
+      expect(site.testPhone).toBe('593977777777');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

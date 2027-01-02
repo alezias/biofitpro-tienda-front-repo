@@ -906,7 +906,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 **More on these fields:**
 
 - `locality`: it is the `addressLocality` of the structured data.
-- `phone`: `593963744467` is the demo number. The contact card shows it as `0963744467`, with a `tel:` link.
+- `phone`: `593963744467` is the store's real number. The contact card shows it as `0963744467`, with a `tel:` link.
 - `hours`: shown in the contact block of the footer and on the contact page.
 - `tiktok.url`: empty or missing, the TikTok card on the contact page, its footer link, its card on the home page and its structured data are left out.
 - `instagram.url`: empty or missing, the Instagram card on the contact page, its footer link, its posts and buttons on the home page and its structured data are left out.
@@ -926,6 +926,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 | Key | Type | Req. | Default | Hidden | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- | --- | --- | --- |
 | `phone` | text | – |  |  | Leave empty to use the store's phone. If set: digits only, country code first (593…, not 09…), 8 to 15 digits. Every WhatsApp link is built from it. | Número de WhatsApp (opcional) |
+| `testPhone` | text | – |  |  | Orders sent from the CMS and from the test site go to this number and not to the store's. To try with the store's own number, write it here too. Empty: they go to a fixed test number. Digits only, country code first (593…), 8 to 15 digits. | Número de prueba |
 | `header` | text | ✓ |  |  | First line of the order message. Placeholder: {store}, the store name. | Saludo |
 | `orderRefTemplate` | text | – | `Pedido: {ref}` | yes | Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line. | Línea del pedido |
 | `orderStatusTemplate` | text | ✓ |  |  | First line of the message that asks about a past order, which says it is not a new one. Placeholders: {store}, the store name, {ref}, the order reference, {date} (dd/MM) and {time} (HH:mm), when the order was sent. | Mensaje de consulta de pedido |
@@ -946,7 +947,8 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 
 **More on these fields:**
 
-- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` (`TEST_WHATSAPP_PHONE`); a build of `main` fails if the number resolves to it, or if this store `phone` is it (the contact page shows the store's phone even when the WhatsApp settings name another number).
+- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) and the CMS preview (`CMS_PREVIEW`) send to `testPhone` while the pages keep showing the store's number; the live site never reads `testPhone`.
+- `testPhone`: empty, a preview sends to `593986424406` (`TEST_WHATSAPP_PHONE`), never to the store's number. It may be the store's number, to try with it. A build of `main` fails if the number resolves to it, or if this store `phone` is it (the contact page shows the store's phone even when the WhatsApp settings name another number).
 - `contactTemplateNoName`: the same message without the "Soy {name}." sentence.
 
 ### `site.yaml` (`kind: "site"`)

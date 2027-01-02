@@ -41,23 +41,45 @@ describe('whatsAppPhoneForBuild', () => {
   const LOCAL = { preview: false, production: false };
 
   it('sends the orders of a preview to the test number', () => {
-    expect(whatsAppPhoneForBuild(STORE.phone, PREVIEW)).toBe('593986424406');
+    expect(whatsAppPhoneForBuild(STORE.phone, '593977777777', PREVIEW)).toBe(
+      '593977777777',
+    );
+  });
+
+  it.each([
+    ['empty', ''],
+    ['missing', undefined],
+  ])(
+    "sends to the constant, never the store's number, when the test number is %s",
+    (_name, testPhone) => {
+      expect(whatsAppPhoneForBuild(STORE.phone, testPhone, PREVIEW)).toBe(
+        '593986424406',
+      );
+    },
+  );
+
+  it("sends a preview to the store's number when the owner wrote it as the test number", () => {
+    expect(whatsAppPhoneForBuild(STORE.phone, STORE.phone, PREVIEW)).toBe(
+      STORE.phone,
+    );
   });
 
   it.each([
     ['production', PRODUCTION],
     ['local', LOCAL],
   ])('keeps the store number in a %s build', (_name, build) => {
-    expect(whatsAppPhoneForBuild(STORE.phone, build)).toBe(STORE.phone);
+    expect(whatsAppPhoneForBuild(STORE.phone, '593977777777', build)).toBe(
+      STORE.phone,
+    );
   });
 
   it('keeps a missing number missing on a preview', () => {
-    expect(whatsAppPhoneForBuild('', PREVIEW)).toBe('');
+    expect(whatsAppPhoneForBuild('', '593977777777', PREVIEW)).toBe('');
   });
 
   it('stops a production build that has the test number', () => {
     expect(() =>
-      whatsAppPhoneForBuild(TEST_WHATSAPP_PHONE, PRODUCTION),
+      whatsAppPhoneForBuild(TEST_WHATSAPP_PHONE, '', PRODUCTION),
     ).toThrow('test WhatsApp number');
   });
 });

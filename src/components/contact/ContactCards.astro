@@ -14,7 +14,7 @@ import { formatPhoneDisplay, whatsappPhone, whatsappTextUrl } from '../../lib/ch
 import { cmsMark } from '../../lib/cms-mark';
 import type { SectionProps } from '../../lib/pages/sections';
 import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
-import { whatsAppPhoneField } from '../../lib/settings/whatsapp-phone';
+import { resolveWhatsAppPhone, whatsAppPhoneField } from '../../lib/settings/whatsapp-phone';
 import { isExternalLink } from '../../lib/site/address';
 import { socialAccount } from '../../lib/site/links';
 import { keepTimeRangeTogether } from '../../lib/text';
@@ -62,7 +62,9 @@ const store = await getStore();
 const { newTabHint } = await getSettings('site');
 const whatsapp = await getWhatsApp();
 const values = await getStoreValues();
-// The WhatsApp card and its link use the resolved order number; the phone card shows the business phone.
+// The WhatsApp card shows the store's order number, and its link goes to the number of this build, which on a
+// preview is the test one. The phone card shows the business phone.
+const whatsappSettings = await getSettings('whatsapp');
 const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
 const tiktok = socialAccount(store.tiktok);
@@ -86,8 +88,8 @@ const primaryCard: ContactCard = {
   layout: 'primary',
   icon: 'whatsapp',
   label: copy.whatsapp.label,
-  value: formatPhoneDisplay(phone),
-  mark: whatsAppPhoneField(await getSettings('whatsapp')),
+  value: formatPhoneDisplay(resolveWhatsAppPhone(whatsappSettings, store)),
+  mark: whatsAppPhoneField(whatsappSettings),
   helper: copy.whatsapp.helper,
   // Without digits the card has no link, so it reads as unavailable.
   href: hasPhone ? whatsappTextUrl(phone, fillStore(copy.whatsapp.prefill, values)) : undefined,
