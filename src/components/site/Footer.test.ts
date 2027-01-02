@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { formatPhoneDisplay } from '../../lib/checkout/whatsapp';
 import Footer from './Footer.astro';
 
 const state = vi.hoisted(() => ({
@@ -41,6 +42,7 @@ vi.mock('../../lib/pages', () => ({
 
 vi.mock('../../lib/settings', () => ({
   getStore: async () => ({
+    phone: '593988888888',
     city: 'Quito, Ecuador',
     address: state.address,
     hours: state.hours,
@@ -99,6 +101,14 @@ const render = async (): Promise<string> =>
   (await AstroContainer.create()).renderToString(Footer);
 
 describe('the footer contact column', () => {
+  it("names the store's number in a link that goes to the number of the build", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Footer);
+    expect(html).toContain(formatPhoneDisplay('593988888888'));
+    expect(html).not.toContain(formatPhoneDisplay('593999999999'));
+    expect(html).toContain('href="https://wa.me/593999999999?text=Hola"');
+  });
+
   it('shows the opening hours of the store settings, with the time range kept together', async () => {
     expect(await render()).toContain(
       '<li>Martes a sábado, 10:00\u00a0a\u00a018:30</li>',

@@ -86,7 +86,7 @@ Notes:
 
 **Checkout.** `CHECKOUT_PROVIDER=whatsapp` (the default with `content`) opens a WhatsApp message with the order, sent to the number in `phone`. `CHECKOUT_PROVIDER=shopify` uses Shopify's checkout, and is an error without `COMMERCE_PROVIDER=shopify`. `CHECKOUT_PROVIDER=none` shows that checkout is not available.
 
-**WhatsApp number.** Orders go to the store's phone, `phone` in `src/content/settings/store.yaml`, unless `phone` in `src/content/settings/whatsapp.yaml` names another number. Both can be changed in the CMS. Use digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from this value, except on staging and branch previews, where they open the test number `593986424406`; a build of `main` with the test number fails.
+**WhatsApp number.** Orders go to the store's phone, `phone` in `src/content/settings/store.yaml`, unless `phone` in `src/content/settings/whatsapp.yaml` names another number. Both can be changed in the CMS. Use digits only, country code first, 8 to 15 digits. Every WhatsApp link is built from this value, except on staging, branch previews and the CMS preview, where they open the test number (`testPhone` in `whatsapp.yaml`, or `593986424406` when empty); a build of `main` with the test number fails.
 
 ## Home page sections
 

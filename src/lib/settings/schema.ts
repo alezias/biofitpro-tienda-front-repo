@@ -54,7 +54,10 @@ export type Settings<K extends SettingsKind> = Extract<
 >;
 
 /** The WhatsApp settings as read by getWhatsApp(): the number is always there, as an empty text when none is set. */
-export type ResolvedWhatsApp = Omit<Settings<'whatsapp'>, 'phone'> & {
+export type ResolvedWhatsApp = Omit<
+  Settings<'whatsapp'>,
+  'phone' | 'testPhone'
+> & {
   phone: string;
 };
 
