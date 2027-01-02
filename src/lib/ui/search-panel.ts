@@ -67,8 +67,18 @@ export interface SearchPanel {
   /** Closes the panel. `restoreFocus` sends focus back to the icon button. */
   close(restoreFocus: boolean): void;
   isOpen(): boolean;
+  /** Opens or closes the panel without moving focus, for the CMS preview. */
+  reveal(show: boolean): void;
   /** Removes every listener the panel added. */
   destroy(): void;
+}
+
+/** The panel started on each root, so the CMS preview can reach it (searchPanelOf). */
+const panels = new WeakMap<HTMLElement, SearchPanel>();
+
+/** The panel started on `root`, or undefined when none was. */
+export function searchPanelOf(root: HTMLElement): SearchPanel | undefined {
+  return panels.get(root);
 }
 
 /** Wires the panel markup and the header button: a dropdown box with the button as its disclosure. */
@@ -89,6 +99,7 @@ export function initSearchPanel(options: SearchPanelOptions): SearchPanel {
     open: box.open,
     close: box.close,
     isOpen: box.isOpen,
+    reveal: box.reveal,
     destroy: () => {
       detach();
       box.destroy();
@@ -128,13 +139,16 @@ export function initSearchBoxes(scope: ParentNode = document): SearchPanel[] {
       box = initSearchPanel({ button, panel: root, copy, idPrefix });
     }
     root.setAttribute(READY_ATTRIBUTE, '');
-    started.push({
+    const panel: SearchPanel = {
       ...box,
       destroy: () => {
         box.destroy();
         root.removeAttribute(READY_ATTRIBUTE);
+        panels.delete(root);
       },
-    });
+    };
+    panels.set(root, panel);
+    started.push(panel);
   }
   return started;
 }

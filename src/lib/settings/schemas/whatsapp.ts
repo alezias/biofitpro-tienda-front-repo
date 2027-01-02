@@ -39,6 +39,13 @@ export const whatsappSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: "Leave empty to use the store's phone. If set: digits only, country code first (593…, not 09…), 8 to 15 digits. Every WhatsApp link is built from it.",
     }),
+    testPhone: t(emptyOr(phoneSchema(language)).optional(), {
+      es: [
+        'Número de prueba',
+        'Los pedidos enviados desde el CMS y desde el sitio de pruebas van a este número y no al de la tienda. Para probar con el número de la tienda, escríbelo aquí también. Vacío: van a un número de prueba fijo. Solo dígitos, con el código de país primero (593…), de 8 a 15 dígitos.',
+      ],
+      en: "Orders sent from the CMS and from the test site go to this number and not to the store's. To try with the store's own number, write it here too. Empty: they go to a fixed test number. Digits only, country code first (593…), 8 to 15 digits.",
+    }),
     header: text(
       {
         es: [

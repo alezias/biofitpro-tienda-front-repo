@@ -906,7 +906,7 @@ The delivery promises ("Mismo día en Quito") are written as copy, not as the ad
 **More on these fields:**
 
 - `locality`: it is the `addressLocality` of the structured data.
-- `phone`: `593963744467` is the demo number. The contact card shows it as `0963744467`, with a `tel:` link.
+- `phone`: `593963744467` is the store's real number. The contact card shows it as `0963744467`, with a `tel:` link.
 - `hours`: shown in the contact block of the footer and on the contact page.
 - `tiktok.url`: empty or missing, the TikTok card on the contact page, its footer link, its card on the home page and its structured data are left out.
 - `instagram.url`: empty or missing, the Instagram card on the contact page, its footer link, its posts and buttons on the home page and its structured data are left out.
@@ -926,6 +926,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 | Key | Type | Req. | Default | Hidden | Explanation | Etiqueta (ES) |
 | --- | --- | --- | --- | --- | --- | --- |
 | `phone` | text | – |  |  | Leave empty to use the store's phone. If set: digits only, country code first (593…, not 09…), 8 to 15 digits. Every WhatsApp link is built from it. | Número de WhatsApp (opcional) |
+| `testPhone` | text | – |  |  | Orders sent from the CMS and from the test site go to this number and not to the store's. To try with the store's own number, write it here too. Empty: they go to a fixed test number. Digits only, country code first (593…), 8 to 15 digits. | Número de prueba |
 | `header` | text | ✓ |  |  | First line of the order message. Placeholder: {store}, the store name. | Saludo |
 | `orderRefTemplate` | text | – | `Pedido: {ref}` | yes | Line after the header of a cart order, with its reference. Placeholder: {ref}. May be empty: the message then has no reference line. | Línea del pedido |
 | `orderStatusTemplate` | text | ✓ |  |  | First line of the message that asks about a past order, which says it is not a new one. Placeholders: {store}, the store name, {ref}, the order reference, {date} (dd/MM) and {time} (HH:mm), when the order was sent. | Mensaje de consulta de pedido |
@@ -946,7 +947,8 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 
 **More on these fields:**
 
-- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593986424406` (`TEST_WHATSAPP_PHONE`); a build of `main` fails if the number resolves to it.
+- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) and the CMS preview (`CMS_PREVIEW`) send to `testPhone` while the pages keep showing the store's number; the live site never reads `testPhone`.
+- `testPhone`: empty, a preview sends to `593986424406` (`TEST_WHATSAPP_PHONE`), never to the store's number. It may be the store's number, to try with it. A build of `main` fails if the number resolves to it, or if this store `phone` is it (the contact page shows the store's phone even when the WhatsApp settings name another number).
 - `contactTemplateNoName`: the same message without the "Soy {name}." sentence.
 
 ### `site.yaml` (`kind: "site"`)
@@ -1065,41 +1067,41 @@ The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`)
 | `clearLabel` | text | ✓ |  |  | Label of the button that empties the cart. | Vaciar |
 | `ariaClear` | text | – | `Vaciar carrito` | yes | Screen-reader name of the empty-cart button. | Accesible: vaciar |
 | `ariaClose` | text | – | `Cerrar carrito` | yes | Screen-reader name of the close button. | Accesible: cerrar el carrito |
+| `priceChanged` | text | – | `Cambió el precio: {title} ahora cuesta {price}` |  | Note in the cart when the price of a saved product changed. Placeholders: {title}, the product and its flavor, and {price}, the new price of one unit. | Aviso de precio nuevo |
+| `itemRemoved` | text | – | `Se quitó {title}: ya no está disponible` |  | Note in the cart when a saved product sold out or is no longer sold and was taken out. Placeholder: {title}, the product and its flavor. | Aviso de producto agotado |
+| `unitPriceLabel` | text | ✓ |  |  | Price of one unit, shown after the name of a line with two or more units, and only when it fits on the name's last line. Placeholder: {price}, for example $24.99. | Precio por unidad |
 | `ariaRemove` | text | – | `Quitar {title} del carrito` | yes | Screen-reader name of the remove button of a line. Placeholder: {title}. | Accesible: quitar |
 | `ariaDecrease` | text | – | `Reducir cantidad de {title}` | yes | Screen-reader name of the minus button of a line. Placeholder: {title}. | Accesible: restar |
 | `ariaIncrease` | text | – | `Aumentar cantidad de {title}` | yes | Screen-reader name of the plus button of a line. Placeholder: {title}. | Accesible: sumar |
 | `undoRemoved` | text | – | `Se quitó {title}` |  | Line shown after a product is removed from the cart, beside the undo button. Placeholder: {title}. | Producto quitado |
-| `undoCleared` | text | – | `Se vació el carrito` |  | Line shown after the cart is emptied, beside the undo button. | Carrito vaciado |
 | `undoLabel` | text | – | `Deshacer` |  | Label of the button that puts back what was just removed from the cart. | Deshacer |
-| `priceChanged` | text | – | `Cambió el precio: {title} ahora cuesta {price}` |  | Note in the cart when the price of a saved product changed. Placeholders: {title}, the product and its flavor, and {price}, the new price of one unit. | Aviso de precio nuevo |
-| `itemRemoved` | text | – | `Se quitó {title}: ya no está disponible` |  | Note in the cart when a saved product sold out or is no longer sold and was taken out. Placeholder: {title}, the product and its flavor. | Aviso de producto agotado |
-| `emptyLine1` | text | ✓ |  |  | Heading of an empty cart, under the icon. | Carrito vacío (título) |
-| `emptyLine2` | text | ✓ |  |  | Line under the heading of an empty cart. Placeholder: {threshold}. Not shown when the store has no free shipping ("Free shipping threshold" empty). The {threshold} amount is edited in "Free shipping threshold", in the store settings. | Carrito vacío (envío gratis) |
-| `emptyButtonLabel` | text | ✓ |  |  | Label of the button of an empty cart that goes to the shop. The first four categories show under it. | Carrito vacío (botón) |
-| `freeShippingDone` | text | ✓ |  |  | Free-shipping bar once the subtotal reaches the threshold. | Envío gratis (barra) |
 | `freeShippingRemaining` | text | ✓ |  |  | Free-shipping bar below the threshold, short enough to share one line with the bar on a phone. Placeholder: {remaining}, the money still missing. | Faltan para envío gratis |
-| `unitPriceLabel` | text | ✓ |  |  | Price of one unit, shown after the name of a line with two or more units, and only when it fits on the name's last line. Placeholder: {price}, for example $24.99. | Precio por unidad |
 | `showSubtotal` | yes/no | ✓ |  |  | Show the Subtotal row above Shipping and Total. Off by default: shipping is not added, so the Total is the same amount. | Mostrar subtotal |
-| `showPaymentNote` | yes/no | ✓ |  |  | Show the payment note right under the Total (not on the sent screen). | Mostrar nota de pago |
 | `subtotalLabel` | text | ✓ |  |  | Label of the subtotal. | Subtotal |
 | `shippingLabel` | text | ✓ |  |  | Label of the shipping row. | Envío |
-| `shippingFreeValue` | text | ✓ |  |  | Shipping value from the threshold on. | Envío: gratis |
 | `shippingPendingValue` | text | ✓ |  |  | Shipping value below the threshold, and always when the store has no free shipping. | Envío: pendiente |
 | `totalLabel` | text | ✓ |  |  | Label of the total. | Total |
-| `checkoutLabel` | text | ✓ |  |  | Label of the checkout button (WhatsApp). | Botón finalizar compra |
-| `continueLabel` | text | ✓ |  |  | Label of the button that closes the cart and keeps shopping. | Seguir comprando |
+| `showPaymentNote` | yes/no | ✓ |  |  | Show the payment note right under the Total (not on the sent screen). | Mostrar nota de pago |
 | `paymentNote` | text | ✓ |  |  | Payment note under the Total, in small print. Shown when showPaymentNote is on. Placeholder: {surcharge}, the card surcharge in percent. The {surcharge} number is edited in "Card surcharge pct", in the store settings. | Nota de pago |
+| `checkoutLabel` | text | ✓ |  |  | Label of the checkout button (WhatsApp). | Botón finalizar compra |
 | `checkoutPreparing` | text | – | `Preparando pedido…` | yes | Button text while a hosted checkout loads. | Preparando pago |
 | `checkoutFailedPrefix` | text | – | `No se pudo completar el pedido: ` | yes | Text before the error when the checkout fails. | Prefijo de error |
 | `checkoutUnavailable` | text | – | `El pedido no está disponible en este momento.` | yes | Message when no checkout is connected. | Sin checkout |
+| `continueLabel` | text | ✓ |  |  | Label of the button that closes the cart and keeps shopping. | Seguir comprando |
+| `ordersHeading` | text | ✓ |  |  | Text of the row that opens the table of earlier orders under the cart buttons; the table is closed when the cart opens (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed). Placeholder: {count}, how many orders there are. | Pedidos anteriores |
+| `orderStatusLabel` | text | ✓ |  |  | Label of the link on each row of the earlier orders that opens WhatsApp with a message asking about that order. | Consultar pedido |
+| `ariaOrderStatus` | text | – | `Consultar pedido {ref} por WhatsApp` | yes | Accessible name of each order-row link. Placeholder: {ref}, the order reference. | Consultar pedido por WhatsApp |
+| `freeShippingDone` | text | ✓ |  |  | Free-shipping bar once the subtotal reaches the threshold. | Envío gratis (barra) |
+| `shippingFreeValue` | text | ✓ |  |  | Shipping value from the threshold on. | Envío: gratis |
+| `emptyLine1` | text | ✓ |  |  | Heading of an empty cart, under the icon. | Carrito vacío (título) |
+| `emptyLine2` | text | ✓ |  |  | Line under the heading of an empty cart. Placeholder: {threshold}. Not shown when the store has no free shipping ("Free shipping threshold" empty). The {threshold} amount is edited in "Free shipping threshold", in the store settings. | Carrito vacío (envío gratis) |
+| `emptyButtonLabel` | text | ✓ |  |  | Label of the button of an empty cart that goes to the shop. The first four categories show under it. | Carrito vacío (botón) |
+| `undoCleared` | text | – | `Se vació el carrito` |  | Line shown after the cart is emptied, beside the undo button. | Carrito vaciado |
 | `sentTitle` | text | ✓ |  |  | Title shown in the cart once the order has been sent to WhatsApp. | Pedido enviado: título |
 | `sentSummaryMore` | text | ✓ |  |  | Line under the first three lines of the sent order summary when the order has more lines. Placeholder: {count}, how many lines are not listed. | Pedido enviado: y N más |
 | `sentBody` | text | ✓ |  |  | Text under the order summary once the order has been sent to WhatsApp. | Pedido enviado: texto |
 | `sentReopenLabel` | text | ✓ |  |  | Label of the button that opens WhatsApp again with the same order message. | Abrir WhatsApp de nuevo |
 | `sentRestoreLabel` | text | ✓ |  |  | Label of the small link that puts the sent order back in the cart. | Recuperar mi carrito |
-| `ordersHeading` | text | ✓ |  |  | Text of the row that opens the table of earlier orders under the cart buttons; the table is closed when the cart opens (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed). Placeholder: {count}, how many orders there are. | Pedidos anteriores |
-| `orderStatusLabel` | text | ✓ |  |  | Label of the link on each row of the earlier orders that opens WhatsApp with a message asking about that order. | Consultar pedido |
-| `ariaOrderStatus` | text | – | `Consultar pedido {ref} por WhatsApp` | yes | Accessible name of each order-row link. Placeholder: {ref}, the order reference. | Consultar pedido por WhatsApp |
 
 <!-- /content-model:settings-cart -->
 

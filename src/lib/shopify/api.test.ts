@@ -43,6 +43,7 @@ const shopifyProduct = (
   priceRange: { minVariantPrice: money('10.0') },
   compareAtPriceRange: { minVariantPrice: money('12.0') },
   variants: {
+    pageInfo: { hasNextPage: false, endCursor: null },
     nodes: [
       {
         id: 'v1',
@@ -119,12 +120,70 @@ describe('fetching', () => {
 
   it('follows the cursor until the last page', async () => {
     const f = fetchOf(
-      ok({ products: page([{ n: 1 }], 'c1') }),
-      ok({ products: page([{ n: 2 }], null) }),
+      ok({ products: page([shopifyProduct({ handle: 'a' })], 'c1') }),
+      ok({ products: page([shopifyProduct({ handle: 'b' })], null) }),
     );
     const out = await fetchShopifyProducts(client(f));
-    expect(out).toEqual([{ n: 1 }, { n: 2 }]);
+    expect(out.map((p) => p.handle)).toEqual(['a', 'b']);
     expect(bodyOf(f, 1).variables.after).toBe('c1');
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
+  const variant = (
+    id: string,
+  ): ShopifyProduct['variants']['nodes'][number] => ({
+    id,
+    sku: id,
+    title: id,
+    availableForSale: true,
+    price: money('10.0'),
+  });
+  const variantsOf = (
+    nodes: ShopifyProduct['variants']['nodes'],
+    next: string | null,
+  ): ShopifyProduct['variants'] => ({
+    pageInfo: { hasNextPage: next !== null, endCursor: next },
+    nodes,
+  });
+
+  it('reads every page of the variants of a product, in order', async () => {
+    const f = fetchOf(
+      ok({
+        products: page(
+          [
+            shopifyProduct({ variants: variantsOf([variant('v1')], 'p1') }),
+            shopifyProduct({ id: 'gid://2', handle: 'cup' }),
+          ],
+          null,
+        ),
+      }),
+      ok({ product: { variants: page([variant('v2')], 'p2') } }),
+      ok({ product: { variants: page([variant('v3')], null) } }),
+    );
+    const [mug, cup] = await fetchShopifyProducts(client(f));
+    expect(mug?.variants.nodes.map((v) => v.id)).toEqual(['v1', 'v2', 'v3']);
+    expect(cup?.variants.nodes).toHaveLength(2);
+    expect(f).toHaveBeenCalledTimes(3);
+    expect(bodyOf(f, 1).variables).toMatchObject({
+      id: 'gid://1',
+      after: 'p1',
+    });
+    expect(bodyOf(f, 2).variables.after).toBe('p2');
+  });
+
+  it('stops when the product is gone before all its variants are read', async () => {
+    const f = fetchOf(
+      ok({
+        products: page(
+          [shopifyProduct({ variants: variantsOf([variant('v1')], 'p1') })],
+          null,
+        ),
+      }),
+      ok({ product: null }),
+    );
+    await expect(fetchShopifyProducts(client(f))).rejects.toThrow(
+      '"mug" was gone',
+    );
   });
 
   it('fetches collections the same way', async () => {
@@ -149,6 +208,7 @@ describe('mapping', () => {
     const p = shopifyProduct({
       compareAtPriceRange: { minVariantPrice: money('10.0') },
       variants: {
+        pageInfo: { hasNextPage: false, endCursor: null },
         nodes: [
           {
             id: 'v1',

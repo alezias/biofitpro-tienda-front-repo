@@ -1,6 +1,6 @@
 // The checks on the built demo, run after every demo build. The demo is public, so a build that would be indexed,
 // would measure visitors, would send orders to the store or would still show the store fails instead.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { TEST_WHATSAPP_PHONE } from '../../src/lib/settings/whatsapp-phone.ts';
 import { SAVED_DATA_KEYS } from '../../src/lib/store-names.ts';
@@ -15,6 +15,8 @@ export interface DemoSite {
   storePublic: Files;
   /** The store's own numbers, from its settings. */
   storePhones: readonly string[];
+  /** The test number the demo's settings name, when they name one. */
+  testPhone?: string;
   /** What the store says it sells, when its settings say it. */
   storeLine?: string;
   /** The letters the store's order references start with, when its settings set them. */
@@ -53,6 +55,7 @@ export function checkDemoSite({
   storePhones,
   storeLine,
   storeOrderPrefix,
+  testPhone = TEST_WHATSAPP_PHONE,
 }: DemoSite): string[] {
   const problems: string[] = [];
   const pages = [...built.keys()].filter((path) => path.endsWith('.html'));
@@ -99,7 +102,7 @@ export function checkDemoSite({
     if (storeOrderPrefix && prefixes.includes(storeOrderPrefix)) {
       problems.push(`${path} names orders with the store's letters.`);
     }
-    if (numbers.some((number) => number !== TEST_WHATSAPP_PHONE)) {
+    if (numbers.some((number) => number !== testPhone)) {
       problems.push(
         `${path} orders from a number that is not the test number.`,
       );
@@ -153,6 +156,14 @@ function storeText(root: string, key: string): string | undefined {
   return new RegExp(`^${key}:[ \\t]*["']?([^"'\\r\\n]+)`, 'm').exec(text)?.[1];
 }
 
+/** The test number of the demo's own settings, or nothing when they leave it empty. */
+function demoTestPhone(root: string): string | undefined {
+  const file = join(root, 'demo/src/content/settings/whatsapp.yaml');
+  if (!existsSync(file)) return undefined;
+  const text = readFileSync(file, 'utf8');
+  return /^testPhone:[ \t]*["']?(\d+)/m.exec(text)?.[1];
+}
+
 /** What the checks read: the demo built in `builtDir`, and the store at `root` it must not show. */
 export function readDemoSite(root: string, builtDir: string): DemoSite {
   return {
@@ -161,5 +172,6 @@ export function readDemoSite(root: string, builtDir: string): DemoSite {
     storePhones: storeNumbers(root),
     storeLine: storeText(root, 'businessLine'),
     storeOrderPrefix: storeText(root, 'orderPrefix'),
+    testPhone: demoTestPhone(root),
   };
 }

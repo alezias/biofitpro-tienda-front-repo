@@ -66,6 +66,38 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       [],
       TEXT_DEFAULTS.settings.cart.ariaClose,
     ),
+    priceChanged: laterText(
+      'priceChanged',
+      {
+        es: [
+          'Aviso de precio nuevo',
+          'Aviso en el carrito cuando cambió el precio de un producto guardado. Conserva {title} (el sitio lo reemplaza por el nombre del producto y su sabor) y {price} (el precio nuevo de una unidad).',
+        ],
+        en: 'Note in the cart when the price of a saved product changed. Placeholders: {title}, the product and its flavor, and {price}, the new price of one unit.',
+      },
+      ['title', 'price'],
+    ),
+    itemRemoved: laterText(
+      'itemRemoved',
+      {
+        es: [
+          'Aviso de producto agotado',
+          'Aviso en el carrito cuando un producto guardado se agotó o ya no se vende y se quita solo. Conserva {title}: el sitio lo reemplaza por el nombre del producto y su sabor.',
+        ],
+        en: 'Note in the cart when a saved product sold out or is no longer sold and was taken out. Placeholder: {title}, the product and its flavor.',
+      },
+      ['title'],
+    ),
+    unitPriceLabel: text(
+      {
+        es: [
+          'Precio por unidad',
+          'Precio de una unidad, que se muestra tras el nombre de una línea con dos o más unidades, y solo cuando cabe en la última línea del nombre. Conserva {price}: el sitio lo reemplaza por el precio, p. ej. $24.99.',
+        ],
+        en: "Price of one unit, shown after the name of a line with two or more units, and only when it fits on the name's last line. Placeholder: {price}, for example $24.99.",
+      },
+      ['price'],
+    ),
     ariaRemove: text(
       {
         es: [
@@ -110,72 +142,12 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
       ['title'],
     ),
-    undoCleared: laterText('undoCleared', {
-      es: [
-        'Carrito vaciado',
-        'Aviso tras vaciar el carrito, junto al botón de deshacer.',
-      ],
-      en: 'Line shown after the cart is emptied, beside the undo button.',
-    }),
     undoLabel: laterText('undoLabel', {
       es: [
         'Deshacer',
         'Texto del botón que devuelve al carrito lo que se acaba de quitar.',
       ],
       en: 'Label of the button that puts back what was just removed from the cart.',
-    }),
-    priceChanged: laterText(
-      'priceChanged',
-      {
-        es: [
-          'Aviso de precio nuevo',
-          'Aviso en el carrito cuando cambió el precio de un producto guardado. Conserva {title} (el sitio lo reemplaza por el nombre del producto y su sabor) y {price} (el precio nuevo de una unidad).',
-        ],
-        en: 'Note in the cart when the price of a saved product changed. Placeholders: {title}, the product and its flavor, and {price}, the new price of one unit.',
-      },
-      ['title', 'price'],
-    ),
-    itemRemoved: laterText(
-      'itemRemoved',
-      {
-        es: [
-          'Aviso de producto agotado',
-          'Aviso en el carrito cuando un producto guardado se agotó o ya no se vende y se quita solo. Conserva {title}: el sitio lo reemplaza por el nombre del producto y su sabor.',
-        ],
-        en: 'Note in the cart when a saved product sold out or is no longer sold and was taken out. Placeholder: {title}, the product and its flavor.',
-      },
-      ['title'],
-    ),
-    emptyLine1: text({
-      es: [
-        'Carrito vacío (título)',
-        'Título del carrito vacío, bajo el ícono.',
-      ],
-      en: 'Heading of an empty cart, under the icon.',
-    }),
-    emptyLine2: text(
-      {
-        es: [
-          'Carrito vacío (envío gratis)',
-          'Línea bajo el título del carrito vacío. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis. No se muestra si la tienda no tiene envío gratis ("Envío gratis desde" vacío).',
-        ],
-        en: 'Line under the heading of an empty cart. Placeholder: {threshold}. Not shown when the store has no free shipping ("Free shipping threshold" empty).',
-      },
-      STORE_TOKENS,
-    ),
-    emptyButtonLabel: text({
-      es: [
-        'Carrito vacío (botón)',
-        'Texto del botón del carrito vacío que lleva a la tienda. Bajo el botón se ven las primeras cuatro categorías.',
-      ],
-      en: 'Label of the button of an empty cart that goes to the shop. The first four categories show under it.',
-    }),
-    freeShippingDone: text({
-      es: [
-        'Envío gratis (barra)',
-        'Barra de envío gratis cuando el subtotal llega al mínimo.',
-      ],
-      en: 'Free-shipping bar once the subtotal reaches the threshold.',
     }),
     freeShippingRemaining: text(
       {
@@ -187,29 +159,12 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
       ['remaining'],
     ),
-    unitPriceLabel: text(
-      {
-        es: [
-          'Precio por unidad',
-          'Precio de una unidad, que se muestra tras el nombre de una línea con dos o más unidades, y solo cuando cabe en la última línea del nombre. Conserva {price}: el sitio lo reemplaza por el precio, p. ej. $24.99.',
-        ],
-        en: "Price of one unit, shown after the name of a line with two or more units, and only when it fits on the name's last line. Placeholder: {price}, for example $24.99.",
-      },
-      ['price'],
-    ),
     showSubtotal: t(z.boolean(), {
       es: [
         'Mostrar subtotal',
         'Muestra la fila Subtotal sobre Envío y Total. Apagado por defecto: el envío no se suma, así que el Total es el mismo monto.',
       ],
       en: 'Show the Subtotal row above Shipping and Total. Off by default: shipping is not added, so the Total is the same amount.',
-    }),
-    showPaymentNote: t(z.boolean(), {
-      es: [
-        'Mostrar nota de pago',
-        'Muestra la nota de pago justo bajo el Total (no en la pantalla de pedido enviado).',
-      ],
-      en: 'Show the payment note right under the Total (not on the sent screen).',
     }),
     subtotalLabel: text({
       es: ['Subtotal', 'Texto de la fila del subtotal.'],
@@ -218,13 +173,6 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
     shippingLabel: text({
       es: ['Envío', 'Texto de la fila del envío.'],
       en: 'Label of the shipping row.',
-    }),
-    shippingFreeValue: text({
-      es: [
-        'Envío: gratis',
-        'Valor de la fila del envío cuando el subtotal llega al mínimo.',
-      ],
-      en: 'Shipping value from the threshold on.',
     }),
     shippingPendingValue: text({
       es: [
@@ -237,19 +185,12 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       es: ['Total', 'Texto de la fila del total.'],
       en: 'Label of the total.',
     }),
-    checkoutLabel: text({
+    showPaymentNote: t(z.boolean(), {
       es: [
-        'Botón finalizar compra',
-        'Texto del botón de finalizar la compra (WhatsApp).',
+        'Mostrar nota de pago',
+        'Muestra la nota de pago justo bajo el Total (no en la pantalla de pedido enviado).',
       ],
-      en: 'Label of the checkout button (WhatsApp).',
-    }),
-    continueLabel: text({
-      es: [
-        'Seguir comprando',
-        'Texto del botón que cierra el carrito para seguir comprando.',
-      ],
-      en: 'Label of the button that closes the cart and keeps shopping.',
+      en: 'Show the payment note right under the Total (not on the sent screen).',
     }),
     paymentNote: text(
       {
@@ -261,6 +202,13 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       },
       STORE_TOKENS,
     ),
+    checkoutLabel: text({
+      es: [
+        'Botón finalizar compra',
+        'Texto del botón de finalizar la compra (WhatsApp).',
+      ],
+      en: 'Label of the checkout button (WhatsApp).',
+    }),
     checkoutPreparing: text(
       {
         es: [
@@ -291,6 +239,86 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       [],
       TEXT_DEFAULTS.settings.cart.checkoutUnavailable,
     ),
+    continueLabel: text({
+      es: [
+        'Seguir comprando',
+        'Texto del botón que cierra el carrito para seguir comprando.',
+      ],
+      en: 'Label of the button that closes the cart and keeps shopping.',
+    }),
+    ordersHeading: text(
+      {
+        es: [
+          'Pedidos anteriores',
+          'Texto de la fila que abre la tabla de pedidos anteriores bajo los botones del carrito; la tabla está cerrada al abrir el carrito (los tres más nuevos, cada uno 24 horas; en la pantalla de enviado no aparece el pedido que se acaba de enviar). Conserva {count}: el sitio lo reemplaza por cuántos pedidos hay.',
+        ],
+        en: 'Text of the row that opens the table of earlier orders under the cart buttons; the table is closed when the cart opens (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed). Placeholder: {count}, how many orders there are.',
+      },
+      ['count'],
+    ),
+    orderStatusLabel: text({
+      es: [
+        'Consultar pedido',
+        'Texto del enlace de cada fila de pedidos anteriores: abre WhatsApp con un mensaje que pregunta por ese pedido.',
+      ],
+      en: 'Label of the link on each row of the earlier orders that opens WhatsApp with a message asking about that order.',
+    }),
+    ariaOrderStatus: text(
+      {
+        es: [
+          'Consultar pedido por WhatsApp',
+          'Nombre del enlace de cada fila de pedido para lectores de pantalla. Conserva {ref}: el sitio lo reemplaza por la referencia del pedido.',
+        ],
+        en: 'Accessible name of each order-row link. Placeholder: {ref}, the order reference.',
+      },
+      ['ref'],
+      TEXT_DEFAULTS.settings.cart.ariaOrderStatus,
+    ),
+    freeShippingDone: text({
+      es: [
+        'Envío gratis (barra)',
+        'Barra de envío gratis cuando el subtotal llega al mínimo.',
+      ],
+      en: 'Free-shipping bar once the subtotal reaches the threshold.',
+    }),
+    shippingFreeValue: text({
+      es: [
+        'Envío: gratis',
+        'Valor de la fila del envío cuando el subtotal llega al mínimo.',
+      ],
+      en: 'Shipping value from the threshold on.',
+    }),
+    emptyLine1: text({
+      es: [
+        'Carrito vacío (título)',
+        'Título del carrito vacío, bajo el ícono.',
+      ],
+      en: 'Heading of an empty cart, under the icon.',
+    }),
+    emptyLine2: text(
+      {
+        es: [
+          'Carrito vacío (envío gratis)',
+          'Línea bajo el título del carrito vacío. Conserva {threshold}: el sitio lo reemplaza por el mínimo de envío gratis. No se muestra si la tienda no tiene envío gratis ("Envío gratis desde" vacío).',
+        ],
+        en: 'Line under the heading of an empty cart. Placeholder: {threshold}. Not shown when the store has no free shipping ("Free shipping threshold" empty).',
+      },
+      STORE_TOKENS,
+    ),
+    emptyButtonLabel: text({
+      es: [
+        'Carrito vacío (botón)',
+        'Texto del botón del carrito vacío que lleva a la tienda. Bajo el botón se ven las primeras cuatro categorías.',
+      ],
+      en: 'Label of the button of an empty cart that goes to the shop. The first four categories show under it.',
+    }),
+    undoCleared: laterText('undoCleared', {
+      es: [
+        'Carrito vaciado',
+        'Aviso tras vaciar el carrito, junto al botón de deshacer.',
+      ],
+      en: 'Line shown after the cart is emptied, beside the undo button.',
+    }),
     sentTitle: text({
       es: [
         'Pedido enviado: título',
@@ -329,33 +357,5 @@ export const cartSchema = (language: Language = DEFAULT_LANGUAGE) => {
       ],
       en: 'Label of the small link that puts the sent order back in the cart.',
     }),
-    ordersHeading: text(
-      {
-        es: [
-          'Pedidos anteriores',
-          'Texto de la fila que abre la tabla de pedidos anteriores bajo los botones del carrito; la tabla está cerrada al abrir el carrito (los tres más nuevos, cada uno 24 horas; en la pantalla de enviado no aparece el pedido que se acaba de enviar). Conserva {count}: el sitio lo reemplaza por cuántos pedidos hay.',
-        ],
-        en: 'Text of the row that opens the table of earlier orders under the cart buttons; the table is closed when the cart opens (the newest three, each kept 24 hours; on the sent screen the order just sent is not listed). Placeholder: {count}, how many orders there are.',
-      },
-      ['count'],
-    ),
-    orderStatusLabel: text({
-      es: [
-        'Consultar pedido',
-        'Texto del enlace de cada fila de pedidos anteriores: abre WhatsApp con un mensaje que pregunta por ese pedido.',
-      ],
-      en: 'Label of the link on each row of the earlier orders that opens WhatsApp with a message asking about that order.',
-    }),
-    ariaOrderStatus: text(
-      {
-        es: [
-          'Consultar pedido por WhatsApp',
-          'Nombre del enlace de cada fila de pedido para lectores de pantalla. Conserva {ref}: el sitio lo reemplaza por la referencia del pedido.',
-        ],
-        en: 'Accessible name of each order-row link. Placeholder: {ref}, the order reference.',
-      },
-      ['ref'],
-      TEXT_DEFAULTS.settings.cart.ariaOrderStatus,
-    ),
   });
 };

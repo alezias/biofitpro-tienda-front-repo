@@ -65,19 +65,32 @@ function hostedCheckout(
 ): Checkout {
   // Fetched as the page starts, so it is there by the first press. A failure shows at the press.
   void load().catch(() => {});
-  async function send(lines: CartLine[]): Promise<void> {
+  function setPreparing(preparing: boolean): void {
+    const { copy } = host.config();
     const button = byId(host.doc, 'cart-checkout') as HTMLButtonElement;
-    const label = byId(host.doc, 'cart-checkout-label');
-    button.disabled = true;
-    label.textContent = host.config().copy.checkoutPreparing;
+    button.disabled = preparing;
+    byId(host.doc, 'cart-checkout-label').textContent = preparing
+      ? copy.checkoutPreparing
+      : copy.checkoutLabel;
+  }
+  // Back from the provider's site can bring this page as it was left, with the button still waiting.
+  let leaving = false;
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !leaving) return;
+    leaving = false;
+    setPreparing(false);
+  });
+  async function send(lines: CartLine[]): Promise<void> {
+    setPreparing(true);
+    leaving = true;
     try {
       const checkoutUrl = await load();
       location.href = await checkoutUrl(lines);
     } catch (err) {
       const { copy } = host.config();
       host.showNote(copy.checkoutFailedPrefix + (err as Error).message);
-      button.disabled = false;
-      label.textContent = copy.checkoutLabel;
+      leaving = false;
+      setPreparing(false);
     }
   }
   return {

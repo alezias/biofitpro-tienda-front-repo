@@ -69,14 +69,15 @@ describe('ContactCards', () => {
     expect(html).toContain(formatPhoneDisplay('593999999999'));
   });
 
-  it('gives the WhatsApp card the resolved order number', async () => {
+  it("shows the store's order number while the link goes to the number of the build", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ContactCards, {
       props: { copy: COPY, addressLink: MAP_LINK },
     });
     expect(html).toContain(
-      `aria-label="WhatsApp: ${formatPhoneDisplay('593986424406')} (pestaña nueva)"`,
+      `aria-label="WhatsApp: ${formatPhoneDisplay('593999999999')} (pestaña nueva)"`,
     );
+    expect(html).toContain('href="https://wa.me/593986424406?text=');
   });
 
   describe('on a phone', () => {

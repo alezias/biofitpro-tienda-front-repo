@@ -9,6 +9,7 @@
  * whether or not the script runs.
  */
 import { Image } from 'astro:assets';
+import { cmsMark } from '../../lib/cms-mark';
 import { buildImage } from '../../lib/home/catalog';
 import type { SectionProps } from '../../lib/pages/sections';
 import { snapshotClasses } from '../../lib/home/tiktok';
@@ -118,8 +119,8 @@ const snapshotShown = snapshotClasses({
         </div>
         <Button variant="primary" size="sm" href={tiktok.url}>{copy.tiktok.followLabel}</Button>
       </header>
-      {/* The creator embed's frame is 390, 470 or 496 px tall, depending on the card's width. Each reserved height is the frame plus its 18 px margins, for the widths where that frame applies: the page does not shift when the embed loads, and the space under it stays small. */}
-      <div data-tiktok-card class="group relative max-[360px]:-mx-5 min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
+      {/* The creator embed's frame is 390, 470 or 496 px tall, depending on the card's width. Each reserved height is the frame plus its 18 px margins, for the widths where that frame applies: the page does not shift when the embed loads, and the space under it stays small. The mark is for the CMS preview: TikTok's script adds the frame, so a click on it finds no field by itself. It is on the card because the script fills what is inside. */}
+      <div data-tiktok-card {...cmsMark('settings/store#tiktok')} class="group relative max-[360px]:-mx-5 min-h-[430px] min-[460px]:min-h-[510px] min-[499px]:min-h-[534px] min-[768px]:min-h-[430px] min-[930px]:min-h-[510px] min-[1006px]:min-h-[534px]">
         <blockquote
           class="tiktok-embed"
           cite={tiktok.url}

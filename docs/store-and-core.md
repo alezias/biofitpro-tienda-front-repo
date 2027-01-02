@@ -40,7 +40,7 @@ The files below cannot import that module, so a new store changes them by hand. 
 
 **Test phone in code**
 
-- `src/lib/settings/whatsapp-phone.ts`: `TEST_WHATSAPP_PHONE`, the number that gets the orders sent from a preview. A production build that resolves to it fails.
+- `src/lib/settings/whatsapp-phone.ts`: `TEST_WHATSAPP_PHONE`, the number that gets the orders sent from a preview (a branch build or the CMS preview) when `testPhone` of `settings/whatsapp` is empty. A production build that resolves to it fails, and so does one whose store `phone` is it (`assertLiveStorePhone`).
 
 **The demo check**
 

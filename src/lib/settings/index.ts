@@ -14,7 +14,11 @@ import type {
 } from './schema';
 import { assertStoreValuesSet } from './store-value-texts';
 import { type StoreValues, storeValues } from './values';
-import { resolveWhatsAppPhone, whatsAppPhoneForBuild } from './whatsapp-phone';
+import {
+  assertLiveStorePhone,
+  resolveWhatsAppPhone,
+  whatsAppPhoneForBuild,
+} from './whatsapp-phone';
 
 export { fillStore, type StoreValues } from './values';
 
@@ -45,7 +49,12 @@ export async function getSettings<K extends SettingsKind>(
   return entry.data as Settings<K>;
 }
 
-export const getStore = () => getSettings('store');
+/** The store settings. A live build stops when the store's phone, which the contact page shows, is the test number. */
+export async function getStore(): Promise<Settings<'store'>> {
+  const store = await getSettings('store');
+  if (isProductionBuild()) assertLiveStorePhone(store.phone);
+  return store;
+}
 
 /**
  * The analytics settings. Every field is optional and the file itself may be missing (a content
@@ -64,11 +73,12 @@ export async function getAnalytics(): Promise<Settings<'analytics'>> {
  * so a rebrand changes `name` in the site settings and nothing else. Only `{store}` is filled here;
  * the other placeholders ({ref}, {qty}, {threshold}...) stay for the module that builds each message,
  * which knows their values. Every reader of the messages gets the filled text. The number is the
- * resolved one: the WhatsApp settings' own, else the store's phone; a preview of a branch gets the test
- * number instead.
+ * resolved one: the WhatsApp settings' own, else the store's phone; a preview of a branch and the CMS preview
+ * get the test number instead. It is the number the buttons send to, not the one a page shows. The test
+ * number's own field is left out, so it never reaches the browser of the live site.
  */
 export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
-  const whatsapp = await getSettings('whatsapp');
+  const { testPhone, ...whatsapp } = await getSettings('whatsapp');
   const { name } = await getSettings('site');
   const store = await getStore();
   const filled = Object.fromEntries(
@@ -76,13 +86,20 @@ export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
       key,
       typeof value === 'string' ? fill(value, { store: name }) : value,
     ]),
-  ) as Settings<'whatsapp'>;
+  ) as typeof whatsapp;
+  const production = isProductionBuild();
   return {
     ...filled,
-    phone: whatsAppPhoneForBuild(resolveWhatsAppPhone(filled, store), {
-      preview: isPreviewBuild(),
-      production: isProductionBuild(),
-    }),
+    phone: whatsAppPhoneForBuild(
+      resolveWhatsAppPhone(filled, store),
+      testPhone,
+      {
+        preview:
+          isPreviewBuild() ||
+          (Boolean(import.meta.env.CMS_PREVIEW) && !production),
+        production,
+      },
+    ),
   };
 }
 

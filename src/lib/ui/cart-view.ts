@@ -46,6 +46,14 @@ export interface CartViewOptions {
   noticeFields?: ReadonlyMap<string, keyof CartCopy>;
 }
 
+/** In the CMS preview, what to draw in place of the visitor's cart; undefined draws the cart itself. */
+export type CartSample = (
+  view: CartViewOptions,
+) => { lines: readonly CartLine[]; options: CartViewOptions } | undefined;
+
+/** Says on the document which sample the drawer is to draw (cart-samples.ts); null gives the cart back. */
+export const CART_SAMPLE_EVENT = 'cart:sample';
+
 /** The mark of a text of the cart settings. */
 const cartField = (key: keyof CartCopy): string => `settings/cart#${key}`;
 
