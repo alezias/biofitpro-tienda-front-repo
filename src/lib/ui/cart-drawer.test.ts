@@ -300,4 +300,23 @@ describe('startCartDrawer', () => {
     document.dispatchEvent(new Event('cms:updated'));
     expect(el('cart-shipping-text').textContent).toBe('Solo $20');
   });
+
+  it("does not grow the shipping bar from zero again after the preview's patch", async () => {
+    vi.stubEnv('CMS_PREVIEW', '1');
+    await start();
+    press('#add');
+    const bar = el('cart-shipping-fill');
+    const drawn = bar.style.width;
+    const finishedAt: string[] = [];
+    bar.getAnimations = () => [
+      {
+        finish: () => finishedAt.push(bar.style.width),
+      } as unknown as Animation,
+    ];
+    // What the patch does: the built page's empty bar comes back.
+    bar.style.width = '0%';
+    document.dispatchEvent(new Event('cms:updated'));
+    expect(finishedAt).toEqual([drawn]);
+    vi.unstubAllEnvs();
+  });
 });
